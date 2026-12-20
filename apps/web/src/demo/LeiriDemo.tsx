@@ -12,10 +12,11 @@ import { inAudience, PlayerScreen } from '../play/PlayerScreen.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
 import { Maisema, TEEMAT } from '../leiri/maisema.tsx';
 import { DemoController } from './DemoController.ts';
+import { Kokoelma } from '../host/Kokoelma.tsx';
 
 /** Esimerkit ovat lyhyempiä kuin oikeat kierrokset. */
 const MAARAT: Record<LeiriModeId, number> = {
-  harakka: 2, tasovisa: 3, suurennus: 3, kartta: 2, sutaistu: 2, lahin: 2, sutkaus: 2, paita: 1, nayttele: 3, huijari: 2, lause: 3, kuka: 1, eniten: 3, mittari: 3, kummitus: 4,
+  harakka: 2, tasovisa: 3, suurennus: 3, kartta: 2, sutaistu: 2, lahin: 2, sutkaus: 2, paita: 1, nayttele: 3, huijari: 2, lause: 3, kuka: 1, eniten: 3, mittari: 3, kummitus: 4, yliali: 3, totta: 3, toherrys: 3, keskitie: 3,
 };
 /** Esimerkkinimet: veikkauksissa ja äänestyksissä näkyy laitteen oma nimi. */
 const NIMET: Record<string, string[]> = { lapset: ['Aino+Eetu', 'Siiri+Onni'], miehet: ['Mikko', 'Pentti+Juha'], naiset: ['Sanna', 'Ritva+Laura'] };
@@ -59,6 +60,7 @@ export function LeiriDemo({ onMuut }: { onMuut: () => void }) {
             </button>
           ))}
         </div>
+        <OmaIlta onStart={(p) => aloita('oma', p)} />
         <p className="mt-8 text-white/70">
           Puhelimilla pelataan varsinaisessa Hälinässä, ei tällä sivulla.{' '}
           <button type="button" onClick={onMuut} className="underline">Vanhat pelit ja muut testitilat</button>
@@ -68,6 +70,21 @@ export function LeiriDemo({ onMuut }: { onMuut: () => void }) {
         </p>
       </div>
     </main>
+  );
+}
+
+/** Kokoelman rakentaja: sama kuin oikean pelin aulassa. */
+function OmaIlta({ onStart }: { onStart: (p: PlanItem[]) => void }) {
+  const [plan, setPlan] = useState<PlanItem[]>(() => PLAN_TEMPLATES[0].plan.map((x) => ({ ...x })));
+  return (
+    <section className="lasi mt-8 flex flex-col gap-4 p-5 md:p-6" aria-label="Kokoa oma ilta">
+      <div>
+        <h2 className="font-display text-2xl font-extrabold">Kokoa oma ilta</h2>
+        <p className="text-white/80">Valitse valmis kokoelma, arvo ilta tai kokoa omasi. Jokaisen pelin pituuden voi päättää erikseen, ja kokoelman voi tallentaa.</p>
+      </div>
+      <Kokoelma plan={plan} setPlan={setPlan} />
+      <div><Button disabled={!plan.length} onClick={() => onStart(plan)}>Pelaa tämä kokoelma</Button></div>
+    </section>
   );
 }
 

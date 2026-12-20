@@ -269,7 +269,8 @@ const LISAA = {
 
 export const leiriPerus: LeiriContent = {
   eniten: rivit('e', L.ENITEN_RIVIT, ([prompt], id) => ({ id, prompt })),
-  mittari: rivit('m', L.MITTARI_RIVIT, ([ala, yla], id) => ({ id, ala, yla })),
+  // kolmas kenttä "-": asteikko ei sovi tavaroille
+  mittari: rivit('m', L.MITTARI_RIVIT, ([ala, yla, t], id) => ({ id, ala, yla, ...(t === '-' ? { tavaroille: false as const } : {}) })),
   visa: [...VISA, ...LISAA.visa],
   suurennus: [...SUURENNUS, ...LISAA.suurennus],
   esineet: [...ESINEET, ...kuvat(L.ESINEET_LISAA)],

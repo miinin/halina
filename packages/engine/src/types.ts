@@ -17,7 +17,11 @@ export type LeiriModeId =
   | 'lause'
   | 'kuka'
   | 'eniten'
-  | 'mittari';
+  | 'mittari'
+  | 'yliali'
+  | 'totta'
+  | 'toherrys'
+  | 'keskitie';
 export type ModeId = ClassicModeId | LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -144,6 +148,8 @@ export interface EnitenItem extends Teemallinen {
 export interface MittariItem extends Teemallinen {
   ala: string;
   yla: string;
+  /** false = asteikko ei sovi tavaroille (Kultainen keskitie ohittaa sen) */
+  tavaroille?: false;
 }
 export interface KarttaItem extends Teemallinen {
   map: string;
@@ -186,6 +192,8 @@ export interface LeiriContent {
   /** valmiita paitatekstejä */
   iskulauseet: string[];
 }
+
+export type Apu = Pick<LeiriContent, 'palat' | 'vaaratNimet' | 'iskulauseet' | 'esineet'>;
 
 export interface QuestionNeeds {
   classic: number;
@@ -318,8 +326,8 @@ export interface RoundContext {
 }
 
 export interface RoundInit extends RoundContext {
-  /** valmiit palat ja nimet (eivät kulu kierroksissa) */
-  apu?: Pick<LeiriContent, 'palat' | 'vaaratNimet' | 'iskulauseet'>;
+  /** valmiit palat, nimet ja tavarat (eivät kulu kierroksissa) */
+  apu?: Apu;
   questions: QuestionSet;
   count: number;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { DEFAULT_COUNTS, isSuspicious, LEIRIT, MODES, onLeiripeli, PLAN_TEMPLATES, type ModeId, type PlanItem, type QuestionPack } from '@halina/engine';
+import { isSuspicious, LEIRIT, onLeiripeli, PLAN_TEMPLATES, type PlanItem, type QuestionPack } from '@halina/engine';
 import { BUILTIN_PACKS, leiriPerus, parsePack } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
@@ -10,9 +10,9 @@ import { Maisema } from '../leiri/maisema.tsx';
 import { lueNahdyt, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
+import { Kokoelma } from './Kokoelma.tsx';
 
 const MIN_TO_START = 2;
-const MODE_IDS = Object.keys(MODES) as ModeId[];
 
 export function joinUrl(code: string) {
   return `${LAN_ORIGIN || location.origin}/play?code=${code}`;
@@ -30,8 +30,7 @@ export function Lobby({
   extraSettings?: ReactNode;
   showSpeed?: boolean;
 }) {
-  const [plan, setPlan] = useState<PlanItem[]>(PLAN_TEMPLATES[0].plan);
-  const [templateId, setTemplateId] = useState<string>(PLAN_TEMPLATES[0].id);
+  const [plan, setPlan] = useState<PlanItem[]>(() => PLAN_TEMPLATES[0].plan.map((x) => ({ ...x })));
   const [packs, setPacks] = useState<QuestionPack[]>(BUILTIN_PACKS);
   const [packId, setPackId] = useState(BUILTIN_PACKS[0].id);
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -49,16 +48,6 @@ export function Lobby({
     if (joinPanel) return;
     void QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1a1030', light: '#ffffff' } }).then(setQr);
   }, [url, joinPanel]);
-
-  const pickTemplate = (id: string) => {
-    setTemplateId(id);
-    const tpl = PLAN_TEMPLATES.find((x) => x.id === id);
-    if (tpl) setPlan(tpl.plan.map((p) => ({ ...p })));
-  };
-  const edit = (i: number, patch: Partial<PlanItem>) => {
-    setTemplateId('custom');
-    setPlan((p) => p.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  };
 
   const importFile = async (file: File) => {
     try {
@@ -141,102 +130,7 @@ export function Lobby({
 
       <section className="flex flex-col gap-5 lasi p-6">
         <h2 className="text-2xl font-black">{t.host.plan}</h2>
-        <div className="flex flex-wrap gap-2">
-          {PLAN_TEMPLATES.map((tpl) => (
-            <button
-              key={tpl.id}
-              type="button"
-              onClick={() => pickTemplate(tpl.id)}
-              className={`rounded-xl px-4 py-2 font-bold ${templateId === tpl.id ? 'bg-accent text-ink' : 'bg-white/10'}`}
-            >
-              {t.templates[tpl.id]} <span className="font-normal opacity-70">~{tpl.minutes} min</span>
-            </button>
-          ))}
-          <span className={`rounded-xl px-4 py-2 font-bold ${templateId === 'custom' ? 'bg-accent text-ink' : 'bg-white/5 text-white/50'}`}>
-            {t.host.custom}
-          </span>
-        </div>
-
-        <ol className="flex flex-col gap-2">
-          {plan.map((item, i) => {
-            const mode = MODES[item.mode];
-            const tooFew = n < mode.minPlayers;
-            return (
-              <li key={i} className={`flex flex-wrap items-center gap-2 rounded-xl bg-white/5 p-2 ${tooFew ? 'opacity-60' : ''}`}>
-                <span className="w-6 text-center font-black text-white/50">{i + 1}</span>
-                <select
-                  value={item.mode}
-                  onChange={(e) => edit(i, { mode: e.target.value as ModeId, count: DEFAULT_COUNTS[e.target.value as ModeId], options: {} })}
-                  className="rounded-lg bg-ink2 px-2 py-2 font-bold"
-                  aria-label="Pelimuoto"
-                >
-                  {MODE_IDS.map((m) => (
-                    <option key={m} value={m}>
-                      {t.modes[m].name}
-                    </option>
-                  ))}
-                </select>
-                <label className="flex items-center gap-1 text-sm text-white/70">
-                  {item.mode === 'duel' ? t.host.duelCount : t.host.count}
-                  <input
-                    type="number"
-                    min={1}
-                    max={12}
-                    value={item.count}
-                    onChange={(e) => edit(i, { count: Math.max(1, Math.min(12, Number(e.target.value) || 1)) })}
-                    className="w-14 rounded-lg bg-ink2 px-2 py-2 text-center font-bold text-white"
-                  />
-                </label>
-                {item.mode === 'estimate' && (
-                  <label className="flex items-center gap-1 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={item.options?.estimateVariant === 'under'}
-                      onChange={(e) => edit(i, { options: { estimateVariant: e.target.checked ? 'under' : 'closest' } })}
-                    />
-                    {t.host.variantUnder}
-                  </label>
-                )}
-                {item.mode === 'duel' && (
-                  <select
-                    value={item.options?.duelPairing ?? 'top-vs-random'}
-                    onChange={(e) => edit(i, { options: { duelPairing: e.target.value as any } })}
-                    className="rounded-lg bg-ink2 px-2 py-2 text-sm"
-                    aria-label={t.host.pairing}
-                  >
-                    {Object.entries(t.host.pairings).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                {tooFew && <span className="text-xs text-accent2">{t.host.minPlayersNote(mode.minPlayers)}</span>}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTemplateId('custom');
-                    setPlan((p) => p.filter((_, j) => j !== i));
-                  }}
-                  className="ml-auto rounded-lg px-2 py-1 text-white/50 hover:bg-bad hover:text-white"
-                  aria-label={t.host.remove}
-                >
-                  <Icon.close />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setTemplateId('custom');
-            setPlan((p) => [...p, { mode: 'classic', count: DEFAULT_COUNTS.classic }]);
-          }}
-          disabled={plan.length >= 20}
-        >
-          {t.host.addRound}
-        </Button>
+        <Kokoelma plan={plan} setPlan={setPlan} pelaajia={n} />
 
         <div className="flex flex-wrap items-center gap-3">
           <label className="font-bold" htmlFor="pack">

@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { leiriPerus } from '../../content/src/packs/leiri.ts';
 import {
-  advance, answerKey, botAnswer, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, onPiirros, mittariPisteet, muotoile, naytetyt, ODOTA, PLAN_TEMPLATES, pura,
+  advance, answerKey, arvioMinuutit, arvoIlta, DEFAULT_COUNTS, PITUUDET, vaitaLuku, botAnswer, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, onPiirros, mittariPisteet, muotoile, naytetyt, ODOTA, PLAN_TEMPLATES, pura,
   teamRanking, validateInput, type GameState, type LeiriModeId, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
 
@@ -317,6 +317,75 @@ describe('pisteet ja säännöt', () => {
       expect(nyt.filter((x) => nahdyt.includes(x)), `ilta ${ilta}`).toEqual([]);
       nahdyt = [...nahdyt, ...nyt];
     }
+  });
+
+
+  it('yli vai ali: väitetty luku ei ole koskaan oikea, ja varmuus palkitaan tai rangaistaan', () => {
+    for (const x of leiriPerus.lahin) for (const k of [0.4, 0.55, 0.7, 1.4, 1.7, 2.2]) expect(vaitaLuku(x.answer, k), x.prompt).not.toBe(x.answer);
+    const g = asti(peli([{ mode: 'yliali', count: 1 }]), 'l-yliali-question');
+    const q = (g.modeState as any).q[0];
+    const yli = q.answer > q.vaite;
+    const varma = yli ? 0 : 3;
+    const ehkaVaarin = yli ? 2 : 1;
+    expect(laita(g, (u) => (u.startsWith('lapset') ? varma : u.startsWith('miehet') ? ehkaVaarin : 3 - varma)).teamScores).toEqual({ lapset: 100, miehet: 30, naiset: 0 });
+  });
+
+  it('pokerinaama: vain vuorossa oleva näkee oikean vastauksen, ja huijattujen osuus menee hänen leirilleen', () => {
+    let g = asti(peli([{ mode: 'totta', count: 1 }]), 'l-totta-claim');
+    const q = (g.modeState as any).q[0];
+    expect(Object.keys(g.phase!.secrets!)).toEqual([q.uid]);
+    expect(JSON.stringify(g.phase!.view)).not.toContain(q.options[q.correct]);
+    g = laita(g, () => (q.correct + 1) % q.options.length);
+    expect(g.phase!.view.kind).toBe('l-totta-vote');
+    expect(expectedResponders(g).some((u) => g.players[u].team === q.star)).toBe(false);
+    // tarua: totta-äänet (0) olivat huijattuja
+    const muut = LEIRI.filter((t) => t !== q.star);
+    // ensimmäinen arvioiva leiri kokonaan huijattuna, toinen puoliksi
+    const r = laita(g, (u) => (g.players[u].team === muut[0] || u.endsWith('0') ? 0 : 1));
+    expect(r.teamScores).toEqual({ [muut[0]]: 0, [muut[1]]: 50, [q.star]: 80 });
+  });
+
+  it('töherrys: kuusi eri vaihtoehtoa, oikea vastaa korttia, ja jokainen leiri piirtää vuorollaan', () => {
+    const g0 = peli([{ mode: 'toherrys', count: 6 }], 4, [1, 1, 1]);
+    const q = (asti(g0, 'l-piirra').modeState as any).q as { star: string; text: string; options: string[]; pics: string[]; correct: number }[];
+    expect(q).toHaveLength(6);
+    for (const x of q) {
+      expect(new Set(x.options).size).toBe(6);
+      expect(new Set(x.pics).size).toBe(6);
+      expect(x.options[x.correct]).toBe(x.text);
+    }
+    const { g, nahty } = loppuun(g0);
+    expect(nahty.filter((x) => x.phase?.view.kind === 'l-toherrys-guess')).toHaveLength(6);
+    expect(nahty.filter((x) => x.phase?.name === 'guess').every((x) => !JSON.stringify(x.phase!.view).includes('"correct"'))).toBe(true);
+    expect(g.stats.kortit).toHaveLength(6);
+  });
+
+  it('sutaistu: yhden laitteen leiritkin piirtävät kaikki kuvansa erissä', () => {
+    const { nahty } = loppuun(peli([{ mode: 'sutaistu', count: 6 }], 2, [1, 1, 1]));
+    expect(nahty.filter((x) => x.phase?.view.kind === 'l-nimiaanestys')).toHaveLength(6);
+  });
+
+  it('kultainen keskitie: lähinnä keskiarvoa saa lisäpisteet, ja kaikki samaa mieltä = kaikille täydet', () => {
+    const g = asti(peli([{ mode: 'keskitie', count: 1 }]), 'l-keskitie-place');
+    expect(laita(g, () => 40).teamScores).toEqual({ lapset: 150, miehet: 150, naiset: 150 });
+    const r = laita(g, (u) => (u.startsWith('lapset') ? 50 : u.startsWith('miehet') ? 30 : 70));
+    expect(r.phase!.view.keski).toBe(50);
+    expect(r.teamScores.lapset).toBe(150);
+    expect(r.teamScores.miehet).toBe(r.teamScores.naiset);
+  });
+
+  it('arvottu ilta mahtuu aikaan, ja kummitusmökki on lopussa', () => {
+    for (const min of [30, 45, 60, 90, 120, 150]) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const p = arvoIlta(min, seed);
+        expect(arvioMinuutit(p), `${min} ${seed}`).toBeLessThanOrEqual(min + 5);
+        expect(arvioMinuutit(p), `${min} ${seed}`).toBeGreaterThanOrEqual(min * 0.6);
+        expect(new Set(p.map((x) => x.mode)).size).toBe(p.length);
+        if (min >= 40) expect(p.at(-1)!.mode).toBe('kummitus');
+        if (seed <= 3) expect(loppuun(createGame({ seed, plan: p, pack, players: pelaajat([1, 1, 1]) })).g.stage).toBe('podium');
+      }
+    }
+    for (const x of PLAN_TEMPLATES) for (const p of x.plan) expect(PITUUDET[p.mode], p.mode).toContain(DEFAULT_COUNTS[p.mode]);
   });
 
   it('huijari: tehtävä paljastuu vasta äänestyksen jälkeen', () => {

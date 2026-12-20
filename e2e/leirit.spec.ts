@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * Host ja neljä laitetta pelaavat kaikki leiripelit (valmis Leiri-ilta) läpi. Laitteet käyttävät oikeaa käyttöliittymää:
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
-const PELEJA = 15;
+const PELEJA = 19;
 const LAITTEET = [['Anni+Eetu', 'Lapset'], ['Onni', 'Lapset'], ['Isä', 'Miehet'], ['Äiti', 'Naiset']] as const;
 
 async function vastaa(p: Page, n: number) {
@@ -66,7 +66,7 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
 
   const nahdyt = new Set<string>();
   const salaiset = new Set<string>();
-  const loppu = Date.now() + 340_000;
+  const loppu = Date.now() + 480_000;
   let n = 0;
   let edellinen = '';
   let painettu = 0;
@@ -99,7 +99,7 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
   }
   await expect(host.getByRole('heading', { name: /voittavat!/ })).toBeVisible();
   expect(nahdyt.size).toBe(PELEJA);
-  expect(salaiset.size).toBe(1);
+  expect(salaiset.size).toBe(2);
   expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([]);
   for (const p of laitteet) await expect(p.getByText(/(Lapset|Miehet|Naiset): \d\./)).toBeVisible();
   expect(errors).toEqual([]);
