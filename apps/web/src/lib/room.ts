@@ -19,6 +19,7 @@ export const paths = {
   kicked: (c: string, uid: Uid) => `rooms/${c}/kicked/${uid}`,
   inputs: (c: string, step: string) => `rooms/${c}/inputs/${step}`,
   input: (c: string, step: string, uid: Uid) => `rooms/${c}/inputs/${step}/${uid}`,
+  secret: (c: string, uid: Uid) => `rooms/${c}/secret/${uid}`,
   feedback: (c: string, uid: Uid) => `rooms/${c}/feedback/${uid}`,
   hostOnly: (c: string) => `hostOnly/${c}`,
 };
@@ -45,6 +46,7 @@ export async function joinRoom(
   code: string,
   name: string,
   avatar: string,
+  team?: string,
 ): Promise<{ ok: true } | { ok: false; error: JoinError }> {
   try {
     const meta = await get(ref(db, paths.meta(code)));
@@ -52,7 +54,7 @@ export async function joinRoom(
     if ((await get(ref(db, paths.kicked(code, uid)))).exists()) return { ok: false, error: 'kicked' };
     const me = await get(ref(db, paths.player(code, uid)));
     if (me.exists()) {
-      await update(ref(db, paths.player(code, uid)), { name, avatar, connected: true });
+      await update(ref(db, paths.player(code, uid)), { name, avatar, connected: true, ...(team ? { team } : {}) });
     } else {
       await set(ref(db, paths.player(code, uid)), {
         name,
@@ -61,6 +63,7 @@ export async function joinRoom(
         alive: true,
         connected: true,
         joinedAt: serverTimestamp(),
+        ...(team ? { team } : {}),
       });
     }
     return { ok: true };

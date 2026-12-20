@@ -11,10 +11,11 @@ import { Lobby } from '../host/Lobby.tsx';
 import { useHostSounds } from '../host/sounds.ts';
 import { PlayerScreen, inAudience } from '../play/PlayerScreen.tsx';
 import { DemoController, ME } from './DemoController.ts';
+import { LeiriDemo } from './LeiriDemo.tsx';
 import { RoomHost } from './RoomHost.ts';
 import { clientId, getRoom, receiveState, roomName, type Broadcast, type NamedRoomLike, type RoomLike } from './net.ts';
 
-type Screen = 'home' | 'solo' | 'host' | 'join';
+type Screen = 'leiri' | 'home' | 'solo' | 'host' | 'join';
 
 const TEMPLATE_PLANS = {
   quick: 'Perusvisa · Arvio · Bluffi · Panos',
@@ -55,8 +56,9 @@ function useSubscribe(ctrl: { subscribe(fn: () => void): () => void }) {
 
 export function DemoApp() {
   const room = useRoom();
-  const [screen, setScreen] = useState<Screen>('home');
+  const [screen, setScreen] = useState<Screen>('leiri');
   const home = () => setScreen('home');
+  if (screen === 'leiri') return <LeiriDemo onMuut={home} />;
   if (screen === 'solo') return <Solo onExit={home} />;
   if (screen === 'host' && room) return <HostFlow room={room} onExit={home} />;
   if (screen === 'join' && room) return <JoinFlow room={room} onExit={home} />;
@@ -202,7 +204,7 @@ function SoloSetup({ onStart, onExit }: { onStart: (c: DemoController) => void; 
   const [name, setName] = useState(() => store('name', 'Minä'));
   const [avatar, setAvatar] = useState(() => store('avatar', 'frog'));
   const [bots, setBots] = useState(5);
-  const [template, setTemplate] = useState<(typeof PLAN_TEMPLATES)[number]['id']>('quick');
+  const [template, setTemplate] = useState<keyof typeof TEMPLATE_PLANS>('quick');
   const [speed, setSpeed] = useState(1);
 
   const start = () => {
@@ -242,7 +244,7 @@ function SoloSetup({ onStart, onExit }: { onStart: (c: DemoController) => void; 
           <div className="flex flex-col gap-4">
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-sm font-semibold text-paper/70">{t.host.plan}</legend>
-              {PLAN_TEMPLATES.map((p) => (
+              {PLAN_TEMPLATES.filter((p): p is typeof p & { id: keyof typeof TEMPLATE_PLANS } => p.id in TEMPLATE_PLANS).map((p) => (
                 <label
                   key={p.id}
                   className={`flex cursor-pointer flex-col rounded-lg border px-4 py-3 ${template === p.id ? 'border-accent bg-accent/10' : 'border-line'}`}
@@ -601,6 +603,7 @@ function PlayerRoom({
   const reason = b.feedback[cid];
   return (
     <PlayerScreen
+        secret={b.secrets?.[cid] ?? null}
       uid={cid}
       code={code}
       me={me}

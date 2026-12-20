@@ -19,8 +19,9 @@
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && !root.child('rooms/' + $code + '/kicked/' + $uid).exists()",
             ".validate": "newData.hasChildren(['name', 'avatar', 'score', 'alive'])",
-            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12" },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
             "avatar": { ".validate": "newData.isString() && newData.val().length <= 24" },
+            "team": { ".validate": "newData.isString() && newData.val().length <= 16" },
             "connected": { ".validate": "newData.isBoolean()" },
             "joinedAt": { ".validate": "newData.isNumber()" },
             "score": {
@@ -37,15 +38,18 @@
           "$step": {
             "$uid": {
               ".read": "auth != null && auth.uid === $uid",
-              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/players/' + $uid).exists() && root.child('rooms/' + $code + '/state/stepKey').val() === $step && root.child('rooms/' + $code + '/state/paused').val() === false && now <= root.child('rooms/' + $code + '/state/deadline').val() + 1000",
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/players/' + $uid).exists() && root.child('rooms/' + $code + '/state/stepKey').val() === $step && root.child('rooms/' + $code + '/state/paused').val() === false && (root.child('rooms/' + $code + '/state/durationMs').val() === 0 || now <= root.child('rooms/' + $code + '/state/deadline').val() + 1000)",
               ".validate": "newData.hasChildren(['value', 'at']) && newData.child('at').val() === now",
               "value": {
-                ".validate": "(newData.isString() && newData.val().length <= 60) || newData.isNumber() || newData.hasChildren()"
+                ".validate": "(newData.isString() && (newData.val().length <= 60 || (root.child('rooms/' + $code + '/state/input').val() === 'draw' && newData.val().length <= 12000))) || newData.isNumber() || newData.isBoolean() || newData.hasChildren()"
               },
               "at": { ".validate": "newData.isNumber()" },
               "$other": { ".validate": false }
             }
           }
+        },
+        "secret": {
+          "$uid": { ".read": "auth != null && auth.uid === $uid" }
         },
         "feedback": {
           "$uid": { ".read": "auth != null && auth.uid === $uid" }

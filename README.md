@@ -3,7 +3,8 @@
 Selaimessa toimiva seurapelivisa. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
 **Pelimuodot:** Perusvisa (pohja) + Panos, Bluffi, Selviytyjä, Arvio ja Kaksintaistelu.
-**Illan pohjat:** Pikailta (~20 min), Koko ilta (~40 min), Luokkahuone (~15 min). Kierrokset voi koota myös itse.
+**Leiripelit** (lapset, miehet ja naiset omina leireinään, 1–2 laitetta leiriä kohti, ei aikarajoja eikä nopeuspisteitä): Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla, Sutaistu, Lähimmäs, Sutkaus, Paitapaja, Näyttele!, Huijari joukossa, Lause loppuun, Kuka kirjoitti?, Kuka meistä?, Saunamittari ja Kummitusmökki.
+**Illan pohjat:** Leiri-ilta (kaikki leiripelit, ~2 h 25 min), Omat jutut (vain pelaajien omaa sisältöä, ~80 min), Lyhyt leiri-ilta (~35 min), Pikailta (~20 min), Koko ilta (~40 min), Luokkahuone (~15 min). Kierrokset voi koota myös itse.
 
 ## Paikallinen testaus
 
@@ -25,13 +26,26 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - **Oikeat puhelimet samassa Wi-Fissä:** `npm run dev:lan`, jolloin QR-koodi osoittaa koneen LAN-IP:hen.
 - **Oma kysymyspaketti:** host → "Tuo JSON…". Esimerkki: `packages/content/example-pack.json`.
 
+## Leiri-ilta
+
+- Jokainen laite valitsee leirin liittyessään. Isäntä voi vaihtaa leirin aulassa.
+- Vastausvaihe päättyy, kun kaikki ovat vastanneet. Muuten peli etenee isännän **Jatka**-napista, välilyönnistä tai oikeasta nuolesta.
+- Iso näyttö lukee tekstit ääneen, jos selaimessa on suomenkielinen ääni (Windowsissa varmin on Edge). Lasten laitteissa on lisäksi **Kuuntele**-nappi.
+- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts` ja `leiri-lisaa.ts` (yksi rivi = yksi tehtävä). Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.
+- Samalla laitteella voi pelata kaksi: nimi "Anni+Eetu" näkyy Kuka meistä? -pelissä kahtena henkilönä.
+- Joulutehtävät (`teema: 'joulu'`) ovat mukana vain, kun jouluteema valitaan aulassa.
+- Repo on julkinen: perheen nimiä tai tarinoita ei kirjoiteta siihen.
+- Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx`.
+- Karttadata (`packages/content/src/maps.json`) on tehty Natural Earthin vapaasta aineistosta (world-atlas 2.0.2).
+- Kaikkia pelejä voi kokeilla yhdellä koneella: `npm run build:demo` → `apps/web/dist-demo/halina-demo.html`.
+
 ## Testit
 
 | Taso | Komento |
 | --- | --- |
 | Pelimoottori (Vitest + fast-check) ja kysymyspaketit | `npm test` |
 | Tietokannan tietoturvasäännöt emulaattoria vasten | `npm run test:rules` |
-| Päästä päähän: host + 3 pelaajaa pelaavat Pikaillan | `npm run test:e2e` |
+| Päästä päähän: Pikailta (3 pelaajaa) ja kaikki leiripelit (4 laitetta) | `npm run test:e2e` |
 | Tyypit | `npm run typecheck` |
 
 ## Rakenne

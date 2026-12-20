@@ -2,19 +2,19 @@ import { useState } from 'react';
 import { t } from './i18n/fi.ts';
 import { normalizeCode } from './lib/room.ts';
 import { Button } from './components/ui.tsx';
+import { Maisema } from './leiri/maisema.tsx';
 
 export function Home() {
   const [code, setCode] = useState('');
   return (
-    <main className="mx-auto flex min-h-full max-w-md flex-col justify-center gap-8 px-4 py-10">
+    <main className="relative isolate mx-auto flex min-h-full max-w-md flex-col justify-center gap-8 px-4 py-10">
+      <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.2} /></div>
       <header className="text-center">
-        <h1 className="text-6xl font-black tracking-tight">
-          H<span className="text-accent2">ä</span>lin<span className="text-accent">ä</span>
-        </h1>
-        <p className="mt-2 text-white/70">{t.tagline}</p>
+        <h1 className="varjo font-display text-5xl font-extrabold">Hälinä</h1>
+        <p className="varjo mt-3 font-medium text-white/90">{t.tagline}</p>
       </header>
       <form
-        className="flex flex-col gap-3 rounded-3xl bg-white/5 p-5"
+        className="lasi flex flex-col gap-3 p-5"
         onSubmit={(e) => {
           e.preventDefault();
           location.href = `/play?code=${normalizeCode(code)}${location.search.includes('devPlayer') ? '&' + location.search.slice(1) : ''}`;
@@ -40,7 +40,8 @@ export function Home() {
         <a href="/host" className="font-bold text-accent underline underline-offset-4">
           {t.home.host}
         </a>
-        <p className="mt-1 text-sm text-white/50">{t.home.hostHint}</p>
+        <p className="varjo mt-1 text-sm text-white/85">{t.home.hostHint}</p>
+        <p className="varjo mt-6 text-xs text-white/75">Siluettikuvat: game-icons.net (CC BY 3.0)</p>
       </div>
     </main>
   );

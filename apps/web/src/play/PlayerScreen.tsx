@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { normalizeText, type Audience } from '@halina/engine';
+import { normalizeText, onLeiripeli, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
+import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
+import { Ikoni, Teltta } from '../leiri/osat.tsx';
+import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
 import { parsePhase, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { t } from '../i18n/fi.ts';
 import { Sym } from '../components/icons.tsx';
@@ -26,6 +29,7 @@ export function PlayerScreen({
   send,
   clock,
   hostAway = false,
+  secret = null,
 }: {
   uid: string;
   code: string;
@@ -37,6 +41,8 @@ export function PlayerScreen({
   send: (value: unknown) => void;
   clock: () => number;
   hostAway?: boolean;
+  /** vain tälle laitteelle tarkoitettu kortti */
+  secret?: Record<string, unknown> | null;
 }) {
   const [now, setNow] = useState(clock());
   useEffect(() => {
@@ -44,22 +50,24 @@ export function PlayerScreen({
     return () => clearInterval(id);
   }, [clock]);
   const step = state.stepKey;
-  const { view, audience } = parsePhase(state);
+  const { view, audience, teams } = parsePhase(state);
+  const oma = teams?.find((x) => x.id === me.team);
   const remaining = state.paused ? state.remainingMs : Math.max(0, state.deadline - now);
-  const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && remaining > 0;
+  const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
   const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience };
 
   return (
-    <div className="mx-auto flex min-h-full max-w-md flex-col">
-      <header className="sticky top-0 z-10 flex items-center gap-3 bg-ink/80 px-4 py-3 backdrop-blur">
-        <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />
+    <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col">
+      {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
+      <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
+        {oma ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
         <div className="min-w-0 flex-1">
           <div className="truncate font-bold">{me.name}</div>
-          <div className="text-sm text-white/60">{code}</div>
+          <div className="text-sm text-white/60">{oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</div>
         </div>
         <div className="text-right">
-          <div className="text-xs text-white/60">{t.play.yourScore}</div>
+          <div className="text-xs text-white/60">{oma ? t.play.teamScore : t.play.yourScore}</div>
           <div className="text-2xl font-black tabular-nums">{me.score.toLocaleString('fi-FI')}</div>
         </div>
       </header>
@@ -81,7 +89,23 @@ export function PlayerScreen({
             transition={{ duration: 0.2 }}
             className="flex flex-1 flex-col gap-4"
           >
-            <PhaseBody {...ctx} />
+            {String(view.kind).startsWith('l-') ? (
+              <LeiriPlayer
+                uid={uid}
+                me={me}
+                players={players}
+                view={view}
+                teams={teams ?? []}
+                secret={secret}
+                minun={!!state.input && inAudience(audience, uid, me.alive)}
+                canAnswer={canAnswer}
+                sent={sent}
+                send={send}
+                error={error}
+              />
+            ) : (
+              <PhaseBody {...ctx} />
+            )}
           </motion.div>
         </AnimatePresence>
       </main>
@@ -134,6 +158,16 @@ function PhaseBody(ctx: Ctx) {
       );
     case 'intro': {
       const m = t.modes[view.mode as keyof typeof t.modes];
+      if (onLeiripeli(view.mode as ModeId)) {
+        const teema = TEEMAT[view.mode as LeiriModeId];
+        return (
+          <Big>
+            <span className="grid h-44 w-44 place-items-center rounded-full" style={{ background: teema.valo, color: teema.tumma }}><Ikoni n={teema.merkki} className="h-28 w-28" /></span>
+            <div className="font-display text-2xl leading-tight font-extrabold">{m.name}</div>
+            <div className="text-lg leading-snug font-medium text-white/90">{m.rule}</div>
+          </Big>
+        );
+      }
       return (
         <Big>
           {view.final && <div className="text-accent2 font-black tracking-widest">{t.common.final}</div>}
@@ -570,6 +604,16 @@ function ResultView({ ctx }: { ctx: Ctx }) {
     }
     case 'scoreboard':
     case 'podium': {
+      const leiri = (view.teams as { id: string; name: string; rank: number; delta: number; color: string }[] | undefined)?.find((r) => r.id === ctx.me.team);
+      if (leiri)
+        return (
+          <Big>
+            <Teltta color={leiri.color} size={120} />
+            <div className="text-4xl font-black">{leiri.name}: {leiri.rank}.</div>
+            {view.kind === 'scoreboard' && <Delta n={leiri.delta} className="text-2xl" />}
+            <div className="text-5xl font-black tabular-nums">{ctx.me.score.toLocaleString('fi-FI')}</div>
+          </Big>
+        );
       const row = (view.ranking as { uid: string; rank: number; delta: number }[]).find((r) => r.uid === uid);
       return (
         <Big>

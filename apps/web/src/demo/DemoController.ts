@@ -3,10 +3,12 @@ import {
   answerKey,
   botAnswer,
   createGame,
+  currentMode,
   inAudience,
   isPhaseComplete,
   isSuspicious,
   moderate,
+  naytetyt,
   rematch as rematchGame,
   removePlayer,
   syncPlayers,
@@ -18,8 +20,9 @@ import {
   type TimedInput,
   type Uid,
 } from '@halina/engine';
-import type { FreeText, HostLike, RawInput } from '../host/controller.ts';
+import type { FreeText, HostLike, RawInput, StartOptions } from '../host/controller.ts';
 import { AVATAR_IDS, lobbyState, type PlayerRow, type StateRow } from '../lib/shared.ts';
+import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 
 export const ME = 'me';
 const BOT_NAMES = ['Botti Aino', 'Botti Eetu', 'Botti Siiri', 'Botti Onni', 'Botti Venla', 'Botti Leevi', 'Botti Helmi', 'Botti Topi'];
@@ -46,6 +49,9 @@ export class DemoController implements HostLike {
   private timers: ReturnType<typeof setTimeout>[] = [];
   private loop: ReturnType<typeof setInterval>;
   private lastInputAt = 0;
+  private joulu = false;
+  /** laitteet, joiden puolesta botti ei vastaa (demossa itse ohjattu laite) */
+  ohjattu = new Set<Uid>();
 
   constructor(opts: { me?: { name: string; avatar: string }; bots: number; accuracy?: number; code?: string }) {
     this.code = opts.code ?? 'DEMO';
@@ -76,9 +82,9 @@ export class DemoController implements HostLike {
   }
 
   /** Etäpelaaja liittyi, vaihtoi nimeä tai yhteys katkesi/palasi. */
-  upsertPlayer(uid: Uid, info: { name: string; avatar: string }, connected: boolean) {
+  upsertPlayer(uid: Uid, info: { name: string; avatar: string; team?: string }, connected: boolean) {
     const cur = this.roster[uid];
-    if (cur && cur.name === info.name && cur.avatar === info.avatar && cur.connected === connected) return;
+    if (cur && cur.name === info.name && cur.avatar === info.avatar && cur.connected === connected && (!info.team || cur.team === info.team)) return;
     this.roster = {
       ...this.roster,
       [uid]: cur ? { ...cur, ...info, connected } : { ...info, score: 0, alive: true, connected, joinedAt: Date.now() },
@@ -86,7 +92,7 @@ export class DemoController implements HostLike {
     if (this.game) {
       this.game = syncPlayers(
         this.game,
-        Object.fromEntries(Object.entries(this.roster).map(([u, r]) => [u, { name: r.name, avatar: r.avatar, connected: r.connected !== false }])),
+        Object.fromEntries(Object.entries(this.roster).map(([u, r]) => [u, { name: r.name, avatar: r.avatar, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }])),
       );
     }
     this.emit();
@@ -146,18 +152,46 @@ export class DemoController implements HostLike {
     const key = answerKey(g);
     for (const p of Object.values(g.players)) {
       if (!p.uid.startsWith('bot') || !inAudience(phase.audience, p)) continue;
-      const delay = Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
-      const fire = () => {
-        if (this.state?.stepKey !== step || !this.game) return;
-        if (this.state.paused) {
-          this.timers.push(setTimeout(fire, 500));
-          return;
-        }
-        const me = this.game.players[p.uid];
-        if (!me) return;
-        this.input(p.uid, botAnswer(phase.input!, phase.view, p.uid, me.score, key, this.accuracy));
-      };
-      this.timers.push(setTimeout(fire, delay));
+      // ilman aikarajaa botit miettivät hetken, jotta ihminen ehtii ottaa laitteen itselleen
+      const delay = phase.view.kind === 'l-koe' ? 12_000 + Math.random() * 2000 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
+      this.bottiVastaa(p.uid, step, key, delay);
+    }
+  }
+
+  private bottiVastaa(uid: Uid, step: string, key: unknown, delay: number) {
+    const fire = () => {
+      const phase = this.game?.phase;
+      if (this.state?.stepKey !== step || !this.game || !phase?.input) return;
+      if (this.state.paused) {
+        this.timers.push(setTimeout(fire, 500));
+        return;
+      }
+      const me = this.game.players[uid];
+      if (!me || this.ohjattu.has(uid) || this.inputs[uid]) return;
+      this.input(uid, botAnswer(phase.input, phase.view, uid, me.score, key, this.accuracy));
+    };
+    this.timers.push(setTimeout(fire, delay));
+  }
+
+  /** Vastaa heti kaikkien puuttuvien laitteiden puolesta (selaintestit). */
+  vastaaHeti() {
+    const g = this.game;
+    if (!g?.phase?.input) return;
+    const key = answerKey(g);
+    for (const p of Object.values(g.players)) {
+      if (inAudience(g.phase.audience, p) && !this.inputs[p.uid]) this.input(p.uid, botAnswer(g.phase.input, g.phase.view, p.uid, p.score, key, this.accuracy));
+    }
+  }
+
+  /** Valitsee laitteet, joita ihminen ohjaa. Vapautunut laite siirtyy takaisin botille. */
+  ohjaa(uids: Uid[]) {
+    const vapautuvat = [...this.ohjattu].filter((u) => !uids.includes(u));
+    this.ohjattu = new Set(uids);
+    const g = this.game;
+    if (!g?.phase?.input) return;
+    const key = answerKey(g);
+    for (const u of vapautuvat) {
+      if (g.players[u] && inAudience(g.phase.audience, g.players[u])) this.bottiVastaa(u, stepKey(g), key, 2500 + Math.random() * 2500);
     }
   }
 
@@ -199,7 +233,8 @@ export class DemoController implements HostLike {
     if (!this.game) return;
     const started = this.state?.startedAt ?? 0;
     const timed: Record<Uid, TimedInput> = {};
-    for (const [uid, inp] of Object.entries(this.inputs)) timed[uid] = { value: inp.value, ms: Math.max(0, inp.at - started) };
+    const mode = currentMode(this.game);
+    for (const [uid, inp] of Object.entries(this.inputs)) if (!this.hiddenTexts.has(uid) || mode?.moderate) timed[uid] = { value: inp.value, ms: Math.max(0, inp.at - started) };
     try {
       this.write(advance(this.game, timed));
     } catch (e) {
@@ -214,6 +249,7 @@ export class DemoController implements HostLike {
     const phase = g.phase!;
     const now = this.now();
     this.game = g;
+    if (g.teams?.length) lisaaNahdyt(naytetyt(g));
     this.inputs = {};
     this.reviewed = new Set();
     this.hiddenTexts = new Set();
@@ -229,11 +265,11 @@ export class DemoController implements HostLike {
       durationMs: phase.durationMs,
       paused: false,
       remainingMs: 0,
-      data: JSON.stringify({ view: phase.view, audience: phase.audience }),
+      data: JSON.stringify({ view: phase.view, audience: phase.audience, ...(g.teams?.length ? { teams: g.teams } : {}) }),
     };
     const roster = { ...this.roster };
     for (const p of Object.values(g.players)) {
-      if (roster[p.uid]) roster[p.uid] = { ...roster[p.uid], score: p.score, alive: p.alive };
+      if (roster[p.uid]) roster[p.uid] = { ...roster[p.uid], score: p.score, alive: p.alive, ...(p.team ? { team: p.team } : {}) };
     }
     this.roster = roster;
     this.scheduleBots(g);
@@ -244,13 +280,23 @@ export class DemoController implements HostLike {
 
   private players() {
     return Object.fromEntries(
-      Object.entries(this.roster).map(([uid, r]) => [uid, { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: true }]),
+      Object.entries(this.roster).map(([uid, r]) => [uid, { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }]),
     );
   }
 
-  async start(plan: PlanItem[], pack: QuestionPack, speed = 1) {
+  async setTeam(uid: Uid, team: string) {
+    const cur = this.roster[uid];
+    if (cur) this.upsertPlayer(uid, { name: cur.name, avatar: cur.avatar, team }, cur.connected !== false);
+  }
+
+  secretFor(uid: Uid): Record<string, unknown> | null {
+    return this.game?.phase?.secrets?.[uid] ?? null;
+  }
+
+  async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     this.pack = pack;
-    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed });
+    this.joulu = !!opts.joulu;
+    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, joulu: opts.joulu, nahdyt: lueNahdyt() });
     await this.next();
   }
 
@@ -283,14 +329,14 @@ export class DemoController implements HostLike {
     this.reviewed.add(uid);
     this.game = moderate(this.game, uid);
     if (this.state && this.game.phase) {
-      this.state = { ...this.state, data: JSON.stringify({ view: this.game.phase.view, audience: this.game.phase.audience }) };
+      this.state = { ...this.state, data: JSON.stringify({ view: this.game.phase.view, audience: this.game.phase.audience, ...(this.game.teams?.length ? { teams: this.game.teams } : {}) }) };
     }
     this.emit();
   }
 
   async rematch() {
     if (!this.game || !this.pack) return;
-    this.game = rematchGame({ ...this.game, players: this.players() }, this.pack);
+    this.game = rematchGame({ ...this.game, players: this.players() }, this.pack, undefined, undefined, this.joulu, lueNahdyt());
     await this.next();
   }
 

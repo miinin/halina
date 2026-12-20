@@ -14,6 +14,8 @@ function lanAddress(): string {
 export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
   server: { port: 5173, strictPort: true },
+  // dist-demo/ sisältää valmiin HTML-tiedoston, jota riippuvuushaku ei saa lukea
+  optimizeDeps: { entries: ['index.html'] },
   define: {
     __LAN_ORIGIN__: JSON.stringify(
       command === 'serve' && process.argv.includes('--host') ? `http://${lanAddress()}:5173` : '',

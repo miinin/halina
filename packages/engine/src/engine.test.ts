@@ -423,7 +423,8 @@ describe('Kaksintaistelu', () => {
 
 describe('peli kokonaisuutena', () => {
   it('kaikki illan pohjat pelattavissa loppuun', () => {
-    for (const t of PLAN_TEMPLATES) {
+    // leiri-illat testataan tiedostossa leiri.test.ts (tarvitsevat oman sisältönsä)
+    for (const t of PLAN_TEMPLATES.filter((x) => !x.id.startsWith('leirit'))) {
       const g = playThrough(game(t.plan, 6));
       expect(g.stage).toBe('podium');
       expect(g.skipped).toEqual([]);

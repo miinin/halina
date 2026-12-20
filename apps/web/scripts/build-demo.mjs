@@ -2,8 +2,9 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const dir = new URL('..', import.meta.url).pathname;
+const dir = fileURLToPath(new URL('..', import.meta.url));
 execSync('npx vite build --config vite.demo.config.ts', { cwd: dir, stdio: 'inherit' });
 const out = join(dir, 'dist-demo');
 let html = readFileSync(join(out, 'demo.html'), 'utf8');

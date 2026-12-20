@@ -1,0 +1,33 @@
+import { AUTOMAATTI, isMuted } from './sound.ts';
+
+/**
+ * Ääneen lukeminen selaimen omalla puhesynteesillä. Toimii, jos laitteessa on suomenkielinen ääni;
+ * muulla kielellä ei lueta, koska suomi kuulostaisi siltä käsittämättömältä.
+ */
+const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+
+export function finnishVoice(): SpeechSynthesisVoice | null {
+  const all = synth?.getVoices() ?? [];
+  const fi = all.filter((v) => v.lang.toLowerCase().startsWith('fi'));
+  return fi.find((v) => /natural|online|premium|enhanced/i.test(v.name)) ?? fi[0] ?? null;
+}
+// Chrome lataa äänet vasta pyydettäessä
+synth?.getVoices();
+
+const siisti = (s: string) => s.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/[”"]/g, '').replace(/–/g, ', ').replace(/\+/g, ' ja ');
+
+export function speak(text: string | undefined, force = false) {
+  if (AUTOMAATTI || !synth || !text || (!force && isMuted())) return;
+  const voice = finnishVoice();
+  if (!voice) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(siisti(text));
+  u.voice = voice;
+  u.lang = voice.lang;
+  u.rate = 0.95;
+  synth.speak(u);
+}
+
+export function stopSpeaking() {
+  synth?.cancel();
+}

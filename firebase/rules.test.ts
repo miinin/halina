@@ -16,7 +16,7 @@ afterAll(() => env.cleanup());
 
 const db = (uid: string | null) => (uid ? env.authenticatedContext(uid).database() : env.unauthenticatedContext().database());
 
-async function seedRoom(phase: { stepKey: string; paused?: boolean; deadline?: number } = { stepKey: 's1' }) {
+async function seedRoom(phase: { stepKey: string; paused?: boolean; deadline?: number; durationMs?: number; input?: string } = { stepKey: 's1' }) {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const d = ctx.database();
     await set(ref(d), {
@@ -24,7 +24,8 @@ async function seedRoom(phase: { stepKey: string; paused?: boolean; deadline?: n
       rooms: {
         [CODE]: {
           meta: { hostUid: 'host', status: 'playing' },
-          state: { stepKey: phase.stepKey, paused: phase.paused ?? false, deadline: phase.deadline ?? Date.now() + 30_000 },
+          state: { stepKey: phase.stepKey, paused: phase.paused ?? false, deadline: phase.deadline ?? Date.now() + 30_000, durationMs: phase.durationMs ?? 30_000, input: phase.input ?? 'mc' },
+          secret: { alice: { stepKey: phase.stepKey, data: '{"title":"Hevonen hississä"}' } },
           players: { alice: { name: 'Alice', avatar: 'fox', score: 100, alive: true, connected: true } },
         },
       },
@@ -85,8 +86,8 @@ describe('pelaajat', () => {
   it('toisen pelaajan riviä ei voi muokata', async () => {
     await assertFails(update(ref(db('bob'), `rooms/${CODE}/players/alice`), { name: 'Hölmö' }));
   });
-  it('nimi 1–12 merkkiä', async () => {
-    await assertFails(set(ref(db('bob'), `rooms/${CODE}/players/bob`), { name: 'x'.repeat(13), avatar: 'cat', score: 0, alive: true }));
+  it('nimi 1–24 merkkiä', async () => {
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/players/bob`), { name: 'x'.repeat(25), avatar: 'cat', score: 0, alive: true }));
     await assertFails(set(ref(db('bob'), `rooms/${CODE}/players/bob`), { name: '', avatar: 'cat', score: 0, alive: true }));
   });
   it('poistettu pelaaja ei voi palata', async () => {
@@ -96,6 +97,22 @@ describe('pelaajat', () => {
   it('host voi asettaa pisteet ja poistaa pelaajan', async () => {
     await assertSucceeds(update(ref(db('host'), `rooms/${CODE}/players/alice`), { score: 1234, alive: false }));
     await assertSucceeds(remove(ref(db('host'), `rooms/${CODE}/players/alice`)));
+  });
+});
+
+describe('leirit', () => {
+  it('laite valitsee leirinsä', async () => {
+    await assertSucceeds(set(ref(db('bob'), `rooms/${CODE}/players/bob`), { name: 'Bob', avatar: 'cat', score: 0, alive: true, connected: true, team: 'miehet' }));
+    await assertFails(update(ref(db('bob'), `rooms/${CODE}/players/bob`), { team: 'x'.repeat(17) }));
+    await assertFails(update(ref(db('bob'), `rooms/${CODE}/players/alice`), { team: 'miehet' }));
+    await assertSucceeds(update(ref(db('host'), `rooms/${CODE}/players/alice`), { team: 'lapset' }));
+  });
+  it('salaisen kortin näkee vain oma laite, ja sen kirjoittaa vain host', async () => {
+    await assertSucceeds(get(ref(db('alice'), `rooms/${CODE}/secret/alice`)));
+    await assertFails(get(ref(db('bob'), `rooms/${CODE}/secret/alice`)));
+    await assertFails(get(ref(db('bob'), `rooms/${CODE}/secret`)));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/secret/alice`), { stepKey: 's1', data: '{}' }));
+    await assertSucceeds(set(ref(db('host'), `rooms/${CODE}/secret/bob`), { stepKey: 's1', data: '{}' }));
   });
 });
 
@@ -124,6 +141,20 @@ describe('syötteet', () => {
   });
   it('vapaateksti enintään 60 merkkiä', async () => {
     await assertFails(set(ref(db('alice'), `rooms/${CODE}/inputs/s1/alice`), input('x'.repeat(61))));
+  });
+  it('piirros saa olla pitkä, mutta vain piirtämisvaiheessa', async () => {
+    const kuva = `0${'7f'.repeat(5000)}`;
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/inputs/s1/alice`), input(kuva)));
+    await seedRoom({ stepKey: 's1', input: 'draw' });
+    await assertSucceeds(set(ref(db('alice'), `rooms/${CODE}/inputs/s1/alice`), input(kuva)));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/inputs/s1/alice`), input('0'.repeat(12_001))));
+  });
+  it('leiripelien vaiheissa ei ole aikarajaa', async () => {
+    await seedRoom({ stepKey: 's1', deadline: 0, durationMs: 0 });
+    await assertSucceeds(set(ref(db('alice'), `rooms/${CODE}/inputs/s1/alice`), input(1)));
+  });
+  it('kaikki leiripelien vastausmuodot kelpaavat', async () => {
+    for (const v of [true, [24.94, 60.17], { d: 'k1', s: 't1' }, 'vaihda', 1324]) await assertSucceeds(set(ref(db('alice'), `rooms/${CODE}/inputs/s1/alice`), input(v)));
   });
   it('muut eivät näe toistensa syötteitä, host näkee', async () => {
     await set(ref(db('alice'), `rooms/${CODE}/inputs/s1/alice`), input('salainen bluffi'));
