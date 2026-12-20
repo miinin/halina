@@ -3,9 +3,11 @@ import {
   advance,
   answerKey,
   createGame,
+  currentMode,
   isPhaseComplete,
   isSuspicious,
   moderate,
+  naytetyt,
   rematch as rematchGame,
   removePlayer,
   syncPlayers,
@@ -18,7 +20,8 @@ import {
   type Uid,
 } from '@halina/engine';
 import { serverClock } from '../lib/hooks.ts';
-import { lobbyState, paths, reserveCode, ROOM_TTL_MS, type PlayerRow, type StateRow } from '../lib/room.ts';
+import { lobbyState, paths, reserveCode, ROOM_TTL_MS, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
+import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 
 export interface RawInput {
   value: unknown;
@@ -34,6 +37,10 @@ export interface FreeText {
   text: string;
   flagged: boolean;
   hidden: boolean;
+}
+
+export interface StartOptions {
+  joulu?: boolean;
 }
 
 /** Mitä ison näytön näkymät tarvitsevat: toteutuu sekä Firebase-hostilla että demolla. */
@@ -53,7 +60,8 @@ export interface HostLike {
   rematch(): Promise<void>;
   toLobby(): Promise<void>;
   kick(uid: Uid): Promise<void>;
-  start(plan: PlanItem[], pack: QuestionPack, speed?: number): Promise<void>;
+  start(plan: PlanItem[], pack: QuestionPack, speed?: number, opts?: StartOptions): Promise<void>;
+  setTeam(uid: Uid, team: string): Promise<void>;
   freeTexts(): FreeText[];
   markReviewed(uid: Uid): void;
   hideText(uid: Uid): Promise<void>;
@@ -83,6 +91,7 @@ export class HostController implements HostLike {
   private feedbackSent: Record<Uid, string> = {};
   private answeredSent = '';
   private clock;
+  private joulu = false;
 
   private constructor(
     readonly db: Database,
@@ -165,7 +174,7 @@ export class HostController implements HostLike {
           this.game = syncPlayers(
             this.game,
             Object.fromEntries(
-              Object.entries(this.roster).map(([uid, r]) => [uid, { name: r.name, avatar: r.avatar, connected: r.connected !== false }]),
+              Object.entries(this.roster).map(([uid, r]) => [uid, { name: r.name, avatar: r.avatar, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }]),
             ),
           );
         }
@@ -294,7 +303,10 @@ export class HostController implements HostLike {
   private timedInputs(): Record<Uid, TimedInput> {
     const started = this.state?.startedAt ?? 0;
     const out: Record<Uid, TimedInput> = {};
+    const mode = this.game && currentMode(this.game);
     for (const [uid, inp] of Object.entries(this.inputs)) {
+      // piilotettu teksti: Bluffi korvaa sen itse, muissa peleissä vastaus jää pois
+      if (this.hiddenTexts.has(uid) && !mode?.moderate) continue;
       out[uid] = { value: inp.value, ms: Math.max(0, (Number(inp.at) || started) - started) };
     }
     return out;
@@ -329,7 +341,7 @@ export class HostController implements HostLike {
       durationMs: phase.durationMs,
       paused: false,
       remainingMs: 0,
-      data: JSON.stringify({ view: phase.view, audience: phase.audience }),
+      data: JSON.stringify({ view: phase.view, audience: phase.audience, ...(g.teams?.length ? { teams: g.teams } : {}) }),
     };
     const c = this.code;
     const updates: Record<string, unknown> = {
@@ -337,6 +349,9 @@ export class HostController implements HostLike {
       [paths.progress(c)]: { stepKey: state.stepKey },
       [`rooms/${c}/inputs`]: null,
       [`rooms/${c}/feedback`]: null,
+      [`rooms/${c}/secret`]: phase.secrets
+        ? Object.fromEntries(Object.entries(phase.secrets).map(([u, x]) => [u, { stepKey: state.stepKey, data: JSON.stringify(x) } satisfies SecretRow]))
+        : null,
       [`${paths.meta(c)}/status`]: g.stage === 'podium' ? 'finished' : 'playing',
       [`${paths.hostOnly(c)}/gameJson`]: JSON.stringify(g),
       [`${paths.hostOnly(c)}/answerKey`]: { stepKey: state.stepKey, value: JSON.stringify(answerKey(g)) },
@@ -345,23 +360,30 @@ export class HostController implements HostLike {
       if (!this.roster[p.uid]) continue;
       updates[`${paths.player(c, p.uid)}/score`] = p.score;
       updates[`${paths.player(c, p.uid)}/alive`] = p.alive;
+      if (p.team) updates[`${paths.player(c, p.uid)}/team`] = p.team;
     }
     this.game = g;
+    if (g.teams?.length) lisaaNahdyt(naytetyt(g));
     await update(ref(this.db), updates);
   }
 
   // ---------- hostin toiminnot ----------
 
-  async start(plan: PlanItem[], pack: QuestionPack, speed = 1) {
+  async setTeam(uid: Uid, team: string) {
+    await update(ref(this.db, paths.player(this.code, uid)), { team });
+  }
+
+  async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     const players = Object.fromEntries(
       Object.entries(this.roster).map(([uid, r]) => [
         uid,
-        { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false },
+        { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) },
       ]),
     );
     this.pack = pack;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
-    this.game = createGame({ seed, plan, pack, players, speed });
+    this.game = createGame({ seed, plan, pack, players, speed, joulu: opts.joulu, nahdyt: lueNahdyt() });
+    this.joulu = !!opts.joulu;
     await set(ref(this.db, `${paths.hostOnly(this.code)}/packJson`), JSON.stringify(pack));
     await this.next();
   }
@@ -397,7 +419,7 @@ export class HostController implements HostLike {
     this.game = g;
     const updates: Record<string, unknown> = { [`${paths.hostOnly(this.code)}/gameJson`]: JSON.stringify(g) };
     if (this.state && g.phase) {
-      updates[`${paths.state(this.code)}/data`] = JSON.stringify({ view: g.phase.view, audience: g.phase.audience });
+      updates[`${paths.state(this.code)}/data`] = JSON.stringify({ view: g.phase.view, audience: g.phase.audience, ...(g.teams?.length ? { teams: g.teams } : {}) });
     }
     await update(ref(this.db), updates);
     this.emit();
@@ -406,9 +428,9 @@ export class HostController implements HostLike {
   async rematch() {
     if (!this.game || !this.pack) return;
     const players = Object.fromEntries(
-      Object.entries(this.roster).map(([uid, r]) => [uid, { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false }]),
+      Object.entries(this.roster).map(([uid, r]) => [uid, { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }]),
     );
-    const fresh = rematchGame({ ...this.game, players }, this.pack);
+    const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, this.joulu, lueNahdyt());
     this.game = fresh;
     await this.next();
   }
@@ -419,6 +441,7 @@ export class HostController implements HostLike {
       [paths.state(this.code)]: lobbyState(),
       [paths.progress(this.code)]: null,
       [`rooms/${this.code}/inputs`]: null,
+      [`rooms/${this.code}/secret`]: null,
       [`${paths.meta(this.code)}/status`]: 'lobby',
       [`${paths.hostOnly(this.code)}/gameJson`]: null,
     };

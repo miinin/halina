@@ -42,12 +42,15 @@ export interface Broadcast {
   roster: Record<string, PlayerRow>;
   feedback: Record<string, string>;
   kicked: string[];
+  /** laitekohtaiset kortit. Testikanava on kaikille yhteinen, joten oikea salaisuus vaatii Firebase-version. */
+  secrets?: Record<string, Record<string, unknown>>;
 }
 
 export interface PlayerPresence {
   cid: string;
   name: string;
   avatar: string;
+  team?: string;
   inp: { s: string; v: unknown } | null;
 }
 

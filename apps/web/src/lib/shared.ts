@@ -1,4 +1,4 @@
-import type { Audience, InputKind, PhaseView } from '@halina/engine';
+import type { Audience, InputKind, PhaseView, Team } from '@halina/engine';
 
 /** Firebase-vapaat tyypit ja apurit (käytössä myös demossa). */
 /** Pelaajan tunnusväri (vanhat id:t säilyvät, jotta tallennetut valinnat toimivat). */
@@ -15,6 +15,8 @@ export interface PlayerRow {
   alive: boolean;
   connected?: boolean;
   joinedAt?: number;
+  /** leirin tunnus (leiripelit) */
+  team?: string;
 }
 
 export interface Meta {
@@ -43,6 +45,22 @@ export interface StateRow {
 export interface PublicPhase {
   view: PhaseView;
   audience: Audience;
+  /** leirit, jos illassa on leiripelejä */
+  teams?: Team[];
+}
+
+/** Vain yhdelle laitteelle näkyvä kortti. JSON-merkkijonona samasta syystä kuin StateRow.data. */
+export interface SecretRow {
+  stepKey: string;
+  data: string;
+}
+export function parseSecret(s: SecretRow | null | undefined, step: string): Record<string, unknown> | null {
+  if (!s || s.stepKey !== step) return null;
+  try {
+    return JSON.parse(s.data) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
 }
 
 export function parsePhase(s: StateRow | null): PublicPhase {

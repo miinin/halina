@@ -38,7 +38,7 @@ export class RoomHost extends DemoController {
         const cid = pr.cid.slice(0, 32);
         if (this.kicked.has(cid)) continue;
         this.peerToCid.set(p.peer, cid);
-        this.upsertPlayer(cid, { name: pr.name.trim().slice(0, 12), avatar: String(pr.avatar ?? 'fox').slice(0, 24) }, true);
+        this.upsertPlayer(cid, { name: pr.name.trim().slice(0, 24), avatar: String(pr.avatar ?? 'fox').slice(0, 24), ...(typeof pr.team === 'string' ? { team: pr.team.slice(0, 16) } : {}) }, true);
         const inp = pr.inp;
         if (inp && inp.s === this.state?.stepKey) {
           const key = `${inp.s}:${JSON.stringify(inp.v)}`;
@@ -71,7 +71,7 @@ export class RoomHost extends DemoController {
       const r = this.feedback(uid);
       if (r) feedback[uid] = r;
     }
-    return { h: this.session, code: this.code, state: this.state!, roster: this.roster, feedback, kicked: [...this.kicked] };
+    return { h: this.session, code: this.code, state: this.state!, roster: this.roster, feedback, kicked: [...this.kicked], secrets: this.game?.phase?.secrets ?? {} };
   }
 
   private schedule() {

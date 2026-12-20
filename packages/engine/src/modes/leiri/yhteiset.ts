@@ -1,0 +1,128 @@
+import type { GameMode, InputKind, Level, PhaseSpec, PhaseView, QuestionNeeds, Rng, RoundContext, Team, TimedInput, Uid, Validation } from '../../types.ts';
+import { isInt, normalizeText } from '../../util.ts';
+
+/** Oletusleirit. Nimet ja tasot voi vaihtaa peliä luotaessa. */
+export const LEIRIT: Team[] = [
+  { id: 'lapset', name: 'Lapset', color: '#ffb931', level: 'kids' },
+  { id: 'miehet', name: 'Miehet', color: '#58cbe0', level: 'adults' },
+  { id: 'naiset', name: 'Naiset', color: '#ff7f95', level: 'adults' },
+];
+
+export const TAYSI = 100;
+export const PUOLIKAS = 50;
+
+export const eiKysymyksia = (): QuestionNeeds => ({ classic: 0, estimate: 0, bluff: 0 });
+
+/** Leirin yhdistetyt laitteet vakiojärjestyksessä. */
+export function laitteet(ctx: RoundContext, team: string): Uid[] {
+  return Object.values(ctx.players)
+    .filter((p) => p.team === team && p.connected)
+    .map((p) => p.uid)
+    .sort();
+}
+
+/** Leirit, joilla on ainakin yksi laite. */
+export function mukana(ctx: RoundContext): Team[] {
+  return ctx.teams.filter((t) => laitteet(ctx, t.id).length > 0);
+}
+
+/** Leirin vuorossa oleva laite: vuoro kiertää, kun laitteita on kaksi. */
+export function vuorossa(ctx: RoundContext, team: string, n: number): Uid | undefined {
+  const d = laitteet(ctx, team);
+  return d.length ? d[n % d.length] : undefined;
+}
+
+export function leiri(ctx: RoundContext, uid: Uid): Team | undefined {
+  return ctx.teams.find((t) => t.id === ctx.players[uid]?.team);
+}
+
+/** Osuus leirin laitteista, joille ehto täyttyy. Näin laitteiden määrä ei vaikuta pisteisiin. */
+export function osuus(ctx: RoundContext, team: string, ok: (uid: Uid) => boolean): number {
+  const d = laitteet(ctx, team);
+  return d.length ? d.filter(ok).length / d.length : 0;
+}
+
+/** Pisteet pyöristetään kymmeniin. */
+export const pisteet = (share: number, full = TAYSI) => Math.round((share * full) / 10) * 10;
+
+export interface LeiriTulos {
+  team: string;
+  points: number;
+  note?: string;
+}
+
+export function tulosrivit(ctx: RoundContext, deltas: Record<string, number>, notes: Record<string, string> = {}): LeiriTulos[] {
+  return mukana(ctx).map((t) => ({ team: t.id, points: deltas[t.id] ?? 0, ...(notes[t.id] ? { note: notes[t.id] } : {}) }));
+}
+
+/**
+ * Leiripelien vaihe. Aikarajaa ei ole (durationMs 0), ellei `ms` ole annettu:
+ * vastausvaihe päättyy, kun kaikki ovat vastanneet, muut vaiheet isännän Jatka-napista.
+ * `say` on teksti, jonka iso näyttö lukee ääneen.
+ */
+export function vaihe(
+  name: string,
+  view: PhaseView,
+  opts: { input?: InputKind; audience?: PhaseSpec['audience']; ms?: number; secrets?: PhaseSpec['secrets'] } = {},
+): PhaseSpec {
+  return {
+    name,
+    durationMs: opts.ms ?? 0,
+    input: opts.input ?? null,
+    audience: opts.audience ?? 'all',
+    view,
+    ...(opts.secrets ? { secrets: opts.secrets } : {}),
+  };
+}
+
+export const hyvaksy = <T>(value: T): Validation<T> => ({ ok: true, value });
+export const hylkaa = (reason: 'invalid' | 'no-input' | 'empty' | 'too-long' | 'too-close' | 'own-team' | 'self-vote'): Validation<never> => ({ ok: false, reason });
+
+export const valinta = (raw: unknown, n: number): Validation => (isInt(raw) && raw >= 0 && raw < n ? hyvaksy(raw) : hylkaa('invalid'));
+
+export function teksti(raw: unknown, max = 40): Validation<string> {
+  if (typeof raw !== 'string' || !raw.trim()) return hylkaa('empty');
+  return raw.trim().length > max ? hylkaa('too-long') : hyvaksy(raw.trim());
+}
+
+/** Sama kirjoitusasu kaikille: ensimmäinen kirjain isolla, muut pienellä, ei loppupistettä. Näin tyyli ei paljasta kirjoittajaa. */
+export function muotoile(s: string): string {
+  const x = s.replace(/\s+/g, ' ').trim().replace(/[\s.!,…]+$/u, '').toLocaleLowerCase('fi');
+  return x.charAt(0).toLocaleUpperCase('fi') + x.slice(1);
+}
+
+export const sama = (a: string, b: string) => normalizeText(a) === normalizeText(b);
+
+/** Sekoittaa vaihtoehdot ja pitää kuvat ja oikean vastauksen mukana. */
+export function sekoita<T extends { options: string[]; pics?: string[]; correct: number }>(q: T, rng: Rng): T {
+  const order = rng.shuffle(q.options.map((_, i) => i));
+  return {
+    ...q,
+    options: order.map((i) => q.options[i]),
+    ...(q.pics ? { pics: order.map((i) => q.pics![i]) } : {}),
+    correct: order.indexOf(q.correct),
+  };
+}
+
+/** Poistaa ja palauttaa ensimmäisen ehdon täyttävän (tai muuten ensimmäisen) alkion. */
+export function poimi<T>(arr: T[], ok: (x: T) => boolean): T | undefined {
+  const i = arr.findIndex(ok);
+  return arr.splice(i < 0 ? 0 : i, 1)[0];
+}
+
+export const sopii = (f: Level | 'all', t: Team) => f === 'all' || f === t.level;
+
+export const arvo = (inputs: Record<Uid, TimedInput>, uid: Uid): unknown => inputs[uid]?.value;
+
+/**
+ * Bottien vastaukset kulkevat answerKeyn kautta ({ bots: { uid: vastaus } }), joten sama
+ * ratkaisu toimii selaindemossa ja emulaattoribottien kanssa.
+ */
+export function bottiavain<S>(bot: (s: S, phase: PhaseSpec, uid: Uid, ctx: RoundContext) => unknown): NonNullable<GameMode<S>['answerKey']> {
+  return (s, phase, ctx) => {
+    if (!phase.input) return null;
+    const a = phase.audience;
+    const uids = Object.keys(ctx.players).filter((u) => a === 'all' || a === 'alive' || a.includes(u));
+    return { bots: Object.fromEntries(uids.map((u) => [u, bot(s, phase, u, ctx)])) };
+  };
+}

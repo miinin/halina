@@ -1,9 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { expectedResponders, validateInput, type Player } from '@halina/engine';
+import { expectedResponders, onLeiripeli, validateInput, type LeiriModeId, type Player } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon, Sym } from '../components/icons.tsx';
 import { Avatar, Delta, OptionTile, PlayerChip, Pop, TimerBar } from '../components/ui.tsx';
+import { Laite, leiritOf } from '../leiri/osat.tsx';
+import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
+import { LeiriIntro, LeiriStage, LeiriTilanne } from '../leiri/LeiriStage.tsx';
+import { speak } from '../lib/speech.ts';
 import type { HostLike as HostController } from './controller.ts';
 
 type V = Record<string, any>;
@@ -33,41 +37,72 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   const elapsed = s ? (s.paused ? s.durationMs - s.remainingMs : now - s.startedAt) : 0;
   const ctx: StageCtx = { view, players: g.players, elapsed, ctrl };
   const mode = g.plan[g.roundIndex]?.mode;
+  const leiri = g.teams?.length > 0;
 
+  const step = s?.stepKey;
+  useEffect(() => {
+    if (leiri) speak(sanottava(view));
+    // luetaan kerran vaihetta kohti
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, leiri]);
+
+  const intro = view.kind === 'intro';
+  const maisema: MaisemaId = mode && onLeiripeli(mode) && g.stage !== 'podium' && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
   return (
-    <main className="relative flex flex-1 flex-col gap-4 px-8 pt-6 pb-24">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-white/60 md:text-xl">
-        <span className="font-black text-white">{t.appName}</span>
-        {mode && g.stage !== 'podium' && (
-          <span>
-            {t.common.round(g.roundIndex, g.plan.length)} · <span className="font-bold text-white">{t.modes[mode].name}</span>
-          </span>
-        )}
-        {typeof view.index === 'number' && <span>{t.common.question(view.index, view.total)}</span>}
-        {typeof view.duelIndex === 'number' && <span>{t.common.duel(view.duelIndex, view.total)}</span>}
-        <span className="ml-auto rounded-xl bg-white/10 px-4 py-1 font-black tracking-widest text-accent">{ctrl.code}</span>
-      </header>
-      {s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
-      {s?.paused && (
-        <div className="absolute inset-x-0 top-28 z-20 mx-auto w-fit rounded-2xl bg-accent px-8 py-3 text-xl md:text-3xl font-black text-ink shadow-xl">
-          <Icon.pause /> {t.common.paused}
+    <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
+      {leiri && (
+        <div className="absolute inset-0 -z-10 overflow-hidden">
+          <Maisema key={maisema} id={maisema} aurinko={!(intro && maisema !== 'leiri')} himmea={intro || view.teams ? 0.12 : 0.46} />
         </div>
       )}
-      <AnimatePresence mode="wait">
-        <motion.section
-          key={s?.stepKey}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -24 }}
-          transition={{ duration: 0.3 }}
-          className="flex flex-1 flex-col"
-        >
-          <View {...ctx} />
-        </motion.section>
-      </AnimatePresence>
-      {g.phase?.input && <Answered ctrl={ctrl} />}
-    </main>
+      <main className={`relative flex flex-1 flex-col gap-4 px-8 pt-5 ${leiri ? 'pb-24' : 'pb-24'}`}>
+        <header className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-white/80 @3xl:text-lg">
+          <span className="font-display text-base font-extrabold text-white @3xl:text-xl">{t.appName}</span>
+          {mode && g.stage !== 'podium' && !intro && (
+            <span>
+              <span className="text-white">{t.modes[mode].name}</span>
+              {typeof view.index === 'number' && <span className="ml-3 text-white/70">{view.index + 1}/{view.total}</span>}
+              {typeof view.duelIndex === 'number' && <span className="ml-3">{t.common.duel(view.duelIndex, view.total)}</span>}
+            </span>
+          )}
+          {g.plan.length > 1 && g.stage !== 'podium' && (
+            <span className="ml-auto flex items-center gap-1.5" role="img" aria-label={t.common.round(g.roundIndex, g.plan.length)}>
+              {g.plan.map((_, i) => (
+                <span key={i} className={`h-2.5 rounded-full transition-all ${i === g.roundIndex ? 'w-7 bg-white' : i < g.roundIndex ? 'w-2.5 bg-white/75' : 'w-2.5 bg-white/25'}`} />
+              ))}
+            </span>
+          )}
+          <span className={`${g.plan.length > 1 && g.stage !== 'podium' ? '' : 'ml-auto'} rounded-full bg-black/35 px-4 py-1 font-display text-sm font-bold tracking-widest text-white @3xl:text-base`}>{ctrl.code}</span>
+        </header>
+        {s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
+        {s?.paused && (
+          <div className="absolute inset-x-0 top-28 z-20 mx-auto w-fit rounded-2xl bg-accent px-8 py-3 text-xl font-black text-muste shadow-xl @3xl:text-3xl">
+            <Icon.pause /> {t.common.paused}
+          </div>
+        )}
+        <AnimatePresence mode="wait">
+          <motion.section key={s?.stepKey} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.3 }} className="flex flex-1 flex-col">
+            <View {...ctx} />
+          </motion.section>
+        </AnimatePresence>
+        {g.phase?.input && <Answered ctrl={ctrl} />}
+      </main>
+    </div>
   );
+}
+
+/** Teksti, jonka iso näyttö lukee ääneen leiri-illassa. */
+export function sanottava(view: V): string {
+  if (view.kind === 'intro') {
+    const m = t.modes[view.mode as keyof typeof t.modes];
+    const ohje = onLeiripeli(view.mode) ? t.ohjeet[view.mode as LeiriModeId].map((x) => x[1]).join(' ') : m.rule;
+    return `${m.name}. ${ohje}`;
+  }
+  if (view.teams) {
+    const rows = view.teams as { name: string; score: number }[];
+    return `${view.kind === 'podium' ? 'Lopputulos' : 'Tilanne'}. ${rows.map((r) => `${r.name}, ${r.score} pistettä`).join('. ')}.`;
+  }
+  return typeof view.say === 'string' ? view.say : '';
 }
 
 function Answered({ ctrl }: { ctrl: HostController }) {
@@ -76,7 +111,7 @@ function Answered({ ctrl }: { ctrl: HostController }) {
   const done = new Set(Object.entries(ctrl.inputs).filter(([uid, i]) => validateInput(g, uid, i.value).ok).map(([u]) => u));
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-2 text-lg font-bold text-white/60">{t.common.answered(done.size, expected.length)}</span>
+      <span className="mr-2 text-lg font-bold text-white/80">{t.common.answered(done.size, expected.length)}</span>
       {expected.map((uid) => (
         <motion.span
           key={uid}
@@ -84,7 +119,11 @@ function Answered({ ctrl }: { ctrl: HostController }) {
           className="inline-flex"
           title={g.players[uid]?.name}
         >
-          <Avatar id={g.players[uid]?.avatar ?? ''} name={g.players[uid]?.name} ghost={g.players[uid]?.alive === false} />
+          {g.teams?.length > 0 ? (
+            <Laite p={g.players[uid]} leirit={leiritOf(g.teams)} />
+          ) : (
+            <Avatar id={g.players[uid]?.avatar ?? ''} name={g.players[uid]?.name} ghost={g.players[uid]?.alive === false} />
+          )}
         </motion.span>
       ))}
     </div>
@@ -94,7 +133,7 @@ function Answered({ ctrl }: { ctrl: HostController }) {
 function Title({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="my-4 text-center">
-      <h1 className="text-3xl md:text-5xl leading-tight font-black text-balance xl:text-6xl">{children}</h1>
+      <h1 className="text-3xl @3xl:text-5xl leading-tight font-black text-balance @7xl:text-6xl">{children}</h1>
       {sub && <div className="mt-3 text-2xl text-white/70">{sub}</div>}
     </div>
   );
@@ -103,7 +142,7 @@ function Title({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
 function Options({ view, reveal }: { view: V; reveal?: boolean }) {
   const counts = view.counts as number[] | undefined;
   return (
-    <div className="mt-auto grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
+    <div className="mt-auto grid grid-cols-1 gap-3 sm:grid-cols-2 @3xl:gap-4">
       {(view.options as string[]).map((o, i) => (
         <OptionTile
           key={i}
@@ -140,30 +179,33 @@ function ResultChips({
 
 function View(ctx: StageCtx) {
   const { view, players } = ctx;
+  if (typeof view.kind === 'string' && view.kind.startsWith('l-')) return <LeiriStage view={view} game={ctx.ctrl.game!} />;
+  if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} />;
+  if (view.teams) return <LeiriTilanne rows={view.teams} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes].name} />;
   switch (view.kind) {
     case 'intro': {
       const m = t.modes[view.mode as keyof typeof t.modes];
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
           {view.final && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="eyebrow text-base text-accent2 md:text-xl">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="eyebrow text-base text-accent2 @3xl:text-xl">
               {t.common.final}
             </motion.div>
           )}
-          <div className="text-xl md:text-3xl text-white/60">{t.common.round(view.round, view.totalRounds)}</div>
+          <div className="text-xl @3xl:text-3xl text-white/60">{t.common.round(view.round, view.totalRounds)}</div>
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
-            className="text-6xl md:text-[8rem] leading-none font-black text-accent"
+            className="text-6xl @3xl:text-[8rem] leading-none font-black text-accent"
           >
             {m.name}
           </motion.h1>
           <Pop delay={0.6}>
-            <p className="max-w-4xl text-2xl md:text-4xl font-bold text-balance">{m.rule}</p>
+            <p className="max-w-4xl text-2xl @3xl:text-4xl font-bold text-balance">{m.rule}</p>
           </Pop>
-          {view.final && <Pop delay={1}><p className="text-xl md:text-3xl text-white/70">{t.stage.introFinal}</p></Pop>}
-          {view.options?.estimateVariant === 'under' && <p className="text-xl md:text-3xl text-accent2">{t.estimateUnder}</p>}
+          {view.final && <Pop delay={1}><p className="text-xl @3xl:text-3xl text-white/70">{t.stage.introFinal}</p></Pop>}
+          {view.options?.estimateVariant === 'under' && <p className="text-xl @3xl:text-3xl text-accent2">{t.estimateUnder}</p>}
         </div>
       );
     }
@@ -224,8 +266,8 @@ function View(ctx: StageCtx) {
     case 'wager-category':
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
-          <div className="text-xl md:text-3xl text-white/60">{t.stage.category}</div>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-6xl md:text-9xl font-black text-accent">
+          <div className="text-xl @3xl:text-3xl text-white/60">{t.stage.category}</div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-6xl @3xl:text-9xl font-black text-accent">
             {view.category}
           </motion.div>
         </div>
@@ -234,11 +276,11 @@ function View(ctx: StageCtx) {
     case 'wager-bet':
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
-          <div className="text-3xl md:text-5xl font-black text-accent">{view.category}</div>
-          <motion.h1 className="text-5xl md:text-8xl font-black">
-            <Sym.Coins className="mr-4 inline h-12 w-12 text-accent md:h-20 md:w-20" aria-hidden />{t.stage.wagerNow}
+          <div className="text-3xl @3xl:text-5xl font-black text-accent">{view.category}</div>
+          <motion.h1 className="text-5xl @3xl:text-8xl font-black">
+            <Sym.Coins className="mr-4 inline h-12 w-12 text-accent @3xl:h-20 @3xl:w-20" aria-hidden />{t.stage.wagerNow}
           </motion.h1>
-          <p className="text-xl md:text-3xl text-white/70">{t.stage.wagerHint}</p>
+          <p className="text-xl @3xl:text-3xl text-white/70">{t.stage.wagerHint}</p>
         </div>
       );
 
@@ -247,11 +289,11 @@ function View(ctx: StageCtx) {
       return (
         <div className="flex flex-1 flex-col gap-4">
           <Title>{view.prompt}</Title>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 @3xl:gap-6">
             {view.biggestWin && (
               <Pop delay={0.8} className="rounded-3xl bg-good/20 p-5 text-center">
                 <div className="text-xl text-good">{t.stage.biggestWin}</div>
-                <div className="text-xl md:text-3xl font-black">
+                <div className="text-xl @3xl:text-3xl font-black">
                   <Avatar id={players[view.biggestWin]?.avatar ?? ''} name={players[view.biggestWin]?.name} /> {players[view.biggestWin]?.name}{' '}
                   <Delta n={results[view.biggestWin].delta} />
                 </div>
@@ -260,7 +302,7 @@ function View(ctx: StageCtx) {
             {view.biggestLoss && (
               <Pop delay={1.1} className="rounded-3xl bg-bad/20 p-5 text-center">
                 <div className="text-xl text-bad">{t.stage.biggestLoss}</div>
-                <div className="text-xl md:text-3xl font-black">
+                <div className="text-xl @3xl:text-3xl font-black">
                   <Avatar id={players[view.biggestLoss]?.avatar ?? ''} name={players[view.biggestLoss]?.name} /> {players[view.biggestLoss]?.name}{' '}
                   <Delta n={results[view.biggestLoss].delta} />
                 </div>
@@ -291,9 +333,9 @@ function View(ctx: StageCtx) {
       return (
         <div className="flex flex-1 flex-col gap-6">
           <Title sub={t.stage.findTruth}>{view.prompt}</Title>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 @3xl:gap-4">
             {(view.options as { id: string; text: string }[]).map((o, i) => (
-              <Pop key={o.id} delay={i * 0.08} className="rounded-2xl bg-white/10 px-6 py-5 text-xl md:text-3xl font-bold">
+              <Pop key={o.id} delay={i * 0.08} className="rounded-2xl bg-white/10 px-6 py-5 text-xl @3xl:text-3xl font-bold">
                 {o.text}
               </Pop>
             ))}
@@ -312,10 +354,10 @@ function View(ctx: StageCtx) {
       if (!v) return null;
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
-          <div className="text-2xl md:text-4xl font-black text-white/70">{t.challenges[v.challenge as keyof typeof t.challenges].name}</div>
-          {v.challenge === 'doors' && <div className="text-2xl md:text-4xl">{t.stage.trapWas(v.trap)}</div>}
+          <div className="text-2xl @3xl:text-4xl font-black text-white/70">{t.challenges[v.challenge as keyof typeof t.challenges].name}</div>
+          {v.challenge === 'doors' && <div className="text-2xl @3xl:text-4xl">{t.stage.trapWas(v.trap)}</div>}
           {v.challenge === 'math' && (
-            <div className="flex flex-wrap justify-center gap-6 text-xl md:text-3xl font-black tabular-nums">
+            <div className="flex flex-wrap justify-center gap-6 text-xl @3xl:text-3xl font-black tabular-nums">
               {(v.problems as { text: string; answer: number }[]).map((p, i) => (
                 <span key={i}>
                   {p.text} = <span className="text-accent">{p.answer}</span>
@@ -326,13 +368,13 @@ function View(ctx: StageCtx) {
           <div className="flex flex-wrap justify-center gap-4">
             {(v.dead as string[]).map((u, i) => (
               <motion.div key={u} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 + i * 0.3 }}>
-                <div className="rounded-3xl bg-bad/20 px-6 py-4 text-xl md:text-3xl font-black">
+                <div className="rounded-3xl bg-bad/20 px-6 py-4 text-xl @3xl:text-3xl font-black">
                   <Avatar id={players[u]?.avatar ?? ''} name={players[u]?.name} ghost /> {players[u]?.name} <div className="text-lg font-normal text-bad">{t.stage.died}</div>
                 </div>
               </motion.div>
             ))}
             {(v.survivors as string[]).map((u) => (
-              <div key={u} className="rounded-3xl bg-good/20 px-6 py-4 text-xl md:text-3xl font-black">
+              <div key={u} className="rounded-3xl bg-good/20 px-6 py-4 text-xl @3xl:text-3xl font-black">
                 <Avatar id={players[u]?.avatar ?? ''} name={players[u]?.name} /> {players[u]?.name}
                 <div className="text-lg font-normal text-good">{v.spared === u ? t.stage.spared : t.stage.survived}</div>
               </div>
@@ -346,7 +388,7 @@ function View(ctx: StageCtx) {
       return (
         <div className="flex flex-1 flex-col items-center justify-center">
           <Title sub={view.unit ? `(${view.unit})` : undefined}>{view.prompt}</Title>
-          {view.variant === 'under' && <p className="text-xl md:text-3xl text-accent2">{t.estimateUnder}</p>}
+          {view.variant === 'under' && <p className="text-xl @3xl:text-3xl text-accent2">{t.estimateUnder}</p>}
         </div>
       );
 
@@ -357,14 +399,14 @@ function View(ctx: StageCtx) {
     case 'duel-bet':
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-10">
-          <div className="flex flex-wrap items-center justify-center gap-4 md:gap-16">
+          <div className="flex flex-wrap items-center justify-center gap-4 @3xl:gap-16">
             <Duelist p={players[view.a]} side="left" />
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-3xl md:text-6xl font-black text-paper/40">
-              <Sym.Swords className="h-12 w-12 md:h-20 md:w-20" aria-hidden />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-3xl @3@7xl:text-6xl font-black text-paper/40">
+              <Sym.Swords className="h-12 w-12 @3xl:h-20 @3xl:w-20" aria-hidden />
             </motion.div>
             <Duelist p={players[view.b]} side="right" />
           </div>
-          {view.kind === 'duel-bet' && <p className="text-2xl md:text-4xl font-bold">{t.play.betOn}</p>}
+          {view.kind === 'duel-bet' && <p className="text-2xl @3xl:text-4xl font-bold">{t.play.betOn}</p>}
         </div>
       );
 
@@ -375,7 +417,7 @@ function View(ctx: StageCtx) {
           <DuelScore view={view} players={players} />
           <Title>{view.prompt}</Title>
           {view.kind === 'duel-q-reveal' && (
-            <div className="mb-4 text-center text-xl md:text-3xl font-black">
+            <div className="mb-4 text-center text-xl @3xl:text-3xl font-black">
               {view.winner ? (
                 <span className="text-good">
                   {t.stage.roundWinner}: {players[view.winner]?.name}
@@ -393,7 +435,7 @@ function View(ctx: StageCtx) {
       return (
         <div className="flex flex-1 flex-col items-center justify-center">
           <DuelScore view={view} players={players} />
-          <div className="text-2xl md:text-4xl font-black text-accent2">{t.stage.tiebreak}</div>
+          <div className="text-2xl @3xl:text-4xl font-black text-accent2">{t.stage.tiebreak}</div>
           <Title sub={view.unit ? `(${view.unit})` : undefined}>{view.prompt}</Title>
         </div>
       );
@@ -415,12 +457,12 @@ function View(ctx: StageCtx) {
               ))}
             </div>
           )}
-          <div className="text-xl md:text-3xl text-white/60">{t.stage.winner}</div>
+          <div className="text-xl @3xl:text-3xl text-white/60">{t.stage.winner}</div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <Avatar id={players[r.winner]?.avatar ?? ''} name={players[r.winner]?.name} size="xl" />
-            <div className="text-5xl md:text-7xl font-black text-accent">{players[r.winner]?.name}</div>
+            <div className="text-5xl @3xl:text-7xl font-black text-accent">{players[r.winner]?.name}</div>
           </motion.div>
-          <div className="text-xl md:text-3xl">
+          <div className="text-xl @3xl:text-3xl">
             <Delta n={1000 + r.steal} /> <span className="text-white/60">{t.stage.steals(r.steal)}</span>
           </div>
           {bettors.length > 0 && (
@@ -454,7 +496,7 @@ function Duelist({ p, side }: { p: Player | undefined; side: 'left' | 'right' })
       className="flex flex-col items-center gap-3"
     >
       <Avatar id={p?.avatar ?? ''} name={p?.name} size="xl" />
-      <div className="text-4xl md:text-6xl font-black">{p?.name}</div>
+      <div className="text-4xl @3@7xl:text-6xl font-black">{p?.name}</div>
       <div className="text-2xl text-white/60">{t.common.points(p?.score ?? 0)}</div>
     </motion.div>
   );
@@ -462,7 +504,7 @@ function Duelist({ p, side }: { p: Player | undefined; side: 'left' | 'right' })
 
 function DuelScore({ view, players }: { view: V; players: Record<string, Player> }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6 text-xl md:text-3xl font-black">
+    <div className="flex flex-wrap items-center justify-center gap-3 @3xl:gap-6 text-xl @3xl:text-3xl font-black">
       <span>
         <Avatar id={players[view.a]?.avatar ?? ''} name={players[view.a]?.name} /> {players[view.a]?.name}
       </span>
@@ -493,7 +535,7 @@ function BluffReveal({ view, players, elapsed }: StageCtx) {
             exit={{ opacity: 0, x: -100 }}
             className={`mx-auto flex w-full max-w-4xl flex-col items-center gap-5 rounded-3xl p-8 text-center ${cur.truth ? 'bg-good/25' : 'bg-white/10'}`}
           >
-            <div className="text-3xl md:text-5xl font-black">{cur.text}</div>
+            <div className="text-3xl @3xl:text-5xl font-black">{cur.text}</div>
             {cur.choosers.length > 0 ? (
               <div className="flex flex-wrap items-center justify-center gap-2 text-xl">
                 <span className="text-white/60">{cur.truth ? t.stage.foundTruth : t.stage.fellFor}:</span>
@@ -506,11 +548,11 @@ function BluffReveal({ view, players, elapsed }: StageCtx) {
             )}
             <Pop delay={1.5}>
               {cur.truth ? (
-                <div className="text-4xl md:text-6xl font-black tracking-widest text-good">{t.stage.truth}</div>
+                <div className="text-4xl @3@7xl:text-6xl font-black tracking-widest text-good">{t.stage.truth}</div>
               ) : cur.house ? (
-                <div className="text-xl md:text-3xl font-bold text-white/70">{t.stage.houseLie}</div>
+                <div className="text-xl @3xl:text-3xl font-bold text-white/70">{t.stage.houseLie}</div>
               ) : (
-                <div className="flex items-center gap-3 text-xl md:text-3xl font-bold">
+                <div className="flex items-center gap-3 text-xl @3xl:text-3xl font-bold">
                   {t.stage.lieBy}
                   {cur.authors.map((u) => (
                     <PlayerChip key={u} p={players[u]} extra={<Delta n={500 * cur.choosers.length} />} />
@@ -535,20 +577,20 @@ function Cellar({ view, players }: StageCtx) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 bg-[radial-gradient(circle_at_center,rgba(232,96,60,0.12),transparent_60%)] text-center">
       
-      <h1 className="eyebrow text-xl text-accent2 md:text-2xl">{t.stage.cellarTitle}</h1>
-      <div className="text-3xl md:text-5xl font-black">{ch.name}</div>
-      <p className="max-w-3xl text-xl md:text-3xl text-white/80">{ch.rule}</p>
+      <h1 className="eyebrow text-xl text-accent2 @3xl:text-2xl">{t.stage.cellarTitle}</h1>
+      <div className="text-3xl @3xl:text-5xl font-black">{ch.name}</div>
+      <p className="max-w-3xl text-xl @3xl:text-3xl text-white/80">{ch.rule}</p>
       {view.challenge === 'doors' && (
         <div className="flex gap-6">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="grid h-40 w-24 place-items-end justify-center rounded-t-[3rem] border-2 border-paper/30 bg-ink2 pb-4 md:h-56 md:w-32">
+            <div key={n} className="grid h-40 w-24 place-items-end justify-center rounded-t-[3rem] border-2 border-paper/30 bg-ink2 pb-4 @3xl:h-56 @3xl:w-32">
               <Sym.DoorClosed className="mb-2 h-10 w-10 text-paper/50" aria-hidden /><span className="tabular-nums text-3xl">{n}</span>
             </div>
           ))}
         </div>
       )}
       {view.challenge === 'math' && (
-        <div className="flex flex-wrap justify-center gap-4 md:gap-10 text-3xl md:text-5xl font-black tabular-nums">
+        <div className="flex flex-wrap justify-center gap-4 @3xl:gap-10 text-3xl @3xl:text-5xl font-black tabular-nums">
           {(view.problems as string[]).map((p) => (
             <span key={p}>{p} = ?</span>
           ))}
@@ -602,7 +644,7 @@ function EstimateReveal({ view, players, elapsed }: StageCtx) {
           className="absolute top-[calc(50%-3.5rem)] flex -translate-x-1/2 flex-col items-center"
           style={{ left: `${pos(answer)}%` }}
         >
-          <span className="rounded-xl bg-accent px-4 py-1 text-xl md:text-3xl font-black whitespace-nowrap text-ink">
+          <span className="rounded-xl bg-accent px-4 py-1 text-xl @3xl:text-3xl font-black whitespace-nowrap text-ink">
             {answer.toLocaleString('fi-FI')} {view.unit}
           </span>
           <span className="h-10 w-1 bg-accent" />
@@ -627,7 +669,7 @@ function Scoreboard({ view, players }: StageCtx) {
   const top = ranking.slice(0, 10);
   return (
     <div className="flex flex-1 flex-col items-center gap-4">
-      <h1 className="text-4xl md:text-6xl font-black">{t.stage.scoreboard}</h1>
+      <h1 className="text-4xl @3@7xl:text-6xl font-black">{t.stage.scoreboard}</h1>
       <ol className="flex w-full max-w-4xl flex-col gap-2">
         {top.map((r, i) => (
           <motion.li
@@ -636,18 +678,18 @@ function Scoreboard({ view, players }: StageCtx) {
             initial={{ opacity: 0, x: -60 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1 * (top.length - i) }}
-            className={`flex items-center gap-4 rounded-2xl px-5 py-3 text-xl md:text-3xl ${i === 0 ? 'bg-accent text-ink' : 'bg-white/10'}`}
+            className={`flex items-center gap-4 rounded-2xl px-5 py-3 text-xl @3xl:text-3xl ${i === 0 ? 'bg-accent text-ink' : 'bg-white/10'}`}
           >
             <span className="w-10 font-black tabular-nums">{r.rank}.</span>
             <Avatar id={players[r.uid]?.avatar ?? ''} name={players[r.uid]?.name} />
             <span className="flex-1 truncate font-bold">{players[r.uid]?.name}</span>
             {r.delta !== 0 && <Delta n={r.delta} className={`text-2xl ${i === 0 ? '!text-ink' : ''}`} />}
-            <span className="w-24 md:w-40 text-right font-black tabular-nums">{r.score.toLocaleString('fi-FI')}</span>
+            <span className="w-24 @3xl:w-40 text-right font-black tabular-nums">{r.score.toLocaleString('fi-FI')}</span>
           </motion.li>
         ))}
       </ol>
       {view.nextMode && (
-        <div className="mt-auto text-xl md:text-3xl text-white/70">
+        <div className="mt-auto text-xl @3xl:text-3xl text-white/70">
           {t.stage.nextUp}: <b className="text-accent">{t.modes[view.nextMode as keyof typeof t.modes].name}</b>
         </div>
       )}
@@ -659,11 +701,11 @@ function Podium({ view, players }: StageCtx) {
   const ranking = view.ranking as { uid: string; score: number; rank: number }[];
   const awards = view.awards as { id: keyof typeof t.awards; uid: string; value: number }[];
   const order = [1, 0, 2].map((i) => ranking[i]).filter(Boolean);
-  const heights = ['h-40 md:h-64', 'h-32 md:h-48', 'h-24 md:h-36'];
+  const heights = ['h-40 @3xl:h-64', 'h-32 @3xl:h-48', 'h-24 @3xl:h-36'];
   return (
     <div className="flex flex-1 flex-col items-center gap-8">
-      <h1 className="text-4xl md:text-6xl font-black"><Sym.Trophy className="mr-3 inline h-10 w-10 text-accent md:h-14 md:w-14" aria-hidden />{t.stage.podium}</h1>
-      <div className="flex items-end gap-2 md:gap-6">
+      <h1 className="text-4xl @3@7xl:text-6xl font-black"><Sym.Trophy className="mr-3 inline h-10 w-10 text-accent @3xl:h-14 @3xl:w-14" aria-hidden />{t.stage.podium}</h1>
+      <div className="flex items-end gap-2 @3xl:gap-6">
         {order.map((r) => {
           const place = ranking.indexOf(r);
           return (
@@ -672,12 +714,12 @@ function Podium({ view, players }: StageCtx) {
               initial={{ y: 200, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.6 * (2 - place) + 0.3, type: 'spring' }}
-              className="flex w-24 flex-col items-center gap-2 sm:w-40 md:w-64"
+              className="flex w-24 flex-col items-center gap-2 sm:w-40 @3xl:w-64"
             >
               <Avatar id={players[r.uid]?.avatar ?? ''} name={players[r.uid]?.name} size={place === 0 ? 'xl' : 'lg'} />
-              <div className="text-2xl md:text-4xl font-black">{players[r.uid]?.name}</div>
+              <div className="text-2xl @3xl:text-4xl font-black">{players[r.uid]?.name}</div>
               <div className="text-2xl tabular-nums text-white/70">{r.score.toLocaleString('fi-FI')}</div>
-              <div className={`${heights[place]} flex w-full items-start justify-center rounded-t-3xl pt-4 text-4xl md:text-6xl font-black ${place === 0 ? 'bg-accent text-ink' : 'bg-white/15'}`}>
+              <div className={`${heights[place]} flex w-full items-start justify-center rounded-t-3xl pt-4 text-4xl @3@7xl:text-6xl font-black ${place === 0 ? 'bg-accent text-ink' : 'bg-white/15'}`}>
                 {place + 1}
               </div>
             </motion.div>
@@ -686,7 +728,7 @@ function Podium({ view, players }: StageCtx) {
       </div>
       {awards.length > 0 && (
         <Pop delay={2.4} className="w-full max-w-5xl">
-          <h2 className="mb-3 text-center text-xl md:text-3xl font-black text-white/70">{t.stage.awards}</h2>
+          <h2 className="mb-3 text-center text-xl @3xl:text-3xl font-black text-white/70">{t.stage.awards}</h2>
           <div className="flex flex-wrap justify-center gap-3">
             {awards.map((a) => (
               <div key={a.id} className="w-56 rounded-xl border border-line bg-ink2/70 p-4 text-center">

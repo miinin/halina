@@ -1,0 +1,241 @@
+import { memo } from 'react';
+import type { LeiriModeId } from '@halina/engine';
+
+/**
+ * Pelien maisemat: jokaisella pelillä on oma kerroksellinen iltamaisemansa. Kaikki piirretään koodilla
+ * kolmesta taivaan väristä, valosta ja tummimmasta sävystä; kerrokset sekoitetaan niistä.
+ */
+export interface Teema {
+  taivas: [string, string, string];
+  valo: string;
+  /** auringon tai kuun paikka (0–1280, 0–720) */
+  x: number;
+  y: number;
+  tumma: string;
+  vuoret?: boolean;
+  piirre: 'linnut' | 'tahdet' | 'tulikarpaset' | 'sade' | 'revontulet' | 'jarvi';
+  /** pelin tunnuskuva */
+  merkki: string;
+}
+
+export type MaisemaId = LeiriModeId | 'leiri';
+
+export const TEEMAT: Record<MaisemaId, Teema> = {
+  leiri: { taivas: ['#241b4b', '#8a4a7d', '#ffab7c'], valo: '#ffe2b0', x: 900, y: 420, tumma: '#170f2c', vuoret: true, piirre: 'linnut', merkki: 'campfire' },
+  harakka: { taivas: ['#3b2a63', '#c65f7b', '#ffc38d'], valo: '#fff0cf', x: 330, y: 400, tumma: '#1f1234', vuoret: true, piirre: 'linnut', merkki: 'raven' },
+  lause: { taivas: ['#132447', '#3c6d9c', '#f4bda3'], valo: '#ffe9d2', x: 960, y: 430, tumma: '#0c1830', piirre: 'jarvi', merkki: 'quill-ink' },
+  tasovisa: { taivas: ['#0b2a38', '#1f6d73', '#a6dcb8'], valo: '#f5fbdc', x: 300, y: 190, tumma: '#08222a', piirre: 'tahdet', merkki: 'graduate-cap' },
+  nayttele: { taivas: ['#3a0d2c', '#ab2f4c', '#ff9a63'], valo: '#ffdcae', x: 640, y: 400, tumma: '#210618', vuoret: true, piirre: 'linnut', merkki: 'drama-masks' },
+  sutaistu: { taivas: ['#3c1f69', '#cf4f8c', '#ffc870'], valo: '#fff1c4', x: 1000, y: 380, tumma: '#210f3b', piirre: 'jarvi', merkki: 'large-paint-brush' },
+  lahin: { taivas: ['#0f3434', '#3d8763', '#f2d680'], valo: '#fff6cf', x: 360, y: 410, tumma: '#0a2221', vuoret: true, piirre: 'linnut', merkki: 'bullseye' },
+  sutkaus: { taivas: ['#1a2768', '#7753b7', '#ffa3b1'], valo: '#ffe6e2', x: 980, y: 400, tumma: '#110f36', piirre: 'tahdet', merkki: 'conversation' },
+  suurennus: { taivas: ['#07202b', '#14505a', '#57a58f'], valo: '#eafbe2', x: 1010, y: 170, tumma: '#051820', piirre: 'tulikarpaset', merkki: 'magnifying-glass' },
+  huijari: { taivas: ['#0e1220', '#2b3a57', '#8793ab'], valo: '#dfe7f5', x: 940, y: 170, tumma: '#080b15', piirre: 'sade', merkki: 'spy' },
+  kartta: { taivas: ['#0a1f42', '#256f9b', '#b9e6df'], valo: '#f3fffb', x: 1040, y: 230, tumma: '#07172f', vuoret: true, piirre: 'revontulet', merkki: 'treasure-map' },
+  kuka: { taivas: ['#281545', '#803f87', '#f89d90'], valo: '#ffe3d4', x: 340, y: 410, tumma: '#170a2a', piirre: 'tahdet', merkki: 'finger-print' },
+  paita: { taivas: ['#6d2a5b', '#ec6b56', '#ffd67f'], valo: '#fff5cf', x: 900, y: 370, tumma: '#331232', vuoret: true, piirre: 'linnut', merkki: 't-shirt' },
+  kummitus: { taivas: ['#0f0a26', '#33205c', '#73457f'], valo: '#efe9ff', x: 1020, y: 160, tumma: '#0a0619', vuoret: true, piirre: 'tulikarpaset', merkki: 'ghost' },
+  eniten: { taivas: ['#46205c', '#d5577a', '#ffd193'], valo: '#fff2d0', x: 640, y: 390, tumma: '#220f35', piirre: 'linnut', merkki: 'laurels' },
+  mittari: { taivas: ['#2b1430', '#a3432f', '#ffb469'], valo: '#ffe6b8', x: 320, y: 420, tumma: '#1d0b18', piirre: 'jarvi', merkki: 'thermometer-hot' },
+};
+
+// ---------- piirtäminen ----------
+
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+/** Sekoittaa kaksi heksaväriä; t = 0 → a, t = 1 → b */
+export const sekoitus = (a: string, b: string, t: number) => {
+  const [x, y] = [rgb(a), rgb(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
+};
+
+const arpa = (siemen: number) => {
+  let s = siemen;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+};
+const W = 1280;
+
+function harju(siemen: number, y: number, vaihtelu: number, n = 8): string {
+  const r = arpa(siemen);
+  const p = Array.from({ length: n + 1 }, (_, i) => [(i * (W + 80)) / n - 40, y + (r() - 0.5) * vaihtelu]);
+  let d = `M-40 760V${p[0][1].toFixed(0)}`;
+  for (let i = 0; i < n; i++) {
+    const m = ((p[i][0] + p[i + 1][0]) / 2).toFixed(0);
+    d += `C${m} ${p[i][1].toFixed(0)} ${m} ${p[i + 1][1].toFixed(0)} ${p[i + 1][0].toFixed(0)} ${p[i + 1][1].toFixed(0)}`;
+  }
+  return `${d}V760Z`;
+}
+
+/** Vuorijono: siluetti ja valon puolelta poispäin olevat varjorinteet. */
+function vuoristo(siemen: number, y: number, korkeus: number): [string, string] {
+  const r = arpa(siemen);
+  let d = `M-40 760V${y}`;
+  let varjo = '';
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const x = ((i + 0.5 + (r() - 0.5) * 0.5) * W) / n;
+    const h = y - korkeus * (0.4 + r() * 0.6);
+    const x2 = ((i + 1) * W) / n + 20;
+    const y2 = y - korkeus * 0.14 * r();
+    const mx = x + (x2 - x) * 0.42;
+    const my = h + (y2 - h) * 0.3;
+    d += `L${(x - 26).toFixed(0)} ${(h + 34).toFixed(0)}L${x.toFixed(0)} ${h.toFixed(0)}L${mx.toFixed(0)} ${(my - 8).toFixed(0)}L${x2.toFixed(0)} ${y2.toFixed(0)}`;
+    varjo += `M${x.toFixed(0)} ${h.toFixed(0)}L${mx.toFixed(0)} ${(my - 8).toFixed(0)}L${x2.toFixed(0)} ${y2.toFixed(0)}V${y + 40}H${(x + 34).toFixed(0)}L${(x + 10).toFixed(0)} ${(h + 92).toFixed(0)}L${(x + 26).toFixed(0)} ${(h + 60).toFixed(0)}Z`;
+  }
+  return [`${d}V760Z`, varjo];
+}
+
+function kuusi(x: number, y: number, h: number): string {
+  const w = h * 0.34;
+  const k = 6;
+  const oikea: string[] = [];
+  const vasen: string[] = [];
+  for (let i = 1; i <= k; i++) {
+    const r = (w / 2) * (i / k);
+    const yy = y - h + h * 0.94 * (i / k);
+    oikea.push(`L${(x + r).toFixed(1)} ${yy.toFixed(1)}L${(x + r * 0.5).toFixed(1)} ${(yy - h * 0.025).toFixed(1)}`);
+    vasen.unshift(`L${(x - r * 0.5).toFixed(1)} ${(yy - h * 0.025).toFixed(1)}L${(x - r).toFixed(1)} ${yy.toFixed(1)}`);
+  }
+  return `M${x} ${(y - h).toFixed(1)}${oikea.join('')}L${(x + h * 0.02).toFixed(1)} ${y + 12}H${(x - h * 0.02).toFixed(1)}${vasen.join('')}Z`;
+}
+function metsa(siemen: number, y: number, h: number, vali: number, aukko: [number, number] = [1, 0]): string {
+  const r = arpa(siemen);
+  let d = '';
+  for (let x = -30; x < W + 40; x += vali * (0.55 + r() * 0.9)) if (!(x > aukko[0] && x < aukko[1])) d += kuusi(Math.round(x), y + r() * 16, h * (0.55 + r() * 0.65));
+  return d;
+}
+
+const polut = new Map<MaisemaId, ReturnType<typeof laske>>();
+function laske(id: MaisemaId) {
+  const s = 7 + Object.keys(TEEMAT).indexOf(id) * 31;
+  return {
+    vuoret: vuoristo(s, 480, 230),
+    h1: harju(s + 1, 440, 90),
+    h2: harju(s + 2, 505, 60),
+    m2: metsa(s + 3, 520, 62, 17),
+    h3: harju(s + 4, 560, 44),
+    m3: metsa(s + 5, 585, 120, 34),
+    h4: harju(s + 6, 668, 34),
+    m4: metsa(s + 7, 690, 290, 62, [230, 1050]),
+  };
+}
+const polku = (id: MaisemaId) => polut.get(id) ?? (polut.set(id, laske(id)), polut.get(id)!);
+
+const pisteet = (siemen: number, n: number, ymax: number, ymin = 0) => {
+  const r = arpa(siemen);
+  return Array.from({ length: n }, () => ({ x: r() * W, y: ymin + r() * (ymax - ymin), s: r(), d: r() }));
+};
+const TAHDET = pisteet(77, 70, 330);
+const KARPASET = pisteet(13, 16, 660, 430);
+const PISARAT = pisteet(29, 60, 720);
+
+/** Koko ruudun maisema. `aurinko={false}` jättää valon pois, kun tunnuskuva piirretään sen paikalle. */
+export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0 }: { id: MaisemaId; aurinko?: boolean; himmea?: number }) {
+  const t = TEEMAT[id];
+  const p = polku(id);
+  const k = (a: number) => sekoitus(sekoitus(t.taivas[2], t.taivas[1], 0.65), t.tumma, a);
+  const g = `m-${id}`;
+  const yo = t.piirre === 'tahdet' || t.piirre === 'tulikarpaset' || t.piirre === 'revontulet';
+  return (
+    <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" className="maisema pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+      <defs>
+        <linearGradient id={`${g}-t`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={t.taivas[0]} />
+          <stop offset=".42" stopColor={t.taivas[1]} />
+          <stop offset=".72" stopColor={t.taivas[2]} />
+        </linearGradient>
+        <radialGradient id={`${g}-v`}>
+          <stop offset="0" stopColor={t.valo} stopOpacity=".55" />
+          <stop offset=".35" stopColor={t.valo} stopOpacity=".2" />
+          <stop offset="1" stopColor={t.valo} stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${g}-u`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={t.taivas[2]} stopOpacity="0" />
+          <stop offset="1" stopColor={t.taivas[2]} stopOpacity=".28" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height="720" fill={`url(#${g}-t)`} />
+      {yo && (
+        <g fill="#fff">
+          {TAHDET.map((s, i) => (
+            <circle key={i} cx={s.x} cy={s.y} r={0.7 + s.s * 1.5} opacity={0.25 + s.s * 0.6} className={i % 5 ? undefined : 'tuike'} style={{ animationDelay: `${s.d * 4}s` }} />
+          ))}
+        </g>
+      )}
+      {t.piirre === 'revontulet' && (
+        <g className="revontuli" fill="none" strokeLinecap="round">
+          <path d="M-60 250C200 90 380 260 640 150S1060 60 1340 190" stroke="#7dffc8" strokeWidth="90" opacity=".16" />
+          <path d="M-60 210C240 60 420 210 700 110S1100 30 1340 130" stroke="#8fd8ff" strokeWidth="46" opacity=".2" />
+        </g>
+      )}
+      <circle cx={t.x} cy={t.y} r="420" fill={`url(#${g}-v)`} />
+      {aurinko && <circle cx={t.x} cy={t.y} r={yo ? 46 : 64} fill={t.valo} />}
+      {t.piirre !== 'sade' && (
+        <g fill={t.valo} opacity=".13" className="pilvet">
+          <path d="M80 210h250a22 22 0 0 0 0-44h-34a46 46 0 0 0-86-14 34 34 0 0 0-58 14H80a22 22 0 0 0 0 44Z" />
+          <path d="M760 130h210a18 18 0 0 0 0-36h-40a38 38 0 0 0-70-10 28 28 0 0 0-48 10h-52a18 18 0 0 0 0 36Z" />
+          <path d="M1080 290h170a15 15 0 0 0 0-30h-30a30 30 0 0 0-56-8 22 22 0 0 0-38 8h-46a15 15 0 0 0 0 30Z" />
+        </g>
+      )}
+      {t.vuoret ? (
+        <>
+          <path d={p.vuoret[0]} fill={k(0.16)} />
+          <path d={p.vuoret[1]} fill={k(0.34)} opacity=".55" />
+        </>
+      ) : (
+        <path d={p.h1} fill={k(0.18)} />
+      )}
+      <rect y="330" width={W} height="190" fill={`url(#${g}-u)`} />
+      <path d={p.h2 + p.m2} fill={k(0.42)} />
+      {t.piirre === 'jarvi' && (
+        <g>
+          <rect y="545" width={W} height="175" fill={sekoitus(t.taivas[1], t.tumma, 0.25)} />
+          <rect y="545" width={W} height="60" fill={`url(#${g}-u)`} />
+          <g fill={t.valo} className="valke">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <rect key={i} x={t.x - 70 + i * 9} y={556 + i * 17} width={140 - i * 18} height="4" rx="2" opacity={0.75 - i * 0.1} />
+            ))}
+          </g>
+        </g>
+      )}
+      <rect y="440" width={W} height="160" fill={`url(#${g}-u)`} opacity=".7" />
+      {t.piirre !== 'jarvi' && <path d={p.h3 + p.m3} fill={k(0.68)} />}
+      {t.piirre === 'linnut' && (
+        <g className="linnut" fill="none" stroke={k(0.7)} strokeWidth="4" strokeLinecap="round">
+          <path d="M520 220q14-14 26 0q12-14 26 0" />
+          <path d="M590 250q11-11 20 0q9-11 20 0" />
+          <path d="M480 262q9-9 17 0q8-9 17 0" />
+        </g>
+      )}
+      {t.piirre === 'tulikarpaset' && (
+        <g fill="#ffe58a">
+          {KARPASET.map((s, i) => (
+            <circle key={i} cx={s.x} cy={s.y} r={2 + s.s * 2.4} className="karpanen" style={{ animationDelay: `${-s.d * 9}s`, animationDuration: `${6 + s.s * 6}s` }} />
+          ))}
+        </g>
+      )}
+      <path d={p.h4 + p.m4} fill={k(0.94)} />
+      {t.piirre === 'sade' && (
+        <g stroke="#c9d6ee" strokeWidth="1.6" strokeLinecap="round" opacity=".35" className="sade">
+          {PISARAT.map((s, i) => (
+            <path key={i} d={`M${s.x.toFixed(0)} ${s.y.toFixed(0)}l-9 ${26 + s.s * 20}M${s.x.toFixed(0)} ${(s.y - 720).toFixed(0)}l-9 ${26 + s.s * 20}`} />
+          ))}
+        </g>
+      )}
+      {himmea > 0 && <rect width={W} height="720" fill={t.tumma} opacity={himmea} className="himmennys" />}
+    </svg>
+  );
+});
+
+/** Puhelimen tausta: sama taivas ja metsänreuna pohjalla, mutta rauhallisempi. */
+export const PuhelinTausta = memo(function PuhelinTausta({ id }: { id: MaisemaId }) {
+  const t = TEEMAT[id];
+  const reuna = polku(id);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" style={{ background: `linear-gradient(180deg, ${sekoitus(t.taivas[0], t.tumma, 0.35)}, ${sekoitus(t.taivas[1], t.tumma, 0.5)} 75%, ${sekoitus(t.taivas[2], t.tumma, 0.5)})` }}>
+      <svg viewBox="250 420 560 300" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-56 w-full">
+        <path d={reuna.h3 + reuna.m3} fill={sekoitus(t.taivas[1], t.tumma, 0.72)} />
+        <path d={reuna.h4} fill={t.tumma} />
+      </svg>
+    </div>
+  );
+});

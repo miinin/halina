@@ -15,6 +15,9 @@ export function botAnswer(
   accuracy: number,
   random: () => number = Math.random,
 ): unknown {
+  // leiripelit: botin vastaus on valmiina avaimessa
+  const bots = (answer as { bots?: Record<Uid, unknown> } | null)?.bots;
+  if (bots) return bots[uid] ?? null;
   const rand = (n: number) => Math.floor(random() * n);
   const smart = random() < accuracy;
   switch (input) {

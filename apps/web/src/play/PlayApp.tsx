@@ -2,10 +2,19 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ref, serverTimestamp, set, type Database } from 'firebase/database';
 import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
-import { AVATAR_IDS, joinRoom, normalizeCode, paths, trackPresence, type Meta, type PlayerRow, type StateRow } from '../lib/room.ts';
+import { LEIRIT } from '@halina/engine';
+import { AVATAR_IDS, joinRoom, normalizeCode, paths, parseSecret, trackPresence, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
+import { PuhelinTausta } from '../leiri/maisema.tsx';
+import { Teltta } from '../leiri/osat.tsx';
 import { PlayerScreen } from './PlayerScreen.tsx';
+
+interface Me {
+  name: string;
+  avatar: string;
+  team?: string;
+}
 
 export default function PlayApp() {
   const fb = useMemo(() => firebase('player'), []);
@@ -23,9 +32,9 @@ export default function PlayApp() {
       const saved = store.get<string>('room');
       const candidate = urlCode.length === 4 ? urlCode : saved;
       if (candidate && candidate === saved) {
-        const me = store.get<{ name: string; avatar: string }>('me');
+        const me = store.get<Me>('me');
         if (me) {
-          const r = await joinRoom(fb.db, id, candidate, me.name, me.avatar);
+          const r = await joinRoom(fb.db, id, candidate, me.name, me.avatar, me.team);
           if (r.ok) setCode(candidate);
           else store.set('room', null);
         }
@@ -40,7 +49,7 @@ export default function PlayApp() {
       <JoinForm
         db={fb.db}
         uid={uid}
-        initial={store.get<{ name: string; avatar: string }>('me')}
+        initial={store.get<Me>('me')}
         onJoined={(c, me) => {
           store.set('room', c);
           store.set('me', me);
@@ -75,29 +84,31 @@ function JoinForm({
 }: {
   db: Database;
   uid: string;
-  initial: { name: string; avatar: string } | null;
-  onJoined: (code: string, me: { name: string; avatar: string }) => void;
+  initial: Me | null;
+  onJoined: (code: string, me: Me) => void;
 }) {
   const [code, setCode] = useState(normalizeCode(new URLSearchParams(location.search).get('code') ?? ''));
   const [name, setName] = useState(initial?.name ?? '');
   const [avatar, setAvatar] = useState(initial?.avatar ?? AVATAR_IDS[Math.floor(Math.random() * AVATAR_IDS.length)]);
+  const [team, setTeam] = useState(initial?.team ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
     const n = name.trim();
-    if (n.length < 1 || n.length > 12) return setError(t.join.nameRequired);
+    if (n.length < 1 || n.length > 24) return setError(t.join.nameRequired);
     setBusy(true);
     setError(null);
-    const r = await joinRoom(db, uid, code, n, avatar);
+    const r = await joinRoom(db, uid, code, n, avatar, team || undefined);
     setBusy(false);
-    if (r.ok) onJoined(code, { name: n, avatar });
+    if (r.ok) onJoined(code, { name: n, avatar, ...(team ? { team } : {}) });
     else setError(r.error === 'not-found' ? t.join.notFound : r.error === 'kicked' ? t.join.kicked : t.join.error);
   };
 
   return (
-    <main className="mx-auto flex min-h-full max-w-md flex-col gap-5 px-4 py-8">
-      <h1 className="text-center text-4xl font-black">{t.join.title}</h1>
+    <main className="relative isolate mx-auto flex min-h-full max-w-md flex-col gap-5 px-4 py-8">
+      <div className="fixed inset-0 -z-10"><PuhelinTausta id="leiri" /></div>
+      <h1 className="varjo text-center font-display text-3xl font-extrabold">{t.join.title}</h1>
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -121,12 +132,14 @@ function JoinForm({
           <span className="text-sm font-semibold text-white/70">{t.join.name}</span>
           <input
             value={name}
-            onChange={(e) => setName(e.target.value.slice(0, 12))}
-            maxLength={12}
+            onChange={(e) => setName(e.target.value.slice(0, 24))}
+            maxLength={24}
             autoComplete="nickname"
             className="h-14 rounded-xl bg-white px-4 text-2xl font-bold text-ink"
           />
+          <span className="text-sm text-white/75">{t.join.twoNames}</span>
         </label>
+        <TeamPicker value={team} onChange={setTeam} />
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-white/70">{t.join.avatar}</legend>
           <div className="grid grid-cols-8 gap-1.5">
@@ -153,6 +166,29 @@ function JoinForm({
   );
 }
 
+export function TeamPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold text-white/70">{t.join.team}</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {LEIRIT.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            aria-pressed={value === x.id}
+            onClick={() => onChange(x.id)}
+            className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-4 bg-white/10 font-bold ${value === x.id ? '' : 'border-transparent'}`}
+            style={value === x.id ? { borderColor: x.color } : undefined}
+          >
+            <Teltta color={x.color} size={36} />
+            {x.name}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 function PlayerGame({ db, uid, code, onLeave }: { db: Database; uid: string; code: string; onLeave: () => void }) {
   const meta = useValue<Meta>(db, paths.meta(code));
   const state = useValue<StateRow>(db, paths.state(code));
@@ -160,6 +196,7 @@ function PlayerGame({ db, uid, code, onLeave }: { db: Database; uid: string; cod
   const kicked = useValue<boolean>(db, paths.kicked(code, uid));
   const step = state?.stepKey ?? 'lobby';
   const myInput = useValue<{ value: unknown }>(db, state?.input ? paths.input(code, step, uid) : null);
+  const secret = useValue<SecretRow>(db, paths.secret(code, uid));
   const feedback = useValue<{ stepKey: string; reason: keyof typeof t.reject }>(db, paths.feedback(code, uid));
   const clock = useMemo(() => serverClock(db).now, [db]);
 
@@ -207,6 +244,7 @@ function PlayerGame({ db, uid, code, onLeave }: { db: Database; uid: string; cod
       send={send}
       clock={clock}
       hostAway={meta?.hostConnected === false}
+      secret={parseSecret(secret, step)}
     />
   );
 }

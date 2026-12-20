@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { DEFAULT_COUNTS, isSuspicious, MODES, PLAN_TEMPLATES, type ModeId, type PlanItem, type QuestionPack } from '@halina/engine';
-import { BUILTIN_PACKS, parsePack } from '@halina/content';
+import { DEFAULT_COUNTS, isSuspicious, LEIRIT, MODES, onLeiripeli, PLAN_TEMPLATES, type ModeId, type PlanItem, type QuestionPack } from '@halina/engine';
+import { BUILTIN_PACKS, leiriPerus, parsePack } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
+import { Maisema } from '../leiri/maisema.tsx';
+import { lueNahdyt, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 
@@ -34,14 +36,18 @@ export function Lobby({
   const [packId, setPackId] = useState(BUILTIN_PACKS[0].id);
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [speed, setSpeed] = useState(() => Number(new URLSearchParams(location.search).get('speed')) || 1);
+  const [joulu, setJoulu] = useState(false);
+  const [nahdyt, setNahdyt] = useState(() => lueNahdyt().length);
   const [qr, setQr] = useState('');
   const url = joinUrl(ctrl.code);
   const players = Object.entries(ctrl.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const n = players.length;
+  const leiri = plan.some((p) => onLeiripeli(p.mode));
+  const voiko = n >= MIN_TO_START && (!leiri || new Set(players.map(([, p]) => p.team).filter(Boolean)).size > 1);
 
   useEffect(() => {
     if (joinPanel) return;
-    void QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1b1033', light: '#ffffff' } }).then(setQr);
+    void QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1a1030', light: '#ffffff' } }).then(setQr);
   }, [url, joinPanel]);
 
   const pickTemplate = (id: string) => {
@@ -70,23 +76,24 @@ export function Lobby({
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
 
   return (
-    <div className="grid min-h-full gap-6 p-6 lg:grid-cols-[1.2fr_1fr] lg:p-10">
+    <div className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[1.2fr_1fr] lg:p-10">
+      <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.25} /></div>
       <section className="flex flex-col gap-6">
         {joinPanel ?? (
-        <div className="flex flex-wrap items-center gap-8 rounded-xl border border-line bg-ink2/60 p-6">
+        <div className="flex flex-wrap items-center gap-8 lasi p-6">
           <div className="w-52 shrink-0 overflow-hidden rounded-2xl bg-white p-2" dangerouslySetInnerHTML={{ __html: qr }} aria-label={url} />
           <div className="min-w-0">
             <div className="text-xl text-white/70">
               {t.host.joinAt} <span className="font-bold text-white">{url.replace(/^https?:\/\//, '').replace(/\?.*$/, '')}</span> {t.host.withCode}
             </div>
-            <div className="text-[7rem] leading-none font-black tracking-[0.15em] text-accent" data-testid="room-code">
+            <div className="font-display text-[5.5rem] leading-none font-extrabold tracking-[0.1em] text-accent" data-testid="room-code">
               {ctrl.code}
             </div>
           </div>
         </div>
         )}
 
-        <div className="flex-1 rounded-xl border border-line bg-ink2/60 p-6">
+        <div className="flex-1 lasi p-6">
           <h2 className="mb-4 text-2xl font-black">{t.host.players(n)}</h2>
           {n === 0 && <p className="text-xl text-white/60">{t.host.noPlayers}</p>}
           <div className="flex flex-wrap gap-3">
@@ -102,6 +109,20 @@ export function Lobby({
                 >
                   <Avatar id={p.avatar} name={p.name} />
                   <span className="text-xl font-bold">{p.name}</span>
+                  {leiri && (
+                    <select
+                      value={p.team ?? ''}
+                      onChange={(e) => void ctrl.setTeam(uid, e.target.value)}
+                      aria-label={`${t.host.team}: ${p.name}`}
+                      className="rounded-lg px-2 py-1 font-bold text-ink"
+                      style={{ background: LEIRIT.find((x) => x.id === p.team)?.color ?? '#9fb3b6' }}
+                    >
+                      <option value="" disabled>{t.host.team}…</option>
+                      {LEIRIT.map((x) => (
+                        <option key={x.id} value={x.id}>{x.name}</option>
+                      ))}
+                    </select>
+                  )}
                   {isSuspicious(p.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
                   <button
                     type="button"
@@ -118,7 +139,7 @@ export function Lobby({
         </div>
       </section>
 
-      <section className="flex flex-col gap-5 rounded-xl border border-line bg-ink2/60 p-6">
+      <section className="flex flex-col gap-5 lasi p-6">
         <h2 className="text-2xl font-black">{t.host.plan}</h2>
         <div className="flex flex-wrap gap-2">
           {PLAN_TEMPLATES.map((tpl) => (
@@ -212,7 +233,7 @@ export function Lobby({
             setTemplateId('custom');
             setPlan((p) => [...p, { mode: 'classic', count: DEFAULT_COUNTS.classic }]);
           }}
-          disabled={plan.length >= 8}
+          disabled={plan.length >= 20}
         >
           {t.host.addRound}
         </Button>
@@ -240,6 +261,18 @@ export function Lobby({
         </div>
         {importMsg && <p className={`text-sm ${importMsg.ok ? 'text-good' : 'text-bad'}`}>{importMsg.text}</p>}
 
+        {leiri && (
+          <label className="flex items-center gap-2 font-bold">
+            <input type="checkbox" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} className="h-5 w-5" />
+            {t.host.christmas}
+          </label>
+        )}
+        {leiri && nahdyt > 0 && (
+          <p className="text-sm text-white/75">
+            {t.host.seen(nahdyt)}{' '}
+            <button type="button" className="underline" onClick={() => { unohdaNahdyt(); setNahdyt(0); }}>{t.host.forgetSeen}</button>
+          </p>
+        )}
         {extraSettings}
         {showSpeed && (
           <label className="flex items-center gap-2 text-sm text-white/60">
@@ -257,10 +290,10 @@ export function Lobby({
         <div className="mt-auto">
           <Button
             className="w-full text-2xl"
-            disabled={n < MIN_TO_START || plan.length === 0}
-            onClick={() => void ctrl.start(plan, pack, speed)}
+            disabled={!voiko || plan.length === 0}
+            onClick={() => void ctrl.start(plan, { ...pack, leiri: pack.leiri ?? leiriPerus }, speed, { joulu })}
           >
-            {n < MIN_TO_START ? t.host.needPlayers(MIN_TO_START) : t.host.start}
+            {n < MIN_TO_START ? t.host.needPlayers(MIN_TO_START) : voiko ? t.host.start : t.host.needTeams}
           </Button>
         </div>
       </section>

@@ -2,6 +2,8 @@
 type Note = [freq: number, startS: number, durS: number, type?: OscillatorType, gain?: number];
 
 const KEY = 'halina.muted';
+/** Automaattitesti ajaa selainta: ei ääntä eikä puhetta, ettei testi kuulu kenenkään kaiuttimista. */
+export const AUTOMAATTI = typeof navigator !== 'undefined' && navigator.webdriver === true;
 let ctx: AudioContext | null = null;
 let muted = (() => {
   try {
@@ -25,7 +27,7 @@ export function setMuted(m: boolean) {
 }
 
 function play(notes: Note[]) {
-  if (muted) return;
+  if (muted || AUTOMAATTI) return;
   try {
     ctx ??= new AudioContext();
     if (ctx.state === 'suspended') void ctx.resume();

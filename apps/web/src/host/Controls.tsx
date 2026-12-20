@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { t } from '../i18n/fi.ts';
 import { isMuted, setMuted } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
+import { speak, stopSpeaking } from '../lib/speech.ts';
+import { sanottava } from './Stage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
@@ -13,6 +15,27 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
   const podium = ctrl.game?.stage === 'podium';
   const texts = ctrl.freeTexts();
   const flagged = texts.filter((x) => x.flagged && !x.hidden && !ctrl.reviewed.has(x.uid)).length;
+  const leiri = (ctrl.game?.teams?.length ?? 0) > 0;
+  // leiri-illassa ei ole kiirettä: isäntä vie peliä eteenpäin napilla, välilyönnillä tai nuolella
+  const jatka = !!s && s.durationMs <= 0;
+  // vahingossa tuplana painettu Jatka ei saa hypätä vaiheen yli
+  const etene = () => {
+    if (s && ctrl.now() - s.startedAt > 600) void ctrl.next();
+  };
+  useEffect(() => {
+    if (!leiri || podium) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.repeat || /INPUT|TEXTAREA|SELECT|BUTTON/.test(el.tagName)) return;
+      if ([' ', 'ArrowRight', 'PageDown'].includes(e.key) && !s?.input) {
+        e.preventDefault();
+        etene();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctrl, leiri, podium, s?.stepKey]);
   const isBluff = s?.input === 'text' || s?.phase === 'choose';
 
   return (
@@ -48,16 +71,27 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
       <nav className={`${navClass} z-20 flex items-center gap-2 border-t border-line bg-ink/95 px-4 py-3 backdrop-blur`}>
         {!podium && s && (
           <>
-            {s.paused ? (
+            {jatka && leiri ? (
+              <Button variant={s.input ? 'ghost' : 'primary'} onClick={etene} className="text-lg">
+                <Icon.play /> {s.input ? t.host.skipWaiting : t.host.continue}
+              </Button>
+            ) : s.paused ? (
               <Button onClick={() => void ctrl.resume()}><Icon.play /> {t.host.continue}</Button>
             ) : (
               <Button variant="ghost" onClick={() => void ctrl.pause()}>
                 <Icon.pause /> {t.host.pause}
               </Button>
             )}
-            <Button variant="ghost" onClick={() => void ctrl.next()} disabled={s.paused}>
-              <Icon.skip /> {t.host.skip}
-            </Button>
+            {!(jatka && leiri) && (
+              <Button variant="ghost" onClick={() => void ctrl.next()} disabled={s.paused}>
+                <Icon.skip /> {t.host.skip}
+              </Button>
+            )}
+            {leiri && (
+              <Button variant="ghost" onClick={() => speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)}>
+                <Icon.sound /> {t.host.readAgain}
+              </Button>
+            )}
           </>
         )}
         {isBluff && (
@@ -76,6 +110,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
             variant="ghost"
             onClick={() => {
               setMuted(!muted);
+              if (!muted) stopSpeaking();
               setM(!muted);
             }}
             aria-label={muted ? t.host.unmute : t.host.mute}
