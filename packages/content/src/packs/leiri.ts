@@ -351,6 +351,7 @@ export const leiriPerus: LeiriContent = {
     { id: 'h-j1', tapa: 'kasi', pic: 'pine-tree', task: 'Nosta käsi, jos olet avannut joulukalenterin luukun etuajassa', teema: 'joulu' },
   ],
   palat: [
+    ...lista(L.PALAT_LISAA),
     'Vihainen lokki', 'Isän vanhat sukat', 'Räjähtävä puuro', 'Sata kiloa nakkeja', 'Jättiläisvauva', 'Kakku, jolla on silmät', 'Pieru purkissa',
     'Laulava vessaharja', 'Salainen tunneli mummolaan', 'Kolme lehmää ja yksi pyörä', 'Limainen peruna', 'Karvainen banaani', 'Tanssiva makkara', 'Ninja pyjamassa', 'Liikaa ketsuppia',
   ],
