@@ -310,7 +310,7 @@ describe('pisteet ja säännöt', () => {
   it('peräkkäiset illat eivät toista tehtäviä ennen kuin ne loppuvat', () => {
     const plan = PLAN_TEMPLATES.find((t) => t.id === 'leirit')!.plan;
     let nahdyt: string[] = [];
-    for (let ilta = 1; ilta <= 8; ilta++) {
+    for (let ilta = 1; ilta <= 20; ilta++) {
       const { g } = loppuun(createGame({ seed: ilta, plan, pack, players: pelaajat(), nahdyt }));
       const nyt = naytetyt(g);
       expect(nyt.length).toBeGreaterThan(35);
