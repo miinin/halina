@@ -4,7 +4,7 @@ import type { PlayerRow } from '../lib/shared.ts';
 import { speak } from '../lib/speech.ts';
 import { Icon } from '../components/icons.tsx';
 import { kokeenKesto } from './kummitus.tsx';
-import { Ikoni, Kartta, karttaPiste, Lause, leiritOf, Mittari, Nappi, Nasta, Paita, Piirros, Piirtoalusta } from './osat.tsx';
+import { Ikoni, Nuoli, Kartta, karttaPiste, Lause, leiritOf, Mittari, Nappi, Nasta, Paita, Piirros, Piirtoalusta } from './osat.tsx';
 
 type V = Record<string, any>;
 export interface LeiriCtx {
@@ -220,6 +220,23 @@ function Mittariarvaus({ c }: { c: LeiriCtx }) {
       <Kuuntele text={`Vihje on ${c.view.vihje}. Onko se lähempänä: ${c.view.ala} vai ${c.view.yla}?`} />
       <Mittari ala={c.view.ala} yla={c.view.yla} viisarit={[{ n, color }]} />
       <input type="range" min={0} max={100} value={n} disabled={!c.canAnswer} onChange={(e) => setN(Number(e.target.value))} aria-label="Siirrä merkkiä" className="h-14 w-full accent-[var(--color-accent)]" />
+      <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(n)}>Lukitse kohta</Nappi>
+    </div>
+  );
+}
+
+/** Kultainen keskitie: tavara asteikolle. */
+function Keskitie({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
+  const [n, setN] = useState(typeof c.sent === 'number' ? c.sent : 50);
+  const color = leiritOf(c.teams)[c.me.team ?? '']?.color ?? '#fff';
+  const v = c.view;
+  return (
+    <div className="flex flex-1 flex-col justify-center gap-4">
+      <div className="kortti flex items-center justify-center gap-4 p-4 text-2xl font-extrabold"><Ikoni n={v.esine.e} className="h-14 w-14" />{v.esine.n}</div>
+      {lapsi && <Kuuntele text={`${v.esine.n}. Onko se enemmän ${v.ala} vai ${v.yla}?`} />}
+      <Mittari ala={v.ala} yla={v.yla} viisarit={[{ n, color }]} />
+      <input type="range" min={0} max={100} value={n} disabled={!c.canAnswer} onChange={(e) => setN(Number(e.target.value))} aria-label="Siirrä merkkiä" className="h-14 w-full accent-[var(--color-accent)]" />
+      <p className="text-center text-white/75">Osukaa sinne, minne muutkin.</p>
       <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(n)}>Lukitse kohta</Nappi>
     </div>
   );
@@ -538,6 +555,69 @@ function Vaihe(c: LeiriCtx) {
           </div>
         </>
       );
+
+    case 'l-yliali-question':
+      return (
+        <>
+          <Kehote>{v.prompt}</Kehote>
+          <div className="kortti mx-auto px-6 py-3 text-center"><div className="text-sm font-bold">Enemmän vai vähemmän kuin</div><div className="font-display text-4xl font-extrabold">{Number(v.vaite).toLocaleString('fi-FI')}</div><div className="font-bold">{v.unit}</div></div>
+          {lapsi && <Kuuntele text={`${v.prompt} Onko se enemmän vai vähemmän kuin ${v.vaite}?`} />}
+          <div className="grid grid-cols-2 gap-2.5">
+            {['Varmasti enemmän', 'Ehkä enemmän', 'Varmasti vähemmän', 'Ehkä vähemmän'].map((nimi) => {
+              const i = ['Varmasti enemmän', 'Ehkä enemmän', 'Ehkä vähemmän', 'Varmasti vähemmän'].indexOf(nimi);
+              return (
+                <Nappi key={nimi} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-24 flex-col !gap-1">
+                  <Nuoli ylos={i < 2} className={i === 0 || i === 3 ? 'h-10 w-10' : 'h-6 w-6 opacity-70'} />
+                  {nimi}
+                </Nappi>
+              );
+            })}
+          </div>
+        </>
+      );
+    case 'l-totta-claim': {
+      if (!c.minun || !secret) return v.star === me.team ? <Iso><Merkki n="poker-hand" />{players[v.uid]?.name} päättää, mitä väittää. Pitäkää pokka!</Iso> : <Iso><Merkki n="eye-target" />Katsokaa televisiota</Iso>;
+      const o = secret.options as string[];
+      return (
+        <>
+          <p className="rounded-xl bg-accent p-3 text-center text-lg font-bold text-muste">Vain sinä näet oikean vastauksen. Väitä se, tai valitse väärä ja pidä pokka!</p>
+          <Kehote>{v.prompt}</Kehote>
+          {lapsi && <div className="text-center text-sm text-white/70">Pitäkää laitetta korvalla <Kuuntele text={`${v.prompt} Oikea vastaus on ${o[secret.correct]}. Muut vaihtoehdot: ${o.filter((_, i) => i !== secret.correct).join(', ')}.`} /></div>}
+          <div className="grid gap-2.5">
+            {o.map((x, i) => (
+              <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className={i === secret.correct ? '!bg-good !text-muste' : ''}>
+                {x}{i === secret.correct && <span className="text-sm font-semibold">(oikea)</span>}
+              </Nappi>
+            ))}
+          </div>
+        </>
+      );
+    }
+    case 'l-totta-vote':
+      if (!c.minun) return <Iso><Merkki n="poker-hand" />Muut arvioivat nyt. Ei ilmeitä!</Iso>;
+      return (
+        <>
+          <p className="text-center text-white/80">{v.prompt}</p>
+          <div className="kortti p-4 text-center text-2xl font-extrabold">{players[v.uid]?.name} väittää: {v.vaite}</div>
+          {lapsi && <Kuuntele text={`${v.prompt} ${players[v.uid]?.name ?? ''} väittää: ${v.vaite}. Totta vai tarua?`} />}
+          <div className="grid flex-1 grid-cols-2 content-center gap-3">
+            <Nappi disabled={!c.canAnswer} valittu={c.sent === 0} onClick={() => c.send(0)} className="min-h-32 !text-2xl" color="#7fd49a">Totta</Nappi>
+            <Nappi disabled={!c.canAnswer} valittu={c.sent === 1} onClick={() => c.send(1)} className="min-h-32 !text-2xl" color="#ff9b8a">Tarua</Nappi>
+          </div>
+        </>
+      );
+    case 'l-toherrys-guess':
+      if (!c.minun) return v.star === me.team ? <Iso><Merkki n="easel" />Teidän piirros! Muut arvaavat, mikä se on.</Iso> : odota;
+      return (
+        <>
+          <Piirros kuva={v.kuva} className="mx-auto h-44" />
+          <Kehote>Mikä tämä on?</Kehote>
+          {lapsi && <Kuuntele text={`Mikä tämä on? ${(v.options as string[]).join(', ')}`} />}
+          <Kuvanapit c={c} options={v.options} pics={v.pics} />
+        </>
+      );
+    case 'l-keskitie-place':
+      return <Keskitie c={c} lapsi={lapsi} />;
     default:
       return katso;
   }

@@ -387,3 +387,8 @@ export function Nappi({
     </button>
   );
 }
+
+/** Nuoli ylös tai alas. */
+export const Nuoli = ({ ylos, className = 'h-8 w-8' }: { ylos: boolean; className?: string }) => (
+  <svg viewBox="0 0 40 40" className={className} aria-hidden><path d={ylos ? 'M20 5 37 31H3Z' : 'M20 35 3 9H37Z'} fill="currentColor" /></svg>
+);

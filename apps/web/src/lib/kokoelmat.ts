@@ -1,0 +1,38 @@
+import type { PlanItem } from '@halina/engine';
+
+/** Omat kokoelmat talletetaan tämän selaimen muistiin. */
+const KEY = 'halina.kokoelmat';
+export interface OmaKokoelma {
+  nimi: string;
+  plan: PlanItem[];
+}
+
+export function lueKokoelmat(): OmaKokoelma[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown;
+    return Array.isArray(v) ? v.filter((x): x is OmaKokoelma => typeof x?.nimi === 'string' && Array.isArray(x?.plan)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function kirjoita(k: OmaKokoelma[]) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(k));
+  } catch {
+    /* ei tallennusta */
+  }
+}
+
+/** Saman niminen korvataan. */
+export function tallennaKokoelma(nimi: string, plan: PlanItem[]): OmaKokoelma[] {
+  const k = [...lueKokoelmat().filter((x) => x.nimi !== nimi), { nimi, plan }];
+  kirjoita(k);
+  return k;
+}
+
+export function poistaKokoelma(nimi: string): OmaKokoelma[] {
+  const k = lueKokoelmat().filter((x) => x.nimi !== nimi);
+  kirjoita(k);
+  return k;
+}

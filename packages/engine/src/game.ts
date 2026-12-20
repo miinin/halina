@@ -1,4 +1,5 @@
 import type {
+  Apu,
   GameMode,
   GameStats,
   LeiriContent,
@@ -22,16 +23,17 @@ import { bluff } from './modes/bluff.ts';
 import { survivor } from './modes/survivor.ts';
 import { estimate } from './modes/estimate.ts';
 import { duel } from './modes/duel.ts';
-import { eniten, harakka, huijari, kartta, kuka, kummitus, lahin, lause, LEIRIT, mittari, mukana, nayttele, paita, suurennus, sutaistu, sutkaus, tasovisa } from './modes/leiri/index.ts';
+import { eniten, harakka, huijari, kartta, keskitie, kuka, kummitus, lahin, lause, LEIRIT, mittari, mukana, nayttele, paita, suurennus, sutaistu, sutkaus, tasovisa, toherrys, totta, yliali } from './modes/leiri/index.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
 
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
   classic, wager, bluff, survivor, estimate, duel,
   harakka, tasovisa, suurennus, sutaistu, nayttele, kummitus, sutkaus, paita, kartta, lahin, huijari, lause, kuka, eniten, mittari,
+  yliali, totta, toherrys, keskitie,
 };
 
-export const LEIRIPELIT: LeiriModeId[] = ['lause', 'kuka', 'eniten', 'mittari', 'sutaistu', 'sutkaus', 'paita', 'huijari', 'nayttele', 'lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'];
+export const LEIRIPELIT: LeiriModeId[] = ['totta', 'keskitie', 'toherrys', 'yliali', 'lause', 'kuka', 'eniten', 'mittari', 'sutaistu', 'sutkaus', 'paita', 'huijari', 'nayttele', 'lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
 export const INTRO_MS = 10_000;
@@ -60,7 +62,7 @@ export interface GameState {
   teamScores: Record<string, number>;
   /** leirin pisteet kierroksittain */
   teamRounds: Record<string, { round: number; mode: ModeId; points: number }[]>;
-  apu?: Pick<LeiriContent, 'palat' | 'vaaratNimet' | 'iskulauseet'>;
+  apu?: Apu;
 }
 
 export interface TeamRow extends Team {
@@ -176,7 +178,7 @@ export function createGame(opts: {
     teams,
     teamScores: Object.fromEntries(teams.map((t) => [t.id, 0])),
     teamRounds: {},
-    ...(l && teams.length ? { apu: { palat: l.palat, vaaratNimet: l.vaaratNimet, iskulauseet: l.iskulauseet } } : {}),
+    ...(l && teams.length ? { apu: { palat: l.palat, vaaratNimet: l.vaaratNimet, iskulauseet: l.iskulauseet, esineet: l.esineet } } : {}),
   };
 }
 
@@ -267,7 +269,8 @@ export function ranking(g: GameState): RankRow[] {
 /** Tähän mennessä näytettyjen leiripelitehtävien tunnukset: host tallettaa ne, jotta seuraava ilta ei toista samoja. */
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
-    if (item.mode === 'nayttele') return [];
+    // näytellyt ja piirretyt kortit kirjataan erikseen (stats.kortit)
+    if (item.mode === 'nayttele' || item.mode === 'toherrys') return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);

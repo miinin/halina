@@ -1,12 +1,11 @@
-import type { GameMode, HuijariItem, LeiriContent, NaytteleItem, PhaseSpec, PiirraItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
+import type { Apu, GameMode, HuijariItem, NaytteleItem, PhaseSpec, PiirraItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
 import {
   arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, muotoile, mukana, osuus, pisteet, poimi, PUOLIKAS, sama, sopii, TAYSI, teksti, tulosrivit,
   vaihe, vuorossa, type LeiriTulos,
 } from './yhteiset.ts';
 import { bottiPiirros, onPiirros } from './piirros.ts';
 
-type Apu = Pick<LeiriContent, 'palat' | 'vaaratNimet' | 'iskulauseet'>;
-const tyhjaApu: Apu = { palat: [], vaaratNimet: [], iskulauseet: [] };
+const tyhjaApu: Apu = { palat: [], vaaratNimet: [], iskulauseet: [], esineet: [] };
 
 /** Lapsileirin laitteille arvotaan valmiit palat, joten kirjoittaa ei tarvitse. */
 function palatLaitteille(ctx: RoundContext, uids: Uid[], lista: string[], n = 6): Record<Uid, { palat: string[] }> {
@@ -69,6 +68,8 @@ function aanipisteet(ctx: RoundContext, o: Aanestettava[], aanet: Record<string,
 interface SutaistuState {
   apu: Apu;
   teokset: { team: string; title: string; pic: string; kuva: string }[];
+  /** montako teosta on jo annettu piirrettäväksi */
+  jaettu: number;
   i: number;
   stage: 'start' | 'draw' | 'fake' | 'vote' | 'reveal';
   options: Vaihtoehto[];
@@ -86,24 +87,27 @@ export const sutaistu: GameMode<SutaistuState> = {
     return {
       apu: ctx.apu ?? tyhjaApu,
       teokset: items.slice(0, ctx.count).map((x, i) => ({ team: teams[i % teams.length].id, title: muotoile(x.title), pic: x.pic, kuva: '' })),
-      i: 0, stage: 'start', options: [], aanet: {}, tulos: [],
+      jaettu: 0, i: 0, stage: 'start', options: [], aanet: {}, tulos: [],
     };
   },
   nextPhase(s, ctx) {
-    if (s.stage === 'start') {
+    if (s.stage === 'reveal') s.i++;
+    while (s.i < s.jaettu && !s.teokset[s.i].kuva) s.i++;
+    if (s.i >= s.teokset.length) return 'round-end';
+    if (s.i >= s.jaettu) {
+      // Seuraava erä: jokainen leiri piirtää yhden kuvan yhtä aikaa, ja laitteet vuorottelevat. Tekijätön teos jää pois.
       s.stage = 'draw';
-      // Kaikki piirtävät yhtä aikaa. Jos leirillä on kaksi teosta, sen laitteet jakavat ne; tekijätön teos jää pois.
+      const alku = s.jaettu;
+      const leireja = new Set(s.teokset.map((x) => x.team)).size;
+      s.jaettu = Math.min(s.teokset.length, alku + leireja);
       const secrets: NonNullable<PhaseSpec['secrets']> = {};
-      s.teokset.forEach((x, n) => {
-        const jarjestys = s.teokset.slice(0, n).filter((y) => y.team === x.team).length;
-        const u = laitteet(ctx, x.team)[jarjestys];
+      for (let n = alku; n < s.jaettu; n++) {
+        const x = s.teokset[n];
+        const u = vuorossa(ctx, x.team, Math.floor(alku / leireja));
         if (u) secrets[u] = { teos: n, title: x.title, pic: x.pic };
-      });
+      }
       return vaihe('draw', { kind: 'l-piirra', say: 'Piirtäkää salainen aihe. Kirjaimia ei saa käyttää!' }, { input: 'draw', audience: Object.keys(secrets), secrets });
     }
-    if (s.stage === 'reveal') s.i++;
-    while (s.i < s.teokset.length && !s.teokset[s.i].kuva) s.i++;
-    if (s.i >= s.teokset.length) return 'round-end';
     const x = s.teokset[s.i];
     const base = { index: s.i, total: s.teokset.length, star: x.team, kuva: x.kuva };
     const nimi = ctx.teams.find((t) => t.id === x.team)!.name;

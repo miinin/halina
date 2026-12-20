@@ -5,7 +5,7 @@ const localChromium = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 420_000,
+  timeout: 540_000,
   use: {
     baseURL: 'http://localhost:5173',
     // PW_CHANNEL=msedge käyttää koneen omaa selainta ilman Playwrightin latausta

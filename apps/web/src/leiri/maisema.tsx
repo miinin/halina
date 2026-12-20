@@ -37,6 +37,10 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   kummitus: { taivas: ['#0f0a26', '#33205c', '#73457f'], valo: '#efe9ff', x: 1020, y: 160, tumma: '#0a0619', vuoret: true, piirre: 'tulikarpaset', merkki: 'ghost' },
   eniten: { taivas: ['#46205c', '#d5577a', '#ffd193'], valo: '#fff2d0', x: 640, y: 390, tumma: '#220f35', piirre: 'linnut', merkki: 'laurels' },
   mittari: { taivas: ['#2b1430', '#a3432f', '#ffb469'], valo: '#ffe6b8', x: 320, y: 420, tumma: '#1d0b18', piirre: 'jarvi', merkki: 'thermometer-hot' },
+  yliali: { taivas: ['#10213f', '#2d5f8f', '#9fd3d6'], valo: '#effcff', x: 980, y: 210, tumma: '#0a1529', vuoret: true, piirre: 'revontulet', merkki: 'elevator' },
+  totta: { taivas: ['#1d0f24', '#5a2741', '#c9726a'], valo: '#ffe0cf', x: 300, y: 200, tumma: '#12070f', piirre: 'tahdet', merkki: 'poker-hand' },
+  toherrys: { taivas: ['#2a2366', '#6b65c8', '#ffcf9e'], valo: '#fff3df', x: 640, y: 410, tumma: '#17123d', vuoret: true, piirre: 'linnut', merkki: 'easel' },
+  keskitie: { taivas: ['#3a2a12', '#a4782b', '#ffe08a'], valo: '#fffbe0', x: 860, y: 400, tumma: '#211607', piirre: 'jarvi', merkki: 'scales' },
 };
 
 // ---------- piirtäminen ----------
