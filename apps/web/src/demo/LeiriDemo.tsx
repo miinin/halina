@@ -187,6 +187,7 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
                 send={(v) => ctrl.input(uid, v)}
                 clock={clock}
                 secret={ctrl.secretFor(uid)}
+                vastanneet={Object.keys(ctrl.inputs)}
               />
             </div>
           </div>

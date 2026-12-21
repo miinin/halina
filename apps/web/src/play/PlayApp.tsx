@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { push, ref, serverTimestamp, set, type Database } from 'firebase/database';
+import { push, ref, serverTimestamp, set, update, type Database } from 'firebase/database';
 import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
 import { LEIRIT } from '@halina/engine';
@@ -62,6 +62,11 @@ export default function PlayApp() {
       db={fb.db}
       uid={uid}
       code={code}
+      onTeam={(team) => {
+        const me = store.get<Me>('me');
+        // seuraava paluu huoneeseen käyttää uutta leiriä
+        if (me) store.set('me', { ...me, team });
+      }}
       onLeave={() => {
         store.set('room', null);
         setCode(null);
@@ -189,7 +194,7 @@ export function TeamPicker({ value, onChange }: { value: string; onChange: (id: 
   );
 }
 
-function PlayerGame({ db, uid, code, onLeave }: { db: Database; uid: string; code: string; onLeave: () => void }) {
+function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: string; code: string; onLeave: () => void; onTeam: (team: string) => void }) {
   const meta = useValue<Meta>(db, paths.meta(code));
   const state = useValue<StateRow>(db, paths.state(code));
   const players = useValue<Record<string, PlayerRow>>(db, paths.players(code)) ?? {};
@@ -199,6 +204,13 @@ function PlayerGame({ db, uid, code, onLeave }: { db: Database; uid: string; cod
   const secret = useValue<SecretRow>(db, paths.secret(code, uid));
   const feedback = useValue<{ stepKey: string; reason: keyof typeof t.reject }>(db, paths.feedback(code, uid));
   const clock = useMemo(() => serverClock(db).now, [db]);
+  const progress = useValue<{ stepKey: string; answered?: Record<string, true> }>(db, paths.progress(code));
+  // yhteysilmoitus vasta, kun yhteys on ollut kerran auki (ei sivun latautuessa)
+  const yhteys = useValue<boolean>(db, '.info/connected');
+  const [oliYhteys, setOliYhteys] = useState(false);
+  useEffect(() => {
+    if (yhteys) setOliYhteys(true);
+  }, [yhteys]);
   const olenVetaja = !!meta?.vetaja && meta.vetaja === uid;
   const aula = useValue<AulaRow>(db, olenVetaja ? paths.aula(code) : null);
   const ohjaus = useMemo(
@@ -256,6 +268,12 @@ function PlayerGame({ db, uid, code, onLeave }: { db: Database; uid: string; cod
       secret={parseSecret(secret, step)}
       vetaja={olenVetaja ? { aula: aula ?? null, laheta: ohjaus.laheta } : null}
       vetajaNimi={meta?.vetaja ? players[meta.vetaja]?.name : undefined}
+      vastanneet={progress?.stepKey === step ? Object.keys(progress.answered ?? {}) : undefined}
+      yhteysPoikki={oliYhteys && yhteys === false}
+      vaihdaLeiri={(team) => {
+        onTeam(team);
+        void update(ref(db, paths.player(code, uid)), { team }).catch(() => {});
+      }}
     />
   );
 }

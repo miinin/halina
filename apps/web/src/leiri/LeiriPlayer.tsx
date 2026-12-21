@@ -4,7 +4,7 @@ import type { PlayerRow } from '../lib/shared.ts';
 import { speak } from '../lib/speech.ts';
 import { Icon } from '../components/icons.tsx';
 import { kokeenKesto } from './kummitus.tsx';
-import { Ikoni, Kartta, karttaPiste, Lause, leiritOf, Mittari, Nappi, Nasta, Paita, Piirros, Piirtoalusta } from './osat.tsx';
+import { Ikoni, Kartta, karttaPiste, Lause, leiritOf, Mittari, Nappi, Nasta, Paita, Piirros, Piirtoalusta, Nousu } from './osat.tsx';
 
 type V = Record<string, any>;
 export interface LeiriCtx {
@@ -122,9 +122,10 @@ function Numero({ c }: { c: LeiriCtx }) {
         <span className="min-w-0 break-words">{c.view.unit}</span>
       </label>
       <input type="range" min={0} max={max} value={Math.min(n, max)} disabled={!c.canAnswer} onChange={(e) => aseta(Number(e.target.value))} aria-label="Säädä arvausta" className="h-12 w-full accent-[var(--color-accent)]" />
-      <div className="flex justify-center gap-2">
+      {/* kuusi nappia ei mahdu kapeaan puhelimeen yhdelle riville: miinukset ja plussat omille riveilleen */}
+      <div className={askel.length > 2 ? 'grid grid-cols-3 gap-2' : 'flex justify-center gap-2'}>
         {[...askel.map((a) => -a).reverse(), ...askel].map((a) => (
-          <Nappi key={a} disabled={!c.canAnswer} onClick={() => aseta(n + a)} className="min-w-12 flex-1 !px-1">{a > 0 ? `+${a}` : `−${-a}`}</Nappi>
+          <Nappi key={a} disabled={!c.canAnswer} onClick={() => aseta(n + a)} className="min-w-12 flex-1 !px-1">{a > 0 ? `+${a.toLocaleString('fi-FI')}` : `−${(-a).toLocaleString('fi-FI')}`}</Nappi>
         ))}
       </div>
       <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(n)}>Lukitse {n.toLocaleString('fi-FI')}</Nappi>
@@ -279,7 +280,7 @@ function Vaihe(c: LeiriCtx) {
     const r = (v.tulos as { team: string; points: number; note?: string }[]).find((x) => x.team === me.team);
     return (
       <Iso>
-        <div className={`font-display text-7xl font-black tabular-nums ${r?.points ? 'text-good' : 'text-white/50'}`}>+{r?.points ?? 0}</div>
+        <div className={`font-display text-7xl font-black tabular-nums ${r?.points ? 'text-good' : 'text-white/50'}`}>+<Nousu n={r?.points ?? 0} /></div>
         <div>{oma?.name}</div>
         {r?.note && <div className="text-lg font-normal text-white/80">{r.note}</div>}
       </Iso>

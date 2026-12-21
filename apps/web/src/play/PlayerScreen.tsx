@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { normalizeText, onLeiripeli, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
+import { LEIRIT, normalizeText, onLeiripeli, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
-import { Ikoni, Teltta } from '../leiri/osat.tsx';
+import { Ikoni, Ilotulitus, Teltta } from '../leiri/osat.tsx';
 import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
 import { parsePhase, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { t } from '../i18n/fi.ts';
@@ -34,6 +34,9 @@ export function PlayerScreen({
   secret = null,
   vetaja = null,
   vetajaNimi,
+  vastanneet,
+  yhteysPoikki = false,
+  vaihdaLeiri,
 }: {
   uid: string;
   code: string;
@@ -51,6 +54,12 @@ export function PlayerScreen({
   vetaja?: VetajaOhjaus | null;
   /** kuka on vetäjä (muille näytetään aulassa) */
   vetajaNimi?: string;
+  /** tässä vaiheessa jo vastanneet laitteet (näytetään, keitä vielä odotetaan) */
+  vastanneet?: string[];
+  /** oma yhteys on katkennut */
+  yhteysPoikki?: boolean;
+  /** aulassa voi vaihtaa omaa leiriään */
+  vaihdaLeiri?: (team: string) => void;
 }) {
   const [now, setNow] = useState(clock());
   useEffect(() => {
@@ -63,7 +72,12 @@ export function PlayerScreen({
   const remaining = state.paused ? state.remainingMs : Math.max(0, state.deadline - now);
   const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
-  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi };
+  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, vaihdaLeiri };
+  // vastattuaan näkee, keitä vielä odotetaan
+  const odotettavat = vastanneet && state.input && sent !== undefined && sent !== null
+    ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience)
+        .filter((u) => u !== uid && players[u] && !vastanneet.includes(u))
+    : null;
   const palkki = !!vetaja && state.stage !== 'lobby';
   const [ohje, setOhje] = useState(false);
   const [iso, setIso] = useState(isoTeksti());
@@ -119,6 +133,9 @@ export function PlayerScreen({
           </div>
         </div>
       )}
+      {yhteysPoikki && (
+        <div role="status" className="bg-bad/90 px-4 py-2 text-center font-semibold">{t.play.offline}</div>
+      )}
       {hostAway && (
         <div className="bg-accent2/90 px-4 py-2 text-center font-semibold">{t.common.hostAway}</div>
       )}
@@ -158,6 +175,13 @@ export function PlayerScreen({
             )}
           </motion.div>
         </AnimatePresence>
+        {odotettavat && (
+          <p role="status" className="text-center text-sm text-white/75">
+            {odotettavat.length
+              ? t.play.odotetaan([...odotettavat.slice(0, 4).map((u) => players[u].name), ...(odotettavat.length > 4 ? [t.play.jaMuuta(odotettavat.length - 4)] : [])].join(', '))
+              : t.play.kaikkiVastasivat}
+          </p>
+        )}
       </main>
       {palkki && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} />}
     </div>
@@ -177,10 +201,11 @@ interface Ctx {
   input: StateRow['input'];
   audience: Audience;
   vetajaNimi?: string;
+  vaihdaLeiri?: (team: string) => void;
 }
 
 function Big({ children }: { children: ReactNode }) {
-  return <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center text-2xl font-bold">{children}</div>;
+  return <div className="relative flex flex-1 flex-col items-center justify-center gap-3 text-center text-2xl font-bold">{children}</div>;
 }
 
 function Sent({ ctx }: { ctx: Ctx }) {
@@ -206,6 +231,26 @@ function PhaseBody(ctx: Ctx) {
           </Pop>
           <div className="text-3xl font-black">{t.play.joined}</div>
           <div className="text-lg font-normal text-white/70">{ctx.vetajaNimi ? t.vetaja.joku(ctx.vetajaNimi) : t.play.waitStart}</div>
+          {ctx.vaihdaLeiri && (
+            <div className="mt-2 flex w-full flex-col gap-2">
+              <div className="text-sm font-semibold text-white/70">{t.play.vaihdaLeiri}</div>
+              <div className="grid grid-cols-3 gap-2">
+                {LEIRIT.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    aria-pressed={me.team === x.id}
+                    onClick={() => ctx.vaihdaLeiri!(x.id)}
+                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border-4 bg-white/10 text-base font-bold ${me.team === x.id ? '' : 'border-transparent'}`}
+                    style={me.team === x.id ? { borderColor: x.color } : undefined}
+                  >
+                    <Teltta color={x.color} size={28} />
+                    {x.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </Big>
       );
     case 'intro': {
@@ -660,6 +705,7 @@ function ResultView({ ctx }: { ctx: Ctx }) {
       if (leiri)
         return (
           <Big>
+            {view.kind === 'podium' && leiri.rank === 1 && <Ilotulitus varit={[leiri.color, '#fff1c4']} koko={0.8} />}
             <Teltta color={leiri.color} size={120} />
             <div className="text-4xl font-black">{leiri.name}: {leiri.rank}.</div>
             {view.kind === 'scoreboard' && <Delta n={leiri.delta} className="text-2xl" />}

@@ -5,7 +5,7 @@ import { t } from '../i18n/fi.ts';
 import { Pop } from '../components/ui.tsx';
 import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
-import { Ikoni, Kartta, karttaPiste, Laite, Lause, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, type Leirit } from './osat.tsx';
+import { Ikoni, Kartta, karttaPiste, Laite, Lause, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, type Leirit, Ilotulitus, Nousu } from './osat.tsx';
 
 type V = Record<string, any>;
 interface C {
@@ -693,7 +693,8 @@ export function LeiriIntro({ mode, round, total }: { mode: LeiriModeId; round: n
 export function LeiriTilanne({ rows, next, loppu = false }: { rows: TeamRow[]; next?: string; loppu?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.score));
   return (
-    <div className="flex flex-1 flex-col justify-between gap-4 pt-2">
+    <div className="relative flex flex-1 flex-col justify-between gap-4 pt-2">
+      {loppu && <Ilotulitus varit={rows.filter((r) => r.rank === 1).map((r) => r.color).concat('#fff1c4')} koko={1.6} />}
       <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? `${rows.filter((r) => r.rank === 1).map((r) => r.name).join(' ja ')} voittavat!` : 'Leirien tilanne'}</h1>
       <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-3 items-end gap-6">
         {[...rows].sort((a, b) => a.id.localeCompare(b.id)).map((r, i) => (
@@ -706,7 +707,7 @@ export function LeiriTilanne({ rows, next, loppu = false }: { rows: TeamRow[]; n
             </div>
             <div className="flex w-full flex-col items-center rounded-2xl bg-black/50 px-3 py-3" style={{ boxShadow: `inset 0 5px 0 ${r.color}` }}>
               <div className="text-xl font-extrabold @3xl:text-3xl" style={{ color: r.color }}>{r.name}</div>
-              <div className="font-display text-3xl font-extrabold @3xl:text-5xl">{luku(r.score)}</div>
+              <div className="font-display text-3xl font-extrabold tabular-nums @3xl:text-5xl"><Nousu n={r.score} muoto={luku} kesto={1.6} /></div>
               <div className="text-center text-sm font-semibold text-white/85 @3xl:text-xl">{loppu ? (r.best ? `Vahvin: ${t.modes[r.best].name}` : ' ') : `+${luku(r.delta)} viime pelistä`}</div>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { animate, motion, useReducedMotion } from 'motion/react';
 import { LEIRIT, pakkaa, pura, type Player, type Team, type Veto } from '@halina/engine';
 import maps from '@halina/content/maps.json';
 import ikonit from './ikonit.json';
@@ -392,3 +393,55 @@ export function Nappi({
 export const Nuoli = ({ ylos, className = 'h-8 w-8' }: { ylos: boolean; className?: string }) => (
   <svg viewBox="0 0 40 40" className={className} aria-hidden><path d={ylos ? 'M20 5 37 31H3Z' : 'M20 35 3 9H37Z'} fill="currentColor" /></svg>
 );
+
+// ---------- juhla ----------
+
+/** Luku nousee nollasta perille. Liikettä vähentävillä asetuksilla luku näkyy heti. */
+export function Nousu({ n, muoto = (x: number) => String(x), kesto = 0.9 }: { n: number; muoto?: (x: number) => string; kesto?: number }) {
+  const vahenna = useReducedMotion();
+  const [x, setX] = useState(vahenna ? n : 0);
+  useEffect(() => {
+    if (vahenna) return setX(n);
+    const c = animate(0, n, { duration: kesto, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v) => setX(Math.round(v)) });
+    return () => c.stop();
+  }, [n, kesto, vahenna]);
+  return <>{muoto(x)}</>;
+}
+
+const RAKETIT = [
+  { x: 18, y: 28, viive: 0 },
+  { x: 78, y: 22, viive: 0.5 },
+  { x: 48, y: 14, viive: 1.1 },
+  { x: 30, y: 46, viive: 1.6 },
+  { x: 66, y: 40, viive: 2.1 },
+];
+const KIPINAT = 18;
+
+/** Ilotulitus voittajan väreissä. Ei estä napautuksia, eikä näy, jos laite pyytää vähentämään liikettä. */
+export function Ilotulitus({ varit, koko = 1 }: { varit: string[]; koko?: number }) {
+  const vahenna = useReducedMotion();
+  if (vahenna || !varit.length) return null;
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      {RAKETIT.map((r, k) => (
+        <div key={k} className="absolute" style={{ left: `${r.x}%`, top: `${r.y}%` }}>
+          {Array.from({ length: KIPINAT }, (_, i) => {
+            const kulma = (i / KIPINAT) * Math.PI * 2;
+            const matka = (70 + (i % 3) * 22) * koko;
+            const vari = varit[(i + k) % varit.length];
+            return (
+              <motion.span
+                key={i}
+                className="absolute h-2 w-2 rounded-full"
+                style={{ background: vari, boxShadow: `0 0 10px ${vari}` }}
+                initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
+                animate={{ x: Math.cos(kulma) * matka, y: Math.sin(kulma) * matka + 40 * koko, opacity: [0, 1, 1, 0], scale: [0.4, 1.2, 1, 0.6] }}
+                transition={{ duration: 1.5, delay: r.viive, repeat: Infinity, repeatDelay: 1.4, ease: 'easeOut' }}
+              />
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
