@@ -8,310 +8,309 @@
 
 /** aihe | P (5–6 v) tai S (7–9 v) | kysymys | vaihtoehdot | kuvat | V (vanhemmat) tai I (isovanhemmat) | kysymys | vaihtoehdot */
 export const VISA_RIVIT = `
-Linnut|P|Mikä näistä osaa lentää?|Joutsen;Pingviini;Possu;Kilpikonna|swan;penguin;pig;turtle|V|Mikä on Suomen kansallislintu?|Laulujoutsen;Kurki;Merikotka;Talitiainen
-Metsä|P|Mikä näistä kasvaa metsässä?|Sieni;Lusikka;Rengas;Televisio|mushroom;spoon;car-wheel;tv|I|Mikä on Suomen yleisin puulaji?|Mänty;Koivu;Haapa;Tammi
-Kello|S|Montako minuuttia on tunnissa?|60;100;24;12||I|Minä vuonna kesäaika otettiin Suomessa pysyvästi käyttöön?|1981;1965;1990;1973
-Kuukaudet|S|Missä kuussa on juhannus?|Kesäkuussa;Elokuussa;Huhtikuussa;Tammikuussa||V|Missä kuussa Suomi itsenäistyi?|Joulukuussa;Marraskuussa;Helmikuussa;Toukokuussa
-Värit|P|Minkä värinen on kypsä banaani?|Keltainen;Sininen;Punainen;Musta|#f2c230;#2f6fd0;#e2483d;#1c1c22|V|Mitkä värit ovat Ruotsin lipussa?|Sininen ja keltainen;Sininen ja valkoinen;Punainen ja valkoinen;Punainen ja keltainen
-Maatila|P|Mistä eläimestä saadaan villaa?|Lampaasta;Kanasta;Possusta;Hevosesta|sheep;chicken;pig;horse-head|I|Mitä tehtiin kirnulla?|Voita;Olutta;Leipää;Saippuaa
-Taivas|S|Mikä taivaankappale kiertää Maata?|Kuu;Aurinko;Mars;Pohjantähti||V|Mikä planeetta on kuuluisa renkaistaan?|Saturnus;Venus;Mars;Merkurius
-Kirjat|P|Kuka asuu Huvikummussa?|Peppi Pitkätossu;Pikku Myy;Punahilkka;Nalle Puh||I|Kuka kirjoitti Tuntemattoman sotilaan?|Väinö Linna;Mika Waltari;F. E. Sillanpää;Kalle Päätalo
-Muumilaakso|P|Kenellä on Muumilaaksossa aina käsilaukku?|Muumimammalla;Muumipapalla;Nipsulla;Nuuskamuikkusella||V|Minkä niminen on Muumilaakson kylmä ja pelottava hahmo?|Mörkö;Hemuli;Vilijonkka;Tiuhti
-Talvi|P|Millä lasketaan mäkeä?|Pulkalla;Pyörällä;Veneellä;Sateenvarjolla||I|Missä kaupungissa pidetään Salpausselän kisat?|Lahdessa;Kuopiossa;Rovaniemellä;Jyväskylässä
-Mäkihyppy|P|Mitä hiihtäjällä on jaloissa?|Sukset;Luistimet;Saappaat;Räpylät|skis;ice-skate;boots;swimfins|V|Kuka suomalainen mäkihyppääjä voitti neljä olympiakultaa?|Matti Nykänen;Janne Ahonen;Toni Nieminen;Jani Soininen
-Ruokakauppa|P|Mikä näistä on hedelmä?|Omena;Porkkana;Juusto;Leipä|shiny-apple;carrot;cheese-wedge;bread-slice|V|Mistä pavusta tehdään tofua?|Soijapavusta;Kaakaopavusta;Kahvipavusta;Härkäpavusta
-Leipominen|P|Mikä saa pullataikinan nousemaan?|Hiiva;Suola;Kaneli;Voi||I|Mistä viljasta tehdään perinteinen reikäleipä?|Rukiista;Riisistä;Maissista;Hirssistä
-Kahvipöytä|P|Kuka antaa meille maitoa?|Lehmä;Kana;Siili;Ankka|cow;chicken;hedgehog;duck|V|Mistä maasta espresso on kotoisin?|Italiasta;Ranskasta;Brasiliasta;Turkista
-Meri|P|Kenellä on kahdeksan lonkeroa?|Mustekalalla;Hailla;Valaalla;Ravulla|octopus;shark-jaws;sperm-whale;crab|V|Mikä on maailman suurin eläin?|Sinivalas;Afrikannorsu;Valashai;Kirahvi
-Viidakko|P|Kuka syö mielellään banaaneja?|Apina;Leijona;Käärme;Krokotiili|monkey;lion;snake;croc-jaws|I|Kuka viidakon sankari heiluu liaaneissa?|Tarzan;Zorro;Robinson Crusoe;Ivanhoe
-Savanni|S|Kenellä on mustavalkoiset raidat?|Seepralla;Leijonalla;Norsulla;Kirahvilla||V|Missä maanosassa on Saharan aavikko?|Afrikassa;Aasiassa;Australiassa;Etelä-Amerikassa
-Pääkaupungit|S|Mikä on Ruotsin pääkaupunki?|Tukholma;Oslo;Helsinki;Kööpenhamina||V|Mikä on Puolan pääkaupunki?|Varsova;Krakova;Praha;Budapest
-Maat|S|Missä maassa asuvat villit kengurut?|Australiassa;Kanadassa;Kiinassa;Norjassa||V|Mikä on pinta-alaltaan maailman suurin maa?|Venäjä;Kanada;Kiina;Yhdysvallat
-Suomen kaupungit|S|Mikä on Suomen pääkaupunki?|Helsinki;Tampere;Oulu;Turku||I|Mikä oli Suomen pääkaupunki ennen Helsinkiä?|Turku;Porvoo;Hämeenlinna;Viipuri
-Johtajat|S|Kuka johtaa koulua?|Rehtori;Talonmies;Lääkäri;Poliisi||V|Kuka oli Suomen ensimmäinen naispresidentti?|Tarja Halonen;Elisabeth Rehn;Riitta Uosukainen;Anneli Jäätteenmäki
-Laulukilpailut|P|Mihin laulaja laulaa?|Mikrofoniin;Lusikkaan;Saappaaseen;Lukkoon|microphone;spoon;boots;padlock|I|Kuka edusti Suomea Euroviisuissa 1973 kappaleella Tom Tom Tom?|Marion Rung;Katri Helena;Paula Koivuniemi;Laila Kinnunen
+Linnut|P|Mikä näistä linnuista ei osaa lentää?|Pingviini;Joutsen;Varis;Pöllö|penguin;swan;raven;owl|V|Mikä on Suomen kansallislintu?|Laulujoutsen;Kurki;Merikotka;Talitiainen
+Metsä|P|Missä puussa on neulaset?|Kuusessa;Koivussa;Tammessa;Vaahterassa||I|Mikä on Suomen yleisin puulaji?|Mänty;Koivu;Haapa;Kuusi
+Kello|S|Pieni viisari on kolmosessa ja iso viisari kahdessatoista. Paljonko kello on?|Kolme;Kaksitoista;Puoli kolme;Vartin yli kaksitoista||I|Minä vuonna kesäaika otettiin Suomessa pysyvästi käyttöön?|1981;1965;1990;1973
+Kuukaudet|S|Missä kuussa on juhannus?|Kesäkuussa;Heinäkuussa;Toukokuussa;Elokuussa||V|Minä päivänä senaatti antoi itsenäisyysjulistuksen eduskunnalle?|4. joulukuuta 1917;6. joulukuuta 1917;31. joulukuuta 1917;6. joulukuuta 1918
+Värit|P|Minkä värin saat, kun sekoitat punaista ja keltaista?|Oranssin;Vihreän;Violetin;Ruskean|#f08a24;#43a860;#8e44ad;#80532f|V|Mitkä värit ovat Ranskan lipussa?|Sininen, valkoinen ja punainen;Vihreä, valkoinen ja punainen;Musta, punainen ja keltainen;Sininen, keltainen ja punainen
+Maatila|P|Mistä eläimestä saadaan villaa?|Lampaasta;Lehmästä;Possusta;Hevosesta|sheep;cow;pig;horse-head|I|Mikä aitta on?|Ruoan ja tavaroiden säilytysrakennus;Eläinsuoja;Pesutupa;Paja
+Taivas|S|Mikä taivaankappale kiertää Maata?|Kuu;Aurinko;Mars;Venus||V|Montako planeettaa aurinkokunnassa nykyään on?|8;9;7;10
+Kirjat|P|Kuka asuu Huvikummussa?|Peppi Pitkätossu;Pikku Myy;Punahilkka;Nalle Puh||I|Kuka kirjoitti Iijoki-sarjan?|Kalle Päätalo;Väinö Linna;Veikko Huovinen;Arto Paasilinna
+Muumilaakso|P|Kenellä on Muumilaaksossa aina käsilaukku?|Muumimammalla;Muumipapalla;Niiskuneidillä;Pikku Myyllä||V|Minkä niminen on Muumilaakson kylmä ja pelottava hahmo?|Mörkö;Hemuli;Vilijonkka;Tiuhti
+Talvi|S|Missä lajissa hiihdetään ja ammutaan?|Ampumahiihdossa;Yhdistetyssä;Curlingissa;Taitoluistelussa||I|Missä kaupungissa pidetään Salpausselän kisat?|Lahdessa;Kuopiossa;Rovaniemellä;Jyväskylässä
+Mäkihyppy|P|Kummat sukset ovat pidemmät?|Mäkihyppysukset;Murtomaasukset||V|Kuka suomalainen voitti Keski-Euroopan mäkiviikon viisi kertaa?|Janne Ahonen;Matti Nykänen;Toni Nieminen;Jani Soininen
+Ruokakauppa|P|Mikä näistä kasvaa puussa?|Omena;Porkkana;Peruna;Mansikka|shiny-apple;carrot;potato;strawberry|V|Mistä pavusta tehdään tofua?|Soijapavusta;Kaakaopavusta;Kahvipavusta;Härkäpavusta
+Leipominen|P|Mikä saa pullataikinan nousemaan?|Hiiva;Suola;Kaneli;Voi||I|Millä ruisleipätaikina perinteisesti hapatetaan?|Juurella;Hiivalla;Leivinjauheella;Soodalla
+Kahvipöytä|P|Kuka on vasikan äiti?|Lehmä;Lammas;Vuohi;Hevonen|cow;sheep;goat;horse-head|V|Mikä kahvijuoma on espresso, jonka päällä on vähän maitovaahtoa?|Macchiato;Latte;Americano;Mocha
+Meri|P|Kenellä on kahdeksan lonkeroa?|Mustekalalla;Hailla;Valaalla;Ravulla|octopus;shark-jaws;sperm-whale;crab|V|Mikä on valtamerien syvin kohta?|Mariaanien hauta;Puerto Ricon hauta;Japanin hauta;Tongan hauta
+Viidakko|P|Kuka näistä on raidallinen?|Tiikeri;Leijona;Gorilla;Norsu|tiger-head;lion;gorilla;elephant|I|Kuka kirjoitti Tarzan-kirjat?|Edgar Rice Burroughs;Jack London;Rudyard Kipling;Mark Twain
+Savanni|S|Kenellä on mustavalkoiset raidat?|Seepralla;Leijonalla;Norsulla;Kirahvilla||V|Missä maassa Serengetin kansallispuisto on?|Tansaniassa;Etelä-Afrikassa;Nigeriassa;Egyptissä
+Pääkaupungit|S|Mikä on Ruotsin pääkaupunki?|Tukholma;Oslo;Göteborg;Kööpenhamina||V|Mikä on Puolan pääkaupunki?|Varsova;Krakova;Praha;Budapest
+Maat|S|Missä maassa asuvat villit kengurut?|Australiassa;Afrikassa;Etelä-Amerikassa;Intiassa||V|Mikä on maailman väkirikkain maa?|Intia;Kiina;Yhdysvallat;Indonesia
+Suomen kaupungit|S|Mikä kaupunki on Helsingin ja Tampereen puolivälissä?|Hämeenlinna;Turku;Lahti;Kotka||I|Mikä oli Suomen pääkaupunki ennen Helsinkiä?|Turku;Porvoo;Hämeenlinna;Viipuri
+Johtajat|S|Kuka johtaa kaupunkia?|Pormestari;Kuvernööri;Presidentti;Kuningas||V|Kuka presidentti sai Nobelin rauhanpalkinnon vuonna 2008?|Martti Ahtisaari;Tarja Halonen;Mauno Koivisto;Sauli Niinistö
+Laulukilpailut|S|Missä kilpailussa maat laulavat toisiaan vastaan?|Euroviisuissa;Olympialaisissa;Tour de Francessa;Wimbledonissa||I|Kuka edusti Suomea Euroviisuissa 1973 kappaleella Tom Tom Tom?|Marion Rung;Katri Helena;Paula Koivuniemi;Laila Kinnunen
 Soittimet|P|Missä soittimessa on mustat ja valkoiset koskettimet?|Pianossa;Kitarassa;Rummussa;Viulussa|grand-piano;guitar;drum;violin|V|Kenen hitti oli Satulinna vuonna 1995?|Jari Sillanpään;Olavi Virran;Kirkan;Topi Sorsakosken
-Tanssi|P|Mitä puet jalkaan ennen kenkää?|Sukan;Hatun;Lapasen;Kruunun|socks;flower-hat;winter-gloves;crown|I|Kuka teki Satumaa-tangosta jättihitin vuonna 1962?|Reijo Taipale;Danny;Frederik;Tapani Kansa
-Äänet|P|Kumpi on hiljaisempi?|Kuiskaus;Huuto||V|Minkä ruotsalaisyhtyeen hitti oli All That She Wants?|Ace of Base;Roxette;Army of Lovers;The Cardigans
-Tietokoneet|S|Millä kirjoitat tekstiä tietokoneelle?|Näppäimistöllä;Kaiuttimella;Näytöllä;Johdolla||V|Kuka aloitti Linuxin kehittämisen?|Linus Torvalds;Bill Gates;Steve Jobs;Jorma Ollila
-Netti|S|Puhelimen akussa on 5 prosenttia. Mitä se tarkoittaa?|Akku on melkein tyhjä;Akku on täynnä;Puhelin on uusi;Kello on viisi||V|Mikä suomalainen virtuaalihotelli oli nuorten suosiossa 2000-luvun alussa?|Habbo Hotel;Club Penguin;Second Life;Sim City
+Tanssi|P|Missä tanssissa tanssija nousee varpailleen?|Baletissa;Tangossa;Hip hopissa;Letkajenkassa||I|Kuka teki Satumaa-tangosta jättihitin vuonna 1962?|Reijo Taipale;Danny;Frederik;Tapani Kansa
+Äänet|P|Kuka näistä ääntelee hiljaisimmin?|Hiiri;Lehmä;Koira;Kukko|mouse;cow;sitting-dog;rooster|V|Minkä ruotsalaisyhtyeen hitti oli All That She Wants?|Ace of Base;Roxette;Army of Lovers;The Cardigans
+Tietokoneet|S|Mikä tietokoneen osa näyttää kuvan?|Näyttö;Näppäimistö;Hiiri;Kaiutin||V|Kuka aloitti Linuxin kehittämisen?|Linus Torvalds;Bill Gates;Steve Jobs;Jorma Ollila
+Netti|S|Mikä näistä on viestisovellus?|WhatsApp;YouTube;Netflix;Minecraft||V|Mikä suomalainen virtuaalihotelli oli nuorten suosiossa 2000-luvun alussa?|Habbo Hotel;Club Penguin;Second Life;Sim City
 Pelit|P|Mikä on nopan suurin silmäluku?|6;4;10;3||V|Minkä värinen on Super Marion lippis?|Punainen;Vihreä;Sininen;Keltainen
-Lautapelit|S|Missä pelissä on kuningas, torni ja ratsu?|Shakissa;Bingossa;Unossa;Muistipelissä||I|Mitä etsitään Afrikan tähti -pelissä?|Timanttia;Kultaharkkoa;Leijonaa;Aarrekarttaa
+Lautapelit|S|Missä pelissä on kuningas, torni ja ratsu?|Shakissa;Tammessa;Kimblessä;Mahjongissa||I|Mitä etsitään Afrikan tähti -pelissä?|Timanttia;Kultaharkkoa;Leijonaa;Aarrekarttaa
 Korttipelit|S|Montako maata on korttipakassa?|4;2;6;3||I|Mikä kortti on Musta Maija?|Patarouva;Herttakuningas;Ristiässä;Ruutusotilas
-Elokuvat|P|Mitä elokuvateatterissa syödään usein?|Popcornia;Puuroa;Perunamuusia;Hernekeittoa||V|Missä elokuvassa iso matkustajalaiva törmää jäävuoreen?|Titanicissa;Tappajahaissa;Forrest Gumpissa;Avatarissa
+Elokuvat|P|Mikä Disney-hahmo on hiiri?|Mikki;Aku;Hessu;Pluto||V|Kuka ohjasi Titanicin?|James Cameron;Steven Spielberg;Ridley Scott;Christopher Nolan
 Piirretyt|P|Kuka on Mikki Hiiren koira?|Pluto;Hessu;Aku;Roope||V|Minkä elokuvan laulu on Taakse jää?|Frozenin;Vaianan;Tähkäpään;Leijonakuninkaan
-Ankkalinna|S|Kuka on Ankkalinnan rikkain ankka?|Roope Ankka;Aku Ankka;Hannu Hanhi;Mummo Ankka||I|Mitkä ovat Aku Ankan veljenpoikien nimet?|Tupu, Hupu ja Lupu;Tiku, Taku ja Tupu;Hessu, Mikki ja Pluto;Iines, Liinu ja Tiinu
+Ankkalinna|S|Kuka on Ankkalinnan rikkain ankka?|Roope Ankka;Aku Ankka;Hannu Hanhi;Mummo Ankka||I|Mitkä ovat Aku Ankan veljenpoikien nimet?|Tupu, Hupu ja Lupu;Tiku, Taku ja Tupu;Lilli, Milli ja Tilli;Iines, Liinu ja Tiinu
 Supersankarit|P|Kuka sankari kiipeilee seinillä verkon avulla?|Hämähäkkimies;Teräsmies;Batman;Hulk||I|Millä nimellä Teräsmies työskentelee toimittajana?|Clark Kent;Bruce Wayne;Peter Parker;Lex Luthor
-Sarjat|S|Mitä uutisissa kerrotaan?|Mitä maailmassa tapahtuu;Iltasatuja;Reseptejä;Vitsejä||I|Mikä sarja kertoi Ewingin öljysuvusta?|Dallas;Dynastia;Falcon Crest;Kauniit ja rohkeat
-Lastenohjelmat|P|Mikä näistä on eläin?|Siili;Kivi;Kukka;Lukko|hedgehog;stone-pile;flower-pot;padlock|V|Mihin kaupunkiin Pikku Kakkosen posti lähetetään?|Tampereelle;Helsinkiin;Turkuun;Ouluun
-Autot|P|Montako pyörää on henkilöautossa?|4;2;3;8||V|Mistä maasta Volvo on kotoisin?|Ruotsista;Saksasta;Japanista;Italiasta
-Kulkuneuvot|P|Mikä näistä kulkee kiskoilla?|Juna;Bussi;Traktori;Skootteri|steam-locomotive;bus;farm-tractor;scooter|I|Missä kaupungissa Saab-autoja koottiin Suomessa?|Uudessakaupungissa;Raumalla;Salossa;Hangossa
-Lentäminen|P|Millä pääsee avaruuteen?|Raketilla;Bussilla;Kanootilla;Pyörällä|rocket;bus;canoe;dutch-bike|I|Ketkä lensivät ensimmäisen moottorilennon vuonna 1903?|Wrightin veljekset;Grimmin veljekset;Marxin veljekset;Lumièren veljekset
-Laivat|P|Millä laiva pysyy paikallaan?|Ankkurilla;Ilmapalloilla;Lampulla;Sateenvarjolla|anchor;balloons;light-bulb;umbrella|I|Mikä on Helsingin edustan merilinnoitus?|Suomenlinna;Olavinlinna;Hämeen linna;Turun linna
-Sää|P|Mitä taivaalta sataa pakkasella?|Lunta;Hiekkaa;Lehtiä;Karkkia||V|Mitä mitataan Richterin asteikolla?|Maanjäristyksiä;Tuulta;Sademäärää;Melua
-Luonto|S|Mistä perhonen kehittyy?|Toukasta;Siemenestä;Sulasta;Simpukasta||I|Mikä on Suomen kansalliskukka?|Kielo;Sinivuokko;Ruusu;Voikukka
-Marjat|P|Minkä värinen on kypsä mustikka?|Sininen;Keltainen;Vihreä;Oranssi|#34488f;#f2c230;#43a860;#f08a24|I|Mitä marjaa sanotaan Lapin kullaksi?|Lakkaa;Puolukkaa;Karpaloa;Variksenmarjaa
+Sarjat|S|Millä kanavalla Pikku Kakkonen näkyy?|Yle TV2;MTV3;Nelonen;Sub||I|Mikä sarja kertoi Ewingin öljysuvusta?|Dallas;Dynastia;Falcon Crest;Kauniit ja rohkeat
+Lastenohjelmat|P|Kuka Muumilaaksossa soittaa huuliharppua?|Nuuskamuikkunen;Muumipeikko;Pikku Myy;Hemuli||V|Mihin kaupunkiin Pikku Kakkosen posti lähetetään?|Tampereelle;Helsinkiin;Turkuun;Ouluun
+Autot|P|Mikä auto tulee, kun talo palaa?|Paloauto;Ambulanssi;Poliisiauto;Roska-auto||V|Mistä maasta Škoda on kotoisin?|Tšekistä;Puolasta;Unkarista;Romaniasta
+Kulkuneuvot|P|Mikä näistä kulkee veden alla?|Sukellusvene;Purjevene;Lautta;Kanootti||I|Missä kaupungissa Saab-autoja koottiin Suomessa?|Uudessakaupungissa;Raumalla;Salossa;Hangossa
+Lentäminen|S|Mikä näistä lentää ilman moottoria?|Purjelentokone;Helikopteri;Suihkukone;Raketti||I|Ketkä lensivät ensimmäisen moottorilennon vuonna 1903?|Wrightin veljekset;Montgolfier'n veljekset;Lumièren veljekset;Grimmin veljekset
+Laivat|P|Mikä pitää laivan paikallaan?|Ankkuri;Purje;Potkuri;Peräsin||I|Minä vuonna Suomenlinnan rakentaminen aloitettiin?|1748;1648;1848;1918
+Sää|P|Mitä tulee, kun sataa ja aurinko paistaa yhtä aikaa?|Sateenkaari;Revontulet;Sumu;Ukkonen||V|Mitä mitataan Richterin asteikolla?|Maanjäristyksiä;Tuulta;Sademäärää;Melua
+Luonto|S|Mikä ötökkä muuttuu perhoseksi?|Toukka;Muurahainen;Hämähäkki;Leppäkerttu||I|Mikä on Suomen kansalliskukka?|Kielo;Sinivuokko;Ruiskaunokki;Kanerva
+Marjat|P|Mikä marja on punainen ja kasvaa metsässä?|Puolukka;Mustikka;Karviainen;Mustaherukka||I|Mitä marjaa sanotaan Lapin kullaksi?|Lakkaa;Puolukkaa;Karpaloa;Variksenmarjaa
 Sienet|S|Mikä sieni on punainen ja valkopilkullinen?|Kärpässieni;Kantarelli;Herkkutatti;Korvasieni||V|Mikä on kantarellin toinen nimi?|Keltavahvero;Suppilovahvero;Herkkutatti;Mustatorvisieni
-Koirat ja pennut|P|Miten koira sanoo?|Hau;Miau;Muu;Kukkokiekuu||V|Mikä koirarotu on kuuluisa pelastuskoira Alpeilta?|Bernhardinkoira;Mäyräkoira;Dalmatiankoira;Villakoira
-Kissat|P|Mitä kissa tekee, kun se on tyytyväinen?|Kehrää;Haukkuu;Viheltää;Kiekuu||I|Montako henkeä kissalla sanotaan olevan?|Yhdeksän;Kolme;Viisi;Kaksitoista
-Hevoset|P|Minkä kengän hevonen saa?|Hevosenkengän;Luistimen;Saappaan;Räpylän|horseshoe;ice-skate;boots;swimfins|I|Mikä on Suomen oma hevosrotu?|Suomenhevonen;Islanninhevonen;Ardennienhevonen;Shetlanninponi
-Dinosaurukset|S|Mitä tarkoittaa, että dinosaurukset ovat kuolleet sukupuuttoon?|Niitä ei enää ole;Ne nukkuvat;Ne ovat piilossa;Ne asuvat Kuussa||V|Montako sarvea triceratopsilla oli?|Kolme;Yksi;Kaksi;Viisi
-Numerot|P|Mikä luku tulee viiden jälkeen?|6;4;7;10||V|Mikä luku on roomalainen numero L?|50;100;500;10
+Koirat ja pennut|P|Mikä koira vetää rekeä lumessa?|Husky;Mäyräkoira;Villakoira;Mopsi||V|Mikä koirarotu on kuuluisa pelastuskoira Alpeilta?|Bernhardinkoira;Newfoundlandinkoira;Dobermanni;Leonberginkoira
+Kissat|P|Mitä kissa tekee, kun se pelkää?|Pörhistää karvansa;Kehrää;Heiluttaa häntää iloisesti;Nukahtaa||I|Mistä maasta siamilainen kissa on kotoisin?|Thaimaasta;Kiinasta;Japanista;Intiasta
+Hevoset|P|Mikä hevonen on pienin?|Shetlanninponi;Suomenhevonen;Ravihevonen;Työhevonen||I|Mikä oli talon hevosvetoinen talvikulkuneuvo?|Reki;Kärryt;Kiesit;Rattaat
+Dinosaurukset|S|Mikä dinosaurus söi lihaa?|T. rex;Triceratops;Brontosaurus;Stegosaurus||V|Mikä tutkijoiden mukaan todennäköisimmin hävitti dinosaurukset?|Asteroidin törmäys;Jääkausi;Tulvat;Tauti
+Numerot|P|Mikä luku tulee viiden jälkeen?|6;4;7;9||V|Mikä luku on roomalainen numero L?|50;100;500;10
 Laskeminen|S|Paljonko on 7 + 8?|15;14;16;13||V|Paljonko on 12 kertaa 12?|144;124;148;122
-Muodot|P|Montako kulmaa on kolmiossa?|3;4;1;5||V|Montako astetta on suorassa kulmassa?|90;45;180;60
+Muodot|P|Montako kulmaa on kolmiossa?|3;4;2;5||V|Mikä on ympyrän kehän ja halkaisijan suhde?|Pii;Neliöjuuri kahdesta;Kultainen leikkaus;Neperin luku
 Pituudet|S|Montako senttiä on yhdessä metrissä?|100;10;1 000;50||I|Kuinka pitkä on vanha mitta syli suunnilleen?|1,8 metriä;30 senttiä;5 metriä;10 metriä
-Sanat|S|Montako kirjainta on sanassa koira?|5;4;6;3||V|Mitä ranskan sana merci tarkoittaa?|Kiitos;Anteeksi;Hyvää päivää;Näkemiin
+Sanat|S|Montako kirjainta on sanassa koira?|5;4;6;3||V|Mitä ranskan sana fromage tarkoittaa?|Juustoa;Leipää;Viiniä;Voita
 Kielet|S|Mikä on kissa englanniksi?|Cat;Dog;Cow;Bird||I|Mikä on perhonen ruotsiksi?|Fjäril;Fågel;Blomma;Fluga
-Sananlaskut|S|Mitä aikainen lintu nappaa?|Madon;Kalan;Karkin;Bussin||I|Miten sananlasku jatkuu? Oma tupa, oma…|lupa;rauha;piha;valta
-Sanonnat|P|Kuka on sanonnan mukaan ovela?|Kettu;Lehmä;Ankka;Kala|fox;cow;duck;double-fish|I|Miten sananlasku jatkuu? Ei oppi ojaan…|kaada;vie;jätä;heitä
-Kalevala|S|Mikä soitin kuuluu Kalevalaan?|Kantele;Saksofoni;Piano;Trumpetti||I|Kuka kokosi Kalevalan?|Elias Lönnrot;J. L. Runeberg;Aleksis Kivi;Zachris Topelius
-Maalaaminen|P|Mitä tulee, kun sekoittaa punaista ja valkoista?|Vaaleanpunaista;Vihreää;Sinistä;Mustaa|#f59ab5;#43a860;#2f6fd0;#1c1c22|V|Kuka maalasi kuuluisat Auringonkukat?|Vincent van Gogh;Claude Monet;Pablo Picasso;Rembrandt
-Patsaat|P|Mistä lumiukko tehdään?|Lumesta;Hiekasta;Puusta;Taikinasta||I|Kuka teki Paavo Nurmen patsaan?|Wäinö Aaltonen;Ville Vallgren;Emil Wikström;Eila Hiltunen
-Rakentaminen|P|Missä kuningas asuu?|Linnassa;Teltassa;Puussa;Hississä|castle;camping-tent;pine-tree;elevator|V|Kuka suunnitteli Finlandia-talon?|Alvar Aalto;Eliel Saarinen;Reima Pietilä;Erik Bryggman
-Mitalit|S|Minkä mitalin kisan voittaja saa?|Kultaisen;Hopeisen;Pronssisen;Puisen||V|Montako rengasta on olympialipussa?|5;4;6;7
-Jääkiekko|S|Montako maalivahtia joukkueella on yleensä jäällä?|1;2;3;5||V|Minä vuonna Suomi voitti ensimmäisen jääkiekon maailmanmestaruutensa?|1995;1988;1998;2001
+Sananlaskut|S|Mitä aikainen lintu sananlaskun mukaan nappaa?|Madon;Siemenen;Kärpäsen;Marjan||I|Miten sananlasku jatkuu? Oma tupa, oma…|lupa;rauha;piha;valta
+Sanonnat|P|Kuka on sanonnan mukaan ovela?|Kettu;Karhu;Susi;Jänis|fox;bear-head;wolf-head;rabbit|I|Miten sananlasku jatkuu? Ei oppi ojaan…|kaada;vie;jätä;heitä
+Kalevala|S|Mikä soitin kuuluu Kalevalaan?|Kantele;Viulu;Haitari;Huilu||I|Minä päivänä vietetään Kalevalan päivää?|28. helmikuuta;5. helmikuuta;10. lokakuuta;6. kesäkuuta
+Maalaaminen|P|Mitä tulee, kun sekoittaa punaista ja valkoista?|Vaaleanpunaista;Oranssia;Violettia;Ruskeaa|#f59ab5;#f08a24;#8e44ad;#80532f|V|Kuka maalasi kuuluisat Auringonkukat?|Vincent van Gogh;Claude Monet;Pablo Picasso;Paul Gauguin
+Patsaat|P|Millaisesta lumesta lumiukko onnistuu parhaiten?|Kosteasta lumesta;Kuivasta pakkaslumesta;Jäästä;Kuurasta||I|Kuka teki Paavo Nurmen patsaan?|Wäinö Aaltonen;Ville Vallgren;Emil Wikström;Eila Hiltunen
+Rakentaminen|P|Millä puulauta sahataan poikki?|Sahalla;Vasaralla;Ruuvimeisselillä;Jakoavaimella|hand-saw;claw-hammer;screwdriver;monkey-wrench|V|Kuka suunnitteli Finlandia-talon?|Alvar Aalto;Eliel Saarinen;Reima Pietilä;Erik Bryggman
+Mitalit|S|Minkä mitalin saa kolmanneksi tullut?|Pronssisen;Hopeisen;Kultaisen;Ei mitalia||V|Minkä värinen on olympialipun pohja?|Valkoinen;Sininen;Musta;Keltainen
+Jääkiekko|S|Montako maalivahtia joukkueella on yleensä jäällä?|1;2;3;0||V|Minä vuonna Suomi voitti ensimmäisen jääkiekon maailmanmestaruutensa?|1995;1988;1998;2001
 Jalkapallo|P|Mitä kenttäpelaaja ei saa käyttää jalkapallossa?|Käsiä;Jalkoja;Päätä;Polvia||V|Kuka jalkapalloilija tunnetaan nimellä Litti?|Jari Litmanen;Sami Hyypiä;Teemu Pukki;Mikael Forssell
-Moottoriurheilu|P|Mitä heilutetaan, kun kilpa-auto tulee maaliin?|Ruutulippua;Sateenvarjoa;Kampaa;Sukkaa|checkered-flag;umbrella;comb;socks|V|Kuka voitti Formula 1 -mestaruudet 1998 ja 1999?|Mika Häkkinen;Keke Rosberg;Kimi Räikkönen;Mika Salo
-Juoksu|P|Kuka näistä on nopein?|Hevonen;Etana;Kilpikonna;Siili|horse-head;snail;turtle;hedgehog|I|Mikä oli Paavo Nurmen lempinimi?|Lentävä suomalainen;Turun tuuli;Rautajalka;Suomen nuoli
-Keksinnöt|S|Mihin lamppua tarvitaan?|Valaisemaan;Kastelemaan;Leikkaamaan;Punnitsemaan|light-bulb;watering-can;scissors;scales|I|Kuka sai patentin puhelimelle vuonna 1876?|Alexander Graham Bell;Thomas Edison;Nikola Tesla;Guglielmo Marconi
-Terveys|P|Mihin laastari laitetaan?|Haavaan;Hiuksiin;Kenkään;Lautaselle||V|Montako lokeroa on ihmisen sydämessä?|4;2;3;6
-Hampaat|P|Millä hampaat pestään?|Hammasharjalla;Kammalla;Luudalla;Siveltimellä|toothbrush;comb;broom;paint-brush|V|Mikä koivusta tunnettu makeutusaine on hyväksi hampaille?|Ksylitoli;Aspartaami;Sakariini;Laktoosi
-Vaatteet|P|Mitä laitat käsiin pakkasella?|Lapaset;Sukat;Hatun;Saappaat|winter-gloves;socks;flower-hat;boots|I|Mikä Marimekon kuosi on täynnä isoja kukkia?|Unikko;Räsymatto;Tasaraita;Lokki
-Sauna|P|Mitä kiukaalle heitetään?|Vettä;Maitoa;Hiekkaa;Mehua||I|Mikä sana on käytössä erityisesti Itä-Suomessa?|Vasta;Vihta
+Moottoriurheilu|P|Minkä lipun heiluttaminen tarkoittaa, että kilpa on ohi?|Ruutulipun;Keltaisen lipun;Punaisen lipun;Sinisen lipun||V|Kuka voitti Formula 1 -mestaruudet 1998 ja 1999?|Mika Häkkinen;Keke Rosberg;Kimi Räikkönen;Mika Salo
+Juoksu|P|Kuka näistä juoksee nopeimmin?|Hevonen;Possu;Lammas;Kana|horse-head;pig;sheep;chicken|I|Mikä oli Paavo Nurmen lempinimi?|Lentävä suomalainen;Turun tuuli;Rautajalka;Suomen nuoli
+Keksinnöt|S|Mikä näistä keksittiin ensimmäisenä?|Polkupyörä;Tietokone;Kännykkä;Televisio||I|Kuka sai patentin puhelimelle vuonna 1876?|Alexander Graham Bell;Thomas Edison;Nikola Tesla;Guglielmo Marconi
+Terveys|P|Kuka tutkii lapsen kasvua neuvolassa?|Terveydenhoitaja;Hammaslääkäri;Eläinlääkäri;Apteekkari||V|Montako lokeroa on ihmisen sydämessä?|4;2;3;6
+Hampaat|P|Montako kertaa päivässä hampaat pestään?|Kaksi;Yksi;Viisi;Ei kertaakaan||V|Mikä koivusta tunnettu makeutusaine on hyväksi hampaille?|Ksylitoli;Aspartaami;Sakariini;Sorbitoli
+Vaatteet|P|Mikä vaate suojaa kaulaa tuulelta?|Kaulahuivi;Lapaset;Villasukat;Pipo||I|Mikä Marimekon kuosi on täynnä isoja kukkia?|Unikko;Räsymatto;Tasaraita;Kivet
+Sauna|S|Mikä näistä ei kuulu saunaan?|Jääkaappi;Kiuas;Lauteet;Löylykauha||I|Kumpi sana on käytössä erityisesti Itä-Suomessa?|Vasta;Vihta
 Säästäminen|S|Sinulla on 3 euroa ja saat 4 lisää. Paljonko sinulla on?|7 euroa;6 euroa;8 euroa;12 euroa||V|Mikä on Japanin raha?|Jeni;Won;Juan;Rupia
-Syntymäpäivät|P|Mitkä puhalletaan kakusta sammuksiin?|Kynttilät;Karkit;Marjat;Lautaset||V|Mitä juodaan perinteisesti vappuna?|Simaa;Glögiä;Kaakaota;Kirnupiimää
-Vappu|S|Mikä ylioppilaalla on päässä vappuna?|Valkolakki;Pipo;Kypärä;Kruunu||I|Mikä patsas saa Helsingissä lakin vappuna?|Havis Amanda;Kolme seppää;Mannerheimin patsas;Aleksis Kiven patsas
-Pääsiäinen|P|Mitä pääsiäisnoita antaa, kun hän tulee virpomaan?|Oksan;Omenan;Kirjan;Sukan||V|Mikä tumma herkku syödään pääsiäisenä kerman kanssa?|Mämmi;Verimakkara;Salmiakki;Mustikkakeitto
-Juhannus|S|Mitä juhannuksena poltetaan rannalla?|Kokko;Kynttilä;Takka;Soihtu||I|Montako kukkaa juhannustaiassa laitetaan tyynyn alle?|Seitsemän;Kolme;Kymmenen;Kaksitoista
-Retkeily|P|Missä retkeilijä nukkuu?|Teltassa;Hississä;Arkussa;Bussissa|camping-tent;elevator;chest;bus|V|Mikä kansallispuisto on kuuluisa maisemastaan Pielisen rannalla?|Koli;Nuuksio;Repovesi;Seitseminen
-Kalastus|P|Millä kalastetaan?|Ongella;Luudalla;Vasaralla;Kammalla|fishing-pole;broom;claw-hammer;comb|I|Mitä kalaa on perinteisessä kalakukossa?|Ahventa tai muikkua;Lohta;Silakkaa;Turskaa
-Työkalut|P|Millä lyödään naula?|Vasaralla;Saksilla;Lusikalla;Kynällä|claw-hammer;scissors;spoon;pencil|V|Mikä suomalainen yritys tunnetaan oranssikahvaisista saksista?|Fiskars;Iittala;Hackman;Arabia
-Astiat|P|Mistä kaadetaan teetä?|Teepannusta;Saappaasta;Ämpäristä;Hatusta|teapot;boots;full-metal-bucket;flower-hat|I|Mikä tehdas on tunnettu astioistaan ja Muumimukeista?|Arabia;Fiskars;Marimekko;Aarikka
-*Joululaulut|P|Mitä kulkuset tekevät?|Kilisevät;Nukkuvat;Juoksevat;Syövät||I|Kuka sävelsi joululaulun En etsi valtaa, loistoa?|Jean Sibelius;Oskar Merikanto;Toivo Kuula;Fredrik Pacius
+Syntymäpäivät|P|Montako kynttilää on viisivuotiaan kakussa?|5;4;6;10||V|Mikä sahti on?|Perinteinen olut;Marjamehu;Hapanleipä;Kalaruoka
+Vappu|S|Minkä lakin ylioppilas laittaa vappuna päähän?|Ylioppilaslakin;Tonttulakin;Merimieslakin;Pipon||I|Mikä patsas saa Helsingissä lakin vappuna?|Havis Amanda;Kolme seppää;Mannerheimin patsas;Aleksis Kiven patsas
+Pääsiäinen|P|Mitä virpoja ojentaa ovella?|Koristellun oksan;Kananmunan;Kukan;Pullan||V|Mihin mämmi pakattiin perinteisesti?|Tuohisiin tuokkosiin;Puurasioihin;Lasipurkkeihin;Savikulhoihin
+Juhannus|S|Mitä puuta tuodaan juhannuksena oven pieliin?|Koivua;Kuusta;Mäntyä;Tammea||I|Montako kukkaa juhannustaiassa laitetaan tyynyn alle?|Seitsemän;Kolme;Kymmenen;Kaksitoista
+Retkeily|P|Mikä auttaa löytämään tien metsässä?|Kartta ja kompassi;Kello;Kiikari;Taskulamppu||V|Mikä kansallispuisto on kuuluisa maisemastaan Pielisen rannalla?|Koli;Nuuksio;Repovesi;Seitseminen
+Kalastus|P|Mikä näistä kaloista ui Suomen järvissä?|Ahven;Hai;Kultakala;Miekkakala||I|Mitä kalaa on perinteisessä kalakukossa?|Ahventa tai muikkua;Lohta;Silakkaa;Turskaa
+Työkalut|P|Millä ruuvi kiristetään?|Ruuvimeisselillä;Vasaralla;Sahalla;Pihdeillä||V|Mikä suomalainen yritys tunnetaan oranssikahvaisista saksista?|Fiskars;Iittala;Hackman;Arabia
+Astiat|P|Missä pullat paistetaan uunissa?|Pellillä;Kattilassa;Kulhossa;Kannussa||I|Kuka suunnitteli Kilta- eli Teema-astiaston?|Kaj Franck;Alvar Aalto;Tapio Wirkkala;Timo Sarpaneva
+*Joululaulut|P|Mikä laulu kertoo porosta, jonka nenä loistaa?|Petteri Punakuono;Joulupuu on rakennettu;Tonttujen jouluyö;Kilisee, kilisee kulkunen||I|Kuka sävelsi joululaulun En etsi valtaa, loistoa?|Jean Sibelius;Oskar Merikanto;Toivo Kuula;Fredrik Pacius
 *Joulukalenteri|S|Montako luukkua on joulukalenterissa, joka päättyy aattoon?|24;12;31;20||V|Mitä juhlitaan 13. joulukuuta?|Lucian päivää;Nuutinpäivää;Tapaninpäivää;Loppiaista
-*Jouluruoka|P|Mikä näistä on jouluherkku?|Piparkakku;Jäätelö;Hodari;Vesimeloni||V|Mistä kasviksesta tehdään lanttulaatikkoa?|Lantusta;Porkkanasta;Perunasta;Bataatista
+*Jouluruoka|P|Mikä näistä on jouluruokaa?|Joulukinkku;Mämmi;Laskiaispulla;Sima||V|Mitä joululaatikkoa tehdään imeltämällä?|Perunalaatikkoa;Lanttulaatikkoa;Porkkanalaatikkoa;Maksalaatikkoa
 Ötökät|P|Kuka näistä kutoo verkon?|Hämähäkki;Muurahainen;Etana;Perhonen|spider-alt;ant;snail;butterfly|V|Montako jalkaa hyönteisellä on?|Kuusi;Kahdeksan;Neljä;Kymmenen
-Valaat|S|Mitä valas hengittää?|Ilmaa;Vettä;Hiekkaa;Levää||V|Millä valaalla on pitkä kierteinen syöksyhammas?|Sarvivalaalla;Miekkavalaalla;Ryhävalaalla;Maitovalaalla
-Hait|P|Mitä hailla on suussa paljon?|Hampaita;Karkkia;Kiviä;Kukkia||V|Mikä on maailman suurin kala?|Valashai;Valkohai;Tonnikala;Monni
-Karhut|P|Kuka näistä on valkoinen?|Jääkarhu;Possu;Krokotiili;Apina|polar-bear;pig;croc-jaws;monkey|I|Millä nimellä karhua kutsutaan vanhoissa runoissa?|Otso;Repo;Jussi;Hukka
-Norsut|P|Mikä norsulla on tosi pitkä?|Kärsä;Parta;Kaula;Tukka||V|Kuka kenraali vei norsuja Alppien yli?|Hannibal;Julius Caesar;Napoleon;Aleksanteri Suuri
-Kirahvit|P|Kenellä on pisin kaula?|Kirahvilla;Possulla;Siilillä;Kanalla||V|Montako kaulanikamaa kirahvilla on?|7;14;21;30
-Pöllöt|P|Milloin pöllö yleensä saalistaa?|Yöllä;Keskipäivällä;Välitunnilla;Ei koskaan||I|Mikä on Suomen suurin pöllö?|Huuhkaja;Varpuspöllö;Helmipöllö;Hiiripöllö
-Munat|P|Kuka kuoriutuu kananmunasta?|Tipu;Kissanpentu;Vasikka;Karitsa||V|Mistä maasta Fabergén koristemunat ovat kotoisin?|Venäjältä;Ranskasta;Sveitsistä;Itävallasta
-Lehmät|P|Miten lehmä sanoo?|Muu;Miau;Hau;Kvaak||I|Mikä on Suomen alkuperäinen lehmärotu?|Suomenkarja;Holstein;Hereford;Jersey
-Lampaat|P|Mikä on lampaan poikanen?|Karitsa;Vasikka;Varsa;Tipu||V|Mikä oli ensimmäisen kloonatun lampaan nimi?|Dolly;Molly;Polly;Betty
-Eläinten poikaset|S|Mikä on hevosen poikanen?|Varsa;Vasikka;Karitsa;Kissanpentu||V|Minkä eläimen poikanen on kili?|Vuohen;Lampaan;Poron;Hirven
-Porot|P|Mitä porolla on päässä?|Sarvet;Kruunu;Kypärä;Lippis||V|Mikä on poron tärkein ruoka talvella?|Jäkälä;Kaura;Kaarna;Kävyt
-Hirvet|S|Mistä hirvivaroitusmerkki varoittaa?|Hirvi voi juosta tielle;Lähellä on eläintarha;Hirvellä saa ratsastaa;Hirvi ohjaa liikennettä||V|Mikä auto kaatui kuuluisassa hirvitestissä vuonna 1997?|Mercedes-Benzin A-sarja;Volvo 850;Saab 900;Ford Ka
-Majavat|S|Mitä majava rakentaa?|Padon;Maantien;Linnunpöntön;Lumilinnan||V|Minkä maan kansalliseläin majava on?|Kanadan;Norjan;Venäjän;Sveitsin
-Perhoset|P|Millä perhonen lentää?|Siivillä;Potkurilla;Korvilla;Luudalla||V|Mikä on Suomen kansallisperhonen?|Paatsamasinisiipi;Nokkosperhonen;Sitruunaperhonen;Ritariperhonen
-Kilpikonnat|P|Mitä kilpikonna kantaa selässään?|Kilpeä;Reppua;Telttaa;Pianoa|turtle;backpack;camping-tent;grand-piano|V|Minkä niminen on ninjakilpikonna, jolla on oranssi naamio?|Michelangelo;Leonardo;Donatello;Rafael
-Akvaario|P|Kuka näistä ui akvaariossa?|Kala;Kana;Lehmä;Orava|double-fish;chicken;cow;squirrel|V|Minkä lajin kala on Nemo?|Vuokkokala;Kultakala;Neontetra;Taistelukala
+Valaat|S|Mistä valas puhaltaa vesisuihkun?|Päälaen puhallusreiästä;Suustaan;Hännästään;Evistään||V|Millä valaalla on pitkä kierteinen syöksyhammas?|Sarvivalaalla;Miekkavalaalla;Ryhävalaalla;Maitovalaalla
+Hait|P|Kuka näistä on kala?|Hai;Delfiini;Valas;Hylje||V|Mikä on maailman suurin kala?|Valashai;Valkohai;Tonnikala;Monni
+Karhut|P|Mikä karhu syö bambua?|Panda;Jääkarhu;Ruskea karhu;Mustakarhu||I|Millä nimellä karhua kutsutaan vanhoissa runoissa?|Otso;Repo;Jussi;Hukka
+Norsut|P|Kumpi norsu on suurempi?|Afrikannorsu;Intiannorsu||V|Kuka kenraali vei norsuja Alppien yli?|Hannibal;Julius Caesar;Napoleon;Aleksanteri Suuri
+Kirahvit|S|Minkä värinen kirahvin kieli on?|Tumma, lähes musta;Punainen;Vaaleanpunainen;Vihreä||V|Montako kaulanikamaa kirahvilla on?|7;14;21;30
+Pöllöt|P|Kuinka pitkälle pöllö voi kääntää päätään?|Melkein ympäri;Ei yhtään;Vähän sivulle;Monta kierrosta||I|Mikä on Suomen suurin pöllö?|Huuhkaja;Varpuspöllö;Viirupöllö;Hiiripöllö
+Munat|P|Kuka näistä munii suurimman munan?|Strutsi;Kana;Ankka;Hanhi|ostrich;chicken;duck;swan|V|Mistä maasta Fabergén koristemunat ovat kotoisin?|Venäjältä;Ranskasta;Sveitsistä;Itävallasta
+Lehmät|P|Montako mahaa lehmällä on?|Neljä;Yksi;Kaksi;Kolme||I|Mikä on Suomen alkuperäinen lehmärotu?|Suomenkarja;Holstein;Hereford;Jersey
+Lampaat|P|Mitä lampaalta leikataan?|Villa;Sarvet;Häntä;Kaviot||V|Mikä oli ensimmäisen kloonatun lampaan nimi?|Dolly;Molly;Polly;Betty
+Eläinten poikaset|S|Mikä on hevosen poikanen?|Varsa;Vasikka;Karitsa;Kili||V|Minkä eläimen poikanen on kili?|Vuohen;Lampaan;Poron;Hirven
+Porot|P|Mitä poro syö talvella lumen alta?|Jäkälää;Kaislaa;Pähkinöitä;Sieniä||V|Mikä on uroporon nimitys?|Hirvas;Vaadin;Vasa;Sonni
+Hirvet|S|Mikä on Suomen metsien suurin eläin?|Hirvi;Karhu;Poro;Susi||V|Mikä auto kaatui kuuluisassa hirvitestissä vuonna 1997?|Mercedes-Benzin A-sarja;Volvo 850;Saab 900;Ford Ka
+Majavat|S|Mitä majava rakentaa joen poikki?|Padon;Sillan;Aidan;Lautan||V|Minkä maan kansalliseläin majava on?|Kanadan;Norjan;Venäjän;Sveitsin
+Perhoset|P|Mikä perhonen on keltainen?|Sitruunaperhonen;Nokkosperhonen;Amiraali;Neitoperhonen||V|Mikä on Suomen kansallisperhonen?|Paatsamasinisiipi;Nokkosperhonen;Sitruunaperhonen;Ritariperhonen
+Kilpikonnat|P|Kumpi elää vanhemmaksi?|Kilpikonna;Koira|turtle;sitting-dog|V|Minkä niminen on ninjakilpikonna, jolla on oranssi naamio?|Michelangelo;Leonardo;Donatello;Rafael
+Akvaario|P|Minkä värinen kultakala yleensä on?|Oranssi;Sininen;Vihreä;Musta|#f08a24;#2f6fd0;#43a860;#1c1c22|V|Minkä lajin kala on Nemo?|Vuokkokala;Kultakala;Neontetra;Taistelukala
 Suomen kalat|S|Millä kalat hengittävät?|Kiduksilla;Evillä;Pyrstöllä;Suomuilla||I|Mikä on Suomen kansalliskala?|Ahven;Hauki;Lohi;Muikku
-Lemmikit|P|Mikä näistä on tavallinen lemmikki?|Kissa;Krokotiili;Hai;Karhu|cat;croc-jaws;shark-jaws;bear-head|V|Mikä on Karvinen-kissan lempiruoka?|Lasagne;Pizza;Tonnikala;Hampurilainen
-Eläinten äänet|P|Kuka sanoo kvaak?|Ankka;Lehmä;Hevonen;Possu|duck;cow;horse-head;pig|I|Minkä linnun kukuntakertoja laskemalla ennustettiin ikävuosia?|Käen;Kyyhkyn;Metson;Varpusen
-Puut|P|Mistä näistä putoaa käpyjä?|Kuusesta;Kukasta;Lampusta;Sienestä|pine-tree;sunflower;light-bulb;mushroom|I|Mikä on Suomen kansallispuu?|Rauduskoivu;Mänty;Kuusi;Pihlaja
-Kukat|P|Mitä kukka tarvitsee kasvaakseen?|Vettä;Limsaa;Karkkia;Maitoa||V|Mikä maa on kuuluisa tulppaaneistaan?|Alankomaat;Espanja;Puola;Islanti
-Kasvimaa|P|Mikä näistä kasvaa maan alla?|Porkkana;Omena;Kirsikka;Banaani|carrot;shiny-apple;cherry;banana|I|Minkä kasvin vartta käytetään piirakassa alkukesällä?|Raparperin;Retiisin;Pinaatin;Tillin
-Vuodenajat|S|Mikä vuodenaika tulee kesän jälkeen?|Syksy;Kevät;Talvi;Juhannus||I|Mikä on syksyn lämpimän jakson nimi?|Intiaanikesä;Takatalvi;Keskikesä;Suvivirsi
-Viikko|P|Montako päivää on viikossa?|7;5;10;3||I|Minkä keiton päivä torstai perinteisesti on?|Hernekeiton;Lohikeiton;Tomaattikeiton;Sienikeiton
-Vuosi|S|Montako kuukautta on vuodessa?|12;10;7;24||V|Moniko kuukausi on tasan 30 päivää pitkä?|4;5;6;7
-Yötaivas|P|Mikä näistä loistaa taivaalla yöllä?|Kuu;Kukka;Ankka;Juusto|moon;sunflower;duck;cheese-wedge|V|Mikä tähtikuvio auttaa löytämään Pohjantähden?|Otava;Orion;Leijona;Skorpioni
-Avaruusmatkat|P|Mitä astronautti laittaa päähänsä?|Kypärän;Pipon;Kruunun;Lippiksen||V|Kuka oli ensimmäinen ihminen avaruudessa?|Juri Gagarin;Neil Armstrong;Buzz Aldrin;John Glenn
-Planeetat|S|Millä planeetalla me asumme?|Maassa;Marsissa;Jupiterissa;Venuksessa||V|Mikä on aurinkokunnan suurin planeetta?|Jupiter;Saturnus;Maa;Neptunus
-Sateenkaari|S|Mitä sateenkaari tarvitsee auringon lisäksi?|Sadetta;Tuulta;Lunta;Kuun||I|Mitä tarinan mukaan on sateenkaaren päässä?|Aarre;Kaivo;Portti;Peikko
-Ukkonen|S|Kumpi huomataan ensin, kun ukkonen on kaukana?|Salama;Jyrinä||V|Kuka oli muinaissuomalaisten ukkosenjumala?|Ukko;Ahti;Tapio;Väinämöinen
-Lumi|P|Minkä muotoinen on lumipallo?|Pyöreä;Kolmio;Neliö;Litteä||V|Montako sakaraa lumihiutaleella yleensä on?|6;5;8;4
-Tulipalo|P|Kuka tulee sammuttamaan tulipalon?|Palokunta;Leipuri;Kampaaja;Kirjastonhoitaja||V|Mikä on Suomen yleinen hätänumero?|112;118;100;911
-Ammatit|P|Kuka hoitaa hampaita?|Hammaslääkäri;Kokki;Lentäjä;Maalari||I|Mitä lukkari teki?|Johti laulua kirkossa;Korjasi lukkoja;Vartioi vankilaa;Kantoi postia
-Poliisi|P|Minkä värinen valo vilkkuu poliisiauton katolla?|Sininen;Vihreä;Keltainen;Ruskea|#2f6fd0;#43a860;#f2c230;#80532f|I|Kuka kirjoitti kirjat komisario Palmusta?|Mika Waltari;Väinö Linna;Veijo Meri;Kalle Päätalo
-Salapoliisit|P|Millä salapoliisi tutkii pieniä jälkiä?|Suurennuslasilla;Kammalla;Lusikalla;Luudalla|magnifying-glass;comb;spoon;broom|I|Kuka on Agatha Christien belgialainen etsivä?|Hercule Poirot;Sherlock Holmes;Neiti Marple;Isä Brown
-Posti|P|Mihin kirje pudotetaan?|Postilaatikkoon;Uuniin;Saappaaseen;Kylpyammeeseen||I|Miksi kutsutaan postimerkkien keräilijää?|Filatelisti;Numismaatikko;Ornitologi;Filosofi
-Kirjasto|P|Mitä kirjastosta lainataan?|Kirjoja;Leipää;Lampaita;Lumiukkoja|book-pile;bread-slice;sheep;snowman|V|Mikä on Helsingin keskustakirjaston nimi?|Oodi;Sointu;Runo;Kide
-Kirjailijat|S|Mitä kirjailija tekee työkseen?|Kirjoittaa kirjoja;Painaa tapetteja;Korjaa autoja;Leipoo leipää||I|Kuka kirjoitti kirjan Sinuhe egyptiläinen?|Mika Waltari;Väinö Linna;Veijo Meri;Eino Leino
-Runot|S|Mikä sana rimmaa sanan talo kanssa?|Valo;Auto;Koira;Kukka||I|Kuka on Suomen kansallisrunoilija?|J. L. Runeberg;Elias Lönnrot;Aleksis Kivi;Zachris Topelius
-Riimit|S|Mikä sana rimmaa sanan kukko kanssa?|Lukko;Kana;Muna;Orsi||V|Kuka suomalaisartisti tunnetaan kappaleesta Cha Cha Cha?|Käärijä;Cheek;Elastinen;Robin
-Konsertti|P|Mitä taputat yhteen, kun esitys loppuu?|Käsiä;Korvia;Polvia;Varpaita||V|Mikä yhtye voitti Suomelle Euroviisut vuonna 2006?|Lordi;Nightwish;HIM;The Rasmus
-Rokki|P|Missä soittimessa on kielet?|Kitarassa;Rummussa;Trumpetissa;Pillissä|guitar;drum;trumpet;whistle|V|Kuka oli Queen-yhtyeen laulaja?|Freddie Mercury;Elton John;David Bowie;Mick Jagger
-Ruotsi|S|Mistä maasta Peppi Pitkätossu on kotoisin?|Ruotsista;Espanjasta;Kiinasta;Egyptistä||I|Millä kappaleella ABBA voitti Euroviisut vuonna 1974?|Waterloo;Dancing Queen;Mamma Mia;Fernando
-Iskelmät|P|Millä kuulet musiikkia?|Korvilla;Nenällä;Varpailla;Polvilla||I|Kuka teki tunnetuksi kappaleen Olen suomalainen?|Kari Tapio;Topi Sorsakoski;Reijo Taipale;Eino Grön
-Orkesteri|S|Kuka heiluttaa puikkoa orkesterin edessä?|Kapellimestari;Rumpali;Vahtimestari;Lipunmyyjä||I|Mikä Sibeliuksen sävellys soi usein itsenäisyyspäivänä?|Finlandia;Valse triste;Tapiola;Kullervo
-Taikakoulu|P|Millä noita lentää?|Luudalla;Suksilla;Sateenvarjolla;Lusikalla|broom;skis;umbrella;spoon|V|Mikä on Harry Potterin koulun nimi?|Tylypahka;Viistokuja;Azkaban;Tylyaho
-Avaruusolennot|P|Millä avaruusolento lentää?|Ufolla;Luudalla;Traktorilla;Kanootilla|ufo;broom;farm-tractor;canoe|V|Minkä värinen on Tähtien sodan Yoda?|Vihreä;Sininen;Ruskea;Punainen
-Kotimaiset elokuvat|P|Millä elokuva kuvataan?|Kameralla;Ämpärillä;Ongella;Kammalla|photo-camera;full-metal-bucket;fishing-pole;comb|I|Kuka näytteli Uuno Turhapuroa?|Vesa-Matti Loiri;Simo Salminen;Spede Pasanen;Esko Salminen
-Vitsit|S|Mitä hyvä vitsi saa aikaan?|Naurua;Nälkää;Kylmää;Sadetta||I|Mikä oli Spede Pasasen oikea etunimi?|Pertti;Pentti;Paavo;Pekka
-Muumit|P|Minkä värinen Muumipeikko on?|Valkoinen;Vihreä;Punainen;Sininen|#f7f3ea;#43a860;#e2483d;#2f6fd0|I|Kuka loi Muumit?|Tove Jansson;Astrid Lindgren;Mauri Kunnas;Elsa Beskow
-Koiramäki|P|Mitä eläimiä Koiramäen perhe on?|Koiria;Kissoja;Kanoja;Hiiriä||V|Kuka on tehnyt Koiramäen kirjat?|Mauri Kunnas;Timo Parvela;Sinikka Nopola;Aino Havukainen
+Lemmikit|P|Mikä lemmikki asuu akvaariossa?|Kala;Kissa;Marsu;Undulaatti||V|Mikä on Karvinen-kissan lempiruoka?|Lasagne;Pizza;Tonnikala;Hampurilainen
+Eläinten äänet|P|Kuka ammuu?|Lehmä;Lammas;Vuohi;Hevonen|cow;sheep;goat;horse-head|I|Minkä linnun kukuntakertoja laskemalla ennustettiin ikävuosia?|Käen;Kyyhkyn;Metson;Huuhkajan
+Puut|P|Mistä näistä puista putoaa käpyjä?|Kuusesta;Koivusta;Vaahterasta;Omenapuusta||I|Mikä on Suomen kansallispuu?|Rauduskoivu;Mänty;Kuusi;Pihlaja
+Kukat|P|Mikä kukka kääntyy aurinkoa kohti?|Auringonkukka;Ruusu;Tulppaani;Voikukka||V|Mistä maasta tulppaanit tulivat Eurooppaan?|Turkista;Hollannista;Ranskasta;Kiinasta
+Kasvimaa|P|Mikä näistä kasvaa maan alla?|Porkkana;Kurkku;Tomaatti;Herne||I|Minkä kasvin vartta käytetään piirakassa alkukesällä?|Raparperin;Retiisin;Pinaatin;Selleri
+Vuodenajat|S|Mikä vuodenaika on ennen kesää?|Kevät;Syksy;Talvi||I|Mikä on syksyn lämpimän jakson nimi?|Intiaanikesä;Takatalvi;Keskikesä;Kesäkuu
+Viikko|P|Montako päivää on viikossa?|7;5;10;6||I|Mikä lintu kuuluu perinteisesti martinpäivän ruokapöytään?|Hanhi;Kalkkuna;Kana;Sorsa
+Vuosi|S|Montako kuukautta on vuodessa?|12;10;11;14||V|Moniko kuukausi on tasan 30 päivää pitkä?|4;5;6;7
+Yötaivas|P|Mikä näkyy yötaivaalla suurimpana?|Kuu;Tähti;Planeetta;Lentokone||V|Mikä tähtikuvio auttaa löytämään Pohjantähden?|Otava;Orion;Leijona;Skorpioni
+Avaruusmatkat|P|Kuka on käynyt Kuussa?|Astronautti;Lentäjä;Merimies;Kapteeni||V|Kuka oli ensimmäinen ihminen avaruudessa?|Juri Gagarin;Neil Armstrong;Buzz Aldrin;John Glenn
+Planeetat|S|Mikä planeetta on suurin?|Jupiter;Maa;Mars;Merkurius||V|Mikä planeetta pyörii akselinsa ympäri kyljellään?|Uranus;Neptunus;Saturnus;Venus
+Sateenkaari|S|Mitä sateenkaari tarvitsee auringon lisäksi?|Sadepisaroita;Tuulta;Lunta;Kuun||I|Montako väriä sateenkaaressa perinteisesti luetellaan?|Seitsemän;Viisi;Kolme;Kymmenen
+Ukkonen|S|Kumpi huomataan ensin, kun ukkonen on kaukana?|Salama;Jyrinä||V|Miten ukkosen etäisyyttä voi arvioida?|Laskemalla sekunnit salamasta jyrinään;Katsomalla pilven väriä;Mittaamalla tuulta;Kuuntelemalla lintuja
+Lumi|P|Minkä muotoinen lumihiutale on?|Kuusisakarainen tähti;Pyöreä pallo;Neliö;Kolmio||V|Mistä aineesta lumi on?|Jäätyneestä vedestä;Jäätyneestä ilmasta;Suolasta;Pölystä
+Tulipalo|P|Mitä tehdään, kun palovaroitin piippaa?|Mennään ulos ja kerrotaan aikuiselle;Piiloudutaan sängyn alle;Jäädään odottamaan;Laitetaan korvat kiinni||V|Mikä oli Suomen yleinen hätänumero ennen 112:ta?|000;999;911;110
+Ammatit|P|Kuka korjaa vuotavan vesihanan?|Putkimies;Sähkömies;Kokki;Postinkantaja||I|Mitä lukkari teki?|Johti laulua kirkossa;Korjasi lukkoja;Vartioi vankilaa;Kantoi postia
+Poliisi|P|Minkä värinen valo vilkkuu poliisiauton katolla?|Sininen;Vihreä;Keltainen;Valkoinen|#2f6fd0;#43a860;#f2c230;#f7f3ea|I|Kuka kirjoitti kirjat komisario Palmusta?|Mika Waltari;Väinö Linna;Veijo Meri;Kalle Päätalo
+Salapoliisit|P|Millä salapoliisi tutkii pieniä jälkiä?|Suurennuslasilla;Kiikarilla;Kaukoputkella;Silmälaseilla||I|Kuka on Agatha Christien belgialainen etsivä?|Hercule Poirot;Sherlock Holmes;Neiti Marple;Isä Brown
+Posti|P|Minkä värinen postilaatikko kadulla on?|Oranssi;Sininen;Punainen;Vihreä|#f08a24;#2f6fd0;#e2483d;#43a860|I|Miksi kutsutaan postimerkkien keräilijää?|Filatelisti;Numismaatikko;Ornitologi;Bibliofiili
+Kirjasto|P|Mitä kirjastosta voi lainata kirjojen lisäksi?|Pelejä ja musiikkia;Ruokaa;Eläimiä;Huonekaluja||V|Mikä on Helsingin keskustakirjaston nimi?|Oodi;Sointu;Runo;Kide
+Kirjailijat|S|Kuka kirjoitti Peppi Pitkätossun?|Astrid Lindgren;Tove Jansson;Mauri Kunnas;H. C. Andersen||I|Kuka kirjoitti kirjan Sinuhe egyptiläinen?|Mika Waltari;Väinö Linna;Veijo Meri;Eino Leino
+Runot|S|Mikä sana rimmaa sanan talo kanssa?|Valo;Auto;Talvi;Kala||I|Kuka on Suomen kansallisrunoilija?|J. L. Runeberg;Elias Lönnrot;Aleksis Kivi;Zachris Topelius
+Riimit|S|Mikä sana rimmaa sanan kukko kanssa?|Lukko;Kana;Kukka;Orsi||V|Monenneksi Käärijä sijoittui Euroviisuissa 2023?|Toiseksi;Ensimmäiseksi;Kolmanneksi;Viidenneksi
+Konsertti|P|Mikä soitin on suurin?|Kontrabasso;Viulu;Huilu;Ukulele||V|Millä kappaleella Lordi voitti Euroviisut?|Hard Rock Hallelujah;Would You Love a Monsterman;Devil Is a Loser;Blood Red Sandman
+Rokki|P|Missä soittimessa on kielet?|Kitarassa;Rummussa;Trumpetissa;Huilussa|guitar;drum;trumpet;flute|V|Kuka on Nightwishin perustaja ja kosketinsoittaja?|Tuomas Holopainen;Marko Hietala;Emppu Vuorinen;Jukka Nevalainen
+Ruotsi|S|Mistä maasta Peppi Pitkätossu on kotoisin?|Ruotsista;Norjasta;Tanskasta;Suomesta||I|Millä kappaleella ABBA voitti Euroviisut vuonna 1974?|Waterloo;Dancing Queen;Mamma Mia;Fernando
+Iskelmät|P|Kumpi soi kovempaa?|Rumpu;Huilu|drum;flute|I|Kuka teki tunnetuksi kappaleen Olen suomalainen?|Kari Tapio;Topi Sorsakoski;Reijo Taipale;Eino Grön
+Orkesteri|S|Kuka johtaa orkesteria?|Kapellimestari;Konserttimestari;Solisti;Säveltäjä||I|Mikä Sibeliuksen sävellys soi usein itsenäisyyspäivänä?|Finlandia;Valse triste;Tapiola;Kullervo
+Taikakoulu|P|Millä noita lentää saduissa?|Luudalla;Lentävällä matolla;Sateenvarjolla;Lohikäärmeellä||V|Mikä on Harry Potterin koulun nimi?|Tylypahka;Viistokuja;Azkaban;Tylyaho
+Kotimaiset elokuvat|S|Keitä ovat Heinähattu ja Vilttitossu?|Kaksi siskosta;Kaksi koiraa;Kaksi tonttua;Kaksi robottia||I|Kuka ohjasi Tuntemattoman sotilaan vuonna 1955?|Edvin Laine;Rauni Mollberg;Aku Louhimies;Matti Kassila
+Vitsit|S|Mikä on vitsissä tärkein kohta?|Loppu;Alku;Otsikko;Nimi||I|Mikä oli Spede Pasasen oikea etunimi?|Pertti;Pentti;Paavo;Pekka
+Muumit|P|Minkä värinen Muumipeikko on?|Valkoinen;Vihreä;Harmaa;Sininen|#f7f3ea;#43a860;#9a9a9a;#2f6fd0|I|Minä vuonna ensimmäinen Muumi-kirja ilmestyi?|1945;1965;1925;1955
+Koiramäki|P|Mitä eläimiä Koiramäen perhe on?|Koiria;Kissoja;Kanoja;Hiiriä||V|Mikä Mauri Kunnaksen kirja mukailee Aleksis Kiven romaania?|Seitsemän koiraveljestä;Koiramäen talossa;Hui kauhistus;Viikingit
 Lastenkirjat|S|Mistä Tatu ja Patu ovat kotoisin?|Outolasta;Muumilaaksosta;Ankkalinnasta;Huvikummusta||V|Kuka on kirjoittanut Ella-kirjat?|Timo Parvela;Mauri Kunnas;Jukka Parkkinen;Markus Majaluoma
-Ritarit|P|Mitä ritarilla on yllään?|Haarniska;Uimapuku;Yöpaita;Sadetakki||V|Mikä oli kuningas Arthurin miekan nimi?|Excalibur;Durendal;Merlin;Camelot
-Merirosvot|P|Mitä merirosvo etsii?|Aarretta;Sukkaa;Perunaa;Hammasharjaa|locked-chest;socks;potato;toothbrush|V|Minkä nimistä merirosvokapteenia Johnny Depp näyttelee?|Jack Sparrow;Kapteeni Koukku;Long John Silver;Mustaparta
+Ritarit|P|Millä ritari ratsastaa?|Hevosella;Lohikäärmeellä;Aasilla;Kamelilla||V|Mikä oli kuningas Arthurin miekan nimi?|Excalibur;Durendal;Merlin;Camelot
+Merirosvot|P|Mitä merirosvolla on usein toisen silmän päällä?|Silmälappu;Silmälasit;Laastari;Naamari||V|Mikä on Aarresaaren puujalkaisen merirosvon nimi?|Long John Silver;Kapteeni Koukku;Mustaparta;Jack Sparrow
 Prinsessat|P|Kuka kadotti lasikenkänsä?|Tuhkimo;Lumikki;Punahilkka;Ruusunen||I|Kuka kirjoitti sadun Pieni merenneito?|H. C. Andersen;Grimmin veljekset;Zachris Topelius;Anni Swan
-Satueläimet|P|Kuka puhalsi pikku porsaan talon nurin?|Susi;Karhu;Kettu;Lehmä|wolf-head;bear-head;fox;cow|I|Kuka maistoi sadussa kolmen karhun puuroa?|Kultakutri;Punahilkka;Lumikki;Tuhkimo
-Lohikäärmeet|P|Mitä lohikäärme syöksee suustaan?|Tulta;Kukkia;Kuplia;Maitoa||V|Minkä maan lipussa on punainen lohikäärme?|Walesin;Skotlannin;Islannin;Maltan
-Linnat|S|Mikä linnan ympärillä suojasi vihollisilta?|Vallihauta;Uima-allas;Leikkipuisto;Parkkipaikka||V|Missä kaupungissa Olavinlinna on?|Savonlinnassa;Hämeenlinnassa;Turussa;Kuopiossa
-Viikingit|S|Millä viikingit matkustivat?|Laivoilla;Junilla;Autoilla;Lentokoneilla||V|Minkä saaren viikingit asuttivat 800-luvulla?|Islannin;Maltan;Kyproksen;Kreetan
-Egypti|S|Mitä faaraoille rakennettiin haudoiksi?|Pyramideja;Iglukyliä;Tuulimyllyjä;Majakoita||V|Mikä joki virtaa Egyptin läpi?|Niili;Amazon;Tonava;Ganges
-Antiikin Rooma|S|Mikä luku on roomalainen numero V?|5;10;1;50||V|Kuka sanoi: tulin, näin, voitin?|Julius Caesar;Nero;Augustus;Spartacus
-Kivikausi|S|Millä kivikauden ihmiset lämmittelivät?|Nuotiolla;Patterilla;Mikrolla;Hiustenkuivaajalla||V|Mikä ajanjakso tuli kivikauden jälkeen?|Pronssikausi;Rautakausi;Keskiaika;Jääkausi
-Vanhat ajat|P|Millä valaistiin huone, kun sähköä ei ollut?|Kynttilällä;Taskulampulla;Televisiolla;Kännykällä|candle-light;flashlight;tv;smartphone|I|Mitä pula-aikana tarvittiin ruokaostoksiin rahan lisäksi?|Ostokortti;Passi;Ajokortti;Todistus
-Mummola|P|Millä neulotaan villasukka?|Puikoilla;Haarukoilla;Kynillä;Lapioilla||I|Mitä rukilla tehtiin?|Lankaa;Voita;Jauhoja;Mehua
-Käsityöt|S|Mitä tarvitset napin ompelemiseen?|Neulan ja lankaa;Vasaran ja nauloja;Siveltimen ja maalia;Kauhan ja kattilan||I|Mikä käsityö tehdään yhdellä koukulla?|Virkkaus;Neulonta;Kudonta;Ristipistot
-Pihaleikit|P|Mitä hippaleikissä tehdään?|Juostaan;Nukutaan;Syödään;Luetaan||I|Montako tikkua on laudalla vanhassa pihaleikissä?|Kymmenen;Viisi;Kaksitoista;Kolme
-Pihapelit|S|Montako pistettä mölkyssä tarvitaan voittoon?|50;20;100;10||I|Millä heitetään kyykkäpelissä?|Kartulla;Pallolla;Kiekolla;Renkaalla
-Huvipuisto|P|Missä vaunussa mennään kovaa ylös ja alas?|Vuoristoradassa;Ruokakaupassa;Kirjastossa;Saunassa||V|Missä kaupungissa Särkänniemi on?|Tampereella;Helsingissä;Lahdessa;Oulussa
-Lelut|P|Mistä legolinna rakennetaan?|Palikoista;Lumesta;Hiekasta;Leivästä||V|Mistä maasta Legot tulevat?|Tanskasta;Ruotsista;Saksasta;Hollannista
-Nuket|S|Mitä maatuskanuken sisällä on?|Pienempi nukke;Karkkia;Kello;Pallo||V|Mikä on Barbien poikaystävän nimi?|Ken;Tom;Ben;Max
-Pallot|P|Mikä pallo heitetään korkealla olevaan koriin?|Koripallo;Jalkapallo;Rantapallo;Keilapallo||V|Kuka suomalainen koripalloilija on pelannut Chicagossa ja Utahissa?|Lauri Markkanen;Petteri Koponen;Sasu Salin;Mikael Jantunen
-Pesäpallo|S|Millä pesäpallossa lyödään palloa?|Mailalla;Melalla;Kepillä;Kädellä||I|Kuka kehitti pesäpallon?|Lauri Pihkala;Hannes Kolehmainen;Ville Ritola;Paavo Nurmi
-Yleisurheilu|S|Mikä heitetään urheilukisoissa mahdollisimman pitkälle?|Keihäs;Tyyny;Kakku;Pyörä||V|Kuka voitti keihäänheiton maailmanmestaruuden vuonna 2007?|Tero Pitkämäki;Aki Parviainen;Seppo Räty;Antti Ruuskanen
-Hiihto|P|Minkä päällä hiihdetään?|Lumen;Hiekan;Asfaltin;Maton||I|Kuka voitti kolme hiihdon olympiakultaa Sarajevossa 1984?|Marja-Liisa Hämäläinen;Marjo Matikainen;Helena Takalo;Hilkka Riihivuori
-Luistelu|P|Minkä päällä luistellaan?|Jään;Ruohon;Hiekan;Sohvan||V|Kuka voitti taitoluistelun Euroopan mestaruuden vuonna 2009?|Laura Lepistö;Kiira Korpi;Susanna Pöykiö;Jenni Vähämaa
-Uinti|P|Mitä uimari laittaa silmilleen?|Uimalasit;Lapaset;Sukat;Huivin||V|Mikä on nopein uintityyli?|Krooli;Rintauinti;Selkäuinti;Perhosuinti
-Keilailu|S|Montako keilaa on keilaradan päässä?|10;6;9;15||V|Miksi sanotaan sitä, että kaikki keilat kaatuvat ensimmäisellä heitolla?|Kaato;Paikko;Ränni;Kierre
-Olympialaiset|S|Kuinka usein kesäolympialaiset pidetään?|Neljän vuoden välein;Joka vuosi;Kymmenen vuoden välein;Joka kuukausi||I|Minä vuonna olympialaiset pidettiin Helsingissä?|1952;1940;1948;1956
-Ralli|P|Mikä näistä on nopein?|Kilpa-auto;Traktori;Polkupyörä;Rullalauta|race-car;farm-tractor;dutch-bike;skateboard|V|Kuka voitti rallin maailmanmestaruuden neljä kertaa peräkkäin 1990-luvulla?|Tommi Mäkinen;Juha Kankkunen;Marcus Grönholm;Ari Vatanen
-Hedelmät|P|Mikä näistä on tosi hapan?|Sitruuna;Banaani;Mansikka;Donitsi|lemon;banana;strawberry;donut|V|Mistä hedelmästä tehdään guacamolea?|Avokadosta;Mangosta;Papaijasta;Banaanista
-Vihannekset|P|Mikä näistä on oranssi?|Porkkana;Parsakaali;Peruna;Sieni|carrot;broccoli;potato;mushroom|I|Mistä kasviksesta borssikeitto saa värinsä?|Punajuuresta;Lantusta;Palsternakasta;Nauriista
-Pizza|S|Pizzassa on 8 palaa, ja syöt niistä 2. Montako jää?|6;4;5;8||V|Mistä kaupungista pizza margherita on kotoisin?|Napolista;Roomasta;Milanosta;Venetsiasta
-Jäätelö|P|Mitä jäätelölle tapahtuu auringossa?|Se sulaa;Se jäätyy;Se kasvaa;Se lentää||V|Mikä on jäätelö italiaksi?|Gelato;Dolce;Latte;Panna
-Karkit|S|Jaat 10 karkkia tasan kaverin kanssa. Montako saat?|5;10;4;2||V|Mikä aine antaa salmiakille sen maun?|Ammoniumkloridi;Natriumkloridi;Sitruunahappo;Kofeiini
-Leipä|P|Mitä leivän päälle levitetään?|Voita;Saippuaa;Hiekkaa;Maalia||I|Mikä kova ja ohut leipä säilyy kaapissa kuukausia?|Näkkileipä;Rieska;Vehnänen;Limppu
-Maito|S|Mitä näistä tehdään maidosta?|Juustoa;Mehua;Leipää;Hilloa|cheese-wedge;shiny-apple;bread-slice;strawberry|I|Mikä maitotuote tunnetaan venyvyydestään?|Viili;Piimä;Rahka;Kerma
-Perunat|P|Mistä ranskalaiset tehdään?|Perunasta;Banaanista;Leivästä;Juustosta|potato;banana;bread-slice;cheese-wedge|I|Mistä maanosasta peruna on alun perin kotoisin?|Etelä-Amerikasta;Euroopasta;Aasiasta;Afrikasta
-Maut|P|Minkä makuista sokeri on?|Makeaa;Suolaista;Hapanta;Tulista||V|Mikä mauste kuuluu korvapuustiin?|Kaneli;Kumina;Pippuri;Timjami
-Murteet|S|Mitä tarkoittaa murresana mie?|Minä;Sinä;Mies;Mikä||I|Mitä savolainen tarkoittaa sanalla mualima?|Maailmaa;Maalia;Mummolaa;Maanantaita
-Presidentit|S|Missä Suomen presidentti pitää itsenäisyyspäivän juhlat?|Presidentinlinnassa;Linnanmäellä;Olavinlinnassa;Sirkusteltassa||I|Kuka oli Suomen ensimmäinen presidentti?|K. J. Ståhlberg;P. E. Svinhufvud;C. G. E. Mannerheim;Lauri Kristian Relander
-Vaalit|S|Mitä vaaleissa tehdään?|Äänestetään;Uidaan;Nukutaan;Leivotaan||V|Montako kansanedustajaa Suomen eduskunnassa on?|200;100;150;250
-Saaret|S|Mitä saaren ympärillä on?|Vettä;Aita;Muuri;Junarata||V|Minkä saariryhmän suurin kaupunki on Maarianhamina?|Ahvenanmaan;Gotlannin;Saarenmaan;Färsaarten
-Järvet ja joet|P|Mikä näistä kelluu vedessä?|Vene;Kivi;Avain;Vasara|sailboat;stone-pile;key;claw-hammer|I|Mikä on Suomen pisin joki?|Kemijoki;Vuoksi;Kokemäenjoki;Oulujoki
-Lappi|P|Kuka vetää rekeä Lapissa?|Poro;Kana;Etana;Possu|deer;chicken;snail;pig|V|Mikä on ajanjakso, jolloin aurinko ei nouse lainkaan?|Kaamos;Ruska;Yötön yö;Takatalvi
-Revontulet|S|Missä revontulet näkyvät?|Taivaalla;Järven pohjassa;Takassa;Luolassa||I|Minkä eläimen mukaan revontulet ovat saaneet nimensä?|Ketun;Poron;Karhun;Suden
-Naapurimaat|S|Mikä näistä maista on Suomen naapuri?|Ruotsi;Espanja;Kiina;Australia||V|Mikä on Norjan pääkaupunki?|Oslo;Bergen;Trondheim;Reykjavik
-Viro|S|Millä Helsingistä pääsee Tallinnaan?|Laivalla;Raitiovaunulla;Polkupyörällä;Metrolla||V|Mitä viron sana hommik tarkoittaa?|Aamua;Työtä;Iltaa;Kahvia
-Englanti|S|Mitä tarkoittaa englannin thank you?|Kiitos;Hei;Anteeksi;Hyvää yötä||V|Mikä on Ison-Britannian lipun nimi?|Union Jack;Stars and Stripes;Big Ben;Tricolore
-Italia|S|Mikä ruoka on kotoisin Italiasta?|Spagetti;Mämmi;Sushi;Karjalanpiirakka||V|Mikä on Venetsian kuuluisin kulkuneuvo?|Gondoli;Raitiovaunu;Tandem;Riksa
-Amerikka|S|Kuka asuu Valkoisessa talossa?|Yhdysvaltain presidentti;Englannin kuningas;Mikki Hiiri;Paavi||V|Montako tähteä on Yhdysvaltain lipussa?|50;48;52;13
-Japani|P|Millä Japanissa usein syödään?|Puikoilla;Lapiolla;Kammalla;Siveltimellä||V|Mikä on Japanin korkein vuori?|Fuji;Etna;Olympos;Vesuvius
-Vuoret|P|Mitä korkean vuoren huipulla usein on?|Lunta;Ruokakauppa;Uimaranta;Koulu||V|Missä vuoristossa Mount Everest on?|Himalajalla;Alpeilla;Andeilla;Uralilla
-Aavikko|P|Kenellä on kyttyrä selässä?|Kamelilla;Lehmällä;Possulla;Hevosella|camel;cow;pig;horse-head|V|Montako kyttyrää on dromedaarilla?|Yksi;Kaksi;Kolme;Ei yhtään
-Tulivuoret|S|Mitä tulivuoresta purkautuu?|Laavaa;Limsaa;Lunta;Mutaa ja maitoa||V|Mikä kaupunki hautautui Vesuviuksen tuhkaan vuonna 79?|Pompeji;Rooma;Ateena;Troija
-Etelänapa|P|Kuka näistä asuu etelänavan lähellä?|Pingviini;Leijona;Apina;Kameli|penguin;lion;monkey;camel|I|Kuka johti ensimmäisen retkikunnan etelänavalle?|Roald Amundsen;Robert Scott;Fridtjof Nansen;Ernest Shackleton
-Löytöretket|S|Mikä väline näyttää, missä on pohjoinen?|Kompassi;Kello;Lämpömittari;Vaaka|compass;alarm-clock;thermometer-hot;scales|V|Minä vuonna Kolumbus saapui Amerikkaan?|1492;1592;1392;1692
-Tiede|S|Millä nähdään hyvin pieniä asioita?|Mikroskoopilla;Kiikarilla;Peilillä;Taskulampulla||V|Kuka kehitti suhteellisuusteorian?|Albert Einstein;Isaac Newton;Galileo Galilei;Charles Darwin
-Sähkö|S|Mitä taskulamppu tarvitsee toimiakseen?|Pariston;Bensaa;Vettä;Puita||V|Mitä mitataan volteilla?|Jännitettä;Painoa;Valoa;Nopeutta
-Vesi ja jää|S|Miksi vesi muuttuu kovassa pakkasessa?|Jääksi;Höyryksi;Hiekaksi;Mehuksi||V|Mikä on veden kemiallinen kaava?|H2O;CO2;O2;NaCl
-Metallit|S|Mihin magneetti tarttuu?|Rautanaulaan;Puulusikkaan;Villasukkaan;Omenaan||V|Mikä metalli on nestettä huoneenlämmössä?|Elohopea;Lyijy;Tina;Hopea
-Silmät|P|Missä silmälasit pysyvät?|Nenän päällä;Polven päällä;Taskun pohjalla;Kengässä||V|Mikä silmän osa on värillinen?|Iiris;Pupilli;Verkkokalvo;Mykiö
-Nukkuminen|P|Mitä puet päälle, kun menet nukkumaan?|Pyjaman;Haalarin;Kypärän;Uimalasit||V|Mikä hormoni säätelee unirytmiä?|Melatoniini;Insuliini;Adrenaliini;Testosteroni
-Korut|P|Mihin sormus laitetaan?|Sormeen;Polveen;Hiuksiin;Selkään||V|Mikä on jalokivistä kovin?|Timantti;Rubiini;Smaragdi;Safiiri
-Häät|P|Minkä värinen morsiuspuku on useimmiten?|Valkoinen;Vihreä;Musta;Oranssi|#f7f3ea;#43a860;#1c1c22;#f08a24|I|Mitkä häät vietetään, kun on oltu naimisissa 50 vuotta?|Kultahäät;Hopeahäät;Timanttihäät;Helmihäät
-Kengät|P|Montako kenkää ihminen tarvitsee kävelylle?|2;1;3;4||I|Mistä virsut tehtiin?|Tuohesta;Nahasta;Kumista;Huovasta
-Hatut|P|Kenellä on työssä korkea valkoinen hattu?|Kokilla;Palomiehellä;Poliisilla;Lentäjällä||I|Kenet tunnettiin knallista, kävelykepistä ja pienistä viiksistä?|Charlie Chaplin;Elvis Presley;Buster Keaton;Stan Laurel
-Merkkipäivät|P|Mitä äidille viedään usein äitienpäivänä?|Aamupala sänkyyn;Lumipallo;Auton rengas;Harava||I|Missä kuussa on isänpäivä Suomessa?|Marraskuussa;Toukokuussa;Syyskuussa;Helmikuussa
-Ystävänpäivä|P|Minkä muotoinen on ystävänpäivän kortti?|Sydämen;Kengän;Kalan;Auton||V|Milloin on ystävänpäivä?|14. helmikuuta;14. maaliskuuta;1. toukokuuta;8. maaliskuuta
-Laskiainen|P|Mitä laskiaisena tehdään?|Lasketaan mäkeä;Haravoidaan;Poimitaan marjoja;Uidaan järvessä||I|Mitä laskiaismäessä huudettiin?|Pitkiä pellavia;Suuria silakoita;Makeita marjoja;Lihavia lampaita
-Runebergin päivä|S|Mitä Runebergintortun päällä on?|Hilloa;Juustoa;Sinappia;Kurkkua||I|Mikä laulu on Runebergin sanoittama?|Maamme;Finlandia;Suvivirsi;Satumaa
-Itsenäisyyspäivä|S|Montako kynttilää ikkunalla on tapana polttaa itsenäisyyspäivänä?|2;1;5;10||V|Mikä elokuva näytetään televisiossa perinteisesti itsenäisyyspäivänä?|Tuntematon sotilas;Niskavuoren naiset;Pohjanmaa;Uuno Turhapuro
-Uusivuosi|P|Mitä taivaalla näkyy uutenavuotena?|Ilotulitteita;Perunoita;Lampaita;Kirjoja||I|Mitä rosoinen uudenvuodentina perinteisesti ennustaa?|Rahaa;Matkaa;Muuttoa;Riitaa
-Junat|P|Missä juna ottaa matkustajat kyytiin?|Asemalla;Satamassa;Lentokentällä;Kirjastossa||I|Minkä kaupunkien välille Suomen ensimmäinen rautatie avattiin 1862?|Helsingin ja Hämeenlinnan;Turun ja Tampereen;Helsingin ja Pietarin;Oulun ja Kemin
-Polkupyörät|P|Mitä laitat päähän, kun pyöräilet?|Kypärän;Kruunun;Kattilan;Myssyn ja kukan||I|Mikä on tuttu suomalainen polkupyörämerkki?|Tunturi;Rosenlew;Upo;Strömberg
-Kodinkoneet|P|Missä ruoka pysyy kylmänä?|Jääkaapissa;Uunissa;Pesukoneessa;Leivänpaahtimessa||I|Mitä mankelilla tehdään?|Silitetään lakanoita;Pestään ikkunoita;Jauhetaan viljaa;Kuivataan sieniä
-Nokia|S|Mitä tarvitset, kun puhelimen akku loppuu?|Laturin;Vettä;Avaimen;Saappaat|plug;water-drop;key;boots|V|Mistä Nokia tunnettiin jo ennen puhelimia?|Kumisaappaista;Huonekaluista;Kelloista;Leluista
-90-luku|S|Mitä kasettisoittimella tehtiin?|Kuunneltiin musiikkia;Keitettiin kahvia;Soitettiin mummolle;Pestiin pyykkiä||V|Mille televisio-ohjelma nauhoitettiin 1990-luvulla?|VHS-kasetille;CD-levylle;Levykkeelle;Muistitikulle
+Satueläimet|P|Kuka puhalsi pikku porsaan talon nurin?|Susi;Karhu;Kettu;Leijona|wolf-head;bear-head;fox;lion|I|Kenen saduista ovat Tuhkimo ja Saapasjalkakissa?|Charles Perrault'n;H. C. Andersenin;Zachris Topeliuksen;Astrid Lindgrenin
+Lohikäärmeet|P|Kuka Shrek-elokuvassa rakastuu lohikäärmeeseen?|Aasi;Saapasjalkakissa;Piparkakkuukko;Shrek||V|Minkä maan lipussa on punainen lohikäärme?|Walesin;Skotlannin;Islannin;Maltan
+Linnat|S|Mikä linnan ympärillä suojasi vihollisilta?|Vallihauta;Puutarha;Tori;Kaivo||V|Minä vuonna Olavinlinna perustettiin?|1475;1675;1275;1875
+Viikingit|S|Millä viikingit matkustivat meren yli?|Pitkillä laivoilla;Lautoilla;Kanooteilla;Uimalla||V|Minkä saaren viikingit asuttivat 800-luvulla?|Islannin;Maltan;Kyproksen;Kreetan
+Egypti|S|Mitä faaraoille rakennettiin haudoiksi?|Pyramideja;Linnoja;Kirkkoja;Torneja||V|Mikä on Egyptin pääkaupunki?|Kairo;Aleksandria;Luxor;Giza
+Antiikin Rooma|S|Mikä luku on roomalainen numero V?|5;10;1;50||V|Minkä keisarin aikana Rooma paloi vuonna 64?|Neron;Augustuksen;Caligulan;Hadrianuksen
+Kivikausi|S|Mistä kivikauden ihmiset tekivät kirveen?|Kivestä;Raudasta;Muovista;Kullasta||V|Mikä ajanjakso tuli kivikauden jälkeen?|Pronssikausi;Rautakausi;Keskiaika;Jääkausi
+Vanhat ajat|S|Millä mummolan talo ennen lämmitettiin?|Puilla;Sähköllä;Kaasulla;Aurinkopaneeleilla||I|Mitä pula-aikana tarvittiin ruokaostoksiin rahan lisäksi?|Ostokortti;Passi;Ajokortti;Todistus
+Mummola|P|Millä villasukka neulotaan?|Puikoilla;Virkkuukoukulla;Neulalla;Saksilla||I|Mikä pirtti on?|Talon tupa;Navetta;Aitta;Sauna
+Käsityöt|S|Mitä neulomiseen tarvitaan?|Puikot ja lankaa;Neula ja kangas;Koukku ja lanka;Sakset ja paperi||I|Mikä käsityö tehdään yhdellä koukulla?|Virkkaus;Neulonta;Kudonta;Ristipistot
+Pihaleikit|P|Mikä leikki leikitään silmät sidottuina?|Sokkoleikki;Hippa;Polttopallo;Kirkonrotta||I|Mikä jääpallo on englanniksi?|Bandy;Curling;Ringette;Polo
+Pihapelit|S|Montako pistettä mölkyssä tarvitaan voittoon?|50;20;100;30||I|Millä heitetään kyykkäpelissä?|Kartulla;Pallolla;Kiekolla;Renkaalla
+Huvipuisto|P|Mikä laite pyörii ympäri puuhevosten kanssa?|Karuselli;Vuoristorata;Maailmanpyörä;Kummitusjuna||V|Minä vuonna Linnanmäki avattiin?|1950;1930;1970;1990
+Lelut|P|Mikä lelu pyörii kärkensä varassa?|Hyrrä;Jojo;Leija;Pallo||V|Mistä maasta Legot tulevat?|Tanskasta;Ruotsista;Saksasta;Hollannista
+Nuket|S|Mistä maasta maatuskanuket tulevat?|Venäjältä;Japanista;Ruotsista;Italiasta||V|Minä vuonna Barbie tuli markkinoille?|1959;1979;1939;1989
+Pallot|P|Mikä pallo heitetään korkealla olevaan koriin?|Koripallo;Jalkapallo;Lentopallo;Käsipallo||V|Kuka suomalainen koripalloilija on pelannut Chicagossa ja Utahissa?|Lauri Markkanen;Petteri Koponen;Sasu Salin;Mikael Jantunen
+Pesäpallo|S|Montako pesää pesäpallossa on kotipesän lisäksi?|Kolme;Neljä;Kaksi;Viisi||I|Kuka kehitti pesäpallon?|Lauri Pihkala;Hannes Kolehmainen;Ville Ritola;Paavo Nurmi
+Yleisurheilu|S|Mikä näistä on yleisurheilulaji?|Seiväshyppy;Uinti;Hiihto;Keilailu||V|Kuka voitti keihäänheiton maailmanmestaruuden vuonna 2007?|Tero Pitkämäki;Aki Parviainen;Seppo Räty;Antti Ruuskanen
+Hiihto|P|Mitä hiihtäjä sivelee suksen pohjaan?|Voidetta;Liimaa;Maalia;Saippuaa||I|Kuka voitti kolme hiihdon olympiakultaa Sarajevossa 1984?|Marja-Liisa Hämäläinen;Marjo Matikainen;Helena Takalo;Hilkka Riihivuori
+Luistelu|P|Mistä luistimen terä on tehty?|Metallista;Puusta;Muovista;Kumista||V|Kuka voitti taitoluistelun Euroopan mestaruuden vuonna 2009?|Laura Lepistö;Kiira Korpi;Susanna Pöykiö;Jenni Vähämaa
+Uinti|S|Kuinka pitkä on olympiauima-allas?|50 metriä;25 metriä;100 metriä;75 metriä||V|Mikä on nopein uintityyli?|Krooli;Rintauinti;Selkäuinti;Perhosuinti
+Keilailu|S|Montako keilaa on keilaradan päässä?|10;6;9;12||V|Miksi sanotaan sitä, että kaikki keilat kaatuvat ensimmäisellä heitolla?|Kaato;Paikko;Ränni;Kierre
+Olympialaiset|S|Kuinka usein kesäolympialaiset pidetään?|Neljän vuoden välein;Kahden vuoden välein;Kolmen vuoden välein;Viiden vuoden välein||I|Ketkä sytyttivät olympiatulen Helsingissä 1952?|Paavo Nurmi ja Hannes Kolehmainen;Lasse Virén ja Pekka Vasala;Ville Ritola ja Volmari Iso-Hollo;Veikko Hakulinen ja Veli Saarinen
+Ralli|S|Kuka istuu rallissa kuljettajan vieressä?|Kartanlukija;Mekaanikko;Tuomari;Valmentaja||V|Kuka voitti rallin maailmanmestaruuden neljä kertaa peräkkäin 1990-luvulla?|Tommi Mäkinen;Juha Kankkunen;Marcus Grönholm;Ari Vatanen
+Hedelmät|P|Mikä näistä on tosi hapan?|Sitruuna;Banaani;Mansikka;Päärynä|lemon;banana;strawberry;pear|V|Mikä hedelmä kasvaa kaktuksessa ja on sisältä usein pinkki?|Lohikäärmehedelmä;Kiivi;Mango;Papaija
+Vihannekset|P|Mikä näistä on oranssi?|Porkkana;Parsakaali;Peruna;Kurkku||I|Mikä on maa-artisokka?|Juures;Kurkku;Sieni;Kaali
+Pizza|S|Pizzassa on 8 palaa, ja syöt niistä 2. Montako jää?|6;4;5;7||V|Mistä kaupungista pizza margherita on kotoisin?|Napolista;Roomasta;Milanosta;Venetsiasta
+Jäätelö|P|Mikä jäätelömaku on ruskea?|Suklaa;Mansikka;Vanilja;Pistaasi|#80532f;#f59ab5;#f7f3ea;#9bc26b|V|Mitä sorbetissa ei ole, toisin kuin tavallisessa jäätelössä?|Maitoa tai kermaa;Sokeria;Hedelmää;Vettä
+Karkit|S|Jaat 10 karkkia tasan kaverin kanssa. Montako saat?|5;10;4;6||V|Mikä aine antaa salmiakille sen maun?|Ammoniumkloridi;Natriumkloridi;Sitruunahappo;Kofeiini
+Leipä|P|Mistä viljasta tumma ruisleipä tehdään?|Rukiista;Vehnästä;Riisistä;Maissista||I|Mikä on Oululaisen tunnetuin ruisleipä?|Reissumies;Jälkiuunileipä;Ruispala;Hapankorppu
+Maito|S|Mitä näistä tehdään maidosta?|Juustoa;Majoneesia;Margariinia;Tofua||I|Minä vuonna Valio perustettiin?|1905;1925;1945;1885
+Perunat|P|Missä peruna kasvaa?|Maan alla;Puussa;Pensaassa;Vedessä||I|Mistä maanosasta peruna on alun perin kotoisin?|Etelä-Amerikasta;Euroopasta;Aasiasta;Afrikasta
+Maut|P|Mikä näistä maistuu tuliselta?|Chili;Kurkku;Tomaatti;Paprika|chili-pepper;pickle;tomato;bell-pepper|V|Mikä mauste on muskottipähkinän punainen kuori?|Muskottikukka;Kaneli;Neilikka;Kardemumma
+Murteet|S|Mitä tarkoittaa murresana mie?|Minä;Sinä;Mies;Mikä||I|Mikä kontti on?|Tuohinen selkäreppu;Kenkä;Kattila;Hattu
+Presidentit|S|Missä presidentti pitää itsenäisyyspäivän vastaanoton?|Presidentinlinnassa;Eduskuntatalossa;Finlandia-talossa;Kultarannassa||I|Kuka oli Suomen ensimmäinen presidentti?|K. J. Ståhlberg;P. E. Svinhufvud;C. G. E. Mannerheim;Lauri Kristian Relander
+Vaalit|S|Kuka saa äänestää eduskuntavaaleissa?|18 vuotta täyttäneet;Kaikki koululaiset;Vain kansanedustajat;Vain presidentti||V|Minä vuonna suomalaiset naiset saivat äänioikeuden?|1906;1917;1920;1945
+Saaret|S|Mikä on Suomen suurin saari?|Ahvenanmaan pääsaari;Hailuoto;Kemiönsaari;Soisalo||V|Mikä on Raippaluodon ruotsinkielinen nimi?|Replot;Vallgrund;Björkö;Bergö
+Järvet ja joet|P|Mikä näistä kelluu vedessä?|Puunpala;Kivi;Avain;Kolikko||I|Mikä on Suomen pisin joki?|Kemijoki;Vuoksi;Kokemäenjoki;Oulujoki
+Lappi|P|Mikä Lapin lintu muuttuu talveksi valkoiseksi?|Riekko;Korppi;Kuukkeli;Varis||V|Mikä on Suomen pohjoisin kunta?|Utsjoki;Inari;Enontekiö;Sodankylä
+Revontulet|S|Minkä värisiä revontulet useimmiten ovat?|Vihreitä;Sinisiä;Keltaisia;Oransseja|#43a860;#2f6fd0;#f2c230;#f08a24|I|Minkä eläimen mukaan revontulet ovat saaneet nimensä?|Ketun;Poron;Karhun;Suden
+Naapurimaat|S|Mikä maa ei ole Suomen naapuri?|Tanska;Ruotsi;Norja;Venäjä||V|Mikä on Norjan toiseksi suurin kaupunki?|Bergen;Trondheim;Stavanger;Tromssa
+Viro|S|Mikä kieli on lähintä sukua suomelle?|Viro;Ruotsi;Venäjä;Norja||V|Mitä viron sana hommik tarkoittaa?|Aamua;Työtä;Iltaa;Kahvia
+Englanti|S|Mitä tarkoittaa englannin thank you?|Kiitos;Hei;Anteeksi;Hyvää yötä||V|Mikä on Englannin kansalliskukka?|Ruusu;Ohdake;Narsissi;Apila
+Italia|S|Mikä ruoka on kotoisin Italiasta?|Lasagne;Sushi;Tacot;Paella||V|Mikä on Venetsian suurin kanava?|Canal Grande;Rialto;San Marco;Murano
+Amerikka|S|Missä talossa Yhdysvaltain presidentti asuu?|Valkoisessa talossa;Kultaisessa talossa;Punaisessa talossa;Sinisessä talossa||V|Montako tähteä on Yhdysvaltain lipussa?|50;48;52;13
+Japani|P|Millä japanilaiset usein syövät?|Puikoilla;Haarukalla;Lusikalla;Käsillä||V|Mikä on Japanin luotijunan nimi?|Shinkansen;Maglev;TGV;Eurostar
+Vuoret|S|Mikä on Suomen korkein tunturi?|Halti;Saana;Koli;Ylläs||V|Kuka nousi ensimmäisenä Mount Everestin huipulle Tenzing Norgayn kanssa?|Edmund Hillary;Reinhold Messner;George Mallory;Roald Amundsen
+Aavikko|P|Kenellä on kyttyrä selässä?|Kamelilla;Laamalla;Hevosella;Aasilla||V|Montako kyttyrää on dromedaarilla?|Yksi;Kaksi;Kolme;Ei yhtään
+Tulivuoret|S|Missä Pohjolan maassa on paljon tulivuoria?|Islannissa;Suomessa;Ruotsissa;Tanskassa||V|Mikä kaupunki hautautui Vesuviuksen tuhkaan vuonna 79?|Pompeji;Rooma;Ateena;Troija
+Etelänapa|P|Kuka näistä asuu etelänavan lähellä?|Pingviini;Jääkarhu;Mursu;Poro|penguin;polar-bear;walrus-head;deer|I|Kuka johti ensimmäisen retkikunnan etelänavalle?|Roald Amundsen;Robert Scott;Fridtjof Nansen;Ernest Shackleton
+Löytöretket|S|Mikä väline näyttää, missä on pohjoinen?|Kompassi;Kello;Lämpömittari;Kiikari||V|Minä vuonna Kolumbus saapui Amerikkaan?|1492;1592;1392;1692
+Tiede|S|Millä nähdään hyvin pieniä asioita?|Mikroskoopilla;Kiikarilla;Kaukoputkella;Peilillä||V|Kuka sai ensimmäisenä naisena Nobel-palkinnon?|Marie Curie;Rosalind Franklin;Ada Lovelace;Lise Meitner
+Sähkö|S|Mikä on vaarallista sähkölaitteen kanssa?|Märät kädet;Kumisaappaat;Kuivat kädet;Muovihanskat||V|Mitä mitataan volteilla?|Jännitettä;Virtaa;Tehoa;Vastusta
+Vesi ja jää|S|Missä lämpötilassa vesi jäätyy?|Nollassa asteessa;Kymmenessä asteessa;Sadassa asteessa;Viidessä asteessa||V|Missä lämpötilassa vesi on tiheimmillään?|+4 asteessa;0 asteessa;−4 asteessa;+10 asteessa
+Metallit|S|Mihin magneetti tarttuu?|Rautaan;Kultaan;Alumiiniin;Kupariin||V|Mikä metalli on nestettä huoneenlämmössä?|Elohopea;Lyijy;Tina;Gallium
+Silmät|P|Kuka näkee pimeässä parhaiten?|Kissa;Ihminen;Kana;Lehmä|cat;baby-face;chicken;cow|V|Mikä silmän osa on värillinen?|Iiris;Pupilli;Verkkokalvo;Mykiö
+Nukkuminen|P|Kuka nukkuu päivällä ja valvoo yöllä?|Pöllö;Kana;Lehmä;Orava|owl;chicken;cow;squirrel|V|Mikä hormoni säätelee unirytmiä?|Melatoniini;Insuliini;Adrenaliini;Kortisoli
+Korut|S|Minkä värinen safiiri yleensä on?|Sininen;Punainen;Vihreä;Violetti|#2f6fd0;#e2483d;#43a860;#8e44ad|V|Mistä aineesta timantti on?|Hiilestä;Kvartsista;Lasista;Graniitista
+Häät|P|Minkä värinen morsiuspuku useimmiten on?|Valkoinen;Punainen;Sininen;Keltainen|#f7f3ea;#e2483d;#2f6fd0;#f2c230|I|Mitkä häät vietetään 60 avioliittovuoden jälkeen?|Timanttihäät;Kultahäät;Rautahäät;Platinahäät
+Kengät|P|Mikä kenkä on hyvä sateella?|Kumisaapas;Tohveli;Sandaali;Tanssikenkä||I|Mistä virsut tehtiin?|Tuohesta;Nahasta;Kumista;Huovasta
+Hatut|P|Kenellä on työssä korkea valkoinen hattu?|Kokilla;Palomiehellä;Poliisilla;Lentäjällä||I|Kuka näytteli Pekka Puupäätä?|Esa Pakarinen;Masa Niemi;Reino Helismaa;Tapio Rautavaara
+Merkkipäivät|P|Missä kuussa on äitienpäivä?|Toukokuussa;Joulukuussa;Heinäkuussa;Lokakuussa||I|Minä vuonna isänpäivästä tuli Suomessa virallinen liputuspäivä?|1987;1957;1937;2007
+Ystävänpäivä|P|Minkä muotoinen ystävänpäivän kortti usein on?|Sydämen;Tähden;Kuun;Pallon||V|Kenen pyhimyksen päivästä ystävänpäivä on peräisin?|Pyhän Valentinuksen;Pyhän Nikolauksen;Pyhän Patrickin;Pyhän Henrikin
+Laskiainen|P|Mitä laskiaisena tehdään?|Lasketaan mäkeä;Uidaan järvessä;Poimitaan marjoja;Haravoidaan||I|Mitä laskiaismäessä huudettiin?|Pitkiä pellavia;Suuria silakoita;Makeita marjoja;Lihavia lampaita
+Runebergin päivä|S|Mitä Runebergintortun päällä on?|Hilloa ja sokerikuorrutetta;Kermavaahtoa;Suklaata;Mansikoita||I|Mikä laulu on Runebergin sanoittama?|Maamme;Finlandia;Suvivirsi;Karjalan kunnailla
+Itsenäisyyspäivä|S|Montako kynttilää ikkunalla on tapana polttaa itsenäisyyspäivänä?|2;1;3;4||V|Montako kertaa Urho Kekkonen valittiin presidentiksi?|Neljä;Kaksi;Kolme;Viisi
+Uusivuosi|P|Mitä taivaalla näkyy uudenvuoden yönä?|Ilotulitteita;Revontulia;Tähdenlentoja;Kuumailmapalloja||I|Mitä rosoinen uudenvuodentina perinteisesti ennustaa?|Rahaa;Matkaa;Muuttoa;Riitaa
+Junat|P|Missä juna ottaa matkustajat kyytiin?|Asemalla;Satamassa;Lentokentällä;Taksitolpalla||I|Minkä kaupunkien välille Suomen ensimmäinen rautatie avattiin 1862?|Helsingin ja Hämeenlinnan;Turun ja Tampereen;Helsingin ja Pietarin;Oulun ja Kemin
+Polkupyörät|P|Montako pyörää on kolmipyöräisessä?|3;2;4;1||I|Mikä on tuttu suomalainen polkupyörämerkki?|Tunturi;Rosenlew;Upo;Strömberg
+Kodinkoneet|P|Missä ruoka pysyy kylmänä?|Jääkaapissa;Uunissa;Pesukoneessa;Mikrossa||I|Mitä mankelilla tehtiin?|Silitettiin liinavaatteita;Pestiin pyykkiä;Kuivattiin pyykkiä;Ommeltiin
+Nokia|S|Mitä puhelin tarvitsee, kun akku on tyhjä?|Laturin;Uuden SIM-kortin;Kuulokkeet;Suojakuoren||V|Mistä Nokia tunnettiin jo ennen puhelimia?|Kumisaappaista;Huonekaluista;Kelloista;Leluista
+90-luku|S|Mitä kasettisoittimella tehtiin?|Kuunneltiin musiikkia;Katsottiin elokuvia;Pelattiin pelejä;Otettiin valokuvia||V|Mikä oli Nokian ensimmäinen GSM-puhelin vuonna 1992?|Nokia 1011;Nokia 3310;Nokia 2110;Nokia 6110
 Rumpalit|S|Montako rumpukapulaa rumpalilla on yleensä käsissään?|2;1;3;4||I|Kuka oli Beatlesin rumpali?|Ringo Starr;Paul McCartney;John Lennon;George Harrison
-*Joulukuusi|P|Mikä laitetaan usein joulukuusen latvaan?|Tähti;Saapas;Kala;Lusikka||V|Missä maassa joulukuusen koristelu sai alkunsa?|Saksassa;Suomessa;Italiassa;Yhdysvalloissa
-*Joulukukat|P|Minkä värinen joulutähti-kukka useimmiten on?|Punainen;Sininen;Musta;Vihreä|#e2483d;#2f6fd0;#1c1c22;#43a860|I|Mikä voimakkaasti tuoksuva kukka kuuluu jouluun?|Hyasintti;Tulppaani;Orvokki;Kielo
+*Joulukuusi|P|Mitä kuusen alle laitetaan jouluaattona?|Lahjat;Kengät;Lumiukko;Ruoka||V|Missä maassa joulukuusen koristelu sai alkunsa?|Saksassa;Suomessa;Italiassa;Yhdysvalloissa
+*Joulukukat|P|Minkä värinen joulutähti-kukka useimmiten on?|Punainen;Sininen;Keltainen;Oranssi|#e2483d;#2f6fd0;#f2c230;#f08a24|I|Mikä voimakkaasti tuoksuva kukka kuuluu jouluun?|Hyasintti;Tulppaani;Amaryllis;Kielo
 *Tontut|P|Minkä värinen lakki tontulla yleensä on?|Punainen;Musta;Sininen;Keltainen|#e2483d;#1c1c22;#2f6fd0;#f2c230|I|Mikä laulu alkaa sanoilla: Soihdut sammuu?|Tonttujen jouluyö;Joulumaa;Petteri Punakuono;Varpunen jouluaamuna
-*Petteri Punakuono|P|Mikä Petterissä loistaa kirkkaasti?|Nenä;Häntä;Korva;Polvi||V|Monesko poro Petteri on Joulupukin valjakossa?|Yhdeksäs;Kuudes;Kolmas;Kahdestoista
-*Joululeivonnaiset|P|Minkä muotoinen joulutorttu yleensä on?|Tähti;Auto;Kenkä;Kala||I|Mitä hilloa joulutortun keskellä perinteisesti on?|Luumuhilloa;Mustikkahilloa;Mansikkahilloa;Lakkahilloa
-Pingviinit|P|Missä pingviini viihtyy?|Kylmässä;Aavikolla;Puussa;Uunissa||V|Missä maanosassa keisaripingviini asuu?|Etelämantereella;Pohjois-Amerikassa;Euroopassa;Aasiassa
-Kengurut|P|Missä kengurunpoikanen asuu pienenä?|Äidin pussissa;Puun kolossa;Luolassa;Kuopassa||V|Mikä on kengurunpoikasen nimi englanniksi?|Joey;Cub;Kit;Calf
-Pandat|P|Mitä panda syö eniten?|Bambua;Kalaa;Juustoa;Leipää||V|Mistä maasta jättiläispandat ovat kotoisin?|Kiinasta;Japanista;Intiasta;Thaimaasta
-Sudet|S|Mitä susi tekee tarinoissa kuuta kohti?|Ulvoo;Laulaa;Viheltää;Kuiskaa||I|Mikä on suden vanha suomalainen nimi?|Hukka;Otso;Repo;Mesikämmen
-Ketut|P|Minkä värinen kettu useimmiten on?|Oranssi;Sininen;Vihreä;Violetti|#f08a24;#2f6fd0;#43a860;#8e44ad|V|Kuka kirjoitti Pikku prinssin, jossa kettu haluaa tulla kesytetyksi?|Antoine de Saint-Exupéry;Jules Verne;Victor Hugo;Albert Camus
-Siilit|P|Mitä siilillä on selässä?|Piikkejä;Siipiä;Kukkia;Höyheniä||I|Mitä siilille ennen tarjottiin kupista, vaikka se on sille huonoa?|Maitoa;Teetä;Kahvia;Limsaa
-Oravat|P|Mitä orava kerää talveksi?|Käpyjä ja pähkinöitä;Kiviä;Lunta;Lehtiä||I|Mitä muinaisessa Suomessa käytettiin maksuvälineenä?|Oravannahkoja;Simpukoita;Kivikiekkoja;Sulkia
-Jänikset|S|Minkä värinen metsäjänis on talvella?|Valkoinen;Ruskea;Musta;Punainen|#f7f3ea;#80532f;#1c1c22;#e2483d|V|Miten jäniksenpoikaset eroavat kaninpoikasista syntyessään?|Ne syntyvät karvaisina;Ne syntyvät munista;Ne ovat sokeita;Ne ovat valkoisia
-Ponit|P|Mikä on pieni hevonen?|Poni;Aasi;Kameli;Lehmä||I|Mikä on hevosen nopein askellaji?|Laukka;Ravi;Käynti;Tölttö
-Aasit|P|Miten aasi ääntelee?|I-aa;Hau;Kvaak;Muu||V|Missä elokuvassa seikkailee puhelias Aasi?|Shrekissä;Madagascarissa;Jääkaudessa;Kung Fu Pandassa
+*Petteri Punakuono|P|Mikä Petterissä loistaa kirkkaasti?|Nenä;Silmät;Sarvet;Kello||V|Monesko poro Petteri on Joulupukin valjakossa?|Yhdeksäs;Kuudes;Kolmas;Kahdestoista
+*Joululeivonnaiset|P|Minkä muotoinen joulutorttu yleensä on?|Tähti;Ympyrä;Neliö;Sydän||I|Mitä hilloa joulutortun keskellä perinteisesti on?|Luumuhilloa;Mustikkahilloa;Mansikkahilloa;Omenahilloa
+Pingviinit|P|Mitä pingviini syö?|Kalaa;Heinää;Banaaneja;Pähkinöitä||V|Mikä on suurin pingviinilaji?|Keisaripingviini;Kuningaspingviini;Adeliepingviini;Pikkupingviini
+Kengurut|P|Miten kenguru liikkuu nopeasti?|Hyppimällä;Juoksemalla neljällä jalalla;Kiipeämällä;Laukkaamalla||V|Mikä on kengurunpoikasen nimi englanniksi?|Joey;Cub;Kit;Calf
+Pandat|P|Minkä värinen panda on?|Mustavalkoinen;Ruskea;Harmaa;Valkoinen||V|Kuinka suuri osa jättiläispandan ruoasta on bambua?|Lähes kaikki;Puolet;Neljännes;Tuskin mitään
+Sudet|S|Kuka sadussa söi Punahilkan isoäidin?|Susi;Karhu;Kettu;Peikko||I|Mikä on suden vanha suomalainen nimi?|Hukka;Otso;Repo;Mesikämmen
+Ketut|P|Minkä värinen kettu useimmiten on?|Oranssi;Harmaa;Musta;Valkoinen|#f08a24;#9a9a9a;#1c1c22;#f7f3ea|V|Kuka kirjoitti Pikku prinssin, jossa kettu haluaa tulla kesytetyksi?|Antoine de Saint-Exupéry;Jules Verne;Victor Hugo;Albert Camus
+Siilit|P|Mitä siili syö?|Ötököitä;Heinää;Kalaa;Pähkinöitä||I|Mitä siilille ennen tarjottiin kupista, vaikka se on sille huonoa?|Maitoa;Teetä;Kahvia;Mehua
+Oravat|P|Missä orava asuu?|Puun kolossa tai risupesässä;Maan alla;Järven rannalla;Luolassa||I|Mitä muinaisessa Suomessa käytettiin maksuvälineenä?|Oravannahkoja;Simpukoita;Kivikiekkoja;Sulkia
+Jänikset|S|Minkä värinen metsäjänis on talvella?|Valkoinen;Ruskea;Harmaa;Musta|#f7f3ea;#80532f;#9a9a9a;#1c1c22|V|Miten jäniksenpoikaset eroavat kaninpoikasista syntyessään?|Ne syntyvät karvaisina;Ne syntyvät munista;Ne ovat sokeita;Ne ovat valkoisia
+Ponit|P|Mikä hevonen on aikuisenakin pieni?|Poni;Varsa;Aasi;Muuli||I|Mikä on islanninhevosen erikoinen askellaji?|Töltti;Laukka;Ravi;Käynti
+Aasit|P|Kuka on Nalle Puhin surullinen aasiystävä?|Ihaa;Tikru;Nasu;Kani||V|Missä elokuvassa seikkailee puhelias Aasi?|Shrekissä;Madagascarissa;Jääkaudessa;Kung Fu Pandassa
 Gorillat|P|Mitä gorilla rummuttaa?|Rintaansa;Rumpua;Kattilaa;Puuta||V|Mikä apina on ihmisen lähimpiä sukulaisia?|Simpanssi;Gorilla;Oranki;Gibboni
-Leijonakuningas|P|Mikä leijonakuninkaalla on kaulan ympärillä?|Harja;Kaulahuivi;Kaulakoru;Kypärä||V|Mikä on Leijonakuninkaan päähenkilön nimi?|Simba;Mufasa;Scar;Timon
-Tiikerit|S|Missä maanosassa tiikerit elävät luonnossa?|Aasiassa;Afrikassa;Australiassa;Euroopassa||V|Kuka on Nalle Puhin pomppiva ystävä?|Tikru;Ihaa;Nasu;Kani
-Krokotiilit|P|Missä krokotiili viihtyy?|Joessa;Lumessa;Puussa;Kaapissa||I|Mistä krokotiilin erottaa alligaattorista?|Hampaat näkyvät suu kiinni;Sillä on kuusi jalkaa;Se on keltainen;Siitä ei voi erottaa
-Käärmeet|S|Miten käärme liikkuu?|Luikertelee;Hyppii;Lentää;Kävelee||V|Mikä on Suomen ainoa myrkyllinen käärme?|Kyy;Rantakäärme;Vaskitsa;Kangaskäärme
-Sammakot|P|Mikä sammakko on pienenä?|Nuijapää;Toukka;Tipu;Pentu||V|Mikä Muppet-hahmo on sammakko?|Kermit;Fozzie;Gonzo;Animal
-Pihalinnut|P|Mikä lintu on pieni, sininen ja keltainen?|Sinitiainen;Varis;Kurki;Pingviini||I|Miten sananlasku jatkuu: Yksi pääsky ei…|kesää tee;talvea tuo;pesää rakenna;laulua laula
-Muuttolinnut|S|Minne monet linnut lentävät syksyllä?|Etelään;Kuuhun;Pohjoisnavalle;Kauppaan||V|Minkä muotoisessa parvessa kurjet lentävät?|V-muodossa;Ympyrässä;Neliössä;Pystyssä jonossa
-Metsälinnut|P|Milloin kukko kiekuu?|Aamulla;Keskiyöllä;Vain jouluna;Ei koskaan||I|Mikä iso metsäkanalintu kokoontuu soitimelle keväällä?|Metso;Riekko;Pyy;Peltopyy
-Kotkat|S|Mihin kotka rakentaa pesänsä usein?|Korkealle puuhun tai kalliolle;Maan alle;Veden alle;Lumeen||V|Minkä maan tunnuslintu on valkopäämerikotka?|Yhdysvaltojen;Kanadan;Norjan;Australian
-Papukaijat|P|Mitä papukaija voi oppia?|Matkimaan puhetta;Ajamaan autoa;Leipomaan;Neulomaan||V|Mikä pieni lemmikkipapukaija tunnetaan myös aaltopapukaijana?|Undulaatti;Ara;Kakadu;Lori
-Mehiläispesä|P|Missä mehiläiset asuvat?|Pesässä;Kengässä;Kattilassa;Pulkassa||V|Miten mehiläinen kertoo muille, missä kukat ovat?|Tanssimalla;Laulamalla;Piirtämällä;Surisemalla nimen
+Leijonakuningas|P|Kuka leijonista metsästää yleensä?|Naaras;Uros||V|Kuka sävelsi Leijonakuninkaan laulut yhdessä Hans Zimmerin kanssa?|Elton John;Phil Collins;Sting;Paul McCartney
+Tiikerit|S|Missä maanosassa tiikerit elävät luonnossa?|Aasiassa;Afrikassa;Etelä-Amerikassa;Australiassa||V|Mikä on maailman suurin kissaeläin?|Tiikeri;Leijona;Jaguaari;Puuma
+Krokotiilit|S|Mikä krokotiili on?|Matelija;Kala;Nisäkäs;Sammakkoeläin||I|Mistä krokotiilin erottaa alligaattorista?|Hampaat näkyvät suu kiinni;Se on pienempi;Se on keltainen;Sillä on pidempi häntä
+Käärmeet|S|Mitä käärme tekee kielellään?|Haistaa;Syö;Juo;Pesee itseään||V|Mikä on maailman pisin käärme?|Verkkopyton;Anakonda;Kuningaskobra;Mustamamba
+Sammakot|P|Mikä sammakko on pienenä?|Nuijapää;Toukka;Kotelo;Pentu||V|Mikä on maailman myrkyllisin sammakko?|Kultainen nuolimyrkkysammakko;Rupikonna;Härkäsammakko;Viitasammakko
+Pihalinnut|P|Mikä lintu on pieni, sininen ja keltainen?|Sinitiainen;Talitiainen;Varpunen;Peippo||I|Mikä lintu saapuu Suomeen keväällä ensimmäisten joukossa?|Kiuru;Haarapääsky;Käki;Tervapääsky
+Muuttolinnut|S|Mikä näistä linnuista ei muuta talveksi etelään?|Talitiainen;Haarapääsky;Kurki;Käki||V|Minkä muotoisessa parvessa kurjet lentävät?|V-muodossa;Ympyrässä;Neliössä;Pystyssä jonossa
+Metsälinnut|P|Mikä lintu sanoo kuku?|Käki;Varis;Pöllö;Tikka||I|Mikä iso metsäkanalintu kokoontuu soitimelle keväällä?|Metso;Riekko;Pyy;Peltopyy
+Kotkat|S|Mitä kotka syö?|Kaloja ja pieniä eläimiä;Siemeniä;Marjoja;Ruohoa||V|Mikä on Suomen suurin petolintu?|Merikotka;Maakotka;Huuhkaja;Kanahaukka
+Papukaijat|P|Mikä lintu osaa matkia puhetta?|Papukaija;Kana;Pingviini;Strutsi|parrot-head;chicken;penguin;ostrich|V|Mikä pieni lemmikkipapukaija tunnetaan myös aaltopapukaijana?|Undulaatti;Ara;Kakadu;Lori
+Mehiläispesä|P|Mitä mehiläinen kerää kukista?|Mettä;Siemeniä;Lehtiä;Hiekkaa||V|Miten mehiläinen kertoo muille, missä kukat ovat?|Tanssimalla;Laulamalla;Tuoksulla;Surisemalla
 Muurahaiset|S|Mikä on muurahaisten pesän nimi?|Keko;Kolo;Kaivo;Torni||V|Kuinka painavaa taakkaa muurahainen jaksaa kantaa?|Monta kertaa oman painonsa;Puolet omasta painostaan;Vain oman painonsa;Ei mitään
-Hämähäkkieläimet|P|Montako jalkaa hämähäkillä on?|8;6;4;10||V|Mihin eläinryhmään hämähäkit kuuluvat?|Hämähäkkieläimiin;Hyönteisiin;Äyriäisiin;Matelijoihin
-Etanat|P|Mitä etana kantaa selässään?|Kotiaan;Reppua;Kukkaa;Pupua||V|Mikä ranskalainen herkku tehdään etanoista?|Escargot;Paella;Risotto;Moussaka
+Hämähäkkieläimet|P|Montako jalkaa hämähäkillä on?|8;6;4;10||V|Mikä punkki levittää borrelioosia?|Puutiainen;Pölypunkki;Kirppu;Täi
+Etanat|P|Mitä etana jättää jälkeensä?|Limavanan;Jalanjäljet;Höyheniä;Muruja||V|Mikä ranskalainen herkku tehdään etanoista?|Escargot;Paella;Risotto;Moussaka
 Delfiinit|S|Mikä delfiini on?|Nisäkäs;Kala;Lintu;Matelija||V|Millä delfiinit löytävät tiensä pimeässä vedessä?|Kaikuluotauksella;Valolla;Viiksillä;Hajuaistilla
-Ravut|P|Mihin suuntaan rapu kävelee?|Sivuttain;Ylöspäin;Kuperkeikoin;Ei mihinkään||I|Missä kuussa Suomen rapukausi perinteisesti alkaa?|Heinäkuussa;Toukokuussa;Lokakuussa;Joulukuussa
-Simpukat|S|Mitä simpukan sisältä voi löytyä?|Helmi;Kolikko;Avain;Paristo|pearl-necklace;coins;key;batteries|V|Mikä on maailman suurin simpukka?|Jättiläissimpukka;Sinisimpukka;Osteri;Kampasimpukka
-Meduusat|S|Miksi meduusaan ei kannata koskea?|Se voi polttaa;Se pomppaa;Se laulaa;Se sulaa||V|Kuinka suuri osa meduusasta on vettä?|Noin 95 %;Noin 50 %;Noin 70 %;Noin 20 %
-Koirarodut|P|Mikä koira on pitkä ja matala?|Mäyräkoira;Tanskandoggi;Bernhardinkoira;Husky||V|Mikä koirarotu tunnetaan mustista pilkuistaan?|Dalmatiankoira;Mopsi;Villakoira;Beagle
-Kissarodut|S|Mitä kissa tekee viiksillään?|Tunnustelee;Kuuntelee;Lentää;Laulaa||V|Mikä kissarotu on lähes karvaton?|Sfinksi;Persialainen;Maine coon;Norjalainen metsäkissa
-Jyrsijät|P|Kuka juoksee pyörässä häkissä?|Hamsteri;Lehmä;Hevonen;Kana||V|Mikä on maailman suurin jyrsijä?|Kapybara;Majava;Piikkisika;Rotta
-Dinot|S|Mikä dinosaurus tunnetaan pitkästä kaulastaan?|Brontosaurus;T. rex;Triceratops;Stegosaurus||V|Mikä elokuva kertoo dinosauruspuistosta saarella?|Jurassic Park;King Kong;Avatar;Godzilla
-Fossiilit|S|Mikä fossiili on?|Kiveksi muuttunut jälki eläimestä;Uusi kasvi;Kuun palanen;Vanha kolikko||V|Kuka kirjoitti teoksen Lajien synty?|Charles Darwin;Carl von Linné;Gregor Mendel;Alexander von Humboldt
-Pilvet|P|Mistä sade tulee?|Pilvistä;Puista;Kuusta;Ikkunoista||V|Mitä nopeasti laskeva ilmanpaine yleensä ennustaa?|Huonompaa säätä;Hellettä;Revontulia;Ei mitään
-Tuuli|S|Mitä tuulivoimala tekee?|Sähköä;Vettä;Leipää;Lunta||V|Millä asteikolla tuulen voimakkuutta on perinteisesti kuvattu?|Beaufortin;Richterin;Celsiuksen;Kelvinin
-Lämpötila|S|Millä mitataan lämpötilaa?|Lämpömittarilla;Vaa'alla;Kellolla;Viivaimella||I|Mikä on Suomen kylmin mitattu lämpötila?|−51,5 astetta;−41,5 astetta;−61,5 astetta;−45 astetta
-Kuu|P|Minkä muotoinen täysikuu on?|Pyöreä;Neliö;Kolmio;Tähti||V|Mikä lento laskeutui ensimmäisenä ihmisten kanssa Kuuhun?|Apollo 11;Apollo 13;Gemini 4;Sojuz 1
+Ravut|P|Montako saksea ravulla on?|Kaksi;Yksi;Neljä;Kahdeksan||I|Missä kuussa Suomen rapukausi perinteisesti alkaa?|Heinäkuussa;Toukokuussa;Kesäkuussa;Syyskuussa
+Simpukat|S|Mikä simpukka syödään usein ravintolassa?|Sinisimpukka;Jokihelmisimpukka;Liejusimpukka;Hietasimpukka||V|Mikä Suomessa rauhoitettu simpukka voi tehdä helmiä?|Jokihelmisimpukka;Sinisimpukka;Liejusimpukka;Hietasimpukka
+Meduusat|S|Mitä meduusalla ei ole?|Aivoja;Lonkeroita;Suuta;Vartaloa||V|Kuinka suuri osa meduusasta on vettä?|Noin 95 %;Noin 50 %;Noin 70 %;Noin 20 %
+Koirarodut|P|Mikä koira on pitkä ja matala?|Mäyräkoira;Tanskandoggi;Bernhardinkoira;Husky||V|Mikä on maailman pienin koirarotu?|Chihuahua;Mopsi;Yorkshirenterrieri;Papillon
+Kissarodut|S|Montako tuntia kissa nukkuu vuorokaudessa?|12–16;2–4;6–8;20–24||V|Mikä kissarotu on lähes karvaton?|Sfinksi;Persialainen;Maine coon;Norjalainen metsäkissa
+Jyrsijät|P|Mikä näistä on jyrsijä?|Orava;Siili;Kissa;Jänis||V|Mikä on maailman suurin jyrsijä?|Kapybara;Majava;Piikkisika;Rotta
+Dinot|S|Mikä dinosaurus tunnetaan pitkästä kaulastaan?|Brontosaurus;T. rex;Triceratops;Stegosaurus||V|Kuka ohjasi Jurassic Parkin?|Steven Spielberg;James Cameron;George Lucas;Ridley Scott
+Fossiilit|S|Mitä fossiilista voi päätellä?|Millainen eläin eli kauan sitten;Huomisen sään;Kellonajan;Kiven painon||V|Kuka kirjoitti teoksen Lajien synty?|Charles Darwin;Carl von Linné;Gregor Mendel;Alfred Wallace
+Pilvet|P|Mikä pilvi tuo sadetta?|Tumma pilvi;Valkoinen pilvi;Pieni pilvi;Pörröinen pilvi||V|Mitä nopeasti laskeva ilmanpaine yleensä ennustaa?|Huonompaa säätä;Hellettä;Pakkasta;Tyyntä
+Tuuli|S|Mitä tuulivoimala tuottaa?|Sähköä;Lämpöä;Vettä;Kaasua||V|Millä asteikolla tuulen voimakkuutta on perinteisesti kuvattu?|Beaufortin;Richterin;Celsiuksen;Kelvinin
+Lämpötila|S|Millä mitataan lämpötilaa?|Lämpömittarilla;Vaa'alla;Ilmapuntarilla;Viivaimella||I|Mikä on Suomen kylmin mitattu lämpötila?|−51,5 astetta;−41,5 astetta;−61,5 astetta;−45 astetta
+Kuu|S|Miksi Kuu loistaa?|Aurinko valaisee sen;Siellä on valoja;Se palaa;Tähdet valaisevat sen||V|Kuka oli toinen ihminen Kuun pinnalla?|Buzz Aldrin;Michael Collins;Pete Conrad;Jim Lovell
 Aurinko|S|Mikä Aurinko on?|Tähti;Planeetta;Kuu;Komeetta||V|Kauanko Auringon valolla kestää tulla Maahan?|Noin 8 minuuttia;Noin 8 sekuntia;Noin 8 tuntia;Noin 8 päivää
 Tähdet|S|Mikä tähti näyttää aina pohjoisen suunnan?|Pohjantähti;Iltatähti;Aamutähti;Joulutähti||V|Mikä iltatähdeksi kutsuttu kirkas valo oikeasti on?|Venus;Mars;Sirius;Jupiter
 Maapallo|S|Kauanko Maalta kestää kiertää Aurinko?|Vuoden;Päivän;Viikon;Kuukauden||V|Mikä kaasu on ilmakehässä yleisin?|Typpi;Happi;Hiilidioksidi;Argon
-Valtameret|S|Minkä makuista merivesi on?|Suolaista;Makeaa;Hapanta;Suklaista||V|Mikä on maailman suurin valtameri?|Tyynimeri;Atlantti;Intian valtameri;Pohjoinen jäämeri
-Joet|S|Mihin joki lopulta yleensä virtaa?|Mereen tai järveen;Vuorelle;Pilviin;Metsään||V|Mikä joki virtaa Lontoon halki?|Thames;Seine;Tonava;Rein
-Ranska|S|Miten ranskalaiset tervehtivät?|Bonjour;Hola;Hello;Ciao||V|Mikä joki virtaa Pariisin halki?|Seine;Thames;Rein;Elbe
-Lontoo|S|Kuka asuu Buckinghamin palatsissa?|Britannian kuningas;Ruotsin kuningas;Paavi;Norjan kuningas||V|Minkä värisiä ovat Lontoon kaksikerroksiset bussit?|Punaisia;Sinisiä;Keltaisia;Vihreitä
-Saksa|S|Mikä ruoka tunnetaan Saksasta?|Makkarat;Sushi;Tacot;Mämmi||V|Minä vuonna Berliinin muuri murtui?|1989;1979;1991;1985
+Valtameret|S|Minkä makuista merivesi on?|Suolaista;Makeaa;Hapanta;Kitkerää||V|Mikä on maailman suurin valtameri?|Tyynimeri;Atlantti;Intian valtameri;Pohjoinen jäämeri
+Joet|S|Mikä joki virtaa Helsingin läpi?|Vantaanjoki;Aurajoki;Kemijoki;Vuoksi||V|Mikä joki virtaa Lontoon halki?|Thames;Seine;Tonava;Rein
+Ranska|S|Miten ranskalaiset tervehtivät?|Bonjour;Hola;Hello;Ciao||V|Mikä joki virtaa Pariisin halki?|Seine;Loire;Rein;Rhône
+Lontoo|S|Kuka asuu Buckinghamin palatsissa?|Britannian kuningas;Ruotsin kuningas;Paavi;Norjan kuningas||V|Mikä on Lontoon kuuluisan kellotornin suuren kellon nimi?|Big Ben;Tower Bell;London Eye;Westminster
+Saksa|S|Mikä ruoka tunnetaan Saksasta?|Makkarat ja hapankaali;Sushi;Tacot;Paella||V|Minä vuonna Berliinin muuri murtui?|1989;1979;1991;1985
 Espanja|S|Mitä tarkoittaa espanjan hola?|Hei;Kiitos;Hyvää yötä;Anteeksi||V|Mikä tanssi on kotoisin Espanjasta?|Flamenco;Tango;Samba;Polkka
-Kreikka|S|Missä maassa olympialaiset järjestettiin jo muinoin?|Kreikassa;Suomessa;Japanissa;Brasiliassa||V|Kuka oli antiikin Kreikan jumalista ylin?|Zeus;Apollon;Poseidon;Hades
-Norja|S|Minkä maan lipussa on punainen pohja ja valkoreunainen sininen risti?|Norjan;Ruotsin;Tanskan;Suomen||V|Mikä laivareitti kulkee Norjan rannikkoa vuonojen ohi?|Hurtigruten;Viking Line;Silja Line;Tallink
-Tanska|S|Mikä patsas istuu Kööpenhaminan rannalla?|Pieni merenneito;Vapaudenpatsas;Havis Amanda;Ajattelija||V|Mikä on Tanskan pääkaupunki?|Kööpenhamina;Aarhus;Odense;Malmö
-Islanti|S|Mitä Islannissa purskahtaa maasta?|Kuumaa vettä;Mehua;Maitoa;Hiekkaa||V|Mikä on Islannin pääkaupunki?|Reykjavik;Oslo;Nuuk;Tórshavn
-Kiina|S|Mikä on keksitty Kiinassa?|Paperi;Pizza;Sauna;Kantele||V|Mikä eläin on kiinalaisen horoskoopin viimeinen?|Sika;Lohikäärme;Rotta;Tiikeri
+Kreikka|S|Missä maassa olympialaiset järjestettiin jo muinoin?|Kreikassa;Italiassa;Egyptissä;Turkissa||V|Mikä on Ateenan kuuluisa kukkulalle rakennettu temppelialue?|Akropolis;Olympos;Delfoi;Knossos
+Norja|S|Minkä maan lipussa on punainen pohja ja valkoreunainen sininen risti?|Norjan;Ruotsin;Tanskan;Islannin||V|Mikä laivareitti kulkee Norjan rannikkoa vuonojen ohi?|Hurtigruten;Viking Line;Silja Line;Tallink
+Tanska|S|Mikä patsas istuu Kööpenhaminan rannalla?|Pieni merenneito;Vapaudenpatsas;Havis Amanda;Ajattelija||V|Mikä on Kööpenhaminan vanha huvipuisto?|Tivoli;Liseberg;Gröna Lund;Linnanmäki
+Islanti|S|Mikä on Islannin kuuluisa kuumana purskahteleva lähde?|Geysir;Etna;Vesuvius;Niagara||V|Mikä tulivuori pysäytti Euroopan lentoliikenteen 2010?|Eyjafjallajökull;Hekla;Katla;Etna
+Kiina|S|Mikä näistä on keksitty Kiinassa?|Paperi;Pizza;Sauna;Kantele||V|Mikä eläin on kiinalaisen horoskoopin viimeinen?|Sika;Lohikäärme;Rotta;Tiikeri
 Intia|S|Mikä kuuluisa valkoinen rakennus on Intiassa?|Taj Mahal;Eiffel-torni;Big Ben;Colosseum||V|Mikä on Intian pääkaupunki?|New Delhi;Mumbai;Kalkutta;Bangalore
-Australia|P|Kuka näistä hyppii Australiassa?|Kenguru;Lehmä;Kissa;Kana|kangaroo;cow;cat;chicken|V|Mikä on Australian pääkaupunki?|Canberra;Sydney;Melbourne;Perth
-Afrikka|S|Mikä on maailman nopein maaeläin?|Gepardi;Norsu;Kilpikonna;Virtahepo||V|Mikä on Afrikan korkein vuori?|Kilimanjaro;Kenianvuori;Atlasvuoret;Drakensberg
-Brasilia|S|Missä on maailman suurin sademetsä?|Amazonilla;Saharassa;Lapissa;Etelänavalla||V|Mikä on Brasilian virallinen kieli?|Portugali;Espanja;Brasilia;Englanti
-Meksiko|S|Mikä leveälierinen hattu tunnetaan Meksikosta?|Sombrero;Baskeri;Lippis;Silinteri||V|Ketkä rakensivat pyramideja nykyisen Meksikon alueelle?|Mayat ja atsteekit;Viikingit;Roomalaiset;Kelttiläiset
+Australia|P|Mikä eläin asuu Australiassa?|Koala;Panda;Jääkarhu;Kirahvi||V|Mikä on Australian pääkaupunki?|Canberra;Sydney;Melbourne;Perth
+Afrikka|S|Mikä on maailman nopein maaeläin?|Gepardi;Leijona;Antilooppi;Seepra||V|Mikä on Afrikan korkein vuori?|Kilimanjaro;Kenianvuori;Atlasvuoret;Drakensberg
+Brasilia|S|Mikä on Brasilian suosituin urheilulaji?|Jalkapallo;Jääkiekko;Hiihto;Pesäpallo||V|Mikä on Brasilian virallinen kieli?|Portugali;Espanja;Brasilia;Englanti
+Meksiko|S|Mikä leveälierinen hattu tunnetaan Meksikosta?|Sombrero;Baskeri;Lippis;Silinteri||V|Ketkä rakensivat pyramideja nykyisen Meksikon alueelle?|Mayat ja atsteekit;Inkat;Roomalaiset;Egyptiläiset
 Kanada|S|Minkä puun lehti on Kanadan lipussa?|Vaahteran;Koivun;Kuusen;Tammen||V|Mikä on Kanadan pääkaupunki?|Ottawa;Toronto;Vancouver;Montreal
-New York|S|Mikä patsas pitää soihtua New Yorkissa?|Vapaudenpatsas;Havis Amanda;Pieni merenneito;Ajattelija||V|Mikä on New Yorkin suuren puiston nimi?|Central Park;Hyde Park;Kaivopuisto;Tivoli
-Liput|P|Montako väriä Suomen lipussa on?|2;3;4;1||V|Minkä maan lipussa on punainen pallo valkoisella pohjalla?|Japanin;Kiinan;Kanadan;Sveitsin
-Ilmansuunnat|S|Mistä suunnasta aurinko nousee?|Idästä;Lännestä;Pohjoisesta;Etelästä||V|Mikä kuviteltu viiva jakaa Maan pohjois- ja eteläpuoliskoon?|Päiväntasaaja;Nollameridiaani;Kääntöpiiri;Napapiiri
+New York|S|Mikä patsas pitää soihtua New Yorkissa?|Vapaudenpatsas;Havis Amanda;Pieni merenneito;Ajattelija||V|Mikä New Yorkin rakennus oli valmistuessaan 1931 maailman korkein?|Empire State Building;Chrysler Building;World Trade Center;Rockefeller Center
+Liput|P|Montako väriä Suomen lipussa on?|2;3;4;1||V|Minkä maan lipussa on keskellä sininen pyörä?|Intian;Pakistanin;Bangladeshin;Sri Lankan
+Ilmansuunnat|S|Mistä suunnasta aurinko nousee?|Idästä;Lännestä;Pohjoisesta;Etelästä||V|Missä Lontoon kaupunginosassa nollameridiaani kulkee?|Greenwichissä;Sohossa;Camdenissa;Chelseassa
 Huvipuistot|S|Missä kaupungissa Linnanmäki on?|Helsingissä;Tampereella;Oulussa;Turussa||V|Mikä on Suomen toiseksi suurin kaupunki asukasluvultaan?|Espoo;Tampere;Turku;Oulu
-Turku|S|Mikä Turun tuomiokirkko on?|Kirkko;Linna;Kauppa;Koulu||I|Mikä joki virtaa Turun keskustan läpi?|Aurajoki;Vantaanjoki;Kokemäenjoki;Porvoonjoki
+Turku|S|Mikä on Suomen vanhin kaupunki?|Turku;Helsinki;Tampere;Oulu||I|Mikä joki virtaa Turun keskustan läpi?|Aurajoki;Vantaanjoki;Kokemäenjoki;Porvoonjoki
 Tampere|S|Mikä makkara tunnetaan Tampereelta?|Mustamakkara;Lenkkimakkara;Nakki;Grillimakkara||V|Mikä koski virtaa Tampereen keskustan läpi?|Tammerkoski;Imatrankoski;Merikoski;Kuusinkijoki
 Oulu|S|Mitä soitinta soitetaan Oulun MM-kisoissa olemattomana?|Ilmakitaraa;Pianoa;Rumpuja;Viulua||V|Missä kaupungissa on Tietomaa-tiedekeskus?|Oulussa;Kuopiossa;Lahdessa;Porissa
 Kuopio|S|Mikä kuopiolainen ruoka on leipä, jonka sisällä on kalaa?|Kalakukko;Karjalanpiirakka;Rössypottu;Leipäjuusto||I|Mikä torni seisoo Kuopiossa mäen päällä?|Puijon torni;Näsinneula;Pyynikin näkötorni;Aulangon näkötorni
 Maakuntaruoat|S|Mikä on narskuva juusto, joka syödään usein lakkahillon kanssa?|Leipäjuusto;Emmental;Mozzarella;Fetajuusto||I|Mitä on oululaisessa rössypotussa?|Verileipää ja perunaa;Kalaa ja riisiä;Marjoja ja kermaa;Kaalia ja omenaa
-Puurot|P|Millä puuroa syödään?|Lusikalla;Haarukalla;Puikoilla;Kammalla|spoon;fork-knife-spoon;chopsticks;comb|V|Mikä puuro vatkataan mannasuurimoista ja puolukoista?|Vispipuuro;Riisipuuro;Kauraputro;Ohrapuuro
+Puurot|P|Mistä kaurapuuro keitetään?|Kaurahiutaleista;Riisistä;Mannasuurimoista;Ohrasta||V|Mikä puuro vatkataan mannasuurimoista ja puolukoista?|Vispipuuro;Riisipuuro;Kauraputro;Ohrapuuro
 Mansikat|P|Minkä värinen kypsä mansikka on?|Punainen;Sininen;Valkoinen;Musta|#e2483d;#2f6fd0;#f7f3ea;#1c1c22|I|Mitä marjaa poimitaan syksyllä soilta, usein vasta pakkasen jälkeen?|Karpaloa;Mustaherukkaa;Vadelmaa;Karviaista
-Sitrushedelmät|S|Mikä pieni oranssi hedelmä kuuluu jouluun?|Mandariini;Omena;Päärynä;Ananas||V|Mitä vitamiinia sitrushedelmissä on erityisen paljon?|C-vitamiinia;D-vitamiinia;B12-vitamiinia;K-vitamiinia
+Sitrushedelmät|S|Mikä pieni oranssi hedelmä kuuluu jouluun?|Mandariini;Persikka;Aprikoosi;Kumkvatti||V|Missä maassa kasvatetaan eniten appelsiineja?|Brasiliassa;Espanjassa;Italiassa;Kreikassa
 Kaalit|S|Mikä vihannes näyttää pieneltä puulta?|Parsakaali;Kurkku;Tomaatti;Peruna||I|Mistä kaalista hapankaali perinteisesti tehdään?|Valkokaalista;Kukkakaalista;Ruusukaalista;Lehtikaalista
 Juustot|S|Missä juustossa on isoja reikiä?|Emmentalissa;Fetassa;Mozzarellassa;Briessä||V|Mistä maasta parmesaani on kotoisin?|Italiasta;Ranskasta;Kreikasta;Sveitsistä
-Suklaa|P|Mistä suklaa tehdään?|Kaakaopavuista;Porkkanoista;Perunoista;Lumesta||V|Minkä suklaalevyn kääre on tunnetusti sininen?|Fazerin Sinisen;Marabou;Milka;Tupla
-Kahvi|S|Mistä kahvi keitetään?|Kahvipavuista;Teelehdistä;Ohrasta;Omenista||V|Mikä maa tuottaa eniten kahvia?|Brasilia;Kolumbia;Etiopia;Vietnam
-Tee|P|Mitä teehen laitetaan usein makeuttamaan?|Hunajaa tai sokeria;Suolaa;Pippuria;Ketsuppia||V|Mistä maasta vihreä matcha-tee tunnetaan?|Japanista;Intiasta;Brasiliasta;Englannista
+Suklaa|P|Mistä suklaa tehdään?|Kaakaopavuista;Kahvipavuista;Pähkinöistä;Sokerijuurikkaasta||V|Minä vuonna Fazerin Sininen tuli kauppoihin?|1922;1952;1902;1972
+Kahvi|S|Mistä kahvi keitetään?|Kahvipavuista;Kaakaopavuista;Teelehdistä;Vaniljatangoista||V|Mikä maa tuottaa eniten kahvia?|Brasilia;Kolumbia;Etiopia;Vietnam
+Tee|P|Mikä juoma tehdään kuivatuista lehdistä?|Tee;Mehu;Maito;Limsa||V|Mistä maasta vihreä matcha-tee tunnetaan?|Japanista;Intiasta;Kiinasta;Sri Lankasta
 Ravintolat|P|Kuka tuo ruoan pöytään ravintolassa?|Tarjoilija;Lentäjä;Postinkantaja;Kapteeni||V|Mikä opas jakaa ravintoloille kuuluisia tähtiä?|Michelin;Nobel;Oscar;Grammy
 Leipurit|S|Milloin leipuri leipoo usein?|Aikaisin aamulla;Keskellä iltapäivää;Vain sunnuntaisin;Ei koskaan||I|Mihin taikinatiinua käytettiin?|Leipätaikinan hapattamiseen;Pyykinpesuun;Kalojen säilytykseen;Kukkien kasvatukseen
-Kokkaus|S|Missä vesi kiehuu keittiössä?|Kattilassa;Jääkaapissa;Lavuaarissa;Leipälaatikossa||V|Mitä ruokaohjeen al dente tarkoittaa?|Että pastaan jää purutuntumaa;Että ruoka on ylikypsää;Että ruoka on raakaa;Että ruoka uppopaistetaan
-Juhlat|P|Mitä synttäreillä usein lauletaan?|Paljon onnea vaan;Maamme;Joulupuu on rakennettu;Suvivirsi||V|Minkä ikäisenä Suomessa tulee täysi-ikäiseksi?|18;16;20;21
-Penaali|P|Mitä penaaliin laitetaan?|Kyniä;Banaaneja;Kenkiä;Lusikoita||I|Montako luokkaa kansakoulussa yleensä käytiin?|Kuusi;Yhdeksän;Kolme;Kaksitoista
-Laskut|S|Paljonko on 6 kertaa 3?|18;15;21;12||V|Mikä on piin likiarvo kahdella desimaalilla?|3,14;3,41;2,71;1,62
+Kokkaus|S|Missä pannukakku paistetaan?|Uunissa;Mikrossa;Leivänpaahtimessa;Grillissä||V|Mitä ruokaohjeen al dente tarkoittaa?|Että pastaan jää purutuntumaa;Että ruoka on ylikypsää;Että ruoka on raakaa;Että ruoka uppopaistetaan
+Juhlat|P|Mitä synttäreillä usein lauletaan?|Paljon onnea vaan;Maamme;Joulupuu on rakennettu;Suvivirsi||V|Minkä ikäisenä Suomessa saa äänestää kuntavaaleissa?|18;16;20;17
+Penaali|P|Millä lyijykynän jälki pyyhitään pois?|Pyyhekumilla;Teroittimella;Viivaimella;Liimalla||I|Montako luokkaa kansakoulussa yleensä käytiin?|Kuusi;Yhdeksän;Kolme;Kaksitoista
+Laskut|S|Paljonko on 6 kertaa 3?|18;15;21;12||V|Mikä on seuraava alkuluku seitsemän jälkeen?|11;9;8;13
 Kuviot|P|Montako kulmaa on neliöllä?|4;3;5;6||V|Montako astetta on kolmion kulmien summa?|180;90;360;270
 Vuosituhannet|S|Montako sekuntia on minuutissa?|60;100;30;10||V|Minä vuonna kolmas vuosituhat virallisesti alkoi?|2001;2000;1999;2010
-Kalenteri|S|Mikä päivä tulee maanantain jälkeen?|Tiistai;Sunnuntai;Perjantai;Torstai||V|Kuinka usein karkauspäivä yleensä tulee?|Joka neljäs vuosi;Joka vuosi;Joka toinen vuosi;Kymmenen vuoden välein
+Kalenteri|S|Mikä päivä tulee maanantain jälkeen?|Tiistai;Sunnuntai;Keskiviikko;Torstai||V|Mikä näistä vuosista ei ollut karkausvuosi?|1900;2000;2024;1996
 Nimipäivät|S|Mitä nimipäivänä juhlitaan?|Omaa nimeä;Syntymää;Koulun alkua;Kesän tuloa||I|Kenen mukaan juhannus on saanut nimensä?|Johannes Kastajan;Pyhän Henrikin;Mikkelin;Pyhän Annan
-Kirjoittaminen|S|Mitä kirjeen loppuun kirjoitetaan usein?|Terveisin;Tervetuloa;Aloitetaan;Hyvää huomenta||V|Mitä lyhenne esim. tarkoittaa?|Esimerkiksi;Ensi syksynä;Esittelyssä;Esimies
-Aakkoset|P|Mikä kirjain on aakkosten ensimmäinen?|A;Ö;M;K||V|Mikä on suomen aakkosten viimeinen kirjain?|Ö;Ä;Å;Z
-Kansalliskirjailijat|P|Kuka sadun tyttö kulki metsän läpi mummon luo?|Punahilkka;Tuhkimo;Lumikki;Ruusunen||I|Kuka kirjoitti Seitsemän veljestä?|Aleksis Kivi;J. L. Runeberg;Juhani Aho;Minna Canth
+Kirjoittaminen|S|Mitä kirjeen loppuun kirjoitetaan usein?|Terveisin;Tervetuloa;Aloitetaan;Hyvää huomenta||V|Mikä on suomen kielen yleisin kirjain?|A;E;I;N
+Aakkoset|P|Mikä kirjain on aakkosten ensimmäinen?|A;Ö;M;K||V|Montako kirjainta suomen aakkosissa on?|29;26;28;31
+Kansalliskirjailijat|P|Kuka sadun tyttö kulki metsän läpi mummon luo?|Punahilkka;Tuhkimo;Lumikki;Ruusunen||I|Kuka kirjoitti romaanin Rautatie?|Juhani Aho;Aleksis Kivi;Väinö Linna;Joel Lehtonen
 Näytelmät|S|Mikä eläin on Mauri Kunnaksen Herra Hakkarainen?|Pukki;Koira;Kissa;Lammas||V|Kuka kirjoitti näytelmän Työmiehen vaimo?|Minna Canth;Maria Jotuni;Hella Wuolijoki;Aino Kallas
 Sarjakuvat|S|Kenellä on sininen merimiespaita?|Aku Ankalla;Mikki Hiirellä;Hessu Hopolla;Roope Ankalla||V|Kuka on Asterixin vahva ystävä?|Obelix;Idefix;Getafix;Majestix
 Tintti|S|Mikä on Tintin koiran nimi?|Milou;Idefix;Pluto;Ressu||V|Mikä on Tintin ystävän kapteenin nimi?|Haddock;Koukku;Nemo;Ahab
@@ -320,150 +319,208 @@ Animaatiot|P|Mikä on Frozenin lumiukon nimi?|Olaf;Sven;Kristoff;Hans||V|Mikä s
 Angry Birds|S|Mitä Angry Birdsissä ammutaan ritsalla?|Lintuja;Possuja;Kiviä;Palloja||V|Mikä suomalainen yritys teki Angry Birdsin?|Rovio;Supercell;Remedy;Nokia
 Rakennuspelit|S|Mistä Minecraftissa rakennetaan?|Kuutioista;Palloista;Tikuista;Ilmapalloista||V|Minkä suomalaisen yrityksen peli on Clash of Clans?|Supercellin;Rovion;Remedyn;Nokian
 Tetris|S|Mitä Tetriksessä pudotellaan?|Palikoita;Palloja;Kolikoita;Kirjaimia||V|Mistä maasta Tetris on alun perin kotoisin?|Neuvostoliitosta;Japanista;Yhdysvalloista;Suomesta
-Palapelit|P|Mitä palapelistä tulee, kun palat on koottu?|Kuva;Kakku;Laulu;Auto||V|Missä pelissä kirjainpaloista muodostetaan sanoja ruudukolle?|Scrabblessa;Monopolissa;Kimblessä;Afrikan tähdessä
+Palapelit|P|Mitkä palapelin palat kannattaa koota ensin?|Reunapalat;Keskipalat;Siniset palat;Pienimmät palat||V|Missä pelissä kirjainpaloista muodostetaan sanoja ruudukolle?|Scrabblessa;Monopolissa;Kimblessä;Afrikan tähdessä
 Kimble|S|Mitä Kimblessä painetaan, jotta noppa pomppaa?|Kuplaa;Vipua;Kampea;Pilliä||V|Mikä vanha lautapeli on Kimblen esikuva?|Ludo;Shakki;Mahjong;Go
-Monopoli|S|Mitä Monopolissa ostetaan?|Katuja ja taloja;Kenkiä;Leluja;Lehmiä||V|Mihin Monopolissa joutuu kolmannesta tuplasta peräkkäin?|Vankilaan;Lähtöruutuun;Vapaalle pysäköinnille;Pankkiin
+Monopoli|S|Mitä Monopolissa saa, kun kulkee lähtöruudun ohi?|Rahaa;Talon;Vankilakortin;Uuden nappulan||V|Mihin Monopolissa joutuu kolmannesta tuplasta peräkkäin?|Vankilaan;Lähtöruutuun;Vapaalle pysäköinnille;Pankkiin
 Pasianssi|S|Mikä korttipeli pelataan yksin?|Pasianssi;Kasino;Ristiseiska;Musta Maija||V|Montako korttia jokainen saa Uno-pelin alussa?|7;5;10;3
 Arvoitukset|P|Mikä menee ylös, mutta ei koskaan alas?|Ikä;Pallo;Hissi;Aurinko||V|Mitä enemmän otat, sitä enemmän jätät jälkeesi. Mitä?|Askeleita;Kakkuja;Rahaa;Valokuvia
-Sanaleikit|S|Mikä sana on sama takaperin luettuna?|Saippuakauppias;Kissa;Talo;Auto||V|Mikä on takaperin samana pysyvän sanan nimi?|Palindromi;Anagrammi;Synonyymi;Homonyymi
-Englannin sanat|S|Mikä on koira englanniksi?|Dog;Cat;Bird;Fish||V|Mitä englannin butterfly tarkoittaa?|Perhosta;Voikukkaa;Voileipää;Kärpästä
-Ruotsin sanat|S|Mikä on kiitos ruotsiksi?|Tack;Hej;Ja;Nej||I|Mitä ruotsin smörgås tarkoittaa?|Voileipää;Kahvia;Pullaa;Puuroa
-Saksan sanat|S|Mikä luku on saksaksi eins?|1;2;3;10||V|Mitä saksan Kindergarten tarkoittaa?|Lastentarhaa;Keittiötä;Kuningasta;Junaa
+Sanaleikit|S|Mikä sana on sama takaperin luettuna?|Saippuakauppias;Kissa;Talo;Auto||V|Miksi kutsutaan sanaa, joka tarkoittaa samaa kuin toinen sana?|Synonyymi;Antonyymi;Homonyymi;Palindromi
+Englannin sanat|S|Mikä on koira englanniksi?|Dog;Cat;Duck;Frog||V|Mitä englannin pineapple tarkoittaa?|Ananasta;Männynkäpyä;Omenaa;Päärynää
+Ruotsin sanat|S|Mikä on kiitos ruotsiksi?|Tack;Hej;Ja;Snälla||I|Mitä ruotsin rolig tarkoittaa?|Hauska;Rauhallinen;Pyöreä;Rullaava
+Saksan sanat|S|Mikä luku on saksaksi eins?|1;2;3;10||V|Mitä saksan Gift tarkoittaa?|Myrkkyä;Lahjaa;Kultaa;Juhlaa
 Japanin sanat|S|Mikä ruoka on kotoisin Japanista?|Sushi;Pizza;Karjalanpiirakka;Hodari||V|Mitä japanin arigatō tarkoittaa?|Kiitos;Hei;Anteeksi;Hyvää yötä
-Merenkulku|S|Mitä majakka tekee?|Näyttää valoa laivoille;Tekee lunta;Kerää sadevettä;Paistaa leipää||V|Mitä merimiesten sana styyrpuuri tarkoittaa?|Oikeaa puolta;Vasenta puolta;Peräpäätä;Keulaa
-Lentokoneet|P|Kuka ohjaa lentokonetta?|Lentäjä;Kokki;Opettaja;Lääkäri||V|Mikä on Suomen kansallinen lentoyhtiö?|Finnair;SAS;Norwegian;Lufthansa
+Merenkulku|S|Mitä majakka näyttää laivoille?|Valoa;Lippuja;Karttoja;Numeroita||V|Mitä merimiesten sana styyrpuuri tarkoittaa?|Oikeaa puolta;Vasenta puolta;Peräpäätä;Keulaa
+Lentokoneet|P|Kuka ohjaa lentokonetta?|Lentäjä;Lentoemäntä;Matkustaja;Lennonjohtaja||V|Minä vuonna Finnairin edeltäjä Aero Oy perustettiin?|1923;1953;1983;1903
 Raitiovaunut|S|Mikä ratikka on?|Raitiovaunu;Polkupyörä;Laiva;Lentokone||V|Mikä kaupunki sai raitiotien vuonna 2021?|Tampere;Turku;Oulu;Espoo
-Liikennesäännöt|S|Mistä kohdasta tie ylitetään turvallisesti?|Suojatieltä;Mutkasta;Moottoritieltä;Sillan kaiteelta||V|Mikä on suurin sallittu nopeus taajamassa, ellei toisin merkitä?|50 km/h;30 km/h;60 km/h;80 km/h
-Ajokortti|S|Mikä autossa laitetaan aina kiinni?|Turvavyö;Kattoluukku;Radio;Tuuletin||V|Minkä ikäisenä B-ajokortin saa yleensä Suomessa?|18;16;17;20
-Linja-autot|P|Mitä bussiin noustessa näytetään?|Lippu;Kenkä;Avain;Hammasharja||I|Mikä oli linja-auton työntekijä, joka myi liput matkustajille?|Rahastaja;Lukkari;Renki;Talonmies
-Polttoaine|S|Mitä sähköauto tankkaa?|Sähköä;Bensaa;Vettä;Mehua||V|Mitä polttoainetta useimmat bensakäyttöiset autot tankkaavat?|Bensiiniä;Kerosiinia;Butaania;Parafiinia
+Liikennesäännöt|S|Minkä värinen liikennevalo tarkoittaa, että pitää odottaa?|Punainen;Vihreä;Sininen;Valkoinen|#e2483d;#43a860;#2f6fd0;#f7f3ea|V|Mikä on moottoritien suurin sallittu nopeus Suomessa kesällä?|120 km/h;100 km/h;130 km/h;110 km/h
+Ajokortti|S|Minkä ikäisenä Suomessa saa ajaa mopolla?|15;12;18;10||V|Minkä ikäisenä B-ajokortin voi saada poikkeusluvalla?|17;16;15;14
+Linja-autot|P|Mitä bussissa painetaan, kun haluaa jäädä pois?|Pysähdysnappia;Torvea;Ovea;Kelloa||I|Mikä oli linja-auton työntekijä, joka myi liput matkustajille?|Rahastaja;Lukkari;Renki;Talonmies
+Polttoaine|S|Mistä sähköauto ladataan?|Latauspistokkeesta;Bensapumpusta;Vesiletkusta;Kaasupullosta||V|Kenen mukaan dieselmoottori on nimetty?|Rudolf Dieselin;Karl Benzin;Gottlieb Daimlerin;Henry Fordin
 Talot|P|Mikä on lumesta tehty talo?|Iglu;Mökki;Linna;Teltta|igloo;wood-cabin;castle;camping-tent|V|Mikä on maailman korkein rakennus?|Burj Khalifa;Empire State Building;Eiffel-torni;Shanghai Tower
-Sillat|S|Minkä yli silta usein kulkee?|Joen;Pilven;Puun latvan;Talon katon||V|Missä kaupungissa Golden Gate -silta on?|San Franciscossa;New Yorkissa;Lontoossa;Sydneyssä
-Kirkonkellot|S|Miksi kirkonkellot soivat sunnuntaiaamuna?|Ne kutsuvat kirkkoon;Ne herättävät lehmät;Ne varoittavat sateesta;Ne kertovat koulun alkavan||V|Missä kaupungissa on Notre-Damen katedraali?|Pariisissa;Roomassa;Lontoossa;Madridissa
-Museot|S|Mitä museossa tehdään?|Katsellaan vanhoja esineitä;Ostetaan ruokaa;Uidaan;Nukutaan||V|Missä museossa Mona Lisa on?|Louvressa;Ermitaasissa;Pradossa;British Museumissa
-Maalarit|S|Mitä maalari tarvitsee?|Sivellintä;Uunia;Lapiota;Kitaraa||V|Kuka maalasi Mona Lisan?|Leonardo da Vinci;Michelangelo;Rafael;Vincent van Gogh
-Suomalainen taide|S|Mitä taiteilija tekee?|Taidetta;Autoja;Ruokaa;Lunta||I|Kuka maalasi Haavoittuneen enkelin?|Hugo Simberg;Akseli Gallen-Kallela;Albert Edelfelt;Helene Schjerfbeck
+Sillat|S|Mikä silta nostetaan auki laivojen tieltä?|Läppäsilta;Riippusilta;Kaarisilta;Holvisilta||V|Minkä värinen Golden Gate -silta on?|Punaoranssi;Valkoinen;Harmaa;Sininen
+Kirkonkellot|S|Missä kirkonkellot ovat?|Kellotapulissa;Kellarissa;Alttarilla;Sakastissa||V|Minä vuonna Notre-Damen katedraali paloi?|2019;2009;2015;2021
+Museot|S|Missä museossa voi nähdä dinosauruksen luurangon?|Luonnontieteellisessä museossa;Taidemuseossa;Automuseossa;Postimuseossa||V|Missä museossa Mona Lisa on?|Louvressa;Ermitaasissa;Pradossa;British Museumissa
+Maalarit|S|Mihin taiteilija sekoittaa värit?|Palettiin;Ämpäriin;Kuppiin;Kehykseen||V|Kuka maalasi Huudon?|Edvard Munch;Vincent van Gogh;Salvador Dalí;Gustav Klimt
+Suomalainen taide|S|Mikä Ateneum on?|Taidemuseo;Uimahalli;Kirjasto;Eläintarha||I|Kuka maalasi Haavoittuneen enkelin?|Hugo Simberg;Akseli Gallen-Kallela;Albert Edelfelt;Helene Schjerfbeck
 Sampo|S|Mikä Sampo on Kalevalassa?|Taikamylly;Laiva;Hevonen;Miekka||I|Kuka maalasi Sammon puolustuksen?|Akseli Gallen-Kallela;Hugo Simberg;Pekka Halonen;Eero Järnefelt
-Valokuvat|S|Mitä kameralla tehdään?|Otetaan kuvia;Keitetään kahvia;Soitetaan musiikkia;Pestään hampaat||V|Millä nimellä tunnetaan kamera, josta kuva tulee heti paperilla ulos?|Polaroid;Walkman;Gramofoni;Super 8
+Valokuvat|S|Mitä kameran salama tekee?|Valaisee kuvattavan;Kuivaa kuvan;Soittaa äänen;Mittaa lämmön||V|Millä nimellä tunnetaan kamera, josta kuva tulee heti paperilla ulos?|Polaroid;Walkman;Gramofoni;Super 8
 Oscarit|S|Mikä palkinto annetaan parhaille elokuville?|Oscar;Nobel;Finlandia;Pulitzer||V|Kenen elokuva Mies vailla menneisyyttä oli Oscar-ehdokkaana?|Aki Kaurismäen;Renny Harlinin;Aku Louhimiehen;Klaus Härön
-Teatteri|S|Mitä teatterissa katsotaan?|Näytelmiä;Jalkapalloa;Uutisia;Säätä||I|Kuka kirjoitti näytelmän Nummisuutarit?|Aleksis Kivi;Minna Canth;Maria Jotuni;Juhani Aho
+Teatteri|S|Mikä esirippu on?|Verho näyttämön edessä;Lavan valo;Lipunmyyntikoju;Puvustamo||I|Kuka kirjoitti näytelmän Nummisuutarit?|Aleksis Kivi;Minna Canth;Maria Jotuni;Juhani Aho
 Sirkus|P|Kuka sirkuksessa naurattaa ihmisiä?|Klovni;Leijona;Lipunmyyjä;Hevonen||V|Mikä on sirkuksen pyöreä esiintymisareena?|Maneesi;Telttakatto;Lippukassa;Eläintalli
-Taikurit|S|Minkä eläimen taikuri vetää usein hatusta?|Kanin;Lehmän;Kalan;Kissan||I|Kuka oli kuuluisa kahleista vapautuva taikuri?|Harry Houdini;David Copperfield;Merlin;Robert-Houdin
-Rantavaatteet|S|Mitä rannalla pidetään yllä?|Uima-asua;Toppatakkia;Pipoa;Villasukkia||V|Mitä kangasta farkut yleensä ovat?|Denimiä;Silkkiä;Villaa;Nahkaa
-Materiaalit|S|Mistä paperia tehdään?|Puusta;Kivestä;Maidosta;Hiekasta||V|Mikä eläin tuottaa silkkiä?|Silkkiperhosen toukka;Hämähäkki;Lammas;Kameli
-Metsätyöt|S|Mitä metsuri kaataa?|Puita;Taloja;Pyöriä;Kukkia||I|Mikä oli tukkien kuljettamista jokia pitkin?|Uitto;Rahtaus;Kyyditys;Laivaus
-Mökkeily|P|Mitä mökillä lämmitetään iltaisin?|Saunaa;Lumiukkoa;Jäätelöä;Pakastinta||V|Mikä on perinteinen kesämökin vessa?|Huussi;Liiteri;Kaivo;Aitta
+Taikurit|S|Minkä eläimen taikuri vetää usein hatusta?|Kanin;Hiiren;Kissan;Koiran||I|Kuka oli kuuluisa kahleista vapautuva taikuri?|Harry Houdini;David Copperfield;Merlin;Robert-Houdin
+Rantavaatteet|S|Mitä iholle laitetaan auringolta suojaksi?|Aurinkorasvaa;Kosteusvoidetta;Hammastahnaa;Hiustenhoitoainetta||V|Minkä kaupungin mukaan denim-kangas on nimetty?|Nîmesin;Genovan;Dublinin;Denverin
+Materiaalit|S|Mistä lasi tehdään?|Hiekasta;Jäästä;Muovista;Suolasta||V|Mikä eläin tuottaa silkkiä?|Silkkiperhosen toukka;Hämähäkki;Lammas;Kameli
+Metsätyöt|S|Mikä kone kaataa ja karsii puita metsässä?|Harvesteri;Kaivinkone;Puskutraktori;Leikkuupuimuri||I|Millä tukkilainen ohjasi tukkeja vedessä?|Keksillä;Kangella;Kuokalla;Kirveellä
+Mökkeily|P|Mitä mökillä tehdään usein kesällä?|Uidaan ja saunotaan;Hiihdetään;Lasketaan pulkalla;Luistellaan||V|Montako kesämökkiä Suomessa suunnilleen on?|Puoli miljoonaa;50 000;5 miljoonaa;5 000
 Saunakulttuuri|S|Mitä kesällä tehdään usein saunan jälkeen?|Uidaan järvessä;Lasketaan mäkeä;Hiihdetään;Luistellaan||V|Minä vuonna suomalainen sauna pääsi Unescon kulttuuriperintöluetteloon?|2020;2010;2000;2015
-Kesäpäivät|P|Mitä kesällä paistetaan usein grillissä?|Makkaraa;Lunta;Joulukinkkua;Pipareita||V|Mikä on vuoden pisin päivä?|Kesäpäivänseisaus;Talvipäivänseisaus;Kevätpäiväntasaus;Syyspäiväntasaus
-Syksy|S|Miksi lehdet putoavat syksyllä?|Puut valmistautuvat talveen;Linnut syövät ne;Ne sulavat;Tuuli on liian kova||V|Mitä ruska tarkoittaa?|Lehtien värikästä syksyä;Ensilunta;Jäiden lähtöä;Revontulien väriä
-Kevät|S|Mikä keltainen kukka nousee keväällä ensimmäisten joukossa?|Leskenlehti;Ruusu;Auringonkukka;Joulutähti||I|Mitä jäidenlähtö tarkoittaa?|Järven jäät sulavat ja liikkuvat;Jäätelön myynti alkaa;Pilkkikausi alkaa;Lumi sataa ensimmäisen kerran
-Talviurheilu|P|Mitä tarvitaan luisteluun?|Luistimet;Uimalasit;Sateenvarjo;Pyöränkello||V|Missä kaupungissa pidettiin talviolympialaiset 1952?|Oslossa;Helsingissä;Tukholmassa;Lahdessa
+Kesäpäivät|P|Mitä syödään kesällä viilentäväksi herkuksi?|Jäätelöä;Kuumaa keittoa;Glögiä;Puuroa||V|Kuinka pitkään yötön yö kestää Utsjoella?|Yli kaksi kuukautta;Viikon;Kaksi päivää;Puoli vuotta
+Syksy|S|Miksi lehdet putoavat syksyllä?|Puut valmistautuvat talveen;Linnut syövät ne;Ne sulavat;Tuuli on liian kova||V|Mitkä aineet antavat syksyn lehdille keltaisen värin?|Karotenoidit;Lehtivihreä;Hemoglobiini;Melaniini
+Kevät|S|Mikä keltainen kukka nousee keväällä ensimmäisten joukossa?|Leskenlehti;Voikukka;Kielo;Päivänkakkara||I|Missä kuussa on kevätpäiväntasaus?|Maaliskuussa;Huhtikuussa;Toukokuussa;Helmikuussa
+Talviurheilu|P|Mikä talviurheilulaji tehdään jäällä?|Luistelu;Hiihto;Mäkihyppy;Laskettelu||V|Missä kaupungissa pidettiin talviolympialaiset 1952?|Oslossa;Helsingissä;Tukholmassa;Lahdessa
 Lumiukot|P|Mikä lumiukolle laitetaan usein nenäksi?|Porkkana;Banaani;Peruna;Lusikka|carrot;banana;potato;spoon|V|Kuka kirjoitti sadun Lumikuningatar?|H. C. Andersen;Grimmin veljekset;Charles Perrault;Astrid Lindgren
-Pakkanen|S|Mitä pakkasella kannattaa laittaa korville?|Pipo;Aurinkolasit;Kumisaappaat;Uimalakki||V|Mikä paleltuma on?|Kylmän aiheuttama vaurio iholle;Lämpöhalvaus;Flunssa;Kuume
-Leijonat|S|Mikä on Suomen jääkiekkomaajoukkueen lempinimi?|Leijonat;Karhut;Sudet;Ilvekset||V|Mikä on naisten jääkiekkomaajoukkueen lempinimi?|Naisleijonat;Pantterit;Ilvekset;Hirvet
+Pakkanen|S|Mikä paleltuu pakkasella helpoimmin?|Nenä ja korvat;Vatsa;Selkä;Polvet||V|Mikä on pakkasen ja tuulen yhteisvaikutuksen nimi?|Tuulen hyytävyys;Pakkaskerroin;Kylmäindeksi;Viima-aste
+Leijonat|S|Mikä on Suomen jääkiekkomaajoukkueen lempinimi?|Leijonat;Karhut;Sudet;Ilvekset||V|Minä vuonna Suomen miehet voittivat jääkiekon ensimmäisen olympiakultansa?|2022;2014;2006;1998
 Huuhkajat|S|Mikä on miesten jalkapallomaajoukkueen lempinimi?|Huuhkajat;Leijonat;Pöllöt;Kotkat||V|Minä vuonna Suomen miehet pelasivat ensimmäistä kertaa jalkapallon EM-kisoissa?|2021;2016;2008;1996
-Kimi|S|Mikä on tärkeää formula-auton renkaanvaihdossa?|Nopeus;Hiljaisuus;Laulu;Uni||V|Minä vuonna Kimi Räikkönen voitti F1-maailmanmestaruuden?|2007;2003;2012;1999
-Hiihtolajit|S|Mitä hiihtäjä pitää käsissään?|Sauvoja;Lapioita;Haarukoita;Kirjoja||V|Kuka voitti miesten 15 km perinteisen hiihdon olympiakultaa 2022?|Iivo Niskanen;Ristomatti Hakola;Juha Mieto;Mika Myllylä
-Nyrkkeily|S|Mitä nyrkkeilijällä on käsissä?|Hanskat;Kirjat;Lapaset;Sukat||I|Kuka sanoi: Leijailen kuin perhonen, pistän kuin mehiläinen?|Muhammad Ali;Mike Tyson;George Foreman;Joe Frazier
-Tennis|S|Millä tennistä pelataan?|Mailalla ja pallolla;Kepillä;Kiekolla;Sulalla||V|Mikä on maailman vanhin tennisturnaus?|Wimbledon;US Open;Roland Garros;Australian Open
+Kimi|S|Mitä varikolla tehdään formulakisan aikana?|Vaihdetaan renkaat;Tankataan aina täyteen;Pestään auto;Vaihdetaan kuljettaja||V|Minä vuonna Kimi Räikkönen voitti F1-maailmanmestaruuden?|2007;2003;2012;1999
+Hiihtolajit|S|Kumpi on vanhempi hiihtotapa?|Perinteinen;Vapaa||V|Kuka voitti miesten 15 km perinteisen hiihdon olympiakultaa 2022?|Iivo Niskanen;Ristomatti Hakola;Joni Mäki;Perttu Hyvärinen
+Nyrkkeily|S|Missä nyrkkeillään?|Kehässä;Kaukalossa;Altaassa;Radalla||I|Kuka sanoi: Leijailen kuin perhonen, pistän kuin mehiläinen?|Muhammad Ali;Mike Tyson;George Foreman;Joe Frazier
+Tennis|S|Minkä värinen tennispallo yleensä on?|Keltainen;Valkoinen;Punainen;Sininen|#f2c230;#f7f3ea;#e2483d;#2f6fd0|V|Mikä on maailman vanhin tennisturnaus?|Wimbledon;US Open;Roland Garros;Australian Open
 Golf|S|Mihin golfpallo pitää saada?|Reikään;Verkkoon;Koriin;Taskuun||V|Miksi golfissa kutsutaan yhden lyönnin alle parin tulosta?|Birdie;Eagle;Bogey;Albatross
-Kuntoilu|P|Mitä kuntosalilla tehdään?|Treenataan;Nukutaan;Ostetaan ruokaa;Lainataan kirjoja||V|Mikä punnerrus on englanniksi?|Push-up;Sit-up;Pull-up;Squat
-Ratsastus|S|Millä hevosta ohjataan?|Ohjaksilla;Ratilla;Jarrulla;Napilla||V|Mikä ratsastuslaji hypätään esteiden yli?|Esteratsastus;Kouluratsastus;Ravit;Lännenratsastus
-Ravit|S|Ketkä kilpailevat raveissa?|Hevoset;Koirat;Autot;Polkupyörät||I|Mitä ravikielessä tarkoittaa laukka?|Askellajin rikkomista;Voittoa;Lähtöä;Maalia
-Purjehdus|S|Mikä vie purjevenettä eteenpäin?|Tuuli;Sähkö;Polkimet;Hevonen||V|Mikä kuuluisa purjehduskilpailu kantaa pokaalin nimeä?|America's Cup;Stanley Cup;Davis Cup;Ryder Cup
-Kylpylät|P|Mitä uimarannan hiekasta rakennetaan?|Hiekkalinna;Lumiukko;Kakku;Lentokone||V|Missä kaupungissa Flamingo-kylpylä on?|Vantaalla;Turussa;Tampereella;Oulussa
-Piilosta|P|Mitä etsijä tekee piilosilla ensin?|Laskee silmät kiinni;Laulaa;Leipoo;Nukkuu||I|Mikä on leikki, jossa hypitään piirrettyjen ruutujen yli?|Ruutuhyppely;Kirkonrotta;Polttopallo;Kymmenen tikkua laudalla
-Pehmolelut|P|Mikä pehmolelu on monen paras kaveri?|Nalle;Vasara;Lusikka;Ämpäri||V|Kenen mukaan teddykarhu sai nimensä?|Yhdysvaltain presidentin;Englannin kuninkaan;Kirjailijan;Lelutehtailijan
-Robotit|S|Mikä robotti on?|Ihmisen rakentama kone;Eläin;Kasvi;Pilvi||V|Mistä kielestä sana robotti on peräisin?|Tšekistä;Venäjästä;Japanista;Englannista
-Keksijät|S|Kuka tunnetaan hehkulampun kehittäjänä?|Thomas Edison;Tove Jansson;Mozart;Pelle Peloton||V|Kuka kehitti World Wide Webin?|Tim Berners-Lee;Bill Gates;Steve Jobs;Linus Torvalds
-Internet|S|Mitä selaimella tehdään?|Käytetään nettisivuja;Paistetaan;Ommellaan;Pestään||V|Mitä tarkoittaa USB-lyhenteen U?|Universal;United;Ultra;User
-Kännykät|S|Mitä puhelimella voi tehdä?|Soittaa;Uida;Lentää;Kasvaa||V|Minä vuonna Applen ensimmäinen iPhone esiteltiin?|2007;2001;2010;1998
+Kuntoilu|S|Missä liikkeessä vedetään itsensä tangolle?|Leuanveto;Kyykky;Vatsarutistus;Punnerrus||V|Montako askelta päivässä suositellaan usein terveyden vuoksi?|10 000;1 000;50 000;500
+Ratsastus|S|Mikä laitetaan hevosen selkään ratsastusta varten?|Satula;Loimi;Riimu;Kuolaimet||V|Missä ratsastuksen olympialajissa hevonen tekee tarkkoja liikesarjoja?|Kouluratsastuksessa;Esteratsastuksessa;Kenttäratsastuksessa;Raviurheilussa
+Ravit|S|Mitä ravihevonen vetää perässään?|Sulkyä;Rekeä;Vaunuja;Auraa||I|Mitä ravikielessä tarkoittaa laukka?|Askellajin rikkomista;Voittoa;Lähtöä;Maalia
+Purjehdus|S|Mikä vie purjevenettä eteenpäin?|Tuuli;Moottori;Airot;Virta||V|Mikä kuuluisa purjehduskilpailu kantaa pokaalin nimeä?|America's Cup;Stanley Cup;Davis Cup;Ryder Cup
+Kylpylät|P|Missä kylpylässä on lämpimintä?|Saunassa;Uima-altaassa;Suihkussa;Kahvilassa||V|Missä kaupungissa Flamingo-kylpylä on?|Vantaalla;Turussa;Tampereella;Oulussa
+Piilosta|P|Mitä etsijä huutaa piilosilla laskettuaan?|Valmis tai en, täältä tullaan;Hyvää yötä;Kaikki kotiin;Seis||I|Mitä kirkonrotassa tehdään?|Piiloudutaan ja juostaan pesälle;Hypitään narua;Heitetään palloa;Lauletaan piirissä
+Pehmolelut|P|Mistä nalle on tehty?|Kankaasta ja täytteestä;Puusta;Muovista;Metallista||V|Kenen mukaan teddykarhu sai nimensä?|Yhdysvaltain presidentin;Englannin kuninkaan;Kirjailijan;Lelutehtailijan
+Robotit|S|Mikä robotti siivoaa lattioita?|Robotti-imuri;Robottiruohonleikkuri;Tehdasrobotti;Leikkirobotti||V|Mistä kielestä sana robotti on peräisin?|Tšekistä;Venäjästä;Japanista;Englannista
+Keksijät|S|Kuka tunnetaan hehkulampun kehittäjänä?|Thomas Edison;Albert Einstein;Isaac Newton;Leonardo da Vinci||V|Kuka kehitti World Wide Webin?|Tim Berners-Lee;Bill Gates;Steve Jobs;Linus Torvalds
+Internet|S|Mikä näistä on nettiselain?|Chrome;Excel;WhatsApp;Minecraft||V|Mitä tarkoittaa USB-lyhenteen U?|Universal;United;Ultra;User
+Kännykät|S|Mitä puhelimella ei voi tehdä?|Lämmittää ruokaa;Ottaa kuvia;Soittaa;Kuunnella musiikkia||V|Minä vuonna Applen ensimmäinen iPhone esiteltiin?|2007;2001;2010;1998
 Tv-ohjelmat|S|Missä ohjelmassa kerrotaan huomisen sää?|Uutisissa;Piirretyissä;Mainoksissa;Elokuvissa||I|Mikä oli Suomen ensimmäinen televisiokanava vuonna 1957?|Tesvisio;MTV3;Yle TV2;Nelonen
-Radio|S|Mitä radiosta kuunnellaan?|Musiikkia ja puhetta;Kuvia;Hajuja;Makuja||I|Mitä perheet kuuntelivat kotona yhdessä ennen television tuloa?|Radiota;Podcasteja;Spotifyta;CD-levyjä
-Sanomalehdet|S|Mitä sanomalehdessä on?|Uutisia;Kakkuja;Kiviä;Kenkiä||V|Mikä on Suomen suurin päivälehti?|Helsingin Sanomat;Aamulehti;Ilta-Sanomat;Turun Sanomat
-Kolikot|S|Montako senttiä on yhdessä eurossa?|100;10;50;1000||V|Minä vuonna eurosetelit ja -kolikot tulivat käyttöön Suomessa?|2002;1999;1995;2005
-Pankki|S|Minne säästöt voi viedä turvaan?|Pankkiin;Roskikseen;Uuniin;Kirjastoon||V|Mitä korko tarkoittaa?|Lainan tai säästön hintaa;Rahan väriä;Pankin aukioloaikaa;Seteliä
-Kaupat|P|Mihin ostokset laitetaan kaupassa?|Ostoskärryyn;Uuniin;Sänkyyn;Kylpyammeeseen||I|Mikä osuuskauppa on?|Jäsenten omistama kauppa;Valtion kauppa;Kuninkaan kauppa;Kirkon kauppa
-Torit|S|Mitä torilta ostetaan kesällä?|Mansikoita;Lumiukkoja;Suksia;Pipareita||V|Mikä vanha halli on Helsingin Kauppatorin laidalla?|Vanha kauppahalli;Hakaniemen halli;Kaapelitehdas;Kampin keskus
-Työt|S|Mitä postinkantaja tekee?|Tuo kirjeitä;Paistaa pullaa;Leikkaa hiuksia;Sammuttaa paloja||V|Mitä sommelier tekee?|Suosittelee viinejä;Leipoo kakkuja;Korjaa autoja;Opettaa uintia
-Lääkärit|P|Mitä lääkäri kuuntelee stetoskoopilla?|Sydäntä;Radiota;Lintuja;Musiikkia||V|Kuka löysi penisilliinin?|Alexander Fleming;Louis Pasteur;Marie Curie;Robert Koch
-Sairaalat|S|Mikä auto vie sairaan sairaalaan?|Ambulanssi;Jäätelöauto;Traktori;Kilpa-auto||V|Kuka perusti Punaisen Ristin?|Henri Dunant;Florence Nightingale;Alfred Nobel;Louis Pasteur
-Kuninkaat|S|Mitä kuningas pitää päässään?|Kruunua;Kypärää;Pipoa;Lippistä||V|Kuka on Ruotsin kuningas?|Kaarle XVI Kustaa;Kustaa V;Kaarle XII;Olavi V
+Radio|S|Mikä on Ylen nuorille suunnattu radiokanava?|YleX;Yle Puhe;Radio Suomi;Yle Klassinen||I|Minä vuonna Yleisradio aloitti?|1926;1946;1906;1966
+Sanomalehdet|S|Mihin aikaan sanomalehti yleensä jaetaan?|Aamuyöllä;Iltapäivällä;Illalla;Keskipäivällä||V|Minä vuonna Päivälehti sai nimen Helsingin Sanomat?|1904;1924;1884;1944
+Kolikot|S|Montako senttiä on yhdessä eurossa?|100;10;50;1000||V|Mihin asti markoilla sai maksaa kaupassa?|Helmikuun 2002 loppuun;Vuoden 2001 loppuun;Kesään 2002;Vuoden 2003 loppuun
+Pankki|S|Paljonko on 50 euroa ja 20 euroa yhteensä?|70 euroa;60 euroa;80 euroa;75 euroa||V|Mitä korkoa korolle tarkoittaa?|Korkoa maksetaan myös aiemmille koroille;Korko kaksinkertaistuu;Laina maksetaan heti;Korkoa ei makseta
+Kaupat|P|Mistä kaupasta ostetaan tuoretta leipää?|Leipomosta;Apteekista;Kukkakaupasta;Kenkäkaupasta||I|Mitä maitokaupasta haettiin omaan kannuun?|Maitoa irtotavarana;Kahvia;Jauhoja;Siirappia
+Torit|S|Mitä torilta ostetaan kesällä?|Mansikoita ja herneitä;Joulukuusia;Suksia;Pipareita||V|Mikä vanha halli on Helsingin Kauppatorin laidalla?|Vanha kauppahalli;Hakaniemen halli;Kaapelitehdas;Kampin keskus
+Työt|S|Kuka hoitaa sairaita eläimiä?|Eläinlääkäri;Lääkäri;Hammaslääkäri;Sairaanhoitaja||V|Mitä sommelier tekee?|Suosittelee viinejä;Leipoo kakkuja;Korjaa autoja;Opettaa uintia
+Lääkärit|P|Mitä lääkäri katsoo pienellä lampulla?|Korvia ja kurkkua;Varpaita;Hiuksia;Kynsiä||V|Kuka löysi penisilliinin?|Alexander Fleming;Louis Pasteur;Marie Curie;Robert Koch
+Sairaalat|S|Mikä auto vie sairaan sairaalaan?|Ambulanssi;Taksi;Paloauto;Poliisiauto||V|Kuka perusti Punaisen Ristin?|Henri Dunant;Florence Nightingale;Alfred Nobel;Louis Pasteur
+Kuninkaat|S|Mikä Suomen naapurimaa on kuningaskunta?|Ruotsi;Viro;Venäjä;Latvia||V|Kuka on Ruotsin kuningas?|Kaarle XVI Kustaa;Kustaa V;Kaarle XII;Olavi V
 Itsenäisyys|S|Minkä ikäinen Suomi täytti vuonna 2017?|100;50;200;75||I|Kuka johti senaattia, joka antoi itsenäisyysjulistuksen 1917?|P. E. Svinhufvud;K. J. Ståhlberg;C. G. E. Mannerheim;J. K. Paasikivi
-Talvisota|S|Minkä värinen vaate auttaa piiloutumaan lumeen?|Valkoinen;Punainen;Musta;Oranssi||I|Minä vuonna talvisota alkoi?|1939;1941;1918;1944
-Raketit|P|Mitä raketti tekee lähtiessään?|Nousee ylös;Uppoaa;Sulaa;Kutistuu||V|Mikä on Yhdysvaltain avaruushallinnon nimi?|NASA;ESA;FIFA;NATO
-Kemia|S|Mitä jäälle tapahtuu lämpimässä?|Se sulaa vedeksi;Se muuttuu kiveksi;Se kasvaa;Se laulaa||V|Mikä on kullan kemiallinen merkki?|Au;Ag;Go;Kl
-Fysiikka|S|Miksi pallo putoaa maahan?|Painovoiman takia;Tuulen takia;Koska se on väsynyt;Magneetin takia||V|Kenen kerrotaan keksineen painovoiman putoavan omenan ansiosta?|Isaac Newtonin;Albert Einsteinin;Galileo Galilein;Nikola Teslan
-Kasvit|S|Mitä kasvi tarvitsee auringonvalosta?|Energiaa kasvamiseen;Ääntä;Väriä;Musiikkia||V|Mikä on kasvien vihreä väriaine?|Lehtivihreä;Karoteeni;Hemoglobiini;Melaniini
+Talvisota|S|Minkä värinen vaate auttaa piiloutumaan lumeen?|Valkoinen;Punainen;Musta;Oranssi||I|Mikä rauhansopimus päätti talvisodan?|Moskovan rauha;Tarton rauha;Pariisin rauha;Turun rauha
+Raketit|P|Mistä raketti lähtee avaruuteen?|Laukaisualustalta;Lentokentältä;Satamasta;Rautatieasemalta||V|Mikä on Euroopan avaruusjärjestön lyhenne?|ESA;NASA;EAS;EUA
+Kemia|S|Mitä vedelle tapahtuu, kun se kiehuu?|Se muuttuu höyryksi;Se jäätyy;Se muuttuu suolaksi;Se värjäytyy||V|Mikä on kullan kemiallinen merkki?|Au;Ag;Go;Kl
+Fysiikka|S|Kumpi putoaa ilmassa nopeammin, höyhen vai kivi?|Kivi;Höyhen;Yhtä nopeasti||V|Mikä on putoamiskiihtyvyys maan pinnalla suunnilleen?|9,8 m/s²;1 m/s²;98 m/s²;0,5 m/s²
+Kasvit|S|Mitä kasvit tuottavat ilmaan?|Happea;Hiilidioksidia;Typpeä;Savua||V|Mikä on kasvien yhteyttämisen tieteellinen nimi?|Fotosynteesi;Osmoosi;Mitoosi;Fermentaatio
 Luut|S|Mikä suojaa aivoja?|Kallo;Polvi;Kylkiluut;Selkäranka||V|Mikä on ihmisen pisin luu?|Reisiluu;Sääriluu;Olkaluu;Solisluu
-Aistit|P|Millä haistetaan?|Nenällä;Korvilla;Varpailla;Polvilla|nose-side;human-ear;footprint;leg|V|Montako aistia ihmisellä perinteisesti sanotaan olevan?|5;3;7;9
-Vitamiinit|S|Mistä saa D-vitamiinia kesällä?|Auringonvalosta;Kuusta;Lumesta;Tuulesta||V|Minkä vitamiinin puute aiheutti merimiehille keripukkia?|C-vitamiinin;A-vitamiinin;D-vitamiinin;K-vitamiinin
+Aistit|P|Millä kissa tunnustelee pimeässä?|Viiksillä;Hännällä;Tassuilla;Korvilla||V|Mikä elin vastaa tasapainosta?|Sisäkorva;Silmä;Iho;Kieli
+Vitamiinit|S|Mistä saa paljon C-vitamiinia?|Appelsiineista;Leivästä;Riisistä;Juustosta||V|Minkä vitamiinin puute aiheutti merimiehille keripukkia?|C-vitamiinin;A-vitamiinin;D-vitamiinin;K-vitamiinin
 Ensiapu|S|Mitä tehdään, jos sormi palaa kuumassa?|Laitetaan kylmän veden alle;Puhalletaan tuleen;Laitetaan voita;Ei mitään||V|Mikä on aikuisen elvytyksen rytmi?|30 painallusta ja 2 puhallusta;15 painallusta ja 1 puhallus;10 ja 10;50 ja 5
-Heijastimet|P|Mitä takkiin laitetaan, jotta autoilija näkee pimeällä?|Heijastin;Tarra;Kukka;Avain||V|Kuinka kaukaa auton lähivaloissa heijastimen näkee?|Noin 125 metrin päästä;Noin 10 metrin päästä;Noin kilometrin päästä;Noin 30 metrin päästä
-Kodit|P|Missä huoneessa nukutaan?|Makuuhuoneessa;Keittiössä;Saunassa;Autotallissa||I|Mikä ullakko on?|Talon kattotila;Kellari;Eteinen;Vaatehuone
-Huonekalut|P|Mihin istutaan?|Tuoliin;Lamppuun;Seinään;Ikkunaan||V|Mistä maasta Ikea on kotoisin?|Ruotsista;Norjasta;Tanskasta;Suomesta
-Muotoilu|S|Mistä Iittalan Toikan linnut on tehty?|Lasista;Puusta;Muovista;Paperista||V|Kuka suunnitteli Aalto-maljakon?|Alvar Aalto;Tapio Wirkkala;Kaj Franck;Eero Aarnio
-Kansallislaulu|P|Millä laulu lauletaan?|Äänellä;Kengillä;Lusikalla;Kirjeellä||V|Kuka sävelsi Maamme-laulun?|Fredrik Pacius;Jean Sibelius;Oskar Merikanto;Toivo Kuula
-Urut|S|Mitä kuoro tekee?|Laulaa yhdessä;Juoksee kilpaa;Leipoo;Ui||I|Mitä soitetaan kirkossa suurilla pilleillä?|Urkuja;Rumpuja;Kitaraa;Huilua
-Hiphop|S|Mitä räppäri tekee?|Räppää;Maalaa tauluja;Tanssii balettia;Soittaa urkuja||V|Mistä kaupungista hiphop on lähtöisin?|New Yorkista;Lontoosta;Pariisista;Helsingistä
-Klassinen musiikki|S|Mitä soittimia orkesterissa on paljon?|Viuluja;Sähkökitaroita;Rumpukoneita;Kazooja||V|Kuka sävelsi Kuutamosonaatin?|Ludwig van Beethoven;Wolfgang Amadeus Mozart;Johann Sebastian Bach;Frédéric Chopin
-Ooppera|S|Mitä oopperassa tehdään?|Lauletaan tarina;Leivotaan;Hiihdetään;Ajetaan autoa||I|Kuka sävelsi oopperan Taikahuilu?|Wolfgang Amadeus Mozart;Giuseppe Verdi;Richard Wagner;Giacomo Puccini
-Tanssit|S|Mitä tanssiessa liikutetaan?|Kehoa;Vain korvia;Vain nenää;Ei mitään||I|Mikä suomalainen ryhmätanssi hypitään jonossa?|Letkajenkka;Tango;Valssi;Humppa
+Heijastimet|P|Missä heijastin kannattaa pitää?|Polven korkeudella;Hatun päällä;Repun sisällä;Taskussa||V|Kuinka kaukaa auton lähivaloissa heijastimen näkee?|Noin 125 metrin päästä;Noin 10 metrin päästä;Noin kilometrin päästä;Noin 30 metrin päästä
+Kodit|P|Missä huoneessa on liesi?|Keittiössä;Olohuoneessa;Makuuhuoneessa;Kylpyhuoneessa||I|Mikä porstua oli?|Eteinen;Ullakko;Kellari;Aitta
+Huonekalut|P|Missä istuu monta ihmistä vierekkäin?|Sohvalla;Jakkaralla;Nojatuolissa;Keinutuolissa||V|Kuka perusti Ikean?|Ingvar Kamprad;Ingmar Bergman;Björn Borg;Benny Andersson
+Muotoilu|S|Mistä Iittalan Toikan linnut on tehty?|Lasista;Puusta;Posliinista;Paperista||V|Kuka suunnitteli Pallotuolin?|Eero Aarnio;Alvar Aalto;Ilmari Tapiovaara;Yrjö Kukkapuro
+Kansallislaulu|S|Mikä laulu on Suomen kansallislaulu?|Maamme;Finlandia;Suvivirsi;Karjalan kunnailla||V|Kuka sävelsi Maamme-laulun?|Fredrik Pacius;Jean Sibelius;Oskar Merikanto;Toivo Kuula
+Urut|S|Mikä on kirkon suurin soitin?|Urut;Piano;Kitara;Rumpu||I|Mitä kanttori tekee kirkossa?|Johtaa laulua ja soittaa urkuja;Saarnaa;Kastaa lapsia;Myy kynttilöitä
+Hiphop|S|Mitä DJ tekee juhlissa?|Soittaa levyjä;Laulaa;Soittaa rumpuja;Tanssii lavalla||V|Mistä kaupungista hiphop on lähtöisin?|New Yorkista;Lontoosta;Pariisista;Helsingistä
+Klassinen musiikki|S|Mitä soittimia sinfoniaorkesterissa on eniten?|Viuluja;Kitaroita;Pianoja;Harppuja||V|Kuka sävelsi Kuutamosonaatin?|Ludwig van Beethoven;Wolfgang Amadeus Mozart;Johann Sebastian Bach;Frédéric Chopin
+Ooppera|S|Mikä on naislaulajan korkein äänialue?|Sopraano;Altto;Tenori;Basso||I|Kuka sävelsi oopperan Taikahuilu?|Wolfgang Amadeus Mozart;Giuseppe Verdi;Richard Wagner;Giacomo Puccini
+Tanssit|S|Mikä parin kanssa tanssittava tanssi on Suomessa hyvin rakastettu?|Tango;Breikki;Hip hop;Baletti||I|Missä kaupungissa Tangomarkkinat järjestetään?|Seinäjoella;Kotkassa;Porissa;Kuopiossa
 Puhallinsoittimet|S|Mitä huiluun tehdään soitettaessa?|Puhalletaan;Lyödään;Näppäillään;Vedetään jousella||V|Mikä metallinen soitin luetaan puupuhaltimiin?|Saksofoni;Trumpetti;Tuuba;Pasuuna
-Rummut|P|Millä rumpua soitetaan?|Kapuloilla;Lusikalla;Kammalla;Sukalla||V|Mikä afrikkalainen rumpu soitetaan käsin?|Djembe;Timpani;Virvelirumpu;Bassorumpu
+Rummut|P|Mikä näistä on lyömäsoitin?|Rumpu;Viulu;Huilu;Kitara|drum;violin;flute;guitar|V|Mikä afrikkalainen rumpu soitetaan käsin?|Djembe;Timpani;Virvelirumpu;Bassorumpu
 Suomirock|S|Mikä soitin on kitaraa matalaääninen?|Bassokitara;Ukulele;Viulu;Huilu||V|Kuka on Eppu Normaalin laulaja?|Martti Syrjä;Ismo Alanko;Jussi Hakulinen;J. Karjalainen
-Karaoke|S|Mitä karaokessa luetaan ruudulta?|Laulun sanoja;Uutisia;Reseptejä;Säätiedotusta||V|Kenet tunnetaan nimellä rock'n'rollin kuningas?|Elvis Presley;Mick Jagger;Paul McCartney;Freddie Mercury
-Lastenlaulut|P|Mitä tehdään laulussa Pää, olkapäät, polvet, varpaat?|Kosketaan kehoa;Uidaan;Leivotaan;Nukutaan||I|Mistä maasta Ukko Nooan sävelmä on alun perin kotoisin?|Ranskasta;Suomesta;Saksasta;Venäjältä
-Kotityöt|P|Millä lattia lakaistaan?|Luudalla;Lusikalla;Kammalla;Kynällä|broom;spoon;comb;pencil|I|Mitä pyykkilaudalla tehtiin?|Pestiin pyykkiä;Leikattiin leipää;Pelattiin korttia;Kirjoitettiin kirjeitä
-Tiskaus|S|Mihin likaiset astiat laitetaan pestäviksi?|Astianpesukoneeseen;Jääkaappiin;Uuniin;Vaatekaappiin||V|Mikä aine tekee vedestä kovaa ja kalkkista?|Kalsium;Natrium;Kalium;Rauta
-Arkeologia|S|Mitä arkeologi kaivaa maasta?|Vanhoja esineitä;Perunoita;Lumiukkoja;Nakkeja||V|Kenen faaraon hauta löydettiin aarteineen vuonna 1922?|Tutankhamonin;Ramses II:n;Kleopatran;Kheopsin
-Muumiot|S|Mihin muumio on kääritty?|Liinoihin;Sanomalehteen;Mattoon;Folioon||V|Mikä maa tunnetaan muumioistaan?|Egypti;Ruotsi;Japani;Kanada
-Koirien temput|P|Mitä koira tekee, kun sille sanotaan istu?|Istuu;Lentää;Laulaa;Leipoo||V|Mikä koira lensi avaruuteen vuonna 1957?|Laika;Belka;Strelka;Lassie
+Karaoke|S|Mistä maasta karaoke on kotoisin?|Japanista;Suomesta;Amerikasta;Italiasta||V|Mikä oli Elvis Presleyn kodin nimi?|Graceland;Neverland;Memphis;Hollywood
+Lastenlaulut|P|Mikä laulu kertoo hämähäkistä, joka kiipesi ylös?|Hämä-hämähäkki;Ukko Nooa;Jänis istui maassa;Lennä, lennä leppäkerttu||I|Mistä maasta Ukko Nooan sävelmä on alun perin kotoisin?|Ranskasta;Suomesta;Saksasta;Venäjältä
+Kotityöt|P|Mitä pölynimuri imee?|Pölyä ja roskia;Vettä;Lumia;Tuulta||I|Mihin karstoja käytettiin?|Villan karstaamiseen;Leivän leikkaamiseen;Kalastukseen;Kirjoittamiseen
+Tiskaus|S|Mitä tiskiaine tekee?|Irrottaa rasvaa;Värjää astiat;Jäähdyttää;Kuivattaa||V|Mikä aine tekee vedestä kovaa ja kalkkista?|Kalsium;Natrium;Kalium;Rauta
+Arkeologia|S|Millä arkeologi kaivaa varovasti?|Pensselillä ja lastalla;Kaivinkoneella;Räjähteillä;Lapiolla nopeasti||V|Kenen faaraon hauta löydettiin aarteineen vuonna 1922?|Tutankhamonin;Ramses II:n;Kleopatran;Kheopsin
+Koirien temput|P|Mitä koira tekee, kun se on iloinen?|Heiluttaa häntää;Murisee;Pörhistää karvansa;Piiloutuu||V|Mikä koira lensi avaruuteen vuonna 1957?|Laika;Belka;Strelka;Lassie
 Leppäkertut|P|Montako pistettä seitsenpistepirkolla on?|7;3;10;12||V|Mitä leppäkertut syövät mielellään?|Kirvoja;Lehtiä;Hunajaa;Hyttysiä
-Hyttyset|S|Mitä hyttynen haluaa ihmisestä?|Verta;Hiuksia;Kenkiä;Rahaa||V|Kumpi hyttynen pistää?|Naaras;Koiras
-Pilkki|S|Mistä talvella pilkitään?|Jään reiästä;Uima-altaasta;Kylpyammeesta;Puun latvasta||I|Mihin kairaa käytetään pilkillä?|Reiän poraamiseen jäähän;Kalojen keräämiseen;Lämmittelyyn;Valaisemiseen
-Veneily|S|Mitä veneessä pitää olla päällä?|Pelastusliivi;Kravatti;Pipo;Hääpuku||V|Mikä veneen keula on?|Etupää;Takapää;Pohja;Masto
-Kirjeystävät|S|Mitä kirjekuoreen liimataan ennen postitusta?|Postimerkki;Banaani;Kukka;Laastari||I|Mikä oli sähkösanoman eli sähkeen tunnetuin piirre?|Lyhyet viestit, maksu sanoittain;Värikuvat;Tuoksuvat kirjeet;Äänitallenteet
-Hymyt|P|Mitä tehdään, kun on iloinen?|Hymyillään;Itketään;Nukutaan;Aivastetaan||V|Mikä hymiö kirjoitetaan kaksoispisteestä ja sulkeesta?|Hymynaama;Itkunaama;Sydän;Peukku
+Hyttyset|S|Milloin hyttysiä on eniten?|Kesäiltaisin;Talviaamuina;Syksyllä;Keväällä||V|Kumpi hyttynen pistää?|Naaras;Koiras
+Pilkki|S|Mikä kala nappaa pilkkiin useimmin?|Ahven;Silakka;Lohi;Ankerias||I|Mikä on pilkkijän punamato?|Surviaissääsken toukka;Jauhomato;Kastemato;Perhosentoukka
+Veneily|S|Millä soutuvenettä liikutetaan?|Airoilla;Purjeilla;Potkurilla;Melalla||V|Mitä merellä tarkoittaa nopeusyksikkö solmu?|Meripeninkulmaa tunnissa;Kilometriä tunnissa;Metriä sekunnissa;Mailia minuutissa
+Kirjeystävät|S|Mitä kirjekuoreen liimataan ennen postitusta?|Postimerkki;Leima;Tarra;Kuitti||I|Mikä oli sähkösanoman eli sähkeen tunnetuin piirre?|Lyhyet viestit, maksu sanoittain;Värikuvat;Tuoksuvat kirjeet;Äänitallenteet
+Hymyt|P|Mikä saa useimmat nauramaan?|Kutittaminen;Nukkuminen;Syöminen;Lukeminen||V|Kuka piirsi keltaisen hymynaaman vuonna 1963?|Harvey Ball;Walt Disney;Andy Warhol;Charles Schulz
 Valot|S|Mikä valo palaa autossa jarrutettaessa?|Punainen jarruvalo;Sininen vilkku;Vihreä merkkivalo;Keltainen kattovalo||V|Mitä mitataan luumeneina?|Valon määrää;Äänen voimakkuutta;Painoa;Lämpöä
-Kastelu|P|Mitä kasvi juo?|Vettä;Mehua;Maitoa;Kahvia||V|Kuinka suuri osa Maan pinnasta on veden peitossa?|Noin 71 %;Noin 50 %;Noin 30 %;Noin 90 %
-Kaivot|S|Mistä vesi nostettiin ennen kaivosta?|Ämpärillä;Lusikalla;Hatulla;Pullolla||I|Mikä oli kaivovintti?|Pitkä vipu kaivoveden nostamiseen;Kaivon kansi;Vesiputki;Kaivon kattila
-Maitohampaat|P|Mikä hammas lähtee lapsella ensin?|Maitohammas;Viisaudenhammas;Kultahammas;Tekohammas||V|Mikä aikuisen hammas puhkeaa usein viimeisenä?|Viisaudenhammas;Kulmahammas;Etuhammas;Välihammas
-Peilit|S|Mitä peilistä näkee?|Oman kuvansa;Huomisen sään;Kuun takapuolen;Ei mitään||V|Kuka kysyi sadussa: Peili, peili seinällä, kuka on maassa kaunein?|Lumikin äitipuoli;Tuhkimon sisarpuoli;Ruususen keiju;Punahilkan mummo
-Tikkarit|P|Mikä karkki on tikun nokassa?|Tikkari;Lakritsi;Salmiakki;Suklaapatukka||V|Mikä suomalainen makeinen tunnetaan nimellä Pantteri?|Salmiakki;Suklaa;Purukumi;Karamelli
-Pullat|S|Mitä pullaan laitetaan maustetta?|Kardemummaa;Suolaa;Pippuria;Sinappia||V|Mikä pulla syödään laskiaisena?|Laskiaispulla;Korvapuusti;Berliininmunkki;Voisilmäpulla
-Munkit|P|Mitä munkin päällä on usein?|Sokeria;Suolaa;Hiekkaa;Kiviä||V|Mitä berliininmunkin sisällä yleensä on?|Hilloa;Kinkkua;Juustoa;Perunaa
-Kalaruoat|S|Mikä kala on punainen ja syödään usein sushissa?|Lohi;Hauki;Ahven;Kampela||I|Mikä lipeäkala on?|Lipeässä liotettu kuivattu kala;Savustettu lohi;Kalakeitto;Kalapuikko
-Sienestys|S|Mitä sieniä ei saa koskaan syödä?|Myrkyllisiä;Keltaisia;Isoja;Märkiä||V|Mikä tappavan myrkyllinen sieni muistuttaa herkkusieniä?|Valkokärpässieni;Kantarelli;Herkkutatti;Suppilovahvero
-Retkiruoka|P|Mitä nuotiolla paistetaan tikun nokassa?|Makkaraa;Jäätelöä;Lunta;Kenkiä||V|Mikä nuotiolla paahdettava makea herkku on vaahtokarkki englanniksi?|Marshmallow;Popcorn;Pancake;Brownie
+Kastelu|P|Milloin huonekasvia kastellaan?|Kun multa on kuivaa;Joka tunti;Ei koskaan;Vain talvella||V|Kuinka suuri osa Maan pinnasta on veden peitossa?|Noin 71 %;Noin 50 %;Noin 30 %;Noin 90 %
+Kaivot|S|Mikä kaivo on?|Maahan kaivettu vesireikä;Lampi;Joki;Uima-allas||I|Mikä oli kaivovintti?|Pitkä vipu kaivoveden nostamiseen;Kaivon kansi;Vesiputki;Kaivon kattila
+Maitohampaat|P|Montako maitohammasta lapsella on?|20;10;32;50||V|Mikä on hampaan kovin aine?|Kiille;Hammasluu;Juurisementti;Ien
+Peilit|S|Mikä peilikuvassa on toisin päin?|Oikea ja vasen;Ylä ja ala;Värit;Ei mikään||V|Mikä on Versaillesin linnan kuuluisa sali?|Peilisali;Kristallisali;Lasisali;Valosali
+Tikkarit|P|Mikä karkki on musta?|Lakritsi;Mansikkakarkki;Sitruunakarkki;Valkosuklaa||V|Mikä suomalainen makeinen tunnetaan nimellä Pantteri?|Salmiakki;Suklaa;Purukumi;Karamelli
+Pullat|S|Mikä mauste on tavallisessa pullataikinassa?|Kardemumma;Inkivääri;Kurkuma;Oregano||V|Mitä laskiaispullan täytteenä oli alun perin?|Mantelimassaa;Hilloa;Suklaata;Vaniljakreemiä
+Munkit|P|Minkä muotoinen rinkelimunkki on?|Rengas;Neliö;Kolmio;Tähti||V|Mitä vappuna syödään munkkien lisäksi?|Tippaleipiä;Pipareita;Mämmiä;Runebergintorttuja
+Kalaruoat|S|Mikä kala on punainen ja syödään usein sushissa?|Lohi;Hauki;Ahven;Kampela||I|Mistä kalasta lipeäkala perinteisesti tehdään?|Turskasta;Silakasta;Hauesta;Lohesta
+Sienestys|S|Mikä sieni on keltainen ja herkullinen?|Kantarelli;Kärpässieni;Valkokärpässieni;Kangasrousku||V|Mikä tappavan myrkyllinen sieni muistuttaa herkkusieniä?|Valkokärpässieni;Kantarelli;Herkkutatti;Suppilovahvero
+Retkiruoka|P|Mitä vaahtokarkille tapahtuu nuotiolla?|Se pehmenee ja ruskistuu;Se jäätyy;Se kutistuu kiveksi;Se muuttuu siniseksi||V|Mikä on nuotiolla tehty herkku vaahtokarkista, keksistä ja suklaasta?|S'mores;Brownie;Cookie;Muffinssi
 Lumilinnat|S|Missä kaupungissa rakennetaan joka talvi lumilinna meren rannalle?|Kemissä;Turussa;Porissa;Lahdessa||V|Mikä maa tunnetaan Jäähotellistaan Jukkasjärvellä?|Ruotsi;Norja;Kanada;Islanti
-*Joulupukin posti|P|Millä toiveet lähetetään Joulupukille?|Kirjeellä;Lumipallolla;Leivällä;Kengällä||V|Missä on Joulupukin pajakylä?|Rovaniemellä;Kuusamossa;Inarissa;Kemijärvellä
-*Joulupuuro|P|Mikä joulupuuron joukosta voi löytyä?|Manteli;Kolikko;Avain;Nappi||I|Mistä viljasta joulupuuro keitetään?|Riisistä;Kaurasta;Ohrasta;Rukiista
-*Joulun eläimet|P|Kuka vetää Joulupukin rekeä?|Porot;Lehmät;Kissat;Siilit|deer;cow;cat;hedgehog|V|Mikä oljista tehty eläin on vanha joulukoriste?|Olkipukki;Kultapossu;Riikinkukko;Hevonen
-*Joulupöytä|S|Mikä kala on monessa joulupöydässä?|Lohi;Hai;Kultakala;Mustekala||I|Mikä rosolli on?|Punajuurisalaatti;Kinkkukastike;Joululaatikko;Riisipuuro
-*Pikkujoulut|S|Milloin pikkujouluja vietetään?|Ennen joulua;Juhannuksena;Pääsiäisenä;Vappuna||V|Mikä glögi on?|Mausteinen lämmin juoma;Kylmä keitto;Piparkakkutalo;Joulukoriste
-*Jouluyö|P|Mitä Petteri Punakuonon nenä tekee?|Loistaa;Haisee;Laulaa;Sulaa||V|Mistä maasta joululaulu Jouluyö, juhlayö on kotoisin?|Itävallasta;Ruotsista;Suomesta;Italiasta
-Mursut|S|Mitä mursulla on suussa pitkänä?|Syöksyhampaat;Siivet;Sarvet;Piikit||V|Missä mursut elävät?|Arktisilla merillä;Aavikolla;Sademetsässä;Vuorilla
+*Joulupukin posti|P|Kuka auttaa Joulupukkia paketoinnissa?|Tontut;Peikot;Keijut;Menninkäiset||V|Mikä on Joulupukin postitoimisto Rovaniemellä?|Joulupukin Pääposti;Pohjoisnavan posti;Tonttuposti;Lapin posti
+*Joulupuuro|P|Mitä joulupuuron joukosta voi löytyä?|Manteli;Rusina;Pähkinä;Kirsikka||I|Mitä mantelin löytäjälle perinteisesti luvataan?|Onnea tulevaan vuoteen;Rahaa;Uusi lahja heti;Lisää puuroa
+*Joulun eläimet|P|Kuka vetää Joulupukin rekeä?|Porot;Hevoset;Koirat;Hirvet||V|Mikä oljista tehty eläin on vanha joulukoriste?|Olkipukki;Kultapossu;Riikinkukko;Hevonen
+*Joulupöytä|S|Mikä joulupöydän ruoka on punainen?|Rosolli;Lanttulaatikko;Perunalaatikko;Riisipuuro||I|Mitä joulukinkun pintaan perinteisesti laitetaan?|Sinappia ja korppujauhoja;Hilloa;Kermaa;Suolaa
+*Pikkujoulut|S|Milloin pikkujouluja vietetään?|Ennen joulua;Juhannuksena;Pääsiäisenä;Vappuna||V|Mistä kielestä sana glögi tulee?|Ruotsista;Saksasta;Venäjästä;Englannista
+*Jouluyö|P|Mitä jouluyönä lauletaan kirkossa?|Joululauluja;Vappulauluja;Kesälauluja;Juhannuslauluja||V|Mistä maasta joululaulu Jouluyö, juhlayö on kotoisin?|Itävallasta;Ruotsista;Suomesta;Italiasta
+Mursut|S|Mitä mursulla on suussa pitkänä?|Syöksyhampaat;Viikset;Sarvet;Piikit||V|Mihin mursu käyttää syöksyhampaitaan?|Jäälle nousemiseen;Pureskeluun;Uimiseen;Kalastukseen
 Norpat|S|Mikä hylje asuu Saimaassa?|Saimaannorppa;Mursu;Merileijona;Delfiini||V|Montako saimaannorppaa on nykyään suunnilleen?|Noin 500;Noin 50;Noin 5 000;Noin 50 000
-Vuohet|P|Miten vuohi ääntelee?|Mää;Hau;Kvaak;Muu||V|Mistä maidosta feta perinteisesti tehdään?|Lampaan- ja vuohenmaidosta;Lehmänmaidosta;Kamelinmaidosta;Soijamaidosta
-Hanhet|S|Mitä hanhet tekevät syksyllä?|Lentävät etelään;Nukkuvat talviunta;Rakentavat iglun;Muuttavat kaupunkiin||I|Kuka kirjoitti kirjan pojasta, joka matkusti hanhen selässä Ruotsin halki?|Selma Lagerlöf;Astrid Lindgren;H. C. Andersen;Zachris Topelius
+Vuohet|P|Mikä vuohella on leuan alla?|Parta;Sarvi;Harja;Kärsä||V|Mistä maidosta feta perinteisesti tehdään?|Lampaan- ja vuohenmaidosta;Lehmänmaidosta;Kamelinmaidosta;Soijamaidosta
+Hanhet|S|Mikä lintu on hanhen sukulainen?|Joutsen;Varis;Pöllö;Tikka||I|Kuka kirjoitti kirjan pojasta, joka matkusti hanhen selässä Ruotsin halki?|Selma Lagerlöf;Astrid Lindgren;H. C. Andersen;Zachris Topelius
 Joutsenet|P|Minkä värinen laulujoutsen on?|Valkoinen;Punainen;Sininen;Oranssi|#f7f3ea;#e2483d;#2f6fd0;#f08a24|V|Kuka sävelsi baletin Joutsenlampi?|Pjotr Tšaikovski;Wolfgang Amadeus Mozart;Jean Sibelius;Frédéric Chopin
-Majakat|S|Missä majakka yleensä on?|Meren rannalla tai saarella;Keskellä metsää;Vuoren huipulla;Kaupan katolla||V|Mikä majakka oli yksi antiikin seitsemästä ihmeestä?|Aleksandrian majakka;Rhodoksen majakka;Ateenan majakka;Rooman majakka
-Maailman ihmeet|S|Mikä näistä on maailmankuulu nähtävyys?|Gizan pyramidit;Kauppakassi;Lumiukko;Pyörätie||V|Mikä antiikin seitsemästä ihmeestä on yhä pystyssä?|Gizan suuri pyramidi;Rhodoksen kolossi;Babylonin riippuvat puutarhat;Aleksandrian majakka
-Kaivokset|S|Mitä kaivoksesta kaivetaan?|Malmia ja kiviä;Kakkuja;Pilviä;Leluja||V|Mitä Kittilän kaivoksesta louhitaan?|Kultaa;Timantteja;Hiiltä;Suolaa
-Jalokivet|S|Minkä värinen rubiini on?|Punainen;Sininen;Vihreä;Keltainen|#e2483d;#2f6fd0;#43a860;#f2c230|V|Minkä värinen smaragdi on?|Vihreä;Punainen;Sininen;Violetti
-Kivet|S|Mistä hiekka on tehty?|Pienistä kivistä;Sokerista;Jauhoista;Lumesta||V|Mikä on Suomen kansalliskivi?|Graniitti;Marmori;Liuskekivi;Vuolukivi
+Majakat|S|Miksi majakka on korkea?|Valo näkyy kauas;Se on kaunis;Linnut tarvitsevat sitä;Se kestää tuulta||V|Mikä majakka oli yksi antiikin seitsemästä ihmeestä?|Aleksandrian majakka;Rhodoksen majakka;Ateenan majakka;Rooman majakka
+Maailman ihmeet|S|Mikä kuuluisa nähtävyys on Egyptissä?|Pyramidit;Eiffel-torni;Colosseum;Taj Mahal||V|Mikä antiikin seitsemästä ihmeestä on yhä pystyssä?|Gizan suuri pyramidi;Rhodoksen kolossi;Babylonin riippuvat puutarhat;Aleksandrian majakka
+Kaivokset|S|Mitä Lapin joista on huuhdottu?|Kultaa;Hopeaa;Timantteja;Öljyä||V|Mitä Kittilän kaivoksesta louhitaan?|Kultaa;Timantteja;Hiiltä;Suolaa
+Jalokivet|S|Minkä värinen rubiini on?|Punainen;Sininen;Vihreä;Keltainen|#e2483d;#2f6fd0;#43a860;#f2c230|V|Mikä jalokivi on violettia kvartsia?|Ametisti;Topaasi;Akvamariini;Granaatti
+Kivet|S|Mistä kivestä tehdään kiukaita ja takkoja?|Vuolukivestä;Marmorista;Liidusta;Hohkakivestä||V|Mikä on Suomen kansalliskivi?|Graniitti;Marmori;Liuskekivi;Vuolukivi
 Mars|S|Minkä värinen Mars on?|Punainen;Sininen;Vihreä;Valkoinen|#e2483d;#2f6fd0;#43a860;#f7f3ea|V|Mikä mönkijä laskeutui Marsiin 2021 pieni helikopteri mukanaan?|Perseverance;Curiosity;Spirit;Opportunity
 Lentäjät|S|Mitkä pitävät lentokoneen ilmassa?|Siivet;Pyörät;Ikkunat;Penkit||V|Kuka lensi ensimmäisenä yksin Atlantin yli vuonna 1927?|Charles Lindbergh;Amelia Earhart;Wrightin veljekset;Louis Blériot
-Sukellus|S|Mitä sukeltaja hengittää veden alla?|Ilmaa pullosta;Vettä;Mehua;Ei mitään||V|Kuka ranskalainen teki laitesukelluksen tunnetuksi?|Jacques Cousteau;Jules Verne;Louis Pasteur;Gustave Eiffel
-Arktis|S|Missä jääkarhut asuvat?|Pohjoisessa jäällä;Aavikolla;Sademetsässä;Kaupungissa||V|Kuinka paksu merijää pohjoisnavalla yleensä on?|Muutaman metrin;Kilometrin;Muutaman sentin;Sata metriä
-Tunturit|S|Mitä vuorikiipeilijä tarvitsee?|Köyden;Kakun;Sateenvarjon;Rullaluistimet||V|Mikä on Pohjoismaiden korkein vuori?|Galdhøpiggen;Kebnekaise;Halti;Snøhetta
-Laskettelu|S|Millä laskettelurinteen huipulle noustaan?|Hissillä;Junalla;Laivalla;Polkupyörällä||V|Mikä alppilaji lasketaan porttien välistä tiheästi kääntyen?|Pujottelu;Syöksy;Mäkihyppy;Kumparelasku
-Kirjapainot|P|Mitä kirjan kannessa on?|Nimi ja kuva;Pyörät;Ovi;Kahva||V|Kuka kehitti kirjapainotaidon Euroopassa?|Johannes Gutenberg;Martin Luther;Leonardo da Vinci;Galileo Galilei
+Sukellus|S|Mitä sukeltaja laittaa jalkoihinsa?|Räpylät;Saappaat;Sukset;Luistimet||V|Kuka ranskalainen teki laitesukelluksen tunnetuksi?|Jacques Cousteau;Jules Verne;Louis Pasteur;Gustave Eiffel
+Arktis|S|Mikä eläin asuu pohjoisnavan jäillä?|Jääkarhu;Pingviini;Lumileopardi;Panda||V|Kuinka paksu merijää pohjoisnavalla yleensä on?|Muutaman metrin;Kilometrin;Muutaman sentin;Sata metriä
+Tunturit|S|Mikä tunturi on Kilpisjärven vieressä?|Saana;Ylläs;Levi;Ruka||V|Mikä on Pohjoismaiden korkein vuori?|Galdhøpiggen;Kebnekaise;Halti;Snøhetta
+Laskettelu|S|Miksi kutsutaan rinteessä laskijaa, jolla on yksi leveä lauta?|Lumilautailija;Pujottelija;Pulkkailija;Telemarkkaaja||V|Missä kunnassa Ylläs on?|Kolarissa;Kittilässä;Kuusamossa;Pelkosenniemellä
+Kirjapainot|P|Mitä kirjan kannessa yleensä on?|Kirjan nimi;Kirjan loppu;Sisällysluettelo;Sivunumerot||V|Kuka kehitti kirjapainotaidon Euroopassa?|Johannes Gutenberg;Martin Luther;Leonardo da Vinci;Galileo Galilei
 Seikkailukirjat|S|Ketkä seikkailevat Narniassa?|Neljä sisarusta;Peppi ja apina;Muumipeikko;Tatu ja Patu||V|Kuka kirjoitti Robinson Crusoen?|Daniel Defoe;Jonathan Swift;Robert Louis Stevenson;Mark Twain
 Aarresaari|S|Mitä aarrekartassa merkitään ristillä?|Aarretta;Kotia;Kauppaa;Koulua||V|Kuka kirjoitti Aarresaaren?|Robert Louis Stevenson;Daniel Defoe;Jules Verne;Charles Dickens
-Jules Verne|S|Millä kapteeni Nemo seikkaili?|Sukellusveneellä;Polkupyörällä;Junalla;Kuumailmapallolla||V|Monessako päivässä Jules Vernen kirjassa matkustetaan maailman ympäri?|80;40;100;365
+Jules Verne|S|Millä kapteeni Nemo seikkaili?|Sukellusveneellä;Ilmalaivalla;Junalla;Kuumailmapallolla||V|Mikä oli kapteeni Nemon sukellusveneen nimi?|Nautilus;Titanic;Argo;Endurance
 Robin Hood|S|Millä Robin Hood ampuu?|Jousella;Vesipyssyllä;Ritsalla;Pallolla||V|Missä metsässä Robin Hood asui?|Sherwoodin;Nuuksion;Schwarzwaldin;Ardennien
+Kameleontit|S|Mitä kameleontti osaa?|Vaihtaa väriä;Juosta veden päällä;Liitää;Puhua||V|Millä kameleontti nappaa saaliinsa?|Kielellään;Hännällään;Etujaloillaan;Sarvellaan
+Virtahevot|S|Mikä virtahevolla on valtava?|Suu;Häntä;Korvat;Kaula||V|Mikä eläin on virtahevon lähin elävä sukulainen?|Valas;Sika;Norsu;Sarvikuono
+Sarvikuonot|P|Montako sarvea sarvikuonolla voi olla?|Yksi tai kaksi;Kymmenen;Ei yhtään;Kuusi||V|Mistä aineesta sarvikuonon sarvi on?|Keratiinista;Luusta;Norsunluusta;Kalkkikivestä
+Koalat|S|Mitä koala syö?|Eukalyptuksen lehtiä;Bambua;Hedelmiä;Hyönteisiä||V|Kuinka monta tuntia koala nukkuu vuorokaudessa?|Jopa 20;Noin 8;Noin 12;Noin 2
+Tikat|P|Miksi tikka hakkaa puuta?|Se etsii ötököitä;Se leikkii;Se laulaa;Se rakentaa siltaa||I|Mikä on Suomen suurin tikka?|Palokärki;Käpytikka;Pikkutikka;Valkoselkätikka
+Lohet|S|Minkä värinen lohen liha on?|Oranssinpunainen;Valkoinen;Vihreä;Harmaa||V|Mikä kuuluisa lohijoki virtaa Suomen ja Norjan rajalla?|Tenojoki;Kemijoki;Vuoksi;Oulujoki
+Kärpäset|P|Montako siipeä kärpäsellä on?|2;4;6;8||V|Mikä hyönteinen levittää malariaa?|Hyttynen;Kärpänen;Mehiläinen;Muurahainen
+Strutsit|S|Osaako strutsi lentää?|Ei osaa;Osaa||V|Kuinka nopeasti strutsi juoksee parhaimmillaan?|Noin 70 km/h;Noin 20 km/h;Noin 120 km/h;Noin 40 km/h
+Männyt|P|Mikä puu tuodaan jouluksi sisälle?|Kuusi;Koivu;Tammi;Vaahtera||V|Kuinka vanhaksi mänty voi Suomessa elää?|Yli 700-vuotiaaksi;50-vuotiaaksi;100-vuotiaaksi;20-vuotiaaksi
+Kaktukset|S|Mitä kaktuksella on lehtien sijaan?|Piikit;Kukat;Siivet;Karvat||V|Mihin kaktus varastoi vettä?|Paksuun varteensa;Piikkeihinsä;Kukkiinsa;Siemeniinsä
+Sumu|S|Mitä sumussa on vaikea tehdä?|Nähdä kauas;Kuulla;Syödä;Nukkua||V|Mitä sumu oikeastaan on?|Maanpinnan lähellä olevaa pilveä;Savua;Pölyä;Lunta
+Salamat|S|Mitä ukonilmalla ei kannata tehdä?|Uida;Lukea sisällä;Syödä;Nukkua||V|Kumpi on kuumempi, salama vai Auringon pinta?|Salama;Auringon pinta
+Kuut|S|Montako kuuta Maalla on?|1;2;0;10||V|Mikä on Jupiterin suurin kuu?|Ganymedes;Io;Europa;Titan
+Avaruusasema|S|Missä astronautit asuvat Maan kiertoradalla?|Avaruusasemalla;Kuussa;Lentokoneessa;Marsissa||V|Kuinka korkealla avaruusasema kiertää Maata?|Noin 400 km;Noin 40 km;Noin 4 000 km;Noin 40 000 km
+Väinämöinen|S|Mistä Väinämöinen teki kanteleen?|Hauen leukaluusta;Kuusesta;Kivestä;Jäästä||I|Kuka seppä takoi Sammon?|Ilmarinen;Väinämöinen;Lemminkäinen;Joukahainen
+Sananparret|S|Mitä tarkoittaa olla pihalla kuin lumiukko?|Ei ymmärtää mitään;Olla ulkona talvella;Olla kylmissään;Olla iloinen||I|Miten sananlasku jatkuu: Ei savua ilman…|tulta;nuotiota;saunaa;piippua
+Suomalaiset keksinnöt|S|Mikä näistä on suomalainen keksintö?|Sykemittari;Pizza;Polkupyörä;Hehkulamppu||V|Mikä Linus Torvaldsin aloittama ohjelmisto on?|Käyttöjärjestelmä;Puhelin;Peli;Selain
+Kuumailmapallot|S|Mikä nostaa kuumailmapalloa?|Lämmin ilma;Siivet;Potkuri;Magneetti||V|Ketkä lennättivät ensimmäisen kuumailmapallon vuonna 1783?|Montgolfier'n veljekset;Wrightin veljekset;Grimmin veljekset;Lumièren veljekset
+Pyöräilykisat|S|Montako pyörää on tandempyörässä?|2;3;4;1||V|Minkä värisen paidan Tour de Francen kokonaiskilpailun johtaja saa?|Keltaisen;Vihreän;Pilkullisen;Valkoisen
+Jäänmurtajat|S|Missä jäänmurtajia tarvitaan talvella?|Itämerellä;Välimerellä;Karibianmerellä;Punaisellamerellä||V|Missä maassa on rakennettu suurin osa maailman jäänmurtajista?|Suomessa;Norjassa;Kanadassa;Japanissa
+Leijat|S|Mitä leijan lennättämiseen tarvitaan?|Tuulta;Sadetta;Lunta;Sähköä||V|Missä maassa leija on keksitty?|Kiinassa;Suomessa;Brasiliassa;Kanadassa
+Letut|P|Millä letut paistetaan?|Lettupannulla;Kattilassa;Uunipellillä;Leivänpaahtimessa||V|Mikä on ohut ranskalainen lettu?|Crêpe;Croissant;Baguette;Brioche
+Pastat|S|Mikä näistä on pastaa?|Spagetti;Riisi;Peruna;Leipä||V|Mikä pasta on putkimainen ja päistään vino?|Penne;Spagetti;Farfalle;Lasagne
+Suola|S|Mihin suolaa levitetään talvella?|Liukkaille teille;Lumiukkoihin;Kukkapenkkeihin;Jäätelöön||V|Mikä on ruokasuolan kemiallinen nimi?|Natriumkloridi;Kaliumkloridi;Ammoniumkloridi;Kalsiumkarbonaatti
+Hampurilaiset|S|Mikä hampurilaiskastike on punainen?|Ketsuppi;Majoneesi;Sinappi;Bearnaise||V|Minkä maan kaupungin mukaan hampurilainen on nimetty?|Saksan;Ruotsin;Italian;Ranskan
+Sanakirjat|S|Mistä kirjasta etsitään sanojen merkityksiä?|Sanakirjasta;Keittokirjasta;Satukirjasta;Kartastosta||V|Kuka julkaisee Kielitoimiston sanakirjaa?|Kotimaisten kielten keskus;Yleisradio;Opetushallitus;Suomalaisen Kirjallisuuden Seura
+Ahvenanmaa|S|Mikä on Ahvenanmaan pääkaupunki?|Maarianhamina;Turku;Tukholma;Hanko||V|Mikä erityisasema Ahvenanmaalla on?|Itsehallinto ja demilitarisointi;Oma raha;Oma kuningas;Oma presidentti
+Saamelaiset|S|Mikä on saamelaisten perinteinen asumus?|Kota;Teltta;Mökki;Iglu||V|Milloin vietetään saamelaisten kansallispäivää?|6. helmikuuta;6. joulukuuta;24. kesäkuuta;1. toukokuuta
+Euroopan pääkaupungit|S|Mikä on Viron pääkaupunki?|Tallinna;Riika;Tarto;Vilna||V|Mikä on Unkarin pääkaupunki?|Budapest;Bukarest;Praha;Wien
+Maailman pääkaupungit|S|Mikä on Ranskan pääkaupunki?|Pariisi;Lontoo;Rooma;Berliini||V|Mikä on Argentiinan pääkaupunki?|Buenos Aires;Santiago;Lima;Montevideo
+Alpit|S|Missä maissa Alpit ovat?|Sveitsissä ja Itävallassa;Suomessa ja Ruotsissa;Espanjassa ja Portugalissa;Norjassa ja Islannissa||V|Mikä on Alppien korkein vuori?|Mont Blanc;Matterhorn;Zugspitze;Eiger
+Keitaat|S|Mitä keitaalla kasvaa usein?|Taatelipalmuja;Kuusia;Koivuja;Mäntyjä||V|Mikä on maailman suurin kuuma autiomaa?|Sahara;Gobi;Kalahari;Atacama
+Grönlanti|S|Mikä on maailman suurin saari?|Grönlanti;Islanti;Ahvenanmaa;Kreeta||V|Minkä maan alueeseen Grönlanti kuuluu?|Tanskan;Norjan;Kanadan;Islannin
+Kotiapteekki|S|Mikä on ihmisen normaali ruumiinlämpö?|Noin 37 astetta;Noin 30 astetta;Noin 42 astetta;Noin 20 astetta||V|Mistä kasvista aspiriinin esikuva salisyylihappo alun perin löydettiin?|Pajusta;Kuusesta;Koivusta;Unikosta
+Shakkinappulat|S|Mikä nappula liikkuu shakissa vinottain?|Lähetti;Torni;Ratsu;Sotilas||V|Mikä shakkisiirto vaihtaa kuninkaan ja tornin paikkaa?|Linnoittautuminen;Ohestalyönti;Korotus;Matti
+Mäkihyppääjät|S|Missä asennossa mäkihyppääjä pitää suksiaan ilmassa?|V-asennossa;Ristissä;Rinnakkain;Pystyssä||I|Kuka oli Suomen ensimmäinen mäkihypyn olympiavoittaja?|Antti Hyvärinen;Veikko Kankkonen;Matti Nykänen;Janne Ahonen
+Lumilautailu|S|Montako lautaa lumilautailijalla on jaloissa?|1;2;3;4||V|Minä vuonna lumilautailu tuli olympialajiksi?|1998;1988;2006;1976
+Tähtien sota|S|Kuka on Tähtien sodan karvainen iso soturi?|Chewbacca;Yoda;R2-D2;Darth Vader||V|Kuka on Luke Skywalkerin isä?|Darth Vader;Obi-Wan Kenobi;Han Solo;Yoda
+Lepakot|S|Miten lepakko nukkuu?|Pää alaspäin roikkuen;Selällään;Seisten;Kerällä maassa||V|Mikä on ainoa nisäkäs, joka osaa oikeasti lentää?|Lepakko;Liito-orava;Lentokala;Kolibri
+Avaruus|S|Mikä planeetta on lähimpänä Aurinkoa?|Merkurius;Venus;Mars;Maa||I|Kuka oli Suomen presidentti, kun ihminen käveli ensimmäisen kerran Kuussa?|Urho Kekkonen;J. K. Paasikivi;Mauno Koivisto;Risto Ryti
+Eläimet|P|Kuka näistä nukkuu talviunta?|Karhu;Kettu;Poro;Jänis|bear-head;fox;deer;rabbit|V|Mikä on Suomen ainoa luonnonvarainen kissaeläin?|Ilves;Ahma;Näätä;Supikoira
+Puhelimet|S|Mikä puhelinkoppi oli?|Kadulla oleva koppi, josta soitettiin;Postilaatikko;Bussipysäkki;Lippuautomaatti||V|Mikä peli tuli monelle tutuksi Nokian 6110:stä?|Matopeli;Tetris;Miinaharava;Pac-Man
+Raha|S|Jäätelö maksaa 2 euroa. Montako jäätelöä saat 10 eurolla?|5;4;6;8||I|Mitä Suomen markalle tapahtui vuoden 1963 alussa?|Siitä poistettiin kaksi nollaa;Se sidottiin kultaan;Se vaihdettiin ruplaan;Se sai uuden nimen
+Vesi|P|Kuka näistä asuu suolaisessa meressä?|Meritähti;Sammakko;Majava;Kultakala||V|Mikä on Suomen suurin järvi?|Saimaa;Päijänne;Inarijärvi;Oulujärvi
+Liikenne|P|Mitä keltainen liikennevalo tarkoittaa?|Valmistaudu;Mene;Odota tunti;Saa juosta||I|Mikä muuttui Ruotsin liikenteessä syyskuussa 1967?|Siirryttiin oikealle puolelle;Turvavyöstä tuli pakollinen;Raitiovaunut kiellettiin;Ajokortti-ikä nousi
+Musiikki|P|Mitä näistä soitetaan puhaltamalla?|Trumpetti;Rumpu;Kitara;Piano|trumpet;drum;guitar;grand-piano|I|Minkä yhtyeen kappale on Satisfaction?|The Rolling Stones;The Beatles;The Who;The Kinks
+Ruoka|P|Kuka tekee hunajaa?|Mehiläinen;Ampiainen;Perhonen;Muurahainen||V|Mikä on painoonsa nähden maailman kallein mauste?|Sahrami;Vanilja;Kardemumma;Kaneli
+Televisio|S|Mitä kaukosäätimellä ei voi tehdä?|Ottaa kuvia;Vaihtaa kanavaa;Säätää ääntä;Sammuttaa television||I|Mikä näkyi televisiossa ennen, kun ohjelmat olivat päättyneet?|Virityskuva;Uutiset uusintana;Mainoskatko;Ohjelmatiedot
+Koulu|S|Minkä värin saat, kun sekoitat sinistä ja keltaista?|Vihreän;Violetin;Ruskean;Oranssin|#43a860;#8e44ad;#80532f;#f08a24|V|Mitä virtuaalilemmikkiä hoidettiin 1990-luvulla avaimenperässä?|Tamagotchia;Furbya;Pokémonia;Neopetsiä
+Keho|S|Mikä elin pumppaa verta?|Sydän;Keuhkot;Maksa;Munuaiset||V|Mikä on ihmisen suurin elin?|Iho;Maksa;Aivot;Keuhkot
+Suomi|P|Minkä värinen on Suomen lipun pohja?|Valkoinen;Sininen;Keltainen;Punainen|#f7f3ea;#2f6fd0;#f2c230;#e2483d|I|Minkä kilpailun Armi Kuusela voitti vuonna 1952?|Miss Universum;Euroviisut;Olympiakultaa hiihdossa;Syksyn Sävelen
+Mitat ja painot|S|Kumpi painaa enemmän: kilo höyheniä vai kilo kiviä?|Yhtä paljon;Kivet;Höyhenet||V|Montako senttiä on yksi tuuma?|Noin 2,5;Noin 1;Noin 5;Noin 10
+Urheilu|P|Millä jääkiekkoa pelataan?|Mailalla ja kiekolla;Mailalla ja pallolla;Kepillä ja renkaalla;Käsillä ja pallolla||I|Kuka voitti Münchenin olympialaisissa 1972 sekä 5 000 että 10 000 metriä?|Lasse Virén;Paavo Nurmi;Pekka Vasala;Juha Väätäinen
+Sadut|P|Montako pientä porsasta sadussa rakensi talon?|Kolme;Kaksi;Viisi;Seitsemän||V|Mikä on Peppi Pitkätossun apinan nimi?|Herra Tossavainen;Herra Hakkarainen;Pikku-Ukko;Tommi
+Rakennukset|S|Missä kaupungissa on Eiffel-torni?|Pariisissa;Roomassa;Lontoossa;Berliinissä||V|Kuinka korkea Eiffel-torni on antenneineen?|Noin 330 m;Noin 130 m;Noin 530 m;Noin 230 m
+Keittiö|P|Millä kerma vatkataan?|Vispilällä;Kauhalla;Kaulimella;Lastalla||I|Mihin separaattoria käytettiin maatilalla?|Erottamaan kerma maidosta;Puimaan viljaa;Keräämään perunoita;Keritsemään lampaita
+Koirat|P|Montako jalkaa on kahdella koiralla yhteensä?|8;4;6;10||V|Mikä on Suomen kansalliskoira?|Suomenpystykorva;Lapinporokoira;Suomenajokoira;Karjalankarhukoira
+*Joulu|P|Missä tunturissa Joulupukki asuu?|Korvatunturilla;Saanalla;Haltilla;Pallaksella||V|Missä kaupungissa joulurauha julistetaan aattona kello 12?|Turussa;Porvoossa;Helsingissä;Rovaniemellä
+*Jouluperinteet|S|On 18. joulukuuta. Montako yötä on jouluaattoon?|6;4;7;8||I|Minkä päivän jälkeen joulu on perinteen mukaan ohi?|Nuutinpäivän;Tapaninpäivän;Loppiaisen;Kynttilänpäivän
 `;
 
 /** kuva Nimi; viisi harhaa */
@@ -1383,6 +1440,86 @@ M|sleeping-bag|Makuupussi|i
 *M|gingerbread-man|Piparkakkuukko
 *M|snowman|Lumiukon rakentaminen yhdessä
 *M|present|Lahjan ravistelu|i
+K|ladybug|Leppäkerttu lentää
+K|crab|Rapu nipistää
+K|penguin|Pingviini ui
+K|monkey|Apina kiipeää
+K|elephant|Norsu kävelee
+K|lion|Leijona nukkuu
+K|frog|Sammakko nappaa kärpäsen
+K|sheep|Lammas määkii
+K|rabbit|Pupu syö porkkanaa
+K|cat|Kissa venyttelee
+K|sitting-dog|Koira heiluttaa häntää
+K|chicken|Kana nokkii
+K|bear-head|Karhu herää talviunilta
+K|squirrel|Orava kerää käpyjä
+K|duck|Ankkajono
+K|owl|Pöllö huhuilee
+K|snake|Käärme sihisee
+K|fox|Kettu ja kana
+K|kangaroo|Kenguru ja poikanen
+K|rocket|Raketti nousee
+K|steam-locomotive|Juna tunneliin
+K|airplane|Lentokone laskeutuu
+K|snowman|Lumiukko kävelee
+K|ice-skate|Kaatuva luistelija
+K|bubbles|Kuplavesi
+K|balloons|Ilmapallo puhkeaa
+K|toothbrush|Hampaiden pesu vauhdilla
+K|sleepy|Väsynyt karhu
+K|crown|Prinssi tanssii
+K|ghost|Pikkukummitus
+A|steering-wheel|Parkkipaikan etsiminen|i
+A|smartphone|Videopuhelu|i
+A|laptop|Tietokone jumittaa|i
+A|coffee-cup|Liian kuuma kahvi|i
+A|newspaper|Ristikko|i
+A|shopping-cart|Kaupan jono
+A|cooking-pot|Ylikiehuva kattila
+A|broom|Imurin kanssa tanssi
+A|car-wheel|Auton työntäminen
+A|key|Lukossa oleva auto
+A|hand-saw|Laudan sahaaminen
+A|paint-brush|Taulun maalaaminen
+A|fishing-pole|Kalan karkaaminen
+A|golf-flag|Golfpallon etsiminen
+A|weight-lifting-up|Kuntosalilla|i
+A|wood-pile|Puiden kantaminen
+A|sewing-needle|Langan pujottaminen|i
+A|scissors|Hiusten leikkaus
+A|baby-face|Vaipanvaihto
+A|alarm-clock|Myöhässä töistä
+M|soccer-ball|Maalin tuuletus
+M|hockey|Salibandy
+M|tennis-racket|Pöytätennis
+M|bowling-pin|Kaato keilauksessa
+M|jumping-rope|Narun pyöritys
+M|skis|Mäkihyppy
+M|ice-skate|Pirueetti
+M|horse-head|Esteratsastus
+M|swimfins|Sukeltaminen
+M|surf-board|Aallon odotus
+M|camping-tent|Telttaretki|i
+M|campfire|Tulen sytytys|i
+M|mountain-climbing|Kiipeilyseinä
+M|magic-hat|Katoamistemppu
+M|clown|Banaanin päällä liukastuminen
+M|juggler|Kolme palloa ilmassa
+M|vintage-robot|Robotti juhlissa
+M|ghost|Kummitustalo
+M|dinosaur-rex|Dinosauruksen karjaisu
+M|sunflower|Kukan kasvaminen
+M|snowing|Ensilumi
+M|umbrella|Sateessa juoksu
+M|ice-cream-cone|Jäätelö putoaa
+M|pizza-slice|Pizzan heittely
+M|popcorn|Romanttinen elokuva|i
+M|microphone|Laulukilpailu
+M|drum|Marssiorkesteri
+M|guitar|Serenadi
+M|photo-camera|Muotokuva|i
+M|mirror-mirror|Hiusten laitto|i
 `;
 
 export const SUTKAUS_RIVIT = `
@@ -1640,6 +1777,68 @@ Mitä vaari sanoo tietokoneelle?
 Mitä löytyy lumiukon taskusta?
 Keksi nimi sammakon ravintolalle
 Mistä hiekkalaatikon ämpäri haaveilee?
+Mitä tapahtuu, kun koira saa puhelimen?
+Huonoin mahdollinen nimi ravintolalle Kuussa
+Mitä vaari tekisi, jos hän olisi robotti?
+Mitä löytyy maailman sotkuisimmasta laatikosta?
+Mitä lohikäärme ostaa apteekista?
+Uusi nimi suklaalevylle, jota ei kukaan halua
+Mitä kummitus pyytää joululahjaksi?
+Mitä kaukosäädin näkee sohvan alla?
+Mitä tapahtuu, jos pingviini lähtee lomalle Afrikkaan?
+Huonoin mahdollinen jäätelön nimi
+Mitä peikot leikkivät?
+Mitä possu kirjoittaa päiväkirjaansa?
+Mitä hiiri sanoo, kun se löytää juustovuoren?
+Uusi taito, jonka haluaisit robotille opettaa
+Mitä tapahtuu, jos kaikki kengät katoavat yhtä aikaa?
+Mitä sinä myisit kirpputorilla avaruusolennoille?
+Huonoin nimi koululle
+Mitä jänis näkee unessaan?
+Mitä kirahvi syö aamupalaksi?
+Mitä lumiukko kertoo lapsilleen?
+Mitä tapahtuu, jos kissa saa supervoiman?
+Uusi sääntö jalkapalloon
+Mitä mummo tekee, kun kukaan ei katso?
+Mitä löytyy merirosvon jääkaapista?
+Mitä kenguru pakkaa pussiinsa lomalle?
+Mitä tapahtuu, kun kana munii kultamunan kaupassa?
+Huonoin hetki soittaa ovikelloa
+Mitä vuohi tekee kirjastossa?
+Mitä jättiläinen kirjoittaa ostoslistaan?
+Uusi juoma, jota myydään vain sateella
+Mitä tapahtuu, jos puhut lehmälle englantia?
+Mitä tonttu tekee, kun se eksyy?
+Mitä löytyy maailman suurimmasta sukasta?
+Mitä etana tekee lomalla?
+Mitä hevonen ajattelee, kun se katsoo televisiota?
+Huonoin mahdollinen koriste kakkuun
+Mitä tapahtuu, kun pöllö menee aamuvuoroon?
+Uusi nimi metsälle
+Mitä hammasharja haaveilee?
+Mitä tapahtuu, kun lattia muuttuu laavaksi?
+Mitä lohikäärme laulaa suihkussa?
+Huonoin mahdollinen kotitehtävä
+Mitä ankka sanoo lääkärissä?
+Mitä vaarin vanha auto kertoisi, jos osaisi puhua?
+Uusi keksintö, joka ratkaisee sotkuisen huoneen
+Mitä tapahtuu, jos kaikki sanat vaihtuvat lauluksi?
+Mitä nalle tekee yöllä?
+Mitä susi sanoo, kun se on kohtelias?
+Huonoin paikka säilyttää jäätelöä
+Mitä robotti haluaa olla isona?
+Mitä löytyy kuun kellarista?
+Mitä tapahtuu, jos puut alkavat kävellä?
+Uusi nimi juhannukselle
+Mitä mustekala tekee kahdeksalla sukalla?
+Mitä kissa sanoisi omistajalleen, jos se saisi sanoa yhden lauseen?
+Huonoin asia sanoa hääpuheessa
+Mitä lammas laulaa?
+Mitä tapahtuu, jos sataa karkkia?
+Mitä pyykkikori ajattelee?
+Mitä prinsessa tekee arkipäivänä?
+*Mitä Joulupukin porot tekevät kesällä?
+*Mitä tonttu laittaa omaan joulusukkaansa?
 `;
 
 export const LAUSE_RIVIT = `
@@ -1965,6 +2164,68 @@ Jos osaisin puhua kasveille, kysyisin ____
 Pidän eniten vaatteista, joissa on ____
 Jos voisin muuttaa yhden säännön lempipelissäni, ____
 Jos saisin oman tv-ohjelman, siinä ____
+Jos minulla olisi oma vuori, sen nimi olisi ____
+Paras ääni aamulla on ____
+Jos eläimet osaisivat puhua, kysyisin ensin ____
+Jos saisin viedä kouluun tai töihin yhden eläimen, se olisi ____
+Iltaisin tykkään ____
+Jos olisin keksijä, ensimmäinen keksintöni olisi ____
+Jos saisin muuttaa yhden laulun sanat, ____
+Paras paikka katsella tähtiä on ____
+Jos voisin valita oman supervoiman, se olisi ____
+Jos saisin rakentaa oman huvipuiston, siellä olisi ____
+Jos olisin kirjailija, kirjoittaisin kirjan ____
+Jos olisin lumiukko, toivoisin ____
+Paras tapa kuluttaa lauantaiaamu on ____
+Jos voisin puhua tulevaisuuden itselleni, sanoisin ____
+Jos saisin maalata minkä tahansa, maalaisin ____
+Jos voisin keksiä uuden eläimen, sillä olisi ____
+Tykkään kuunnella, kun joku ____
+Jos minulla olisi rajattomasti aikaa, ____
+Jos kodissamme olisi liukumäki, se menisi ____
+Kesäloman paras hetki on ____
+Paras ruoka retkellä on ____
+Jos voisin oppia soittamaan heti, soittaisin ____
+Jos olisin säätiedottaja, ennustaisin huomiseksi ____
+Jos saisin keksiä uuden leikin, sen nimi olisi ____
+Jos voisin muuttaa yhden eläimen värin, ____
+Jos saisin olla kapteeni, laivani nimi olisi ____
+Jos minulla olisi taikasauva, ____
+Hauskin asia talvessa on ____
+Jos saisin valita kaikille saman harrastuksen, se olisi ____
+Paras tapa saada toinen nauramaan on ____
+Jos voisin asua missä tahansa kirjassa, asuisin ____
+Jos voisin vaihtaa yhden asian koulussa tai töissä, ____
+Jos olisin eläintarhan johtaja, ____
+Jos saisin pitää yhden kesäpäivän ikuisesti, ____
+Jos minusta tulisi kuningas tai kuningatar, ensimmäiseksi ____
+Kun tulen kotiin, haluan nähdä ____
+Jos voisin muuttaa yhden asian maailmassa, ____
+Jos olisin taikuri, kadottaisin ____
+Lempipaikkani mummolassa on ____
+Jos saisin valita koko perheelle lemmikin, se olisi ____
+Jos voisin muuttua yhdeksi päiväksi esineeksi, olisin ____
+Jos saisin uuden huoneen, sen väri olisi ____
+Paras tapa juhlia kevättä on ____
+Jos keksisin uuden pullan, sen täyte olisi ____
+Jos saisin olla puoli tuntia näkymätön, ____
+Jos voisin lähettää postikortin kenelle tahansa, lähettäisin ____
+Paras metsäretken eväs on ____
+Jos joutuisin autiolle saarelle, rakentaisin ensin ____
+Jos saisin keksiä uuden joukkueen nimen, se olisi ____
+Jos voisin asua eläimen kodissa, valitsisin ____
+Jos voisin herätä huomenna taitavana jossain, se olisi ____
+Paras asia sateessa on ____
+Jos olisin puu, olisin ____
+Jos saisin keksiä uuden sanan, se tarkoittaisi ____
+Jos saisin valita, joka päivä olisi ____
+Jos voisin ottaa kuvan mistä tahansa, kuvaisin ____
+Lempipaikkani kodissamme on ____
+Jos saisin pitää yhden asian salaisuutena ikuisesti, se olisi ____
+Jos voisin keksiä uuden juhlaperinteen, ____
+Jos saisin valita tämän illan pelin, valitsisin ____
+*Jos saisin keksiä uuden joululaulun, se kertoisi ____
+*Joulusukkaan toivoisin ____
 `;
 
 /** kartta | kuva | nimi | leveysaste | pituusaste | vihje */
@@ -2200,7 +2461,6 @@ maailma|snowing|Nuuk|64.18|-51.72|Grönlannin vasemmalla rannikolla.
 /** kysymys | yksikkö | vastaus | liukusäätimen yläraja */
 export const LAHIN_RIVIT = `
 Montako minuuttia on yhdessä vuorokaudessa?|minuuttia|1440|5000
-Montako sekuntia on yhdessä tunnissa?|sekuntia|3600|10000
 Montako tuntia on yhdessä viikossa?|tuntia|168|500
 Montako pelaajaa on jalkapallo-ottelussa kentällä yhtä aikaa?|pelaajaa|22|60
 Montako senttiä korkealla koripallokori on?|cm|305|1000
@@ -2214,35 +2474,21 @@ Montako metriä pitkä oli Titanic?|m|269|1000
 Montako metriä korkea on Lontoon Big Benin torni?|m|96|400
 Montako metriä korkea on Vapaudenpatsas jalustoineen?|m|93|400
 Montako palaa on tavallisessa dominopelissä?|palaa|28|100
-Montako sormea on yhteensä kymmenellä ihmisellä?|sormea|100|300
-Montako jalkaa on yhteensä kymmenellä koiralla?|jalkaa|40|120
 Montako lonkeroa on yhteensä kolmella mustekalalla?|lonkeroa|24|80
-Montako päivää on karkausvuodessa?|päivää|366|1000
 Montako värillistä ruutua on Rubikin kuutiossa?|ruutua|54|200
-Montako metriä pitkä on olympiauima-allas?|m|50|200
 Montako senttiä leveä on jalkapallomaali?|cm|732|2000
 Montako senttiä leveä on jääkiekkomaali?|cm|183|600
 Montako grammaa painaa miesten keihäs?|g|800|3000
 Montako maitohammasta lapsella on, kun kaikki ovat puhjenneet?|hammasta|20|60
-Montako minuuttia kestää jalkapallo-ottelun varsinainen peliaika?|minuuttia|90|240
 Montako ruutua on Monopoly-laudan reunalla?|ruutua|40|120
 Montako vuotta kesti satavuotinen sota?|vuotta|116|300
-Montako millimetriä on yhdessä metrissä?|mm|1000|5000
-Montako viikkoa on kahdessa vuodessa?|viikkoa|104|300
-Montako kiloa painaa 20 litraa vettä?|kg|20|100
-Montako kuukautta on kymmenessä vuodessa?|kuukautta|120|500
-Montako pyörää on yhteensä 15 polkupyörässä?|pyörää|30|100
-Montako munaa on viidessä kymmenen munan kennossa?|munaa|50|150
 Minkä ikäisenä Mozart kuoli?|vuotiaana|35|100
-Montako astetta on täydessä ympyrässä?|astetta|360|1000
-*Montako piparia on neljällä pellillä, jos yhdelle mahtuu 24?|piparia|96|300
 Montako sekuntia on yhdessä vuorokaudessa?|sekuntia|86400|300000
 Montako tuntia on tavallisessa vuodessa, jossa on 365 päivää?|tuntia|8760|20000
 Montako kieltä on suuressa konserttiharpussa?|kieltä|47|150
 Paljonko ovat yhden nopan kaikki silmäluvut yhteensä?|silmää|21|60
 Mikä on suurin pistemäärä, jonka kolmella tikalla voi saada dartsissa?|pistettä|180|600
 Mikä on paras mahdollinen tulos yhdessä keilasarjassa?|pistettä|300|1000
-Montako reikää on täydellä golfkierroksella?|reikää|18|60
 Montako jäsenmaata YK:ssa on?|maata|193|500
 Montako itsenäistä valtiota on Afrikassa?|valtiota|54|150
 Montako jäsenmaata Euroopan unionissa on?|maata|27|80
@@ -2259,10 +2505,7 @@ Montako astetta kuuma Auringon pinta suunnilleen on?|astetta|5500|20000
 Montako kilometriä valo kulkee yhdessä sekunnissa?|km|299792|1000000
 Montako metriä ääni kulkee ilmassa yhdessä sekunnissa?|m|343|1000
 Montako jalkaa on yhteensä seitsemällä hämähäkillä?|jalkaa|56|200
-Montako jalkaa on yhteensä kahdellatoista kanalla?|jalkaa|24|100
 Montako päivää kana hautoo muniaan ennen kuin tiput kuoriutuvat?|päivää|21|90
-Montako sormea ja varvasta on yhteensä neljällä ihmisellä?|kappaletta|80|300
-Paljonko saadaan, kun lasketaan yhteen luvut yhdestä kymmeneen?|yhteensä|55|200
 Paljonko on, kun laskee yhteen kaikki luvut yhdestä sataan?|yhteensä|5050|15000
 Montako runoa on Kalevalassa?|runoa|50|150
 Montako säettä on Kalevalassa?|säettä|22795|60000
@@ -2278,29 +2521,17 @@ Montako senttiä on miesten korkeushypyn maailmanennätys?|cm|245|600
 Montako senttiä on miesten pituushypyn maailmanennätys?|cm|895|2500
 Montako metriä pitkä on jääkiekkokaukalo?|m|60|200
 Montako metriä pitkä on koripallokenttä?|m|28|100
-Montako nappulaa shakkilaudalla on pelin alussa?|nappulaa|32|100
 Montako palloa lottokoneessa on arvonnan alussa?|palloa|40|100
 Montako grammaa painoi puhelin Nokia 3310?|g|133|500
-Montako kahden euron kolikkoa tarvitaan 50 euroon?|kolikkoa|25|100
-Kuusi pizzaa leikataan jokainen kahdeksaan palaan. Montako palaa tulee?|palaa|48|150
-Montako päivää on kesä-, heinä- ja elokuussa yhteensä?|päivää|92|300
 Montako metriä on yksi merimaili?|m|1852|5000
 Montako metriä korkea on Japanin Fuji-vuori?|m|3776|10000
 Montako Maan vuorokautta kestää vuosi Marsissa?|vuorokautta|687|2000
 Montako sekuntia Auringon valolta kestää tulla Maahan?|sekuntia|499|2000
 Montako korttia on Uno-pakassa?|korttia|108|300
-*Montako luukkua on yhteensä kolmessa 24 luukun joulukalenterissa?|luukkua|72|300
-Montako sekuntia on puolessa tunnissa?|sekuntia|1800|6000
 Montako minuuttia on yhdessä viikossa?|minuuttia|10080|30000
-Montako tuntia on 30 päivässä?|tuntia|720|2000
-Montako päivää on kolmessa tavallisessa vuodessa?|päivää|1095|3000
-Montako kuukautta on 25 vuodessa?|kuukautta|300|1000
-Montako jalkaa on yhteensä kolmella hevosella ja kahdella kanalla?|jalkaa|16|60
-Montako siipeä on yhteensä 12 perhosella?|siipeä|48|150
 Montako särmää kuutiolla on?|särmää|12|40
 Montako ruutua sudokussa on?|ruutua|81|250
 Montako nappulaa tammilaudalla on pelin alussa?|nappulaa|24|80
-Montako pientä kuutiota on täydessä 3 × 3 × 3 -kuutiossa?|kuutiota|27|100
 Montako pistettä yatzy-pelissä saa yatzysta?|pistettä|50|150
 Montako numeroitua keilaa mölkyssä on?|keilaa|12|40
 Montako pelaajaa joukkueesta on lentopallokentällä yhtä aikaa?|pelaajaa|6|20
@@ -2314,17 +2545,13 @@ Montako kieltä on perinteisessä pienessä kanteleessa?|kieltä|5|20
 Minkä ikäinen Harry Potter on aloittaessaan Tylypahkassa?|vuotta|11|50
 Montako tähteä on EU:n lipussa?|tähteä|12|50
 Montako tähteä Otavassa on?|tähteä|7|30
-Montako planeettaa aurinkokunnassa on?|planeettaa|8|30
 Montako kilometriä on Maan läpimitta?|km|12742|40000
 Missä lämpötilassa vesi kiehuu fahrenheitasteina?|°F|212|500
 Montako luuta on yhdessä kädessä ranne mukaan lukien?|luuta|27|80
 Montako litraa verta aikuisella suunnilleen on?|litraa|5|20
 Montako kromosomia ihmisellä on?|kromosomia|46|150
 Montako silmää useimmilla hämähäkeillä on?|silmää|8|30
-Montako kyttyrää on yhteensä kahdella kamelilla ja kolmella dromedaarilla?|kyttyrää|7|30
 Montako päivää kissa suunnilleen odottaa poikasiaan?|päivää|65|200
-Montako jalkaa on yhteensä kahdella pingviinillä, kolmella kissalla ja hämähäkillä?|jalkaa|24|100
-Montako maata rajautuu Suomeen maarajalla?|maata|3|20
 Montako kilometriä on Helsingistä Tallinnaan linnuntietä suunnilleen?|km|80|300
 Montako kilometriä pitkä on Suomen ja Venäjän raja suunnilleen?|km|1340|4000
 Montako saarta Suomessa virallisesti on?|saarta|178947|600000
@@ -2344,14 +2571,6 @@ Montako ihmistä on kävellyt Kuussa?|ihmistä|12|50
 Montako teelusikallista on yhdessä ruokalusikallisessa?|teelusikallista|3|10
 Montako millilitraa on yksi ruokalusikallinen?|ml|15|50
 Montako erilaista eurokolikkoa on?|kolikkoa|8|30
-Montako 50 sentin kolikkoa on 20 eurossa?|kolikkoa|40|150
-Paljonko on 13 kertaa 13?|yhteensä|169|500
-Paljonko on 1 000 miinus 375?|jäljellä|625|2000
-Paljonko on puolet luvusta 250?|puolikas|125|400
-Paljonko on kolmasosa luvusta 99?|kolmasosa|33|100
-Montako sekuntia on kahdessa ja puolessa minuutissa?|sekuntia|150|500
-Montako minuuttia on kolmessa ja puolessa tunnissa?|minuuttia|210|600
-Montako päivää on tammi- ja helmikuussa yhteensä tavallisena vuonna?|päivää|59|200
 Montako vokaalia suomen kielessä on?|vokaalia|8|20
 Montako sijamuotoa suomen kielessä tavallisesti lasketaan olevan?|sijamuotoa|15|50
 Montako numeroitua sinfoniaa Sibelius sävelsi?|sinfoniaa|7|20
@@ -2365,31 +2584,7 @@ Montako mahaa lehmällä on?|mahaa|4|10
 Montako vuotta Halleyn komeetan käyntien välillä suunnilleen on?|vuotta|76|200
 Montako minuuttia avaruusasemalla kestää kiertää Maa suunnilleen?|minuuttia|90|300
 Montako kirjainta on sanassa lentokone­suihku­turbiini­moottori­apu­mekaanikko­ali­upseeri­oppilas?|kirjainta|61|200
-Montako desilitraa on kahdessa ja puolessa litrassa?|dl|25|100
-Montako grammaa on puolessatoista kilossa?|g|1500|5000
-Montako senttiä on kolmessa ja puolessa metrissä?|cm|350|1000
-Montako metriä on kahdessa kilometrissä?|m|2000|6000
-Montako sormea on yhteensä yhdellätoista ihmisellä?|sormea|110|300
-Montako pyörää on yhteensä kolmessa autossa ja neljässä polkupyörässä?|pyörää|20|80
-Montako jalkaa on yhteensä viidellä tuolilla, joissa jokaisessa on neljä jalkaa?|jalkaa|20|80
-Montako kättä on yhteensä 23 ihmisellä?|kättä|46|150
-Paljonko on 7 kertaa 8?|yhteensä|56|200
-Paljonko on 12 kertaa 25?|yhteensä|300|1000
-Paljonko on 100 jaettuna neljällä?|tulos|25|100
 Paljonko on 2 potenssiin 10?|tulos|1024|3000
-Montako tuntia on kahdessa viikossa?|tuntia|336|1000
-Montako minuuttia on 24 tunnissa ja 10 minuutissa?|minuuttia|1450|5000
-Montako sekuntia on 10 minuutissa?|sekuntia|600|2000
-Montako ruutua on 8 × 8 -ruudukon reunoilla?|ruutua|28|100
-Montako pistettä on yhteensä kahdessa nopassa, joissa molemmissa on kuutonen?|pistettä|12|40
-Montako korttia jää pakkaan, kun neljälle jaetaan 7 korttia ilman jokereita?|korttia|24|80
-Montako munaa on kahdessa tusinassa?|munaa|24|100
-Montako vuotta on kolmessa vuosikymmenessä?|vuotta|30|100
-Montako vuotta on kahdessa vuosisadassa?|vuotta|200|600
-Montako kuukautta on kolmessa vuodessa ja kolmessa kuukaudessa?|kuukautta|39|150
-Montako viikkoa on 91 päivässä?|viikkoa|13|50
-Montako päivää on 40 viikossa?|päivää|280|1000
-Montako litraa on 3 000 millilitrassa?|litraa|3|20
 *Montako poroa vetää Joulupukin rekeä ilman Petteriä?|poroa|8|30
 Montako itsenäistä valtiota Pohjoismaihin kuuluu?|valtiota|5|20
 Montako osavaltiota Saksassa on?|osavaltiota|16|60
@@ -2397,6 +2592,49 @@ Montako kantonia Sveitsissä on?|kantonia|26|80
 Montako tähteä Kiinan lipussa on?|tähteä|5|20
 Montako raitaa Yhdysvaltain lipussa on?|raitaa|13|50
 Montako numeroitua lohkoa tikkataulun kehällä on?|lohkoa|20|60
+Montako vuotta oli Titanicin uppoamisesta Suomen itsenäistymiseen?|vuotta|5|30
+Montako vuotta vanha Suomi oli Helsingin olympialaisissa 1952?|vuotta|35|100
+Montako vuotta oli talvisodan alusta ensimmäiseen kuukävelyyn?|vuotta|30|100
+Montako vuotta oli Berliinin muurin murtumisesta euron tuloon Suomeen?|vuotta|13|50
+Montako pistettä on nopan vastakkaisilla sivuilla aina yhteensä?|pistettä|7|20
+Montako asukasta Ahvenanmaalla on suunnilleen?|asukasta|30000|100000
+Montako kilometriä on Finlandia-hiihdon perinteinen matka?|km|62|200
+Montako vuotta Mauno Koivisto oli presidenttinä?|vuotta|12|50
+Montako munaa kana munii vuodessa suunnilleen?|munaa|300|1000
+Montako metriä pitkäksi sinivalas voi kasvaa suunnilleen?|m|30|100
+Montako hiusta ihmisen päässä on suunnilleen?|hiusta|100000|500000
+Montako kuntaa Ahvenanmaalla on?|kuntaa|16|60
+Montako osavaltiota Australiassa on?|osavaltiota|6|30
+Montako provinssia Kanadassa on?|provinssia|10|40
+Montako tähteä Australian lipussa on?|tähteä|6|30
+Montako pelaajaa pesäpallojoukkueesta on kentällä ulkovuorossa?|pelaajaa|9|30
+Montako erää miesten Grand Slam -tennisottelussa voidaan enintään pelata?|erää|5|20
+Montako senttiä on naisten pituushypyn maailmanennätys?|cm|752|2000
+Montako täyttä metriä on miesten keihäänheiton maailmanennätys?|m|98|300
+Montako kilometriä Tour de Francessa ajetaan suunnilleen?|km|3500|10000
+Montako kilometriä on Ruotsin Vasaloppet-hiihto?|km|90|300
+Montako asukasta Islannissa on suunnilleen?|asukasta|390000|1000000
+Montako asukasta Lapissa on suunnilleen?|asukasta|177000|500000
+Montako asukasta Helsingissä on suunnilleen?|asukasta|680000|2000000
+Montako asukasta Suomessa on suunnilleen?|asukasta|5600000|20000000
+Montako kilometriä on linnuntietä Helsingistä Pariisiin suunnilleen?|km|1900|6000
+Montako astetta on Suomen lämpimin mitattu lämpötila?|astetta|37|80
+Montako päivää kaamos kestää Utsjoella suunnilleen?|päivää|50|200
+Montako saunaa Suomessa on suunnilleen?|saunaa|3000000|10000000
+Montako kiloa kahvia suomalainen juo vuodessa suunnilleen?|kg|10|50
+Montako kilometriä tunnissa Pendolino ajaa Suomessa enimmillään?|km/h|220|600
+Montako minuuttia elokuva Titanic kestää?|minuuttia|195|500
+Montako jaksoa 1990-luvun Muumi-animaatiosarjassa on?|jaksoa|104|300
+Montako Harry Potter -elokuvaa on tehty?|elokuvaa|8|30
+Montako merkkiä suomalaisessa henkilötunnuksessa on?|merkkiä|11|40
+Montako numeroa suomalaisessa postinumerossa on?|numeroa|5|20
+Montako merkkiä tavallisessa suomalaisessa rekisterikilvessä on?|merkkiä|6|20
+Montako kertaa Suomi on voittanut miesten jääkiekon maailmanmestaruuden vuoteen 2025 mennessä?|kertaa|4|20
+Montako ottelua on jalkapallon MM-kisoissa 2026?|ottelua|104|300
+Montako maata osallistuu jalkapallon MM-kisoihin 2026?|maata|48|150
+Montako kilometriä on Suomen ja Ruotsin raja suunnilleen?|km|600|2000
+Montako kilometriä on Suomen ja Norjan raja suunnilleen?|km|730|2000
+Montako asukasta on Utsjoen kunnassa suunnilleen?|asukasta|1200|5000
 `;
 
 /** kasi | sormet | osoita | ilme  — kuva — tehtävä */
@@ -2565,7 +2803,6 @@ osoita|microphone|Osoita sitä, joka laulaa kauneimmin
 osoita|dice-six-faces-five|Osoita sitä, joka ei kestä hävitä
 osoita|broom|Osoita sitä, joka siivoaa mieluiten
 osoita|cookie|Osoita sitä, joka leipoo parhaat leivonnaiset
-osoita|sleepy|Osoita sitä, joka nukahtaa ensimmäisenä
 osoita|rocket|Osoita sitä, joka keksii hulluimmat ideat
 osoita|sun|Osoita sitä, joka on aina hyvällä tuulella
 osoita|treasure-map|Osoita sitä, joka eksyisi helpoimmin
@@ -2578,7 +2815,7 @@ osoita|soccer-ball|Osoita sitä, joka on paras urheilussa
 osoita|phone|Osoita sitä, joka vastaa aina puhelimeen
 osoita|clown|Osoita sitä, joka saa kaikki nauramaan
 osoita|campfire|Osoita sitä, joka pärjäisi metsässä
-osoita|ice-cream-cone|Osoita sitä, joka söisi jäätelöä joka päivä
+osoita|ice-cream-cone|Osoita sitä, joka jaksaisi kävellä pisimmälle
 ilme|ghost|Tee ilme, kun kuulet oudon äänen yöllä
 ilme|present|Tee ilme, kun avaat ihanan lahjan
 ilme|lemon|Tee ilme, kun juot liian hapanta mehua
@@ -2599,6 +2836,46 @@ ilme|crown|Tee ilme, kun sinut kruunataan
 ilme|broccoli|Tee ilme, kun lautaselle tulee lisää kasviksia
 *kasi|santa-hat|Nosta käsi, jos olet nähnyt tontun ikkunan takana
 *sormet|pine-tree|Näytä sormilla, kuinka paljon odotat joulua
+kasi|mountains|Nosta käsi, jos olet käynyt tunturin huipulla
+kasi|canoe|Nosta käsi, jos olet melonut kanootilla
+kasi|book-pile|Nosta käsi, jos luet nyt jotain kirjaa
+kasi|ice-cream-cone|Nosta käsi, jos söit tänään jotain makeaa
+kasi|alarm-clock|Nosta käsi, jos nukahdit eilen ennen kymmentä
+kasi|guitar|Nosta käsi, jos olet tanssinut tänään
+kasi|horse-head|Nosta käsi, jos olet pelännyt isoa eläintä
+kasi|steam-locomotive|Nosta käsi, jos olet matkustanut yöjunalla
+kasi|rocket|Nosta käsi, jos olet nähnyt tähdenlennon
+kasi|snowman|Nosta käsi, jos olet tehnyt lumilyhdyn
+kasi|cookie|Nosta käsi, jos olet syönyt keksin keskeltä ensin
+kasi|phone|Nosta käsi, jos olet nauranut niin, että vatsaan sattui
+kasi|present|Nosta käsi, jos olet unohtanut jonkun syntymäpäivän
+kasi|sun|Nosta käsi, jos olet nähnyt auringonnousun tänä vuonna
+kasi|fishing-pole|Nosta käsi, jos olet pilkkinyt
+kasi|ghost|Nosta käsi, jos olet säikähtänyt omaa peilikuvaasi
+kasi|tooth|Nosta käsi, jos olet käynyt hammaslääkärissä tänä vuonna
+kasi|dutch-bike|Nosta käsi, jos olet kaatunut potkulaudalla tai pyörällä tänä vuonna
+sormet|book-pile|Näytä sormilla, montako satua osaat ulkoa
+sormet|pizza-slice|Näytä sormilla, kuinka paljon pidät pizzasta
+sormet|snowing|Näytä sormilla, kuinka paljon pidät lumesta
+sormet|sun|Näytä sormilla, kuinka paljon pidät helteestä
+sormet|ghost|Näytä sormilla, kuinka paljon pidät kauhutarinoista
+sormet|microphone|Näytä sormilla, kuinka monta laulua osaat ulkoa
+sormet|horse-head|Näytä sormilla, montako eläintä haluaisit kotiin
+sormet|cooking-pot|Näytä sormilla, kuinka hyvä kokki olet
+sormet|dice-six-faces-five|Näytä sormilla, kuinka paljon pidät lautapeleistä
+sormet|alarm-clock|Näytä sormilla, monelta heräsit tänään
+osoita|guitar|Osoita sitä, joka tanssii parhaiten
+osoita|book-pile|Osoita sitä, joka tietää eniten
+osoita|sitting-dog|Osoita sitä, joka saisi koiran tottelemaan
+osoita|cookie|Osoita sitä, joka syö eniten karkkia
+osoita|rocket|Osoita sitä, josta tulee kuuluisa
+osoita|snowman|Osoita sitä, joka tykkää talvesta eniten
+osoita|sun|Osoita sitä, joka tykkää kesästä eniten
+ilme|chocolate-bar|Tee ilme, kun huomaat, että suklaa on loppu
+ilme|snowing|Tee ilme, kun lumipallo osuu niskaan
+ilme|tv|Tee ilme, kun elokuvan jännittävin kohta alkaa
+ilme|present|Tee ilme, kun saat lahjaksi jotain outoa
+ilme|dice-six-faces-five|Tee ilme, kun heität kuutosen
 `;
 
 /** Kuka meistä… Vain kilttejä väitteitä: kenenkään ulkonäköä, rahoja tai virheitä ei kommentoida. */
@@ -2910,6 +3187,107 @@ saisi vauvan nukahtamaan?
 nauraisi kovimmin elokuvateatterissa?
 kantaisi eniten kauppakasseja kerralla?
 rakentaisi korkeimman korttitalon?
+olisi paras aarteenetsijä?
+kertoisi parhaan tarinan omasta lapsuudestaan?
+olisi hyvä opettaja dinosauruksille?
+saisi pandan nauramaan?
+osaisi parhaiten matkia eläimiä?
+lähtisi ensimmäisenä seikkailuun aarrekartan perässä?
+osaisi sytyttää saunan parhaiten?
+olisi paras kartanpiirtäjä?
+istuisi pisimpään pilkillä?
+syöttäisi kaikki naapurin linnut?
+pukeutuisi juhliin verkkareissa?
+tietäisi kaikki tähtikuviot?
+olisi paras kertomaan kummitusjuttuja?
+saisi kaikki tanssimaan?
+keksisi parhaan salakielen?
+olisi paras vahtimaan vauvaa?
+osaisi vaihtaa rengasta?
+löytäisi aina tien mummolaan?
+keksisi uuden lautapelin?
+ottaisi kotiin löytökissan?
+pitäisi kiinni aikataulusta?
+ottaisi aina toisen annoksen?
+lukisi ääneen hassuimmalla äänellä?
+olisi paras ajamaan bussia?
+osaisi laittaa letit?
+istuisi ensimmäisenä aamupalapöydässä?
+oppisi uuden kielen nopeimmin?
+voittaisi minigolfissa?
+olisi hyvä uutisten sääennustaja?
+juoksisi kesällä paljain jaloin?
+keräisi kaikki kävyt metsästä?
+löytäisi taskustaan jotain yllättävää?
+huomaisi ensimmäisenä, jos kakku puuttuu?
+jaksaisi kuunnella pisimpään?
+päättäisi aina, mitä syödään?
+saisi kissan tulemaan syliin?
+tekisi parhaat kesäjuomat?
+olisi hyvä metsänvartija?
+heittäisi parhaan lumipallon?
+olisi paras lohikäärmeen kouluttaja?
+uskaltaisi koskea mustekalaan?
+olisi tarkin palapelin kokoaja?
+löytäisi neljäapilan ensimmäisenä?
+puhuisi aamulla eniten?
+puhuisi illalla eniten?
+olisi rauhallisin hätätilanteessa?
+osaisi neuloa sukan?
+osaisi rakentaa kanakopin?
+olisi paras karaokessa?
+nauraisi kovimmin sarjakuville?
+ottaisi mieluiten päiväunet sohvalla?
+olisi hyvä kapteeni purjeveneelle?
+pelastaisi kaikki ötökät ikkunasta ulos?
+tekisi suurimman lumipallon?
+olisi hyvä maatilan isäntä tai emäntä?
+saisi kaikki syömään pinaattia?
+pystyisi olemaan hiljaa minuutin?
+kertoisi saman vitsin kolmesti?
+voittaisi pullan syöntikilpailun?
+istuttaisi suurimman kasvimaan?
+selviäisi parhaiten keskiaikaisessa linnassa?
+osaisi lypsää lehmän?
+pitäisi parhaan puheen synttäreillä?
+ottaisi hauskimman selfien?
+löytäisi kaupasta aina parhaat tarjoukset?
+saisi aina parhaan paikan jonossa?
+muistaisi kaikkien lempivärit?
+hymyilisi kuvassa silmät kiinni?
+nukkuisi teltassa mieluiten?
+olisi paras robottien rakentaja?
+olisi hyvä kirjastonhoitaja?
+löytäisi kadonneen sukan?
+osaisi pelata shakkia parhaiten?
+lähtisi mukaan kuumailmapalloon?
+arvaisi elokuvan lopun etukäteen?
+näyttäisi kuvissa aina yllättyneeltä?
+hyppäisi ensimmäisenä trampoliinille?
+olisi paras eläinten nimeäjä?
+laulaisi kovimmin onnittelulaulun?
+pitäisi taskussaan aina karkkia?
+olisi paras parturi?
+osaisi kertoa, mitä pilvissä näkyy?
+keksisi parhaan juhlateeman?
+olisi hyvä avaruusaseman komentaja?
+tietäisi parhaiten, mikä on totta ja mikä tarua?
+keksisi lautapeliin omat säännöt?
+eksyisi ostoskeskuksessa?
+tekisi pisimmän lumiukon?
+olisi paras pitkän matkan uimari?
+viettäisi päivän mieluiten kirjastossa?
+olisi hauskin sarjakuvahahmo?
+tunnistaisi linnut laulusta?
+tietäisi eniten autoista?
+tietäisi eniten eläimistä?
+pärjäisi parhaiten viikinkiretkellä?
+ratsastaisi kamelilla?
+voittaisi kärrynpyöräkilpailun?
+asuisi mielellään puumajassa?
+nukahtaisi saunan lauteille?
+*arvaisi kaikki joululahjansa etukäteen?
+*laittaisi eniten jouluvaloja?
 `;
 
 /** alapää | yläpää */
@@ -3083,7 +3461,7 @@ Huono paikka tanssia|Hyvä paikka tanssia
 Kiusallinen|Ihana
 Tylsä esine|Hauska esine
 Pitkäikäinen|Lyhytikäinen
-Hyvä sisällä|Hyvä ulkona
+Kuuluu lattialle|Kuuluu kattoon
 Märkänä huono|Märkänä hyvä
 Hyvä pienenä|Hyvä isona
 Suloinen|Karmiva
@@ -3170,6 +3548,264 @@ Vaatii kärsivällisyyttä|Hoituu hetkessä
 Kuuluu satuihin|Kuuluu uutisiin
 Kotimaan matkalle|Ulkomaanmatkalle
 Hyvä ystävä|Huono ystävä
+Huono elokuva|Hyvä elokuva|-
+Huono laulu|Hyvä laulu|-
+Huono kirja|Hyvä kirja|-
+Huono lautapeli|Hyvä lautapeli|-
+Tylsä urheilulaji|Hauska urheilulaji|-
+Helppo urheilulaji|Vaikea urheilulaji|-
+Huono ammatti|Unelma-ammatti|-
+Huono lomakohde|Unelmien lomakohde|-
+Huono paikka asua|Hyvä paikka asua|-
+Ruma väri|Kaunis väri|-
+Huono jäätelömaku|Paras jäätelömaku|-
+Huono karkki|Paras karkki|-
+Huono aamupala|Paras aamupala|-
+Huono synttäriohjelma|Paras synttäriohjelma|-
+Huono piirretty|Paras piirretty|-
+Huono satuhahmo|Paras satuhahmo|-
+Pahis|Hyvis|-
+Pelottava hahmo|Suloinen hahmo|-
+Heikko supersankari|Vahva supersankari|-
+Huono lauantai-ilta|Täydellinen lauantai-ilta|-
+Huono kesäpäivä|Täydellinen kesäpäivä|-
+Huono talvipäivä|Täydellinen talvipäivä|-
+Huono nimi lohikäärmeelle|Hyvä nimi lohikäärmeelle|-
+Huono nimi robotille|Hyvä nimi robotille|-
+Huono nimi hevoselle|Hyvä nimi hevoselle|-
+Huono nimi laivalle|Hyvä nimi laivalle|-
+Huono bändin nimi|Hyvä bändin nimi|-
+Tylsä sana sanoa|Hauska sana sanoa|-
+Huono neuvo|Hyvä neuvo|-
+Huono vitsi|Hyvä vitsi|-
+Huono tapa herätä|Ihana tapa herätä|-
+Huono syy myöhästyä|Hyvä syy myöhästyä|-
+Huono hetki nauraa|Hyvä hetki nauraa|-
+Tylsä juhlapäivä|Paras juhlapäivä|-
+Ärsyttävä tapa|Suloinen tapa|-
+Pieni murhe|Iso murhe|-
+Pieni kommellus|Iso kommellus|-
+Fiksu eläin|Hölmö eläin|-
+Huono uimari|Hyvä uimari|-
+Tylsä harrastus|Hauska harrastus|-
+Helppo harrastus|Vaikea harrastus|-
+Halpa harrastus|Kallis harrastus|-
+Vanhanaikainen nimi|Moderni nimi|-
+Lyhyt sana|Pitkä sana|-
+Helppo sana|Vaikea sana|-
+Kaunis sana|Ruma sana|-
+Hauska eläin|Vakava eläin|-
+Pieni ongelma|Iso ongelma|-
+Vaatii rohkeutta|Ei vaadi rohkeutta|-
+Satua|Totta|-
+Myytti|Fakta|-
+Huono kahvileipä|Paras kahvileipä|-
+Lähellä Suomea|Kaukana Suomesta|-
+Kylmä maa|Lämmin maa|-
+Iso kaupunki|Pieni kylä|-
+Nopea tehdä|Hidas tehdä|-
+Helppo resepti|Vaikea resepti|-
+Arkiruoka|Juhlaruoka|-
+Lasten herkku|Aikuisten herkku|-
+Kesäruoka|Talviruoka|-
+Rauhallinen eläin|Villi eläin|-
+Helppo laulaa|Vaikea laulaa|-
+Helppo lausua|Vaikea lausua|-
+Huono taito hätätilanteessa|Hyvä taito hätätilanteessa|-
+Tylsä tehtävä|Mieluisa tehtävä|-
+Huono pelinimi|Hyvä pelinimi|-
+Huono tv-ohjelma|Hyvä tv-ohjelma|-
+Huono vuodenaika|Paras vuodenaika|-
+Huono viikonpäivä|Paras viikonpäivä|-
+Huono kellonaika|Paras kellonaika|-
+Huono kotityö|Paras kotityö|-
+Tylsä kouluaine|Paras kouluaine|-
+Helppo kouluaine|Vaikea kouluaine|-
+Huono tapa matkustaa|Paras tapa matkustaa|-
+Huono pihaleikki|Paras pihaleikki|-
+Huono lempinimi|Ihana lempinimi|-
+Huono tervehdys|Hyvä tervehdys|-
+Huono taikasana|Hyvä taikasana|-
+Huono salasana|Hyvä salasana|-
+Huono uusivuosilupaus|Hyvä uusivuosilupaus|-
+Huono iltasatu|Paras iltasatu|-
+Huono nukkumaanmenoaika|Hyvä nukkumaanmenoaika|-
+Ei kiinnosta ketään|Kiinnostaa kaikkia|-
+Pikkulapsen pelko|Aikuisen pelko|-
+Pieni ilo|Valtava ilo|-
+Huono yllätys|Ihana yllätys|-
+Tylsä tarina|Jännittävä tarina|-
+Ei naurata|Hysteerisen hauska|-
+Ei koskaan muodissa|Aina muodissa
+Yliarvostettu|Aliarvostettu
+Nolo lahja|Siisti lahja
+Nykyään harvinainen|Nykyään kaikilla
+Toimii ilman sähköä|Vaatii sähköä
+Kuka tahansa osaa|Vaatii taitoa
+Kerran vuodessa|Joka päivä
+Huono naapuri|Hyvä naapuri
+Huono vartija|Hyvä vartija
+Helppo valokuvata|Vaikea valokuvata
+Huono heittää|Hyvä heittää
+Huono potkaista|Hyvä potkaista
+Huono istua|Hyvä istua
+Mahdoton pinota|Helppo pinota
+Helppo jakaa|Vaikea jakaa
+Tuoksuu kesältä|Tuoksuu talvelta
+Huono pelinappula|Hyvä pelinappula
+Huono palkinto|Upea palkinto
+Huono rumpu|Hyvä rumpu
+Huono lelu|Paras lelu
+Kuuluu Lappiin|Kuuluu Helsinkiin
+Kuuluu 1980-luvulle|Kuuluu 2020-luvulle
+Ei kuulu mummon käsilaukkuun|Kuuluu mummon käsilaukkuun
+Ei kuulu taikurin hattuun|Kuuluu taikurin hattuun
+Kuuluu sairaalaan|Kuuluu sirkukseen
+Kuuluu satamaan|Kuuluu lentokentälle
+Kuuluu maatilalle|Kuuluu kerrostaloon
+Kuuluu kirkkoon|Kuuluu kauppakeskukseen
+Kuuluu leikkipuistoon|Kuuluu toimistoon
+Kuuluu uimarannalle|Kuuluu laskettelurinteeseen
+Kuuluu aamupalaan|Kuuluu iltapalaan
+Kuuluu teatteriin|Kuuluu stadionille
+Kuuluu rockkonserttiin|Kuuluu oopperaan
+Kuuluu vaellukselle|Kuuluu kylpylään
+Kuuluu eläintarhaan|Kuuluu olohuoneeseen
+Kuuluu dinosaurusten aikaan|Kuuluu robottien aikaan
+Kuuluu satuun|Kuuluu tieteeseen
+Kuuluu viidakkoon|Kuuluu napapiirille
+Kuuluu mereen|Kuuluu aavikolle
+Pieni ja söpö|Iso ja pelottava
+Pitkä ja kapea|Lyhyt ja leveä
+Liikkuu itse|Pitää liikuttaa
+Kasvaa|Ei kasva
+Parempi lämpimänä|Parempi kylmänä
+Paranee vanhetessaan|Huononee vanhetessaan
+Helppo korjata|Mahdoton korjata
+Helppo löytää|Helppo hukata
+Helppo piilottaa|Vaikea piilottaa
+Helppo tunnistaa|Vaikea tunnistaa
+Lempeä|Ankara
+Rehellinen|Ovela
+Ahne|Antelias
+Tarkka|Huoleton
+Kärsivällinen|Kärsimätön
+Kiltti|Tuhma
+Viisas|Hupsu
+Ylpeä|Vaatimaton
+Utelias|Välinpitämätön
+Ujo|Rohkea
+Nuorekas|Vanhahtava
+Romanttinen|Käytännöllinen
+Luotettava|Arvaamaton
+Tosi suomalainen|Ei yhtään suomalainen
+Ruotsalainen juttu|Italialainen juttu
+Pääsiäisen juttu|Halloweenin juttu
+Vapun juttu|Uudenvuoden juttu
+Kesälomalle|Talvilomalle
+Sopii kahvin kanssa|Ei sovi kahvin kanssa
+Sopii puuroon|Ei todellakaan sovi puuroon
+Pilaantuu nopeasti|Säilyy vuosia
+Huono lahja pikkusisarukselle|Hyvä lahja pikkusisarukselle
+Laiskan valinta|Ahkeran valinta
+Ei koskaan mummolassa|Aina mummolassa
+Ei meidän juttu|Tosi meidän juttu
+Mummojen juttu|Teinien juttu
+Vauvojen juttu|Vaarien juttu
+Huono runon aihe|Hyvä runon aihe
+Huono ystävänpäivälahja|Hyvä ystävänpäivälahja
+Huono valokuvan kohde|Hyvä valokuvan kohde
+Huono koriste|Hieno koriste
+Sopii kerrostaloon|Ei sovi kerrostaloon
+Tavallinen kotona|Outo kotona
+Huono vaihtokauppa|Hyvä vaihtokauppa
+Huono asia lainata|Hyvä asia lainata
+Huono kantaa kotiin|Hyvä kantaa kotiin
+Harvoin käytössä|Jatkuvasti käytössä
+Helppo käyttää|Tarvitsee ohjekirjan
+Hiljainen käyttää|Meluisa käyttää
+Ei pala|Palaa hyvin
+Ei uppoa|Uppoaa heti
+Huono heittää veteen|Hyvä heittää veteen
+Turvallinen lapselle|Ei lasten käsiin
+Kestää koiran|Koira syö sen heti
+Kissa rakastaa|Kissa vihaa
+Sopii vaarin taskuun|Ei mahdu vaarin taskuun
+Sopii kesäteatteriin|Sopii avaruuselokuvaan
+Sopii ritarin kilpeen|Ei sovi ritarin kilpeen
+Sopii lippuun|Ei sovi lippuun
+Sopii hääkakun päälle|Ei sovi hääkakun päälle
+Sopii postimerkkiin|Ei sovi postimerkkiin
+Sopii taikurin temppuun|Ei sovi taikurin temppuun
+Sopii merirosvon arkkuun|Ei sovi merirosvon arkkuun
+Sopii maalaukseen|Ei sovi maalaukseen
+Sopii lauluun|Ei sovi lauluun
+Sopii pilkille|Ei sovi pilkille
+Sopii junaan|Ei sovi junaan
+Hyvä joululahja vaarille|Huono joululahja vaarille
+Hyvä mummolle|Hyvä teinille
+Söpö|Karu
+Kalliin näköinen|Halvan näköinen
+Ihana kosketus|Inhottava kosketus
+Kutittaa|Ei kutita
+Pöllyää|Ei pölyä
+Haisee hyvältä märkänä|Haisee pahalta märkänä
+Tuoksuu mummolalta|Ei tuoksu mummolalta
+Kuulostaa kesältä|Kuulostaa syksyltä
+Muistuttaa lomaa|Muistuttaa maanantaita
+Muistuttaa koulua|Muistuttaa kesälomaa
+Rauhallinen ääni|Hermostuttava ääni
+Kiiltää|Ei kiillä
+Painava taskussa|Kevyt taskussa
+Huono pyykkikoneessa|Kestää pyykkikoneen
+Mahtuu postilaatikkoon|Ei mahdu postilaatikkoon
+Kantaa yksin|Tarvitaan neljä kantajaa
+Halvempi kuin pulla|Kalliimpi kuin auto
+Vanhempi kuin vaari|Uudempi kuin puhelin
+Jokaisessa kodissa|Melkein missään kodissa
+Lapsi osaa käyttää|Vain aikuinen osaa
+Ei saa viedä kouluun|Pitää viedä kouluun
+Ei saa koskea|Pitää koskea
+Sopii lumisotaan|Ei sovi lumisotaan
+Sopii suihkuun|Ei sovi suihkuun
+Sopii sänkyyn|Ei sovi sänkyyn
+Sopii hissiin|Ei sovi hissiin
+Sopii veneeseen|Ei sovi veneeseen
+Sopii laskiaismäkeen|Ei sovi laskiaismäkeen
+Sopii syntymäpäivälle|Ei sovi syntymäpäivälle
+Sopii kuninkaalle|Sopii kerjäläiselle
+Sopii supersankarille|Sopii roistolle
+Sopii dinosaurukselle|Sopii hiirelle
+Sopii jättiläiselle|Sopii tontulle
+Sopii hiirelle|Sopii norsulle
+Sopii etanalle|Sopii gepardille
+Sopii pingviinille|Sopii kamelille
+Sopii avaruusolennolle|Sopii mummolle
+Huono naamiaisasuksi|Täydellinen naamiaisasu
+Huono koru|Hieno koru
+Huono hattu sateella|Hyvä hattu sateella
+Huono lahja talolle|Hyvä lahja talolle
+Huono veneen nimi|Hyvä veneen nimi
+Tylsä katsella|Lumoava katsella
+Paljon erilaisia|Vain yksi laatuaan
+Hyvä pihalle|Huono pihalle
+Helppo piirtää muistista|Vaikea piirtää muistista
+Helppo näytellä ilman sanoja|Mahdoton näytellä
+Helppo selittää lapselle|Vaikea selittää lapselle
+Selviää ilman|Ei voi elää ilman
+Turha|Korvaamaton
+Vanha juttu|Uutuus
+Kaikkien kotona|Museossa
+Vihreä|Punainen
+Sininen|Keltainen
+Musta|Valkoinen
+Pyöreäkulmainen|Teräväkulmainen
+Hento|Jykevä
+Hidas lämpenemään|Nopea lämpenemään
+Helppo puhdistaa|Vaikea puhdistaa
+*Sopii joulukuuseen|Ei sovi joulukuuseen
+*Tonttu tykkää|Tonttu ei tykkää
+*Joulupukin reessä|Ei Joulupukin reessä
 `;
 
 export const VAARAT_NIMET = `

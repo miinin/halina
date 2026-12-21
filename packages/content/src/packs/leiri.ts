@@ -16,74 +16,13 @@ import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuest
 
 // Oikea vastaus kirjoitetaan aina ensimmäiseksi; peli sekoittaa järjestyksen.
 const q = (star: string, prompt: string, options: string[], pics?: string[]): LevelQuestion => ({ star, prompt, options, correct: 0, ...(pics ? { pics } : {}) });
-const visa = (id: string, topic: string, kids: LevelQuestion, adults: LevelQuestion, teema?: 'joulu'): VisaItem => ({ id, topic, kids, adults, ...(teema ? { teema } : {}) });
 const PIENET = '5–6-vuotiaat';
 const ISOT = '7–9-vuotiaat';
 const VANHEMMAT = 'vanhemmat';
 const ISOVANHEMMAT = 'isovanhemmat';
 
-const VISA: VisaItem[] = [
-  visa('v-avaruus', 'Avaruus',
-    q(ISOT, 'Mikä planeetta on lähimpänä Aurinkoa?', ['Merkurius', 'Mars', 'Jupiter', 'Maa']),
-    q(ISOVANHEMMAT, 'Kuka oli Suomen presidentti, kun ihminen käveli ensimmäisen kerran Kuussa?', ['Urho Kekkonen', 'J. K. Paasikivi', 'Mauno Koivisto', 'Risto Ryti'])),
-  visa('v-elaimet', 'Eläimet',
-    q(PIENET, 'Kuka näistä nukkuu talviunta?', ['Karhu', 'Kettu', 'Poro', 'Jänis'], ['bear-head', 'fox', 'deer', 'rabbit']),
-    q(VANHEMMAT, 'Mikä on Suomen ainoa luonnonvarainen kissaeläin?', ['Ilves', 'Ahma', 'Näätä', 'Supikoira'])),
-  visa('v-puhelin', 'Puhelimet',
-    q(ISOT, 'Miksi mummolan vanhaa puhelinta ei voinut viedä pihalle?', ['Se oli johdolla kiinni seinässä', 'Se pelkäsi pimeää', 'Se oli liian painava', 'Se toimi vain öisin'], ['plug', 'moon', 'weight', 'night-sleep']),
-    q(VANHEMMAT, 'Mikä peli tuli monelle tutuksi Nokian 6110:stä?', ['Matopeli', 'Tetris', 'Miinaharava', 'Pac-Man'])),
-  visa('v-raha', 'Raha',
-    q(ISOT, 'Jäätelö maksaa 2 euroa. Montako jäätelöä saat 10 eurolla?', ['5', '4', '8', '2'], ['ice-cream-cone ice-cream-cone ice-cream-cone ice-cream-cone ice-cream-cone', 'ice-cream-cone ice-cream-cone ice-cream-cone ice-cream-cone', 'ice-cream-cone ice-cream-cone ice-cream-cone ice-cream-cone ice-cream-cone ice-cream-cone ice-cream-cone ice-cream-cone', 'ice-cream-cone ice-cream-cone']),
-    q(ISOVANHEMMAT, 'Mitä Suomen markalle tapahtui vuoden 1963 alussa?', ['Siitä poistettiin kaksi nollaa', 'Se sidottiin kultaan', 'Se vaihdettiin ruplaan', 'Se sai uuden nimen'])),
-  visa('v-vesi', 'Vesi',
-    q(PIENET, 'Kuka näistä asuu meressä?', ['Mustekala', 'Lehmä', 'Orava', 'Pöllö'], ['octopus', 'cow', 'squirrel', 'owl']),
-    q(VANHEMMAT, 'Mikä on Suomen suurin järvi?', ['Saimaa', 'Päijänne', 'Inarijärvi', 'Oulujärvi'])),
-  visa('v-liikenne', 'Liikenne',
-    q(PIENET, 'Minkä värinen valo tarkoittaa, että saa mennä?', ['Vihreä', 'Punainen', 'Keltainen', 'Sininen'], ['#43a860', '#e2483d', '#f2c230', '#2f6fd0']),
-    q(ISOVANHEMMAT, 'Mikä muuttui Ruotsin liikenteessä syyskuussa 1967?', ['Siirryttiin oikealle puolelle', 'Turvavyöstä tuli pakollinen', 'Raitiovaunut kiellettiin', 'Ajokortti-ikä nousi'])),
-  visa('v-musiikki', 'Musiikki',
-    q(PIENET, 'Mitä näistä soitetaan puhaltamalla?', ['Trumpetti', 'Rumpu', 'Kitara', 'Piano'], ['trumpet', 'drum', 'guitar', 'grand-piano']),
-    q(ISOVANHEMMAT, 'Minkä yhtyeen kappale on Yesterday?', ['The Beatles', 'The Rolling Stones', 'ABBA', 'Bee Gees'])),
-  visa('v-ruoka', 'Ruoka',
-    q(PIENET, 'Kuka tekee hunajan?', ['Mehiläinen', 'Lehmä', 'Kana', 'Muurahainen'], ['bee', 'cow', 'chicken', 'ant']),
-    q(VANHEMMAT, 'Mikä on painoonsa nähden maailman kallein mauste?', ['Sahrami', 'Vanilja', 'Kardemumma', 'Kaneli'])),
-  visa('v-tv', 'Televisio',
-    q(PIENET, 'Millä laitteella vaihdetaan televisiosta kanavaa?', ['Kaukosäädin', 'Sakset', 'Harja', 'Avain'], ['tv-remote', 'scissors', 'broom', 'key']),
-    q(ISOVANHEMMAT, 'Mikä näkyi televisiossa ennen, kun ohjelmat olivat päättyneet?', ['Virityskuva', 'Uutiset uusintana', 'Mainoskatko', 'Karaoke'])),
-  visa('v-koulu', 'Koulu',
-    q(ISOT, 'Minkä värin saat, kun sekoitat sinistä ja keltaista?', ['Vihreän', 'Punaisen', 'Ruskean', 'Mustan'], ['#43a860', '#e2483d', '#80532f', '#1c1c22']),
-    q(VANHEMMAT, 'Mitä virtuaalilemmikkiä hoidettiin 1990-luvulla avaimenperässä?', ['Tamagotchia', 'Furbya', 'Pokémonia', 'Marsua'])),
-  visa('v-keho', 'Keho',
-    q(ISOT, 'Mikä elin pumppaa verta?', ['Sydän', 'Aivot', 'Maha', 'Korva'], ['heart-organ', 'brain', 'stomach', 'human-ear']),
-    q(VANHEMMAT, 'Mikä on ihmisen suurin elin?', ['Iho', 'Maksa', 'Aivot', 'Keuhkot'])),
-  visa('v-suomi', 'Suomi',
-    q(PIENET, 'Minkä värinen risti on Suomen lipussa?', ['Sininen', 'Punainen', 'Vihreä', 'Keltainen'], ['#2f6fd0', '#e2483d', '#43a860', '#f2c230']),
-    q(ISOVANHEMMAT, 'Minkä kilpailun Armi Kuusela voitti vuonna 1952?', ['Miss Universum', 'Euroviisut', 'Olympiakultaa hiihdossa', 'Syksyn Sävelen'])),
-  visa('v-mitat', 'Mitat ja painot',
-    q(ISOT, 'Kumpi painaa enemmän: kilo höyheniä vai kilo kiviä?', ['Yhtä paljon', 'Kivet', 'Höyhenet'], ['scales', 'stone-pile', 'feather']),
-    q(VANHEMMAT, 'Montako senttiä on yksi tuuma?', ['Noin 2,5', 'Noin 1', 'Noin 5', 'Noin 10'])),
-  visa('v-urheilu', 'Urheilu',
-    q(PIENET, 'Millä pelataan jääkiekkoa?', ['Mailalla', 'Melalla', 'Keilalla', 'Tikalla'], ['hockey', 'canoe', 'bowling-pin', 'dart']),
-    q(ISOVANHEMMAT, 'Kuka voitti Münchenin olympialaisissa 1972 sekä 5 000 että 10 000 metriä?', ['Lasse Virén', 'Paavo Nurmi', 'Pekka Vasala', 'Juha Väätäinen'])),
-  visa('v-sadut', 'Sadut',
-    q(PIENET, 'Montako pientä porsasta rakensi talon?', ['Kolme', 'Yksi', 'Viisi', 'Seitsemän'], ['pig pig pig', 'pig', 'pig pig pig pig pig', 'pig pig pig pig pig pig pig']),
-    q(VANHEMMAT, 'Mikä on Peppi Pitkätossun apinan nimi?', ['Herra Tossavainen', 'Herra Hakkarainen', 'Pikku-Ukko', 'Tommi'])),
-  visa('v-torni', 'Rakennukset',
-    q(ISOT, 'Missä kaupungissa on Eiffel-torni?', ['Pariisissa', 'Helsingissä', 'Lontoossa', 'New Yorkissa']),
-    q(VANHEMMAT, 'Missä kaupungissa on Näsinneula?', ['Tampereella', 'Turussa', 'Lahdessa', 'Kuopiossa'])),
-  visa('v-keittio', 'Keittiö',
-    q(PIENET, 'Millä syödään keittoa?', ['Lusikalla', 'Veitsellä', 'Saksilla', 'Hammasharjalla'], ['spoon', 'bowie-knife', 'scissors', 'toothbrush']),
-    q(ISOVANHEMMAT, 'Mihin separaattoria käytettiin maatilalla?', ['Erottamaan kerma maidosta', 'Puimaan viljaa', 'Keräämään perunoita', 'Keritsemään lampaita'])),
-  visa('v-koirat', 'Koirat',
-    q(PIENET, 'Montako jalkaa on kahdella koiralla yhteensä?', ['8', '4', '6', '10']),
-    q(VANHEMMAT, 'Mikä on Suomen kansalliskoira?', ['Suomenpystykorva', 'Lapinporokoira', 'Suomenajokoira', 'Karjalankarhukoira'])),
-  visa('v-joulu1', 'Joulu',
-    q(PIENET, 'Missä tunturissa Joulupukki asuu?', ['Korvatunturilla', 'Käsikukkulalla', 'Varvasmäellä', 'Polvikalliolla'], ['human-ear', 'hand', 'footprint', 'leg']),
-    q(VANHEMMAT, 'Missä kaupungissa joulurauha julistetaan aattona kello 12?', ['Turussa', 'Porvoossa', 'Helsingissä', 'Rovaniemellä']), 'joulu'),
-  visa('v-joulu2', 'Jouluperinteet',
-    q(ISOT, 'On 18. joulukuuta. Montako yötä on jouluaattoon?', ['6', '4', '7', '8']),
-    q(ISOVANHEMMAT, 'Minkä päivän jälkeen joulu on perinteen mukaan ohi?', ['Nuutinpäivän', 'Tapaninpäivän', 'Loppiaisen', 'Kynttilänpäivän']), 'joulu'),
-];
+// Kaikki visakysymykset ovat riveinä tiedostossa leiri-lisaa.ts.
+const VISA: VisaItem[] = [];
 
 const kuvat = (s: string): Kuva[] => s.trim().split('\n').map((r) => { const [e, ...n] = r.trim().split(' '); return { e, n: n.join(' ') }; });
 const ESINEET = kuvat(`
@@ -227,15 +166,12 @@ const KARTTA: KarttaItem[] = [
 const luku = (id: string, prompt: string, unit: string, answer: number, max: number): LahinItem => ({ id, prompt, unit, answer, max });
 const LAHIN: LahinItem[] = [
   luku('l-piano', 'Montako kosketinta on tavallisessa pianossa?', 'kosketinta', 88, 200),
-  luku('l-shakki', 'Montako ruutua on shakkilaudalla?', 'ruutua', 64, 200),
-  luku('l-dalma', 'Montako dalmatialaista on kuuluisan koirasadun nimessä?', 'koiraa', 101, 300),
   luku('l-hampaat', 'Montako hammasta on aikuisella, jos kaikki ovat tallella?', 'hammasta', 32, 100),
   luku('l-marathon', 'Montako täyttä kilometriä on maratonilla?', 'km', 42, 150),
   luku('l-halti', 'Montako metriä korkealla on Suomen korkein kohta Haltilla?', 'm', 1324, 5000),
   luku('l-eiffel', 'Montako metriä korkea Eiffel-torni on antenneineen?', 'm', 330, 1000),
   luku('l-norsu', 'Montako kuukautta norsu odottaa poikastaan?', 'kuukautta', 22, 60),
   luku('l-luut', 'Montako luuta on aikuisella ihmisellä?', 'luuta', 206, 600),
-  luku('l-kortit', 'Montako korttia on korttipakassa ilman jokereita?', 'korttia', 52, 150),
   luku('l-burj', 'Montako metriä korkea on maailman korkein rakennus Burj Khalifa?', 'm', 828, 2000),
   luku('l-stadion', 'Montako metriä korkea on Helsingin olympiastadionin torni?', 'm', 72, 300),
   { ...luku('l-joulu', 'Montako yötä on juhannusaatosta 2026 jouluaattoon 2026?', 'yötä', 188, 365), teema: 'joulu' },

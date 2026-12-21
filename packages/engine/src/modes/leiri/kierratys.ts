@@ -51,13 +51,13 @@ export const yliali: GameMode<YliAliState> = {
     const base = () => ({ index: s.i, total: s.q.length, prompt: s.q[s.i].prompt, unit: s.q[s.i].unit, vaite: s.q[s.i].vaite });
     if (s.stage === 'question') {
       s.stage = 'reveal';
-      const { answer, unit } = s.q[s.i];
-      return vaihe('reveal', { kind: 'l-yliali-reveal', ...base(), answer, aanet: s.aanet, tulos: s.tulos, say: `Oikea vastaus on ${answer} ${unit}.` });
+      const { answer } = s.q[s.i];
+      return vaihe('reveal', { kind: 'l-yliali-reveal', ...base(), answer, aanet: s.aanet, tulos: s.tulos });
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'question';
     const q = s.q[s.i];
-    return vaihe('question', { kind: 'l-yliali-question', ...base(), say: `${q.prompt} Onko oikea luku enemmän vai vähemmän kuin ${q.vaite}?` }, { input: 'mc', audience: leirilaiset(ctx) });
+    return vaihe('question', { kind: 'l-yliali-question', ...base(), say: `${q.prompt} Enemmän vai vähemmän kuin ${q.vaite}?` }, { input: 'mc', audience: leirilaiset(ctx) });
   },
   validateInput: (_s, phase, raw) => (phase.input === 'mc' ? valinta(raw, 4) : hylkaa('no-input')),
   resolve(s, phase, inputs, ctx) {
@@ -115,7 +115,6 @@ export const totta: GameMode<TottaState> = {
     if (s.stage === 'reveal') s.i++;
     if (s.i >= s.q.length) return 'round-end';
     const q = s.q[s.i];
-    const nimi = ctx.players[q.uid]?.name ?? '';
     const base = { index: s.i, total: s.q.length, prompt: q.prompt, star: q.star, uid: q.uid };
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'claim';
@@ -124,20 +123,19 @@ export const totta: GameMode<TottaState> = {
       s.tulos = tulosrivit(ctx, {});
       return vaihe(
         'claim',
-        { kind: 'l-totta-claim', ...base, say: `${q.prompt} ${nimi} näkee oikean vastauksen. Kertooko hän sen vai keksiikö tarinan?` },
+        { kind: 'l-totta-claim', ...base, say: q.prompt },
         { input: 'mc', audience: ctx.players[q.uid]?.connected ? [q.uid] : [], secrets: { [q.uid]: { options: q.options, correct: q.correct } } },
       );
     }
     if (s.stage === 'claim' && s.vaite >= 0) {
       s.stage = 'vote';
       const vaite = q.options[s.vaite];
-      return vaihe('vote', { kind: 'l-totta-vote', ...base, vaite, say: `${nimi} väittää: ${vaite}. Totta vai tarua?` }, { input: 'mc', audience: leirilaiset(ctx, (_u, t) => t !== q.star) });
+      return vaihe('vote', { kind: 'l-totta-vote', ...base, vaite, say: `${vaite}. Totta vai tarua?` }, { input: 'mc', audience: leirilaiset(ctx, (_u, t) => t !== q.star) });
     }
     s.stage = 'reveal';
     const tosi = s.vaite === q.correct;
     return vaihe('reveal', {
       kind: 'l-totta-reveal', ...base, vaite: s.vaite >= 0 ? q.options[s.vaite] : null, tosi, oikea: q.options[q.correct], aanet: s.aanet, tulos: s.tulos,
-      say: s.vaite < 0 ? `Oikea vastaus on ${q.options[q.correct]}.` : tosi ? 'Se oli totta!' : `Se oli tarua! Oikea vastaus on ${q.options[q.correct]}.`,
     });
   },
   validateInput: (s, phase, raw) => (phase.input === 'mc' ? valinta(raw, phase.name === 'claim' ? s.q[s.i].options.length : 2) : hylkaa('no-input')),
@@ -201,8 +199,8 @@ export const toherrys: GameMode<ToherrysState> = {
   nextPhase(s, ctx) {
     if (s.stage === 'guess') {
       s.stage = 'reveal';
-      const { options, pics, correct, kuva, star, text } = s.q[s.i];
-      return vaihe('reveal', { kind: 'l-toherrys-reveal', index: s.i, total: s.q.length, star, kuva, options, pics, correct, aanet: s.aanet, tulos: s.tulos, say: `Kuvassa oli: ${text}.` });
+      const { options, pics, correct, kuva, star } = s.q[s.i];
+      return vaihe('reveal', { kind: 'l-toherrys-reveal', index: s.i, total: s.q.length, star, kuva, options, pics, correct, aanet: s.aanet, tulos: s.tulos });
     }
     if (s.stage === 'reveal') s.i++;
     while (s.i < s.jaettu && !s.q[s.i].kuva) s.i++;
@@ -218,12 +216,11 @@ export const toherrys: GameMode<ToherrysState> = {
         const u = vuorossa(ctx, s.q[n].star, Math.floor(alku / leireja));
         if (u) secrets[u] = { teos: n, title: s.q[n].text, pic: s.q[n].pic };
       }
-      return vaihe('draw', { kind: 'l-piirra', say: 'Piirtäkää kortin asia niin, että muut arvaavat sen. Kirjaimia ei saa käyttää!' }, { input: 'draw', audience: Object.keys(secrets), secrets });
+      return vaihe('draw', { kind: 'l-piirra' }, { input: 'draw', audience: Object.keys(secrets), secrets });
     }
     s.stage = 'guess';
     const { options, pics, kuva, star } = s.q[s.i];
-    const nimi = ctx.teams.find((t) => t.id === star)!.name;
-    return vaihe('guess', { kind: 'l-toherrys-guess', index: s.i, total: s.q.length, star, kuva, options, pics, say: `${nimi} piirsivät tämän. Mikä se on? ${options.join(', ')}.` }, { input: 'mc', audience: leirilaiset(ctx, (_u, t) => t !== star) });
+    return vaihe('guess', { kind: 'l-toherrys-guess', index: s.i, total: s.q.length, star, kuva, options, pics, say: 'Mikä se on?' }, { input: 'mc', audience: leirilaiset(ctx, (_u, t) => t !== star) });
   },
   validateInput(_s, phase, raw) {
     if (phase.input === 'draw') return onPiirros(raw) ? hyvaksy(raw) : hylkaa('invalid');
@@ -280,13 +277,12 @@ export const keskitie: GameMode<KeskitieState> = {
     const base = () => ({ index: s.i, total: s.q.length, ala: s.q[s.i].ala, yla: s.q[s.i].yla, esine: s.q[s.i].esine });
     if (s.stage === 'place') {
       s.stage = 'reveal';
-      const nimet = s.osuma.map((u) => ctx.players[u]?.name).join(' ja ');
-      return vaihe('reveal', { kind: 'l-keskitie-reveal', ...base(), merkit: s.merkit, keski: s.keski, osuma: s.osuma, tulos: s.tulos, say: nimet ? `Lähimpänä keskitietä: ${nimet}!` : 'Merkkejä ei tullut.' });
+      return vaihe('reveal', { kind: 'l-keskitie-reveal', ...base(), merkit: s.merkit, keski: s.keski, osuma: s.osuma, tulos: s.tulos });
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'place';
     const q = s.q[s.i];
-    return vaihe('place', { kind: 'l-keskitie-place', ...base(), say: `${q.esine.n}. Onko se enemmän ${q.ala.toLowerCase()} vai ${q.yla.toLowerCase()}? Merkitkää kohta, johon uskotte muidenkin osuvan.` }, { input: 'number', audience: leirilaiset(ctx) });
+    return vaihe('place', { kind: 'l-keskitie-place', ...base(), say: `${q.esine.n}. Enemmän ${q.ala.toLowerCase()} vai ${q.yla.toLowerCase()}?` }, { input: 'number', audience: leirilaiset(ctx) });
   },
   validateInput: (_s, phase, raw) => (phase.input === 'number' ? (isInt(raw) && raw >= 0 && raw <= 100 ? hyvaksy(raw) : hylkaa('invalid')) : hylkaa('no-input')),
   resolve(s, phase, inputs, ctx) {

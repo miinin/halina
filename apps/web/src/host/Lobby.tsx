@@ -11,6 +11,7 @@ import { lueNahdyt, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
+import { puheOn, setPuhe } from '../lib/speech.ts';
 
 const MIN_TO_START = 2;
 
@@ -36,6 +37,7 @@ export function Lobby({
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [speed, setSpeed] = useState(() => Number(new URLSearchParams(location.search).get('speed')) || 1);
   const [joulu, setJoulu] = useState(false);
+  const [puhe, setP] = useState(puheOn());
   const [nahdyt, setNahdyt] = useState(() => lueNahdyt().length);
   const [qr, setQr] = useState('');
   const url = joinUrl(ctrl.code);
@@ -159,6 +161,12 @@ export function Lobby({
           <label className="flex items-center gap-2 font-bold">
             <input type="checkbox" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} className="h-5 w-5" />
             {t.host.christmas}
+          </label>
+        )}
+        {leiri && (
+          <label className="flex items-center gap-2 font-bold">
+            <input type="checkbox" checked={puhe} onChange={(e) => { setPuhe(e.target.checked); setP(e.target.checked); }} className="h-5 w-5" />
+            {t.host.puhe(puhe)}
           </label>
         )}
         {leiri && nahdyt > 0 && (

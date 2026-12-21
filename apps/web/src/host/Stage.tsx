@@ -91,16 +91,12 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   );
 }
 
-/** Teksti, jonka iso näyttö lukee ääneen leiri-illassa. */
+/** Teksti, jonka iso näyttö lukee ääneen leiri-illassa: vain pelin ohje ja kysymykset, ei tuloksia eikä tilannetta. */
 export function sanottava(view: V): string {
   if (view.kind === 'intro') {
     const m = t.modes[view.mode as keyof typeof t.modes];
     const ohje = onLeiripeli(view.mode) ? t.ohjeet[view.mode as LeiriModeId].map((x) => x[1]).join(' ') : m.rule;
     return `${m.name}. ${ohje}`;
-  }
-  if (view.teams) {
-    const rows = view.teams as { name: string; score: number }[];
-    return `${view.kind === 'podium' ? 'Lopputulos' : 'Tilanne'}. ${rows.map((r) => `${r.name}, ${r.score} pistettä`).join('. ')}.`;
   }
   return typeof view.say === 'string' ? view.say : '';
 }

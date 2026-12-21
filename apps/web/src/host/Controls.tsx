@@ -3,12 +3,13 @@ import { t } from '../i18n/fi.ts';
 import { isMuted, setMuted } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
-import { speak, stopSpeaking } from '../lib/speech.ts';
+import { puheOn, setPuhe, speak, stopSpeaking } from '../lib/speech.ts';
 import { sanottava } from './Stage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const [muted, setM] = useState(isMuted());
+  const [puhe, setP] = useState(puheOn());
   const [modOpen, setModOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const s = ctrl.state;
@@ -87,7 +88,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
                 <Icon.skip /> {t.host.skip}
               </Button>
             )}
-            {leiri && (
+            {leiri && puhe && (
               <Button variant="ghost" onClick={() => speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)}>
                 <Icon.sound /> {t.host.readAgain}
               </Button>
@@ -106,6 +107,18 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
           </Button>
         )}
         <div className="ml-auto flex gap-2">
+          {leiri && (
+            <Button
+              variant="ghost"
+              aria-pressed={puhe}
+              onClick={() => {
+                setPuhe(!puhe);
+                setP(!puhe);
+              }}
+            >
+              {puhe ? <Icon.sound /> : <Icon.mute />} {t.host.puhe(puhe)}
+            </Button>
+          )}
           <Button
             variant="ghost"
             onClick={() => {
