@@ -3,14 +3,14 @@ import { t } from '../i18n/fi.ts';
 import { isMuted, setMuted } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
-import { puheOn, setPuhe, speak, stopSpeaking } from '../lib/speech.ts';
+import { setPuhe, speak, stopSpeaking, usePuhe } from '../lib/speech.ts';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { sanottava } from './Stage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const [muted, setM] = useState(isMuted());
-  const [puhe, setP] = useState(puheOn());
+  const puhe = usePuhe();
   const koko = useKokoNaytto();
   const [modOpen, setModOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -39,6 +39,8 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctrl, leiri, podium, s?.stepKey]);
+  // vetäjä voi pyytää lukemaan uudelleen puhelimesta
+  useEffect(() => ctrl.kuuntele?.((k) => k.tyyppi === 'lue' && speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)), [ctrl]);
   const isBluff = s?.input === 'text' || s?.phase === 'choose';
 
   return (
@@ -113,10 +115,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
             <Button
               variant="ghost"
               aria-pressed={puhe}
-              onClick={() => {
-                setPuhe(!puhe);
-                setP(!puhe);
-              }}
+              onClick={() => setPuhe(!puhe)}
             >
               {puhe ? <Icon.sound /> : <Icon.mute />} {t.host.puhe(puhe)}
             </Button>

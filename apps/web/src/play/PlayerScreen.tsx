@@ -9,6 +9,7 @@ import { t } from '../i18n/fi.ts';
 import { Icon, Sym } from '../components/icons.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
 import { Avatar, Button, Delta, OptionTile, PlayerChip, Pop, TimerBar } from '../components/ui.tsx';
+import { VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
 
 type V = Record<string, any>;
 
@@ -31,6 +32,8 @@ export function PlayerScreen({
   clock,
   hostAway = false,
   secret = null,
+  vetaja = null,
+  vetajaNimi,
 }: {
   uid: string;
   code: string;
@@ -44,6 +47,10 @@ export function PlayerScreen({
   hostAway?: boolean;
   /** vain tälle laitteelle tarkoitettu kortti */
   secret?: Record<string, unknown> | null;
+  /** tämä laite on vetäjä: ohjaa peliä puhelimesta */
+  vetaja?: VetajaOhjaus | null;
+  /** kuka on vetäjä (muille näytetään aulassa) */
+  vetajaNimi?: string;
 }) {
   const [now, setNow] = useState(clock());
   useEffect(() => {
@@ -56,7 +63,8 @@ export function PlayerScreen({
   const remaining = state.paused ? state.remainingMs : Math.max(0, state.deadline - now);
   const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
-  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience };
+  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi };
+  const palkki = !!vetaja && state.stage !== 'lobby';
   const [ohje, setOhje] = useState(false);
   const [iso, setIso] = useState(isoTeksti());
   const peli = state.mode && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : null;
@@ -119,7 +127,7 @@ export function PlayerScreen({
           <TimerBar remainingMs={remaining} durationMs={state.durationMs} paused={state.paused} />
         </div>
       )}
-      <main className="flex flex-1 flex-col gap-4 px-4 py-4">
+      <main className={`flex flex-1 flex-col gap-4 px-4 py-4 ${palkki ? 'pb-24' : ''}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -129,7 +137,9 @@ export function PlayerScreen({
             transition={{ duration: 0.2 }}
             className="flex flex-1 flex-col gap-4"
           >
-            {String(view.kind).startsWith('l-') ? (
+            {view.kind === 'lobby' && vetaja ? (
+              <VetajaAula ohjaus={vetaja} uid={uid} players={players} />
+            ) : String(view.kind).startsWith('l-') ? (
               <LeiriPlayer
                 uid={uid}
                 me={me}
@@ -149,6 +159,7 @@ export function PlayerScreen({
           </motion.div>
         </AnimatePresence>
       </main>
+      {palkki && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} />}
     </div>
   );
 }
@@ -165,6 +176,7 @@ interface Ctx {
   step: string;
   input: StateRow['input'];
   audience: Audience;
+  vetajaNimi?: string;
 }
 
 function Big({ children }: { children: ReactNode }) {
@@ -193,7 +205,7 @@ function PhaseBody(ctx: Ctx) {
             <Avatar id={me.avatar} name={me.name} size="xl" />
           </Pop>
           <div className="text-3xl font-black">{t.play.joined}</div>
-          <div className="text-lg font-normal text-white/70">{t.play.waitStart}</div>
+          <div className="text-lg font-normal text-white/70">{ctx.vetajaNimi ? t.vetaja.joku(ctx.vetajaNimi) : t.play.waitStart}</div>
         </Big>
       );
     case 'intro': {

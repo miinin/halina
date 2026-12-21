@@ -6,7 +6,6 @@ import { randomCode } from './codes.ts';
 export const ROOM_TTL_MS = 24 * 3600_000;
 
 export * from './shared.ts';
-import type { StateRow } from './shared.ts';
 
 export const paths = {
   code: (c: string) => `codes/${c}`,
@@ -22,6 +21,8 @@ export const paths = {
   secret: (c: string, uid: Uid) => `rooms/${c}/secret/${uid}`,
   feedback: (c: string, uid: Uid) => `rooms/${c}/feedback/${uid}`,
   hostOnly: (c: string) => `hostOnly/${c}`,
+  aula: (c: string) => `rooms/${c}/aula`,
+  ohjaus: (c: string) => `rooms/${c}/ohjaus`,
 };
 
 /** Varaa vapaan (tai yli 24 h vanhan) koodin. Säännöt estävät törmäyksen toisen hostin kanssa. */

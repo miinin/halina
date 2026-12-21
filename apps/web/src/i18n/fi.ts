@@ -193,6 +193,27 @@ export const fi = {
     confirmEnd: 'Varmasti? Paina uudelleen',
     resumedPaused: 'Peli palautettiin tauolle. Paina Jatka, kun olette valmiita.',
     speed: 'Tahti',
+    vetajaOn: (nimi: string) => `${nimi} on vetäjä ja ohjaa peliä puhelimestaan. Peliä voi ohjata myös tästä.`,
+    vetajaEi: 'Ensimmäisenä liittyvästä tulee vetäjä: hän voi ohjata peliä puhelimestaan.',
+    teeVetajaksi: (nimi: string) => `Tee ${nimi} vetäjäksi`,
+    vetaja: 'Vetäjä',
+  },
+
+  /** Puhelimesta ohjaava pelaaja */
+  vetaja: {
+    otsikko: 'Olet vetäjä',
+    ohje: 'Valitse illan pelit ja aloita, kun kaikki ovat mukana. Ohjaat peliä tästä puhelimesta: pelaat itse kuten muutkin.',
+    odotetaan: 'Odotetaan isoa näyttöä…',
+    asetukset: 'Asetukset',
+    pelaajat: 'Pelaajat ja leirit',
+    siirra: 'Anna vetäjän tehtävä toiselle',
+    siirraValitse: 'Valitse pelaaja…',
+    siirraNappi: 'Siirrä',
+    joku: (nimi: string) => `${nimi} on vetäjä ja aloittaa pelin.`,
+    lopeta: 'Lopeta',
+    varmasti: 'Varmasti?',
+    aulaan: 'Aulaan',
+    uusinta: 'Pelaa uudestaan',
   },
 
   stage: {

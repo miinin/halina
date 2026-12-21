@@ -1,4 +1,4 @@
-import { get, off, onDisconnect, onValue, ref, remove, serverTimestamp, set, update, type Database } from 'firebase/database';
+import { get, off, onChildAdded, onDisconnect, onValue, ref, remove, serverTimestamp, set, update, type Database } from 'firebase/database';
 import {
   advance,
   answerKey,
@@ -18,9 +18,11 @@ import {
   type QuestionPack,
   type TimedInput,
   type Uid,
+  LEIRIT,
 } from '@halina/engine';
 import { serverClock } from '../lib/hooks.ts';
-import { lobbyState, paths, reserveCode, ROOM_TTL_MS, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
+import { lobbyState, paths, reserveCode, ROOM_TTL_MS, type AulaRow, type Komento, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
+import { kuunteleePuhe, puheOn, setPuhe } from '../lib/speech.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 
 export interface RawInput {
@@ -65,7 +67,16 @@ export interface HostLike {
   freeTexts(): FreeText[];
   markReviewed(uid: Uid): void;
   hideText(uid: Uid): Promise<void>;
+  /** puhelimesta ohjaava pelaaja (vain oikealla hostilla, ei demossa) */
+  vetaja?: Uid | null;
+  asetaVetaja?(uid: Uid): Promise<void>;
+  /** vetäjän komennot, joita ohjain ei hoida itse (aulan asetukset, aloitus, lue uudelleen) */
+  kuuntele?(fn: (k: Komento) => void): () => void;
+  julkaiseAula?(a: Omit<AulaRow, 'puhe'>): void;
 }
+
+/** Vanhempia komentoja ei suoriteta (esim. jono jäi talteen, kun iso näyttö oli kiinni). */
+const KOMENTO_VANHENEE_MS = 30_000;
 
 /**
  * Hostin ajosilmukka: hostin selain on pelin ainoa tuomari. Moottori (puhdas TS) laskee,
@@ -81,7 +92,11 @@ export class HostController implements HostLike {
   /** host on tarkistanut epäilyttävät tekstit tässä vaiheessa */
   reviewed = new Set<Uid>();
   error: string | null = null;
+  vetaja: Uid | null = null;
 
+  private vetajaLadattu = false;
+  private komentoKuuntelijat = new Set<(k: Komento) => void>();
+  private aulaJson = '';
   private listeners = new Set<() => void>();
   private unsubs: (() => void)[] = [];
   private inputUnsub: (() => void) | null = null;
@@ -170,6 +185,7 @@ export class HostController implements HostLike {
     this.unsubs.push(
       onValue(ref(this.db, paths.players(this.code)), (snap) => {
         this.roster = (snap.val() as Record<Uid, PlayerRow>) ?? {};
+        void this.varmistaVetaja();
         if (this.game) {
           this.game = syncPlayers(
             this.game,
@@ -188,7 +204,95 @@ export class HostController implements HostLike {
         this.emit();
       }),
     );
+    this.unsubs.push(
+      onValue(ref(this.db, `${metaPath}/vetaja`), (snap) => {
+        this.vetaja = (snap.val() as Uid | null) ?? null;
+        this.vetajaLadattu = true;
+        void this.varmistaVetaja();
+        this.emit();
+      }),
+    );
+    // vetäjän komennot: suoritetaan ja poistetaan jonosta
+    this.unsubs.push(
+      onChildAdded(ref(this.db, paths.ohjaus(this.code)), (snap) => {
+        const k = snap.val() as (Komento & { at?: number }) | null;
+        void remove(snap.ref).catch(() => {});
+        if (k && this.now() - (k.at ?? 0) < KOMENTO_VANHENEE_MS) this.suorita(k);
+      }),
+    );
+    // ääneen lukemisen tila näkyy vetäjälle
+    this.unsubs.push(kuunteleePuhe(() => void set(ref(this.db, `${paths.aula(this.code)}/puhe`), puheOn()).catch(() => {})));
     this.timer = setInterval(() => this.tick(), 200);
+  }
+
+  // ---------- vetäjä ----------
+
+  /** Ensimmäisenä liittynyt on vetäjä. Jos vetäjä poistetaan, tehtävä siirtyy seuraavalle. */
+  private async varmistaVetaja() {
+    if (!this.vetajaLadattu || (this.vetaja && this.roster[this.vetaja])) return;
+    const jono = Object.entries(this.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
+    const uusi = (jono.find(([, p]) => p.connected !== false) ?? jono[0])?.[0] ?? null;
+    if (uusi !== this.vetaja) await this.asetaVetaja(uusi).catch((e) => this.fail(e));
+  }
+
+  async asetaVetaja(uid: Uid | null) {
+    this.vetaja = uid;
+    await set(ref(this.db, `${paths.meta(this.code)}/vetaja`), uid);
+    this.emit();
+  }
+
+  kuuntele(fn: (k: Komento) => void) {
+    this.komentoKuuntelijat.add(fn);
+    return () => void this.komentoKuuntelijat.delete(fn);
+  }
+
+  julkaiseAula(a: Omit<AulaRow, 'puhe'>) {
+    const row: AulaRow = { ...a, puhe: puheOn() };
+    const json = JSON.stringify(row);
+    if (json === this.aulaJson) return;
+    this.aulaJson = json;
+    void set(ref(this.db, paths.aula(this.code)), row).catch((e) => this.fail(e));
+  }
+
+  private suorita(k: Komento) {
+    const s = this.state;
+    const g = this.game;
+    switch (k.tyyppi) {
+      case 'jatka':
+        // vain se vaihe, jonka vetäjä näki: tuplapainallus tai viive ei hyppää seuraavan yli
+        if (g && s && g.stage !== 'podium' && k.arvo === s.stepKey) void this.next();
+        return;
+      case 'tauko':
+        void this.pause();
+        return;
+      case 'jatkaTauko':
+        void this.resume();
+        return;
+      case 'lopeta':
+        if (g) void this.toLobby();
+        return;
+      case 'uusinta':
+        if (g?.stage === 'podium') void this.rematch();
+        return;
+      case 'vetaja':
+        if (k.arvo && this.roster[k.arvo]) void this.asetaVetaja(k.arvo);
+        return;
+      case 'puhe':
+        setPuhe(k.arvo === '1');
+        return;
+      case 'leiri': {
+        if (g) return;
+        try {
+          const { uid, team } = JSON.parse(k.arvo ?? '') as { uid: Uid; team: string };
+          if (this.roster[uid] && LEIRIT.some((x) => x.id === team)) void this.setTeam(uid, team);
+        } catch {
+          /* rikkinäinen komento */
+        }
+        return;
+      }
+      default:
+        this.komentoKuuntelijat.forEach((f) => f(k));
+    }
   }
 
   dispose() {

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ref, serverTimestamp, set, type Database } from 'firebase/database';
+import { push, ref, serverTimestamp, set, type Database } from 'firebase/database';
 import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
 import { LEIRIT } from '@halina/engine';
-import { AVATAR_IDS, joinRoom, normalizeCode, paths, parseSecret, trackPresence, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
+import { AVATAR_IDS, joinRoom, normalizeCode, paths, parseSecret, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
 import { PuhelinTausta } from '../leiri/maisema.tsx';
@@ -199,6 +199,15 @@ function PlayerGame({ db, uid, code, onLeave }: { db: Database; uid: string; cod
   const secret = useValue<SecretRow>(db, paths.secret(code, uid));
   const feedback = useValue<{ stepKey: string; reason: keyof typeof t.reject }>(db, paths.feedback(code, uid));
   const clock = useMemo(() => serverClock(db).now, [db]);
+  const olenVetaja = !!meta?.vetaja && meta.vetaja === uid;
+  const aula = useValue<AulaRow>(db, olenVetaja ? paths.aula(code) : null);
+  const ohjaus = useMemo(
+    () => ({
+      laheta: (tyyppi: KomentoTyyppi, arvo?: string) =>
+        void push(ref(db, paths.ohjaus(code)), { tyyppi, ...(arvo !== undefined ? { arvo } : {}), at: serverTimestamp() }).catch(() => {}),
+    }),
+    [db, code],
+  );
 
   useEffect(() => trackPresence(db, paths.player(code, uid)), [db, code, uid]);
 
@@ -245,6 +254,8 @@ function PlayerGame({ db, uid, code, onLeave }: { db: Database; uid: string; cod
       clock={clock}
       hostAway={meta?.hostConnected === false}
       secret={parseSecret(secret, step)}
+      vetaja={olenVetaja ? { aula: aula ?? null, laheta: ohjaus.laheta } : null}
+      vetajaNimi={meta?.vetaja ? players[meta.vetaja]?.name : undefined}
     />
   );
 }

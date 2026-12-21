@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { AUTOMAATTI, isMuted } from './sound.ts';
 
 /**
@@ -28,7 +29,15 @@ export function puheOn() {
   return puhe;
 }
 
+const puheKuuntelijat = new Set<() => void>();
+/** Kuuntelee ääneen lukemisen muutoksia (esim. vetäjä vaihtaa sen puhelimesta). */
+export function kuunteleePuhe(fn: () => void): () => void {
+  puheKuuntelijat.add(fn);
+  return () => void puheKuuntelijat.delete(fn);
+}
+
 export function setPuhe(on: boolean) {
+  if (puhe === on) return;
   puhe = on;
   if (!on) synth?.cancel();
   try {
@@ -36,6 +45,12 @@ export function setPuhe(on: boolean) {
   } catch {
     /* ei tallennusta */
   }
+  puheKuuntelijat.forEach((f) => f());
+}
+
+/** Ääneen lukemisen tila Reactille. */
+export function usePuhe(): boolean {
+  return useSyncExternalStore(kuunteleePuhe, puheOn);
 }
 
 const siisti = (s: string) => s.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/[”"]/g, '').replace(/–/g, ', ').replace(/\+/g, ' ja ');
