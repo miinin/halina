@@ -40,7 +40,8 @@ export const lause: GameMode<LauseState> = {
     const teams = kirjoittavat(ctx);
     const items = ((ctx.questions.items ?? []) as LauseItem[]).slice(0, ctx.count);
     // aikuisleirit vuorottelevat, ja leirin sisällä vuoro kiertää laitteelta toiselle
-    const q = items.map((x, i) => ({ prompt: x.prompt, star: teams[i % teams.length].id, uid: vuorossa(ctx, teams[i % teams.length].id, Math.floor(i / teams.length) + i)! }));
+    // leirin k:s vuoro menee sen k:nnelle laitteelle (alku vaihtelee pelistä toiseen), joten isossakin leirissä jokainen pääsee vuoroon
+    const q = items.map((x, i) => ({ prompt: x.prompt, star: teams[i % teams.length].id, uid: vuorossa(ctx, teams[i % teams.length].id, Math.floor(i / teams.length) + ctx.round)! }));
     return { q, i: 0, stage: 'start', options: [], osuivat: [], aanet: {}, tulos: [] };
   },
   nextPhase(s, ctx) {
@@ -49,8 +50,9 @@ export const lause: GameMode<LauseState> = {
     const q = s.q[s.i];
     const nimi = ctx.players[q.uid]?.name ?? '';
     const base = { index: s.i, total: s.q.length, prompt: q.prompt, star: q.star, uid: q.uid };
-    const muut = Object.values(ctx.players).filter((p) => p.team && p.team !== q.star).map((p) => p.uid);
     const harhaajat = new Set(kirjoittavat(ctx).map((t) => t.id));
+    // kaikki muut äänestävät, myös vastaajan leirikaverit (heidän arvauksistaan ei tule pisteitä)
+    const muut = Object.values(ctx.players).filter((p) => p.team && p.uid !== q.uid).map((p) => p.uid);
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'write';
       s.options = [];
@@ -90,8 +92,8 @@ export const lause: GameMode<LauseState> = {
         const team = ctx.players[u]?.team;
         if (u === q.uid || !team) continue;
         const vanha = o.find((y) => sama(y.text, i.value as string));
-        if (vanha?.truth) {
-          // täsmälleen sama vastaus kuin oikealla vastaajalla: heti täydet pisteet
+        if (vanha?.truth && team !== q.star) {
+          // täsmälleen sama vastaus kuin oikealla vastaajalla: heti täydet pisteet (leirikaveri ei saa, hän tuntee vastaajan liian hyvin)
           if (!s.osuivat.includes(team)) {
             s.osuivat.push(team);
             teamDeltas[team] = TAYSI;

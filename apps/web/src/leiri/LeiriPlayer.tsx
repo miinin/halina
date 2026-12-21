@@ -354,7 +354,7 @@ function Vaihe(c: LeiriCtx) {
         return (
           <>
             <Kehote>Montako askelta otatte?</Kehote>
-            <p className="text-center text-white/80">Jos toinen leiri valitsee saman määrän, kummitus kuulee teidät, ettekä liiku.</p>
+            <p className="text-center text-white/80">Neuvotelkaa hiljaa: leirin enemmistö päättää{valitsija ? `, ja tasatilanteessa ratkaisee ${players[valitsija]?.name}` : ''}. Jos toinen leiri valitsee saman määrän, kummitus kuulee teidät, ettekä liiku.</p>
             <div className="grid gap-3">
               {[1, 2, 3].map((n, i) => (
                 <Nappi key={n} paa disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)}>
@@ -364,7 +364,6 @@ function Vaihe(c: LeiriCtx) {
             </div>
           </>
         );
-      if (valitsija) return <Iso><Merkki n="footprint" />{players[valitsija]?.name} valitsee askeleet.<div className="text-lg font-normal">Neuvotelkaa hiljaa, etteivät muut kuule!</div></Iso>;
       return <Iso><Merkki n="ghost" />Muut valitsevat askeleita.<div className="text-lg font-normal">Katsokaa televisiota.</div></Iso>;
     }
     case 'l-askel-reveal': {
@@ -401,6 +400,7 @@ function Vaihe(c: LeiriCtx) {
       return (
         <>
           <Kehote>{v.kind === 'l-sutkaus-vote' ? v.prompt : `Mitä ${players[v.uid]?.name ?? ''} oikeasti vastasi?`}</Kehote>
+          {v.kind === 'l-lause-vote' && players[v.uid]?.team === me.team && <p className="rounded-xl bg-white/10 p-2 text-center text-sm">Arvatkaa tekin! Oma leiri ei saa tästä pisteitä, mutta näette, tunnetteko omanne.</p>}
           {v.kind === 'l-lause-vote' && <p className="text-center text-lg"><Lause prompt={v.prompt} /></p>}
           {lapsi && <Kuuntele text={(v.options as { text: string }[]).map((o) => o.text).join('. ')} />}
           <div className="grid gap-3">
@@ -581,6 +581,7 @@ function Vaihe(c: LeiriCtx) {
         <>
           <p className="text-center text-white/80">{v.prompt}</p>
           <div className="kortti p-4 text-center text-2xl font-extrabold">{players[v.uid]?.name} väittää: {v.vaite}</div>
+          {v.star === me.team && <p className="rounded-xl bg-white/10 p-2 text-center text-sm">Arvatkaa tekin! Oma leiri ei saa tästä pisteitä, mutta näette, tunnetteko omanne.</p>}
           {lapsi && <Kuuntele text={`${v.prompt} ${players[v.uid]?.name ?? ''} väittää: ${v.vaite}. Totta vai tarua?`} />}
           <div className="grid flex-1 grid-cols-2 content-center gap-3">
             <Nappi disabled={!c.canAnswer} valittu={c.sent === 0} onClick={() => c.send(0)} className="min-h-32 !text-2xl" color="#7fd49a">Totta</Nappi>

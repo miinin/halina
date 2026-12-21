@@ -336,12 +336,12 @@ function Nakyma(c: C) {
       return (
         <>
           <Otsikko>Montako askelta?</Otsikko>
-          <Ohje>Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta. Jos kaksi leiriä valitsee saman määrän, kummitus kuulee askeleet, ja ne jäävät paikalleen.</Ohje>
+          <Ohje>Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta, ja leirin enemmistö päättää. Jos kaksi leiriä valitsee saman määrän, kummitus kuulee askeleet, ja ne jäävät paikalleen.</Ohje>
           <div className="flex flex-wrap justify-center gap-3">
             {(v.oikein as string[]).map((id) => (
               <div key={id} className="lasi px-5 py-2 text-center">
                 <div className="font-display text-xl font-extrabold @3xl:text-3xl" style={{ color: leirit[id].color }}>{leirit[id].name}</div>
-                <div className="text-base font-semibold text-white/85 @3xl:text-xl">{valitsijat[id] ? `${g.players[valitsijat[id]]?.name} valitsee` : 'Ottaa yhden askeleen'}</div>
+                <div className="text-base font-semibold text-white/85 @3xl:text-xl">{valitsijat[id] ? 'Valitsevat yhdessä' : 'Ottaa yhden askeleen'}</div>
               </div>
             ))}
           </div>
@@ -415,7 +415,7 @@ function Nakyma(c: C) {
         <>
           <Laite p={g.players[v.uid]} leirit={leirit} big />
           <Otsikko><Lause prompt={v.prompt} /></Otsikko>
-          <Ohje><b>{g.players[v.uid]?.name}</b> vastaa totta. Toisen aikuisleirin pelaajat keksivät, mitä {g.players[v.uid]?.name} voisi vastata.</Ohje>
+          <Ohje><b>{g.players[v.uid]?.name}</b> vastaa totta. Muut aikuiset keksivät, mitä {g.players[v.uid]?.name} voisi vastata.</Ohje>
         </>
       );
     case 'l-lause-vote':
@@ -489,19 +489,22 @@ function Nakyma(c: C) {
     }
 
     case 'l-sutkaus-write':
-      return (<><Otsikko>{v.prompt}</Otsikko><Ohje>Jokainen leiri kirjoittaa hauskimman vastauksensa.</Ohje></>);
+      return (<><Otsikko>{v.prompt}</Otsikko><Ohje>Jokainen kirjoittaa hauskimman vastauksensa.</Ohje></>);
     case 'l-sutkaus-vote':
     case 'l-sutkaus-reveal': {
       const reveal = v.kind === 'l-sutkaus-reveal';
+      const o = v.options as { id: string; text: string; teams?: string[] }[];
+      // isot leirit: jokainen laite kirjoittaa, joten kortteja voi olla paljon
+      const tiivis = o.length > 6;
       return (
         <>
-          <Otsikko>{v.prompt}</Otsikko>
-          <div className="grid w-full max-w-7xl items-stretch gap-5 @3xl:grid-cols-3">
-            {(v.options as { id: string; text: string; teams?: string[] }[]).map((o, i) => (
-              <motion.div key={o.id} initial={{ opacity: 0, y: 40, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: [-1.6, 1, -0.8][i % 3] }} transition={{ delay: i * 0.25 }} className={`kortti flex min-h-44 flex-col items-center justify-center gap-4 p-6 text-center ${reveal && v.taysosuma === o.id ? 'outline-8 outline-white' : ''}`}>
-                <div className="my-auto text-2xl leading-tight font-extrabold text-balance @3xl:text-4xl">{o.text}</div>
+          <Otsikko pieni={tiivis}>{v.prompt}</Otsikko>
+          <div className={`grid w-full max-w-7xl items-stretch ${tiivis ? 'grid-cols-2 gap-3 @3xl:grid-cols-4' : 'gap-5 @3xl:grid-cols-3'}`}>
+            {o.map((o, i) => (
+              <motion.div key={o.id} initial={{ opacity: 0, y: 40, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: [-1.6, 1, -0.8][i % 3] }} transition={{ delay: i * (tiivis ? 0.12 : 0.25) }} className={`kortti flex flex-col items-center justify-center text-center ${tiivis ? 'min-h-24 gap-2 p-3' : 'min-h-44 gap-4 p-6'} ${reveal && v.taysosuma === o.id ? 'outline-8 outline-white' : ''}`}>
+                <div className={`my-auto leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : 'text-2xl @3xl:text-4xl'}`}>{o.text}</div>
                 {reveal && (
-                  <div className="flex flex-wrap items-center justify-center gap-3 text-lg font-bold @3xl:text-2xl">
+                  <div className={`flex flex-wrap items-center justify-center font-bold ${tiivis ? 'gap-2 text-sm @3xl:text-lg' : 'gap-3 text-lg @3xl:text-2xl'}`}>
                     <span className="rounded-full px-4 py-1" style={{ background: leirit[o.teams![0]].color }}>{leirit[o.teams![0]].name}</span>
                     {(v.aanet[o.id] ?? []).length} ääntä{v.taysosuma === o.id ? ', täysosuma!' : ''}
                   </div>

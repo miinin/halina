@@ -112,7 +112,8 @@ export function mittarinKohdat(ctx: RoundInit): MittariKohta[] {
   const out: MittariKohta[] = [];
   vihjeet.forEach((x, i) => {
     const t = teams[i % teams.length];
-    out.push({ ...x, laji: 'vihje', star: t.id, uid: vuorossa(ctx, t.id, Math.floor(i / teams.length) + i)!, kohta: 5 + ctx.rng.int(91) });
+    // leirin k:s vihje menee sen k:nnelle laitteelle, joten isossakin leirissä jokainen pääsee antamaan vihjeen
+    out.push({ ...x, laji: 'vihje', star: t.id, uid: vuorossa(ctx, t.id, Math.floor(i / teams.length) + ctx.round)!, kohta: 5 + ctx.rng.int(91) });
     if ((i + 1) % teams.length === 0 || i === vihjeet.length - 1) {
       const m = tavarat.shift();
       if (m) out.push({ ...m, laji: 'tavara', esine: esineet[out.length % esineet.length] });
