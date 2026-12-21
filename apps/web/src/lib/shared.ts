@@ -24,6 +24,27 @@ export interface Meta {
   status: 'lobby' | 'playing' | 'finished';
   createdAt: number;
   hostConnected?: boolean;
+  /** pelaaja, joka ohjaa peliä puhelimestaan */
+  vetaja?: string;
+}
+
+/** rooms/$code/aula – hostin aulan asetukset, jotta vetäjä näkee ja muuttaa niitä puhelimesta. */
+export interface AulaRow {
+  /** PlanItem[] JSON-merkkijonona */
+  plan: string;
+  joulu: boolean;
+  puhe: boolean;
+  /** peli voidaan aloittaa */
+  valmis: boolean;
+  /** aloitusnapin teksti (kertoo myös, mitä puuttuu) */
+  nappi: string;
+}
+
+/** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
+export type KomentoTyyppi = 'plan' | 'joulu' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja';
+export interface Komento {
+  tyyppi: KomentoTyyppi;
+  arvo?: string;
 }
 
 /** rooms/$code/state – julkinen vaihe. view ja audience JSON-merkkijonona (RTDB hukkaa tyhjät taulukot). */

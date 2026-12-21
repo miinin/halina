@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, LEIRIT, onLeiripeli, PLAN_TEMPLATES, type PlanItem, type QuestionPack } from '@halina/engine';
+import { isSuspicious, korjaaOhjelma, LEIRIT, onLeiripeli, PLAN_TEMPLATES, type PlanItem, type QuestionPack } from '@halina/engine';
 import { BUILTIN_PACKS, leiriPerus, parsePack } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
@@ -11,10 +11,23 @@ import { lueNahdyt, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
-import { puheOn, setPuhe } from '../lib/speech.ts';
+import { setPuhe, usePuhe } from '../lib/speech.ts';
+import { Ikoni } from '../leiri/osat.tsx';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 
 const MIN_TO_START = 2;
+
+/** Vetäjän lähettämä ohjelma: vain tunnetut pelit ja järkevät määrät. */
+function luePlan(arvo: string | undefined): PlanItem[] | null {
+  try {
+    const v = JSON.parse(arvo ?? '') as unknown;
+    if (!Array.isArray(v) || v.length > 24) return null;
+    const p = korjaaOhjelma(v.filter((x) => typeof x?.mode === 'string' && Number.isInteger(x?.count)) as PlanItem[]);
+    return p.map((x) => ({ mode: x.mode, count: Math.max(1, Math.min(12, x.count)), ...(x.options ? { options: x.options } : {}) }));
+  } catch {
+    return null;
+  }
+}
 
 export function joinUrl(code: string) {
   return `${LAN_ORIGIN || location.origin}/play?code=${code}`;
@@ -38,7 +51,7 @@ export function Lobby({
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [speed, setSpeed] = useState(() => Number(new URLSearchParams(location.search).get('speed')) || 1);
   const [joulu, setJoulu] = useState(false);
-  const [puhe, setP] = useState(puheOn());
+  const puhe = usePuhe();
   const koko = useKokoNaytto();
   const [nahdyt, setNahdyt] = useState(() => lueNahdyt().length);
   const [qr, setQr] = useState('');
@@ -47,6 +60,28 @@ export function Lobby({
   const n = players.length;
   const leiri = plan.some((p) => onLeiripeli(p.mode));
   const voiko = n >= MIN_TO_START && (!leiri || new Set(players.map(([, p]) => p.team).filter(Boolean)).size > 1);
+  const nappi = n < MIN_TO_START ? t.host.needPlayers(MIN_TO_START) : voiko ? t.host.start : t.host.needTeams;
+  const pack = packs.find((p) => p.id === packId) ?? packs[0];
+  const aloita = () => void ctrl.start(plan, { ...pack, leiri: pack.leiri ?? leiriPerus }, speed, { joulu });
+  const vetaja = ctrl.vetaja ? ctrl.roster[ctrl.vetaja] : undefined;
+
+  // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
+  useEffect(() => {
+    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), joulu, valmis: voiko && plan.length > 0, nappi });
+  }, [ctrl, plan, joulu, voiko, nappi, puhe]);
+  const tuoreet = useRef({ voiko, plan, aloita });
+  tuoreet.current = { voiko, plan, aloita };
+  useEffect(
+    () =>
+      ctrl.kuuntele?.((k) => {
+        if (k.tyyppi === 'plan') {
+          const p = luePlan(k.arvo);
+          if (p) setPlan(p);
+        } else if (k.tyyppi === 'joulu') setJoulu(k.arvo === '1');
+        else if (k.tyyppi === 'aloita' && tuoreet.current.voiko && tuoreet.current.plan.length) tuoreet.current.aloita();
+      }),
+    [ctrl],
+  );
 
   useEffect(() => {
     if (joinPanel) return;
@@ -65,8 +100,6 @@ export function Lobby({
       setImportMsg({ ok: false, text: `${t.host.importFail} ${String(e)}` });
     }
   };
-
-  const pack = packs.find((p) => p.id === packId) ?? packs[0];
 
   return (
     <div className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[1.2fr_1fr] lg:p-10">
@@ -117,6 +150,13 @@ export function Lobby({
                     </select>
                   )}
                   {isSuspicious(p.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
+                  {ctrl.asetaVetaja && (uid === ctrl.vetaja ? (
+                    <span title={t.host.vetaja} aria-label={t.host.vetaja} className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-ink"><Ikoni n="crown" className="h-6 w-6" /></span>
+                  ) : (
+                    <button type="button" onClick={() => void ctrl.asetaVetaja!(uid)} aria-label={t.host.teeVetajaksi(p.name)} title={t.host.teeVetajaksi(p.name)} className="grid h-8 w-8 place-items-center rounded-lg text-white/30 hover:bg-white/15 hover:text-white">
+                      <Ikoni n="crown" className="h-5 w-5" />
+                    </button>
+                  ))}
                   <button
                     type="button"
                     onClick={() => void ctrl.kick(uid)}
@@ -129,6 +169,7 @@ export function Lobby({
               ))}
             </AnimatePresence>
           </div>
+          {ctrl.asetaVetaja && <p className="mt-4 text-white/75">{vetaja ? t.host.vetajaOn(vetaja.name) : t.host.vetajaEi}</p>}
         </div>
       </section>
 
@@ -167,7 +208,7 @@ export function Lobby({
         )}
         {leiri && (
           <label className="flex items-center gap-2 font-bold">
-            <input type="checkbox" checked={puhe} onChange={(e) => { setPuhe(e.target.checked); setP(e.target.checked); }} className="h-5 w-5" />
+            <input type="checkbox" checked={puhe} onChange={(e) => setPuhe(e.target.checked)} className="h-5 w-5" />
             {t.host.puhe(puhe)}
           </label>
         )}
@@ -200,9 +241,9 @@ export function Lobby({
           <Button
             className="w-full text-2xl"
             disabled={!voiko || plan.length === 0}
-            onClick={() => void ctrl.start(plan, { ...pack, leiri: pack.leiri ?? leiriPerus }, speed, { joulu })}
+            onClick={aloita}
           >
-            {n < MIN_TO_START ? t.host.needPlayers(MIN_TO_START) : voiko ? t.host.start : t.host.needTeams}
+            {nappi}
           </Button>
         </div>
       </section>

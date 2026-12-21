@@ -23,7 +23,7 @@ async function seedRoom(phase: { stepKey: string; paused?: boolean; deadline?: n
       codes: { [CODE]: { hostUid: 'host', createdAt: Date.now() } },
       rooms: {
         [CODE]: {
-          meta: { hostUid: 'host', status: 'playing' },
+          meta: { hostUid: 'host', status: 'playing', vetaja: 'alice' },
           state: { stepKey: phase.stepKey, paused: phase.paused ?? false, deadline: phase.deadline ?? Date.now() + 30_000, durationMs: phase.durationMs ?? 30_000, input: phase.input ?? 'mc' },
           secret: { alice: { stepKey: phase.stepKey, data: '{"title":"Hevonen hississä"}' } },
           players: { alice: { name: 'Alice', avatar: 'fox', score: 100, alive: true, connected: true } },
@@ -165,5 +165,41 @@ describe('syötteet', () => {
   });
   it('liittymätön ei voi vastata', async () => {
     await assertFails(set(ref(db('mallory'), `rooms/${CODE}/inputs/s1/mallory`), input(1)));
+  });
+});
+
+describe('vetäjä', () => {
+  const komento = (tyyppi: string, arvo?: string) => ({ tyyppi, ...(arvo !== undefined ? { arvo } : {}), at: serverTimestamp() });
+
+  it('vetäjä lähettää komentoja, muut eivät', async () => {
+    await assertSucceeds(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k1`), komento('jatka', 's1')));
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/ohjaus/k2`), komento('jatka', 's1')));
+    await assertFails(set(ref(db(null), `rooms/${CODE}/ohjaus/k3`), komento('jatka', 's1')));
+  });
+  it('komentoa ei voi muuttaa eikä lukea jälkikäteen, host lukee ja poistaa', async () => {
+    await set(ref(db('alice'), `rooms/${CODE}/ohjaus/k1`), komento('aloita'));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k1`), komento('lopeta')));
+    await assertFails(get(ref(db('alice'), `rooms/${CODE}/ohjaus`)));
+    await assertSucceeds(get(ref(db('host'), `rooms/${CODE}/ohjaus`)));
+    await assertSucceeds(remove(ref(db('host'), `rooms/${CODE}/ohjaus/k1`)));
+  });
+  it('komennon muoto tarkistetaan', async () => {
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k1`), { tyyppi: 'jatka', at: 1 }));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k2`), komento('x'.repeat(17))));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k3`), komento('plan', 'x'.repeat(4001))));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k4`), { ...komento('jatka'), muuta: 1 }));
+  });
+  it('vetäjyyttä ei voi ottaa itse, ja poistettu vetäjä ei voi ohjata', async () => {
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/meta/vetaja`), 'bob'));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/meta/vetaja`), 'alice'));
+    await assertSucceeds(set(ref(db('host'), `rooms/${CODE}/meta/vetaja`), 'bob'));
+    await env.withSecurityRulesDisabled((ctx) => set(ref(ctx.database(), `rooms/${CODE}/meta/vetaja`), 'alice'));
+    await env.withSecurityRulesDisabled((ctx) => remove(ref(ctx.database(), `rooms/${CODE}/players/alice`)));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k1`), komento('jatka', 's1')));
+  });
+  it('aulan asetukset näkyvät kaikille, kirjoittaa vain host', async () => {
+    await assertSucceeds(set(ref(db('host'), `rooms/${CODE}/aula`), { plan: '[]', joulu: false, puhe: true }));
+    await assertSucceeds(get(ref(db('bob'), `rooms/${CODE}/aula`)));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/aula/joulu`), true));
   });
 });

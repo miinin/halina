@@ -18,15 +18,13 @@ const sivu = 'rounded-lg px-2.5 py-1.5 text-sm font-bold';
  * Omat kokoelmat talletetaan tämän selaimen muistiin.
  */
 export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPlan: (p: PlanItem[]) => void; pelaajia?: number }) {
-  const [valittu, setValittu] = useState<string>(PLAN_TEMPLATES[0].id);
   const [omat, setOmat] = useState(lueKokoelmat);
   const [lisaa, setLisaa] = useState(false);
   const [nimi, setNimi] = useState('');
   const [minuutit, setMinuutit] = useState(60);
-  const muuta = (p: PlanItem[]) => {
-    setValittu('custom');
-    setPlan(p);
-  };
+  const muuta = (p: PlanItem[]) => setPlan(p);
+  // valittu kokoelma päätellään ohjelmasta, koska ohjelmaa voi muuttaa myös vetäjän puhelimesta
+  const sama = (p: PlanItem[]) => p.length === plan.length && p.every((x, i) => x.mode === plan[i].mode && x.count === plan[i].count);
   const edit = (i: number, patch: Partial<PlanItem>) => muuta(plan.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const siirra = (i: number, d: number) => {
     const p = [...plan];
@@ -34,9 +32,9 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
     muuta(p);
   };
   const kaikki = plan.length > 0 && [0, 1, 2].find((k) => plan.every((x) => x.count === PITUUDET[x.mode][k]));
-  const Siru = ({ id, nimi: n, p, poista }: { id: string; nimi: string; p: PlanItem[]; poista?: () => void }) => (
-    <span className={`inline-flex items-center rounded-xl ${valittu === id ? 'bg-accent text-ink' : 'bg-white/10'}`}>
-      <button type="button" onClick={() => { setValittu(id); setPlan(kopio(p)); }} className="px-3.5 py-2 font-bold">
+  const Siru = ({ nimi: n, p, poista }: { nimi: string; p: PlanItem[]; poista?: () => void }) => (
+    <span className={`inline-flex items-center rounded-xl ${sama(p) ? 'bg-accent text-ink' : 'bg-white/10'}`}>
+      <button type="button" aria-pressed={sama(p)} onClick={() => setPlan(kopio(p))} className="px-3.5 py-2 font-bold">
         {n} <span className="font-normal opacity-75">~{arvioMinuutit(p)} min</span>
       </button>
       {poista && <button type="button" onClick={poista} aria-label={`${t.host.remove} ${n}`} className="rounded-r-xl px-2 py-2 opacity-60 hover:opacity-100"><Icon.close /></button>}
@@ -48,14 +46,14 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
       <div>
         <h3 className="mb-2 text-sm font-bold tracking-wide text-white/70 uppercase">{t.host.collections}</h3>
         <div className="flex flex-wrap gap-2">
-          {PLAN_TEMPLATES.map((x) => <Siru key={x.id} id={x.id} nimi={t.templates[x.id]} p={x.plan} />)}
+          {PLAN_TEMPLATES.map((x) => <Siru key={x.id} nimi={t.templates[x.id]} p={x.plan} />)}
         </div>
       </div>
       {omat.length > 0 && (
         <div>
           <h3 className="mb-2 text-sm font-bold tracking-wide text-white/70 uppercase">{t.host.ownCollections}</h3>
           <div className="flex flex-wrap gap-2">
-            {omat.map((x) => <Siru key={x.nimi} id={`oma:${x.nimi}`} nimi={x.nimi} p={x.plan} poista={() => setOmat(poistaKokoelma(x.nimi))} />)}
+            {omat.map((x) => <Siru key={x.nimi} nimi={x.nimi} p={x.plan} poista={() => setOmat(poistaKokoelma(x.nimi))} />)}
           </div>
         </div>
       )}
@@ -152,7 +150,6 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
           const n = nimi.trim().slice(0, 30);
           if (!n || !plan.length) return;
           setOmat(tallennaKokoelma(n, kopio(plan)));
-          setValittu(`oma:${n}`);
           setNimi('');
         }}
       >
