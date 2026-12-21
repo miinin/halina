@@ -14,10 +14,34 @@ export function finnishVoice(): SpeechSynthesisVoice | null {
 // Chrome lataa äänet vasta pyydettäessä
 synth?.getVoices();
 
+const PUHE = 'halina.puhe';
+let puhe = (() => {
+  try {
+    return localStorage.getItem(PUHE) !== '0';
+  } catch {
+    return true;
+  }
+})();
+
+/** Ääneen lukeminen päällä tällä laitteella. Pois päältä mitään ei lueta, ei edes napista. */
+export function puheOn() {
+  return puhe;
+}
+
+export function setPuhe(on: boolean) {
+  puhe = on;
+  if (!on) synth?.cancel();
+  try {
+    localStorage.setItem(PUHE, on ? '1' : '0');
+  } catch {
+    /* ei tallennusta */
+  }
+}
+
 const siisti = (s: string) => s.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/[”"]/g, '').replace(/–/g, ', ').replace(/\+/g, ' ja ');
 
 export function speak(text: string | undefined, force = false) {
-  if (AUTOMAATTI || !synth || !text || (!force && isMuted())) return;
+  if (AUTOMAATTI || !synth || !text || !puhe || (!force && isMuted())) return;
   const voice = finnishVoice();
   if (!voice) return;
   synth.cancel();

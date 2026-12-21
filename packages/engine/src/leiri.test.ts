@@ -82,7 +82,7 @@ describe('leiripelit', () => {
   });
 
   it('jouluteema on mukana vain pyydettäessä', () => {
-    const kysymykset = (joulu: boolean) => JSON.stringify(peli([{ mode: 'tasovisa', count: 30 }, { mode: 'sutkaus', count: 30 }], 3, undefined, joulu).questions);
+    const kysymykset = (joulu: boolean) => JSON.stringify(peli([{ mode: 'tasovisa', count: 999 }, { mode: 'sutkaus', count: 999 }], 3, undefined, joulu).questions);
     expect(kysymykset(false)).not.toContain('"teema"');
     expect(kysymykset(true)).toContain('"teema"');
   });
@@ -304,6 +304,10 @@ describe('pisteet ja säännöt', () => {
     expect(g.phase!.view).not.toHaveProperty('kohta');
     expect(expectedResponders(g)).not.toContain(q.uid);
     expect(laita(g, () => q.kohta).teamScores).toEqual({ lapset: 100, miehet: 100, naiset: 100 });
+    // vihjeen voi myös sanoa ääneen
+    const a = laita(asti(peli([{ mode: 'mittari', count: 1 }]), 'l-mittari-clue'), () => true);
+    expect(a.phase!.view).toMatchObject({ kind: 'l-mittari-guess', aaneen: true, vihje: '' });
+    expect(laita(a, () => q.kohta).teamScores).toEqual({ lapset: 100, miehet: 100, naiset: 100 });
     expect([0, 7, 15, 25, 60].map(mittariPisteet)).toEqual([100, 80, 50, 20, 0]);
   });
 

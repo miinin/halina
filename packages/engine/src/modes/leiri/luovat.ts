@@ -106,23 +106,22 @@ export const sutaistu: GameMode<SutaistuState> = {
         const u = vuorossa(ctx, x.team, Math.floor(alku / leireja));
         if (u) secrets[u] = { teos: n, title: x.title, pic: x.pic };
       }
-      return vaihe('draw', { kind: 'l-piirra', say: 'Piirtäkää salainen aihe. Kirjaimia ei saa käyttää!' }, { input: 'draw', audience: Object.keys(secrets), secrets });
+      return vaihe('draw', { kind: 'l-piirra' }, { input: 'draw', audience: Object.keys(secrets), secrets });
     }
     const x = s.teokset[s.i];
     const base = { index: s.i, total: s.teokset.length, star: x.team, kuva: x.kuva };
-    const nimi = ctx.teams.find((t) => t.id === x.team)!.name;
     if (s.stage === 'draw' || s.stage === 'reveal') {
       s.stage = 'fake';
       const uids = yksiPerLeiri(ctx, s.i, x.team);
-      return vaihe('fake', { kind: 'l-vaaranimi', ...base, say: `Tämän piirsivät ${nimi.toLowerCase()}. Keksikää piirrokselle uskottava väärä nimi.` }, { input: 'text', audience: uids, secrets: palatLaitteille(ctx, uids, s.apu.vaaratNimet) });
+      return vaihe('fake', { kind: 'l-vaaranimi', ...base }, { input: 'text', audience: uids, secrets: palatLaitteille(ctx, uids, s.apu.vaaratNimet) });
     }
     if (s.stage === 'fake') {
       s.stage = 'vote';
       const muut = Object.values(ctx.players).filter((p) => p.team && p.team !== x.team).map((p) => p.uid);
-      return vaihe('vote', { kind: 'l-nimiaanestys', ...base, options: julki(s.options), say: `Mikä on oikea nimi? ${s.options.map((o) => o.text).join(', ')}.` }, { input: 'choice', audience: muut, secrets: omat(ctx, s.options) });
+      return vaihe('vote', { kind: 'l-nimiaanestys', ...base, options: julki(s.options), say: 'Mikä on oikea nimi?' }, { input: 'choice', audience: muut, secrets: omat(ctx, s.options) });
     }
     s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-nimi-reveal', ...base, options: s.options, aanet: s.aanet, tulos: s.tulos, say: `Oikea nimi oli: ${x.title}.` });
+    return vaihe('reveal', { kind: 'l-nimi-reveal', ...base, options: s.options, aanet: s.aanet, tulos: s.tulos });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (phase.input === 'draw') return onPiirros(raw) ? hyvaksy(raw) : hylkaa('invalid');
@@ -192,7 +191,7 @@ export const nayttele: GameMode<NaytteleState> = {
   nextPhase(s, ctx) {
     if (s.stage === 'act' && !s.vaihto) {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-nayttele-reveal', index: s.i, total: s.n, star: s.star, text: s.kortti!.text, pic: s.kortti!.pic, arvasi: s.arvasi, tulos: s.tulos, say: `Kortissa luki: ${s.kortti!.text}.` });
+      return vaihe('reveal', { kind: 'l-nayttele-reveal', index: s.i, total: s.n, star: s.star, text: s.kortti!.text, pic: s.kortti!.pic, arvasi: s.arvasi, tulos: s.tulos });
     }
     const teams = mukana(ctx);
     if (!s.vaihto) {
@@ -207,7 +206,7 @@ export const nayttele: GameMode<NaytteleState> = {
     const u = vuorossa(ctx, s.star, s.i);
     return vaihe(
       'act',
-      { kind: 'l-nayttele', index: s.i, total: s.n, star: s.star, say: `${t.name} näyttelevät. Muut arvaavat ääneen!` },
+      { kind: 'l-nayttele', index: s.i, total: s.n, star: s.star },
       { input: 'card', audience: u ? [u] : [], secrets: u ? { [u]: { text: s.kortti!.text, pic: s.kortti!.pic, istuen: !!s.kortti!.istuen, vaihda: s.pool.length > 0 } } : {} },
     );
   },
@@ -251,11 +250,11 @@ export const sutkaus: GameMode<SutkausState> = {
     const base = () => ({ index: s.i, total: s.q.length, prompt: s.q[s.i].prompt });
     if (s.stage === 'write' && s.options.length > 1) {
       s.stage = 'vote';
-      return vaihe('vote', { kind: 'l-sutkaus-vote', ...base(), options: julki(s.options), say: `${s.q[s.i].prompt} ${s.options.map((o) => o.text).join('. ')}. Äänestäkää hauskinta!` }, { input: 'choice', secrets: omat(ctx, s.options) });
+      return vaihe('vote', { kind: 'l-sutkaus-vote', ...base(), options: julki(s.options) }, { input: 'choice', secrets: omat(ctx, s.options) });
     }
     if (s.stage === 'vote') {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-sutkaus-reveal', ...base(), options: s.options, aanet: s.aanet, taysosuma: s.taysosuma, tulos: s.tulos, say: s.taysosuma ? 'Täysosuma! Kaikki äänestivät samaa.' : 'Tässä äänet.' });
+      return vaihe('reveal', { kind: 'l-sutkaus-reveal', ...base(), options: s.options, aanet: s.aanet, taysosuma: s.taysosuma, tulos: s.tulos });
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'write';
@@ -315,12 +314,12 @@ export const paita: GameMode<PaitaState> = {
       s.paidat = [];
       s.aanet = {};
       s.tulos = tulosrivit(ctx, {});
-      return vaihe('draw', { kind: 'l-paita-draw', ...base, say: 'Piirtäkää paitaan kuva. Aiheen saatte keksiä itse.' }, { input: 'draw', audience: yksiPerLeiri(ctx, s.i) });
+      return vaihe('draw', { kind: 'l-paita-draw', ...base }, { input: 'draw', audience: yksiPerLeiri(ctx, s.i) });
     }
     if (s.stage === 'draw' && s.kuvat.length) {
       s.stage = 'slogan';
       const uids = yksiPerLeiri(ctx, s.i + 1);
-      return vaihe('slogan', { kind: 'l-paita-slogan', ...base, say: 'Nyt paitaan tarvitaan teksti. Keksikää lyhyt ja hassu iskulause.' }, { input: 'text', audience: uids, secrets: palatLaitteille(ctx, uids, s.apu.iskulauseet) });
+      return vaihe('slogan', { kind: 'l-paita-slogan', ...base }, { input: 'text', audience: uids, secrets: palatLaitteille(ctx, uids, s.apu.iskulauseet) });
     }
     if (s.stage === 'slogan') {
       s.stage = 'combine';
@@ -336,18 +335,18 @@ export const paita: GameMode<PaitaState> = {
       const secrets = Object.fromEntries(
         Object.entries(s.jako).map(([u, j]) => [u, { kuvat: j.kuvat.map(({ id, kuva }) => ({ id, kuva })), tekstit: j.tekstit.map(({ id, text }) => ({ id, text })) }]),
       );
-      return vaihe('combine', { kind: 'l-paita-combine', ...base, say: 'Yhdistäkää muiden kuvista ja teksteistä paras paita.' }, { input: 'combo', audience: uids, secrets });
+      return vaihe('combine', { kind: 'l-paita-combine', ...base }, { input: 'combo', audience: uids, secrets });
     }
     if (s.stage === 'combine' && s.paidat.length > 1) {
       s.stage = 'vote';
       return vaihe(
         'vote',
-        { kind: 'l-paita-vote', ...base, paidat: s.paidat.map(({ id, kuva, text }) => ({ id, kuva, text })), say: `Muotinäytös! ${s.paidat.map((p) => p.text).join('. ')}. Minkä paidan ottaisitte?` },
+        { kind: 'l-paita-vote', ...base, paidat: s.paidat.map(({ id, kuva, text }) => ({ id, kuva, text })), say: 'Minkä paidan ottaisitte?' },
         { input: 'choice', secrets: omat(ctx, s.paidat) },
       );
     }
     s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-paita-reveal', ...base, paidat: s.paidat, aanet: s.aanet, tulos: s.tulos, say: s.paidat.length ? 'Voittajapaita on tässä!' : 'Paitoja ei syntynyt.' });
+    return vaihe('reveal', { kind: 'l-paita-reveal', ...base, paidat: s.paidat, aanet: s.aanet, tulos: s.tulos });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (phase.input === 'draw') return onPiirros(raw) ? hyvaksy(raw) : hylkaa('invalid');
@@ -420,7 +419,7 @@ export const huijari: GameMode<HuijariState> = {
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'read';
       const secrets = Object.fromEntries(uids.map((u) => [u, u === q.huijari ? { huijari: true } : { task: q.task, pic: q.pic }]));
-      return vaihe('read', { kind: 'l-huijari-read', ...base, say: 'Katsokaa tehtävä salaa omalta laitteelta. Yksi teistä on huijari eikä tiedä tehtävää.' }, { input: 'ready', audience: uids, secrets });
+      return vaihe('read', { kind: 'l-huijari-read', ...base }, { input: 'ready', audience: uids, secrets });
     }
     if (s.stage === 'read') {
       s.stage = 'act';
@@ -428,12 +427,11 @@ export const huijari: GameMode<HuijariState> = {
     }
     if (s.stage === 'act') {
       s.stage = 'vote';
-      return vaihe('vote', { kind: 'l-huijari-vote', ...base, say: 'Kuka näytti huijarilta? Äänestäkää. Tehtävä paljastuu vasta äänestyksen jälkeen.' }, { input: 'vote', audience: uids });
+      return vaihe('vote', { kind: 'l-huijari-vote', ...base, say: 'Kuka on huijari?' }, { input: 'vote', audience: uids });
     }
     s.stage = 'reveal';
     return vaihe('reveal', {
       kind: 'l-huijari-reveal', ...base, task: q.task, pic: q.pic, huijari: q.huijari, aanet: s.aanet, kiinni: s.kiinni, tulos: s.tulos,
-      say: `Tehtävä oli: ${q.task}. Huijari oli ${ctx.players[q.huijari]?.name ?? 'poissa'}. ${s.kiinni ? 'Kiinni jäi!' : 'Ja pääsi pakoon!'}`,
     });
   },
   validateInput(_s, phase, raw, p, ctx) {

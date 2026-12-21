@@ -39,14 +39,13 @@ export const eniten: GameMode<EnitenState> = {
     const base = () => ({ index: s.i, total: s.q.length, prompt: s.q[s.i].prompt, henkilot: s.ketka });
     if (s.stage === 'vote') {
       s.stage = 'reveal';
-      const nimet = s.valitut.map((v) => s.ketka.find((h) => h.id === v)!.name).join(' ja ');
-      return vaihe('reveal', { kind: 'l-eniten-reveal', ...base(), aanet: s.aanet, valitut: s.valitut, tulos: s.tulos, say: nimet ? `Yhteinen valinta: ${nimet}!` : 'Kaikki olivat eri mieltä.' });
+      return vaihe('reveal', { kind: 'l-eniten-reveal', ...base(), aanet: s.aanet, valitut: s.valitut, tulos: s.tulos });
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'vote';
     s.ketka = henkilot(ctx);
     const uids = Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
-    return vaihe('vote', { kind: 'l-eniten-vote', ...base(), say: `Kuka meistä ${s.q[s.i].prompt} Äänestäkää sitä, jonka uskotte saavan eniten ääniä.` }, { input: 'bet', audience: uids });
+    return vaihe('vote', { kind: 'l-eniten-vote', ...base(), say: `Kuka meistä ${s.q[s.i].prompt}` }, { input: 'bet', audience: uids });
   },
   validateInput: (s, phase, raw) => (phase.input === 'bet' ? (s.ketka.some((h) => h.id === raw) ? hyvaksy(raw) : hylkaa('invalid')) : hylkaa('no-input')),
   resolve(s, phase, inputs, ctx) {
@@ -85,6 +84,8 @@ interface MittariState {
   i: number;
   stage: 'start' | 'clue' | 'guess' | 'reveal';
   vihje: string;
+  /** vihje sanottiin ääneen, ei kirjoitettu */
+  aaneen: boolean;
   arvaukset: { uid: Uid; n: number }[];
   tulos: LeiriTulos[];
 }
@@ -99,35 +100,36 @@ export const mittari: GameMode<MittariState> = {
       const t = teams[i % teams.length];
       return { ...x, star: t.id, uid: vuorossa(ctx, t.id, Math.floor(i / teams.length) + i)!, kohta: 5 + ctx.rng.int(91) };
     });
-    return { q, i: 0, stage: 'start', vihje: '', arvaukset: [], tulos: [] };
+    return { q, i: 0, stage: 'start', vihje: '', aaneen: false, arvaukset: [], tulos: [] };
   },
   nextPhase(s, ctx) {
     if (s.stage === 'reveal') s.i++;
     if (s.i >= s.q.length) return 'round-end';
     const q = s.q[s.i];
-    const nimi = ctx.players[q.uid]?.name ?? '';
     const base = { index: s.i, total: s.q.length, ala: q.ala, yla: q.yla, star: q.star, uid: q.uid };
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'clue';
       s.vihje = '';
+      s.aaneen = false;
       s.arvaukset = [];
       s.tulos = tulosrivit(ctx, {});
       return vaihe(
         'clue',
-        { kind: 'l-mittari-clue', ...base, say: `${nimi} näkee salaisen kohdan mittarissa. Toinen pää on ${q.ala.toLowerCase()}, toinen ${q.yla.toLowerCase()}. Mikä vihje sopii siihen kohtaan?` },
+        { kind: 'l-mittari-clue', ...base, say: `${q.ala} vai ${q.yla.toLowerCase()}?` },
         { input: 'text', audience: ctx.players[q.uid]?.connected ? [q.uid] : [], secrets: { [q.uid]: { kohta: q.kohta } } },
       );
     }
-    if (s.stage === 'clue' && s.vihje) {
+    if (s.stage === 'clue' && (s.vihje || s.aaneen)) {
       s.stage = 'guess';
       const muut = Object.values(ctx.players).filter((p) => p.team && p.uid !== q.uid).map((p) => p.uid);
-      return vaihe('guess', { kind: 'l-mittari-guess', ...base, vihje: s.vihje, say: `Vihje on: ${s.vihje}. Mihin kohtaan se kuuluu?` }, { input: 'number', audience: muut });
+      return vaihe('guess', { kind: 'l-mittari-guess', ...base, vihje: s.vihje, aaneen: s.aaneen, say: s.aaneen ? '' : `Vihje: ${s.vihje}.` }, { input: 'number', audience: muut });
     }
     s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-mittari-reveal', ...base, vihje: s.vihje, kohta: q.kohta, arvaukset: s.arvaukset, tulos: s.tulos, say: s.vihje ? 'Tässä oli oikea kohta!' : 'Vihje jäi antamatta.' });
+    return vaihe('reveal', { kind: 'l-mittari-reveal', ...base, vihje: s.vihje, aaneen: s.aaneen, kohta: q.kohta, arvaukset: s.arvaukset, tulos: s.tulos });
   },
   validateInput(_s, phase, raw) {
-    if (phase.input === 'text') return siisti(raw);
+    // true = vihje sanotaan ääneen
+    if (phase.input === 'text') return raw === true ? hyvaksy(true) : siisti(raw);
     if (phase.input === 'number') return isInt(raw) && raw >= 0 && raw <= 100 ? hyvaksy(raw) : hylkaa('invalid');
     return hylkaa('no-input');
   },
@@ -136,6 +138,7 @@ export const mittari: GameMode<MittariState> = {
     const q = s.q[s.i];
     if (phase.name === 'clue') {
       const v = arvo(inputs, q.uid);
+      s.aaneen = v === true;
       s.vihje = typeof v === 'string' ? muotoile(v) : '';
     }
     if (phase.name === 'guess') {

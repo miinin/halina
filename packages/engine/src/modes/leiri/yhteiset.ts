@@ -58,7 +58,7 @@ export function tulosrivit(ctx: RoundContext, deltas: Record<string, number>, no
 /**
  * Leiripelien vaihe. Aikarajaa ei ole (durationMs 0), ellei `ms` ole annettu:
  * vastausvaihe päättyy, kun kaikki ovat vastanneet, muut vaiheet isännän Jatka-napista.
- * `say` on teksti, jonka iso näyttö lukee ääneen.
+ * `say` on teksti, jonka iso näyttö lukee ääneen. Vain kysymys, ei tuloksia eikä tilannetietoja.
  */
 export function vaihe(
   name: string,

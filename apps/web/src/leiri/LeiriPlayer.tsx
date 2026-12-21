@@ -216,8 +216,8 @@ function Mittariarvaus({ c }: { c: LeiriCtx }) {
   const color = leiritOf(c.teams)[c.me.team ?? '']?.color ?? '#fff';
   return (
     <div className="flex flex-1 flex-col justify-center gap-6">
-      <div className="kortti p-5 text-center text-2xl font-extrabold">{c.view.vihje}</div>
-      <Kuuntele text={`Vihje on ${c.view.vihje}. Onko se lähempänä: ${c.view.ala} vai ${c.view.yla}?`} />
+      <div className="kortti p-5 text-center text-2xl font-extrabold">{c.view.vihje || 'Kuunnelkaa vihje!'}</div>
+      <Kuuntele text={`${c.view.vihje ? `Vihje on ${c.view.vihje}. ` : ''}Onko se lähempänä: ${c.view.ala} vai ${c.view.yla}?`} />
       <Mittari ala={c.view.ala} yla={c.view.yla} viisarit={[{ n, color }]} />
       <input type="range" min={0} max={100} value={n} disabled={!c.canAnswer} onChange={(e) => setN(Number(e.target.value))} aria-label="Siirrä merkkiä" className="h-14 w-full accent-[var(--color-accent)]" />
       <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(n)}>Lukitse kohta</Nappi>
@@ -452,11 +452,13 @@ function Vaihe(c: LeiriCtx) {
           <Mittari ala={v.ala} yla={v.yla} kohta={secret.kohta} />
           <Kehote>Mikä asia sopii juuri tähän kohtaan?</Kehote>
           {lapsi && <Kuuntele text={`Toinen pää on ${v.ala}. Toinen pää on ${v.yla}. Mikä asia sopii valkoisen viivan kohdalle?`} />}
+          <Nappi paa disabled={!c.canAnswer} valittu={c.sent === true} onClick={() => c.send(true)}>Sanon vihjeen ääneen</Nappi>
+          {c.sent === true ? <p className="text-center text-lg font-bold">Sano vihje nyt ääneen kaikille!</p> : <p className="text-center text-white/75">tai kirjoita vihje</p>}
           <Tekstikentta c={c} max={40} vihje="Vihje" muotoile />
         </>
       );
     case 'l-mittari-guess':
-      if (!c.minun) return <Iso><Merkki n="domino-mask" />Muut arvaavat nyt. Älkää auttako!</Iso>;
+      if (!c.minun) return v.aaneen && v.uid === uid ? <Iso><Merkki n="conversation" />Sano vihjeesi nyt ääneen kaikille!<div className="text-lg font-normal">Sen jälkeen muut arvaavat. Älä auta enempää.</div></Iso> : <Iso><Merkki n="domino-mask" />Muut arvaavat nyt. Älkää auttako!</Iso>;
       return <Mittariarvaus c={c} />;
     case 'l-sutkaus-write':
       if (!c.minun) return odota;

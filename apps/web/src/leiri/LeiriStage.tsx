@@ -474,7 +474,7 @@ function Nakyma(c: C) {
           <Laite p={g.players[v.uid]} leirit={leirit} big />
           <Otsikko>keksii vihjeen salaiseen kohtaan</Otsikko>
           <div className="w-full max-w-5xl"><Mittari ala={v.ala} yla={v.yla} /></div>
-          <Ohje>Vihje voi olla mikä tahansa asia, joka sopii juuri siihen kohtaan asteikkoa.</Ohje>
+          <Ohje>Vihje voi olla mikä tahansa asia, joka sopii juuri siihen kohtaan asteikkoa. Sen saa sanoa ääneen tai kirjoittaa.</Ohje>
         </>
       );
     case 'l-mittari-guess':
@@ -482,8 +482,8 @@ function Nakyma(c: C) {
       const reveal = v.kind === 'l-mittari-reveal';
       return (
         <>
-          <Pilleri>{g.players[v.uid]?.name} antoi vihjeen</Pilleri>
-          <div className={`kortti px-10 text-center font-extrabold text-balance ${reveal ? 'py-3 text-2xl @3xl:text-4xl' : 'py-5 text-3xl @3xl:text-6xl'}`}>{v.vihje || 'Ei vihjettä'}</div>
+          <Pilleri>{g.players[v.uid]?.name} {v.aaneen && !reveal ? 'sanoo vihjeen ääneen' : 'antoi vihjeen'}</Pilleri>
+          <div className={`kortti px-10 text-center font-extrabold text-balance ${reveal ? 'py-3 text-2xl @3xl:text-4xl' : 'py-5 text-3xl @3xl:text-6xl'}`}>{v.vihje || (v.aaneen ? (reveal ? 'Vihje sanottiin ääneen' : 'Kuunnelkaa!') : 'Ei vihjettä')}</div>
           <div className="w-full max-w-5xl">
             <Mittari ala={v.ala} yla={v.yla} iso={reveal} kohta={reveal ? v.kohta : undefined} viisarit={reveal ? (v.arvaukset as { uid: string; n: number }[]).map((a) => ({ n: a.n, nimi: g.players[a.uid]?.name, color: leirit[g.players[a.uid]?.team ?? '']?.color ?? '#fff' })) : []} />
           </div>

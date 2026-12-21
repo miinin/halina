@@ -47,14 +47,14 @@ export const harakka: GameMode<HarakkaState> = {
     const base = { index: s.i, total: s.q.length };
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'look';
-      return vaihe('look', { kind: 'l-harakka-look', ...base, items: t.items, say: 'Katsokaa pöytää tarkasti. Harakka tulee kohta.' }, { ms: HARAKKA_KATSO_MS });
+      return vaihe('look', { kind: 'l-harakka-look', ...base, items: t.items }, { ms: HARAKKA_KATSO_MS });
     }
     if (s.stage === 'look') {
       s.stage = 'ask';
-      return vaihe('ask', { kind: 'l-harakka-ask', ...base, items: t.after, options: t.options, say: 'Harakka vei yhden tavaran. Mikä katosi?' }, { input: 'mc' });
+      return vaihe('ask', { kind: 'l-harakka-ask', ...base, items: t.after, options: t.options, say: 'Mikä katosi?' }, { input: 'mc' });
     }
     s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-harakka-reveal', ...base, options: t.options, correct: t.missing, tulos: s.tulos, say: `Harakka vei: ${t.options[t.missing].n}.` });
+    return vaihe('reveal', { kind: 'l-harakka-reveal', ...base, options: t.options, correct: t.missing, tulos: s.tulos });
   },
   validateInput: (s, phase, raw) => (phase.input === 'mc' ? valinta(raw, s.q[s.i].options.length) : hylkaa('no-input')),
   resolve(s, phase, inputs, ctx) {
@@ -78,7 +78,7 @@ interface Tasokysymys {
 const julkinen = (q: LevelQuestion) => ({ star: q.star, prompt: q.prompt, options: q.options, ...(q.pics ? { pics: q.pics } : {}) });
 const tasot = (q: Tasokysymys) => ({ topic: q.topic, kids: julkinen(q.kids), adults: julkinen(q.adults) });
 const omaKysymys = (ctx: RoundContext, q: Tasokysymys, uid: Uid) => q[leiri(ctx, uid)?.level ?? 'adults'];
-const puhu = (q: Tasokysymys) => `Aihe: ${q.topic}. Lapset: ${q.kids.prompt} ${q.kids.options.join(', ')}. Aikuiset: ${q.adults.prompt}`;
+const puhu = (q: Tasokysymys) => `Lapset: ${q.kids.prompt} ${q.kids.options.join(', ')}. Aikuiset: ${q.adults.prompt}`;
 const valmistele = (ctx: RoundInit): Tasokysymys[] =>
   ((ctx.questions.items ?? []) as VisaItem[]).slice(0, ctx.count).map((v) => ({ topic: v.topic, kids: sekoita(v.kids, ctx.rng), adults: sekoita(v.adults, ctx.rng) }));
 
@@ -102,7 +102,6 @@ export const tasovisa: GameMode<VisaState> = {
       const q = s.q[s.i];
       return vaihe('reveal', {
         kind: 'l-visa-reveal', index: s.i, total: s.q.length, ...tasot(q), correct: { kids: q.kids.correct, adults: q.adults.correct }, tulos: s.tulos,
-        say: `Oikeat vastaukset. Lapset: ${q.kids.options[q.kids.correct]}. Aikuiset: ${q.adults.options[q.adults.correct]}.`,
       });
     }
     if (++s.i >= s.q.length) return 'round-end';
@@ -176,7 +175,7 @@ export const suurennus: GameMode<SuurennusState> = {
       s.stage = 'look';
       return vaihe(
         'look',
-        { kind: 'l-suurennus', ...base, vaihe: s.vaihe, pisteet: SUURENNUS_PISTEET[s.vaihe], vika: s.vaihe === SUURENNUS_PISTEET.length - 1, lukittu: Object.keys(s.lukittu), say: s.vaihe === 0 ? 'Mikä kuvassa on? Lukitkaa vastaus tai odottakaa, niin kuva loittonee.' : `Kuva loittoni. Nyt oikeasta saa ${SUURENNUS_PISTEET[s.vaihe]} pistettä.` },
+        { kind: 'l-suurennus', ...base, vaihe: s.vaihe, pisteet: SUURENNUS_PISTEET[s.vaihe], vika: s.vaihe === SUURENNUS_PISTEET.length - 1, lukittu: Object.keys(s.lukittu), say: s.vaihe === 0 ? 'Mikä kuvassa on?' : '' },
         { input: 'mc', audience: miettii },
       );
     }
@@ -188,7 +187,7 @@ export const suurennus: GameMode<SuurennusState> = {
       deltas[t.id] = pisteet(summa / omat.length / TAYSI);
     }
     s.tulos = tulosrivit(ctx, deltas);
-    return vaihe('reveal', { kind: 'l-suurennus-reveal', ...base, correct: q.correct, lukitukset: s.lukittu, tulos: s.tulos, say: `Se oli ${q.options[q.correct].n.toLowerCase()}!` });
+    return vaihe('reveal', { kind: 'l-suurennus-reveal', ...base, correct: q.correct, lukitukset: s.lukittu, tulos: s.tulos });
   },
   validateInput: (s, phase, raw) => (phase.input === 'mc' ? (raw === ODOTA ? hyvaksy(raw) : valinta(raw, s.q[s.i].options.length)) : hylkaa('no-input')),
   resolve(s, phase, inputs) {
@@ -247,7 +246,7 @@ export const kartta: GameMode<KarttaState> = {
       const q = s.q[s.i];
       return vaihe('reveal', {
         kind: 'l-kartta-reveal', index: s.i, total: s.q.length, map: q.map, name: q.name, pic: q.pic, at: [q.lon, q.lat],
-        merkit: s.merkit, tulos: s.tulos, say: `Oikea paikka on tässä: ${q.name}.`,
+        merkit: s.merkit, tulos: s.tulos,
       });
     }
     if (++s.i >= s.q.length) return 'round-end';
@@ -317,12 +316,12 @@ export const lahin: GameMode<LahinState> = {
       s.stage = 'bet';
       // luvut pysyvät piilossa: järjestyskään ei saa paljastaa niitä
       const arvaajat = s.arvaukset.map((x) => x.uid).sort();
-      return vaihe('bet', { kind: 'l-lahin-bet', ...base(), arvaajat, say: `Arvaukset ovat piilossa. Kuka teistä arvasi lähimmäksi?` }, { input: 'bet' });
+      return vaihe('bet', { kind: 'l-lahin-bet', ...base(), arvaajat, say: 'Kuka arvasi lähimmäksi?' }, { input: 'bet' });
     }
     if (s.stage === 'bet' || s.stage === 'guess') {
       s.stage = 'reveal';
       const a = s.q[s.i].answer;
-      return vaihe('reveal', { kind: 'l-lahin-reveal', ...base(), arvaukset: s.arvaukset, answer: a, lahimmat: lahimmat(s), vedot: s.vedot, tulos: s.tulos, say: `Oikea vastaus on ${a} ${s.q[s.i].unit}.` });
+      return vaihe('reveal', { kind: 'l-lahin-reveal', ...base(), arvaukset: s.arvaukset, answer: a, lahimmat: lahimmat(s), vedot: s.vedot, tulos: s.tulos });
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'guess';
@@ -420,14 +419,12 @@ export const kummitus: GameMode<KummitusState> = {
   },
   nextPhase(s, ctx) {
     const base = { pos: { ...s.pos }, maali: s.maali };
-    const nimet = (ids: string[]) => ids.map((t) => ctx.teams.find((x) => x.id === t)!.name).join(' ja ');
     if (s.stage === 'question') {
       s.stage = 'reveal';
       const q = s.q[s.i];
       return vaihe('reveal', {
         kind: 'l-visa-reveal', kummitus: true, index: s.i, total: s.q.length, ...tasot(q), correct: { kids: q.kids.correct, adults: q.adults.correct }, ...base,
         kokeessa: s.kokeessa, askeleet: s.askeleet,
-        say: s.kokeessa.length ? `Kummitus nappasi kiinni: ${nimet(s.kokeessa)}!` : 'Kaikki tiesivät ja juoksevat kohti ovea!',
       });
     }
     if (s.stage === 'reveal' && s.kokeessa.length) {
@@ -435,15 +432,13 @@ export const kummitus: GameMode<KummitusState> = {
       const k = (s.koe = uusiKoe(ctx, s.kokeita++));
       const { correct: _, ...julkinenKoe } = k;
       const uids = Object.values(ctx.players).filter((p) => p.team && s.kokeessa.includes(p.team)).map((p) => p.uid);
-      const say = k.laji === 'arkku' ? 'Katsokaa, mihin arkkuun kummitus menee, ja seuratkaa sitä!' : 'Kummitus kurkistelee ikkunoista. Missä ikkunassa se ei käy?';
+      const say = k.laji === 'arkku' ? 'Mihin arkkuun kummitus menee?' : 'Missä ikkunassa kummitus ei käy?';
       return vaihe('koe', { kind: 'l-koe', ...julkinenKoe, ...base, kokeessa: s.kokeessa, options: ['A', 'B', 'C', 'D'], say }, { input: 'mc', audience: uids });
     }
     if (s.stage === 'koe') {
       s.stage = 'koe-reveal';
-      const ohi = Object.keys(s.selvisi).filter((t) => !s.selvisi[t]);
       return vaihe('koe-reveal', {
         kind: 'l-koe-reveal', laji: s.koe!.laji, correct: s.koe!.correct, ...base, selvisi: s.selvisi,
-        say: ohi.length ? `${nimet(ohi)}: askel taaksepäin!` : 'Huh! Kummituksen kynsistä pääsi pakoon.',
       });
     }
     if (s.stage === 'end') return 'round-end';
@@ -455,7 +450,6 @@ export const kummitus: GameMode<KummitusState> = {
       s.tulos = tulosrivit(ctx, Object.fromEntries(Object.entries(s.pos).map(([t, p]) => [t, voittajat.includes(t) ? 300 : pisteet(p / s.maali, 200)])));
       return vaihe('end', {
         kind: 'l-pako-loppu', ...base, voittajat, ulkona, tulos: s.tulos,
-        say: ulkona ? `Ovi aukeaa! Ensimmäisenä ulos pääsivät ${nimet(voittajat).toLowerCase()}.` : `Aamu koitti, ja kummitus katosi. Pisimmälle pääsivät ${nimet(voittajat).toLowerCase()}.`,
       });
     }
     s.i++;

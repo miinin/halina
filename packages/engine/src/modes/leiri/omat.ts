@@ -48,7 +48,7 @@ export const lause: GameMode<LauseState> = {
       s.tulos = tulosrivit(ctx, {});
       return vaihe(
         'write',
-        { kind: 'l-lause-write', ...base, say: `${puhuttava(q.prompt)} ${nimi} vastaa totuudenmukaisesti. Muut keksivät, mitä ${nimi} voisi vastata.` },
+        { kind: 'l-lause-write', ...base, say: `${nimi}: ${puhuttava(q.prompt)}` },
         { input: 'text', audience: [...(ctx.players[q.uid]?.connected ? [q.uid] : []), ...muut] },
       );
     }
@@ -56,13 +56,12 @@ export const lause: GameMode<LauseState> = {
       s.stage = 'vote';
       return vaihe(
         'vote',
-        { kind: 'l-lause-vote', ...base, options: julki(s.options), say: `Mitä ${nimi} oikeasti vastasi? ${s.options.map((o) => o.text).join(', ')}.` },
+        { kind: 'l-lause-vote', ...base, options: julki(s.options), say: `Mitä ${nimi} oikeasti vastasi?` },
         { input: 'choice', audience: muut, secrets: omat(ctx, s.options) },
       );
     }
     s.stage = 'reveal';
-    const tosi = s.options.find((o) => o.truth);
-    return vaihe('reveal', { kind: 'l-lause-reveal', ...base, options: s.options, aanet: s.aanet, osuivat: s.osuivat, tulos: s.tulos, say: tosi ? `${nimi} vastasi: ${tosi.text}.` : `${nimi} ei ehtinyt vastata.` });
+    return vaihe('reveal', { kind: 'l-lause-reveal', ...base, options: s.options, aanet: s.aanet, osuivat: s.osuivat, tulos: s.tulos });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (phase.input === 'text') return siisti(raw);
@@ -144,17 +143,17 @@ export const kuka: GameMode<KukaState> = {
       s.stage = 'write';
       s.k = 0;
       s.vastaukset = [];
-      return vaihe('write', { kind: 'l-kuka-write', index: s.i, total: s.prompts.length, prompt, say: `${puhuttava(prompt)} Jokainen täydentää lauseen omalla laitteellaan. Vastatkaa totta!` }, { input: 'text', audience: kaikki });
+      return vaihe('write', { kind: 'l-kuka-write', index: s.i, total: s.prompts.length, prompt, say: puhuttava(prompt) }, { input: 'text', audience: kaikki });
     }
     const v = s.vastaukset[s.k];
     const base = { index: s.i, total: s.prompts.length, monesko: s.k + 1, kaikkiaan: s.vastaukset.length, prompt, text: v.text };
     if (s.stage === 'write' || s.stage === 'reveal') {
       s.stage = 'guess';
       // kirjoittajakin äänestää, ettei puuttuva vastaus paljasta häntä; hänen ääntään ei lasketa
-      return vaihe('guess', { kind: 'l-kuka-guess', ...base, kirjoittajat: s.kirjoittajat, say: `Joku vastasi: ${v.text}. Kuka?` }, { input: 'vote', audience: kaikki, secrets: { [v.uid]: { oma: true } } });
+      return vaihe('guess', { kind: 'l-kuka-guess', ...base, kirjoittajat: s.kirjoittajat, say: `${v.text}. Kuka kirjoitti?` }, { input: 'vote', audience: kaikki, secrets: { [v.uid]: { oma: true } } });
     }
     s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-kuka-reveal', ...base, uid: v.uid, aanet: s.aanet, tulos: s.tulos, say: `Sen kirjoitti ${ctx.players[v.uid]?.name ?? 'joku'}!` });
+    return vaihe('reveal', { kind: 'l-kuka-reveal', ...base, uid: v.uid, aanet: s.aanet, tulos: s.tulos });
   },
   validateInput(s, phase, raw, p) {
     if (phase.input === 'text') return siisti(raw);
