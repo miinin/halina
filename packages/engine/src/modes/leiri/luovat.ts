@@ -1,11 +1,11 @@
-import type { Apu, GameMode, HuijariItem, NaytteleItem, PhaseSpec, PiirraItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
+import type { Apu, GameMode, HuijariItem, NaytteleItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
 import {
-  arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, muotoile, mukana, osuus, pisteet, poimi, PUOLIKAS, sama, sopii, TAYSI, teksti, tulosrivit,
+  arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, muotoile, mukana, pisteet, poimi, PUOLIKAS, sopii, TAYSI, teksti, tulosrivit,
   vaihe, vuorossa, type LeiriTulos,
 } from './yhteiset.ts';
 import { bottiPiirros, onPiirros } from './piirros.ts';
 
-const tyhjaApu: Apu = { palat: [], vaaratNimet: [], iskulauseet: [], esineet: [] };
+const tyhjaApu: Apu = { palat: [], iskulauseet: [], esineet: [] };
 
 /** Lapsileirin laitteille arvotaan valmiit palat, joten kirjoittaa ei tarvitse. */
 function palatLaitteille(ctx: RoundContext, uids: Uid[], lista: string[], n = 6): Record<Uid, { palat: string[] }> {
@@ -62,112 +62,6 @@ function aanipisteet(ctx: RoundContext, o: Aanestettava[], aanet: Record<string,
   }
   return { deltas, taysosuma };
 }
-
-// ---------- Sutaistu ----------
-
-interface SutaistuState {
-  apu: Apu;
-  teokset: { team: string; title: string; pic: string; kuva: string }[];
-  /** montako teosta on jo annettu piirrettäväksi */
-  jaettu: number;
-  i: number;
-  stage: 'start' | 'draw' | 'fake' | 'vote' | 'reveal';
-  options: Vaihtoehto[];
-  aanet: Record<string, Uid[]>;
-  tulos: LeiriTulos[];
-}
-export const sutaistu: GameMode<SutaistuState> = {
-  id: 'sutaistu',
-  minPlayers: 2,
-  needs: eiKysymyksia,
-  leiri: { pool: 'piirra', take: (n) => n },
-  init(ctx) {
-    const items = (ctx.questions.items ?? []) as PiirraItem[];
-    const teams = mukana(ctx);
-    return {
-      apu: ctx.apu ?? tyhjaApu,
-      teokset: items.slice(0, ctx.count).map((x, i) => ({ team: teams[i % teams.length].id, title: muotoile(x.title), pic: x.pic, kuva: '' })),
-      jaettu: 0, i: 0, stage: 'start', options: [], aanet: {}, tulos: [],
-    };
-  },
-  nextPhase(s, ctx) {
-    if (s.stage === 'reveal') s.i++;
-    while (s.i < s.jaettu && !s.teokset[s.i].kuva) s.i++;
-    if (s.i >= s.teokset.length) return 'round-end';
-    if (s.i >= s.jaettu) {
-      // Seuraava erä: jokainen leiri piirtää yhden kuvan yhtä aikaa, ja laitteet vuorottelevat. Tekijätön teos jää pois.
-      s.stage = 'draw';
-      const alku = s.jaettu;
-      const leireja = new Set(s.teokset.map((x) => x.team)).size;
-      s.jaettu = Math.min(s.teokset.length, alku + leireja);
-      const secrets: NonNullable<PhaseSpec['secrets']> = {};
-      for (let n = alku; n < s.jaettu; n++) {
-        const x = s.teokset[n];
-        const u = vuorossa(ctx, x.team, Math.floor(alku / leireja));
-        if (u) secrets[u] = { teos: n, title: x.title, pic: x.pic };
-      }
-      return vaihe('draw', { kind: 'l-piirra' }, { input: 'draw', audience: Object.keys(secrets), secrets });
-    }
-    const x = s.teokset[s.i];
-    const base = { index: s.i, total: s.teokset.length, star: x.team, kuva: x.kuva };
-    if (s.stage === 'draw' || s.stage === 'reveal') {
-      s.stage = 'fake';
-      const uids = yksiPerLeiri(ctx, s.i, x.team);
-      return vaihe('fake', { kind: 'l-vaaranimi', ...base }, { input: 'text', audience: uids, secrets: palatLaitteille(ctx, uids, s.apu.vaaratNimet) });
-    }
-    if (s.stage === 'fake') {
-      s.stage = 'vote';
-      const muut = Object.values(ctx.players).filter((p) => p.team && p.team !== x.team).map((p) => p.uid);
-      return vaihe('vote', { kind: 'l-nimiaanestys', ...base, options: julki(s.options), say: 'Mikä on oikea nimi?' }, { input: 'choice', audience: muut, secrets: omat(ctx, s.options) });
-    }
-    s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-nimi-reveal', ...base, options: s.options, aanet: s.aanet, tulos: s.tulos });
-  },
-  validateInput(s, phase, raw, p, ctx) {
-    if (phase.input === 'draw') return onPiirros(raw) ? hyvaksy(raw) : hylkaa('invalid');
-    if (phase.input === 'text') return typeof raw === 'string' && sama(raw, s.teokset[s.i].title) ? hylkaa('too-close') : siisti(raw);
-    if (phase.input === 'choice') return aani(s.options, raw, ctx, p.uid);
-    return hylkaa('no-input');
-  },
-  resolve(s, phase, inputs, ctx) {
-    const teamDeltas: Record<string, number> = {};
-    if (phase.name === 'draw') {
-      for (const [u, i] of Object.entries(inputs)) {
-        const n = phase.secrets?.[u]?.teos as number | undefined;
-        if (n !== undefined) s.teokset[n].kuva = i.value as string;
-      }
-    }
-    if (phase.name === 'fake') {
-      const o: Omit<Vaihtoehto, 'id'>[] = [{ text: s.teokset[s.i].title, teams: [], truth: true }];
-      for (const [u, i] of Object.entries(inputs)) {
-        const team = ctx.players[u]?.team;
-        if (!team) continue;
-        const vanha = o.find((y) => sama(y.text, i.value as string));
-        if (vanha) vanha.teams.push(team);
-        else o.push({ text: muotoile(i.value as string), teams: [team] });
-      }
-      for (const n of ctx.rng.shuffle(s.apu.vaaratNimet)) if (o.length < 4 && !o.some((y) => sama(y.text, n))) o.push({ text: muotoile(n), teams: [] });
-      s.options = ctx.rng.shuffle(o).map((y, i) => ({ ...y, id: tunnus(i) }));
-    }
-    if (phase.name === 'vote') {
-      s.aanet = laskeAanet(inputs);
-      const x = s.teokset[s.i];
-      const tosi = s.options.find((o) => o.truth)!.id;
-      const arvaajat = mukana(ctx).filter((t) => t.id !== x.team);
-      const osuudet = arvaajat.map((t) => osuus(ctx, t.id, (u) => arvo(inputs, u) === tosi));
-      arvaajat.forEach((t, i) => (teamDeltas[t.id] = pisteet(osuudet[i])));
-      teamDeltas[x.team] = pisteet(osuudet.reduce((a, b) => a + b, 0) / Math.max(1, arvaajat.length));
-      for (const o of s.options) if (!o.truth) for (const t of o.teams) teamDeltas[t] = (teamDeltas[t] ?? 0) + PUOLIKAS * (s.aanet[o.id]?.length ?? 0);
-      s.tulos = tulosrivit(ctx, teamDeltas);
-    }
-    return { deltas: {}, teamDeltas };
-  },
-  answerKey: bottiavain((s, p, u, ctx) => {
-    if (p.input === 'draw') return bottiPiirros(ctx.rng);
-    if (p.input === 'text') return s.apu.vaaratNimet.length ? ctx.rng.pick(s.apu.vaaratNimet) : `Väsynyt sohva ${u}`;
-    return botinAani(s.options, ctx, u);
-  }),
-};
 
 // ---------- Näyttele! ----------
 

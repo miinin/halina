@@ -1,4 +1,4 @@
-import type { EnitenItem, GameMode, MittariItem, RoundContext, Uid } from '../../types.ts';
+import type { EnitenItem, GameMode, Kuva, MittariItem, RoundContext, RoundInit, Uid } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
 import { arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, mukana, muotoile, pisteet, PUOLIKAS, TAYSI, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
@@ -79,35 +79,74 @@ export const mittariPisteet = (ero: number): number => (ero <= 4 ? TAYSI : ero <
 
 const BOTTIVIHJEET: [number, string][] = [[20, 'Jääkaappi'], [40, 'Kevätilta'], [60, 'Lämmin pulla'], [80, 'Juhannuskokko'], [101, 'Laava']];
 
+/**
+ * Saunamittarissa on kaksi kierrostyyppiä. Vihjekierroksella yksi näkee salaisen kohdan ja antaa vihjeen, ja muut arvaavat.
+ * Kun jokainen leiri on antanut vihjeen, tulee tavarakierros: kaikki sijoittavat saman tavaran asteikolle, ja pisteet saa
+ * osumalla lähelle kaikkien keskiarvoa (oikeaa vastausta ei ole).
+ */
+type MittariKohta = MittariItem & ({ laji: 'vihje'; star: string; uid: Uid; kohta: number } | { laji: 'tavara'; esine: Kuva });
 interface MittariState {
-  q: (MittariItem & { star: string; uid: Uid; kohta: number })[];
+  q: MittariKohta[];
   i: number;
-  stage: 'start' | 'clue' | 'guess' | 'reveal';
+  stage: 'start' | 'clue' | 'guess' | 'reveal' | 'place' | 'place-reveal';
   vihje: string;
   /** vihje sanottiin ääneen, ei kirjoitettu */
   aaneen: boolean;
   arvaukset: { uid: Uid; n: number }[];
+  /** tavarakierros: kaikkien keskiarvo ja sitä lähimmät */
+  keski: number;
+  osuma: Uid[];
   tulos: LeiriTulos[];
 }
+const keskiarvo = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+
+/** Vihjekierrosten järjestys: tavarakierros aina, kun jokainen leiri on antanut vihjeen. */
+export function mittarinKohdat(ctx: RoundInit): MittariKohta[] {
+  const teams = mukana(ctx);
+  const kaikki = (ctx.questions.items ?? []) as MittariItem[];
+  const esineet = ctx.rng.shuffle(ctx.apu?.esineet?.length ? ctx.apu.esineet : [{ e: 'umbrella', n: 'Sateenvarjo' }]);
+  const vihjeet = kaikki.slice(0, ctx.count);
+  // tavarakierrokselle vain tavaroille sopivat asteikot, jos niitä on jäljellä
+  const loput = kaikki.slice(ctx.count);
+  const tavarat = [...loput.filter((x) => x.tavaroille !== false), ...loput.filter((x) => x.tavaroille === false), ...vihjeet];
+  const out: MittariKohta[] = [];
+  vihjeet.forEach((x, i) => {
+    const t = teams[i % teams.length];
+    out.push({ ...x, laji: 'vihje', star: t.id, uid: vuorossa(ctx, t.id, Math.floor(i / teams.length) + i)!, kohta: 5 + ctx.rng.int(91) });
+    if ((i + 1) % teams.length === 0 || i === vihjeet.length - 1) {
+      const m = tavarat.shift();
+      if (m) out.push({ ...m, laji: 'tavara', esine: esineet[out.length % esineet.length] });
+    }
+  });
+  return out;
+}
+
 export const mittari: GameMode<MittariState> = {
   id: 'mittari',
   minPlayers: 2,
   needs: eiKysymyksia,
-  leiri: { pool: 'mittari', take: (n) => n },
-  init(ctx) {
-    const teams = mukana(ctx);
-    const q = ((ctx.questions.items ?? []) as MittariItem[]).slice(0, ctx.count).map((x, i) => {
-      const t = teams[i % teams.length];
-      return { ...x, star: t.id, uid: vuorossa(ctx, t.id, Math.floor(i / teams.length) + i)!, kohta: 5 + ctx.rng.int(91) };
-    });
-    return { q, i: 0, stage: 'start', vihje: '', aaneen: false, arvaukset: [], tulos: [] };
-  },
+  // vihjekierrokset ja varalle asteikkoja tavarakierroksiin
+  leiri: { pool: 'mittari', take: (n) => n * 2 },
+  init: (ctx) => ({ q: mittarinKohdat(ctx), i: 0, stage: 'start', vihje: '', aaneen: false, arvaukset: [], keski: 50, osuma: [], tulos: [] }),
   nextPhase(s, ctx) {
-    if (s.stage === 'reveal') s.i++;
+    if (s.stage === 'reveal' || s.stage === 'place-reveal') s.i++;
     if (s.i >= s.q.length) return 'round-end';
     const q = s.q[s.i];
+    const kaikki = Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
+    if (q.laji === 'tavara') {
+      const base = { index: s.i, total: s.q.length, ala: q.ala, yla: q.yla, esine: q.esine };
+      if (s.stage === 'place') {
+        s.stage = 'place-reveal';
+        return vaihe('reveal', { kind: 'l-keskitie-reveal', ...base, merkit: s.arvaukset, keski: s.keski, osuma: s.osuma, tulos: s.tulos });
+      }
+      s.stage = 'place';
+      s.arvaukset = [];
+      s.osuma = [];
+      s.tulos = tulosrivit(ctx, {});
+      return vaihe('place', { kind: 'l-keskitie-place', ...base, say: `${q.esine.n}. Enemmän ${q.ala.toLowerCase()} vai ${q.yla.toLowerCase()}?` }, { input: 'number', audience: kaikki });
+    }
     const base = { index: s.i, total: s.q.length, ala: q.ala, yla: q.yla, star: q.star, uid: q.uid };
-    if (s.stage === 'start' || s.stage === 'reveal') {
+    if (s.stage !== 'clue' && s.stage !== 'guess') {
       s.stage = 'clue';
       s.vihje = '';
       s.aaneen = false;
@@ -121,8 +160,7 @@ export const mittari: GameMode<MittariState> = {
     }
     if (s.stage === 'clue' && (s.vihje || s.aaneen)) {
       s.stage = 'guess';
-      const muut = Object.values(ctx.players).filter((p) => p.team && p.uid !== q.uid).map((p) => p.uid);
-      return vaihe('guess', { kind: 'l-mittari-guess', ...base, vihje: s.vihje, aaneen: s.aaneen, say: s.aaneen ? '' : `Vihje: ${s.vihje}.` }, { input: 'number', audience: muut });
+      return vaihe('guess', { kind: 'l-mittari-guess', ...base, vihje: s.vihje, aaneen: s.aaneen, say: s.aaneen ? '' : `Vihje: ${s.vihje}.` }, { input: 'number', audience: kaikki.filter((u) => u !== q.uid) });
     }
     s.stage = 'reveal';
     return vaihe('reveal', { kind: 'l-mittari-reveal', ...base, vihje: s.vihje, aaneen: s.aaneen, kohta: q.kohta, arvaukset: s.arvaukset, tulos: s.tulos });
@@ -136,6 +174,26 @@ export const mittari: GameMode<MittariState> = {
   resolve(s, phase, inputs, ctx) {
     const teamDeltas: Record<string, number> = {};
     const q = s.q[s.i];
+    if (q.laji === 'tavara') {
+      if (phase.name === 'place') {
+        s.arvaukset = Object.entries(inputs).map(([uid, i]) => ({ uid, n: i.value as number }));
+        s.keski = s.arvaukset.length ? Math.round(keskiarvo(s.arvaukset.map((m) => m.n))) : 50;
+        const ero = new Map(s.arvaukset.map((m) => [m.uid, Math.abs(m.n - s.keski)]));
+        const pienin = Math.min(...ero.values());
+        // yksin ei voi olla samaa mieltä kenenkään kanssa
+        s.osuma = s.arvaukset.length > 1 ? s.arvaukset.filter((m) => ero.get(m.uid) === pienin).map((m) => m.uid) : [];
+        const notes: Record<string, string> = {};
+        for (const t of mukana(ctx)) {
+          teamDeltas[t.id] = s.osuma.length ? pisteet(keskiarvo(laitteet(ctx, t.id).map((u) => (ero.has(u) ? mittariPisteet(ero.get(u)!) : 0))) / TAYSI) : 0;
+          if (s.osuma.some((u) => ctx.players[u]?.team === t.id)) {
+            teamDeltas[t.id] += PUOLIKAS;
+            notes[t.id] = 'lähin merkki';
+          }
+        }
+        s.tulos = tulosrivit(ctx, teamDeltas, notes);
+      }
+      return { deltas: {}, teamDeltas };
+    }
     if (phase.name === 'clue') {
       const v = arvo(inputs, q.uid);
       s.aaneen = v === true;
@@ -155,8 +213,13 @@ export const mittari: GameMode<MittariState> = {
     return { deltas: {}, teamDeltas };
   },
   answerKey: bottiavain((s, p, _u, ctx) => {
-    const k = s.q[s.i].kohta;
-    if (p.input === 'text') return BOTTIVIHJEET.find(([raja]) => k < raja)![1];
-    return Math.max(0, Math.min(100, Math.round(k + (ctx.rng.next() - 0.5) * 46)));
+    const q = s.q[s.i];
+    if (q.laji === 'tavara') {
+      // botit ovat suunnilleen samaa mieltä: kohta lasketaan tavaran nimestä
+      const k = 20 + ([...q.esine.n + q.ala].reduce((a, c) => a + c.codePointAt(0)!, 0) % 60);
+      return Math.max(0, Math.min(100, Math.round(k + (ctx.rng.next() - 0.5) * 50)));
+    }
+    if (p.input === 'text') return BOTTIVIHJEET.find(([raja]) => q.kohta < raja)![1];
+    return Math.max(0, Math.min(100, Math.round(q.kohta + (ctx.rng.next() - 0.5) * 46)));
   }),
 };

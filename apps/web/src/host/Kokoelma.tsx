@@ -8,7 +8,8 @@ import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat
 
 const VANHAT = (Object.keys(MODES) as ModeId[]).filter((m) => !onLeiripeli(m));
 const ARVONTA = [30, 45, 60, 90, 120, 150];
-const VUOROPELIT: ModeId[] = ['lause', 'mittari', 'nayttele', 'sutaistu', 'toherrys', 'totta'];
+/** pelit, joissa leirit ovat vuorollaan pääosassa: montako leiriä vuorottelee */
+const VUOROPELIT: Partial<Record<ModeId, number>> = { lause: 2, mittari: 3, nayttele: 3, toherrys: 3, totta: 3 };
 const kopio = (p: PlanItem[]) => p.map((x) => ({ ...x, options: { ...x.options } }));
 const sivu = 'rounded-lg px-2.5 py-1.5 text-sm font-bold';
 
@@ -87,7 +88,7 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
               ) : <span className="w-9" />}
               <span className="min-w-36 flex-1 leading-tight">
                 <span className="font-bold">{t.modes[item.mode].name}</span>
-                <span className="block text-xs text-white/60">{t.host.minutes(arvioPeli(item))}{VUOROPELIT.includes(item.mode) && item.count % 3 ? ` · ${t.host.turnsNote}` : ''}</span>
+                <span className="block text-xs text-white/60">{t.host.minutes(arvioPeli(item))}{item.count % (VUOROPELIT[item.mode] ?? 1) ? ` · ${t.host.turnsNote}` : ''}</span>
               </span>
               <span className="flex gap-1">
                 {t.host.lengths.map((l, j) => (

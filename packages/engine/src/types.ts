@@ -6,7 +6,6 @@ export type LeiriModeId =
   | 'harakka'
   | 'tasovisa'
   | 'suurennus'
-  | 'sutaistu'
   | 'nayttele'
   | 'kummitus'
   | 'sutkaus'
@@ -15,13 +14,10 @@ export type LeiriModeId =
   | 'lahin'
   | 'huijari'
   | 'lause'
-  | 'kuka'
   | 'eniten'
   | 'mittari'
-  | 'yliali'
   | 'totta'
-  | 'toherrys'
-  | 'keskitie';
+  | 'toherrys';
 export type ModeId = ClassicModeId | LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -148,7 +144,7 @@ export interface EnitenItem extends Teemallinen {
 export interface MittariItem extends Teemallinen {
   ala: string;
   yla: string;
-  /** false = asteikko ei sovi tavaroille (Kultainen keskitie ohittaa sen) */
+  /** false = asteikko ei sovi tavaroille (Saunamittarin tavarakierros ohittaa sen) */
   tavaroille?: false;
 }
 export interface KarttaItem extends Teemallinen {
@@ -187,13 +183,11 @@ export interface LeiriContent {
   huijari: HuijariItem[];
   /** bottien vastaukset Sutkauksessa (ihmiset kirjoittavat aina itse) */
   palat: string[];
-  /** valmiita vääriä nimiä piirroksille */
-  vaaratNimet: string[];
   /** valmiita paitatekstejä */
   iskulauseet: string[];
 }
 
-export type Apu = Pick<LeiriContent, 'palat' | 'vaaratNimet' | 'iskulauseet' | 'esineet'>;
+export type Apu = Pick<LeiriContent, 'palat' | 'iskulauseet' | 'esineet'>;
 
 export interface QuestionNeeds {
   classic: number;
@@ -340,8 +334,8 @@ export interface GameMode<S = any> {
   id: ModeId;
   minPlayers: number;
   needs(count: number, playerCount: number): QuestionNeeds;
-  /** leiripeli: mistä sisällöstä ja montako kohtaa kierros ottaa (999 = saa katsoa kaikkia) */
-  leiri?: { pool: keyof LeiriContent; take(count: number): number };
+  /** leiripeli: mistä sisällöstä ja montako kohtaa kierros ottaa (999 = saa katsoa kaikkia); lisa = toinen sisältö samalla määrällä */
+  leiri?: { pool: keyof LeiriContent; lisa?: keyof LeiriContent; take(count: number): number };
   init(ctx: RoundInit): S;
   nextPhase(s: S, ctx: RoundContext): PhaseSpec | 'round-end';
   validateInput(s: S, phase: PhaseSpec, raw: unknown, p: Player, ctx: RoundContext): Validation;

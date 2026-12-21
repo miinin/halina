@@ -26,21 +26,17 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   lause: { taivas: ['#132447', '#3c6d9c', '#f4bda3'], valo: '#ffe9d2', x: 960, y: 430, tumma: '#0c1830', piirre: 'jarvi', merkki: 'quill-ink' },
   tasovisa: { taivas: ['#0b2a38', '#1f6d73', '#a6dcb8'], valo: '#f5fbdc', x: 300, y: 190, tumma: '#08222a', piirre: 'tahdet', merkki: 'graduate-cap' },
   nayttele: { taivas: ['#380f15', '#ab3a2e', '#ff9a63'], valo: '#ffdcae', x: 640, y: 400, tumma: '#20070b', vuoret: true, piirre: 'linnut', merkki: 'drama-masks' },
-  sutaistu: { taivas: ['#234a65', '#cc6042', '#ffc870'], valo: '#fff1c4', x: 1000, y: 380, tumma: '#112839', piirre: 'jarvi', merkki: 'large-paint-brush' },
   lahin: { taivas: ['#0f3434', '#3d8763', '#f2d680'], valo: '#fff6cf', x: 360, y: 410, tumma: '#0a2221', vuoret: true, piirre: 'linnut', merkki: 'bullseye' },
   sutkaus: { taivas: ['#1a2768', '#588cb2', '#ffb08a'], valo: '#ffe6e2', x: 980, y: 400, tumma: '#112534', piirre: 'tahdet', merkki: 'conversation' },
   suurennus: { taivas: ['#07202b', '#14505a', '#57a58f'], valo: '#eafbe2', x: 1010, y: 170, tumma: '#051820', piirre: 'tulikarpaset', merkki: 'magnifying-glass' },
   huijari: { taivas: ['#0e1220', '#2b3a57', '#8793ab'], valo: '#dfe7f5', x: 940, y: 170, tumma: '#080b15', piirre: 'sade', merkki: 'spy' },
   kartta: { taivas: ['#0a1f42', '#256f9b', '#b9e6df'], valo: '#f3fffb', x: 1040, y: 230, tumma: '#07172f', vuoret: true, piirre: 'revontulet', merkki: 'treasure-map' },
-  kuka: { taivas: ['#173143', '#436883', '#f7a77e'], valo: '#ffe3d4', x: 340, y: 410, tumma: '#0c1c28', piirre: 'tahdet', merkki: 'finger-print' },
   paita: { taivas: ['#6a2d35', '#ec6b56', '#ffd67f'], valo: '#fff5cf', x: 900, y: 370, tumma: '#311418', vuoret: true, piirre: 'linnut', merkki: 't-shirt' },
   kummitus: { taivas: ['#0b1a25', '#234259', '#48667c'], valo: '#eaf6fe', x: 1020, y: 160, tumma: '#071118', vuoret: true, piirre: 'tulikarpaset', merkki: 'ghost' },
   eniten: { taivas: ['#234259', '#d4664a', '#ffd193'], valo: '#fff2d0', x: 640, y: 390, tumma: '#112533', piirre: 'linnut', merkki: 'laurels' },
   mittari: { taivas: ['#15242f', '#a3432f', '#ffb469'], valo: '#ffe6b8', x: 320, y: 420, tumma: '#1c0c0e', piirre: 'jarvi', merkki: 'thermometer-hot' },
-  yliali: { taivas: ['#10213f', '#2d5f8f', '#9fd3d6'], valo: '#effcff', x: 980, y: 210, tumma: '#0a1529', vuoret: true, piirre: 'revontulet', merkki: 'elevator' },
   totta: { taivas: ['#101b23', '#5a3026', '#c9726a'], valo: '#ffe0cf', x: 300, y: 200, tumma: '#110809', piirre: 'tahdet', merkki: 'poker-hand' },
   toherrys: { taivas: ['#264a63', '#6a9ec3', '#ffcf9e'], valo: '#fff3df', x: 640, y: 410, tumma: '#142b3b', vuoret: true, piirre: 'linnut', merkki: 'easel' },
-  keskitie: { taivas: ['#3a2a12', '#a4782b', '#ffe08a'], valo: '#fffbe0', x: 860, y: 400, tumma: '#211607', piirre: 'jarvi', merkki: 'scales' },
 };
 
 // ---------- piirtäminen ----------
