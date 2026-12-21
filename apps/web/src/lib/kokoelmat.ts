@@ -1,4 +1,4 @@
-import type { PlanItem } from '@halina/engine';
+import { korjaaOhjelma, type PlanItem } from '@halina/engine';
 
 /** Omat kokoelmat talletetaan tämän selaimen muistiin. */
 const KEY = 'halina.kokoelmat';
@@ -10,7 +10,8 @@ export interface OmaKokoelma {
 export function lueKokoelmat(): OmaKokoelma[] {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown;
-    return Array.isArray(v) ? v.filter((x): x is OmaKokoelma => typeof x?.nimi === 'string' && Array.isArray(x?.plan)) : [];
+    // vanhoissa kokoelmissa voi olla myöhemmin yhdistettyjä pelejä
+    return Array.isArray(v) ? v.filter((x): x is OmaKokoelma => typeof x?.nimi === 'string' && Array.isArray(x?.plan)).map((x) => ({ ...x, plan: korjaaOhjelma(x.plan) })).filter((x) => x.plan.length) : [];
   } catch {
     return [];
   }

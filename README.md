@@ -3,7 +3,7 @@
 Selaimessa toimiva seurapelivisa. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
 **Pelimuodot:** Perusvisa (pohja) + Panos, Bluffi, Selviytyjä, Arvio ja Kaksintaistelu.
-**Leiripelit** (lapset, miehet ja naiset omina leireinään, 1–2 laitetta leiriä kohti, ei aikarajoja eikä nopeuspisteitä): Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla, Sutaistu, Lähimmäs, Sutkaus, Paitapaja, Näyttele!, Huijari joukossa, Lause loppuun, Kuka kirjoitti?, Kuka meistä?, Saunamittari, Yli vai ali?, Pokerinaama, Töherrys, Kultainen keskitie ja Kummitusmökki.
+**Leiripelit** (lapset, miehet ja naiset omina leireinään, 1–2 laitetta leiriä kohti, ei aikarajoja eikä nopeuspisteitä): Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla, Lähimmäs, Sutkaus, Paitapaja, Näyttele!, Huijari joukossa, Lause loppuun, Kuka meistä?, Saunamittari, Pokerinaama, Töherrys ja Kummitusmökki.
 **Kokoelmat:** Leiri-ilta (kaikki leiripelit, ~2 h 40 min), Lyhyt leiri-ilta, Omat jutut, Naurupaketti, Tietäjien ilta, Piirustusilta, Pikkuväen ilta sekä vanhat Pikailta, Koko ilta ja Luokkahuone. Aulassa voi koota oman kokoelman, valita jokaiselle pelille pituuden (lyhyt, normaali, pitkä tai tarkka määrä), arpoa halutun mittaisen illan ja tallentaa kokoelmia selaimeen.
 
 ## Paikallinen testaus

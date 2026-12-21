@@ -24,18 +24,33 @@ import { bluff } from './modes/bluff.ts';
 import { survivor } from './modes/survivor.ts';
 import { estimate } from './modes/estimate.ts';
 import { duel } from './modes/duel.ts';
-import { eniten, harakka, huijari, kartta, keskitie, kuka, kummitus, lahin, lause, LEIRIT, mittari, mukana, nayttele, paita, suurennus, sutaistu, sutkaus, tasovisa, toherrys, totta, yliali } from './modes/leiri/index.ts';
+import { eniten, harakka, huijari, kartta, kummitus, lahin, lause, LEIRIT, mittari, mukana, nayttele, paita, suurennus, sutkaus, tasovisa, toherrys, totta } from './modes/leiri/index.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
 
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
   classic, wager, bluff, survivor, estimate, duel,
-  harakka, tasovisa, suurennus, sutaistu, nayttele, kummitus, sutkaus, paita, kartta, lahin, huijari, lause, kuka, eniten, mittari,
-  yliali, totta, toherrys, keskitie,
+  harakka, tasovisa, suurennus, nayttele, kummitus, sutkaus, paita, kartta, lahin, huijari, lause, eniten, mittari, totta, toherrys,
 };
 
-export const LEIRIPELIT: LeiriModeId[] = ['totta', 'keskitie', 'toherrys', 'yliali', 'lause', 'kuka', 'eniten', 'mittari', 'sutaistu', 'sutkaus', 'paita', 'huijari', 'nayttele', 'lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'];
+export const LEIRIPELIT: LeiriModeId[] = ['mittari', 'totta', 'toherrys', 'lause', 'eniten', 'sutkaus', 'paita', 'huijari', 'nayttele', 'lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
+
+/** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */
+const YHDISTETYT: Record<string, ModeId> = { sutaistu: 'toherrys', kuka: 'lause', yliali: 'lahin', keskitie: 'mittari' };
+
+/** Korjaa vanhan ohjelman: yhdistetyt pelit vaihdetaan, tuntemattomat jätetään pois, ja peräkkäiset samat yhdistetään. */
+export function korjaaOhjelma(plan: readonly PlanItem[]): PlanItem[] {
+  const out: PlanItem[] = [];
+  for (const x of plan) {
+    const mode = (x.mode in MODES ? x.mode : YHDISTETYT[x.mode]) as ModeId | undefined;
+    if (!mode) continue;
+    const ed = out[out.length - 1];
+    if (ed?.mode === mode) ed.count = Math.min(12, ed.count + x.count);
+    else out.push({ ...x, mode });
+  }
+  return out;
+}
 
 export const INTRO_MS = 10_000;
 export const SCOREBOARD_MS = 12_000;
@@ -160,7 +175,7 @@ export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnT
       classic: take('classic', need.classic),
       estimate: take('estimate', need.estimate),
       bluff: take('bluff', need.bluff),
-      ...(l ? { items: ota(l.pool, l.take(item.count), item.count) } : {}),
+      ...(l ? { items: [...ota(l.pool, l.take(item.count), item.count), ...(l.lisa ? ota(l.lisa, l.take(item.count), item.count) : [])] } : {}),
     } as QuestionSet;
   });
 }
@@ -204,7 +219,7 @@ export function createGame(opts: {
     teams,
     teamScores: Object.fromEntries(teams.map((t) => [t.id, 0])),
     teamRounds: {},
-    ...(l && teams.length ? { apu: { palat: l.palat, vaaratNimet: l.vaaratNimet, iskulauseet: l.iskulauseet, esineet: l.esineet } } : {}),
+    ...(l && teams.length ? { apu: { palat: l.palat, iskulauseet: l.iskulauseet, esineet: l.esineet } } : {}),
   };
 }
 
@@ -275,6 +290,8 @@ export function connectedCount(g: GameState): number {
 function playable(g: GameState, idx: number): boolean {
   const item = g.plan[idx];
   const mode = MODES[item.mode];
+  // poistettu peli vanhassa, kesken jääneessä illassa
+  if (!mode) return false;
   if (connectedCount(g) < mode.minPlayers) return false;
   const qs = g.questions[idx];
   if (onLeiripeli(item.mode)) return mukana(ctxOf(g)).length > 1 && (!mode.leiri || (qs.items?.length ?? 0) > 0);

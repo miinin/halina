@@ -5,7 +5,7 @@ import { t } from '../i18n/fi.ts';
 import { Pop } from '../components/ui.tsx';
 import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
-import { Ikoni, Nuoli, Kartta, karttaPiste, Laite, Lause, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, type Leirit } from './osat.tsx';
+import { Ikoni, Kartta, karttaPiste, Laite, Lause, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, type Leirit } from './osat.tsx';
 
 type V = Record<string, any>;
 interface C {
@@ -14,7 +14,6 @@ interface C {
   leirit: Leirit;
 }
 const luku = (n: number) => n.toLocaleString('fi-FI');
-const YLIALI = ['Varmasti enemmän', 'Ehkä enemmän', 'Ehkä vähemmän', 'Varmasti vähemmän'];
 const jaNimet = (ids: string[], l: Leirit) => ids.map((x) => l[x].name).join(' ja ');
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
@@ -411,28 +410,12 @@ function Nakyma(c: C) {
 
     case 'l-piirra':
       return <Tehtava kuva="paint-brush" otsikko="Piirtäkää salainen aihe!">Kirjaimia ja numeroita ei saa käyttää. Koko leiri saa auttaa.</Tehtava>;
-    case 'l-vaaranimi':
-      return (<><Pilleri>Tämän piirsivät <Tahti /></Pilleri><Piirros kuva={v.kuva} kehys className="h-[calc(var(--tvh,1vh)*46)]" /><Otsikko>Keksikää uskottava väärä nimi!</Otsikko></>);
-    case 'l-nimiaanestys':
-    case 'l-nimi-reveal': {
-      const reveal = v.kind === 'l-nimi-reveal';
-      return (
-        <div className="grid w-full max-w-7xl items-center gap-8 @3xl:grid-cols-[auto_minmax(0,1fr)]">
-          <Piirros kuva={v.kuva} kehys className="mx-auto h-[calc(var(--tvh,1vh)*34)] @3xl:h-[calc(var(--tvh,1vh)*52)]" />
-          <div className="flex flex-col gap-3">
-            <h1 className="varjo text-2xl font-extrabold @3xl:text-5xl">{reveal ? 'Oikea nimi' : 'Mikä on oikea nimi?'}</h1>
-            {(v.options as { id: string; text: string }[]).map((o) => <Vastausrivi key={o.id} o={o} reveal={reveal} keksi="keksivät" {...c} />)}
-          </div>
-        </div>
-      );
-    }
-
     case 'l-lause-write':
       return (
         <>
           <Laite p={g.players[v.uid]} leirit={leirit} big />
           <Otsikko><Lause prompt={v.prompt} /></Otsikko>
-          <Ohje><b>{g.players[v.uid]?.name}</b> vastaa totta. Muut leirit keksivät, mitä {g.players[v.uid]?.name} voisi vastata.</Ohje>
+          <Ohje><b>{g.players[v.uid]?.name}</b> vastaa totta. Toisen aikuisleirin pelaajat keksivät, mitä {g.players[v.uid]?.name} voisi vastata.</Ohje>
         </>
       );
     case 'l-lause-vote':
@@ -447,29 +430,6 @@ function Nakyma(c: C) {
             {o.map((x) => <Vastausrivi key={x.id} o={x} reveal={reveal} keksi="keksivät" {...c} />)}
           </div>
           {!reveal && <Ohje>Mitä {g.players[v.uid]?.name} oikeasti vastasi?</Ohje>}
-        </>
-      );
-    }
-
-    case 'l-kuka-write':
-      return (<><Otsikko><Lause prompt={v.prompt} /></Otsikko><Ohje>Jokainen täydentää lauseen omalla laitteellaan. Vastatkaa totta!</Ohje></>);
-    case 'l-kuka-guess':
-    case 'l-kuka-reveal': {
-      const reveal = v.kind === 'l-kuka-reveal';
-      return (
-        <>
-          <Pilleri>Vastaus {v.monesko}/{v.kaikkiaan}</Pilleri>
-          <motion.div initial={{ rotate: -3, y: 30, opacity: 0 }} animate={{ rotate: -1, y: 0, opacity: 1 }} transition={{ duration: 0.5 }} className="kortti max-w-5xl px-10 py-8 text-center text-3xl leading-tight font-extrabold text-balance @3xl:text-5xl">
-            <Lause prompt={v.prompt} text={v.text} paperilla />
-          </motion.div>
-          {reveal ? (
-            <>
-              <Pop delay={0.5}><Laite p={g.players[v.uid]} leirit={leirit} big /></Pop>
-              <Ohje>Oikein arvasivat: {(v.aanet[v.uid] ?? []).map((u: string) => g.players[u]?.name).join(', ') || 'ei kukaan'}</Ohje>
-            </>
-          ) : (
-            <Otsikko>Kuka kirjoitti?</Otsikko>
-          )}
         </>
       );
     }
@@ -610,46 +570,6 @@ function Nakyma(c: C) {
           <Ohje>Huijaria epäilivät: {(v.aanet[v.huijari] ?? []).map((u: string) => g.players[u]?.name).join(', ') || 'ei kukaan'}</Ohje>
         </>
       );
-
-    case 'l-yliali-question':
-    case 'l-yliali-reveal': {
-      const reveal = v.kind === 'l-yliali-reveal';
-      const yli = v.answer > v.vaite;
-      return (
-        <>
-          <Otsikko pieni>{v.prompt}</Otsikko>
-          <div className="flex items-stretch gap-6 @3xl:gap-10">
-            <div className="kortti flex flex-col items-center justify-center px-8 py-4 @3xl:px-12">
-              <div className="text-lg font-bold @3xl:text-2xl">Enemmän vai vähemmän kuin</div>
-              <div className="font-display text-5xl font-extrabold @3xl:text-8xl">{luku(v.vaite)}</div>
-              <div className="text-xl font-bold @3xl:text-3xl">{v.unit}</div>
-            </div>
-            {reveal && (
-              <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.4 }} className="varjo flex flex-col items-center justify-center gap-1">
-                <Nuoli ylos={yli} className="h-14 w-14 @3xl:h-20 @3xl:w-20" />
-                <div className="text-lg font-bold @3xl:text-2xl">Oikea vastaus</div>
-                <div className="font-display text-5xl font-extrabold @3xl:text-8xl">{luku(v.answer)}</div>
-              </motion.div>
-            )}
-          </div>
-          {reveal ? (
-            <div className="grid w-full max-w-7xl grid-cols-4 gap-3">
-              {YLIALI.map((nimi, i) => {
-                const oikein = i < 2 === yli;
-                return (
-                  <div key={i} className={`flex flex-col items-center gap-2 rounded-2xl px-3 py-3 ${oikein ? 'kortti' : 'bg-black/45 text-white/75'}`}>
-                    <div className="flex items-center gap-2 text-base font-extrabold @3xl:text-2xl"><Nuoli ylos={i < 2} className="h-6 w-6" />{nimi}</div>
-                    <div className="flex flex-wrap justify-center gap-1.5">{((v.aanet[i] ?? []) as string[]).map((u) => <Laite key={u} p={g.players[u]} leirit={leirit} />)}</div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <Ohje>Varmasta oikeasta saa 100 pistettä, väärästä ei mitään. Ehkä-vastaus antaa aina jotain: 60 tai 30.</Ohje>
-          )}
-        </>
-      );
-    }
 
     case 'l-totta-claim':
       return (

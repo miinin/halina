@@ -4209,31 +4209,6 @@ Huono idea|Loistava idea|-
 Kuuluu pihalle|Kuuluu sisälle
 `;
 
-export const VAARAT_NIMET = `
-Nälkäinen kaivinkone;Hukkunut villasukka;Tanssiva ämpäri;Karannut pulla;Pilvi vessassa;Sammakon serkku;Laiska tornado;Juusto matkalla;Ujo tulivuori;Kadonnut rantapallo
-Vaarin uusi hattu;Sokea perämies;Kiukkuinen munakas;Väsynyt postilaatikko;Hernekeiton vartija;Kaksi lehmää törmää;Avaruuden siivooja;Puhuva parsakaali;Merirosvon äiti;Pomppiva kivi
-Banaanin hautajaiset;Nukkuva jättiläinen;Tuulinen kampaus;Lentävä sänky;Hämmentynyt kalkkuna;Koiran unelma;Vuotava vene;Suklaasateen uhri;Maanalainen jäätelö;Väärä bussi
-Kissan salaisuus;Sulanut robotti;Epäonninen taikuri;Puolikas peikko;Lumiukon painajainen;Iloinen viemäri;Kävelevä kaappi;Korppi kahvilla;Naapurin ruohonleikkuri;Sienten kokous
-Ujo hirviö;Kadonnut eväsleipä;Maailman hitain hissi;Päiväunien mestari;Pöllön silmälasit;Kiireinen etana;Räjähtänyt tyyny;Viimeinen nakki;Yöllinen vieras;Karkaava makaroni
-Tuntematon otus;Rannan kuningas;Haiseva aarre;Kutiseva kirahvi;Pikkuserkun autotalli;Voileipä vaarassa;Taikurin lomapäivä;Vesilätäkön herra;Jättiläisen nenäliina;Sukellus keittoon
-Liian pieni hattu;Tanssiva sohvapöytä;Hämärä hammaslääkäri;Suuri pannukakku;Unelias leijona;Kumisaappaan kosto;Vihreä yllätys;Nauru hississä;Salaperäinen nakkikioski;Hiipivä porkkana
-Aamun ensimmäinen aivastus;Leijuva pyykkikori;Kadonneen kissan paluu;Ilmapallon pako;Nolla pistettä;Mummo moottoripyörällä;Katkennut kengännauha;Kuuma peruna;Ikuinen jono;Kalan syntymäpäivä
-Pilvilinnan remontti;Muurahaisten disko;Rikkinäinen rakkaus;Kaksi vasenta kenkää;Hiiren uusi huvila;Tyhjä karkkipussi;Tuulen viemä tukka;Peikon pyykkipäivä;Outo onnenpäivä;Hukassa kartalla
-Puhelias puhelin;Keltainen sukellusvene;Lampaan laskuvarjo;Sateen sankari;Täydellinen kaatuminen;Hätäinen haarukka;Kummallinen kylpy;Pesukarhun salaisuus;Vuoren väärä puoli;Lauantain viimeinen jäätelö
-Hiljainen bändi;Väärä kerros;Pullan paluu;Kolme karvaista kaveria;Mummon moottoripyörä;Taikuri ilman hattua;Juhlat kellarissa;Lumen alla jotain;Eksynyt traktori;Nukkuva vahtikoira
-Jättimäinen mansikka;Laiska lumiukko;Pyörivä tuoli;Hukassa oleva hammas;Kaunis kaali;Väsynyt varis;Ylpeä peruna;Liukas saippua;Kiireinen kissa;Kummallinen kuu
-Lentävä lautanen;Hymyilevä hai;Vihainen villasukka;Riitelevät rusinat;Sateinen synttäri;Laulava lusikka;Karannut kaukosäädin;Unelias ufo;Häkellynyt hevonen;Kurainen koira
-Kolmas yritys;Kadonnut kampa;Aamun ensimmäinen kahvi;Kuuma kiuas;Kylmä kahvi;Mummolan kissa;Vaarin silmälasit;Väärä ovi;Rikkinäinen sateenvarjo;Nälkäinen naapuri
-Tanssiva tuoli;Iloinen ilmapallo;Sulava jäätelö;Kiemurteleva mato;Ujo norsu;Kiipeävä kilpikonna;Hyppivä heinäsirkka;Ihmettelevä ankka;Ilkikurinen orava;Kova kivi
-Pupun piilopaikka;Kanojen kokous;Kaunis kaaos;Liian iso kenkä;Piilossa oleva kakku;Tuulinen tukka;Rapsakka leipä;Unohtunut sateenvarjo;Kumma koukku;Laiska lauantai
-Kaukainen saari;Pieni jättiläinen;Kesäinen lumisade;Talvinen hellepäivä;Unohtunut avain;Tylsä tiistai;Kaunis kurpitsa;Iso pikkuveli;Kiukkuinen kukko;Kiltti krokotiili
-Sotkuinen sänky;Pelottava pupu;Kaatunut kahvikuppi;Muhkea muffinssi;Ylläri pylläri;Kuusi kalaa;Tyytyväinen tuoli;Pörröinen peikko;Hukassa oleva pallo;Bussi väärään suuntaan
-Ajatteleva kivi;Lumiukon lomakuva;Kärsimätön kana;Lepäävä leijona;Avaruuden ankka;Kuun kaivinkone;Puhuva puu;Lehmä luistimilla;Tanssiva tiskiharja;Karkkikauppias
-Kuplavesi;Hymyilevä hiekkalaatikko;Vanha viisas varis;Liian pieni laiva;Hyppivä hattu;Neljä nenää;Ikkunan takana;Talvinen takki;Peloton perhonen;Nälkäinen hiiri
-Rapu rannalla;Pilvien pallo;Tikku silmässä;Possun pyykit;Kesäpäivän kakku;Mutainen matto;Sinkoileva sukka;Tuhma tonttu;Rauhallinen rumpali;Leipä lentää
-Iso ja pieni;Kulman takana;Hylätty hammasharja;Lauantain lohikäärme;Uninen uimari;Korkea kakku;Taskulampun valossa;Kaksi kaveria;Kaatuva torni;Hupsu hirvi
-`;
-
 export const ISKULAUSEET = `
 Kuka söi sen;Olen täällä vain ruoan takia;Vauhti tappaa, siksi istun;Puhun sujuvaa örinää;Ei kuulu minulle;Pidän tauon tauosta;Melkein valmis;Lomalla henkisesti;Tukka hyvin, kaikki hyvin;Tänään en aio
 Varokaa tanssijaa;Omistan liikaa sukkia;Kala kertoo totuuden;Minulla on suunnitelma;Se toimi eilen;Nauran omille vitseilleni;Löylyä lisää;Kolmas pulla toden sanoo;En ole eksynyt, tutkin;Sohvaperunoiden kuningas

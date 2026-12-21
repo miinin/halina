@@ -292,11 +292,6 @@ export const leiriPerus: LeiriContent = {
     'Vihainen lokki', 'Isän vanhat sukat', 'Räjähtävä puuro', 'Sata kiloa nakkeja', 'Jättiläisvauva', 'Kakku, jolla on silmät', 'Pieru purkissa',
     'Laulava vessaharja', 'Salainen tunneli mummolaan', 'Kolme lehmää ja yksi pyörä', 'Limainen peruna', 'Karvainen banaani', 'Tanssiva makkara', 'Ninja pyjamassa', 'Liikaa ketsuppia',
   ],
-  vaaratNimet: [
-    ...lista(L.VAARAT_NIMET),
-    'Väsynyt sohva', 'Robotti lomalla', 'Suuttunut peruna', 'Ukkonen purkissa', 'Lehmä lomalla', 'Banaani kokouksessa', 'Eksynyt sukka', 'Koira bussissa', 'Kiireinen pilvi',
-    'Koulun uusi rehtori', 'Muurahaisen syntymäpäivä', 'Salainen jäätelötehdas', 'Krokotiili kylvyssä', 'Naapurin auto', 'Laulava kaktus', 'Hiihtävä hai',
-  ],
   iskulauseet: [
     ...lista(L.ISKULAUSEET),
     'En jaa', 'Kysy äidiltä', 'Minä en koskenut siihen', 'Maailman paras nukkuja', 'Vielä viisi minuuttia', 'Tämä oli puhdas aamulla', 'Nakkimestari', 'Varo, söin hernekeittoa',

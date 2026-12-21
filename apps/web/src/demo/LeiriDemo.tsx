@@ -16,7 +16,7 @@ import { Kokoelma } from '../host/Kokoelma.tsx';
 
 /** Esimerkit ovat lyhyempiä kuin oikeat kierrokset. */
 const MAARAT: Record<LeiriModeId, number> = {
-  harakka: 2, tasovisa: 3, suurennus: 3, kartta: 2, sutaistu: 2, lahin: 2, sutkaus: 2, paita: 1, nayttele: 3, huijari: 2, lause: 3, kuka: 1, eniten: 3, mittari: 3, kummitus: 4, yliali: 3, totta: 3, toherrys: 3, keskitie: 3,
+  harakka: 2, tasovisa: 3, suurennus: 3, kartta: 2, lahin: 2, sutkaus: 2, paita: 1, nayttele: 3, huijari: 2, lause: 2, eniten: 3, mittari: 3, kummitus: 4, totta: 3, toherrys: 3,
 };
 /** Esimerkkinimet: veikkauksissa ja äänestyksissä näkyy laitteen oma nimi. */
 const NIMET: Record<string, string[]> = { lapset: ['Aino+Eetu', 'Siiri+Onni'], miehet: ['Mikko', 'Pentti+Juha'], naiset: ['Sanna', 'Ritva+Laura'] };
