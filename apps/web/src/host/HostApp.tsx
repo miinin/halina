@@ -7,6 +7,7 @@ import { Lobby } from './Lobby.tsx';
 import { Stage } from './Stage.tsx';
 import { Controls } from './Controls.tsx';
 import { useHostSounds } from './sounds.ts';
+import { useHereilla, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 
 interface SavedRoom {
   code: string;
@@ -43,23 +44,25 @@ export default function HostApp() {
   }, []);
 
   // näyttö ei sammu kesken pelin
+  useHereilla();
+  // F vaihtaa koko näytön, kun kirjoituskenttä ei ole valittuna
   useEffect(() => {
-    let lock: { release(): Promise<void> } | null = null;
-    const req = async () => {
-      try {
-        lock = await (navigator as any).wakeLock?.request('screen');
-      } catch {
-        /* ei tuettu */
-      }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
+      if (e.key === 'f' || e.key === 'F') vaihdaKokoNaytto();
     };
-    void req();
-    const onVis = () => document.visibilityState === 'visible' && void req();
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      document.removeEventListener('visibilitychange', onVis);
-      void lock?.release();
-    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
+  // vahingossa suljettu välilehti kesken pelin kysyy ensin
+  useEffect(() => {
+    const varoita = (e: BeforeUnloadEvent) => {
+      const g = ctrl?.game;
+      if (g && g.stage !== 'podium') e.preventDefault();
+    };
+    window.addEventListener('beforeunload', varoita);
+    return () => window.removeEventListener('beforeunload', varoita);
+  }, [ctrl]);
 
   async function create(id = uid!) {
     setBusy(true);

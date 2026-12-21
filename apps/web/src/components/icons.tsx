@@ -5,6 +5,9 @@ import {
   DoorClosed,
   Flame,
   Ghost,
+  HelpCircle,
+  Maximize,
+  Minimize,
   Pause,
   Play,
   Repeat,
@@ -31,6 +34,9 @@ export const Icon = {
   check: () => <Check {...s} />,
   close: () => <X {...s} />,
   warn: () => <AlertTriangle {...s} />,
+  help: () => <HelpCircle {...s} />,
+  fullscreen: () => <Maximize {...s} />,
+  exitFullscreen: () => <Minimize {...s} />,
 };
 
 /** Isommat symbolit ison näytön ja puhelimen näkymiin. */
