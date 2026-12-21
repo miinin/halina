@@ -343,10 +343,36 @@ function Vaihe(c: LeiriCtx) {
     case 'l-visa-reveal': {
       // vain kummitusmökissä: muissa peleissä tulosrivi näytetään ylempänä
       const kiinni = (v.kokeessa as string[] | undefined)?.includes(me.team ?? '');
-      const n = (v.askeleet as Record<string, number> | undefined)?.[me.team ?? ''] ?? 0;
       return kiinni
         ? <Iso><Merkki n="ghost" />Kummitus nappasi teidät!<div className="text-lg font-normal">Seuraavaksi koe. Katsokaa tarkasti televisiota.</div></Iso>
-        : <Iso><Merkki n="run" />{n === 2 ? 'Kaksi askelta kohti ovea!' : 'Yksi askel kohti ovea!'}</Iso>;
+        : <Iso><Merkki n="run" />Oikein!<div className="text-lg font-normal">Seuraavaksi valitsette, montako askelta otatte.</div></Iso>;
+    }
+    case 'l-askel': {
+      const valitsija = (v.valitsijat as Record<string, string>)[me.team ?? ''];
+      if (c.minun)
+        return (
+          <>
+            <Kehote>Montako askelta otatte?</Kehote>
+            <p className="text-center text-white/80">Jos toinen leiri valitsee saman määrän, kummitus kuulee teidät, ettekä liiku.</p>
+            <div className="grid gap-3">
+              {[1, 2, 3].map((n, i) => (
+                <Nappi key={n} paa disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)}>
+                  {n === 1 ? '1 askel' : `${n} askelta`}
+                </Nappi>
+              ))}
+            </div>
+          </>
+        );
+      if (valitsija) return <Iso><Merkki n="footprint" />{players[valitsija]?.name} valitsee askeleet.<div className="text-lg font-normal">Neuvotelkaa hiljaa, etteivät muut kuule!</div></Iso>;
+      return <Iso><Merkki n="ghost" />Muut valitsevat askeleita.<div className="text-lg font-normal">Katsokaa televisiota.</div></Iso>;
+    }
+    case 'l-askel-reveal': {
+      const valinta = (v.valinnat as Record<string, number>)[me.team ?? ''];
+      if (valinta === undefined) return katso;
+      const n = (v.liikkui as Record<string, number>)[me.team ?? ''];
+      return n
+        ? <Iso><Merkki n="run" />{n === 1 ? 'Etenitte askeleen!' : `Etenitte ${n} askelta!`}</Iso>
+        : <Iso><Merkki n="ghost" />Toinen leiri valitsi saman.<div className="text-lg font-normal">Kummitus kuuli teidät, ja jäätte paikallenne.</div></Iso>;
     }
     case 'l-koe':
       return c.minun ? <Koe c={c} /> : <Iso><Merkki n="old-lantern" />Olette turvassa. Katsokaa, miten muiden käy!</Iso>;

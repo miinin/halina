@@ -161,7 +161,7 @@ export const DEFAULT_COUNTS: Record<PlanItem['mode'], number> = {
 /** Pelin kesto: [aloitus ja tilanne, minuuttia kohtaa kohti]. Arvioita, ei mittauksia. */
 const KESTO: Record<ModeId, [number, number]> = {
   classic: [1, 0.6], wager: [1, 0.9], bluff: [1, 1.7], survivor: [1, 0.9], estimate: [1, 0.8], duel: [1, 1.7],
-  harakka: [1, 2.5], tasovisa: [1, 2], suurennus: [1, 2], sutaistu: [2, 4], nayttele: [1, 3], kummitus: [2, 2.5], sutkaus: [1, 4], paita: [1, 12], kartta: [1, 2],
+  harakka: [1, 2.5], tasovisa: [1, 2], suurennus: [1, 2], sutaistu: [2, 4], nayttele: [1, 3], kummitus: [2, 3], sutkaus: [1, 4], paita: [1, 12], kartta: [1, 2],
   lahin: [1, 2.5], huijari: [1, 3], lause: [1, 3.3], kuka: [1, 5], eniten: [1, 1.5], mittari: [1, 3], yliali: [1, 1], totta: [1, 2.5], toherrys: [1, 2], keskitie: [1, 1.3],
 };
 export const arvioPeli = (x: PlanItem): number => Math.round(KESTO[x.mode][0] + KESTO[x.mode][1] * x.count);

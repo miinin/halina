@@ -30,7 +30,7 @@ export const fi = {
     toherrys: { name: 'Töherrys', rule: 'Piirtäkää salainen kortti. Muut arvaavat kuudesta vaihtoehdosta, mitä kuvassa on.' },
     keskitie: { name: 'Kultainen keskitie', rule: 'Mihin kohtaan asteikkoa tavara kuuluu? Oikeaa vastausta ei ole: pisteet saa, kun osuu lähelle kaikkien keskiarvoa.' },
     huijari: { name: 'Huijari joukossa', rule: 'Kaikki saavat saman tehtävän, paitsi yksi. Kuka vain matkii muita?' },
-    kummitus: { name: 'Kummitusmökki', rule: 'Paetkaa mökistä! Oikea vastaus vie kohti ovea. Väärästä kummitus nappaa kiinni, ja edessä on koe.' },
+    kummitus: { name: 'Kummitusmökki', rule: 'Paetkaa mökistä! Oikein vastanneet valitsevat salaa 1–3 askelta, mutta saman määrän valinneet jäävät paikalleen. Väärästä kummitus nappaa kiinni, ja edessä on koe.' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Leiripelien alkuruutu: kolme vaihetta kuvina. Luetaan ääneen. */
@@ -53,7 +53,7 @@ export const fi = {
     toherrys: [['smartphone', 'Katsokaa salainen kortti.'], ['easel', 'Piirtäkää se ilman kirjaimia.'], ['magnifying-glass', 'Muut arvaavat kuudesta vaihtoehdosta.']],
     keskitie: [['scales', 'Ruudulle tulee tavara ja asteikko.'], ['eye-target', 'Jokainen merkitsee kohdan salaa.'], ['laurels', 'Lähimpänä kaikkien keskiarvoa olevat saavat pisteet.']],
     huijari: [['smartphone', 'Kaikki saavat salaisen tehtävän, paitsi huijari.'], ['hand', 'Tehkää tehtävä yhtä aikaa.'], ['spy', 'Äänestäkää, kuka on huijari.']],
-    kummitus: [['exit-door', 'Olette lukittuna kummitusmökkiin. Ensimmäisenä ulos päässyt voittaa!'], ['run', 'Oikea vastaus vie askeleita kohti ovea.'], ['ghost', 'Väärästä kummitus nappaa kiinni. Läpäiskää koe, tai otatte askeleen taaksepäin.']],
+    kummitus: [['exit-door', 'Olette lukittuna kummitusmökkiin. Ensimmäisenä ulos päässyt voittaa!'], ['footprint', 'Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta. Jos kaksi leiriä valitsee saman, ne jäävät paikalleen.'], ['ghost', 'Väärästä kummitus nappaa kiinni. Läpäiskää koe, tai otatte askeleen taaksepäin.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
   estimateUnder: 'Variantti: Ylittämättä – yli menneet saavat nollan!',

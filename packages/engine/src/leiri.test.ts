@@ -166,22 +166,35 @@ describe('pisteet ja säännöt', () => {
     expect(validateInput(g, 'lapset0', oma).ok).toBe(true);
   });
 
-  it('kummitusmökki: oikea vie eteenpäin, väärästä joutuu kokeeseen ja epäonnistuneesta askel taaksepäin', () => {
+  it('kummitusmökki: oikein vastanneet valitsevat askeleet, samat valinnat jäävät paikalleen, väärästä koe', () => {
     for (let seed = 1; seed <= 12; seed++) {
       let g = asti(peli([{ mode: 'kummitus', count: 4 }], seed), 'l-visa-question');
       const ok = (u: string) => (g.modeState as any).q[(g.modeState as any).i][u.startsWith('lapset') ? 'kids' : 'adults'].correct as number;
-      const kaikki = laita(g, ok);
-      expect(kaikki.phase!.view).toMatchObject({ pos: { lapset: 2, miehet: 2, naiset: 2 }, kokeessa: [] });
-      g = advance(kaikki);
+      g = laita(g, ok);
+      expect(g.phase!.view).toMatchObject({ pos: { lapset: 0, miehet: 0, naiset: 0 }, kokeessa: [], oikein: ['lapset', 'miehet', 'naiset'] });
+      g = advance(g);
+      expect(g.phase!.view.kind).toBe('l-askel');
+      // jokaisesta leiristä yksi valitsija
+      expect(expectedResponders(g)).toEqual(['lapset0', 'miehet0', 'naiset0']);
+      // lapset ja miehet valitsevat saman: ne jäävät paikalleen
+      g = laita(g, (u) => (u.startsWith('naiset') ? 0 : 2));
+      expect(g.phase!.view).toMatchObject({ kind: 'l-askel-reveal', valinnat: { lapset: 3, miehet: 3, naiset: 1 }, liikkui: { lapset: 0, miehet: 0, naiset: 1 }, pos: { lapset: 0, miehet: 0, naiset: 1 } });
+      g = advance(g);
+      expect(g.phase!.view.kind).toBe('l-visa-question');
       g = laita(g, (u) => (u.startsWith('lapset') ? ok(u) : u === 'miehet0' ? ok(u) : (ok(u) + 1) % 3));
-      expect(g.phase!.view).toMatchObject({ pos: { lapset: 4, miehet: 3, naiset: 2 }, kokeessa: ['naiset'] });
+      expect(g.phase!.view).toMatchObject({ kokeessa: ['naiset'], oikein: ['lapset', 'miehet'] });
+      g = advance(g);
+      // valitsija kiertää leirin laitteiden kesken
+      expect(expectedResponders(g)).toEqual(['lapset1', 'miehet1']);
+      g = laita(g, (u) => (u.startsWith('lapset') ? 1 : 2));
+      expect(g.phase!.view).toMatchObject({ liikkui: { lapset: 2, miehet: 3 }, pos: { lapset: 2, miehet: 3, naiset: 1 } });
       g = advance(g);
       expect(g.phase!.view.kind).toBe('l-koe');
       expect(g.phase!.view).not.toHaveProperty('correct');
       expect(expectedResponders(g)).toEqual(['naiset0', 'naiset1']);
       const c = (g.modeState as any).koe.correct;
-      expect(laita(g, () => c).phase!.view).toMatchObject({ selvisi: { naiset: true }, pos: { naiset: 2 } });
-      expect(laita(g, () => (c + 1) % 4).phase!.view).toMatchObject({ selvisi: { naiset: false }, pos: { naiset: 1 } });
+      expect(laita(g, () => c).phase!.view).toMatchObject({ selvisi: { naiset: true }, pos: { naiset: 1 } });
+      expect(laita(g, () => (c + 1) % 4).phase!.view).toMatchObject({ selvisi: { naiset: false }, pos: { naiset: 0 } });
     }
   });
 
@@ -330,7 +343,8 @@ describe('pisteet ja säännöt', () => {
       expect(nyt.filter((x) => nahdyt.includes(x)), `ilta ${ilta}`).toEqual([]);
       nahdyt = [...nahdyt, ...nyt];
     }
-  });
+    // 20 kokonaista iltaa: raskas, joten aikaraja on väljempi kuin oletus
+  }, 30_000);
 
 
   it('yli vai ali: väitetty luku ei ole koskaan oikea, ja varmuus palkitaan tai rangaistaan', () => {
