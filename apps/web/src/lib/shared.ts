@@ -3,7 +3,7 @@ import type { Audience, InputKind, PhaseView, Team } from '@halina/engine';
 /** Firebase-vapaat tyypit ja apurit (käytössä myös demossa). */
 /** Pelaajan tunnusväri (vanhat id:t säilyvät, jotta tallennetut valinnat toimivat). */
 export const AVATARS: Record<string, string> = {
-  fox: '#d9623b', cat: '#c9a227', dog: '#8c6d4f', bear: '#6b8f3a', panda: '#4f9d8f', frog: '#3f8fc9', owl: '#6f6bd1', penguin: '#a65fb5',
+  fox: '#d9623b', cat: '#c9a227', dog: '#8c6d4f', bear: '#6b8f3a', panda: '#4f9d8f', frog: '#3f8fc9', owl: '#4a6fc0', penguin: '#3c9a6e',
   octopus: '#c2527a', unicorn: '#d48aa5', tiger: '#e08e2b', monkey: '#7a8a99', hedgehog: '#5c7c5a', koala: '#4c6fa0', chick: '#b8b04a', whale: '#2f8f9d',
 };
 export const AVATAR_IDS = Object.keys(AVATARS);

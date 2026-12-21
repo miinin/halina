@@ -87,6 +87,15 @@ describe('leiripelit', () => {
     expect(kysymykset(true)).toContain('"teema"');
   });
 
+  it('visassa loistovuoro kiertää tasaisesti kaikilla ikäryhmillä', () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const q = peli([{ mode: 'tasovisa', count: 8 }], seed).questions[0].items as { kids: { star: string }; adults: { star: string } }[];
+      const laske = (xs: string[]) => Object.values(xs.reduce<Record<string, number>>((m, x) => ({ ...m, [x]: (m[x] ?? 0) + 1 }), {}));
+      expect(laske(q.map((x) => x.adults.star))).toEqual([4, 4]);
+      expect(laske(q.map((x) => x.kids.star))).toEqual([4, 4]);
+    }
+  });
+
   it('salaisuudet eivät vuoda julkiseen näkymään', () => {
     const g = asti(peli([{ mode: 'sutaistu', count: 3 }]), 'l-piirra');
     for (const s of Object.values(g.phase!.secrets!)) expect(JSON.stringify(g.phase!.view)).not.toContain(s.title);

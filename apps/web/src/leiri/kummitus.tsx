@@ -5,7 +5,7 @@ import { Ikoni, type Leirit } from './osat.tsx';
 /** Hehkuva, leijuva kummitus. */
 export const Haamu = ({ className = '' }: { className?: string }) => (
   <span className={`haamu inline-block ${className}`}>
-    <Ikoni n="ghost" className="h-full w-full text-[#f3edff] drop-shadow-[0_0_18px_rgba(214,196,255,.9)]" />
+    <Ikoni n="ghost" className="h-full w-full text-[#eef7fe] drop-shadow-[0_0_18px_rgba(199,230,252,.9)]" />
   </span>
 );
 
@@ -13,10 +13,10 @@ export const Haamu = ({ className = '' }: { className?: string }) => (
 export function Kaytava({ pos, maali, leirit, napatut = [], iso = false }: { pos: Record<string, number>; maali: number; leirit: Leirit; napatut?: string[]; iso?: boolean }) {
   const n = maali + 1;
   return (
-    <div className={`relative w-full max-w-6xl overflow-hidden rounded-2xl ${iso ? 'h-56' : 'h-24'}`} style={{ background: 'linear-gradient(180deg,#24143a 0%,#3a2148 62%,#4a2d33 62%,#2c1a22 100%)' }}>
+    <div className={`relative w-full max-w-6xl overflow-hidden rounded-2xl ${iso ? 'h-56' : 'h-24'}`} style={{ background: 'linear-gradient(180deg,#162a38 0%,#233746 62%,#4a2d33 62%,#2b1b1d 100%)' }}>
       {/* seinälaudat ja lattian raot */}
-      <div className="absolute inset-x-0 top-0 h-[62%] opacity-40" style={{ backgroundImage: 'repeating-linear-gradient(90deg,transparent 0 46px,#120a20 46px 49px)' }} />
-      <div className="absolute inset-x-0 bottom-0 h-[38%] opacity-50" style={{ backgroundImage: `repeating-linear-gradient(90deg,transparent 0 calc(${100 / n}% - 3px),#150b12 calc(${100 / n}% - 3px) ${100 / n}%)` }} />
+      <div className="absolute inset-x-0 top-0 h-[62%] opacity-40" style={{ backgroundImage: 'repeating-linear-gradient(90deg,transparent 0 46px,#0b171f 46px 49px)' }} />
+      <div className="absolute inset-x-0 bottom-0 h-[38%] opacity-50" style={{ backgroundImage: `repeating-linear-gradient(90deg,transparent 0 calc(${100 / n}% - 3px),#140c0d calc(${100 / n}% - 3px) ${100 / n}%)` }} />
       <div className="absolute inset-y-0 right-0" style={{ width: `${100 / n}%`, background: 'linear-gradient(270deg,rgba(255,214,122,.55),rgba(255,214,122,0))' }} />
       <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {Array.from({ length: n }, (_, i) => (
@@ -101,13 +101,13 @@ export function Ikkunakoe({ jono }: { jono: number[] }) {
 
 export function Ikkunat({ nakyvissa, kirjaimet, oikea }: { nakyvissa?: number; kirjaimet: boolean; oikea?: number }) {
   return (
-    <div className="grid grid-cols-4 gap-8 rounded-3xl px-10 py-6" style={{ background: 'repeating-linear-gradient(0deg,#2b1a35 0 44px,#22142c 44px 48px)' }}>
+    <div className="grid grid-cols-4 gap-8 rounded-3xl px-10 py-6" style={{ background: 'repeating-linear-gradient(0deg,#1b2a34 0 44px,#15222b 44px 48px)' }}>
       {[0, 1, 2, 3].map((i) => (
         <div key={i}>
-          <div className="relative h-52 w-40 overflow-hidden rounded-t-full border-[10px] border-[#7b5638]" style={{ background: nakyvissa === i || oikea === i ? 'radial-gradient(circle at 50% 70%,#ffe3a1,#c58a3c)' : 'linear-gradient(180deg,#0d0719,#1d1233)' }}>
+          <div className="relative h-52 w-40 overflow-hidden rounded-t-full border-[10px] border-[#7b5638]" style={{ background: nakyvissa === i || oikea === i ? 'radial-gradient(circle at 50% 70%,#ffe3a1,#c58a3c)' : 'linear-gradient(180deg,#081118,#142531)' }}>
             {nakyvissa === i && (
               <motion.div initial={{ y: 80 }} animate={{ y: 14 }} transition={{ duration: 0.28 }} className="absolute inset-x-0 bottom-0 grid place-items-center">
-                <Ikoni n="ghost" className="h-32 w-32 text-white drop-shadow-[0_0_14px_rgba(90,60,140,.9)]" />
+                <Ikoni n="ghost" className="h-32 w-32 text-white drop-shadow-[0_0_14px_rgba(64,106,136,.9)]" />
               </motion.div>
             )}
             <div className="absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 bg-[#7b5638]" />

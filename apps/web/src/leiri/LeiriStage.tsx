@@ -80,7 +80,7 @@ function Tavarat({ items, varas = false }: { items: Kuva[]; varas?: boolean }) {
       </div>
       {varas && (
         <motion.div className="absolute top-0 z-10" initial={{ left: '-30%', top: '60%' }} animate={{ left: '120%', top: '-50%' }} transition={{ duration: 1.9, ease: 'easeInOut' }}>
-          <Ikoni n="crow-dive" className="h-40 w-40 -scale-x-100 text-[#120a20]" />
+          <Ikoni n="crow-dive" className="h-40 w-40 -scale-x-100 text-[#0b171f]" />
         </motion.div>
       )}
     </div>
@@ -123,7 +123,7 @@ function Linssi({ e, kohta, vaihe }: { e: string; kohta: [number, number]; vaihe
         <motion.div initial={{ scale: vaihe ? ZOOMIT[vaihe - 1] : z }} animate={{ scale: z }} transition={{ duration: 0.8 }} className="h-72 w-72" style={{ transformOrigin: `${kohta[0]}% ${kohta[1]}%` }}>
           <Ikoni n={e} className="h-full w-full" />
         </motion.div>
-        <div className="absolute inset-0 rounded-full shadow-[inset_0_14px_40px_rgba(42,28,63,.35)]" />
+        <div className="absolute inset-0 rounded-full shadow-[inset_0_14px_40px_rgba(30,48,61,.35)]" />
       </div>
     </div>
   );
@@ -194,7 +194,7 @@ function Nakyma(c: C) {
       return (
         <div className="relative flex flex-col items-center gap-6">
           <motion.div initial={{ x: -260, y: -120, opacity: 0 }} animate={{ x: 0, y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: 'easeOut' }} className="relative">
-            <Ikoni n="raven" className="absolute -top-28 -left-40 h-52 w-52 text-[#120a20]" />
+            <Ikoni n="raven" className="absolute -top-28 -left-40 h-52 w-52 text-[#0b171f]" />
             <Kuvakortti kuva={x.e} koko="h-32 w-32 @3xl:h-56 @3xl:w-56" className="!p-8" />
           </motion.div>
           <Otsikko>{x.n}</Otsikko>

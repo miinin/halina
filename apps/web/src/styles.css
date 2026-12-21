@@ -2,12 +2,12 @@
 
 /* Iltahämärä: syvä luumu, lämmin paperi ja leirien kolme väriä. Pelien maisemat: src/leiri/maisema.tsx */
 @theme {
-  --color-ink: #1a1030;
-  --color-ink2: #2a1c48;
-  --color-line: #43315f;
-  --color-paper: #f7f0ff;
+  --color-ink: #12222e;
+  --color-ink2: #1e3546;
+  --color-line: #334b5d;
+  --color-paper: #f2f6f5;
   --color-paperi: #fff6e6;
-  --color-muste: #24163d;
+  --color-muste: #182c3b;
   --color-accent: #ffb931;
   --color-accent2: #ff8a6a;
   --color-good: #7fe0a8;
@@ -41,7 +41,7 @@ body,
 
 body {
   margin: 0;
-  background: linear-gradient(180deg, #33204f 0%, var(--color-ink) 60%) fixed, var(--color-ink);
+  background: linear-gradient(180deg, #223b4d 0%, var(--color-ink) 60%) fixed, var(--color-ink);
   color: var(--color-paper);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;

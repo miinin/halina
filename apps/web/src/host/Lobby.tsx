@@ -48,7 +48,7 @@ export function Lobby({
 
   useEffect(() => {
     if (joinPanel) return;
-    void QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1a1030', light: '#ffffff' } }).then(setQr);
+    void QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#12222e', light: '#ffffff' } }).then(setQr);
   }, [url, joinPanel]);
 
   const importFile = async (file: File) => {
