@@ -4,12 +4,14 @@ import { isMuted, setMuted } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { puheOn, setPuhe, speak, stopSpeaking } from '../lib/speech.ts';
+import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { sanottava } from './Stage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const [muted, setM] = useState(isMuted());
   const [puhe, setP] = useState(puheOn());
+  const koko = useKokoNaytto();
   const [modOpen, setModOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const s = ctrl.state;
@@ -117,6 +119,11 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
               }}
             >
               {puhe ? <Icon.sound /> : <Icon.mute />} {t.host.puhe(puhe)}
+            </Button>
+          )}
+          {document.fullscreenEnabled && (
+            <Button variant="ghost" onClick={vaihdaKokoNaytto} aria-label={koko ? t.host.exitFullscreen : t.host.fullscreen}>
+              {koko ? <Icon.exitFullscreen /> : <Icon.fullscreen />}
             </Button>
           )}
           <Button

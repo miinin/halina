@@ -6,7 +6,8 @@ import { Ikoni, Teltta } from '../leiri/osat.tsx';
 import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
 import { parsePhase, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { t } from '../i18n/fi.ts';
-import { Sym } from '../components/icons.tsx';
+import { Icon, Sym } from '../components/icons.tsx';
+import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
 import { Avatar, Button, Delta, OptionTile, PlayerChip, Pop, TimerBar } from '../components/ui.tsx';
 
 type V = Record<string, any>;
@@ -56,9 +57,21 @@ export function PlayerScreen({
   const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
   const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience };
+  const [ohje, setOhje] = useState(false);
+  const [iso, setIso] = useState(isoTeksti());
+  const peli = state.mode && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : null;
+
+  // näyttö pysyy päällä koko pelin ajan
+  useHereilla();
+  // värähdys, kun vastausvuoro alkaa; pidempi, kun vuoro on vain muutamalla (esim. vihjeen antaja)
+  useEffect(() => {
+    if (!canAnswer) return;
+    varise(Array.isArray(audience) && audience.length * 2 < Object.keys(players).length ? [90, 70, 90] : 60);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   return (
-    <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col">
+    <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col" style={iso ? { zoom: 1.15 } : undefined}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
       <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
         {oma ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
@@ -70,7 +83,34 @@ export function PlayerScreen({
           <div className="text-xs text-white/60">{oma ? t.play.teamScore : t.play.yourScore}</div>
           <div className="text-2xl font-black tabular-nums">{me.score.toLocaleString('fi-FI')}</div>
         </div>
+        <button type="button" onClick={() => setOhje(true)} aria-label={t.play.help} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/12 text-white/90">
+          <Icon.help />
+        </button>
       </header>
+      {ohje && (
+        <div role="dialog" aria-modal="true" aria-label={t.play.helpTitle} className="fixed inset-0 z-30 flex items-end bg-black/60 backdrop-blur-sm" onClick={() => setOhje(false)}>
+          <div className="mx-auto flex max-h-[85vh] w-full max-w-md flex-col gap-4 overflow-auto rounded-t-3xl bg-ink2 p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="font-display text-2xl font-extrabold">{peli ? t.modes[peli].name : t.play.helpTitle}</h2>
+            {peli ? (
+              <ol className="flex flex-col gap-3">
+                {t.ohjeet[peli].map(([kuva, teksti], i) => (
+                  <li key={i} className="flex items-center gap-3">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/10"><Ikoni n={kuva} className="h-8 w-8" /></span>
+                    <span className="font-semibold leading-snug">{teksti}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-white/80">{state.mode ? t.modes[state.mode as keyof typeof t.modes]?.rule : t.play.noHelp}</p>
+            )}
+            <label className="flex min-h-11 items-center gap-3 rounded-xl bg-white/8 px-4 font-bold">
+              <input type="checkbox" checked={iso} onChange={(e) => { asetaIsoTeksti(e.target.checked); setIso(e.target.checked); }} className="h-5 w-5" />
+              {t.play.bigText}
+            </label>
+            <Button onClick={() => setOhje(false)}>{t.play.close}</Button>
+          </div>
+        </div>
+      )}
       {hostAway && (
         <div className="bg-accent2/90 px-4 py-2 text-center font-semibold">{t.common.hostAway}</div>
       )}

@@ -1839,6 +1839,50 @@ Mitä pyykkikori ajattelee?
 Mitä prinsessa tekee arkipäivänä?
 *Mitä Joulupukin porot tekevät kesällä?
 *Mitä tonttu laittaa omaan joulusukkaansa?
+*Mitä pingviini toivoisi joululahjaksi?
+Uusi talviolympialaji, jota kukaan ei vielä harrasta
+Mitä hiiri kirjoittaa päiväkirjaansa?
+Mitä lehmät juttelevat keskenään laitumella?
+Mitä sanoisit, jos tapaisit dinosauruksen bussipysäkillä?
+Uusi jäätelömaku, jota kukaan ei osta
+Mitä kirahvi pelkää?
+Huonoin asia, jonka voi pakata retkelle
+Maailman tylsin supervoima
+Mitä merirosvo pitää taskussaan?
+Huonoin paikka nukkua yönsä
+Uusi sääntö kouluun, jota kaikki rakastaisivat
+Huonoin lahja opettajalle
+Mitä lohikäärme syö aamupalaksi?
+Nimi uudelle karkille
+Huonoin asia sanoa uimahallissa
+Uusi laji, jota kesämökillä kilpaillaan
+Mitä mummon kissa tekee, kun kukaan ei katso?
+Mitä hevonen tilaa kahvilasta?
+Huonoin asia, jonka voi löytää taskustaan
+Mitä vanha sohva kertoisi, jos osaisi puhua?
+Mitä sanoisit, jos lehmä tulisi koulun ovelle?
+Mitä apina tekee kirjastossa?
+Mitä peikko pitää aarteenaan?
+Nimi uudelle tanssille
+Mitä vauva ajattelisi aikuisista, jos osaisi puhua?
+Huonoin asia tuoda näytä ja kerro -tunnille
+*Mitä tonttu tekee, kun pakkasta on 30 astetta?
+Huonoin syy myöhästyä koulusta
+Mitä sanoisit, jos koirasi alkaisi puhua?
+Huonoin kakku synttäreille
+Huonoin asia keksiä keskellä yötä
+Mitä ankka sanoo, kun se on vihainen?
+Uusi lelu, jota kukaan ei tarvitse
+Mitä sanoisit, jos kuu putoaisi takapihalle?
+Mitä karhu ostaisi kaupasta?
+Mitä löytyy jättiläisen taskusta?
+Mitä varpunen kertoo muille varpusille?
+Huonoin asia laulaa häissä
+Mitä kirjahylly ajattelee kirjoista?
+Mitä noita tekee, kun luuta hajoaa?
+Huonoin idea perheen yhteiseksi harrastukseksi
+Mitä siili sanoo, kun se halaa?
+Uusi vuodenaika neljän muun lisäksi
 `;
 
 export const LAUSE_RIVIT = `
@@ -2226,6 +2270,37 @@ Jos voisin keksiä uuden juhlaperinteen, ____
 Jos saisin valita tämän illan pelin, valitsisin ____
 *Jos saisin keksiä uuden joululaulun, se kertoisi ____
 *Joulusukkaan toivoisin ____
+Lapsena pelkäsin ____
+Lempiherkkuni on ____
+Kesällä odotan eniten ____
+Jos voittaisin lotossa, ostaisin ensin ____
+Paras ääni maailmassa on ____
+Täydellinen sunnuntai alkaa ____
+Jos voisin lentää, lentäisin ____
+Pahin kotityö on ____
+Jos saisin taikasauvan, taikoisin ____
+Mukavinta talvessa on ____
+Lempivärini on ____
+Hassuin asia, jonka olen tehnyt, on ____
+Paras tapa rentoutua on ____
+Jos saisin matkustaa minne vain, menisin ____
+Jos saisin yhden supervoiman, se olisi ____
+Hauskin muisto mökiltä on ____
+Paras jäätelömaku on ____
+Jos pitäisin kauppaa, myisin ____
+Jos saisin vaihtaa paikkaa jonkun kanssa päiväksi, valitsisin ____
+Unelmatyöni on ____
+Paras leikki on ____
+Kaunein paikka, jossa olen käynyt, on ____
+Aamulla ensimmäiseksi teen ____
+Jos voisin puhua yhden eläimen kanssa, se olisi ____
+Paras lautapeli on ____
+Jos järjestäisin juhlat, niissä olisi ____
+*Pikkujoulujen paras ohjelma on ____
+Jos saisin uuden lemmikin, se olisi ____
+Lempieväsretken eväs on ____
+Jos olisin satuhahmo, olisin ____
+Paras talviurheilulaji on ____
 `;
 
 /** kartta | kuva | nimi | leveysaste | pituusaste | vihje */
@@ -2635,6 +2710,99 @@ Montako maata osallistuu jalkapallon MM-kisoihin 2026?|maata|48|150
 Montako kilometriä on Suomen ja Ruotsin raja suunnilleen?|km|600|2000
 Montako kilometriä on Suomen ja Norjan raja suunnilleen?|km|730|2000
 Montako asukasta on Utsjoen kunnassa suunnilleen?|asukasta|1200|5000
+Montako metriä korkea on Pariisin Eiffel-torni antenneineen?|m|330|1000
+Montako metriä korkea on Dubain Burj Khalifa?|m|828|2500
+Montako metriä korkea on Suomen korkein tunturi Halti Suomen puolella?|m|1324|4000
+Montako miljoonaa kilometriä on Maasta Aurinkoon keskimäärin?|miljoonaa km|150|500
+Montako kuuta Marsilla on?|kuuta|2|10
+Montako luuta aikuisella ihmisellä on?|luuta|206|600
+Montako hammasta aikuisella on, kun viisaudenhampaat lasketaan mukaan?|hammasta|32|100
+Montako kertaa aikuisen sydän lyö minuutissa levossa suunnilleen?|kertaa|70|200
+Montako kiloa aikuinen afrikannorsu-uros painaa suunnilleen?|kg|6000|20000
+Montako kilometriä tunnissa gepardi juoksee enimmillään suunnilleen?|km/h|110|300
+Montako päivää norsu on tiineenä suunnilleen?|päivää|650|2000
+Montako silmää mehiläisellä on?|silmää|5|20
+Montako hammasta aikuisella koiralla on?|hammasta|42|120
+Montako tuntia koala nukkuu vuorokaudessa suunnilleen?|tuntia|20|24
+Montako poroa Suomessa on suunnilleen?|poroa|200000|600000
+Montako vuotta Urho Kekkonen oli presidenttinä suunnilleen?|vuotta|26|100
+Montako merkkiä yhteen tekstiviestiin mahtuu?|merkkiä|160|500
+Montako kosketinta tavallisessa pianossa on?|kosketinta|88|300
+Montako astetta pakkasta on Suomen kylmin mitattu lämpötila?|astetta|51|100
+Montako senttiä on Suomen lumensyvyysennätys?|cm|190|600
+Montako tuntia aurinko on taivaalla Helsingissä juhannuksena suunnilleen?|tuntia|19|24
+Montako asukasta Tampereella on suunnilleen?|asukasta|260000|800000
+Montako asukasta Oulussa on suunnilleen?|asukasta|215000|700000
+Montako asukasta Ruotsissa on suunnilleen?|asukasta|10500000|30000000
+Montako asukasta Virossa on suunnilleen?|asukasta|1370000|5000000
+Montako asukasta Norjassa on suunnilleen?|asukasta|5500000|20000000
+Montako miljardia ihmistä maailmassa on suunnilleen?|miljardia|8|30
+Montako jäsenmaata Natossa on?|maata|32|100
+Montako kilometriä on Helsingistä Rovaniemelle maanteitse suunnilleen?|km|830|3000
+Montako kilometriä on Helsingistä Turkuun maanteitse suunnilleen?|km|165|600
+Montako kilometriä on Helsingistä Tukholmaan linnuntietä suunnilleen?|km|400|1500
+Montako tuntia yölaiva kulkee Helsingistä Tukholmaan suunnilleen?|tuntia|17|50
+Montako kilometriä tunnissa matkustajalentokone lentää suunnilleen?|km/h|900|3000
+Montako metriä korkealla matkustajalentokone lentää suunnilleen?|m|11000|30000
+Montako kilometriä on Maasta Kansainväliselle avaruusasemalle suunnilleen?|km|400|1500
+Montako vuorokautta Apollo 11:n kuulento kesti suunnilleen?|vuorokautta|8|30
+Montako Maapalloa pitäisi laittaa rinnakkain, jotta ne yltäisivät Auringon läpi?|maapalloa|109|400
+Montako astetta kuuma Venuksen pinta on suunnilleen?|astetta|465|1500
+Montako tuntia vuorokausi kestää Jupiterissa suunnilleen?|tuntia|10|40
+Montako kilokaloria yhdessä banaanissa on suunnilleen?|kcal|100|400
+Montako kilokaloria on sadassa grammassa maitosuklaata suunnilleen?|kcal|530|1500
+Montako astetta pakkasta pakastimessa tavallisesti on?|astetta|18|60
+Montako katsojaa mahtuu Helsingin Olympiastadionille urheilukilpailuun suunnilleen?|katsojaa|36000|100000
+Montako maalia Teemu Selänne teki NHL-urallaan?|maalia|684|2000
+Montako maalia Teemu Selänne teki ensimmäisellä NHL-kaudellaan?|maalia|76|200
+Montako olympiamitalia Paavo Nurmi voitti?|mitalia|12|40
+Montako olympiakultaa Lasse Virén voitti?|kultaa|4|20
+Montako F1-osakilpailua Kimi Räikkönen voitti urallaan?|voittoa|21|80
+Montako maailmancupin osakilpailua Matti Nykänen voitti?|voittoa|46|150
+Montako minuuttia koripallo-ottelussa on peliaikaa Euroopan säännöillä?|minuuttia|40|150
+Montako kilometriä Ironman-triathlonissa pyöräillään?|km|180|600
+Montako kirjaa Harry Potter -sarjassa on?|kirjaa|7|30
+Montako kertaa Tuntematon sotilas on filmattu elokuvaksi?|kertaa|3|10
+Montako noppaa Yatzyssa heitetään?|noppaa|5|20
+Montako korttia jokainen saa käteensä Unon alussa?|korttia|7|30
+Montako nappulaa jokaisella pelaajalla on Kimblessä?|nappulaa|4|20
+Montako nappulaa shakkilaudalla on yhteensä pelin alussa?|nappulaa|32|100
+Montako jalkaa on yhteensä kolmella muurahaisella ja kahdella koiralla?|jalkaa|26|100
+Montako siipeä on yhteensä kolmella perhosella?|siipeä|12|40
+Montako varvasta on yhteensä viidellä ihmisellä?|varvasta|50|200
+Montako kiloa aikuinen hirvisonni painaa suunnilleen?|kg|500|1500
+Montako vuotta kotikissa elää suunnilleen?|vuotta|15|50
+Montako litraa maitoa suomalainen lehmä lypsää päivässä suunnilleen?|litraa|30|100
+Montako litraa maitoa tarvitaan yhteen kiloon juustoa suunnilleen?|litraa|10|40
+Montako kansanedustajaa eduskunnassa on?|kansanedustajaa|200|600
+Montako metriä korkea on Pariisin Riemukaari?|m|50|200
+Montako metriä korkea on Rio de Janeiron Kristus-patsas ilman jalustaa?|m|30|100
+Montako metriä korkea on Gizan suuri pyramidi nykyään?|m|139|500
+Montako vuotta vanha Gizan suuri pyramidi on suunnilleen?|vuotta|4500|10000
+Montako kilometriä pitkä on Englannin kanaalin alittava junatunneli?|km|50|200
+Montako metriä korkea on Lontoon pilvenpiirtäjä The Shard?|m|310|1000
+Montako metriä korkea on Tokion Skytree-torni?|m|634|2000
+Montako metriä pitkä on jalkapallokenttä kansainvälisissä otteluissa?|m|105|300
+Montako senttiä korkealla on miesten lentopalloverkko?|cm|243|600
+Montako grammaa jalkapallo painaa suunnilleen?|g|430|1500
+Montako grammaa jääkiekko painaa suunnilleen?|g|165|500
+Montako grammaa golfpallo painaa suunnilleen?|g|46|200
+Montako grammaa painaa yksi tavallinen A4-paperiarkki?|g|5|30
+Montako paperiarkkia on yhdessä tavallisessa kopiopaperipaketissa?|arkkia|500|2000
+Montako metriä pitkä on aikuisen ohutsuoli suunnilleen?|m|6|20
+Montako senttiä hius kasvaa kuukaudessa suunnilleen?|cm|1|10
+Montako grammaa aikuisen aivot painavat suunnilleen?|g|1400|5000
+Montako prosenttia ihmisen kehosta on vettä suunnilleen?|%|60|100
+Montako prosenttia Maan pinnasta on vettä suunnilleen?|%|71|100
+Montako prosenttia Suomen pinta-alasta on metsää suunnilleen?|%|75|100
+Montako prosenttia Suomen pinta-alasta on järviä ja jokia suunnilleen?|%|10|100
+Montako neliökilometriä on Suomen pinta-ala suunnilleen?|km²|338000|1000000
+Montako asukasta Suomessa asuu neliökilometriä kohden suunnilleen?|asukasta|18|100
+*Montako kilometriä on Rovaniemen keskustasta napapiirille suunnilleen?|km|8|50
+Montako kilometriä tunnissa Suomen nopein sallittu nopeus moottoritiellä on?|km/h|120|300
+Montako senttiä pitkä on tavallinen vastasyntynyt vauva suunnilleen?|cm|50|150
+Montako grammaa tavallinen vastasyntynyt vauva painaa suunnilleen?|g|3500|10000
+Montako metriä sekunnissa nopein ihminen juoksee suunnilleen?|m/s|12|50
 `;
 
 /** kasi | sormet | osoita | ilme  — kuva — tehtävä */
@@ -2876,6 +3044,49 @@ ilme|snowing|Tee ilme, kun lumipallo osuu niskaan
 ilme|tv|Tee ilme, kun elokuvan jännittävin kohta alkaa
 ilme|present|Tee ilme, kun saat lahjaksi jotain outoa
 ilme|dice-six-faces-five|Tee ilme, kun heität kuutosen
+kasi|snowman|Nosta käsi, jos olet tehnyt lumiukon tänä talvena
+kasi|canoe|Nosta käsi, jos olet meloen kaatunut veteen
+kasi|whistle|Nosta käsi, jos osaat viheltää sormilla
+kasi|cat|Nosta käsi, jos olet joskus puhunut eläimelle kuin ihmiselle
+kasi|cupcake|Nosta käsi, jos olet leiponut jotain ihan itse
+kasi|roller-skate|Nosta käsi, jos olet kokeillut rullaluistimia
+kasi|airplane|Nosta käsi, jos olet nukkunut lentokoneessa
+kasi|guitar|Nosta käsi, jos olet soittanut jotain soitinta yleisölle
+kasi|raspberry|Nosta käsi, jos olet syönyt marjoja suoraan pensaasta
+kasi|bubbles|Nosta käsi, jos osaat tehdä purukumista kuplan
+kasi|slippers|Nosta käsi, jos sinulla on nyt villasukat tai tossut jalassa
+kasi|pool-dive|Nosta käsi, jos uskallat hypätä ponnistuslaudalta
+kasi|kick-scooter|Nosta käsi, jos olet ajanut potkulaudalla
+sormet|snowflake-1|Näytä sormilla, montako astetta pakkasta on sinusta mukava sää
+sormet|book-pile|Näytä sormilla, montako kirjaa olet lukenut tänä vuonna
+sormet|shower|Näytä sormilla, montako minuuttia käyt suihkussa
+sormet|sun|Näytä sormilla, montako kertaa kävit uimassa viime kesänä
+sormet|night-sleep|Näytä sormilla, montako tuntia haluaisit nukkua yöllä
+sormet|cookie|Näytä sormilla, montako piparia voisit syödä kerralla
+sormet|backpack|Näytä sormilla, kuinka paljon pidät retkeilystä
+sormet|full-pizza|Näytä sormilla, montako täytettä pizzassa pitää olla
+sormet|stopwatch|Näytä sormilla, montako minuuttia jaksat odottaa jonossa
+osoita|alarm-clock|Osoita sitä, joka herää aamulla ensimmäisenä
+osoita|chef-toque|Osoita sitä, jonka kanssa haluaisit leipoa
+osoita|treasure-map|Osoita sitä, jonka kanssa lähtisit aarteenetsintään
+osoita|microphone|Osoita sitä, joka laulaa suihkussa kovimmin
+osoita|compass|Osoita sitä, joka löytää aina perille
+osoita|joystick|Osoita sitä, joka voittaisi videopelissä
+osoita|idea|Osoita sitä, jolla on aina hyviä ideoita
+osoita|hearts|Osoita sitä, joka antaa parhaat halaukset
+osoita|crown|Osoita sitä, josta tulisi hyvä kuningas tai kuningatar
+osoita|ghost|Osoita sitä, joka säikähtää helpoimmin
+ilme|lemon|Tee ilme, kun haukkaat sitruunaa
+ilme|present|Tee ilme, kun avaat lahjan, josta et pidä
+ilme|ice-pop|Tee ilme, kun jäätelö putoaa maahan
+ilme|trophy|Tee ilme, kun tulet toiseksi
+ilme|chili-pepper|Tee ilme, kun syöt liian tulista ruokaa
+ilme|raining|Tee ilme, kun huomaat, että sateenvarjo jäi kotiin
+ilme|cake-slice|Tee ilme, kun joku ottaa viimeisen kakkupalan
+ilme|alarm-clock|Tee ilme, kun herätyskello soi lomapäivänä
+ilme|magic-hat|Tee ilme, kun taikuri vetää hatusta kanin
+ilme|spider-alt|Tee ilme, kun hämähäkki laskeutuu eteesi
+ilme|mirror-mirror|Tee ilme, kun herätessä hiukset ovat pystyssä
 `;
 
 /** Kuka meistä… Vain kilttejä väitteitä: kenenkään ulkonäköä, rahoja tai virheitä ei kommentoida. */
@@ -3288,6 +3499,49 @@ asuisi mielellään puumajassa?
 nukahtaisi saunan lauteille?
 *arvaisi kaikki joululahjansa etukäteen?
 *laittaisi eniten jouluvaloja?
+osaisi rakentaa parhaan lumilinnan?
+keksisi hauskimman nimen koiralle?
+jaksaisi leikkiä pisimpään?
+osaisi parhaiten opettaa uuden leikin?
+pärjäisi parhaiten avaruusmatkalla?
+keksisi parhaan iltasadun?
+*olisi paras tonttu joulupukin pajassa?
+osaisi parhaiten rauhoittaa itkevän vauvan?
+löytäisi ensimmäisenä piilotetun suklaan?
+olisi paras eläintenhoitaja?
+olisi paras tanssija häissä?
+olisi paras retkikumppani metsässä?
+osaisi parhaiten pakata auton?
+olisi paras uutistenlukija?
+keksisi parhaan joukkueen nimen?
+olisi paras jalkapallomaalivahti?
+pärjäisi parhaiten tietovisassa?
+osaisi parhaiten rakentaa legoista?
+*tekisi parhaan piparkakkutalon?
+olisi paras taikuri?
+osaisi parhaiten tehdä lumienkelin?
+lauleskelisi eniten päivän aikana?
+olisi paras sirkustaiteilija?
+olisi paras karaokelaulaja?
+olisi paras kalastaja?
+osaisi parhaiten tehdä paperilennokin?
+olisi paras ohjaaja elokuvalle?
+voittaisi ratsastuskilpailun?
+olisi paras puutarhuri?
+löytäisi parhaan piilopaikan?
+olisi paras kokki leirinuotiolla?
+tekisi hienoimman hiekkalinnan?
+osaisi parhaiten keksiä uuden pelin?
+olisi paras talonmies satulinnassa?
+jaksaisi kävellä pisimmälle?
+osaisi parhaiten piirtää hevosen?
+olisi paras kirjastonhoitaja?
+keksisi hauskimman tanssiliikkeen?
+olisi rohkein vuoristoradassa?
+voittaisi syömäpuikkokilpailun?
+olisi paras uintiopettaja?
+huomaisi ensimmäisenä revontulet?
+olisi paras tähtitieteilijä?
 `;
 
 /** alapää | yläpää */

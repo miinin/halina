@@ -12,6 +12,7 @@ import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
 import { puheOn, setPuhe } from '../lib/speech.ts';
+import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 
 const MIN_TO_START = 2;
 
@@ -38,6 +39,7 @@ export function Lobby({
   const [speed, setSpeed] = useState(() => Number(new URLSearchParams(location.search).get('speed')) || 1);
   const [joulu, setJoulu] = useState(false);
   const [puhe, setP] = useState(puheOn());
+  const koko = useKokoNaytto();
   const [nahdyt, setNahdyt] = useState(() => lueNahdyt().length);
   const [qr, setQr] = useState('');
   const url = joinUrl(ctrl.code);
@@ -168,6 +170,11 @@ export function Lobby({
             <input type="checkbox" checked={puhe} onChange={(e) => { setPuhe(e.target.checked); setP(e.target.checked); }} className="h-5 w-5" />
             {t.host.puhe(puhe)}
           </label>
+        )}
+        {document.fullscreenEnabled && !koko && (
+          <Button variant="ghost" onClick={vaihdaKokoNaytto} className="self-start">
+            <Icon.fullscreen /> {t.host.fullscreen} (F)
+          </Button>
         )}
         {leiri && nahdyt > 0 && (
           <p className="text-sm text-white/75">
