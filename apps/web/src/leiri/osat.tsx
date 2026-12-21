@@ -42,7 +42,7 @@ export function Teltta({ color, size = 28 }: { color: string; size?: number }) {
       <path d="M32 2l10 3.5L32 9Z" fill="#fff6e6" />
       <path d="M32 9 61 57H3Z" fill={color} />
       <path d="M32 9 61 57H43Z" fill="#000" opacity=".22" />
-      <path d="M32 24 43 57H21Z" fill="#1a1030" />
+      <path d="M32 24 43 57H21Z" fill="#12222e" />
       <path d="M32 24 21 57h5Z" fill="#fff" opacity=".28" />
     </svg>
   );
@@ -54,7 +54,7 @@ export function Lippu({ color, voitto = false }: { color: string; voitto?: boole
     <svg width="132" height="84" viewBox="0 0 132 84" aria-hidden className="lippu block">
       <path d="M2 6C28-4 46 18 72 8s40-4 58 2l-16 30 16 30c-18-6-32-10-58 0S28 60 2 72Z" fill={color} />
       <path d="M44 8c10 4 18 4 28 0v64c-10 4-18 2-28-2Z" fill="#000" opacity=".14" />
-      {voitto && <path d="M54 22l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L54 50.7 42.8 56.6 45 44.1l-9.2-8.9 12.6-1.8Z" fill="#1a1030" />}
+      {voitto && <path d="M54 22l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L54 50.7 42.8 56.6 45 44.1l-9.2-8.9 12.6-1.8Z" fill="#12222e" />}
     </svg>
   );
 }
@@ -118,7 +118,7 @@ export function Mittari({ ala, yla, kohta, viisarit = [], iso = false }: { ala: 
         <g>
           <rect x={x(Math.max(0, kohta - 18))} y={y} width={x(Math.min(100, kohta + 18)) - x(Math.max(0, kohta - 18))} height="44" fill="#fff" opacity=".3" />
           <rect x={x(Math.max(0, kohta - 10))} y={y} width={x(Math.min(100, kohta + 10)) - x(Math.max(0, kohta - 10))} height="44" fill="#fff" opacity=".4" />
-          <rect x={x(kohta) - 7} y={y - 26} width="14" height="96" rx="7" fill="#fff" stroke="#1a1030" strokeWidth="4" />
+          <rect x={x(kohta) - 7} y={y - 26} width="14" height="96" rx="7" fill="#fff" stroke="#12222e" strokeWidth="4" />
         </g>
       )}
       {Array.from({ length: 11 }, (_, i) => <path key={i} d={`M${x(i * 10)} ${y + 54}v${i % 5 ? 10 : 18}`} stroke="#3d2310" strokeWidth="5" strokeLinecap="round" />)}
@@ -127,13 +127,13 @@ export function Mittari({ ala, yla, kohta, viisarit = [], iso = false }: { ala: 
       {laput.map((v, i) => (
         <g key={`v${i}`}>
           <path d={v.nimi ? `M${v.cx} ${y - 66 - v.rivi * 44}L${x(v.n)} ${y - 8}V${y + 22}` : `M${x(v.n)} ${y - 24}V${y + 22}`} stroke={v.color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <circle cx={x(v.n)} cy={y + 22} r="13" fill={v.color} stroke="#1a1030" strokeWidth="4" />
+          <circle cx={x(v.n)} cy={y + 22} r="13" fill={v.color} stroke="#12222e" strokeWidth="4" />
         </g>
       ))}
       {laput.map((v, i) => v.nimi && (
         <g key={`n${i}`}>
           <rect x={v.cx - v.leveys / 2} y={y - 104 - v.rivi * 44} width={v.leveys} height="38" rx="19" fill={v.color} />
-          <text x={v.cx} y={y - 77 - v.rivi * 44} fontSize="25" fontWeight="800" fill="#24163d" textAnchor="middle">{v.nimi}</text>
+          <text x={v.cx} y={y - 77 - v.rivi * 44} fontSize="25" fontWeight="800" fill="#182c3b" textAnchor="middle">{v.nimi}</text>
         </g>
       ))}
     </svg>
@@ -204,10 +204,10 @@ export function Nasta({ map, at, color, r = 11, label }: { map: string; at: [num
   const [x, y] = karttaPiste(map, at);
   return (
     <g transform={`translate(${x} ${y})`} pointerEvents="none">
-      <path d={`M0 0 C ${-r} ${-r * 1.3} ${-r * 1.1} ${-r * 2.6} 0 ${-r * 2.7} C ${r * 1.1} ${-r * 2.6} ${r} ${-r * 1.3} 0 0Z`} fill={color} stroke="#1a1030" strokeWidth={r / 6} />
-      <circle cy={-r * 1.75} r={r * 0.4} fill="#1a1030" />
+      <path d={`M0 0 C ${-r} ${-r * 1.3} ${-r * 1.1} ${-r * 2.6} 0 ${-r * 2.7} C ${r * 1.1} ${-r * 2.6} ${r} ${-r * 1.3} 0 0Z`} fill={color} stroke="#12222e" strokeWidth={r / 6} />
+      <circle cy={-r * 1.75} r={r * 0.4} fill="#12222e" />
       {label && (
-        <text y={r * 1.6} textAnchor="middle" fontSize={r * 1.5} fontWeight="800" fill="#fff" stroke="#1a1030" strokeWidth={r / 3.5} paintOrder="stroke">
+        <text y={r * 1.6} textAnchor="middle" fontSize={r * 1.5} fontWeight="800" fill="#fff" stroke="#12222e" strokeWidth={r / 3.5} paintOrder="stroke">
           {label}
         </text>
       )}
@@ -330,7 +330,7 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
 
 // ---------- paita ----------
 
-const PAITAVARIT = ['#3f7fb5', '#cf4f63', '#2f8f76', '#7d57a8', '#d98b2b'];
+const PAITAVARIT = ['#3f7fb5', '#cf4f63', '#2f8f76', '#4d6b7a', '#d98b2b'];
 export function Paita({ kuva, text, n = 0, className = '' }: { kuva: string; text: string; n?: number; className?: string }) {
   // pitkä teksti kahdelle riville
   const sanat = text.split(' ');

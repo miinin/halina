@@ -16,6 +16,7 @@ import type {
   TimedInput,
   Uid,
   Validation,
+  VisaItem,
 } from './types.ts';
 import { classic } from './modes/classic.ts';
 import { wager } from './modes/wager.ts';
@@ -98,6 +99,30 @@ function clone<T>(x: T): T {
   return structuredClone(x);
 }
 
+/**
+ * Visakysymykset niin, että loistovuoro kiertää: aikuisten puolella vanhemmat ja isovanhemmat vuorotellen,
+ * lasten puolella pienet ja isommat. Sisällössä tähtiä on epätasaisesti, joten jonosta katsotaan muutama
+ * ensimmäinen ja otetaan aikaisin sopiva; näkemättömät pysyvät näin edelleen etusijalla.
+ */
+function vuorotellen(pool: VisaItem[], n: number, alku: number): VisaItem[] {
+  const aikuiset = [...new Set(pool.map((x) => x.adults.star))].sort();
+  const lapset = [...new Set(pool.map((x) => x.kids.star))].sort();
+  const out: VisaItem[] = [];
+  for (let k = 0; k < n && pool.length; k++) {
+    const a = aikuiset[(k + alku) % aikuiset.length];
+    const l = lapset[(Math.floor(k / 2) + k + alku) % lapset.length];
+    let paras = 0;
+    let pisteet = -1;
+    for (let i = 0; i < Math.min(pool.length, 60); i++) {
+      const p = (pool[i].adults.star === a ? 2 : 0) + (pool[i].kids.star === l ? 1 : 0);
+      if (p > pisteet) [paras, pisteet] = [i, p];
+      if (p === 3) break;
+    }
+    out.push(pool.splice(paras, 1)[0]);
+  }
+  return out;
+}
+
 /** Arpoo jokaiselle kierrokselle omat kysymykset ilman toistoa. */
 export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnType<typeof createRng>, playerCount: number, joulu = false, nahdyt: readonly string[] = []) {
   const pools = {
@@ -121,6 +146,7 @@ export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnT
       varasto.set(key, rng.shuffle(all.filter((x) => joulu || !x.teema)).sort((x, y) => ika(x) - ika(y)));
     }
     const pool = varasto.get(key)!;
+    if (key === 'visa' && n < 999) return vuorotellen(pool as unknown as VisaItem[], n, rng.int(2));
     if (n < 999) return pool.splice(0, n);
     // peli saa katsoa kaikkea; käytetyt siirtyvät jonon perään, jotta toinen kierros ei toista niitä
     const kaikki = [...pool];

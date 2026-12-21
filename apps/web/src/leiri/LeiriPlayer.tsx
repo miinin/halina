@@ -154,7 +154,7 @@ function Karttavastaus({ c }: { c: LeiriCtx }) {
             return (
               <g key={i} onClick={() => c.canAnswer && c.send(a)} className="cursor-pointer">
                 <circle cx={x} cy={y} r={r} fill={varit[i]} fillOpacity={valittu ? 0.95 : 0.6} stroke="#fff" strokeWidth={valittu ? 10 : 4} />
-                <text x={x} y={y + r * 0.35} textAnchor="middle" fontSize={r} fontWeight="900" fill="#1a1030">{'ABC'[i]}</text>
+                <text x={x} y={y + r * 0.35} textAnchor="middle" fontSize={r} fontWeight="900" fill="#12222e">{'ABC'[i]}</text>
               </g>
             );
           })}
