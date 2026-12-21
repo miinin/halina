@@ -14,6 +14,8 @@ function palatLaitteille(ctx: RoundContext, uids: Uid[], lista: string[], n = 6)
 }
 const yksiPerLeiri = (ctx: RoundContext, n: number, ohita?: string): Uid[] =>
   mukana(ctx).filter((t) => t.id !== ohita).map((t) => vuorossa(ctx, t.id, n)!);
+/** Kaikki leireihin kuuluvat laitteet: isossakin leirissä jokainen pääsee tekemään. */
+const kaikkiLaitteet = (ctx: RoundContext): Uid[] => Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
 
 interface Aanestettava {
   id: string;
@@ -30,7 +32,7 @@ export const omat = (ctx: RoundContext, o: Aanestettava[]) =>
 export const julki = (o: Vaihtoehto[]) => o.map(({ id, text }) => ({ id, text }));
 /** Teksti, josta jää muotoilun jälkeenkin jotain näytettävää (pelkkä "..." ei kelpaa). */
 export const siisti = (raw: unknown, max?: number) => (typeof raw === 'string' && !muotoile(raw) ? hylkaa('empty') : teksti(raw, max));
-export const tunnus = (i: number) => 'ABCDEFG'[i];
+export const tunnus = (i: number) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i] ?? `Z${i}`;
 export const aani = (o: Aanestettava[], raw: unknown, ctx: RoundContext, uid: Uid) => {
   const x = o.find((y) => y.id === raw);
   if (!x) return hylkaa('invalid');
@@ -153,8 +155,7 @@ export const sutkaus: GameMode<SutkausState> = {
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'write';
     s.options = [];
-    const uids = yksiPerLeiri(ctx, s.i);
-    return vaihe('write', { kind: 'l-sutkaus-write', ...base(), say: s.q[s.i].prompt }, { input: 'text', audience: uids });
+    return vaihe('write', { kind: 'l-sutkaus-write', ...base(), say: s.q[s.i].prompt }, { input: 'text', audience: kaikkiLaitteet(ctx) });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (phase.input === 'text') return siisti(raw, 60);
@@ -208,11 +209,11 @@ export const paita: GameMode<PaitaState> = {
       s.paidat = [];
       s.aanet = {};
       s.tulos = tulosrivit(ctx, {});
-      return vaihe('draw', { kind: 'l-paita-draw', ...base }, { input: 'draw', audience: yksiPerLeiri(ctx, s.i) });
+      return vaihe('draw', { kind: 'l-paita-draw', ...base }, { input: 'draw', audience: kaikkiLaitteet(ctx) });
     }
     if (s.stage === 'draw' && s.kuvat.length) {
       s.stage = 'slogan';
-      const uids = yksiPerLeiri(ctx, s.i + 1);
+      const uids = kaikkiLaitteet(ctx);
       return vaihe('slogan', { kind: 'l-paita-slogan', ...base }, { input: 'text', audience: uids, secrets: palatLaitteille(ctx, uids, s.apu.iskulauseet) });
     }
     if (s.stage === 'slogan') {

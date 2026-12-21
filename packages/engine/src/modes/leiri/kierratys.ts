@@ -60,7 +60,8 @@ export const totta: GameMode<TottaState> = {
     if (s.stage === 'claim' && s.vaite >= 0) {
       s.stage = 'vote';
       const vaite = q.options[s.vaite];
-      return vaihe('vote', { kind: 'l-totta-vote', ...base, vaite, say: `${vaite}. Totta vai tarua?` }, { input: 'mc', audience: leirilaiset(ctx, (_u, t) => t !== q.star) });
+      // väittäjän leirikaveritkin arvaavat, mutta heidän äänistään ei tule pisteitä
+      return vaihe('vote', { kind: 'l-totta-vote', ...base, vaite, say: `${vaite}. Totta vai tarua?` }, { input: 'mc', audience: leirilaiset(ctx, (u) => u !== q.uid) });
     }
     s.stage = 'reveal';
     const tosi = s.vaite === q.correct;

@@ -380,7 +380,7 @@ interface KummitusState {
   kokeessa: string[];
   /** oikein vastanneet leirit: ne valitsevat askeleet */
   oikein: string[];
-  /** leiri → laite, joka valitsee askeleet tällä kierroksella */
+  /** leiri → laite, jonka valinta ratkaisee tasatilanteen (kiertää leirin laitteiden kesken) */
   valitsijat: Record<string, Uid>;
   /** leiri → valittu askelmäärä (1–3) */
   valinnat: Record<string, number>;
@@ -439,7 +439,7 @@ export const kummitus: GameMode<KummitusState> = {
       return vaihe('askel-reveal', { kind: 'l-askel-reveal', ...base, valinnat: s.valinnat, liikkui: s.liikkui, kokeessa: s.kokeessa });
     }
     if (s.stage === 'reveal' && s.oikein.length) {
-      // oikein vastanneet valitsevat salaa 1–3 askelta; valitsija kiertää leirin laitteiden kesken
+      // oikein vastanneiden leirien kaikki laitteet valitsevat salaa 1–3 askelta; enemmistö päättää
       s.stage = 'askel';
       s.valitsijat = {};
       s.valinnat = {};
@@ -451,7 +451,7 @@ export const kummitus: GameMode<KummitusState> = {
       return vaihe(
         'askel',
         { kind: 'l-askel', ...base, oikein: s.oikein, valitsijat: s.valitsijat, options: ['1', '2', '3'], say: 'Montako askelta otatte? Yksi, kaksi vai kolme?' },
-        { input: 'mc', audience: Object.values(s.valitsijat) },
+        { input: 'mc', audience: Object.values(ctx.players).filter((p) => p.team && s.oikein.includes(p.team)).map((p) => p.uid) },
       );
     }
     if ((s.stage === 'reveal' || s.stage === 'askel-reveal') && s.kokeessa.length) {
@@ -500,10 +500,18 @@ export const kummitus: GameMode<KummitusState> = {
       }
     }
     if (phase.name === 'askel') {
-      // vastaamatta jäänyt valitsija ottaa yhden askeleen
+      // leirin enemmistö päättää; tasatilanteessa vuorossa olevan laitteen valinta, muuten pienin. Ilman vastauksia yksi askel.
       for (const t of s.oikein) {
-        const v = arvo(inputs, s.valitsijat[t] ?? '');
-        s.valinnat[t] = typeof v === 'number' ? v + 1 : 1;
+        const aanet = [0, 0, 0];
+        for (const u of laitteet(ctx, t)) {
+          const v = arvo(inputs, u);
+          if (typeof v === 'number' && v >= 0 && v < 3) aanet[v]++;
+        }
+        const max = Math.max(...aanet);
+        const parhaat = [0, 1, 2].filter((k) => aanet[k] === max);
+        const ratkaisija = arvo(inputs, s.valitsijat[t] ?? '');
+        const k = max === 0 ? 0 : typeof ratkaisija === 'number' && parhaat.includes(ratkaisija) ? ratkaisija : parhaat[0];
+        s.valinnat[t] = k + 1;
       }
       // saman määrän valinneet leirit kuulee kummitus: ne jäävät paikalleen
       for (const t of s.oikein) {

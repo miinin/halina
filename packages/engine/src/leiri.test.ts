@@ -160,9 +160,12 @@ describe('pisteet ja säännöt', () => {
 
   it('omaa leiriä ei voi äänestää', () => {
     const g = asti(peli([{ mode: 'sutkaus', count: 1 }]), 'l-sutkaus-vote');
-    const oma = (g.modeState as any).options.find((o: any) => o.teams.includes('miehet')).id;
+    const omat = (g.modeState as any).options.filter((o: any) => o.teams.includes('miehet')).map((o: any) => o.id);
+    const oma = omat[0];
     expect(validateInput(g, 'miehet0', oma)).toEqual({ ok: false, reason: 'own-team' });
-    expect(g.phase!.secrets!.miehet0.omat).toEqual([oma]);
+    // jokainen laite kirjoitti oman vastauksensa
+    expect(g.phase!.secrets!.miehet0.omat).toEqual(omat);
+    expect(omat).toHaveLength(2);
     expect(validateInput(g, 'lapset0', oma).ok).toBe(true);
   });
 
@@ -174,8 +177,8 @@ describe('pisteet ja säännöt', () => {
       expect(g.phase!.view).toMatchObject({ pos: { lapset: 0, miehet: 0, naiset: 0 }, kokeessa: [], oikein: ['lapset', 'miehet', 'naiset'] });
       g = advance(g);
       expect(g.phase!.view.kind).toBe('l-askel');
-      // jokaisesta leiristä yksi valitsija
-      expect(expectedResponders(g)).toEqual(['lapset0', 'miehet0', 'naiset0']);
+      // koko leiri valitsee
+      expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet0', 'miehet1', 'naiset0', 'naiset1']);
       // lapset ja miehet valitsevat saman: ne jäävät paikalleen
       g = laita(g, (u) => (u.startsWith('naiset') ? 0 : 2));
       expect(g.phase!.view).toMatchObject({ kind: 'l-askel-reveal', valinnat: { lapset: 3, miehet: 3, naiset: 1 }, liikkui: { lapset: 0, miehet: 0, naiset: 1 }, pos: { lapset: 0, miehet: 0, naiset: 1 } });
@@ -184,9 +187,10 @@ describe('pisteet ja säännöt', () => {
       g = laita(g, (u) => (u.startsWith('lapset') ? ok(u) : u === 'miehet0' ? ok(u) : (ok(u) + 1) % 3));
       expect(g.phase!.view).toMatchObject({ kokeessa: ['naiset'], oikein: ['lapset', 'miehet'] });
       g = advance(g);
-      // valitsija kiertää leirin laitteiden kesken
-      expect(expectedResponders(g)).toEqual(['lapset1', 'miehet1']);
-      g = laita(g, (u) => (u.startsWith('lapset') ? 1 : 2));
+      expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet0', 'miehet1']);
+      // tasatilanteen ratkaisee vuorossa oleva laite, ja vuoro kiertää: nyt lapset1 ja miehet1
+      expect((g.modeState as any).valitsijat).toEqual({ lapset: 'lapset1', miehet: 'miehet1' });
+      g = laita(g, (u) => ({ lapset0: 0, lapset1: 1, miehet0: 2, miehet1: 2 })[u]);
       expect(g.phase!.view).toMatchObject({ liikkui: { lapset: 2, miehet: 3 }, pos: { lapset: 2, miehet: 3, naiset: 1 } });
       g = advance(g);
       expect(g.phase!.view.kind).toBe('l-koe');
@@ -252,29 +256,32 @@ describe('pisteet ja säännöt', () => {
     expect((g.modeState as any).q.map((x: any) => x.star)).toEqual(['miehet', 'naiset', 'miehet', 'naiset']);
     const { uid } = (g.modeState as any).q[0];
     expect(uid).toBe('miehet0');
-    // vastaaja ja toisen aikuisleirin laitteet kirjoittavat; lapset ja vastaajan leirikaveri eivät
-    expect(expectedResponders(g).sort()).toEqual(['miehet0', 'naiset0', 'naiset1']);
+    // vastaaja, hänen leirikaverinsa ja toisen aikuisleirin laitteet kirjoittavat; lapset eivät
+    expect(expectedResponders(g).sort()).toEqual(['miehet0', 'miehet1', 'naiset0', 'naiset1']);
     g = laita(g, (u) => (u === uid ? 'VILLASUKAT!' : `keksitty ${u}`));
     const o = g.phase!.view.options as { id: string; text: string }[];
-    expect(o).toHaveLength(3);
+    expect(o).toHaveLength(4);
     expect(JSON.stringify(g.phase!.view)).not.toMatch(/truth|teams/);
-    expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'naiset0', 'naiset1']);
+    // kaikki paitsi vastaaja äänestävät
+    expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet1', 'naiset0', 'naiset1']);
     const tosi = o.find((x) => x.text === 'Villasukat')!.id;
     const harha = o.find((x) => x.text === 'Keksitty naiset0')!.id;
     g = laita(g, (u) => (u === 'lapset1' ? harha : tosi));
-    // lapset puolet oikein (100 / 200), naiset oikein + yksi huijattu, vastaajan leiri löytäjien keskiarvon
+    // lapset puolet oikein (100 / 200), naiset oikein + yksi huijattu, vastaajan leiri löytäjien keskiarvon; leirikaverin arvaus ei tuo pisteitä
     expect(g.teamScores).toEqual({ lapset: 100, miehet: 80, naiset: 150 });
   });
 
-  it('lause loppuun: sanasta sanaan osunut saa täydet, eikä laite odota äänestystä, jos kaikki vaihtoehdot ovat omia', () => {
+  it('lause loppuun: sanasta sanaan osunut saa täydet (leirikaveri ei), eikä laite odota äänestystä, jos kaikki vaihtoehdot ovat omia', () => {
     let g = asti(peli([{ mode: 'lause', count: 1 }]), 'l-lause-write');
-    g = laita(g, (u) => (u === 'miehet0' || u === 'naiset0' ? 'jäätelö' : `muu ${u}`));
+    g = laita(g, (u) => (['miehet0', 'miehet1', 'naiset0'].includes(u) ? 'jäätelö' : `muu ${u}`));
     expect(g.teamScores).toEqual({ lapset: 0, miehet: 0, naiset: 100 });
-    expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1']);
-    const tosi = (g.phase!.view.options as any[]).find((x) => x.text === 'Jäätelö').id;
+    // naisten molemmat vaihtoehdot ovat omia: he eivät äänestä
+    expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet1']);
+    const o = g.phase!.view.options as any[];
+    const tosi = o.find((x) => x.text === 'Jäätelö').id;
     expect(validateInput(g, 'naiset1', tosi).ok).toBe(false);
-    g = laita(g, () => tosi);
-    expect(g.teamScores).toEqual({ lapset: 200, miehet: 100, naiset: 100 });
+    g = laita(g, (u) => (u === 'miehet1' ? o.find((x) => x.text === 'Muu naiset1').id : tosi));
+    expect(g.teamScores).toEqual({ lapset: 200, miehet: 100, naiset: 150 });
   });
 
   it('leiri-ilta sisältää kaikki leiripelit täsmälleen kerran', () => {
@@ -356,7 +363,9 @@ describe('pisteet ja säännöt', () => {
     expect(JSON.stringify(g.phase!.view)).not.toContain(q.options[q.correct]);
     g = laita(g, () => (q.correct + 1) % q.options.length);
     expect(g.phase!.view.kind).toBe('l-totta-vote');
-    expect(expectedResponders(g).some((u) => g.players[u].team === q.star)).toBe(false);
+    // väittäjä ei äänestä, mutta hänen leirikaverinsa äänestää (ilman pisteitä)
+    expect(expectedResponders(g)).not.toContain(q.uid);
+    expect(expectedResponders(g).some((u) => g.players[u].team === q.star)).toBe(true);
     // tarua: totta-äänet (0) olivat huijattuja
     const muut = LEIRI.filter((t) => t !== q.star);
     // ensimmäinen arvioiva leiri kokonaan huijattuna, toinen puoliksi
@@ -400,6 +409,26 @@ describe('pisteet ja säännöt', () => {
       }
     }
     for (const x of PLAN_TEMPLATES) for (const p of x.plan) expect(PITUUDET[p.mode], p.mode).toContain(DEFAULT_COUNTS[p.mode]);
+  });
+
+  it('isot leirit: jokainen laite pääsee vuoroon ja tekemään', () => {
+    const iso = [4, 4, 4];
+    // saunamittari: neljä vihjettä leiriä kohti = jokainen laite kerran
+    const { nahty } = loppuun(peli([{ mode: 'mittari', count: 12 }], 1, iso));
+    const antajat = nahty.filter((x) => x.phase?.name === 'clue').map((x) => Object.keys(x.phase!.secrets!)[0]);
+    expect(new Set(antajat).size).toBe(12);
+    // lause loppuun: kahdeksan vuoroa kahdelle aikuisleirille = jokainen aikuisten laite kerran
+    const lause = loppuun(peli([{ mode: 'lause', count: 8 }], 1, iso)).nahty.filter((x) => x.phase?.name === 'write').map((x) => (x.modeState as any).q[(x.modeState as any).i].uid);
+    expect(new Set(lause).size).toBe(8);
+    // sutkaus: kaikki kirjoittavat, ja vaihtoehtoja on enemmän kuin aakkosia A–G
+    const s = asti(peli([{ mode: 'sutkaus', count: 1 }], 1, iso), 'l-sutkaus-write');
+    expect(expectedResponders(s)).toHaveLength(12);
+    const ids = (laita(s, (u) => `vastaus ${u}`).phase!.view.options as { id: string }[]).map((o) => o.id);
+    expect(new Set(ids).size).toBe(12);
+    // paitapaja: kaikki piirtävät ja kirjoittavat
+    const p = asti(peli([{ mode: 'paita', count: 1 }], 1, iso), 'l-paita-draw');
+    expect(expectedResponders(p)).toHaveLength(12);
+    expect(expectedResponders(asti(p, 'l-paita-slogan'))).toHaveLength(12);
   });
 
   it('huijari: tehtävä paljastuu vasta äänestyksen jälkeen', () => {
