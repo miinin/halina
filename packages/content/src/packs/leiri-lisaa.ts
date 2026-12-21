@@ -542,6 +542,18 @@ Kontit ja kassit|P|Mikä näistä kannetaan selässä?|Reppu;Matkalaukku;Käsila
 Martat|P|Millä keittoa annostellaan lautaselle?|Kauhalla;Vispilällä;Teelusikalla;Pizzaleikkurilla|ladle;whisk;spoon;pizza-cutter|I|Kuka perusti Martta-yhdistyksen vuonna 1899?|Lucina Hagman;Minna Canth;Fredrika Runeberg;Aino Ackté
 Seurakunta|P|Mikä soi kirkon tornissa?|Kello;Rumpu;Piano;Kitara|ringing-bell;drum;grand-piano;guitar|I|Mikä on kanttori?|Seurakunnan muusikko;Kirkon vahtimestari;Seurakunnan kirjanpitäjä;Hautausmaan hoitaja
 Ompelu|P|Millä nappi ommellaan kiinni?|Neulalla;Hakaneulalla;Paperiliittimellä;Saksilla|sewing-needle;safety-pin;paper-clip;scissors|I|Mitä tarkoittaa harsiminen?|Väliaikaista ompelemista pitkin pistoin;Sauman silittämistä auki;Kankaan leikkaamista vinoon;Vanhan sauman purkamista
+Avaruus|S|Mikä planeetta on lähimpänä Aurinkoa?|Merkurius;Venus;Mars;Maa||V|Kuka käveli ensimmäisenä Kuun pinnalla?|Neil Armstrong;Buzz Aldrin;Juri Gagarin;Michael Collins
+Eläinten talvi|P|Mikä näistä eläimistä nukkuu talviunta?|Karhu;Orava;Jänis;Kettu|bear-face;squirrel;rabbit;fox|I|Mikä näistä linnuista jää Suomeen talveksi?|Talitiainen;Pääskynen;Kurki;Käki
+Kalastus|S|Mikä kala on Suomen kansalliskala?|Ahven;Hauki;Lohi;Muikku||I|Mikä on katiska?|Kalanpyydys, johon kala ui sisään;Kalastusvene;Perkausveitsi;Uistin
+Pakkanen|P|Mitä taivaalta sataa talvella?|Lunta;Hiekkaa;Lehtiä;Kiviä||V|Mikä on Suomen kylmin koskaan mitattu lämpötila?|−51,5 °C;−45,2 °C;−58,1 °C;−39,8 °C
+Soittimet|S|Montako kieltä viulussa on?|Neljä;Kolme;Kuusi;Viisi||V|Minkä yhtyeen kappale on Hard Rock Hallelujah?|Lordi;Nightwish;HIM;The Rasmus
+Jääkiekko|P|Mitä tarvitaan jääkiekossa?|Luistimet;Sukset;Räpylät;Polkupyörä|ice-skate;skis;swimfins;dutch-bike|I|Kuka voitti Suomelle viisi kultamitalia Pariisin olympialaisissa 1924?|Paavo Nurmi;Ville Ritola;Hannes Kolehmainen;Lasse Virén
+Muumilaakso|S|Kuka on Muumipeikon paras ystävä, joka lähtee syksyllä etelään?|Nuuskamuikkunen;Haisuli;Hemuli;Mörkö||V|Missä kaupungissa on Muumimuseo?|Tampereella;Naantalissa;Helsingissä;Turussa
+Leipominen|P|Mitä pullataikinaan laitetaan, jotta se kohoaa?|Hiivaa;Suolaa;Sokeria;Voita||I|Mitä ruisleivän taikinaan perinteisesti lisättiin, jotta se happanee?|Edellisen leivän taikinaa;Hiivaa;Leivinjauhetta;Sitruunamehua
+Liikenne|P|Minkä värinen valo tarkoittaa, että saa mennä?|Vihreä;Punainen;Keltainen;Sininen||V|Mikä on taajamassa yleinen nopeusrajoitus, jos muuta ei ole merkitty?|50 km/h;40 km/h;60 km/h;30 km/h
+Metsän puut|S|Mikä näistä on havupuu?|Kuusi;Koivu;Vaahtera;Tammi||I|Mikä on Suomen kansalliskukka?|Kielo;Ruusu;Päivänkakkara;Sinivuokko
+Eurot|S|Montako senttiä yhdessä eurossa on?|Sata;Kymmenen;Tuhat;Viisikymmentä||V|Mikä oli Suomen raha ennen euroa?|Markka;Kruunu;Taaleri;Rupla
+Talvirieha|P|Mistä lumiukon nenä tehdään perinteisesti?|Porkkanasta;Banaanista;Kurkusta;Omenasta|carrot;banana;pickle;shiny-apple|I|Mikä on potkukelkka?|Kelkka, jota työnnetään seisten;Hevosen vetämä reki;Lasten liukurikelkka;Moottorikelkka
 `;
 
 /** kuva Nimi; viisi harhaa */
@@ -1085,6 +1097,38 @@ spider-alt bathtub|Hämähäkki kylpyammeessa
 mouse cheese-wedge|Hiiri löytää juuston
 squirrel acorn|Orava piilottaa tammenterhon
 cat yarn|Kissa ja lankakerä
+elephant skateboard|Norsu skeittaa
+snail race-car|Etana ajaa kilpa-autoa
+bear-face honey-jar|Karhu löytää hunajapurkin
+frog crown|Sammakko kruunataan kuninkaaksi
+owl spectacles|Pöllö lukee silmälasit päässä
+dinosaur-rex cake-slice|Dinosauruksen syntymäpäivät
+octopus umbrella|Mustekala ja neljä sateenvarjoa
+pig bathtub|Possu kylpyammeessa
+monkey banana-peel|Apina liukastuu banaaninkuoreen
+ghost vacuum-cleaner|Kummitus imuroi
+rabbit magic-hat|Jänis hyppää hatusta
+dragon-head hot-dog|Lohikäärme paistaa makkaraa
+polar-bear ice-skate|Jääkarhu luistelee
+horse-head roller-skate|Hevonen rullaluistimilla
+shark-jaws full-pizza|Hai syö pizzaa
+vintage-robot broom|Robotti lakaisee lattiaa
+alien-stare farm-tractor|Avaruusolento ajaa traktoria
+sheep yarn|Lammas neuloo villasukkia
+tiger-head skis|Tiikeri hiihtää
+turtle rocket|Kilpikonna rakettireppu selässä
+kangaroo backpack|Kenguru kantaa reppua
+mouse cheese-wedge|Hiiri jättimäisen juuston päällä
+bee guitar|Mehiläinen soittaa kitaraa
+crab scissors|Rapu leikkaa hiuksia
+penguin snowboard|Pingviini lumilautailee
+owl night-sky|Pöllö katsoo tähtiä
+sitting-dog mailbox|Koira odottaa postia
+giant teapot|Jättiläinen juo teetä
+witch-flight vacuum-cleaner|Noita lentää imurilla
+mounted-knight dutch-bike|Ritari polkupyörällä
+*cat santa-hat|Kissa tonttulakissa
+*gingerbread-man skis|Piparkakkuukko hiihtää
 `;
 
 /** K (lapset), A (aikuiset) tai M (molemmat) | kuva | näyteltävä | i = voi esittää istuen */
@@ -1987,6 +2031,39 @@ Mitä noita tekee, kun luuta hajoaa?
 Huonoin idea perheen yhteiseksi harrastukseksi
 Mitä siili sanoo, kun se halaa?
 Uusi vuodenaika neljän muun lisäksi
+Huonoin mahdollinen lahja isovanhemmalle
+Mitä tonttu tekee, kun kukaan ei katso?
+Mitä pingviini pakkaa lomalle?
+Huonoin mahdollinen nimi saunalle
+Mitä robotti toivoo lahjaksi?
+Uusi urheilulaji talviolympialaisiin
+Mitä hirvi sanoo, kun se näkee auton?
+Mitä kaupan kassakone sanoisi, jos se osaisi puhua?
+Mitä mummolan jääkaapista löytyy aina?
+Uusi sana, jonka pitäisi olla suomen kielessä
+Mitä koira kirjoittaisi päiväkirjaansa?
+Huonoin neuvo uudelle koululaiselle
+Mitä avaruusolento ihmettelisi Suomessa eniten?
+Mitä kuusi ajattelee, kun se kannetaan sisälle?
+Uusi nimi karjalanpiirakalle
+Mitä kala sanoo, kun se näkee madon koukussa?
+Mitä tapahtuu, jos kiuas alkaa laulaa?
+Mitä sukka sanoo, kun sen pari katoaa?
+Uusi supersankari, joka asuu Suomessa
+Mökin ainoa sääntö
+Huonoin mahdollinen nimi kaupungille
+Mitä aivastus sanoisi, jos se osaisi puhua?
+Mitä kahvinkeitin tekee, kun kaikki nukkuvat?
+Mitä muurahainen sanoisi norsulle?
+Uusi syy myöhästyä koulusta
+Oikea syy siihen, että kissa pudottaa tavaroita pöydältä
+Mitä Kuussa myydään matkamuistoksi?
+Uusi lautapeli, jota kukaan ei ymmärrä
+Mitä lumi sanoo, kun se sulaa?
+Mitä kurkku haaveilee?
+Uusi juhlapäivä, jota vietetään vain meidän suvussa
+Mitä peruna tekee viikonloppuna?
+*Mitä joulukinkku ajattelee aattoaamuna?
 `;
 
 export const LAUSE_RIVIT = `
@@ -2907,6 +2984,43 @@ Montako kilometriä tunnissa Suomen nopein sallittu nopeus moottoritiellä on?|k
 Montako senttiä pitkä on tavallinen vastasyntynyt vauva suunnilleen?|cm|50|150
 Montako grammaa tavallinen vastasyntynyt vauva painaa suunnilleen?|g|3500|10000
 Montako metriä sekunnissa nopein ihminen juoksee suunnilleen?|m/s|12|50
+Montako jalkaa hyönteisellä on?|jalkaa|6|30
+Montako sakaraa lumihiutaleessa yleensä on?|sakaraa|6|20
+Montako luuta aikuisen ihmisen kehossa on?|luuta|206|600
+Montako astetta on suorassa kulmassa?|astetta|90|360
+Montako astetta vesi kiehuu merenpinnan tasolla?|astetta|100|300
+Montako minuuttia jalkapallo-ottelu kestää ilman lisäaikoja?|minuuttia|90|200
+Montako minuuttia jääkiekko-ottelun varsinainen peliaika on?|minuuttia|60|200
+Montako jääkiekkoilijaa joukkueella on kentällä yhtä aikaa maalivahti mukaan lukien?|pelaajaa|6|20
+Montako ruutua shakkilaudalla on?|ruutua|64|200
+Montako nappulaa kummallakin pelaajalla on shakin alussa?|nappulaa|16|50
+Montako korttia tavallisessa korttipakassa on ilman jokereita?|korttia|52|150
+Montako silmää nopan kaikissa tahkoissa on yhteensä?|silmää|21|60
+Montako planeettaa aurinkokunnassa on?|planeettaa|8|20
+Montako minuuttia auringonvalo kulkee Maahan suunnilleen?|minuuttia|8|60
+Montako yli viiden aarin järveä Suomessa on suunnilleen?|järveä|188000|500000
+Montako poroa Suomessa on talvella suunnilleen?|poroa|200000|1000000
+Montako metriä syvä Päijänne on syvimmästä kohdasta suunnilleen?|m|95|300
+Montako kilometriä pitkä maraton on?|km|42|100
+Montako metriä pitkä olympiauima-allas on?|m|50|200
+Minä vuonna ihminen kävi ensimmäisen kerran Kuussa?|vuonna|1969|2100
+Minä vuonna Helsingissä pidettiin kesäolympialaiset?|vuonna|1952|2100
+Minä vuonna Suomi voitti ensimmäisen jääkiekon maailmanmestaruutensa?|vuonna|1995|2100
+Minä vuonna Lordi voitti Euroviisut?|vuonna|2006|2100
+Minä vuonna euro tuli Suomessa käteisrahaksi?|vuonna|2002|2100
+Minä vuonna Titanic upposi?|vuonna|1912|2100
+Minä vuonna Berliinin muuri murtui?|vuonna|1989|2100
+Minä vuonna Kalevala ilmestyi ensimmäisen kerran?|vuonna|1835|2100
+Montako millimetriä pitkä A4-paperin pitkä sivu on?|mm|297|1000
+Montako grammaa tavallinen kananmuna painaa suunnilleen?|g|60|300
+Montako tuntia vastasyntynyt vauva nukkuu vuorokaudessa suunnilleen?|tuntia|16|24
+Montako kuukautta norsun tiineys kestää suunnilleen?|kuukautta|22|60
+Montako tuntia yhdessä vuodessa on?|tuntia|8760|20000
+Montako kilometriä Helsingistä on Tampereelle maanteitse suunnilleen?|km|175|1000
+Montako tähteä Yhdysvaltain lipussa on?|tähteä|50|150
+Montako väriä sateenkaaressa perinteisesti sanotaan olevan?|väriä|7|20
+Montako sormea ja varvasta ihmisellä on yhteensä?|kpl|20|60
+Montako päivää on helmikuussa, kun ei ole karkausvuosi?|päivää|28|60
 `;
 
 /** kasi | sormet | osoita | ilme  — kuva — tehtävä */
@@ -3191,6 +3305,30 @@ ilme|alarm-clock|Tee ilme, kun herätyskello soi lomapäivänä
 ilme|magic-hat|Tee ilme, kun taikuri vetää hatusta kanin
 ilme|spider-alt|Tee ilme, kun hämähäkki laskeutuu eteesi
 ilme|mirror-mirror|Tee ilme, kun herätessä hiukset ovat pystyssä
+kasi|cookie|Nosta käsi, jos olet syönyt keksejä salaa
+kasi|dutch-bike|Nosta käsi, jos olet pyöräillyt ilman käsiä
+kasi|swimfins|Nosta käsi, jos osaat uida selällään
+kasi|hot-surface|Nosta käsi, jos olet hypännyt saunasta lumeen
+kasi|tooth|Nosta käsi, jos olet jännittänyt hammaslääkäriä
+kasi|pizza-slice|Nosta käsi, jos tykkäät ananaksesta pizzassa
+kasi|night-sky|Nosta käsi, jos olet nähnyt revontulet
+kasi|fishing-pole|Nosta käsi, jos olet pilkkinyt jäällä
+sormet|hot-surface|Näytä sormilla, montako kertaa kävisit saunassa viikossa
+sormet|stairs-cake|Näytä sormilla, montako kerrosta tekisit kakkuun
+sormet|sitting-dog|Näytä sormilla, montako koiraa haluaisit
+sormet|soccer-ball|Näytä sormilla, kuinka hyvin osaat pelata jalkapalloa
+sormet|candle-light|Näytä sormilla, montako kynttilää sytyttäisit pöydälle
+osoita|chef-toque|Osoita sitä, joka tekee parhaat ruoat
+osoita|drama-masks|Osoita sitä, joka nauraa kovimmin
+osoita|chocolate-bar|Osoita sitä, joka pitää eniten suklaasta
+osoita|skis|Osoita sitä, joka hiihtää kovimmin
+osoita|idea|Osoita sitä, jolla on hauskimmat ideat
+osoita|open-book|Osoita sitä, joka kertoo parhaat tarinat
+ilme|present|Tee ilme, kun saat juuri toivomasi lahjan
+ilme|ghost|Tee ilme, kun kuulet ullakolta kolinaa
+ilme|trophy|Tee ilme, kun voitat kilpailun
+ilme|cat|Tee ilme, kun kissa tulee syliin
+ilme|waves|Tee ilme, kun hyppäät kylmään järveen
 `;
 
 /** Kuka meistä… Vain kilttejä väitteitä: kenenkään ulkonäköä, rahoja tai virheitä ei kommentoida. */

@@ -105,9 +105,16 @@ function Answered({ ctrl }: { ctrl: HostController }) {
   const g = ctrl.game!;
   const expected = expectedResponders(g);
   const done = new Set(Object.entries(ctrl.inputs).filter(([uid, i]) => validateInput(g, uid, i.value).ok).map(([u]) => u));
+  const kaikki = expected.length > 0 && expected.every((u) => done.has(u));
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-2 text-lg font-bold text-white/80">{t.common.answered(done.size, expected.length)}</span>
+      {kaikki ? (
+        <motion.span key="kaikki" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} className="mr-2 rounded-full bg-accent px-4 py-1 text-lg font-extrabold text-muste">
+          {t.common.allAnswered}
+        </motion.span>
+      ) : (
+        <span className="mr-2 text-lg font-bold text-white/80">{t.common.answered(done.size, expected.length)}</span>
+      )}
       {expected.map((uid) => (
         <motion.span
           key={uid}
