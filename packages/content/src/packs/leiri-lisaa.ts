@@ -521,6 +521,27 @@ Keittiö|P|Millä kerma vatkataan?|Vispilällä;Kauhalla;Kaulimella;Lastalla||I|
 Koirat|P|Montako jalkaa on kahdella koiralla yhteensä?|8;4;6;10||V|Mikä on Suomen kansalliskoira?|Suomenpystykorva;Lapinporokoira;Suomenajokoira;Karjalankarhukoira
 *Joulu|P|Missä tunturissa Joulupukki asuu?|Korvatunturilla;Saanalla;Haltilla;Pallaksella||V|Missä kaupungissa joulurauha julistetaan aattona kello 12?|Turussa;Porvoossa;Helsingissä;Rovaniemellä
 *Jouluperinteet|S|On 18. joulukuuta. Montako yötä on jouluaattoon?|6;4;7;8||I|Minkä päivän jälkeen joulu on perinteen mukaan ohi?|Nuutinpäivän;Tapaninpäivän;Loppiaisen;Kynttilänpäivän
+Markat|P|Minkä eläimen muotoinen on tavallinen säästölipas?|Possun;Lampaan;Lehmän;Koiran|pig;sheep;cow;sitting-dog|I|Kenen kuva oli viimeisessä tuhannen markan setelissä?|Anders Chydenius;Elias Lönnrot;Paavo Nurmi;Jean Sibelius
+Tanssilavat|P|Mitä näistä soittimista soitetaan puhaltamalla?|Huilua;Rumpua;Kitaraa;Viulua|flute;drum;guitar;violin|I|Mistä maasta tango on alun perin kotoisin?|Argentiinasta;Espanjasta;Italiasta;Brasiliasta
+Heinänteko|P|Mikä näistä on maatilan kone?|Traktori;Lentokone;Purjevene;Juna|farm-tractor;airplane;sailboat;steam-locomotive|I|Mihin kuivattu heinä perinteisesti varastoitiin talveksi?|Latoon;Riiheen;Aittaan;Kellariin
+Kansakoulu|P|Mikä näistä kuuluu penaaliin?|Kynä;Lusikka;Kampa;Avain|pencil;spoon;comb;key|I|Montako vuotta tavallinen kansakoulu kesti ennen jatkoluokkia?|Kuusi;Neljä;Yhdeksän;Kahdeksan
+Navetta|P|Mikä näistä eläimistä munii munia?|Kana;Lehmä;Possu;Lammas|chicken;cow;pig;sheep|I|Millä laitteella kerma erotettiin maidosta?|Separaattorilla;Kirnulla;Siivilällä;Mankelilla
+Riihi|P|Mikä näistä kasvaa pellolla tähkässä?|Ruis;Peruna;Porkkana;Mansikka||I|Mitä riihessä tehtiin?|Kuivattiin ja puitiin viljaa;Savustettiin kalaa;Säilytettiin perunoita;Kehrättiin lankaa
+Savotta|P|Millä isot puut kaadetaan?|Moottorisahalla;Vasaralla;Ruuvimeisselillä;Saksilla|chainsaw;claw-hammer;screwdriver;scissors|I|Mitä tarkoitti uitto?|Tukkien kuljettamista vesitse;Puiden kaatamista talvella;Tukkien kuorimista;Hirsitalon salvamista
+Suomifilmit|P|Millä elokuvaa kuvataan?|Videokameralla;Kiikareilla;Mikroskoopilla;Kaukoputkella|video-camera;binoculars;microscope;spyglass|I|Kuka näytteli Pekka Puupäätä elokuvissa?|Esa Pakarinen;Spede Pasanen;Masa Niemi;Tapio Rautavaara
+Hevosajot|P|Mitä hevonen vetää talvella lumessa?|Rekeä;Venettä;Polkupyörää;Rattaita||I|Mikä on luokki?|Valjaiden kaari hevosen kaulalla;Reen jalas;Hevosen ruokakaukalo;Ajomiehen piiska
+Pyykkipäivä|P|Millä pyykit kiinnitetään narulle?|Pyykkipojilla;Paperiliittimillä;Hakaneuloilla;Neuloilla|clothespin;paper-clip;safety-pin;sewing-needle|I|Mitä mankelilla tehtiin?|Silitettiin liinavaatteita telojen välissä;Pestiin villavaatteita;Värjättiin lankaa;Kehrättiin villaa
+Topelius|P|Mitä kuningatar pitää päässään?|Kruunua;Silinterihattua;Pipoa;Sombreroa|queen-crown;top-hat;winter-hat;sombrero|I|Mikä Sakari Topeliuksen kirja oli vuosikymmeniä koulujen lukukirja?|Maamme-kirja;Lukemisia lapsille;Välskärin kertomuksia;Talvi-iltain tarinoita
+Helsinki|P|Mikä näistä rakennuksista on kirkko?|Kirkko;Linna;Majakka;Tuulimylly|church;castle;lighthouse;windmill|I|Mikä Helsingin tori on Tuomiokirkon edessä?|Senaatintori;Kauppatori;Hakaniemen tori;Narinkkatori
+Helsingin olympialaiset|P|Minkä mitalin voittaja saa?|Kultamitalin;Hopeamitalin;Pronssimitalin;Rautamitalin||I|Kuka sytytti olympiatulen stadionilla Helsingin kisoissa 1952?|Paavo Nurmi;Lasse Virén;Urho Kekkonen;Ville Ritola
+Lumityöt|P|Millä lunta luodaan?|Lapiolla;Haravalla;Luudalla;Kauhalla|trench-spade;rake;broom;ladle|I|Millä maanteitä aurattiin ennen moottoriajoneuvoja?|Hevosen vetämällä puuauralla;Höyryjyrällä;Lapioilla käsin;Lumilingolla
+Puhelinkeskus|P|Mikä näistä on puhelin?|Puhelin;Radio;Televisio;Laskin|rotary-phone;pocket-radio;tv;calculator|I|Mitä puhelinkeskuksen sentraalisantra teki?|Yhdisti puhelut käsin;Korjasi puhelinlinjoja;Kirjoitti sähkösanomia;Jakoi puhelinluetteloita
+Fazer|P|Mikä näistä herkuista on suklaata?|Suklaalevy;Keksi;Munkki;Croissant|chocolate-bar;cookie;donut;croissant|I|Minä vuonna Fazerin Sininen tuli kauppoihin?|1922;1952;1902;1972
+Vanhat huonekalut|P|Missä nukutaan yöllä?|Sängyssä;Kaapissa;Kirjahyllyssä;Tuolilla|bed;lockers;bookshelf;wooden-chair|I|Mikä on piironki?|Lipasto;Ruokapöytä;Kaappikello;Kiikkutuoli
+Kontit ja kassit|P|Mikä näistä kannetaan selässä?|Reppu;Matkalaukku;Käsilaukku;Ostoskassi|backpack;suitcase;hand-bag;shopping-bag|I|Mikä oli kontti?|Tuohinen selkäreppu;Puinen sanko;Leipäkori;Kalanpyydys
+Martat|P|Millä keittoa annostellaan lautaselle?|Kauhalla;Vispilällä;Teelusikalla;Pizzaleikkurilla|ladle;whisk;spoon;pizza-cutter|I|Kuka perusti Martta-yhdistyksen vuonna 1899?|Lucina Hagman;Minna Canth;Fredrika Runeberg;Aino Ackté
+Seurakunta|P|Mikä soi kirkon tornissa?|Kello;Rumpu;Piano;Kitara|ringing-bell;drum;grand-piano;guitar|I|Mikä on kanttori?|Seurakunnan muusikko;Kirkon vahtimestari;Seurakunnan kirjanpitäjä;Hautausmaan hoitaja
+Ompelu|P|Millä nappi ommellaan kiinni?|Neulalla;Hakaneulalla;Paperiliittimellä;Saksilla|sewing-needle;safety-pin;paper-clip;scissors|I|Mitä tarkoittaa harsiminen?|Väliaikaista ompelemista pitkin pistoin;Sauman silittämistä auki;Kankaan leikkaamista vinoon;Vanhan sauman purkamista
 `;
 
 /** kuva Nimi; viisi harhaa */
@@ -1019,6 +1040,51 @@ pumpkin pumpkin|Kurpitsavaunut
 *gingerbread-man gas-stove|Piparkakkuukko karkaa uunista
 *present mountains|Lahjavuori kuusen alla
 *pointy-hat claw-hammer|Tonttu pajassa
+bear-face bathtub|Karhu kylpyammeessa
+snail rocket|Etana avaruudessa
+elephant umbrella|Norsu sateenvarjon alla
+penguin ice-cream-cone|Pingviini syö jäätelöä
+owl open-book|Pöllö lukee kirjaa
+sitting-dog skateboard|Koira rullalaudalla
+fox guitar|Kettu soittaa kitaraa
+cow surf-board|Lehmä surffaa
+monkey dutch-bike|Apina polkupyörällä
+duck umbrella|Ankka sateessa
+lion stairs-cake|Leijonan synttärit
+rabbit magic-hat|Jänis taikurin hatussa
+turtle race-car|Kilpikonna kilpa-autossa
+octopus cooking-pot|Mustekala kokkaa
+deer bandana|Poro kaulahuivissa
+croc-jaws toothbrush|Krokotiili pesee hampaita
+hedgehog balloons|Siili ja ilmapallot
+sperm-whale submarine|Valas ja sukellusvene
+dinosaur-rex stairs-cake|Dinosauruksen syntymäpäivä
+snowman sunglasses|Lumiukko aurinkolaseissa
+ghost sleeping-bag|Kummitus makuupussissa
+pirate-hat parrot-head|Merirosvo ja papukaija
+witch-flight broom|Noita lentää luudalla
+king sandwich|Kuningas syö voileipää
+mermaid island|Merenneito saarella
+space-suit moon|Astronautti Kuussa
+*santa-hat deer|Tonttu ja poro
+viking-head sailboat|Viikinki purjehtii
+ufo cow|Ufo vie lehmän
+alien-stare hamburger|Avaruusolento syö hampurilaista
+unicorn rainbow-star|Yksisarvinen ja sateenkaari
+treehouse ladder|Puumaja
+sand-castle crab|Rapu hiekkalinnassa
+snowman campfire|Lumiukko nuotiolla
+igloo penguin|Pingviini iglussa
+volcano hot-dog|Makkaranpaisto tulivuorella
+beard rocking-chair|Pappa keinutuolissa
+camping-tent raining|Teltta sateessa
+fishing-pole boots|Kalastaja saa saappaan
+kite tree-branch|Leija jäi puuhun
+bee honey-jar|Mehiläinen ja hunajapurkki
+spider-alt bathtub|Hämähäkki kylpyammeessa
+mouse cheese-wedge|Hiiri löytää juuston
+squirrel acorn|Orava piilottaa tammenterhon
+cat yarn|Kissa ja lankakerä
 `;
 
 /** K (lapset), A (aikuiset) tai M (molemmat) | kuva | näyteltävä | i = voi esittää istuen */
@@ -1520,6 +1586,44 @@ M|drum|Marssiorkesteri
 M|guitar|Serenadi
 M|photo-camera|Muotokuva|i
 M|mirror-mirror|Hiusten laitto|i
+K|frog|Sammakko hyppää
+K|snail|Etana kiirehtii
+K|monkey|Apina kiipeää puuhun
+K|owl|Pöllö kääntää päätään|i
+K|crab|Rapu kävelee sivuttain
+K|kangaroo|Kenguru hyppii
+K|penguin|Pingviini liukuu jäällä
+K|snowman|Lumiukko sulaa|i
+K|ice-cream-cone|Jäätelö sulaa käteen|i
+K|rocket|Raketti lähtee avaruuteen
+K|dinosaur-rex|Dinosaurus karjuu
+K|ghost|Kummitus säikäyttää
+K|fishing-pole|Kalastaja saa hauen
+K|balloons|Ilmapallo karkaa
+A|steering-wheel|Taskuparkkeeraus ahtaaseen ruutuun|i
+A|smartphone|Puhelin hukassa laukussa|i
+A|alarm-clock|Herätyskello soi aamuviideltä|i
+A|vacuum-cleaner|Imurin johto loppuu
+A|shopping-cart|Ostoskärryn pyörä jumittaa
+A|umbrella|Sateenvarjo kääntyy tuulessa
+A|weight-lifting-up|Kuntosalin ensimmäinen kerta
+A|tv-remote|Kaukosäädin on hukassa|i
+A|suitcase|Liian täysi matkalaukku
+A|hot-surface|Liian kova löyly|i
+*A|ladder|Jouluvalojen ripustaminen tikkailla
+A|laptop|Mykistetty etäpalaveri|i
+A|saucepan|Letun kääntäminen ilmassa
+M|skis|Hiihtäminen ylämäkeen
+M|ice-skate|Luistelija kaatuu
+M|canoe|Melominen kovassa tuulessa|i
+M|sleeping-bag|Makuupussiin pujahtaminen
+M|camping-tent|Teltan pystytys tuulessa
+M|fly|Hyttynen surisee korvassa|i
+M|guitar|Rokkitähti konsertissa
+M|microphone|Karaokelaulaja
+M|bowling-pin|Keilaaja saa kaadon
+M|magic-hat|Kani taikurin hatusta
+M|stairs-cake|Kakun kantaminen portaita
 `;
 
 export const SUTKAUS_RIVIT = `
@@ -4060,6 +4164,49 @@ Helppo puhdistaa|Vaikea puhdistaa
 *Sopii joulukuuseen|Ei sovi joulukuuseen
 *Tonttu tykkää|Tonttu ei tykkää
 *Joulupukin reessä|Ei Joulupukin reessä
+Kuuluu aamuun|Kuuluu iltaan
+Sopii taskuun|Ei mahdu taskuun
+Kevyt kantaa|Raskas kantaa
+Pelottaa lapsia|Ei pelota ketään
+Tylsä lahja|Ihana lahja
+Löytyy mummolasta|Ei löydy mummolasta
+Kuuluu kesään|Kuuluu talveen
+Kuuluu kaupunkiin|Kuuluu maalle
+Tavallinen|Harvinainen
+Hyvä haju|Paha haju
+Sopii saunaan|Ei sovi saunaan
+Hyvä sängyssä|Huono sängyssä
+Turvallinen lapselle|Vaarallinen lapselle
+Kuuluu keittiöön|Ei kuulu keittiöön
+Sopii häihin|Ei sovi häihin
+Kestää vuosia|Hajoaa heti
+Märkä|Kuiva
+Helppo kuvailla|Vaikea kuvailla
+Tylsä ammatti|Jännittävä ammatti|-
+Huono tapa|Hyvä tapa|-
+Huono iltasatu|Hyvä iltasatu|-
+Helppo oppia|Vaikea oppia|-
+Pieni harmi|Iso harmi|-
+Tylsä leikki|Hauska leikki|-
+Huono kesäloma|Täydellinen kesäloma|-
+Helppo voittaa|Vaikea voittaa|-
+Mukava muisto|Nolo muisto|-
+Kuuluu satuun|Kuuluu tosielämään
+Pieni ihme|Suuri ihme|-
+Pitkäveteinen|Jännittävä|-
+Sopii aamupalaksi|Ei sovi aamupalaksi
+Kuuluu lomaan|Kuuluu arkeen
+Kuuluu syntymäpäiville|Ei kuulu syntymäpäiville
+Sopii pipoon|Ei sovi pipoon
+Huono herätys|Ihana herätys|-
+Kuuluu Suomeen|Ei kuulu Suomeen
+Luonnollinen|Keinotekoinen
+Pikkuinen|Valtava
+Kuuluu mökille|Kuuluu kaupunkiin
+Hellyttävä|Pelottava
+Rauhoittava|Jännittävä|-
+Huono idea|Loistava idea|-
+Kuuluu pihalle|Kuuluu sisälle
 `;
 
 export const VAARAT_NIMET = `

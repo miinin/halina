@@ -212,7 +212,7 @@ function Nakyma(c: C) {
         <>
           <div className="varjo flex items-center gap-3 text-center font-display text-xl font-extrabold @3xl:text-4xl">
             {napattu.length > 0 && <Haamu className="h-12 w-12" />}
-            {napattu.length > 0 ? `Kummitus nappasi: ${jaNimet(napattu, leirit)}` : v.topic}
+            {napattu.length > 0 ? `Kummitus nappasi: ${jaNimet(napattu, leirit)}` : v.kummitus && v.oikein?.length ? `Oikein: ${jaNimet(v.oikein, leirit)}` : v.topic}
           </div>
           <div className="grid w-full max-w-[100rem] gap-4 @3xl:grid-cols-2">
             <Tasopaneeli tiivis={v.kummitus} otsikko={lapset.map((x) => x.name).join(' ja ')} color={lapset[0]?.color ?? '#ffb931'} q={v.kids} correct={ok?.kids} />
@@ -332,6 +332,42 @@ function Nakyma(c: C) {
         </>
       );
 
+    case 'l-askel': {
+      const valitsijat = v.valitsijat as Record<string, string>;
+      return (
+        <>
+          <Otsikko>Montako askelta?</Otsikko>
+          <Ohje>Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta. Jos kaksi leiriä valitsee saman määrän, kummitus kuulee askeleet, ja ne jäävät paikalleen.</Ohje>
+          <div className="flex flex-wrap justify-center gap-3">
+            {(v.oikein as string[]).map((id) => (
+              <div key={id} className="lasi px-5 py-2 text-center">
+                <div className="font-display text-xl font-extrabold @3xl:text-3xl" style={{ color: leirit[id].color }}>{leirit[id].name}</div>
+                <div className="text-base font-semibold text-white/85 @3xl:text-xl">{valitsijat[id] ? `${g.players[valitsijat[id]]?.name} valitsee` : 'Ottaa yhden askeleen'}</div>
+              </div>
+            ))}
+          </div>
+          <Kaytava pos={v.pos} maali={v.maali} leirit={leirit} />
+        </>
+      );
+    }
+    case 'l-askel-reveal': {
+      const valinnat = v.valinnat as Record<string, number>;
+      const liikkui = v.liikkui as Record<string, number>;
+      return (
+        <>
+          <div className="flex flex-wrap justify-center gap-5">
+            {Object.keys(valinnat).map((id, i) => (
+              <motion.div key={id} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ delay: 0.3 + i * 0.5, duration: 0.5 }} className="lasi flex w-56 flex-col items-center gap-1 px-5 py-4 text-center @3xl:w-72">
+                <div className="font-display text-xl font-extrabold @3xl:text-3xl" style={{ color: leirit[id].color }}>{leirit[id].name}</div>
+                <div className="font-display text-6xl font-extrabold @3xl:text-8xl">{valinnat[id]}</div>
+                <div className={`text-base font-bold @3xl:text-2xl ${liikkui[id] ? 'text-white' : 'text-white/75'}`}>{liikkui[id] ? `Etenee ${liikkui[id] === 1 ? 'askeleen' : `${liikkui[id]} askelta`}` : 'Sama valinta: jää paikalleen'}</div>
+              </motion.div>
+            ))}
+          </div>
+          <Kaytava pos={v.pos} maali={v.maali} leirit={leirit} />
+        </>
+      );
+    }
     case 'l-koe':
       return (
         <>

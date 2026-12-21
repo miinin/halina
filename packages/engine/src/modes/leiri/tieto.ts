@@ -1,7 +1,7 @@
 import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import {
-  arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI,
+  arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
   tulosrivit, vaihe, valinta, type LeiriTulos,
 } from './yhteiset.ts';
 
@@ -364,21 +364,28 @@ export const lahin: GameMode<LahinState> = {
 // ---------- Kummitusmökki ----------
 
 /**
- * Pako kummitusmökistä. Oikea vastaus vie leiriä käytävää pitkin kohti ovea. Väärästä kummitus nappaa
- * kiinni, ja leiri joutuu kokeeseen: läpäissyt pääsee pakoon, muut palaavat askeleen.
- * Ensimmäisenä ovesta ulos päässyt voittaa.
+ * Pako kummitusmökistä. Oikein vastanneet leirit valitsevat salaa 1–3 askelta: saman määrän valinneet
+ * kuulee kummitus, ja ne jäävät paikalleen. Väärästä kummitus nappaa kiinni, ja leiri joutuu kokeeseen:
+ * läpäissyt pääsee pakoon, muut palaavat askeleen. Ensimmäisenä ovesta ulos päässyt voittaa.
  */
-export const maali = (kysymyksia: number) => Math.max(4, Math.round(kysymyksia * 1.4));
+export const maali = (kysymyksia: number) => Math.max(5, Math.round(kysymyksia * 1.6));
 /** arkku: seuraa arkkua, johon kummitus meni. ikkunat: missä ikkunassa kummitus ei käynyt. */
 type Koe = { laji: 'arkku'; alku: number; vaihdot: [number, number][]; correct: number } | { laji: 'ikkunat'; jono: number[]; correct: number };
 interface KummitusState {
   q: Tasokysymys[];
   i: number;
   maali: number;
-  stage: 'start' | 'question' | 'reveal' | 'koe' | 'koe-reveal' | 'end';
+  stage: 'start' | 'question' | 'reveal' | 'askel' | 'askel-reveal' | 'koe' | 'koe-reveal' | 'end';
   pos: Record<string, number>;
   kokeessa: string[];
-  askeleet: Record<string, number>;
+  /** oikein vastanneet leirit: ne valitsevat askeleet */
+  oikein: string[];
+  /** leiri → laite, joka valitsee askeleet tällä kierroksella */
+  valitsijat: Record<string, Uid>;
+  /** leiri → valittu askelmäärä (1–3) */
+  valinnat: Record<string, number>;
+  /** leiri → montako askelta se oikeasti eteni (sama valinta kuin toisella = 0) */
+  liikkui: Record<string, number>;
   koe: Koe | null;
   kokeita: number;
   selvisi: Record<string, boolean>;
@@ -414,7 +421,7 @@ export const kummitus: GameMode<KummitusState> = {
     const q = valmistele(ctx);
     return {
       q, i: -1, maali: maali(q.length), stage: 'start', pos: Object.fromEntries(mukana(ctx).map((t) => [t.id, 0])),
-      kokeessa: [], askeleet: {}, koe: null, kokeita: ctx.rng.int(2), selvisi: {}, tulos: [],
+      kokeessa: [], oikein: [], valitsijat: {}, valinnat: {}, liikkui: {}, koe: null, kokeita: ctx.rng.int(2), selvisi: {}, tulos: [],
     };
   },
   nextPhase(s, ctx) {
@@ -424,10 +431,30 @@ export const kummitus: GameMode<KummitusState> = {
       const q = s.q[s.i];
       return vaihe('reveal', {
         kind: 'l-visa-reveal', kummitus: true, index: s.i, total: s.q.length, ...tasot(q), correct: { kids: q.kids.correct, adults: q.adults.correct }, ...base,
-        kokeessa: s.kokeessa, askeleet: s.askeleet,
+        kokeessa: s.kokeessa, oikein: s.oikein,
       });
     }
-    if (s.stage === 'reveal' && s.kokeessa.length) {
+    if (s.stage === 'askel') {
+      s.stage = 'askel-reveal';
+      return vaihe('askel-reveal', { kind: 'l-askel-reveal', ...base, valinnat: s.valinnat, liikkui: s.liikkui, kokeessa: s.kokeessa });
+    }
+    if (s.stage === 'reveal' && s.oikein.length) {
+      // oikein vastanneet valitsevat salaa 1–3 askelta; valitsija kiertää leirin laitteiden kesken
+      s.stage = 'askel';
+      s.valitsijat = {};
+      s.valinnat = {};
+      s.liikkui = {};
+      for (const t of s.oikein) {
+        const u = vuorossa(ctx, t, s.i);
+        if (u) s.valitsijat[t] = u;
+      }
+      return vaihe(
+        'askel',
+        { kind: 'l-askel', ...base, oikein: s.oikein, valitsijat: s.valitsijat, options: ['1', '2', '3'], say: 'Montako askelta otatte? Yksi, kaksi vai kolme?' },
+        { input: 'mc', audience: Object.values(s.valitsijat) },
+      );
+    }
+    if ((s.stage === 'reveal' || s.stage === 'askel-reveal') && s.kokeessa.length) {
       s.stage = 'koe';
       const k = (s.koe = uusiKoe(ctx, s.kokeita++));
       const { correct: _, ...julkinenKoe } = k;
@@ -459,18 +486,30 @@ export const kummitus: GameMode<KummitusState> = {
   },
   validateInput(s, phase, raw, p, ctx) {
     if (phase.input !== 'mc') return hylkaa('no-input');
-    return valinta(raw, phase.name === 'question' ? omaKysymys(ctx, s.q[s.i], p.uid).options.length : 4);
+    return valinta(raw, phase.name === 'question' ? omaKysymys(ctx, s.q[s.i], p.uid).options.length : phase.name === 'askel' ? 3 : 4);
   },
   resolve(s, phase, inputs, ctx) {
     if (phase.name === 'question') {
       const q = s.q[s.i];
       s.kokeessa = [];
-      s.askeleet = {};
+      s.oikein = [];
       for (const t of mukana(ctx)) {
         const share = osuus(ctx, t.id, (u) => arvo(inputs, u) === omaKysymys(ctx, q, u).correct);
-        s.askeleet[t.id] = share === 1 ? 2 : share >= 0.5 ? 1 : 0;
-        s.pos[t.id] = Math.min(s.maali, (s.pos[t.id] ?? 0) + s.askeleet[t.id]);
-        if (share < 0.5) s.kokeessa.push(t.id);
+        if (share >= 0.5) s.oikein.push(t.id);
+        else s.kokeessa.push(t.id);
+      }
+    }
+    if (phase.name === 'askel') {
+      // vastaamatta jäänyt valitsija ottaa yhden askeleen
+      for (const t of s.oikein) {
+        const v = arvo(inputs, s.valitsijat[t] ?? '');
+        s.valinnat[t] = typeof v === 'number' ? v + 1 : 1;
+      }
+      // saman määrän valinneet leirit kuulee kummitus: ne jäävät paikalleen
+      for (const t of s.oikein) {
+        const sama = s.oikein.some((x) => x !== t && s.valinnat[x] === s.valinnat[t]);
+        s.liikkui[t] = sama ? 0 : s.valinnat[t];
+        s.pos[t] = Math.min(s.maali, (s.pos[t] ?? 0) + s.liikkui[t]);
       }
     }
     if (phase.name === 'koe') {
@@ -484,6 +523,7 @@ export const kummitus: GameMode<KummitusState> = {
   },
   answerKey: bottiavain((s, p, u, ctx) => {
     if (p.name === 'koe') return ctx.rng.next() < 0.6 ? s.koe!.correct : ctx.rng.int(4);
+    if (p.name === 'askel') return ctx.rng.int(3);
     const q = omaKysymys(ctx, s.q[s.i], u);
     return ctx.rng.next() < 0.6 ? q.correct : ctx.rng.int(q.options.length);
   }),
