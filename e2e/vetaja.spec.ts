@@ -28,7 +28,16 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta', async ({ browser }) => {
   await expect(pekka.getByText('Veera on vetäjä ja aloittaa pelin.')).toBeVisible();
   await expect(host.getByText(/Veera on vetäjä ja ohjaa peliä puhelimestaan/)).toBeVisible();
 
+  // yksi peli ja sen kierrosmäärä
+  await veera.getByRole('tab', { name: 'Yksi peli' }).click({ timeout: 10_000 });
+  await veera.getByRole('button', { name: 'Saunamittari', exact: true }).click({ timeout: 10_000 });
+  await expect(veera.getByRole('button', { name: 'Saunamittari', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await veera.getByRole('button', { name: 'Enemmän kierroksia' }).click({ timeout: 10_000 });
+  await expect(veera.locator('output')).toHaveText('4');
+  await expect(host.getByText(/^1 peli, yhteensä/)).toBeVisible();
+
   // kokoelma, ääneen lukeminen ja leiri vaihtuvat isolla näytöllä
+  await veera.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
   await veera.getByRole('button', { name: /^Lyhyt leiri-ilta/ }).click();
   await expect(host.getByRole('button', { name: /^Lyhyt leiri-ilta/ })).toHaveAttribute('aria-pressed', 'true');
   // valinta päivittyy, kun iso näyttö on vahvistanut sen
