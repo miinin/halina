@@ -32,6 +32,9 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
     muuta(p);
   };
   const kaikki = plan.length > 0 && [0, 1, 2].find((k) => plan.every((x) => x.count === PITUUDET[x.mode][k]));
+  const [tapa, setTapa] = useState<'yksi' | 'kokoelma'>(() => (plan.length === 1 ? 'yksi' : 'kokoelma'));
+  const yksi = plan.length === 1 ? plan[0] : null;
+  const valitse = (m: ModeId) => muuta([{ mode: m, count: yksi?.mode === m ? yksi.count : DEFAULT_COUNTS[m] }]);
   const Siru = ({ nimi: n, p, poista }: { nimi: string; p: PlanItem[]; poista?: () => void }) => (
     <span className={`inline-flex items-center rounded-xl ${sama(p) ? 'bg-accent text-ink' : 'bg-white/10'}`}>
       <button type="button" aria-pressed={sama(p)} onClick={() => setPlan(kopio(p))} className="px-3.5 py-2 font-bold">
@@ -41,8 +44,83 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
     </span>
   );
 
+  const valilehdet = (
+    <div role="tablist" aria-label={t.host.plan} className="grid grid-cols-2 gap-1 rounded-xl bg-white/6 p-1">
+      {(['yksi', 'kokoelma'] as const).map((x) => (
+        <button key={x} type="button" role="tab" aria-selected={tapa === x} onClick={() => setTapa(x)} className={`rounded-lg px-3 py-2 font-bold ${tapa === x ? 'bg-paperi text-muste' : 'text-white/80 hover:bg-white/10'}`}>
+          {x === 'yksi' ? t.host.yksiPeli : t.host.kokoelmalla}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (tapa === 'yksi') {
+    const k = yksi ? PITUUDET[yksi.mode].indexOf(yksi.count) : -1;
+    const leiri = yksi && onLeiripeli(yksi.mode);
+    const teema = leiri ? TEEMAT[yksi.mode as keyof typeof TEEMAT] : null;
+    const tooFew = yksi && pelaajia !== undefined && pelaajia < MODES[yksi.mode].minPlayers;
+    const aseta = (n: number) => yksi && muuta([{ ...yksi, count: Math.max(1, Math.min(12, n)) }]);
+    return (
+      <div className="flex flex-col gap-4">
+        {valilehdet}
+        {!yksi && <p className="text-sm text-white/70">{t.host.yksiVihje}</p>}
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+          {LEIRIPELIT.map((m) => {
+            const on = yksi?.mode === m;
+            return (
+              <button key={m} type="button" aria-pressed={on} onClick={() => valitse(m)} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center text-sm font-bold sm:flex-row sm:gap-2 sm:px-2 sm:text-left ${on ? 'bg-accent text-ink' : 'bg-white/8 hover:bg-white/16'}`}>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full" style={{ background: TEEMAT[m].valo, color: TEEMAT[m].tumma }}><Ikoni n={TEEMAT[m].merkki} className="h-5 w-5" /></span>
+                <span className="min-w-0 leading-tight">{t.modes[m].name}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-sm">
+          <span className="text-white/60">{t.host.muutPelit}</span>
+          {VANHAT.map((m) => (
+            <button key={m} type="button" aria-pressed={yksi?.mode === m} onClick={() => valitse(m)} className={`rounded-lg px-2.5 py-1 font-semibold ${yksi?.mode === m ? 'bg-accent text-ink' : 'bg-white/6 text-white/80 hover:bg-white/14'}`}>{t.modes[m].name}</button>
+          ))}
+        </div>
+        {yksi && (
+          <div className="flex flex-col gap-3 rounded-2xl bg-white/6 p-3">
+            <div className="flex items-center gap-3">
+              {teema && (
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full" style={{ background: teema.valo, color: teema.tumma }}>
+                  <Ikoni n={teema.merkki} className="h-8 w-8" />
+                </span>
+              )}
+              <span className="min-w-0">
+                <span className="block text-xl font-black leading-tight">{t.modes[yksi.mode].name}</span>
+                <span className="block text-sm text-white/75">{t.modes[yksi.mode].rule}</span>
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="flex items-center gap-2">
+                <span className="font-bold">{yksi.mode === 'duel' ? t.host.duelCount : leiri ? t.host.kierroksia : t.host.count}</span>
+                <button type="button" disabled={yksi.count <= 1} onClick={() => aseta(yksi.count - 1)} aria-label={t.host.vahemman} className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-2xl font-black hover:bg-white/20 disabled:opacity-30">−</button>
+                <output aria-live="polite" className="w-9 text-center text-2xl font-black tabular-nums">{yksi.count}</output>
+                <button type="button" disabled={yksi.count >= 12} onClick={() => aseta(yksi.count + 1)} aria-label={t.host.enemman} className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-2xl font-black hover:bg-white/20 disabled:opacity-30">+</button>
+              </span>
+              <span className="flex gap-1">
+                {t.host.lengths.map((l, j) => (
+                  <button key={l} type="button" aria-pressed={k === j} onClick={() => aseta(PITUUDET[yksi.mode][j])} className={`${sivu} ${k === j ? 'bg-paperi text-muste' : 'bg-white/10'}`}>{l}</button>
+                ))}
+              </span>
+            </div>
+            <span className="text-sm text-white/70">
+              {t.host.minutes(arvioPeli(yksi))}
+              {yksi.count % (VUOROPELIT[yksi.mode] ?? 1) ? ` · ${t.host.turnsNote}` : ''}
+              {tooFew ? ` · ${t.host.minPlayersNote(MODES[yksi.mode].minPlayers)}` : ''}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
+      {valilehdet}
       <div>
         <h3 className="mb-2 text-sm font-bold tracking-wide text-white/70 uppercase">{t.host.collections}</h3>
         <div className="flex flex-wrap gap-2">
@@ -96,8 +174,8 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
               <input
                 type="number" min={1} max={12} value={item.count}
                 onChange={(e) => edit(i, { count: Math.max(1, Math.min(12, Number(e.target.value) || 1)) })}
-                aria-label={item.mode === 'duel' ? t.host.duelCount : t.host.count}
-                title={item.mode === 'duel' ? t.host.duelCount : t.host.count}
+                aria-label={item.mode === 'duel' ? t.host.duelCount : leiri ? t.host.kierroksia : t.host.count}
+                title={item.mode === 'duel' ? t.host.duelCount : leiri ? t.host.kierroksia : t.host.count}
                 className="w-12 rounded-lg bg-ink2 px-1 py-1.5 text-center font-bold text-white"
               />
               {item.mode === 'estimate' && (
