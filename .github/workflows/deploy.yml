@@ -27,6 +27,11 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_DATABASE_URL: ${{ vars.VITE_FIREBASE_DATABASE_URL }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      # Peli: mansikkaniemi.web.app. Vanha osoite (projektin oletussivusto) ohjaa uuteen.
+      - name: hosting-kohteet
+        env:
+          P: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+        run: node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('.firebaserc','utf8'));const p=process.env.P;c.targets={[p]:{hosting:{peli:['mansikkaniemi'],vanha:[p]}}};fs.writeFileSync('.firebaserc',JSON.stringify(c,null,2))"
       - name: firebase deploy (hosting + tietokantasäännöt)
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

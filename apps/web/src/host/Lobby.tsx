@@ -11,12 +11,13 @@ import { lueNahdyt, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
-import { setPuhe, usePuhe } from '../lib/speech.ts';
+import { setOhjeet, setPuhe, useOhjeet, usePuhe } from '../lib/speech.ts';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { joukkue, kaikkiLeirit, onVari, pelaavat, tasotta, VARIT } from '../lib/joukkueet.ts';
 
 const MIN_TO_START = 2;
+const MIININ_AVAIN = 'halina.miinin';
 /** Aulaan palatessa valinta on tallessa: saman pelin voi aloittaa heti uudelleen. */
 let muistettu: { plan: PlanItem[]; joulu: boolean } = { plan: [], joulu: false };
 
@@ -62,7 +63,14 @@ export function Lobby({
     muistettu = { ...muistettu, joulu: j };
     setJouluTila(j);
   };
+  // Miinin-paketti muistetaan tällä laitteella
+  const [miinin, setMiininTila] = useState(() => localStorage.getItem(MIININ_AVAIN) === '1');
+  const setMiinin = (m: boolean) => {
+    localStorage.setItem(MIININ_AVAIN, m ? '1' : '0');
+    setMiininTila(m);
+  };
   const puhe = usePuhe();
+  const ohjeet = useOhjeet();
   const koko = useKokoNaytto();
   const [nahdyt, setNahdyt] = useState(() => lueNahdyt().length);
   const [qr, setQr] = useState('');
@@ -82,7 +90,7 @@ export function Lobby({
     : leiri && puuttuu.length ? t.host.valitseTaso(puuttuu.map((x) => x.name).join(', '))
     : t.host.start;
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
-  const aloita = () => void ctrl.start(plan, { ...pack, leiri: pack.leiri ?? leiriPerus }, speed, { joulu, ...(leiri ? { teams: leirit } : {}) });
+  const aloita = () => void ctrl.start(plan, { ...pack, leiri: pack.leiri ?? leiriPerus }, speed, { joulu, miinin, ...(leiri ? { teams: leirit } : {}) });
   // pelaajat leireittäin: ensin värien järjestyksessä, sitten leirittömät
   const ryhmat = [
     ...VARIT.map((v) => ({ id: v.id as string | null, jasenet: players.filter(([, p]) => p.team === v.id) })).filter((r) => r.jasenet.length),
@@ -92,10 +100,10 @@ export function Lobby({
 
   // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
   useEffect(() => {
-    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), joulu, valmis: voiko && plan.length > 0, nappi });
-  }, [ctrl, plan, joulu, voiko, nappi, puhe]);
-  const tuoreet = useRef({ voiko, plan, aloita });
-  tuoreet.current = { voiko, plan, aloita };
+    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), joulu, miinin, valmis: voiko && plan.length > 0, nappi });
+  }, [ctrl, plan, joulu, miinin, voiko, nappi, puhe]);
+  const tuoreet = useRef({ voiko, plan, aloita, setMiinin });
+  tuoreet.current = { voiko, plan, aloita, setMiinin };
   useEffect(
     () =>
       ctrl.kuuntele?.((k) => {
@@ -103,6 +111,7 @@ export function Lobby({
           const p = luePlan(k.arvo);
           if (p) setPlan(p);
         } else if (k.tyyppi === 'joulu') setJoulu(k.arvo === '1');
+        else if (k.tyyppi === 'miinin') tuoreet.current.setMiinin(k.arvo === '1');
         else if (k.tyyppi === 'aloita' && tuoreet.current.voiko && tuoreet.current.plan.length) tuoreet.current.aloita();
       }),
     [ctrl],
@@ -258,6 +267,10 @@ export function Lobby({
         )}
         {importMsg && <p className={`text-sm ${importMsg.ok ? 'text-good' : 'text-bad'}`}>{importMsg.text}</p>}
 
+        <label className="flex items-center gap-2 font-bold">
+          <input type="checkbox" checked={miinin} onChange={(e) => setMiinin(e.target.checked)} className="h-5 w-5" data-testid="miinin" />
+          <span>{t.host.miinin}<span className="block text-sm font-normal text-white/70">{t.host.miininInfo}</span></span>
+        </label>
         {leiri && (
           <label className="flex items-center gap-2 font-bold">
             <input type="checkbox" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} className="h-5 w-5" />
@@ -268,6 +281,12 @@ export function Lobby({
           <label className="flex items-center gap-2 font-bold">
             <input type="checkbox" checked={puhe} onChange={(e) => setPuhe(e.target.checked)} className="h-5 w-5" />
             {t.host.puhe(puhe)}
+          </label>
+        )}
+        {leiri && puhe && (
+          <label className="-mt-3 flex items-center gap-2 pl-7 font-bold">
+            <input type="checkbox" checked={ohjeet} onChange={(e) => setOhjeet(e.target.checked)} className="h-5 w-5" />
+            <span>{t.host.ohjeetAaneen}<span className="block text-sm font-normal text-white/70">{t.host.ohjeetItse}</span></span>
           </label>
         )}
         {document.fullscreenEnabled && !koko && (

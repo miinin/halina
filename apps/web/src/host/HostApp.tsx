@@ -99,7 +99,7 @@ export default function HostApp() {
     return (
       <div className="grid h-full place-items-center">
         <div className="flex flex-col gap-4 text-center">
-          <h1 className="text-5xl font-black">{t.appName}</h1>
+          <h1 className="font-display text-5xl font-extrabold">{t.appName}</h1>
           <Button disabled={busy} onClick={() => resume(resumable)} className="text-2xl">
             {t.host.resume(resumable.code)}
           </Button>

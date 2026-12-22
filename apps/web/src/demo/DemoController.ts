@@ -52,6 +52,7 @@ export class DemoController implements HostLike {
   private loop: ReturnType<typeof setInterval>;
   private lastInputAt = 0;
   private joulu = false;
+  private miinin = false;
   /** laitteet, joiden puolesta botti ei vastaa (demossa itse ohjattu laite) */
   ohjattu = new Set<Uid>();
 
@@ -303,7 +304,8 @@ export class DemoController implements HostLike {
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     this.pack = pack;
     this.joulu = !!opts.joulu;
-    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, joulu: opts.joulu, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
+    this.miinin = !!opts.miinin;
+    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, joulu: opts.joulu, miinin: opts.miinin, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 
@@ -343,7 +345,7 @@ export class DemoController implements HostLike {
 
   async rematch() {
     if (!this.game || !this.pack) return;
-    this.game = rematchGame({ ...this.game, players: this.players() }, this.pack, undefined, undefined, this.joulu, lueNahdyt());
+    this.game = rematchGame({ ...this.game, players: this.players() }, this.pack, undefined, undefined, { joulu: this.joulu, miinin: this.miinin }, lueNahdyt());
     await this.next();
   }
 

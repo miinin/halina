@@ -1,9 +1,12 @@
-# Hälinä
+# Mansikkaniemi
+
+Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.app ohjaa sinne).
 
 Selaimessa toimiva seurapelivisa. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
 **Pelimuodot:** Perusvisa (pohja) + Panos, Bluffi, Selviytyjä, Arvio ja Kaksintaistelu.
 **Leiripelit** (leirit valitaan värin mukaan, nimetään itse ja merkitään lapsiksi tai aikuisiksi; lasten leireillä on helpotukset. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa): Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla, Lähimmäs, Sutkaus, Paitapaja, Näyttele!, Huijari joukossa, Lause loppuun, Kuka meistä?, Saunamittari, Pokerinaama, Töherrys ja Kummitusmökki.
+**Miinin-paketti:** aulan valinnalla päälle tai pois. Perheen lempiaiheet (koripallo ja Kataja, brittifutis, MM-kisat, Arsenal ja United, biologia, tv-sarjat, lääkkeet, Pokémon, Joensuu, rakentaminen, terveys, työkoneet, Tuuri, Ryhmä Hau ja urheilu) kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/miinin.ts`.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; isoa näyttöä voi ohjata myös suoraan.
 **Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: Leiri-ilta (kaikki leiripelit), Lyhyt leiri-ilta, Omat jutut, Naurupaketti, Tietäjien ilta, Piirustusilta, Pikkuväen ilta sekä vanhat Pikailta, Koko ilta ja Luokkahuone. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 

@@ -52,10 +52,12 @@ export interface McQuestion {
   options: string[];
   /** oikean vaihtoehdon indeksi options-taulukossa */
   correct: number;
+  teema?: Teema;
 }
 
 export interface EstimateQuestion {
   id: string;
+  teema?: Teema;
   category?: string;
   prompt: string;
   unit?: string;
@@ -64,6 +66,7 @@ export interface EstimateQuestion {
 
 export interface BluffQuestion {
   id: string;
+  teema?: Teema;
   category?: string;
   /** Kysymys, jossa aukko merkitään ____ */
   prompt: string;
@@ -91,6 +94,7 @@ export interface QuestionPack {
 export interface Kuva {
   e: string;
   n: string;
+  teema?: Teema;
 }
 
 export interface LevelQuestion {
@@ -103,10 +107,13 @@ export interface LevelQuestion {
   correct: number;
 }
 
+/** Teemasisältö on mukana vain, kun teema on päällä. Miinin-paketti myös painottuu, kun se on päällä. */
+export type Teema = 'joulu' | 'miinin';
+export type Teemat = Partial<Record<Teema, boolean>>;
+
 interface Teemallinen {
   id: string;
-  /** teemasisältö on mukana vain, kun teema on päällä */
-  teema?: 'joulu';
+  teema?: Teema;
 }
 
 export interface VisaItem extends Teemallinen {
@@ -162,6 +169,11 @@ export interface LahinItem extends Teemallinen {
   /** liukusäätimen yläraja */
   max: number;
 }
+/** Paitapajan piirustusaihe */
+export interface PaitaIdea extends Teemallinen {
+  aihe: string;
+  pic: string;
+}
 export interface HuijariItem extends Teemallinen {
   tapa: 'kasi' | 'sormet' | 'osoita' | 'ilme';
   task: string;
@@ -185,6 +197,10 @@ export interface LeiriContent {
   palat: string[];
   /** valmiita paitatekstejä */
   iskulauseet: string[];
+  /** Paitapajan piirustusaiheet */
+  paitaideat: PaitaIdea[];
+  /** teemojen omat palat ja paitatekstit */
+  teemaApu?: Partial<Record<Teema, Partial<Pick<LeiriContent, 'palat' | 'iskulauseet'>>>>;
 }
 
 export type Apu = Pick<LeiriContent, 'palat' | 'iskulauseet' | 'esineet'>;

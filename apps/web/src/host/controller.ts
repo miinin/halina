@@ -23,7 +23,7 @@ import {
 import { serverClock } from '../lib/hooks.ts';
 import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { lobbyState, paths, reserveCode, ROOM_TTL_MS, type AulaRow, type Komento, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
-import { kuunteleePuhe, puheOn, setPuhe } from '../lib/speech.ts';
+import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 
 export interface RawInput {
@@ -44,6 +44,8 @@ export interface FreeText {
 
 export interface StartOptions {
   joulu?: boolean;
+  /** Miinin-paketti */
+  miinin?: boolean;
   /** leirit nimineen ja tasoineen; vain leirit, joissa on pelaajia */
   teams?: Team[];
 }
@@ -78,7 +80,7 @@ export interface HostLike {
   asetaVetaja?(uid: Uid): Promise<void>;
   /** vetäjän komennot, joita ohjain ei hoida itse (aulan asetukset, aloitus, lue uudelleen) */
   kuuntele?(fn: (k: Komento) => void): () => void;
-  julkaiseAula?(a: Omit<AulaRow, 'puhe'>): void;
+  julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet'>): void;
 }
 
 /** Vanhempia komentoja ei suoriteta (esim. jono jäi talteen, kun iso näyttö oli kiinni). */
@@ -114,6 +116,7 @@ export class HostController implements HostLike {
   private answeredSent = '';
   private clock;
   private joulu = false;
+  private miinin = false;
 
   private constructor(
     readonly db: Database,
@@ -234,7 +237,7 @@ export class HostController implements HostLike {
       }),
     );
     // ääneen lukemisen tila näkyy vetäjälle
-    this.unsubs.push(kuunteleePuhe(() => void set(ref(this.db, `${paths.aula(this.code)}/puhe`), puheOn()).catch(() => {})));
+    this.unsubs.push(kuunteleePuhe(() => void update(ref(this.db, paths.aula(this.code)), { puhe: puheOn(), ohjeet: ohjeetOn() }).catch(() => {})));
     this.timer = setInterval(() => this.tick(), 200);
   }
 
@@ -259,8 +262,8 @@ export class HostController implements HostLike {
     return () => void this.komentoKuuntelijat.delete(fn);
   }
 
-  julkaiseAula(a: Omit<AulaRow, 'puhe'>) {
-    const row: AulaRow = { ...a, puhe: puheOn() };
+  julkaiseAula(a: Omit<AulaRow, 'puhe' | 'ohjeet'>) {
+    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn() };
     const json = JSON.stringify(row);
     if (json === this.aulaJson) return;
     this.aulaJson = json;
@@ -292,6 +295,9 @@ export class HostController implements HostLike {
         return;
       case 'puhe':
         setPuhe(k.arvo === '1');
+        return;
+      case 'ohjeet':
+        setOhjeet(k.arvo === '1');
         return;
       case 'leiri': {
         if (g) return;
@@ -516,8 +522,9 @@ export class HostController implements HostLike {
     );
     this.pack = pack;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
-    this.game = createGame({ seed, plan, pack, players, speed, joulu: opts.joulu, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
+    this.game = createGame({ seed, plan, pack, players, speed, joulu: opts.joulu, miinin: opts.miinin, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     this.joulu = !!opts.joulu;
+    this.miinin = !!opts.miinin;
     await set(ref(this.db, `${paths.hostOnly(this.code)}/packJson`), JSON.stringify(pack));
     await this.next();
   }
@@ -564,7 +571,7 @@ export class HostController implements HostLike {
     const players = Object.fromEntries(
       Object.entries(this.roster).map(([uid, r]) => [uid, { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }]),
     );
-    const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, this.joulu, lueNahdyt());
+    const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, { joulu: this.joulu, miinin: this.miinin }, lueNahdyt());
     this.game = fresh;
     await this.next();
   }

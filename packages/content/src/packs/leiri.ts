@@ -1,5 +1,6 @@
 import * as L from './leiri-lisaa.ts';
-import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, NaytteleItem, SuurennusItem, VisaItem } from '@halina/engine';
+import * as M from './miinin.ts';
+import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, NaytteleItem, PaitaIdea, SuurennusItem, VisaItem } from '@halina/engine';
 
 /**
  * Leiripelien sisältö. Ympärivuotinen; `teema: 'joulu'` on mukana vain, kun jouluteema on päällä.
@@ -12,6 +13,7 @@ import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuest
  * - Lasten kysymyksissä on kuvat aina, kun se on mahdollista.
  * - Joulupukki on totta. Mikään teksti ei vihjaa lapsille muuta.
  * - Repo on julkinen: perheen nimiä tai yksityisiä asioita ei kirjoiteta tähän.
+ * - Miinin-paketin (miinin.ts) sisältö on mukana vain, kun paketti on päällä.
  */
 
 // Oikea vastaus kirjoitetaan aina ensimmäiseksi; peli sekoittaa järjestyksen.
@@ -191,30 +193,43 @@ const rivit = <T>(etu: string, s: string, f: (k: string[], id: string) => T): T[
 const TAHDET: Record<string, string> = { P: PIENET, S: ISOT, V: VANHEMMAT, I: ISOVANHEMMAT };
 const lista = (s: string) => s.trim().split(/[;\n]/).map((x) => x.trim()).filter(Boolean);
 
-const LISAA = {
-  visa: rivit('v', L.VISA_RIVIT, ([topic, p, kp, ko, kuvatK, a, ap, ao], id): VisaItem => ({ id, topic, kids: q(TAHDET[p], kp, ko.split(';'), kuvatK ? kuvatK.split(';') : undefined), adults: q(TAHDET[a], ap, ao.split(';')) })),
-  suurennus: rivit('z', L.SUURENNUS_RIVIT, ([r], id): SuurennusItem => { const [oikea, ...harhat] = r.split(';'); return suur(id, oikea, ...harhat); }),
-  piirra: rivit('p', L.PIIRRA_RIVIT, ([pic, title], id) => ({ id, pic, title })),
-  nayttele: rivit('y', L.NAYTTELE_RIVIT, ([k, pic, text, i], id): NaytteleItem => nay(id, k === 'K' ? 'kids' : k === 'A' ? 'adults' : 'all', pic, text, i === 'i')),
-  sutkaus: rivit('u', L.SUTKAUS_RIVIT, ([prompt], id) => ({ id, prompt })),
-  lauseet: rivit('c', L.LAUSE_RIVIT, ([prompt], id) => ({ id, prompt })),
-  kartta: rivit('k', L.KARTTA_RIVIT, ([map, pic, name, lat, lon, hint], id): KarttaItem => paikka(id, map, pic, name, Number(lat), Number(lon), hint)),
-  lahin: rivit('l', L.LAHIN_RIVIT, ([prompt, unit, answer, max], id): LahinItem => luku(id, prompt, unit, Number(answer), Number(max))),
-  huijari: rivit('h', L.HUIJARI_RIVIT, ([tapa, pic, task], id): HuijariItem => ({ id, tapa: tapa as HuijariItem['tapa'], pic, task })),
-};
+/** Saman muotoiset sisällöt tehdään samoista riveistä; Miinin-paketin rivit merkitään teemalla. */
+const sisalto = (L: typeof import('./leiri-lisaa.ts') | typeof M, e: string) => ({
+  visa: rivit(`${e}v`, L.VISA_RIVIT, ([topic, p, kp, ko, kuvatK, a, ap, ao], id): VisaItem => ({ id, topic, kids: q(TAHDET[p], kp, ko.split(';'), kuvatK ? kuvatK.split(';') : undefined), adults: q(TAHDET[a], ap, ao.split(';')) })),
+  suurennus: rivit(`${e}z`, L.SUURENNUS_RIVIT, ([r], id): SuurennusItem => { const [oikea, ...harhat] = r.split(';'); return suur(id, oikea, ...harhat); }),
+  piirra: rivit(`${e}p`, L.PIIRRA_RIVIT, ([pic, title], id) => ({ id, pic, title })),
+  nayttele: rivit(`${e}y`, L.NAYTTELE_RIVIT, ([k, pic, text, i], id): NaytteleItem => nay(id, k === 'K' ? 'kids' : k === 'A' ? 'adults' : 'all', pic, text, i === 'i')),
+  sutkaus: rivit(`${e}u`, L.SUTKAUS_RIVIT, ([prompt], id) => ({ id, prompt })),
+  lauseet: rivit(`${e}c`, L.LAUSE_RIVIT, ([prompt], id) => ({ id, prompt })),
+  kartta: rivit(`${e}k`, L.KARTTA_RIVIT, ([map, pic, name, lat, lon, hint], id): KarttaItem => paikka(id, map, pic, name, Number(lat), Number(lon), hint)),
+  lahin: rivit(`${e}l`, L.LAHIN_RIVIT, ([prompt, unit, answer, max], id): LahinItem => luku(id, prompt, unit, Number(answer), Number(max))),
+  huijari: rivit(`${e}h`, L.HUIJARI_RIVIT, ([tapa, pic, task], id): HuijariItem => ({ id, tapa: tapa as HuijariItem['tapa'], pic, task })),
+  eniten: rivit(`${e}e`, L.ENITEN_RIVIT, ([prompt], id) => ({ id, prompt })),
+  // kolmas kenttä "-": asteikko ei sovi tavaroille
+  mittari: rivit(`${e}m`, L.MITTARI_RIVIT, ([ala, yla, t], id) => ({ id, ala, yla, ...(t === '-' ? { tavaroille: false as const } : {}) })),
+  paitaideat: rivit(`${e}t`, L.PAITA_RIVIT, ([pic, aihe], id): PaitaIdea => ({ id, pic, aihe })),
+});
+const LISAA = sisalto(L, '');
+const miinin = <T extends object>(xs: T[]): (T & { teema: 'miinin' })[] => xs.map((x) => ({ ...x, teema: 'miinin' as const }));
+const MIININ = (() => {
+  const m = sisalto(M, 'mi');
+  return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, miinin(v as object[])])) as unknown as typeof m;
+})();
 
 export const leiriPerus: LeiriContent = {
-  eniten: rivit('e', L.ENITEN_RIVIT, ([prompt], id) => ({ id, prompt })),
-  // kolmas kenttä "-": asteikko ei sovi tavaroille
-  mittari: rivit('m', L.MITTARI_RIVIT, ([ala, yla, t], id) => ({ id, ala, yla, ...(t === '-' ? { tavaroille: false as const } : {}) })),
-  visa: [...VISA, ...LISAA.visa],
-  suurennus: [...SUURENNUS, ...LISAA.suurennus],
-  esineet: [...ESINEET, ...kuvat(L.ESINEET_LISAA)],
-  nayttele: [...NAYTTELE, ...LISAA.nayttele],
-  kartta: [...KARTTA, ...LISAA.kartta],
-  lahin: [...LAHIN, ...LISAA.lahin],
+  eniten: [...LISAA.eniten, ...MIININ.eniten],
+  mittari: [...LISAA.mittari, ...MIININ.mittari],
+  paitaideat: [...LISAA.paitaideat, ...MIININ.paitaideat],
+  visa: [...VISA, ...LISAA.visa, ...MIININ.visa],
+  suurennus: [...SUURENNUS, ...LISAA.suurennus, ...MIININ.suurennus],
+  esineet: [...ESINEET, ...kuvat(L.ESINEET_LISAA), ...miinin(kuvat(M.ESINEET))],
+  nayttele: [...NAYTTELE, ...LISAA.nayttele, ...MIININ.nayttele],
+  kartta: [...KARTTA, ...LISAA.kartta, ...MIININ.kartta],
+  lahin: [...LAHIN, ...LISAA.lahin, ...MIININ.lahin],
+  teemaApu: { miinin: { palat: lista(M.PALAT), iskulauseet: lista(M.ISKULAUSEET) } },
   piirra: [
     ...LISAA.piirra,
+    ...MIININ.piirra,
     { id: 'p1', pic: 'horse-head elevator', title: 'Hevonen hississä' },
     { id: 'p2', pic: 'snowman palm-tree', title: 'Lumiukko rannalla' },
     { id: 'p3', pic: 'monkey farm-tractor', title: 'Apina ajaa traktoria' },
@@ -232,6 +247,7 @@ export const leiriPerus: LeiriContent = {
   ],
   sutkaus: [
     ...LISAA.sutkaus,
+    ...MIININ.sutkaus,
     { id: 'u1', prompt: 'Minne pesukoneen syömät sukat oikeasti menevät?' },
     { id: 'u2', prompt: 'Huonoin mahdollinen nimi koiralle' },
     { id: 'u3', prompt: 'Mitä ei kannata ottaa mukaan saunaan?' },
@@ -248,6 +264,7 @@ export const leiriPerus: LeiriContent = {
   // Lauseen alku, jonka jokainen voi täydentää iästä ja tiedoista riippumatta
   lauseet: [
     ...LISAA.lauseet,
+    ...MIININ.lauseet,
     { id: 'c1', prompt: 'Jos olisin eläin, olisin ____' },
     { id: 'c2', prompt: 'Maailman paras tuoksu on ____' },
     { id: 'c3', prompt: 'En ikinä söisi ____' },
@@ -275,6 +292,7 @@ export const leiriPerus: LeiriContent = {
   ],
   huijari: [
     ...LISAA.huijari,
+    ...MIININ.huijari,
     { id: 'h1', tapa: 'kasi', pic: 'snowing', task: 'Nosta käsi, jos olet joskus syönyt lunta' },
     { id: 'h2', tapa: 'kasi', pic: 'chocolate-bar', task: 'Nosta käsi, jos olet syönyt herkkua salaa' },
     { id: 'h3', tapa: 'kasi', pic: 'spider-alt', task: 'Nosta käsi, jos pelkäät hämähäkkejä' },

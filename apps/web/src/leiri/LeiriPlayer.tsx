@@ -33,6 +33,33 @@ const Kuuntele = ({ text }: { text: string }) => (
   </button>
 );
 
+/** Paitapajan piirustusaihe. Laite saa muutaman aiheen; seuraavan saa napista. */
+function PaitaAihe({ aiheet, lapsi }: { aiheet?: { aihe: string; pic: string }[]; lapsi: boolean }) {
+  const [i, setI] = useState(0);
+  if (!aiheet?.length) return <Kehote>Piirtäkää paitaan mitä haluatte</Kehote>;
+  const a = aiheet[i % aiheet.length];
+  const nappi = 'grid min-h-11 shrink-0 place-items-center rounded-xl bg-white/12 px-3 text-sm font-bold matala:min-h-10';
+  return (
+    <div className="flex items-center gap-2 rounded-2xl bg-black/30 p-2 pl-3">
+      <Ikoni n={a.pic} className="h-10 w-10 text-accent matala:hidden" />
+      <div className="min-w-0 flex-1">
+        <div className="text-xs font-semibold text-white/70">Piirtäkää paitaan</div>
+        <div className="text-lg leading-tight font-black text-balance" aria-live="polite">{a.aihe}</div>
+      </div>
+      {lapsi && (
+        <button type="button" aria-label="Kuuntele aihe" onClick={() => speak(`Piirtäkää paitaan: ${a.aihe}`, true)} className={nappi}>
+          <Icon.sound />
+        </button>
+      )}
+      {aiheet.length > 1 && (
+        <button type="button" aria-label="Toinen aihe" onClick={() => setI(i + 1)} className={nappi}>
+          Vaihda
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Leiripelien puhelinnäkymä. Kaikki toimii ilman kirjoittamista, kun leiri on lasten. */
 export function LeiriPlayer(c: LeiriCtx) {
   return (
@@ -153,8 +180,8 @@ function Karttavastaus({ c }: { c: LeiriCtx }) {
       <div className="flex flex-1 flex-col justify-center gap-3 matala:gap-2">
         <Ikoni n={c.view.pic} className="mx-auto h-14 w-14 matala:h-9 matala:w-9" />
         <Kehote>Missä on {c.view.name}?</Kehote>
-        <p className="text-center text-lg matala:text-base matala:leading-snug">{c.view.hint}</p>
-        <Kuuntele text={`Missä on ${c.view.name}? ${c.view.hint}`} />
+        <p className="text-center text-lg matala:text-base matala:leading-snug">Valitkaa oikea alue: A, B vai C?</p>
+        <Kuuntele text={`Missä on ${c.view.name}? Valitkaa A, B tai C.`} />
         <Kartta map={map} className={pysty}>
           {alueet.map((a, i) => {
             const [x, y] = karttaPiste(map, a);
@@ -481,10 +508,10 @@ function Vaihe(c: LeiriCtx) {
       );
     case 'l-paita-draw':
       if (!c.minun) return <Iso><Merkki n="t-shirt" />Auttakaa piirtäjää! Te pääsette seuraavaksi keksimään tekstin.</Iso>;
-      return (<><Kehote>Piirtäkää mitä haluatte paitaan</Kehote><Piirtoalusta onSend={c.send} disabled={!c.canAnswer} sent={c.sent != null} /></>);
+      return (<><PaitaAihe aiheet={secret?.aiheet as { aihe: string; pic: string }[] | undefined} lapsi={lapsi} /><Piirtoalusta onSend={c.send} disabled={!c.canAnswer} sent={c.sent != null} /></>);
     case 'l-paita-slogan':
       if (!c.minun) return odota;
-      return (<><Kehote>Mitä paidassa lukee?</Kehote><Tekstikentta c={c} max={40} vihje="Lyhyt teksti" /></>);
+      return (<><Kehote>Mitä paidassa lukee?</Kehote><Tekstikentta c={c} max={40} vihje="Motto, vitsi tai mainoslause" /></>);
     case 'l-paita-combine':
       if (!c.minun) return odota;
       return <Yhdista c={c} />;

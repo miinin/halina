@@ -284,7 +284,7 @@ function Nakyma(c: C) {
             <Kuvakortti kuva={v.pic} koko={pysty ? 'h-28 w-28 @3xl:h-40 @3xl:w-40' : 'h-12 w-12 @3xl:h-16 @3xl:w-16'} className={pysty ? '!p-6' : ''} />
             <div>
               <h1 className={`varjo leading-tight font-extrabold text-balance ${pysty ? 'text-3xl @3xl:text-5xl' : 'text-2xl @3xl:text-4xl'}`}>{reveal ? v.name : `Missä on ${v.name}?`}</h1>
-              {!reveal && <p className="varjo mt-1 text-base font-medium text-white/90 @3xl:text-xl">Vihje lapsille: {v.hint}</p>}
+              {!reveal && <p className="varjo mt-1 text-base font-medium text-white/90 @3xl:text-xl">Lapset valitsevat kolmesta alueesta.</p>}
             </div>
           </div>
           <Kartta map={v.map} className={pysty ? 'h-[calc(var(--tvh,1vh)*62)] w-auto' : 'max-h-[calc(var(--tvh,1vh)*50)] w-full max-w-6xl'}>
@@ -533,7 +533,7 @@ function Nakyma(c: C) {
     }
 
     case 'l-paita-draw':
-      return (<><Paita kuva="" text="?" className="h-[calc(var(--tvh,1vh)*46)]" /><Otsikko>Piirtäkää paitaan kuva</Otsikko><Ohje>Aiheen saa keksiä itse. Toinen leiri käyttää kuvaanne!</Ohje></>);
+      return (<><Paita kuva="" text="?" className="h-[calc(var(--tvh,1vh)*46)]" /><Otsikko>Piirtäkää paitaan kuva</Otsikko><Ohje>Jokainen sai puhelimeensa aiheen. Toinen leiri käyttää kuvaanne!</Ohje></>);
     case 'l-paita-slogan':
       return (<><Paita kuva="" text="Teksti tähän" n={1} className="h-[calc(var(--tvh,1vh)*46)]" /><Otsikko>Keksikää paitaan teksti</Otsikko></>);
     case 'l-paita-combine':

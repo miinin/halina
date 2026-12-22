@@ -62,6 +62,10 @@ export function VetajaAula({
           <section className="flex flex-col gap-2 rounded-2xl bg-black/30 p-3">
             <h2 className="text-lg font-black">{t.vetaja.asetukset}</h2>
             <label className="flex min-h-11 items-center gap-3 font-bold">
+              <input type="checkbox" checked={!!aula.miinin} onChange={(e) => laheta('miinin', e.target.checked ? '1' : '0')} className="h-5 w-5 shrink-0" />
+              <span>{t.host.miinin}<span className="block text-sm font-normal text-white/70">{t.host.miininInfo}</span></span>
+            </label>
+            <label className="flex min-h-11 items-center gap-3 font-bold">
               <input type="checkbox" checked={aula.joulu} onChange={(e) => laheta('joulu', e.target.checked ? '1' : '0')} className="h-5 w-5" />
               {t.host.christmas}
             </label>
@@ -69,6 +73,12 @@ export function VetajaAula({
               <input type="checkbox" checked={aula.puhe} onChange={(e) => laheta('puhe', e.target.checked ? '1' : '0')} className="h-5 w-5" />
               {t.host.puhe(aula.puhe)}
             </label>
+            {aula.puhe && (
+              <label className="flex min-h-11 items-center gap-3 pl-8 font-bold">
+                <input type="checkbox" checked={aula.ohjeet !== false} onChange={(e) => laheta('ohjeet', e.target.checked ? '1' : '0')} className="h-5 w-5 shrink-0" />
+                <span>{t.host.ohjeetAaneen}<span className="block text-sm font-normal text-white/70">{t.host.ohjeetItse}</span></span>
+              </label>
+            )}
           </section>
           <section className="flex flex-col gap-2 rounded-2xl bg-black/30 p-3">
             <h2 className="text-lg font-black">{t.vetaja.pelaajat}</h2>

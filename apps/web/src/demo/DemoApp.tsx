@@ -70,7 +70,7 @@ export function DemoApp() {
 function Wordmark({ small = false }: { small?: boolean }) {
   return (
     <span className={`font-display font-black tracking-tight ${small ? 'text-2xl' : 'text-6xl md:text-7xl'}`}>
-      Hälinä<span className="text-accent">.</span>
+      Mansikkaniemi<span className="text-accent">.</span>
     </span>
   );
 }

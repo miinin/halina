@@ -13,6 +13,7 @@ import type {
   Resolution,
   RoundContext,
   Team,
+  Teemat,
   TimedInput,
   Uid,
   Validation,
@@ -138,12 +139,29 @@ function vuorotellen(pool: VisaItem[], n: number, alku: number): VisaItem[] {
   return out;
 }
 
+/** Teemasisältö mukana vain, kun teema on päällä. */
+const sallittu = (teemat: Teemat) => (x: { teema?: string }) => !x.teema || !!teemat[x.teema as keyof Teemat];
+
+/** Miinin-paketti päällä: joka toinen tehtävä on paketista, kunnes sen tehtävät loppuvat. Järjestys säilyy muuten. */
+export function painota<T extends { teema?: string }>(lista: T[], teemat: Teemat): T[] {
+  if (!teemat.miinin) return lista;
+  const omat = lista.filter((x) => x.teema === 'miinin');
+  const muut = lista.filter((x) => x.teema !== 'miinin');
+  const out: T[] = [];
+  for (let i = 0; i < Math.max(omat.length, muut.length); i++) {
+    if (i < omat.length) out.push(omat[i]);
+    if (i < muut.length) out.push(muut[i]);
+  }
+  return out;
+}
+
 /** Arpoo jokaiselle kierrokselle omat kysymykset ilman toistoa. */
-export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnType<typeof createRng>, playerCount: number, joulu = false, nahdyt: readonly string[] = []) {
+export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnType<typeof createRng>, playerCount: number, teemat: Teemat = {}, nahdyt: readonly string[] = []) {
+  const ok = sallittu(teemat);
   const pools = {
-    classic: rng.shuffle(pack.classic),
-    estimate: rng.shuffle(pack.estimate),
-    bluff: rng.shuffle(pack.bluff),
+    classic: painota(rng.shuffle(pack.classic.filter(ok)), teemat),
+    estimate: painota(rng.shuffle(pack.estimate.filter(ok)), teemat),
+    bluff: painota(rng.shuffle(pack.bluff.filter(ok)), teemat),
   };
   const ptr = { classic: 0, estimate: 0, bluff: 0 };
   const take = <K extends keyof typeof pools>(k: K, n: number) => {
@@ -158,7 +176,7 @@ export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnT
     if (!varasto.has(key)) {
       const all = (pack.leiri?.[key] ?? []) as { id?: string; teema?: string }[];
       const ika = (x: { id?: string }) => vanha.get(x.id ?? '') ?? -1;
-      varasto.set(key, rng.shuffle(all.filter((x) => joulu || !x.teema)).sort((x, y) => ika(x) - ika(y)));
+      varasto.set(key, painota(rng.shuffle(all.filter(ok)).sort((x, y) => ika(x) - ika(y)), teemat));
     }
     const pool = varasto.get(key)!;
     if (key === 'visa' && n < 999) return vuorotellen(pool as unknown as VisaItem[], n, rng.int(2));
@@ -190,6 +208,8 @@ export function createGame(opts: {
   teams?: Team[];
   /** jouluteema päällä */
   joulu?: boolean;
+  /** Miinin-paketti päällä */
+  miinin?: boolean;
   /** aiemmin näytettyjen tehtävien tunnukset, vanhin ensin */
   nahdyt?: readonly string[];
 }): GameState {
@@ -199,8 +219,10 @@ export function createGame(opts: {
   for (const p of Object.values(opts.players)) players[p.uid] = { ...p, score: 0, alive: true };
   const teams = opts.plan.some((x) => onLeiripeli(x.mode)) ? (opts.teams ?? LEIRIT) : [];
   if (teams.length) jaaLeireihin(players, teams);
-  const questions = drawQuestions(opts.plan, opts.pack, rng, Object.keys(players).length, opts.joulu, opts.nahdyt);
+  const teemat: Teemat = { joulu: !!opts.joulu, miinin: !!opts.miinin };
+  const questions = drawQuestions(opts.plan, opts.pack, rng, Object.keys(players).length, teemat, opts.nahdyt);
   const l = opts.pack.leiri;
+  const lisaa = (k: 'palat' | 'iskulauseet') => [...(teemat.miinin ? (l?.teemaApu?.miinin?.[k] ?? []) : []), ...(teemat.joulu ? (l?.teemaApu?.joulu?.[k] ?? []) : [])];
   return {
     version: 1,
     seed: opts.seed,
@@ -219,7 +241,7 @@ export function createGame(opts: {
     teams,
     teamScores: Object.fromEntries(teams.map((t) => [t.id, 0])),
     teamRounds: {},
-    ...(l && teams.length ? { apu: { palat: l.palat, iskulauseet: l.iskulauseet, esineet: l.esineet } } : {}),
+    ...(l && teams.length ? { apu: { palat: [...lisaa('palat'), ...l.palat], iskulauseet: [...lisaa('iskulauseet'), ...l.iskulauseet], esineet: l.esineet.filter(sallittu(teemat)) } } : {}),
   };
 }
 
@@ -312,8 +334,8 @@ export function ranking(g: GameState): RankRow[] {
 /** Tähän mennessä näytettyjen leiripelitehtävien tunnukset: host tallettaa ne, jotta seuraava ilta ei toista samoja. */
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
-    // näytellyt ja piirretyt kortit kirjataan erikseen (stats.kortit)
-    if (item.mode === 'nayttele' || item.mode === 'toherrys') return [];
+    // näytellyt ja piirretyt kortit kirjataan erikseen (stats.kortit); paitojen aiheet kiertävät pelin sisällä
+    if (item.mode === 'nayttele' || item.mode === 'toherrys' || item.mode === 'paita') return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);
@@ -539,6 +561,6 @@ export function removePlayer(game: GameState, uid: Uid): GameState {
 }
 
 /** "Pelaa uudestaan samalla porukalla" */
-export function rematch(game: GameState, pack: QuestionPack, plan: PlanItem[] = game.plan, seed = game.seed + 1, joulu = false, nahdyt: readonly string[] = naytetyt(game)): GameState {
-  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu, nahdyt, ...(game.teams?.length ? { teams: game.teams } : {}) });
+export function rematch(game: GameState, pack: QuestionPack, plan: PlanItem[] = game.plan, seed = game.seed + 1, teemat: Teemat = {}, nahdyt: readonly string[] = naytetyt(game)): GameState {
+  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, miinin: teemat.miinin, nahdyt, ...(game.teams?.length ? { teams: game.teams } : {}) });
 }

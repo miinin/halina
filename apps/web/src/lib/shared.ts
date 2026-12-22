@@ -33,7 +33,11 @@ export interface AulaRow {
   /** PlanItem[] JSON-merkkijonona */
   plan: string;
   joulu: boolean;
+  /** Miinin-paketti päällä */
+  miinin: boolean;
   puhe: boolean;
+  /** koneääni lukee myös pelien ohjeet */
+  ohjeet: boolean;
   /** peli voidaan aloittaa */
   valmis: boolean;
   /** aloitusnapin teksti (kertoo myös, mitä puuttuu) */
@@ -41,7 +45,7 @@ export interface AulaRow {
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'plan' | 'joulu' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue';
+export type KomentoTyyppi = 'plan' | 'joulu' | 'miinin' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;

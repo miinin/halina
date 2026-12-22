@@ -105,6 +105,45 @@ describe('leiripelit', () => {
     expect(kysymykset(true)).toContain('"teema"');
   });
 
+  it('Miinin-paketti on mukana vain päällä ollessaan, ja silloin joka toinen tehtävä tulee siitä', () => {
+    const pelit = LEIRIPELIT.map((mode) => ({ mode, count: 2 }));
+    const teemat = (miinin: boolean) =>
+      createGame({ seed: 5, plan: pelit, pack, players: pelaajat(), miinin }).questions.flatMap((q) => (q.items ?? []) as { teema?: string }[]).map((x) => x.teema);
+    expect(teemat(false)).not.toContain('miinin');
+    const paalla = teemat(true);
+    expect(paalla).toContain('miinin');
+    expect(paalla).not.toContain('joulu');
+    // jokaisessa leiripelissä on paketin sisältöä
+    for (const mode of LEIRIPELIT) {
+      const items = createGame({ seed: 7, plan: [{ mode, count: 2 }], pack, players: pelaajat(), miinin: true }).questions[0].items as { teema?: string }[] | undefined;
+      if (items?.length) expect(items.some((x) => x.teema === 'miinin'), mode).toBe(true);
+    }
+    // visassa ensimmäiset kysymykset vuorottelevat
+    const visa = createGame({ seed: 9, plan: [{ mode: 'tasovisa', count: 6 }], pack, players: pelaajat(), miinin: true }).questions[0].items as { teema?: string }[];
+    expect(visa.filter((x) => x.teema === 'miinin').length).toBeGreaterThanOrEqual(2);
+    // vanhat visapelit
+    const visapakki: QuestionPack = { ...pack, classic: [
+      { id: 'a', category: 'x', prompt: 'a', options: ['1', '2'], correct: 0 },
+      { id: 'b', category: 'x', prompt: 'b', options: ['1', '2'], correct: 0 },
+      { id: 'm', category: 'x', prompt: 'm', options: ['1', '2'], correct: 0, teema: 'miinin' },
+    ] };
+    const classic = (miinin: boolean) => createGame({ seed: 1, plan: [{ mode: 'classic', count: 3 }], pack: visapakki, players: pelaajat(), miinin }).questions[0].classic.map((x) => x.id);
+    expect(classic(false)).not.toContain('m');
+    expect(classic(true)[0]).toBe('m');
+  });
+
+  it('Paitapajassa jokainen piirtäjä saa omat aiheet', () => {
+    const g = asti(peli([{ mode: 'paita', count: 2 }]), 'l-paita-draw');
+    const s = g.phase!.secrets as Record<string, { aiheet: { aihe: string; pic: string }[] }>;
+    const uids = expectedResponders(g);
+    expect(Object.keys(s).sort()).toEqual([...uids].sort());
+    for (const u of uids) {
+      expect(s[u].aiheet).toHaveLength(3);
+      for (const a of s[u].aiheet) expect(ikonit).toHaveProperty(a.pic);
+    }
+    expect(new Set(uids.flatMap((u) => s[u].aiheet.map((a) => a.aihe))).size).toBe(uids.length * 3);
+  });
+
   it('visassa loistovuoro kiertää tasaisesti kaikilla ikäryhmillä', () => {
     for (const seed of [1, 2, 3, 4]) {
       const q = peli([{ mode: 'tasovisa', count: 8 }], seed).questions[0].items as { kids: { star: string }; adults: { star: string } }[];
