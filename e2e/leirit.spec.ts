@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
 const PELEJA = 15;
-const LAITTEET = [['Anni+Eetu', 'Lapset'], ['Onni', 'Lapset'], ['Isä', 'Miehet'], ['Äiti', 'Naiset']] as const;
+const LAITTEET = [['Anni+Eetu', 'Keltaiset'], ['Onni', 'Keltaiset'], ['Isä', 'Turkoosit'], ['Äiti', 'Pinkit']] as const;
 
 async function vastaa(p: Page, n: number) {
   const alusta = p.getByTestId('piirtoalusta');
@@ -52,17 +52,27 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
       p.on('pageerror', (e) => errors.push(`${nimi}: ${e.message}`));
       await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
       await p.getByLabel('Nimimerkki').fill(nimi);
-      await p.getByRole('button', { name: leiri }).click();
-      await p.getByRole('button', { name: 'Mukaan!' }).click();
+      await p.getByRole('button', { name: new RegExp(`^${leiri}`) }).click({ timeout: 10_000 });
+      await p.getByRole('button', { name: 'Mukaan!' }).click({ timeout: 10_000 });
       await expect(p.getByText('Olet mukana!')).toBeVisible();
       return p;
     }),
   );
   await expect(host.getByText('Pelaajat (4)')).toBeVisible();
 
-  await host.getByRole('button', { name: /^Leiri-ilta/ }).click();
-  for (const kentta of await host.getByLabel('Kysymyksiä').all()) await kentta.fill('1');
-  await host.getByRole('button', { name: 'Aloita peli' }).click();
+  // leirit nimeävät itsensä ja valitsevat tasonsa; aloittaa voi vasta, kun jokainen leiri on valinnut
+  const [anni, , isa, aiti] = laitteet;
+  await anni.getByLabel(/Leirin nimi/).fill('Tontut');
+  await anni.getByLabel(/Leirin nimi/).press('Enter');
+  await anni.getByRole('button', { name: 'Olemme lapsia' }).click({ timeout: 10_000 });
+  await isa.getByRole('button', { name: 'Olemme aikuisia' }).click({ timeout: 10_000 });
+  await host.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
+  await host.getByRole('button', { name: /^Leiri-ilta/ }).click({ timeout: 10_000 });
+  await expect(host.getByRole('button', { name: /Pinkit: valitkaa ensin/ })).toBeDisabled();
+  await aiti.getByRole('button', { name: 'Olemme aikuisia' }).click({ timeout: 10_000 });
+  await expect(host.locator('span', { hasText: /^Tontut$/ })).toBeVisible();
+  for (const kentta of await host.getByLabel('Kierroksia').all()) await kentta.fill('1');
+  await host.getByRole('button', { name: 'Aloita peli' }).click({ timeout: 10_000 });
 
   const nahdyt = new Set<string>();
   const salaiset = new Set<string>();
@@ -101,6 +111,6 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
   expect(nahdyt.size).toBe(PELEJA);
   expect(salaiset.size).toBeGreaterThan(0);
   expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([]);
-  for (const p of laitteet) await expect(p.getByText(/(Lapset|Miehet|Naiset): \d\./)).toBeVisible();
+  for (const p of laitteet) await expect(p.getByText(/(Tontut|Turkoosit|Pinkit): \d\./)).toBeVisible();
   expect(errors).toEqual([]);
 });

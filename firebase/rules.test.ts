@@ -203,3 +203,26 @@ describe('vetäjä', () => {
     await assertFails(set(ref(db('alice'), `rooms/${CODE}/aula/joulu`), true));
   });
 });
+
+describe('joukkueet', () => {
+  const omaan = () => update(ref(db('alice'), `rooms/${CODE}/players/alice`), { team: 'pinkki' });
+  it('leirin jäsen nimeää leirinsä ja valitsee tason, kaikki näkevät', async () => {
+    await omaan();
+    await assertSucceeds(set(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { nimi: 'Tontut', taso: 'kids' }));
+    await assertSucceeds(update(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { taso: 'adults' }));
+    await assertSucceeds(get(ref(db('bob'), `rooms/${CODE}/joukkueet`)));
+  });
+  it('toisen leiriä ei voi muuttaa, host voi', async () => {
+    await omaan();
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/joukkueet/sininen`), { nimi: 'Hölmöt' }));
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/joukkueet/pinkki`), { nimi: 'Hölmöt' }));
+    await assertSucceeds(set(ref(db('host'), `rooms/${CODE}/joukkueet/sininen`), { taso: 'kids' }));
+  });
+  it('nimen pituus ja taso tarkistetaan', async () => {
+    await omaan();
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { nimi: 'x'.repeat(21) }));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { nimi: '' }));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { taso: 'vauvat' }));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { nimi: 'Tontut', pisteet: 9 }));
+  });
+});

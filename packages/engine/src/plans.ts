@@ -171,6 +171,20 @@ const TIETOPELIT: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harak
 const LUOVAT: ModeId[] = ['toherrys', 'lause', 'nayttele', 'sutkaus', 'huijari', 'mittari', 'paita', 'eniten'];
 
 /** Arpoo annetun mittaisen illan. Kummitusmökki on aina viimeisenä, jos aikaa on vähintään 40 minuuttia. */
+/** Arpoo annetun määrän eri leiripelejä normaalin pituisina. Kummitusmökki on viimeisenä, jos pelejä on vähintään neljä. */
+export function arvoPelit(maara: number, seed: number): PlanItem[] {
+  const rng = createRng({ rngState: seed | 0 });
+  const n = Math.max(1, Math.min(maara, TIETOPELIT.length + LUOVAT.length + 1));
+  const loppu: PlanItem[] = n >= 4 ? [{ mode: 'kummitus', count: DEFAULT_COUNTS.kummitus }] : [];
+  const jonot = [rng.shuffle(LUOVAT), rng.shuffle(TIETOPELIT)];
+  const plan: PlanItem[] = [];
+  for (let k = rng.int(2); plan.length < n - loppu.length; k++) {
+    const mode = (jonot[k % 2].length ? jonot[k % 2] : jonot[(k + 1) % 2]).shift()!;
+    plan.push({ mode, count: DEFAULT_COUNTS[mode] });
+  }
+  return [...plan, ...loppu];
+}
+
 export function arvoIlta(minuutit: number, seed: number): PlanItem[] {
   const rng = createRng({ rngState: seed | 0 });
   const loppu: PlanItem[] = minuutit >= 40 ? [{ mode: 'kummitus', count: DEFAULT_COUNTS.kummitus }] : [];

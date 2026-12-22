@@ -268,11 +268,12 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
   const koko = pakkaa(vedot).length;
   const taynna = koko > 11_500;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 matala:gap-2">
+      {/* alusta on neliö, mutta matalassa ruudussa niin pieni, että värit ja napit mahtuvat sen alle */}
       <svg
         ref={svg}
         viewBox="0 0 255 255"
-        className={`aspect-square w-full cursor-crosshair touch-none rounded-xl bg-[#fffaf0] shadow-xl select-none ${disabled ? 'opacity-60' : ''}`}
+        className={`mx-auto aspect-square w-full max-w-[max(10rem,calc(100dvh-24rem))] cursor-crosshair touch-none rounded-xl bg-[#fffaf0] shadow-xl select-none ${disabled ? 'opacity-60' : ''}`}
         data-testid="piirtoalusta"
         role="img"
         aria-label="Piirtoalue"
@@ -315,16 +316,16 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
             aria-label={VARINIMET[i]}
             aria-pressed={vari === i}
             onClick={() => setVari(i)}
-            className={`aspect-square rounded-full border-4 ${vari === i ? 'border-white' : 'border-white/15'}`}
+            className={`aspect-square max-h-10 justify-self-center rounded-full border-4 ${vari === i ? 'border-white' : 'border-white/15'}`}
             style={{ background: c }}
           />
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <Nappi disabled={disabled || !vedot.length} onClick={() => setVedot((v) => v.slice(0, -1))}>Kumoa</Nappi>
-        <Nappi disabled={disabled || !vedot.length} onClick={() => setVedot([])}>Tyhjennä</Nappi>
+      <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2">
+        <Nappi disabled={disabled || !vedot.length} onClick={() => setVedot((v) => v.slice(0, -1))} className="!px-1 !text-base">Kumoa</Nappi>
+        <Nappi disabled={disabled || !vedot.length} onClick={() => setVedot([])} className="!px-1 !text-base">Tyhjennä</Nappi>
+        <Nappi paa disabled={disabled || !vedot.length} onClick={() => onSend(pakkaa(vedot))} className="!px-1">{sent ? 'Uudelleen' : 'Valmis!'}</Nappi>
       </div>
-      <Nappi paa disabled={disabled || !vedot.length} onClick={() => onSend(pakkaa(vedot))}>{sent ? 'Lähetä uudelleen' : 'Valmis!'}</Nappi>
     </div>
   );
 }
@@ -378,7 +379,7 @@ export function Nappi({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={valittu}
-      className={`nappi flex min-h-14 items-center justify-center gap-3 rounded-2xl px-4 py-3 text-center text-lg leading-tight font-bold disabled:opacity-40 ${
+      className={`nappi flex min-h-14 items-center justify-center gap-3 rounded-2xl px-4 py-3 text-center text-lg leading-tight font-bold disabled:opacity-40 matala:min-h-12 matala:py-2 ${
         paa ? 'bg-accent text-muste' : color ? 'text-muste' : valittu ? 'bg-paperi text-muste' : 'bg-white/14 text-white'
       } ${valittu ? 'outline-4 outline-offset-2 outline-white' : ''} ${className}`}
       style={color ? { background: color } : undefined}

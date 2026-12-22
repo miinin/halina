@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { LEIRIPELIT, LEIRIT, PLAN_TEMPLATES, type LeiriModeId, type PlanItem } from '@halina/engine';
+import { LEIRIPELIT, PLAN_TEMPLATES, type LeiriModeId, type Level, type PlanItem, type Team } from '@halina/engine';
+import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
 import { BUILTIN_PACKS } from '@halina/content';
 import { t } from '../i18n/fi.ts';
 import { parsePhase } from '../lib/shared.ts';
@@ -18,9 +19,18 @@ import { Kokoelma } from '../host/Kokoelma.tsx';
 const MAARAT: Record<LeiriModeId, number> = {
   harakka: 2, tasovisa: 3, suurennus: 3, kartta: 2, lahin: 2, sutkaus: 2, paita: 1, nayttele: 3, huijari: 2, lause: 2, eniten: 3, mittari: 3, kummitus: 4, totta: 3, toherrys: 3,
 };
-/** Esimerkkinimet: veikkauksissa ja äänestyksissä näkyy laitteen oma nimi. */
-const NIMET: Record<string, string[]> = { lapset: ['Aino+Eetu', 'Siiri+Onni'], miehet: ['Mikko', 'Pentti+Juha'], naiset: ['Sanna', 'Ritva+Laura'] };
-const LAITTEET = LEIRIT.flatMap((l) => ['1', '2'].map((n) => ({ uid: `bot-${l.id}-${n}`, name: NIMET[l.id][Number(n) - 1], team: l.id })));
+/** Esimerkkileirit: leirit nimeävät itsensä ja valitsevat, ovatko lapsia vai aikuisia. ?leireja=5 lisää kaksi. */
+const ESIMERKIT: { id: string; nimi: string; taso: Level; laitteet: string[] }[] = [
+  { id: 'keltainen', nimi: 'Tontut', taso: 'kids', laitteet: ['Aino+Eetu', 'Siiri+Onni'] },
+  { id: 'turkoosi', nimi: 'Porot', taso: 'adults', laitteet: ['Mikko', 'Pentti+Juha'] },
+  { id: 'pinkki', nimi: 'Lumihiutaleet', taso: 'adults', laitteet: ['Sanna', 'Ritva+Laura'] },
+  { id: 'vihrea', nimi: 'Kuuset', taso: 'adults', laitteet: ['Ville', 'Kaisa'] },
+  { id: 'sininen', nimi: 'Revontulet', taso: 'kids', laitteet: ['Lumi', 'Elias+Ella'] },
+];
+const MUKANA = ESIMERKIT.slice(0, Math.min(5, Math.max(2, Number(new URLSearchParams(location.search).get('leireja')) || 3)));
+const JOUKKUEET: Joukkueet = Object.fromEntries(MUKANA.map((x) => [x.id, { nimi: x.nimi, taso: x.taso }]));
+const LEIRIT: Team[] = MUKANA.map((x) => joukkue(x.id, JOUKKUEET));
+const LAITTEET = MUKANA.flatMap((l) => l.laitteet.map((name, n) => ({ uid: `bot-${l.id}-${n + 1}`, name, team: l.id })));
 
 export function LeiriDemo({ onMuut }: { onMuut: () => void }) {
   const [peli, setPeli] = useState<{ ctrl: DemoController; id: string } | null>(null);
@@ -29,8 +39,9 @@ export function LeiriDemo({ onMuut }: { onMuut: () => void }) {
   const aloita = (id: string, plan: PlanItem[]) => {
     const ctrl = new DemoController({ bots: 0 });
     ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
+    ctrl.joukkueet = JOUKKUEET;
     setPeli({ ctrl, id });
-    void ctrl.start(plan, BUILTIN_PACKS[0]);
+    void ctrl.start(plan, BUILTIN_PACKS[0], 1, { teams: LEIRIT });
     window.scrollTo(0, 0);
   };
 
@@ -43,7 +54,7 @@ export function LeiriDemo({ onMuut }: { onMuut: () => void }) {
         <div className="mx-auto flex min-h-[26rem] max-w-6xl flex-col justify-center gap-5 px-4 py-12 md:px-8">
           <h1 className="varjo font-display text-4xl leading-tight font-extrabold md:text-6xl">Hälinä</h1>
           <p className="varjo max-w-xl text-lg font-medium md:text-xl">
-            Lapset, miehet ja naiset omina leireinään. Valitse peli: näet rinnakkain television ja yhden puhelimen, ja botit vastaavat muiden puolesta.
+            Leirit nimeävät itsensä ja valitsevat, ovatko lapsia vai aikuisia. Valitse peli: näet rinnakkain television ja yhden puhelimen, ja botit vastaavat muiden puolesta.
           </p>
           <div><button type="button" onClick={() => aloita('ilta', PLAN_TEMPLATES[0].plan)} className="nappi rounded-2xl bg-accent px-6 py-4 text-lg font-extrabold text-muste">Aloita koko Leiri-ilta, {maara} peliä</button></div>
         </div>
@@ -153,7 +164,7 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
           <Controls ctrl={ctrl} navClass="mt-2 flex-wrap rounded-xl border" />
         </section>
         <section aria-label="Puhelin" className="min-w-0">
-          <div className="mb-2 grid grid-cols-3 gap-1.5" role="tablist" aria-label="Laite">
+          <div className="mb-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${LEIRIT.length}, minmax(0, 1fr))` }} role="tablist" aria-label="Laite">
             {LEIRIT.map((l) => (
               <div key={l.id} className="flex flex-col gap-1.5">
                 {LAITTEET.filter((x) => x.team === l.id).map((x) => (

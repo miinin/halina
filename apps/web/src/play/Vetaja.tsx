@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { LEIRIT, type PlanItem } from '@halina/engine';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { Level, PlanItem } from '@halina/engine';
+import { kaikkiLeirit, onVari, pelaavat, VARIT, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
@@ -23,10 +24,20 @@ function lue(plan: string): PlanItem[] {
 }
 
 /** Aula: illan ohjelma, asetukset, leirit ja aloitus. */
-export function VetajaAula({ ohjaus, uid, players }: { ohjaus: VetajaOhjaus; uid: string; players: Record<string, PlayerRow> }) {
+export function VetajaAula({
+  ohjaus, uid, players, joukkueet, omaLeiri,
+}: {
+  ohjaus: VetajaOhjaus;
+  uid: string;
+  players: Record<string, PlayerRow>;
+  joukkueet?: Joukkueet | null;
+  /** oman leirin nimi, taso ja vaihto */
+  omaLeiri?: ReactNode;
+}) {
   const { aula, laheta } = ohjaus;
   const [siirto, setSiirto] = useState('');
   const jarjestys = Object.entries(players).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
+  const leirit = pelaavat(joukkueet, Object.values(players));
   return (
     <div className="flex flex-col gap-4 pb-6">
       <div className="flex items-center gap-3 rounded-2xl bg-accent p-4 text-ink">
@@ -43,9 +54,10 @@ export function VetajaAula({ ohjaus, uid, players }: { ohjaus: VetajaOhjaus; uid
           <Button className="text-xl" disabled={!aula.valmis} onClick={() => laheta('aloita')}>
             {aula.nappi}
           </Button>
+          {omaLeiri}
           <section className="rounded-2xl bg-black/30 p-3">
             <h2 className="mb-2 text-lg font-black">{t.host.plan}</h2>
-            <Kokoelma plan={lue(aula.plan)} setPlan={(p) => laheta('plan', JSON.stringify(p))} pelaajia={jarjestys.length} />
+            <Kokoelma plan={lue(aula.plan)} setPlan={(p) => laheta('plan', JSON.stringify(p))} pelaajia={jarjestys.length} leirit={leirit} />
           </section>
           <section className="flex flex-col gap-2 rounded-2xl bg-black/30 p-3">
             <h2 className="text-lg font-black">{t.vetaja.asetukset}</h2>
@@ -60,18 +72,33 @@ export function VetajaAula({ ohjaus, uid, players }: { ohjaus: VetajaOhjaus; uid
           </section>
           <section className="flex flex-col gap-2 rounded-2xl bg-black/30 p-3">
             <h2 className="text-lg font-black">{t.vetaja.pelaajat}</h2>
+            {leirit.map((l) => {
+              const taso = joukkueet?.[l.id]?.taso;
+              return (
+                <div key={l.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/6 p-2" style={{ boxShadow: `inset 4px 0 0 ${l.color}` }}>
+                  <span className="min-w-0 flex-1 pl-1 font-extrabold break-words" style={{ color: l.color }}>{l.name}</span>
+                  <span className={`flex gap-1 rounded-lg p-0.5 ${taso ? '' : 'ring-2 ring-accent2'}`}>
+                    {(['kids', 'adults'] as Level[]).map((x) => (
+                      <button key={x} type="button" aria-pressed={taso === x} onClick={() => laheta('joukkue', JSON.stringify({ id: l.id, taso: x }))} className={`min-h-10 rounded-md px-2.5 text-sm font-bold ${taso === x ? 'bg-paperi text-muste' : 'bg-white/10'}`}>
+                        {x === 'kids' ? t.host.lapset : t.host.aikuiset}
+                      </button>
+                    ))}
+                  </span>
+                </div>
+              );
+            })}
             {jarjestys.map(([u, p]) => (
               <div key={u} className={`flex items-center gap-2 ${p.connected === false ? 'opacity-50' : ''}`}>
                 <span className="min-w-0 flex-1 truncate font-bold">{p.name}{u === uid && <Ikoni n="crown" className="ml-1 inline h-5 w-5 text-accent" />}</span>
                 <select
-                  value={p.team ?? ''}
+                  value={onVari(p.team) ? p.team : ''}
                   onChange={(e) => laheta('leiri', JSON.stringify({ uid: u, team: e.target.value }))}
                   aria-label={`${t.host.team}: ${p.name}`}
-                  className="min-h-10 rounded-lg px-2 font-bold text-ink"
-                  style={{ background: LEIRIT.find((x) => x.id === p.team)?.color ?? '#9fb3b6' }}
+                  className="min-h-10 max-w-[45%] rounded-lg px-2 font-bold text-ink"
+                  style={{ background: VARIT.find((x) => x.id === p.team)?.color ?? '#9fb3b6' }}
                 >
                   <option value="" disabled>{t.host.team}…</option>
-                  {LEIRIT.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                  {kaikkiLeirit(joukkueet).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                 </select>
               </div>
             ))}
@@ -94,7 +121,7 @@ export function VetajaAula({ ohjaus, uid, players }: { ohjaus: VetajaOhjaus; uid
   );
 }
 
-const pieni = 'grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/12 text-white disabled:opacity-40';
+const pieni = 'grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/12 text-white disabled:opacity-40 matala:h-12 matala:w-12';
 
 /** Pelin aikana ruudun alareunassa: Jatka, lue uudelleen, ääneen lukeminen ja lopetus. */
 export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; state: StateRow; leiri: boolean }) {
@@ -120,27 +147,40 @@ export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; s
   };
   const puhe = aula?.puhe ?? true;
   const jatka = state.durationMs <= 0 && leiri;
+  // palkin todellinen korkeus talteen: sisältö varaa sen verran tilaa, eikä mikään jää palkin alle
+  const nav = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const juuri = document.documentElement.style;
+    const ro = new ResizeObserver(() => juuri.setProperty('--alapalkki', `${Math.ceil(el.getBoundingClientRect().height)}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      juuri.removeProperty('--alapalkki');
+    };
+  }, []);
 
   return (
-    <nav aria-label={t.host.vetaja} className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-ink/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur">
+    <nav ref={nav} aria-label={t.host.vetaja} className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-ink/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] matala:pt-1.5 backdrop-blur">
       <div className="mx-auto flex max-w-md items-center gap-2">
         {podium ? (
           <>
-            <Button className="min-h-14 flex-1" onClick={() => laheta('uusinta')}><Icon.repeat /> {t.vetaja.uusinta}</Button>
-            <Button variant="ghost" className="min-h-14" onClick={() => laheta('lopeta')}>{t.vetaja.aulaan}</Button>
+            <Button className="min-h-14 flex-1 matala:min-h-12" onClick={() => laheta('lopeta')}>{t.vetaja.aulaan}</Button>
+            <Button variant="ghost" className="min-h-14 matala:min-h-12" onClick={() => laheta('uusinta')}><Icon.repeat /> {t.vetaja.uusinta}</Button>
           </>
         ) : (
           <>
             {jatka ? (
-              <Button variant={state.input ? 'ghost' : 'primary'} className="min-h-14 flex-1 text-lg" disabled={painettu === state.stepKey} onClick={eteenpain}>
-                <Icon.play /> {state.input ? t.host.skipWaiting : t.host.continue}
+              <Button variant={state.input ? 'ghost' : 'primary'} className="min-h-14 min-w-0 flex-1 whitespace-nowrap matala:min-h-12" disabled={painettu === state.stepKey} onClick={eteenpain}>
+                <Icon.play /> {state.input ? t.vetaja.jatkaNyt : t.host.continue}
               </Button>
             ) : (
               <>
                 {state.paused ? (
-                  <Button className="min-h-14 flex-1" onClick={() => laheta('jatkaTauko')}><Icon.play /> {t.host.continue}</Button>
+                  <Button className="min-h-14 flex-1 matala:min-h-12" onClick={() => laheta('jatkaTauko')}><Icon.play /> {t.host.continue}</Button>
                 ) : (
-                  <Button variant="ghost" className="min-h-14 flex-1" onClick={() => laheta('tauko')}><Icon.pause /> {t.host.pause}</Button>
+                  <Button variant="ghost" className="min-h-14 flex-1 matala:min-h-12" onClick={() => laheta('tauko')}><Icon.pause /> {t.host.pause}</Button>
                 )}
                 <button type="button" className={pieni} disabled={state.paused || painettu === state.stepKey} onClick={eteenpain} aria-label={t.host.skip}><Icon.skip /></button>
               </>
@@ -153,9 +193,11 @@ export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; s
                 {puhe ? <Icon.sound /> : <Icon.mute />}
               </button>
             )}
+            {/* lopetus: kapeassa palkissa pelkkä merkki, varmistus tekstinä */}
             <button
               type="button"
-              className={`${pieni} w-auto px-3 text-sm font-bold ${varmista ? '!bg-bad' : ''}`}
+              aria-label={varmista ? undefined : t.vetaja.lopeta}
+              className={`${pieni} ${varmista ? 'w-auto !bg-bad px-3 text-sm font-bold' : ''}`}
               onClick={() => {
                 if (varmista) {
                   setVarmista(false);
@@ -163,7 +205,7 @@ export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; s
                 } else setVarmista(true);
               }}
             >
-              {varmista ? t.vetaja.varmasti : t.vetaja.lopeta}
+              {varmista ? t.vetaja.varmasti : <Icon.close />}
             </button>
           </>
         )}

@@ -23,6 +23,8 @@ export const paths = {
   hostOnly: (c: string) => `hostOnly/${c}`,
   aula: (c: string) => `rooms/${c}/aula`,
   ohjaus: (c: string) => `rooms/${c}/ohjaus`,
+  joukkueet: (c: string) => `rooms/${c}/joukkueet`,
+  joukkue: (c: string, id: string) => `rooms/${c}/joukkueet/${id}`,
 };
 
 /** Varaa vapaan (tai yli 24 h vanhan) koodin. Säännöt estävät törmäyksen toisen hostin kanssa. */

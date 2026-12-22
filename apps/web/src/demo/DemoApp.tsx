@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { arvioMinuutit, PLAN_TEMPLATES } from '@halina/engine';
+import { PLAN_TEMPLATES } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { t } from '../i18n/fi.ts';
 import { AVATAR_IDS, parsePhase } from '../lib/shared.ts';
@@ -251,7 +251,7 @@ function SoloSetup({ onStart, onExit }: { onStart: (c: DemoController) => void; 
                 >
                   <input type="radio" name="tpl" className="sr-only" checked={template === p.id} onChange={() => setTemplate(p.id)} />
                   <span className="font-semibold">
-                    {t.templates[p.id]} <span className="tabular-nums text-sm text-paper/60">~{arvioMinuutit(p.plan)} min</span>
+                    {t.templates[p.id]} <span className="tabular-nums text-sm text-paper/60">{t.host.pelia(p.plan.length)}</span>
                   </span>
                   <span className="text-sm text-paper/60">{TEMPLATE_PLANS[p.id]}</span>
                 </label>

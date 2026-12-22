@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { arvioMinuutit, arvioPeli, arvoIlta, DEFAULT_COUNTS, LEIRIPELIT, MODES, onLeiripeli, PITUUDET, PLAN_TEMPLATES, type ModeId, type PlanItem } from '@halina/engine';
+import { useEffect, useState, type ReactNode } from 'react';
+import { arvoPelit, DEFAULT_COUNTS, LEIRIPELIT, MODES, onLeiripeli, PITUUDET, PLAN_TEMPLATES, type ModeId, type PlanItem, type Team } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nuoli } from '../leiri/osat.tsx';
@@ -7,21 +7,101 @@ import { TEEMAT } from '../leiri/maisema.tsx';
 import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat.ts';
 
 const VANHAT = (Object.keys(MODES) as ModeId[]).filter((m) => !onLeiripeli(m));
-const ARVONTA = [30, 45, 60, 90, 120, 150];
-/** pelit, joissa leirit ovat vuorollaan pääosassa: montako leiriä vuorottelee */
-const VUOROPELIT: Partial<Record<ModeId, number>> = { lause: 2, mittari: 3, nayttele: 3, toherrys: 3, totta: 3 };
+/** visapelit ilman leirejä: samanlainen merkki kuin leiripeleillä */
+const VANHAT_TEEMAT: Record<string, { valo: string; merkki: string }> = {
+  classic: { valo: '#d9eefc', merkki: 'graduate-cap' },
+  wager: { valo: '#ffe1c4', merkki: 'poker-hand' },
+  bluff: { valo: '#f6dbe2', merkki: 'domino-mask' },
+  survivor: { valo: '#dfe9d0', merkki: 'padlock' },
+  estimate: { valo: '#fff0cf', merkki: 'abacus' },
+  duel: { valo: '#e3e8ef', merkki: 'scales' },
+};
+const KAIKKI = [...LEIRIPELIT, ...VANHAT];
+const ARVONTA = [3, 5, 8, 12];
+/** pelit, joissa leirit ovat vuorollaan pääosassa: vuorottelevatko kaikki leirit vai vain aikuisten */
+const VUOROPELIT: Partial<Record<ModeId, 'kaikki' | 'aikuiset'>> = { lause: 'aikuiset', mittari: 'kaikki', nayttele: 'kaikki', toherrys: 'kaikki', totta: 'kaikki' };
 const kopio = (p: PlanItem[]) => p.map((x) => ({ ...x, options: { ...x.options } }));
 const sivu = 'rounded-lg px-2.5 py-1.5 text-sm font-bold';
 
+/** Saavatko leirit eri määrän vuoroja tällä kierrosmäärällä. */
+function epatasan(item: PlanItem, leirit: Team[] | undefined): boolean {
+  const tapa = VUOROPELIT[item.mode];
+  if (!tapa || !leirit?.length) return false;
+  const n = tapa === 'aikuiset' ? leirit.filter((l) => l.level === 'adults').length || leirit.length : leirit.length;
+  return item.count % n !== 0;
+}
+
+function Merkki({ m, iso = false }: { m: ModeId; iso?: boolean }) {
+  const koko = iso ? 'h-16 w-16' : 'h-12 w-12';
+  const kuva = iso ? 'h-11 w-11' : 'h-8 w-8';
+  const teema = onLeiripeli(m) ? TEEMAT[m as keyof typeof TEEMAT] : { ...VANHAT_TEEMAT[m], tumma: '#10202b' };
+  return <span className={`grid ${koko} shrink-0 place-items-center rounded-full`} style={{ background: teema.valo, color: teema.tumma }}><Ikoni n={teema.merkki} className={kuva} /></span>;
+}
+
+/** Pelikohtaiset lisäasetukset (vanhat visapelit). */
+function Lisat({ item, edit }: { item: PlanItem; edit: (patch: Partial<PlanItem>) => void }) {
+  if (item.mode === 'estimate')
+    return (
+      <label className="flex items-center gap-2 text-sm font-semibold">
+        <input type="checkbox" checked={item.options?.estimateVariant === 'under'} onChange={(e) => edit({ options: { estimateVariant: e.target.checked ? 'under' : 'closest' } })} className="h-5 w-5" />
+        {t.host.variantUnder}
+      </label>
+    );
+  if (item.mode === 'duel')
+    return (
+      <select value={item.options?.duelPairing ?? 'top-vs-random'} onChange={(e) => edit({ options: { duelPairing: e.target.value as any } })} className="rounded-lg bg-ink2 px-2 py-1.5 text-sm" aria-label={t.host.pairing}>
+        {Object.entries(t.host.pairings).map(([key, v]) => <option key={key} value={key}>{v}</option>)}
+      </select>
+    );
+  return null;
+}
+
+/** Kierrosmäärä: isot − ja + -napit sekä pikavalinnat. */
+function Kierrokset({ item, aseta }: { item: PlanItem; aseta: (n: number) => void }) {
+  const k = PITUUDET[item.mode].indexOf(item.count);
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span className="flex items-center gap-2">
+        <span className="font-bold">{item.mode === 'duel' ? t.host.duelCount : onLeiripeli(item.mode) ? t.host.kierroksia : t.host.count}</span>
+        <button type="button" disabled={item.count <= 1} onClick={() => aseta(item.count - 1)} aria-label={t.host.vahemman} className="grid h-12 w-12 place-items-center rounded-xl bg-white/12 text-2xl font-black hover:bg-white/20 disabled:opacity-30">−</button>
+        <output aria-live="polite" className="w-9 text-center text-3xl font-black tabular-nums">{item.count}</output>
+        <button type="button" disabled={item.count >= 12} onClick={() => aseta(item.count + 1)} aria-label={t.host.enemman} className="grid h-12 w-12 place-items-center rounded-xl bg-white/12 text-2xl font-black hover:bg-white/20 disabled:opacity-30">+</button>
+      </span>
+      <span className="flex gap-1">
+        {t.host.lengths.map((l, j) => (
+          <button key={l} type="button" aria-pressed={k === j} onClick={() => aseta(PITUUDET[item.mode][j])} className={`${sivu} ${k === j ? 'bg-paperi text-muste' : 'bg-white/10'}`}>{l}</button>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/** Yksi pelikortti: nimi ja kuvaus. Valittu kortti levenee koko riville ja näyttää säännöt ja kierrokset. */
+function PeliKortti({ m, valittu, onValitse, children }: { m: ModeId; valittu: boolean; onValitse: () => void; children?: ReactNode }) {
+  return (
+    <li className={`rounded-2xl transition-colors ${valittu ? 'col-span-full bg-white/14 ring-4 ring-accent' : 'bg-white/8 hover:bg-white/14'}`}>
+      <button type="button" aria-pressed={valittu} onClick={onValitse} className="flex w-full items-center gap-3 p-3 text-left">
+        <Merkki m={m} iso={valittu} />
+        <span className="min-w-0 flex-1">
+          <span className={`block leading-tight font-extrabold ${valittu ? 'text-2xl' : 'text-lg'}`}>{t.modes[m].name}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-white/80">{valittu ? t.modes[m].rule : t.kuvaukset[m]}</span>
+        </span>
+        {valittu && <span className="hidden shrink-0 rounded-full bg-accent px-3 py-1 text-sm font-extrabold text-muste sm:block">{t.host.valittu}</span>}
+      </button>
+      {valittu && children && <div className="flex flex-col gap-3 px-3 pb-4">{children}</div>}
+    </li>
+  );
+}
+
 /**
- * Illan ohjelma: valmiit ja omat kokoelmat, arvottu ilta sekä jokaisen pelin pituus.
+ * Illan ohjelma. Oletuksena valitaan yksi peli ja sen kierrosmäärä; kokoelmat ovat toinen tapa.
  * Omat kokoelmat talletetaan tämän selaimen muistiin.
  */
-export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPlan: (p: PlanItem[]) => void; pelaajia?: number }) {
+export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]; setPlan: (p: PlanItem[]) => void; pelaajia?: number; leirit?: Team[] }) {
   const [omat, setOmat] = useState(lueKokoelmat);
   const [lisaa, setLisaa] = useState(false);
   const [nimi, setNimi] = useState('');
-  const [minuutit, setMinuutit] = useState(60);
+  const [arvottavia, setArvottavia] = useState(5);
   const muuta = (p: PlanItem[]) => setPlan(p);
   // valittu kokoelma päätellään ohjelmasta, koska ohjelmaa voi muuttaa myös vetäjän puhelimesta
   const sama = (p: PlanItem[]) => p.length === plan.length && p.every((x, i) => x.mode === plan[i].mode && x.count === plan[i].count);
@@ -32,13 +112,18 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
     muuta(p);
   };
   const kaikki = plan.length > 0 && [0, 1, 2].find((k) => plan.every((x) => x.count === PITUUDET[x.mode][k]));
-  const [tapa, setTapa] = useState<'yksi' | 'kokoelma'>(() => (plan.length === 1 ? 'yksi' : 'kokoelma'));
+  const [tapa, setTapa] = useState<'yksi' | 'kokoelma'>(() => (plan.length > 1 ? 'kokoelma' : 'yksi'));
+  // kun ohjelma vaihtuu muualla (vetäjän puhelin tai iso näyttö) usean pelin kokoelmaksi, näytetään se
+  const monta = plan.length > 1;
+  useEffect(() => {
+    if (monta) setTapa('kokoelma');
+  }, [monta]);
   const yksi = plan.length === 1 ? plan[0] : null;
   const valitse = (m: ModeId) => muuta([{ mode: m, count: yksi?.mode === m ? yksi.count : DEFAULT_COUNTS[m] }]);
   const Siru = ({ nimi: n, p, poista }: { nimi: string; p: PlanItem[]; poista?: () => void }) => (
     <span className={`inline-flex items-center rounded-xl ${sama(p) ? 'bg-accent text-ink' : 'bg-white/10'}`}>
       <button type="button" aria-pressed={sama(p)} onClick={() => setPlan(kopio(p))} className="px-3.5 py-2 font-bold">
-        {n} <span className="font-normal opacity-75">~{arvioMinuutit(p)} min</span>
+        {n} <span className="font-normal opacity-75">{t.host.pelia(p.length)}</span>
       </button>
       {poista && <button type="button" onClick={poista} aria-label={`${t.host.remove} ${n}`} className="rounded-r-xl px-2 py-2 opacity-60 hover:opacity-100"><Icon.close /></button>}
     </span>
@@ -47,7 +132,7 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
   const valilehdet = (
     <div role="tablist" aria-label={t.host.plan} className="grid grid-cols-2 gap-1 rounded-xl bg-white/6 p-1">
       {(['yksi', 'kokoelma'] as const).map((x) => (
-        <button key={x} type="button" role="tab" aria-selected={tapa === x} onClick={() => setTapa(x)} className={`rounded-lg px-3 py-2 font-bold ${tapa === x ? 'bg-paperi text-muste' : 'text-white/80 hover:bg-white/10'}`}>
+        <button key={x} type="button" role="tab" aria-selected={tapa === x} onClick={() => setTapa(x)} className={`rounded-lg px-3 py-2.5 text-lg font-bold ${tapa === x ? 'bg-paperi text-muste' : 'text-white/80 hover:bg-white/10'}`}>
           {x === 'yksi' ? t.host.yksiPeli : t.host.kokoelmalla}
         </button>
       ))}
@@ -55,65 +140,28 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
   );
 
   if (tapa === 'yksi') {
-    const k = yksi ? PITUUDET[yksi.mode].indexOf(yksi.count) : -1;
-    const leiri = yksi && onLeiripeli(yksi.mode);
-    const teema = leiri ? TEEMAT[yksi.mode as keyof typeof TEEMAT] : null;
-    const tooFew = yksi && pelaajia !== undefined && pelaajia < MODES[yksi.mode].minPlayers;
-    const aseta = (n: number) => yksi && muuta([{ ...yksi, count: Math.max(1, Math.min(12, n)) }]);
+    const kortti = (m: ModeId) => {
+      const on = yksi?.mode === m;
+      const tooFew = on && pelaajia !== undefined && pelaajia < MODES[m].minPlayers;
+      return (
+        <PeliKortti key={m} m={m} valittu={on} onValitse={() => valitse(m)}>
+          {yksi && on && (
+            <>
+              <Kierrokset item={yksi} aseta={(n) => muuta([{ ...yksi, count: Math.max(1, Math.min(12, n)) }])} />
+              <Lisat item={yksi} edit={(patch) => muuta([{ ...yksi, ...patch }])} />
+              {(epatasan(yksi, leirit) || tooFew) && (
+                <span className="text-sm text-white/75">{[epatasan(yksi, leirit) && t.host.turnsNote, tooFew && t.host.minPlayersNote(MODES[m].minPlayers)].filter(Boolean).join(' · ')}</span>
+              )}
+            </>
+          )}
+        </PeliKortti>
+      );
+    };
     return (
       <div className="flex flex-col gap-4">
         {valilehdet}
-        {!yksi && <p className="text-sm text-white/70">{t.host.yksiVihje}</p>}
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-          {LEIRIPELIT.map((m) => {
-            const on = yksi?.mode === m;
-            return (
-              <button key={m} type="button" aria-pressed={on} onClick={() => valitse(m)} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-center text-sm font-bold sm:flex-row sm:gap-2 sm:px-2 sm:text-left ${on ? 'bg-accent text-ink' : 'bg-white/8 hover:bg-white/16'}`}>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full" style={{ background: TEEMAT[m].valo, color: TEEMAT[m].tumma }}><Ikoni n={TEEMAT[m].merkki} className="h-5 w-5" /></span>
-                <span className="min-w-0 leading-tight">{t.modes[m].name}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-sm">
-          <span className="text-white/60">{t.host.muutPelit}</span>
-          {VANHAT.map((m) => (
-            <button key={m} type="button" aria-pressed={yksi?.mode === m} onClick={() => valitse(m)} className={`rounded-lg px-2.5 py-1 font-semibold ${yksi?.mode === m ? 'bg-accent text-ink' : 'bg-white/6 text-white/80 hover:bg-white/14'}`}>{t.modes[m].name}</button>
-          ))}
-        </div>
-        {yksi && (
-          <div className="flex flex-col gap-3 rounded-2xl bg-white/6 p-3">
-            <div className="flex items-center gap-3">
-              {teema && (
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full" style={{ background: teema.valo, color: teema.tumma }}>
-                  <Ikoni n={teema.merkki} className="h-8 w-8" />
-                </span>
-              )}
-              <span className="min-w-0">
-                <span className="block text-xl font-black leading-tight">{t.modes[yksi.mode].name}</span>
-                <span className="block text-sm text-white/75">{t.modes[yksi.mode].rule}</span>
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="flex items-center gap-2">
-                <span className="font-bold">{yksi.mode === 'duel' ? t.host.duelCount : leiri ? t.host.kierroksia : t.host.count}</span>
-                <button type="button" disabled={yksi.count <= 1} onClick={() => aseta(yksi.count - 1)} aria-label={t.host.vahemman} className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-2xl font-black hover:bg-white/20 disabled:opacity-30">−</button>
-                <output aria-live="polite" className="w-9 text-center text-2xl font-black tabular-nums">{yksi.count}</output>
-                <button type="button" disabled={yksi.count >= 12} onClick={() => aseta(yksi.count + 1)} aria-label={t.host.enemman} className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-2xl font-black hover:bg-white/20 disabled:opacity-30">+</button>
-              </span>
-              <span className="flex gap-1">
-                {t.host.lengths.map((l, j) => (
-                  <button key={l} type="button" aria-pressed={k === j} onClick={() => aseta(PITUUDET[yksi.mode][j])} className={`${sivu} ${k === j ? 'bg-paperi text-muste' : 'bg-white/10'}`}>{l}</button>
-                ))}
-              </span>
-            </div>
-            <span className="text-sm text-white/70">
-              {t.host.minutes(arvioPeli(yksi))}
-              {yksi.count % (VUOROPELIT[yksi.mode] ?? 1) ? ` · ${t.host.turnsNote}` : ''}
-              {tooFew ? ` · ${t.host.minPlayersNote(MODES[yksi.mode].minPlayers)}` : ''}
-            </span>
-          </div>
-        )}
+        {!yksi && <p className="text-white/80">{t.host.yksiVihje}</p>}
+        <ul className="grid grid-flow-dense grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">{KAIKKI.map(kortti)}</ul>
       </div>
     );
   }
@@ -136,11 +184,11 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <select value={minuutit} onChange={(e) => setMinuutit(Number(e.target.value))} aria-label="Illan pituus" className="rounded-lg bg-ink2 px-2 py-2 font-bold">
-          {ARVONTA.map((m) => <option key={m} value={m}>{m} min</option>)}
+        <select value={arvottavia} onChange={(e) => setArvottavia(Number(e.target.value))} aria-label={t.host.arvottavia} className="rounded-lg bg-ink2 px-2 py-2 font-bold">
+          {ARVONTA.map((m) => <option key={m} value={m}>{t.host.pelia(m)}</option>)}
         </select>
-        <button type="button" onClick={() => muuta(arvoIlta(minuutit, Date.now()))} className="rounded-xl bg-white/10 px-3.5 py-2 font-bold hover:bg-white/20">{t.host.random}</button>
-        <span className="ml-auto flex items-center gap-1 text-sm text-white/75">
+        <button type="button" onClick={() => muuta(arvoPelit(arvottavia, Date.now()))} className="rounded-xl bg-white/10 px-3.5 py-2 font-bold hover:bg-white/20">{t.host.random}</button>
+        <span className="flex flex-wrap items-center gap-1 text-sm text-white/75 sm:ml-auto">
           {t.host.allLength}
           {t.host.lengths.map((l, k) => (
             <button key={l} type="button" aria-pressed={kaikki === k} onClick={() => muuta(plan.map((x) => ({ ...x, count: PITUUDET[x.mode][k] })))} className={`${sivu} ${kaikki === k ? 'bg-paperi text-muste' : 'bg-white/10'}`}>{l}</button>
@@ -157,14 +205,10 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
           return (
             <li key={i} className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-white/5 py-1.5 pr-1.5 pl-2 ${tooFew ? 'opacity-60' : ''}`}>
               <span className="w-5 text-center text-sm font-black text-white/50">{i + 1}</span>
-              {leiri ? (
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: TEEMAT[item.mode as keyof typeof TEEMAT].valo, color: TEEMAT[item.mode as keyof typeof TEEMAT].tumma }}>
-                  <Ikoni n={TEEMAT[item.mode as keyof typeof TEEMAT].merkki} className="h-6 w-6" />
-                </span>
-              ) : <span className="w-9" />}
+<Merkki m={item.mode} />
               <span className="min-w-36 flex-1 leading-tight">
                 <span className="font-bold">{t.modes[item.mode].name}</span>
-                <span className="block text-xs text-white/60">{t.host.minutes(arvioPeli(item))}{item.count % (VUOROPELIT[item.mode] ?? 1) ? ` · ${t.host.turnsNote}` : ''}</span>
+                {epatasan(item, leirit) && <span className="block text-xs text-white/60">{t.host.turnsNote}</span>}
               </span>
               <span className="flex gap-1">
                 {t.host.lengths.map((l, j) => (
@@ -178,17 +222,7 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
                 title={item.mode === 'duel' ? t.host.duelCount : leiri ? t.host.kierroksia : t.host.count}
                 className="w-12 rounded-lg bg-ink2 px-1 py-1.5 text-center font-bold text-white"
               />
-              {item.mode === 'estimate' && (
-                <label className="flex items-center gap-1 text-sm">
-                  <input type="checkbox" checked={item.options?.estimateVariant === 'under'} onChange={(e) => edit(i, { options: { estimateVariant: e.target.checked ? 'under' : 'closest' } })} />
-                  {t.host.variantUnder}
-                </label>
-              )}
-              {item.mode === 'duel' && (
-                <select value={item.options?.duelPairing ?? 'top-vs-random'} onChange={(e) => edit(i, { options: { duelPairing: e.target.value as any } })} className="rounded-lg bg-ink2 px-2 py-1.5 text-sm" aria-label={t.host.pairing}>
-                  {Object.entries(t.host.pairings).map(([key, v]) => <option key={key} value={key}>{v}</option>)}
-                </select>
-              )}
+              <Lisat item={item} edit={(patch) => edit(i, patch)} />
               {tooFew && <span className="text-xs text-accent2">{t.host.minPlayersNote(mode.minPlayers)}</span>}
               <span className="flex">
                 <button type="button" disabled={i === 0} onClick={() => siirra(i, -1)} aria-label={t.host.moveUp} className="rounded-lg px-1.5 py-1 text-white/60 hover:bg-white/10 disabled:opacity-20"><Nuoli ylos className="h-4 w-4" /></button>
@@ -202,23 +236,19 @@ export function Kokoelma({ plan, setPlan, pelaajia }: { plan: PlanItem[]; setPla
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" aria-expanded={lisaa} onClick={() => setLisaa(!lisaa)} disabled={plan.length >= 24} className="rounded-xl bg-white/10 px-3.5 py-2 font-bold hover:bg-white/20 disabled:opacity-40">+ {t.host.addGame}</button>
-        <span className="ml-auto font-bold">{t.host.total(arvioMinuutit(plan), plan.length)}</span>
+        <span className="ml-auto font-bold">{t.host.pelia(plan.length)}</span>
       </div>
       {lisaa && (
-        <div className="flex flex-col gap-2">
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {LEIRIPELIT.map((m) => (
-              <button key={m} type="button" onClick={() => muuta([...plan, { mode: m, count: DEFAULT_COUNTS[m] }])} className="flex items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5 text-left text-sm font-bold hover:bg-white/16">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full" style={{ background: TEEMAT[m].valo, color: TEEMAT[m].tumma }}><Ikoni n={TEEMAT[m].merkki} className="h-5 w-5" /></span>
-                {t.modes[m].name}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-1.5 text-sm">
-            {VANHAT.map((m) => (
-              <button key={m} type="button" onClick={() => muuta([...plan, { mode: m, count: DEFAULT_COUNTS[m] }])} className="rounded-lg bg-white/6 px-2.5 py-1 font-semibold text-white/80 hover:bg-white/14">{t.modes[m].name}</button>
-            ))}
-          </div>
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
+          {KAIKKI.map((m) => (
+            <button key={m} type="button" onClick={() => muuta([...plan, { mode: m, count: DEFAULT_COUNTS[m] }])} className="flex items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5 text-left hover:bg-white/16">
+              <Merkki m={m} />
+              <span className="min-w-0 leading-tight">
+                <span className="block font-bold">{t.modes[m].name}</span>
+                <span className="block text-xs text-white/70">{t.kuvaukset[m]}</span>
+              </span>
+            </button>
+          ))}
         </div>
       )}
       <form

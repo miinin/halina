@@ -182,7 +182,9 @@ function ResultChips({
 
 function View(ctx: StageCtx) {
   const { view, players } = ctx;
-  if (typeof view.kind === 'string' && view.kind.startsWith('l-')) return <LeiriStage view={view} game={ctx.ctrl.game!} />;
+  const s = ctx.ctrl.state;
+  if (typeof view.kind === 'string' && view.kind.startsWith('l-'))
+    return <LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} />;
   if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} />;
   if (view.teams) return <LeiriTilanne rows={view.teams} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes].name} />;
   switch (view.kind) {

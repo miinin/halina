@@ -1,4 +1,4 @@
-import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
+import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import {
   arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
@@ -137,13 +137,18 @@ export const tasovisa: GameMode<VisaState> = {
 
 // ---------- Suurennuslasi ----------
 
-/** Pisteet sen mukaan, kuinka monta vihjettä on näkynyt. Rohkeus palkitaan, nopeus ei. */
-export const SUURENNUS_PISTEET = [100, 80, 60, 40];
-export const ODOTA = -1;
+/** Kuva loittonee tasaisesti tämän ajan. Mitä aiemmin oikea vastaus lukitaan, sitä enemmän pisteitä. */
+export const SUURENNUS_MS = 24_000;
+export const SUURENNUS_PISTEET = { alku: 100, loppu: 20 };
+/** Lukitun oikean vastauksen pisteet: alussa 100, lopussa 20, kymmenen pisteen portain. */
+export function suurennusPisteet(ms: number, kesto: number): number {
+  const osuus = kesto > 0 ? Math.min(1, Math.max(0, ms / kesto)) : 0;
+  const { alku, loppu } = SUURENNUS_PISTEET;
+  return Math.max(loppu, Math.round((alku - (alku - loppu) * osuus) / 10) * 10);
+}
 interface SuurennusState {
   q: { e: string; options: Kuva[]; correct: number; kohta: [number, number] }[];
   i: number;
-  vaihe: number;
   stage: 'start' | 'look' | 'reveal';
   lukittu: Record<Uid, { n: number; pisteet: number }>;
   tulos: LeiriTulos[];
@@ -159,7 +164,7 @@ export const suurennus: GameMode<SuurennusState> = {
       const options = ctx.rng.shuffle([oikea, ...x.harhat]);
       return { e: x.e, options, correct: options.indexOf(oikea), kohta: [38 + ctx.rng.int(25), 38 + ctx.rng.int(25)] as [number, number] };
     }),
-    i: 0, vaihe: 0, stage: 'start', lukittu: {}, tulos: [],
+    i: 0, stage: 'start', lukittu: {}, tulos: [],
   }),
   nextPhase(s, ctx) {
     if (s.stage === 'reveal') s.i++;
@@ -167,17 +172,10 @@ export const suurennus: GameMode<SuurennusState> = {
     const q = s.q[s.i];
     const base = { index: s.i, total: s.q.length, e: q.e, kohta: q.kohta, options: q.options };
     if (s.stage !== 'look') {
-      s.vaihe = 0;
       s.lukittu = {};
-    } else s.vaihe++;
-    const miettii = Object.values(ctx.players).filter((p) => p.team && p.connected && !s.lukittu[p.uid]).map((p) => p.uid);
-    if (s.stage !== 'look' || (s.vaihe < SUURENNUS_PISTEET.length && miettii.length)) {
       s.stage = 'look';
-      return vaihe(
-        'look',
-        { kind: 'l-suurennus', ...base, vaihe: s.vaihe, pisteet: SUURENNUS_PISTEET[s.vaihe], vika: s.vaihe === SUURENNUS_PISTEET.length - 1, lukittu: Object.keys(s.lukittu), say: s.vaihe === 0 ? 'Mikä kuvassa on?' : '' },
-        { input: 'mc', audience: miettii },
-      );
+      const katsojat = Object.values(ctx.players).filter((p) => p.team && p.connected).map((p) => p.uid);
+      return vaihe('look', { kind: 'l-suurennus', ...base, say: 'Mikä kuvassa on?' }, { input: 'mc', audience: katsojat, ms: SUURENNUS_MS });
     }
     s.stage = 'reveal';
     const deltas: Record<string, number> = {};
@@ -189,18 +187,15 @@ export const suurennus: GameMode<SuurennusState> = {
     s.tulos = tulosrivit(ctx, deltas);
     return vaihe('reveal', { kind: 'l-suurennus-reveal', ...base, correct: q.correct, lukitukset: s.lukittu, tulos: s.tulos });
   },
-  validateInput: (s, phase, raw) => (phase.input === 'mc' ? (raw === ODOTA ? hyvaksy(raw) : valinta(raw, s.q[s.i].options.length)) : hylkaa('no-input')),
+  validateInput: (s, phase, raw) => (phase.input === 'mc' ? valinta(raw, s.q[s.i].options.length) : hylkaa('no-input')),
   resolve(s, phase, inputs) {
     if (phase.name === 'look') {
-      for (const [u, i] of Object.entries(inputs)) if (i.value !== ODOTA) s.lukittu[u] = { n: i.value as number, pisteet: SUURENNUS_PISTEET[s.vaihe] };
+      for (const [u, i] of Object.entries(inputs)) s.lukittu[u] = { n: i.value as number, pisteet: suurennusPisteet(i.ms, phase.durationMs) };
     }
     // pisteet annetaan paljastuksen päätteeksi, jolloin ne on jo näytetty
     return { deltas: {}, teamDeltas: phase.name === 'reveal' ? Object.fromEntries(s.tulos.map((r) => [r.team, r.points])) : {} };
   },
-  answerKey: bottiavain((s, _p, _u, ctx) => {
-    if (s.vaihe < 3 && ctx.rng.next() < 0.45 - s.vaihe * 0.1) return ODOTA;
-    return ctx.rng.next() < 0.4 + s.vaihe * 0.18 ? s.q[s.i].correct : ctx.rng.int(s.q[s.i].options.length);
-  }),
+  answerKey: bottiavain((s, _p, _u, ctx) => (ctx.rng.next() < 0.6 ? s.q[s.i].correct : ctx.rng.int(s.q[s.i].options.length))),
 };
 
 // ---------- Kartalla ----------
@@ -299,6 +294,24 @@ interface LahinState {
   vedot: Record<Uid, Uid>;
   tulos: LeiriTulos[];
 }
+
+/**
+ * Lasten haarukka: neljäsosa aikuisten asteikosta, pyöreät rajat, ja oikea vastaus jossain sen sisällä
+ * (ei aina keskellä). Näin lapset arvaavat paljon pienemmältä väliltä.
+ */
+export function lastenHaarukka(answer: number, max: number, rng: Rng): [number, number] {
+  const leveys = Math.max(4, Math.max(max, answer) / 4);
+  const askel = 10 ** Math.max(0, Math.floor(Math.log10(leveys / 4)));
+  const w = Math.ceil(leveys / askel) * askel;
+  let ala = Math.floor((answer - w * (0.2 + rng.next() * 0.6)) / askel) * askel;
+  ala = Math.max(0, Math.min(ala, Math.floor(answer / askel) * askel));
+  let yla = ala + w;
+  if (yla < answer) {
+    yla = Math.ceil(answer / askel) * askel;
+    ala = Math.max(0, yla - w);
+  }
+  return [ala, yla];
+}
 function lahimmat(s: LahinState): Uid[] {
   const a = s.q[s.i].answer;
   const min = Math.min(...s.arvaukset.map((x) => Math.abs(x.n - a)));
@@ -310,7 +323,7 @@ export const lahin: GameMode<LahinState> = {
   needs: eiKysymyksia,
   leiri: { pool: 'lahin', take: (n) => n },
   init: (ctx) => ({ q: ((ctx.questions.items ?? []) as LahinItem[]).slice(0, ctx.count), i: -1, stage: 'reveal', arvaukset: [], vedot: {}, tulos: [] }),
-  nextPhase(s) {
+  nextPhase(s, ctx) {
     const base = () => ({ index: s.i, total: s.q.length, prompt: s.q[s.i].prompt, unit: s.q[s.i].unit });
     if (s.stage === 'guess' && s.arvaukset.length > 1) {
       s.stage = 'bet';
@@ -327,7 +340,14 @@ export const lahin: GameMode<LahinState> = {
     s.stage = 'guess';
     s.arvaukset = [];
     s.vedot = {};
-    return vaihe('guess', { kind: 'l-lahin-guess', ...base(), max: s.q[s.i].max, say: s.q[s.i].prompt }, { input: 'number' });
+    const q = s.q[s.i];
+    const lapset = Object.keys(ctx.players).filter((u) => leiri(ctx, u)?.level === 'kids');
+    const haarukka = lapset.length ? lastenHaarukka(q.answer, q.max, ctx.rng) : null;
+    return vaihe(
+      'guess',
+      { kind: 'l-lahin-guess', ...base(), max: q.max, lapsilla: !!haarukka, say: q.prompt },
+      { input: 'number', ...(haarukka ? { secrets: Object.fromEntries(lapset.map((u) => [u, { haarukka }])) } : {}) },
+    );
   },
   validateInput(s, phase, raw) {
     if (phase.input === 'number') return isInt(raw) && raw >= 0 && raw <= 1e9 ? hyvaksy(raw) : hylkaa('invalid');
@@ -355,8 +375,10 @@ export const lahin: GameMode<LahinState> = {
     }
     return { deltas: {}, teamDeltas };
   },
-  answerKey: bottiavain((s, p, _u, ctx) => {
+  answerKey: bottiavain((s, p, u, ctx) => {
     if (p.name === 'bet') return ctx.rng.next() < 0.4 ? lahimmat(s)[0] : ctx.rng.pick(s.arvaukset).uid;
+    const h = p.secrets?.[u]?.haarukka as [number, number] | undefined;
+    if (h) return Math.round(h[0] + (h[1] - h[0]) * ctx.rng.next());
     return Math.max(0, Math.round(s.q[s.i].answer * (0.5 + ctx.rng.next())));
   }),
 };
