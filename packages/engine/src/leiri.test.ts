@@ -3,8 +3,8 @@ import fc from 'fast-check';
 import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { leiriPerus } from '../../content/src/packs/leiri.ts';
 import {
-  advance, answerKey, arvioMinuutit, arvoIlta, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, onPiirros, mittariPisteet, muotoile, naytetyt, ODOTA, PLAN_TEMPLATES, pura,
-  teamRanking, validateInput, type GameState, type LeiriModeId, type PlanItem, type Player, type QuestionPack,
+  advance, answerKey, arvioMinuutit, arvoIlta, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
+  teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
 
 const pack: QuestionPack = { id: 't', name: 't', language: 'fi', classic: [], estimate: [], bluff: [], leiri: leiriPerus };
@@ -52,8 +52,26 @@ describe('leiripelit', () => {
       });
       expect(g.stage).toBe('podium');
       expect(g.skipped).toEqual([]);
-      for (const x of nahty) if (x.phase?.input) expect(x.phase.durationMs).toBe(0);
+      // ainoa poikkeus: Suurennuslasin kuva loittonee ajassa
+      for (const x of nahty) if (x.phase?.input && x.phase.view.kind !== 'l-suurennus') expect(x.phase.durationMs).toBe(0);
       expect(Object.values(g.teamScores).some((n) => n > 0)).toBe(true);
+    }
+  });
+
+  it('omat leirit: viisi leiriä tai pelkät aikuiset, kaikki pelit menevät läpi', () => {
+    const kokoonpanot: Level[][] = [['kids', 'adults', 'adults', 'kids', 'adults'], ['adults', 'adults'], ['kids', 'kids', 'adults']];
+    for (const tasot of kokoonpanot) {
+      const teams = tasot.map((level, i) => ({ id: `l${i}`, name: `Leiri ${i}`, color: '#fff', level }));
+      const players: Record<string, Player> = {};
+      teams.forEach((tm, i) => { for (let k = 0; k < 2; k++) players[`${tm.id}-${k}`] = { uid: `${tm.id}-${k}`, name: `P${i}${k}`, avatar: 'fox', score: 0, alive: true, connected: true, team: tm.id }; });
+      for (const mode of LEIRIPELIT) {
+        for (let seed = 1; seed <= 4; seed++) {
+          const { g } = loppuun(createGame({ seed, plan: [{ mode, count: 3 }], pack, players, teams }));
+          expect(g.stage, `${mode} ${tasot}`).toBe('podium');
+          expect(g.skipped, `${mode} ${tasot}`).toEqual([]);
+          expect(Object.keys(g.teamScores).sort()).toEqual(teams.map((x) => x.id));
+        }
+      }
     }
   });
 
@@ -219,16 +237,47 @@ describe('pisteet ja säännöt', () => {
     }
   });
 
-  it('suurennuslasi: aikainen oikea lukitus antaa eniten, odottaminen ei maksa muuta', () => {
+  it('suurennuslasi: kuva loittonee ajassa, ja aikaisin lukittu oikea vastaus antaa eniten', () => {
     let g = asti(peli([{ mode: 'suurennus', count: 1 }]), 'l-suurennus');
+    expect(g.phase!.durationMs).toBe(SUURENNUS_MS);
+    expect(expectedResponders(g)).toHaveLength(6);
     const c = (g.modeState as any).q[0].correct;
-    g = laita(g, (u) => (u.startsWith('lapset') ? c : u.startsWith('miehet') ? ODOTA : (c + 1) % 6));
-    expect(expectedResponders(g)).toEqual(['miehet0', 'miehet1']);
-    expect(g.phase!.view.vaihe).toBe(1);
-    g = laita(g, (u) => (u === 'miehet0' ? c : ODOTA));
-    g = laita(g, () => c);
+    const ms: Record<string, number> = { lapset0: 0, lapset1: 0, miehet0: SUURENNUS_MS / 2, miehet1: SUURENNUS_MS, naiset0: 0, naiset1: 0 };
+    g = advance(g, Object.fromEntries(Object.keys(ms).map((u) => [u, { value: u.startsWith('naiset') ? (c + 1) % 6 : c, ms: ms[u] }])));
     expect(g.phase!.view.kind).toBe('l-suurennus-reveal');
-    expect(advance(g).teamScores).toEqual({ lapset: 100, miehet: 70, naiset: 0 });
+    expect(advance(g).teamScores).toEqual({ lapset: 100, miehet: 40, naiset: 0 });
+    expect([0, 3000, 12_000, 24_000, 99_000].map((x) => suurennusPisteet(x, SUURENNUS_MS))).toEqual([100, 90, 60, 20, 20]);
+  });
+
+  it('lähimmäs: lasten haarukka on kapeampi ja sisältää oikean vastauksen', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const g = asti(peli([{ mode: 'lahin', count: 3 }], seed), 'l-lahin-guess');
+      const q = (g.modeState as any).q[(g.modeState as any).i];
+      const h = g.phase!.secrets!.lapset0.haarukka as [number, number];
+      expect(g.phase!.secrets!.miehet0).toBeUndefined();
+      expect(h[0]).toBeLessThanOrEqual(q.answer);
+      expect(h[1]).toBeGreaterThanOrEqual(q.answer);
+      expect(h[1] - h[0]).toBeLessThan(q.max / 2);
+    }
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 1e7 }), fc.integer({ min: 1, max: 1e7 }), fc.integer(), (a, m, seed) => {
+        const max = Math.max(a, m);
+        const [ala, yla] = lastenHaarukka(a, max, createRng({ rngState: seed }));
+        expect(ala).toBeGreaterThanOrEqual(0);
+        expect(ala).toBeLessThanOrEqual(a);
+        expect(yla).toBeGreaterThanOrEqual(a);
+        expect(yla).toBeGreaterThan(ala);
+      }),
+    );
+  });
+
+  it('arvottu ilta: pyydetty määrä eri pelejä, Kummitusmökki viimeisenä', () => {
+    for (const n of [1, 3, 5, 8, 12, 15]) {
+      const p = arvoPelit(n, n * 7);
+      expect(p).toHaveLength(n);
+      expect(new Set(p.map((x) => x.mode)).size).toBe(n);
+      if (n >= 4) expect(p.at(-1)!.mode).toBe('kummitus');
+    }
   });
 
   it('vastausten kirjoitusasu on kaikilla sama', () => {

@@ -17,10 +17,11 @@ import {
   type PlanItem,
   type QuestionPack,
   type TimedInput,
+  type Team,
   type Uid,
-  LEIRIT,
 } from '@halina/engine';
 import { serverClock } from '../lib/hooks.ts';
+import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { lobbyState, paths, reserveCode, ROOM_TTL_MS, type AulaRow, type Komento, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
 import { kuunteleePuhe, puheOn, setPuhe } from '../lib/speech.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
@@ -43,6 +44,8 @@ export interface FreeText {
 
 export interface StartOptions {
   joulu?: boolean;
+  /** leirit nimineen ja tasoineen; vain leirit, joissa on pelaajia */
+  teams?: Team[];
 }
 
 /** Mitä ison näytön näkymät tarvitsevat: toteutuu sekä Firebase-hostilla että demolla. */
@@ -64,6 +67,9 @@ export interface HostLike {
   kick(uid: Uid): Promise<void>;
   start(plan: PlanItem[], pack: QuestionPack, speed?: number, opts?: StartOptions): Promise<void>;
   setTeam(uid: Uid, team: string): Promise<void>;
+  /** leirien itse valitsemat nimet ja tasot */
+  joukkueet: Joukkueet;
+  asetaJoukkue(id: string, row: JoukkueRow): Promise<void>;
   freeTexts(): FreeText[];
   markReviewed(uid: Uid): void;
   hideText(uid: Uid): Promise<void>;
@@ -93,6 +99,7 @@ export class HostController implements HostLike {
   reviewed = new Set<Uid>();
   error: string | null = null;
   vetaja: Uid | null = null;
+  joukkueet: Joukkueet = {};
 
   private vetajaLadattu = false;
   private komentoKuuntelijat = new Set<(k: Komento) => void>();
@@ -212,6 +219,12 @@ export class HostController implements HostLike {
         this.emit();
       }),
     );
+    this.unsubs.push(
+      onValue(ref(this.db, paths.joukkueet(this.code)), (snap) => {
+        this.joukkueet = (snap.val() as Joukkueet | null) ?? {};
+        this.emit();
+      }),
+    );
     // vetäjän komennot: suoritetaan ja poistetaan jonosta
     this.unsubs.push(
       onChildAdded(ref(this.db, paths.ohjaus(this.code)), (snap) => {
@@ -284,7 +297,20 @@ export class HostController implements HostLike {
         if (g) return;
         try {
           const { uid, team } = JSON.parse(k.arvo ?? '') as { uid: Uid; team: string };
-          if (this.roster[uid] && LEIRIT.some((x) => x.id === team)) void this.setTeam(uid, team);
+          if (this.roster[uid] && onVari(team)) void this.setTeam(uid, team);
+        } catch {
+          /* rikkinäinen komento */
+        }
+        return;
+      }
+      case 'joukkue': {
+        try {
+          const { id, nimi, taso } = JSON.parse(k.arvo ?? '') as { id: string } & JoukkueRow;
+          const row: JoukkueRow = {
+            ...(typeof nimi === 'string' && nimi.trim() ? { nimi: nimi.trim().slice(0, 20) } : {}),
+            ...(taso === 'kids' || taso === 'adults' ? { taso } : {}),
+          };
+          if (Object.keys(row).length) void this.asetaJoukkue(id, row);
         } catch {
           /* rikkinäinen komento */
         }
@@ -477,6 +503,10 @@ export class HostController implements HostLike {
     await update(ref(this.db, paths.player(this.code, uid)), { team });
   }
 
+  async asetaJoukkue(id: string, row: JoukkueRow) {
+    if (onVari(id)) await update(ref(this.db, paths.joukkue(this.code, id)), row);
+  }
+
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     const players = Object.fromEntries(
       Object.entries(this.roster).map(([uid, r]) => [
@@ -486,7 +516,7 @@ export class HostController implements HostLike {
     );
     this.pack = pack;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
-    this.game = createGame({ seed, plan, pack, players, speed, joulu: opts.joulu, nahdyt: lueNahdyt() });
+    this.game = createGame({ seed, plan, pack, players, speed, joulu: opts.joulu, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     this.joulu = !!opts.joulu;
     await set(ref(this.db, `${paths.hostOnly(this.code)}/packJson`), JSON.stringify(pack));
     await this.next();

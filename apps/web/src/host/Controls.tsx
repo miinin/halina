@@ -8,6 +8,9 @@ import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { sanottava } from './Stage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
+/** sekunnit palkintokorokkeella ennen paluuta pelin valintaan */
+const PALUU_S = 30;
+
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const [muted, setM] = useState(isMuted());
   const puhe = usePuhe();
@@ -42,6 +45,17 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
   // vetäjä voi pyytää lukemaan uudelleen puhelimesta
   useEffect(() => ctrl.kuuntele?.((k) => k.tyyppi === 'lue' && speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)), [ctrl]);
   const isBluff = s?.input === 'text' || s?.phase === 'choose';
+  // pelin päätyttyä palataan itsestään pelin valintaan, ellei joku halua jäädä katsomaan tuloksia
+  const [paluu, setPaluu] = useState<number | null>(null);
+  useEffect(() => {
+    if (!podium) return setPaluu(null);
+    setPaluu(PALUU_S);
+    const id = setInterval(() => setPaluu((x) => (x === null ? null : x - 1)), 1000);
+    return () => clearInterval(id);
+  }, [podium, s?.stepKey]);
+  useEffect(() => {
+    if (podium && paluu === 0) void ctrl.toLobby();
+  }, [ctrl, podium, paluu]);
 
   return (
     <>
@@ -106,9 +120,20 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
           </Button>
         )}
         {podium && (
-          <Button onClick={() => void ctrl.rematch()} className="text-xl">
-            <Icon.repeat /> {t.host.rematch}
-          </Button>
+          <>
+            <Button onClick={() => void ctrl.toLobby()} className="text-xl">
+              {t.host.seuraavaPeli}
+            </Button>
+            <Button variant="ghost" onClick={() => void ctrl.rematch()}>
+              <Icon.repeat /> {t.host.rematch}
+            </Button>
+            {paluu !== null && paluu > 0 && (
+              <span className="flex items-center gap-2 text-white/75">
+                {t.host.paluu(paluu)}
+                <button type="button" onClick={() => setPaluu(null)} className="rounded-lg bg-white/10 px-2.5 py-1 text-sm font-bold hover:bg-white/20">{t.host.jaaTahan}</button>
+              </span>
+            )}
+          </>
         )}
         <div className="ml-auto flex gap-2">
           {leiri && (
@@ -136,20 +161,22 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
           >
             {muted ? <Icon.mute /> : <Icon.sound />}
           </Button>
-          <Button
-            variant={confirmEnd ? 'danger' : 'ghost'}
-            onClick={() => {
-              if (podium || confirmEnd) {
-                setConfirmEnd(false);
-                void ctrl.toLobby();
-              } else {
-                setConfirmEnd(true);
-                setTimeout(() => setConfirmEnd(false), 4000);
-              }
-            }}
-          >
-            {podium ? t.host.toLobby : confirmEnd ? t.host.confirmEnd : t.host.endGame}
-          </Button>
+          {!podium && (
+            <Button
+              variant={confirmEnd ? 'danger' : 'ghost'}
+              onClick={() => {
+                if (confirmEnd) {
+                  setConfirmEnd(false);
+                  void ctrl.toLobby();
+                } else {
+                  setConfirmEnd(true);
+                  setTimeout(() => setConfirmEnd(false), 4000);
+                }
+              }}
+            >
+              {confirmEnd ? t.host.confirmEnd : t.host.endGame}
+            </Button>
+          )}
         </div>
       </nav>
     </>

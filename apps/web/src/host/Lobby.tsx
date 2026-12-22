@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, korjaaOhjelma, LEIRIT, onLeiripeli, PLAN_TEMPLATES, type PlanItem, type QuestionPack } from '@halina/engine';
+import { isSuspicious, korjaaOhjelma, onLeiripeli, type Level, type PlanItem, type QuestionPack } from '@halina/engine';
 import { BUILTIN_PACKS, leiriPerus, parsePack } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
@@ -12,10 +12,13 @@ import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
 import { setPuhe, usePuhe } from '../lib/speech.ts';
-import { Ikoni } from '../leiri/osat.tsx';
+import { Ikoni, Teltta } from '../leiri/osat.tsx';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
+import { joukkue, kaikkiLeirit, onVari, pelaavat, tasotta, VARIT } from '../lib/joukkueet.ts';
 
 const MIN_TO_START = 2;
+/** Aulaan palatessa valinta on tallessa: saman pelin voi aloittaa heti uudelleen. */
+let muistettu: { plan: PlanItem[]; joulu: boolean } = { plan: [], joulu: false };
 
 /** Vetäjän lähettämä ohjelma: vain tunnetut pelit ja järkevät määrät. */
 function luePlan(arvo: string | undefined): PlanItem[] | null {
@@ -45,12 +48,20 @@ export function Lobby({
   extraSettings?: ReactNode;
   showSpeed?: boolean;
 }) {
-  const [plan, setPlan] = useState<PlanItem[]>(() => PLAN_TEMPLATES[0].plan.map((x) => ({ ...x })));
+  const [plan, setPlanTila] = useState<PlanItem[]>(() => muistettu.plan);
+  const setPlan = (p: PlanItem[]) => {
+    muistettu = { ...muistettu, plan: p };
+    setPlanTila(p);
+  };
   const [packs, setPacks] = useState<QuestionPack[]>(BUILTIN_PACKS);
   const [packId, setPackId] = useState(BUILTIN_PACKS[0].id);
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [speed, setSpeed] = useState(() => Number(new URLSearchParams(location.search).get('speed')) || 1);
-  const [joulu, setJoulu] = useState(false);
+  const [joulu, setJouluTila] = useState(muistettu.joulu);
+  const setJoulu = (j: boolean) => {
+    muistettu = { ...muistettu, joulu: j };
+    setJouluTila(j);
+  };
   const puhe = usePuhe();
   const koko = useKokoNaytto();
   const [nahdyt, setNahdyt] = useState(() => lueNahdyt().length);
@@ -59,10 +70,24 @@ export function Lobby({
   const players = Object.entries(ctrl.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const n = players.length;
   const leiri = plan.some((p) => onLeiripeli(p.mode));
-  const voiko = n >= MIN_TO_START && (!leiri || new Set(players.map(([, p]) => p.team).filter(Boolean)).size > 1);
-  const nappi = n < MIN_TO_START ? t.host.needPlayers(MIN_TO_START) : voiko ? t.host.start : t.host.needTeams;
+  const visa = plan.some((p) => !onLeiripeli(p.mode));
+  const pelaajat = players.map(([, p]) => p);
+  const leirit = pelaavat(ctrl.joukkueet, pelaajat);
+  const puuttuu = tasotta(ctrl.joukkueet, pelaajat);
+  const voiko = n >= MIN_TO_START && plan.length > 0 && (!leiri || (leirit.length > 1 && puuttuu.length === 0));
+  const nappi =
+    n < MIN_TO_START ? t.host.needPlayers(MIN_TO_START)
+    : !plan.length ? t.host.valitsePeli
+    : leiri && leirit.length < 2 ? t.host.needTeams
+    : leiri && puuttuu.length ? t.host.valitseTaso(puuttuu.map((x) => x.name).join(', '))
+    : t.host.start;
   const pack = packs.find((p) => p.id === packId) ?? packs[0];
-  const aloita = () => void ctrl.start(plan, { ...pack, leiri: pack.leiri ?? leiriPerus }, speed, { joulu });
+  const aloita = () => void ctrl.start(plan, { ...pack, leiri: pack.leiri ?? leiriPerus }, speed, { joulu, ...(leiri ? { teams: leirit } : {}) });
+  // pelaajat leireittäin: ensin värien järjestyksessä, sitten leirittömät
+  const ryhmat = [
+    ...VARIT.map((v) => ({ id: v.id as string | null, jasenet: players.filter(([, p]) => p.team === v.id) })).filter((r) => r.jasenet.length),
+    { id: null, jasenet: players.filter(([, p]) => !onVari(p.team)) },
+  ].filter((r) => r.jasenet.length);
   const vetaja = ctrl.vetaja ? ctrl.roster[ctrl.vetaja] : undefined;
 
   // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
@@ -102,17 +127,17 @@ export function Lobby({
   };
 
   return (
-    <div className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[1.2fr_1fr] lg:p-10">
+    <div className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.25} /></div>
       <section className="flex flex-col gap-6">
         {joinPanel ?? (
-        <div className="flex flex-wrap items-center gap-8 lasi p-6">
-          <div className="w-52 shrink-0 overflow-hidden rounded-2xl bg-white p-2" dangerouslySetInnerHTML={{ __html: qr }} aria-label={url} />
+        <div className="flex flex-wrap items-center gap-6 lasi p-6">
+          <div className="w-40 shrink-0 overflow-hidden rounded-2xl bg-white p-2" dangerouslySetInnerHTML={{ __html: qr }} aria-label={url} />
           <div className="min-w-0">
-            <div className="text-xl text-white/70">
-              {t.host.joinAt} <span className="font-bold text-white">{url.replace(/^https?:\/\//, '').replace(/\?.*$/, '')}</span> {t.host.withCode}
+            <div className="text-lg text-white/70">
+              {t.host.joinAt} <span className="font-bold break-all text-white">{url.replace(/^https?:\/\//, '').replace(/\?.*$/, '')}</span> {t.host.withCode}
             </div>
-            <div className="font-display text-[5.5rem] leading-none font-extrabold tracking-[0.1em] text-accent" data-testid="room-code">
+            <div className="font-display text-[4.5rem] leading-none font-extrabold tracking-[0.1em] text-accent" data-testid="room-code">
               {ctrl.code}
             </div>
           </div>
@@ -122,33 +147,55 @@ export function Lobby({
         <div className="flex-1 lasi p-6">
           <h2 className="mb-4 text-2xl font-black">{t.host.players(n)}</h2>
           {n === 0 && <p className="text-xl text-white/60">{t.host.noPlayers}</p>}
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-3">
+            {ryhmat.map((r) => {
+              const l = r.id ? joukkue(r.id, ctrl.joukkueet) : null;
+              const taso = r.id ? ctrl.joukkueet[r.id]?.taso : undefined;
+              return (
+                <div key={r.id ?? '-'} className="rounded-2xl bg-white/6 p-3" style={l ? { boxShadow: `inset 6px 0 0 ${l.color}` } : undefined}>
+                  <div className="mb-2 flex flex-wrap items-center gap-2 pl-2">
+                    {l ? (
+                      <>
+                        <Teltta color={l.color} size={30} />
+                        <span className="text-xl font-extrabold" style={{ color: l.color }}>{l.name}</span>
+                        {isSuspicious(l.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
+                        <span className={`ml-auto flex gap-1 rounded-xl p-1 ${taso ? '' : 'ring-2 ring-accent2'}`}>
+                          {(['kids', 'adults'] as Level[]).map((x) => (
+                            <button key={x} type="button" aria-pressed={taso === x} onClick={() => void ctrl.asetaJoukkue(l.id, { taso: x })} className={`rounded-lg px-3 py-1 text-sm font-bold ${taso === x ? 'bg-paperi text-muste' : 'bg-white/10 hover:bg-white/20'}`}>
+                              {x === 'kids' ? t.host.lapset : t.host.aikuiset}
+                            </button>
+                          ))}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="font-bold text-white/70">{t.host.ilmanLeiria}</span>
+                    )}
+                  </div>
+          <div className="flex flex-wrap gap-2">
             <AnimatePresence>
-              {players.map(([uid, p]) => (
+              {r.jasenet.map(([uid, p]) => (
                 <motion.div
                   key={uid}
                   layout
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0, opacity: 0 }}
-                  className={`group flex items-center gap-2 rounded-2xl bg-white/10 py-2 pr-2 pl-3 ${p.connected === false ? 'opacity-40' : ''}`}
+                  className={`group flex items-center gap-2 rounded-2xl bg-white/10 py-1.5 pr-2 pl-2 ${p.connected === false ? 'opacity-40' : ''}`}
                 >
-                  <Avatar id={p.avatar} name={p.name} />
-                  <span className="text-xl font-bold">{p.name}</span>
-                  {leiri && (
-                    <select
-                      value={p.team ?? ''}
-                      onChange={(e) => void ctrl.setTeam(uid, e.target.value)}
-                      aria-label={`${t.host.team}: ${p.name}`}
-                      className="rounded-lg px-2 py-1 font-bold text-ink"
-                      style={{ background: LEIRIT.find((x) => x.id === p.team)?.color ?? '#9fb3b6' }}
-                    >
-                      <option value="" disabled>{t.host.team}…</option>
-                      {LEIRIT.map((x) => (
-                        <option key={x.id} value={x.id}>{x.name}</option>
-                      ))}
-                    </select>
-                  )}
+                  <Avatar id={p.avatar} name={p.name} size="sm" />
+                  <span className="text-lg font-bold">{p.name}</span>
+                  <select
+                    value={onVari(p.team) ? p.team : ''}
+                    onChange={(e) => void ctrl.setTeam(uid, e.target.value)}
+                    aria-label={`${t.host.team}: ${p.name}`}
+                    className="max-w-32 rounded-lg px-1.5 py-1 text-sm font-bold text-ink"
+                    style={{ background: VARIT.find((x) => x.id === p.team)?.color ?? '#9fb3b6' }}
+                  >
+                    <option value="" disabled>{t.host.team}…</option>
+                    {kaikkiLeirit(ctrl.joukkueet).map((x) => (
+                      <option key={x.id} value={x.id}>{x.name}</option>
+                    ))}
+                  </select>
                   {isSuspicious(p.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
                   {ctrl.asetaVetaja && (uid === ctrl.vetaja ? (
                     <span title={t.host.vetaja} aria-label={t.host.vetaja} className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-ink"><Ikoni n="crown" className="h-6 w-6" /></span>
@@ -169,35 +216,46 @@ export function Lobby({
               ))}
             </AnimatePresence>
           </div>
-          {ctrl.asetaVetaja && <p className="mt-4 text-white/75">{vetaja ? t.host.vetajaOn(vetaja.name) : t.host.vetajaEi}</p>}
+                </div>
+              );
+            })}
+          </div>
+          {ryhmat.some((r) => r.id) && <p className="mt-3 text-white/75">{t.host.tasoOhje}</p>}
+          {ctrl.asetaVetaja && <p className="mt-2 text-white/75">{vetaja ? t.host.vetajaOn(vetaja.name) : t.host.vetajaEi}</p>}
         </div>
       </section>
 
       <section className="flex flex-col gap-5 lasi p-6">
         <h2 className="text-2xl font-black">{t.host.plan}</h2>
-        <Kokoelma plan={plan} setPlan={setPlan} pelaajia={n} />
+        <Kokoelma plan={plan} setPlan={setPlan} pelaajia={n} leirit={leirit} />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="font-bold" htmlFor="pack">
-            {t.host.pack}
-          </label>
-          <select id="pack" value={packId} onChange={(e) => setPackId(e.target.value)} className="rounded-lg bg-ink2 px-3 py-2">
-            {packs.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} ({p.classic.length + p.estimate.length + p.bluff.length})
-              </option>
-            ))}
-          </select>
-          <label className="cursor-pointer rounded-lg bg-white/10 px-3 py-2 text-sm font-bold hover:bg-white/20">
-            {t.host.importJson}
-            <input
-              type="file"
-              accept="application/json,.json"
-              className="hidden"
-              onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])}
-            />
-          </label>
-        </div>
+        {/* vain visapeleillä ilman leirejä on kysymyspaketti; valinta näkyy, kun paketteja on useampi */}
+        {visa && (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-bold">{t.host.pack}:</span>
+            {packs.length > 1 ? (
+              <select id="pack" aria-label={t.host.pack} value={packId} onChange={(e) => setPackId(e.target.value)} className="rounded-lg bg-ink2 px-3 py-2">
+                {packs.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.classic.length + p.estimate.length + p.bluff.length})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span>{pack.name}</span>
+            )}
+            <label className="cursor-pointer rounded-lg bg-white/10 px-3 py-2 text-sm font-bold hover:bg-white/20">
+              {t.host.importJson}
+              <input
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])}
+              />
+            </label>
+            <span className="basis-full text-sm text-white/70">{t.host.packInfo}</span>
+          </div>
+        )}
         {importMsg && <p className={`text-sm ${importMsg.ok ? 'text-good' : 'text-bad'}`}>{importMsg.text}</p>}
 
         {leiri && (
@@ -237,7 +295,8 @@ export function Lobby({
           </label>
         )}
 
-        <div className="mt-auto">
+        {/* aloitusnappi pysyy näkyvissä, vaikka pelilista olisi pitkä */}
+        <div className="sticky bottom-4 z-10 mt-auto rounded-2xl bg-ink2 shadow-[0_-12px_30px_rgba(0,0,0,.35)]">
           <Button
             className="w-full text-2xl"
             disabled={!voiko || plan.length === 0}

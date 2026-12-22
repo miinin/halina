@@ -26,7 +26,8 @@ test('Pikailta pelataan alusta palkintokorokkeelle', async ({ browser }) => {
   await players[0].reload();
   await expect(players[0].getByText('Olet mukana!')).toBeVisible();
 
-  await host.getByRole('button', { name: /Pikailta/ }).click();
+  await host.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
+  await host.getByRole('button', { name: /Pikailta/ }).click({ timeout: 10_000 });
   await host.getByTestId('speed').selectOption('0.1');
   await host.getByRole('button', { name: 'Aloita peli' }).click();
 

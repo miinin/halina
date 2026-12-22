@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { LEIRIT, normalizeText, onLeiripeli, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
+import { normalizeText, onLeiripeli, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { Ikoni, Ilotulitus, Teltta } from '../leiri/osat.tsx';
 import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
@@ -10,6 +10,8 @@ import { Icon, Sym } from '../components/icons.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
 import { Avatar, Button, Delta, OptionTile, PlayerChip, Pop, TimerBar } from '../components/ui.tsx';
 import { VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
+import { OmaLeiri } from './OmaLeiri.tsx';
+import { joukkue, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 
 type V = Record<string, any>;
 
@@ -37,7 +39,13 @@ export function PlayerScreen({
   vastanneet,
   yhteysPoikki = false,
   vaihdaLeiri,
+  joukkueet,
+  muokkaaLeiria,
 }: {
+  /** leirien nimet ja tasot (aulassa) */
+  joukkueet?: Joukkueet | null;
+  /** oman leirin nimen tai tason muutos */
+  muokkaaLeiria?: (row: JoukkueRow) => void;
   uid: string;
   code: string;
   me: PlayerRow;
@@ -68,11 +76,12 @@ export function PlayerScreen({
   }, [clock]);
   const step = state.stepKey;
   const { view, audience, teams } = parsePhase(state);
-  const oma = teams?.find((x) => x.id === me.team);
+  // pelissä leiri tulee pelin tilasta, aulassa leirien omista asetuksista
+  const oma = teams?.find((x) => x.id === me.team) ?? (!teams && onVari(me.team) && joukkueet !== undefined ? joukkue(me.team, joukkueet) : undefined);
   const remaining = state.paused ? state.remainingMs : Math.max(0, state.deadline - now);
   const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
-  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, vaihdaLeiri };
+  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, vaihdaLeiri, joukkueet, muokkaaLeiria };
   // vastattuaan näkee, keitä vielä odotetaan
   const odotettavat = vastanneet && state.input && sent !== undefined && sent !== null
     ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience)
@@ -95,7 +104,7 @@ export function PlayerScreen({
   return (
     <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col" style={iso ? { zoom: 1.15 } : undefined}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
-      <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
+      <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 matala:py-1.5 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
         {oma ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
         <div className="min-w-0 flex-1">
           <div className="truncate font-bold">{me.name}</div>
@@ -144,7 +153,8 @@ export function PlayerScreen({
           <TimerBar remainingMs={remaining} durationMs={state.durationMs} paused={state.paused} />
         </div>
       )}
-      <main className={`flex flex-1 flex-col gap-4 px-4 py-4 ${palkki ? 'pb-24' : ''}`}>
+      {/* --alapalkki: vetäjän palkin mitattu korkeus, jotta sisältö ja tarttuvat napit eivät jää sen alle */}
+      <main className={`flex flex-1 flex-col gap-4 px-4 py-4 matala:gap-2.5 matala:py-2.5 ${palkki ? '!pb-[calc(var(--alapalkki,5rem)+0.75rem)]' : ''}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -152,10 +162,10 @@ export function PlayerScreen({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}
             transition={{ duration: 0.2 }}
-            className="flex flex-1 flex-col gap-4"
+            className="flex flex-1 flex-col gap-4 matala:gap-2.5"
           >
             {view.kind === 'lobby' && vetaja ? (
-              <VetajaAula ohjaus={vetaja} uid={uid} players={players} />
+              <VetajaAula ohjaus={vetaja} uid={uid} players={players} joukkueet={joukkueet} omaLeiri={vaihdaLeiri && muokkaaLeiria ? <OmaLeiri me={me} players={players} joukkueet={joukkueet} vaihdaLeiri={vaihdaLeiri} muokkaa={muokkaaLeiria} /> : null} />
             ) : String(view.kind).startsWith('l-') ? (
               <LeiriPlayer
                 uid={uid}
@@ -202,6 +212,8 @@ interface Ctx {
   audience: Audience;
   vetajaNimi?: string;
   vaihdaLeiri?: (team: string) => void;
+  joukkueet?: Joukkueet | null;
+  muokkaaLeiria?: (row: JoukkueRow) => void;
 }
 
 function Big({ children }: { children: ReactNode }) {
@@ -226,29 +238,14 @@ function PhaseBody(ctx: Ctx) {
     case 'lobby':
       return (
         <Big>
-          <Pop>
+          <Pop className="matala:hidden">
             <Avatar id={me.avatar} name={me.name} size="xl" />
           </Pop>
           <div className="text-3xl font-black">{t.play.joined}</div>
           <div className="text-lg font-normal text-white/70">{ctx.vetajaNimi ? t.vetaja.joku(ctx.vetajaNimi) : t.play.waitStart}</div>
-          {ctx.vaihdaLeiri && (
-            <div className="mt-2 flex w-full flex-col gap-2">
-              <div className="text-sm font-semibold text-white/70">{t.play.vaihdaLeiri}</div>
-              <div className="grid grid-cols-3 gap-2">
-                {LEIRIT.map((x) => (
-                  <button
-                    key={x.id}
-                    type="button"
-                    aria-pressed={me.team === x.id}
-                    onClick={() => ctx.vaihdaLeiri!(x.id)}
-                    className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border-4 bg-white/10 text-base font-bold ${me.team === x.id ? '' : 'border-transparent'}`}
-                    style={me.team === x.id ? { borderColor: x.color } : undefined}
-                  >
-                    <Teltta color={x.color} size={28} />
-                    {x.name}
-                  </button>
-                ))}
-              </div>
+          {ctx.vaihdaLeiri && ctx.muokkaaLeiria && (
+            <div className="mt-2 w-full">
+              <OmaLeiri me={me} players={ctx.players} joukkueet={ctx.joukkueet} vaihdaLeiri={ctx.vaihdaLeiri} muokkaa={ctx.muokkaaLeiria} />
             </div>
           )}
         </Big>

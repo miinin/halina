@@ -23,6 +23,7 @@ import {
 import type { FreeText, HostLike, RawInput, StartOptions } from '../host/controller.ts';
 import { AVATAR_IDS, lobbyState, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
+import type { JoukkueRow, Joukkueet } from '../lib/joukkueet.ts';
 
 export const ME = 'me';
 const BOT_NAMES = ['Botti Aino', 'Botti Eetu', 'Botti Siiri', 'Botti Onni', 'Botti Venla', 'Botti Leevi', 'Botti Helmi', 'Botti Topi'];
@@ -38,6 +39,7 @@ export class DemoController implements HostLike {
   kicked = new Set<Uid>();
   game: GameState | null = null;
   roster: Record<Uid, PlayerRow> = {};
+  joukkueet: Joukkueet = {};
   inputs: Record<Uid, RawInput> = {};
   state: StateRow | null = lobbyState();
   reviewed = new Set<Uid>();
@@ -289,6 +291,11 @@ export class DemoController implements HostLike {
     if (cur) this.upsertPlayer(uid, { name: cur.name, avatar: cur.avatar, team }, cur.connected !== false);
   }
 
+  async asetaJoukkue(id: string, row: JoukkueRow) {
+    this.joukkueet = { ...this.joukkueet, [id]: { ...this.joukkueet[id], ...row } };
+    this.emit();
+  }
+
   secretFor(uid: Uid): Record<string, unknown> | null {
     return this.game?.phase?.secrets?.[uid] ?? null;
   }
@@ -296,7 +303,7 @@ export class DemoController implements HostLike {
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     this.pack = pack;
     this.joulu = !!opts.joulu;
-    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, joulu: opts.joulu, nahdyt: lueNahdyt() });
+    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, joulu: opts.joulu, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 

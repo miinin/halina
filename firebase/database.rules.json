@@ -26,6 +26,16 @@
             "$other": { ".validate": false }
           }
         },
+        "joukkueet": {
+          ".read": "auth != null",
+          "$tid": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid + '/team').val() === $tid && !root.child('rooms/' + $code + '/kicked/' + auth.uid).exists()",
+            ".validate": "$tid.matches(/^[a-z]{1,16}$/)",
+            "nimi": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+            "taso": { ".validate": "newData.val() === 'kids' || newData.val() === 'adults'" },
+            "$other": { ".validate": false }
+          }
+        },
         "players": {
           ".read": "auth != null",
           "$uid": {

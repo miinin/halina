@@ -24,11 +24,11 @@ export interface LeiriCtx {
 
 const Iso = ({ children }: { children: ReactNode }) => <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center text-2xl font-bold">{children}</div>;
 /** Tilannetta kuvaava iso merkki. */
-const Merkki = ({ n }: { n: string }) => <span className="kortti grid h-28 w-28 place-items-center !rounded-full"><Ikoni n={n} className="h-16 w-16" /></span>;
+const Merkki = ({ n }: { n: string }) => <span className="kortti grid h-28 w-28 place-items-center !rounded-full matala:h-20 matala:w-20"><Ikoni n={n} className="h-16 w-16 matala:h-12 matala:w-12" /></span>;
 const Kehote = ({ children }: { children: ReactNode }) => <h2 className="text-center text-xl leading-tight font-black text-balance">{children}</h2>;
 /** Laite lukee tekstin ääneen: lapsille, jotka eivät vielä lue. */
 const Kuuntele = ({ text }: { text: string }) => (
-  <button type="button" onClick={() => speak(text, true)} className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-semibold">
+  <button type="button" onClick={() => speak(text, true)} className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-semibold matala:min-h-9 matala:text-sm">
     <Icon.sound /> Kuuntele
   </button>
 );
@@ -36,7 +36,7 @@ const Kuuntele = ({ text }: { text: string }) => (
 /** Leiripelien puhelinnäkymä. Kaikki toimii ilman kirjoittamista, kun leiri on lasten. */
 export function LeiriPlayer(c: LeiriCtx) {
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4 matala:gap-2.5">
       <Vaihe {...c} />
       {c.error && <p className="rounded-xl bg-bad/25 p-3 text-center font-bold">{c.error}</p>}
       {c.minun && c.sent !== undefined && c.sent !== null && !c.error && <p className="text-center font-semibold text-good">Lähetetty. Voitte vielä vaihtaa.</p>}
@@ -46,10 +46,10 @@ export function LeiriPlayer(c: LeiriCtx) {
 
 function Kuvanapit({ c, options, pics, cols = 2 }: { c: LeiriCtx; options: string[]; pics?: string[]; cols?: 1 | 2 }) {
   return (
-    <div className={`grid flex-1 content-center gap-3 ${cols === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+    <div className={`grid flex-1 content-center gap-3 matala:gap-2 ${cols === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
       {options.map((o, i) => (
-        <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className={pics ? 'min-h-28 flex-col' : 'min-h-16'}>
-          {pics && <Ikoni n={pics[i]} className="h-16 w-16" />}
+        <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className={pics ? 'min-h-28 flex-col matala:min-h-16 matala:flex-row matala:!gap-2 matala:!px-2 matala:text-left matala:!text-base' : 'min-h-16 matala:min-h-12'}>
+          {pics && <Ikoni n={pics[i]} className="h-16 w-16 shrink-0 matala:h-9 matala:w-9" />}
           <span>{o}</span>
         </Nappi>
       ))}
@@ -105,23 +105,29 @@ function Tekstikentta({ c, max, vihje, muotoile = false }: { c: LeiriCtx; max: n
 }
 
 function Numero({ c }: { c: LeiriCtx }) {
-  const max = c.view.max as number;
-  const [n, setN] = useState(typeof c.sent === 'number' ? c.sent : Math.round(max / 2));
-  const aseta = (x: number) => setN(Math.max(0, Math.min(1e9, Math.round(x) || 0)));
-  const askel = max >= 1000 ? [1, 10, 100] : [1, 10];
+  // lapsilla on kapeampi haarukka: arvaus tehdään sen sisältä
+  const haarukka = c.secret?.haarukka as [number, number] | undefined;
+  const min = haarukka?.[0] ?? 0;
+  const max = haarukka?.[1] ?? (c.view.max as number);
+  const [n, setN] = useState(typeof c.sent === 'number' ? c.sent : Math.round((min + max) / 2));
+  const aseta = (x: number) => setN(Math.max(min, Math.min(haarukka ? max : 1e9, Math.round(x) || 0)));
+  const vali = max - min;
+  const askel = vali >= 1000 ? [1, 10, 100] : vali >= 40 ? [1, 10] : [1];
   return (
-    <div className="flex flex-1 flex-col justify-center gap-5">
+    <div className="flex flex-1 flex-col justify-center gap-5 matala:gap-2.5">
       <Kehote>{c.view.prompt}</Kehote>
       <Kuuntele text={c.view.prompt} />
       {/* pitkä yksikkö rivittyy luvun alle eikä työnny ruudun yli */}
       <label className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-2xl font-bold">
+        {/* lapset valitsevat liukusäätimellä ja napeilla: kirjoittaessa luku ei saa hyppiä rajoille */}
         <input
-          type="number" inputMode="numeric" min={0} value={n} disabled={!c.canAnswer} onChange={(e) => aseta(Number(e.target.value))} aria-label="Arvaus"
-          className="h-20 w-44 rounded-xl bg-paperi text-center font-display text-4xl font-extrabold text-muste shadow-xl"
+          type="number" inputMode="numeric" min={min} value={n} disabled={!c.canAnswer} readOnly={!!haarukka} onChange={(e) => aseta(Number(e.target.value))} aria-label="Arvaus"
+          className="h-20 w-44 max-w-full rounded-xl bg-paperi text-center font-display text-4xl font-extrabold text-muste shadow-xl matala:h-14 matala:text-3xl"
         />
         <span className="min-w-0 break-words">{c.view.unit}</span>
       </label>
-      <input type="range" min={0} max={max} value={Math.min(n, max)} disabled={!c.canAnswer} onChange={(e) => aseta(Number(e.target.value))} aria-label="Säädä arvausta" className="h-12 w-full accent-[var(--color-accent)]" />
+      {haarukka && <p className="text-center text-lg font-semibold">Luku on välillä {min.toLocaleString('fi-FI')}–{max.toLocaleString('fi-FI')}</p>}
+      <input type="range" min={min} max={max} value={Math.max(min, Math.min(n, max))} disabled={!c.canAnswer} onChange={(e) => aseta(Number(e.target.value))} aria-label="Säädä arvausta" className="h-12 w-full accent-[var(--color-accent)] matala:h-9" />
       {/* kuusi nappia ei mahdu kapeaan puhelimeen yhdelle riville: miinukset ja plussat omille riveilleen */}
       <div className={askel.length > 2 ? 'grid grid-cols-3 gap-2' : 'flex justify-center gap-2'}>
         {[...askel.map((a) => -a).reverse(), ...askel].map((a) => (
@@ -139,14 +145,15 @@ function Karttavastaus({ c }: { c: LeiriCtx }) {
   const color = leiritOf(c.teams)[c.me.team ?? '']?.color ?? '#fff';
   const alueet = c.secret?.alueet as [number, number][] | undefined;
   const map = c.view.map as string;
-  const pysty = map === 'suomi' ? `mx-auto ${alueet ? 'h-[20rem]' : 'h-[24rem]'}` : 'w-full';
+  // Suomen kartta on pystymallinen: korkeus sovitetaan ruutuun, jotta napit jäävät näkyviin
+  const pysty = map === 'suomi' ? `mx-auto ${alueet ? 'h-[clamp(10rem,calc(100dvh-26rem),20rem)]' : 'h-[clamp(11rem,calc(100dvh-21rem),24rem)]'}` : 'w-full';
   if (alueet) {
     const varit = ['#ffb931', '#ff7f95', '#58cbe0'];
     return (
-      <div className="flex flex-1 flex-col justify-center gap-3">
-        <Ikoni n={c.view.pic} className="mx-auto h-14 w-14" />
+      <div className="flex flex-1 flex-col justify-center gap-3 matala:gap-2">
+        <Ikoni n={c.view.pic} className="mx-auto h-14 w-14 matala:h-9 matala:w-9" />
         <Kehote>Missä on {c.view.name}?</Kehote>
-        <p className="text-center text-lg">{c.view.hint}</p>
+        <p className="text-center text-lg matala:text-base matala:leading-snug">{c.view.hint}</p>
         <Kuuntele text={`Missä on ${c.view.name}? ${c.view.hint}`} />
         <Kartta map={map} className={pysty}>
           {alueet.map((a, i) => {
@@ -170,10 +177,10 @@ function Karttavastaus({ c }: { c: LeiriCtx }) {
     );
   }
   return (
-    <div className="flex flex-1 flex-col justify-center gap-3">
-      <Ikoni n={c.view.pic} className="mx-auto h-14 w-14" />
+    <div className="flex flex-1 flex-col justify-center gap-3 matala:gap-2">
+      <Ikoni n={c.view.pic} className="mx-auto h-14 w-14 matala:h-9 matala:w-9" />
       <Kehote>Missä on {c.view.name}?</Kehote>
-      <p className="text-center text-white/75">Napauttakaa karttaa. Tarkentakaa plussalla.</p>
+      <p className="text-center text-white/75 matala:text-sm">Napauttakaa karttaa. Tarkentakaa plussalla.</p>
       <Kartta map={map} zoom={zoom} center={at} onPick={c.canAnswer ? setAt : undefined} className={pysty}>
         {at && <Nasta map={map} at={at} color={color} r={(map === 'suomi' ? 22 : 26) / zoom} />}
       </Kartta>
@@ -194,21 +201,24 @@ function Yhdista({ c }: { c: LeiriCtx }) {
   const k = kuvat.find((x) => x.id === d);
   const x = tekstit.find((y) => y.id === s);
   return (
-    <div className="flex flex-col gap-3">
-      {k && x && <Paita kuva={k.kuva} text={x.text} className="mx-auto h-56" />}
-      <div className="grid grid-cols-3 gap-2">
+    <div className="flex flex-col gap-3 matala:gap-2">
+      {k && x && <Paita kuva={k.kuva} text={x.text} className="mx-auto h-[clamp(7rem,24dvh,14rem)]" />}
+      <div className="grid grid-cols-4 gap-2">
         {kuvat.map((y) => (
           <button key={y.id} type="button" aria-label="Kuva" aria-pressed={d === y.id} onClick={() => setD(y.id)} className={`rounded-xl ${d === y.id ? 'ring-4 ring-accent' : ''}`}>
             <Piirros kuva={y.kuva} className="w-full" />
           </button>
         ))}
       </div>
-      <div className="grid gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {tekstit.map((y) => (
-          <Nappi key={y.id} valittu={s === y.id} onClick={() => { setS(y.id); if (leiritOf(c.teams)[c.me.team ?? '']?.level === 'kids') speak(y.text, true); }}>{y.text}</Nappi>
+          <Nappi key={y.id} valittu={s === y.id} className="min-h-12 !px-2 !text-base" onClick={() => { setS(y.id); if (leiritOf(c.teams)[c.me.team ?? '']?.level === 'kids') speak(y.text, true); }}>{y.text}</Nappi>
         ))}
       </div>
-      <Nappi paa disabled={!c.canAnswer || !d || !s} onClick={() => c.send({ d, s })}>Tämä paita!</Nappi>
+      {/* valintoja voi olla paljon: tallennusnappi pysyy aina näkyvissä ruudun alareunassa */}
+      <div className="sticky bottom-[var(--alapalkki,0px)] -mx-1 bg-gradient-to-t from-black/60 to-transparent px-1 pt-3 pb-1">
+        <Nappi paa disabled={!c.canAnswer || !d || !s} onClick={() => c.send({ d, s })} className="w-full">Tämä paita!</Nappi>
+      </div>
     </div>
   );
 }
@@ -217,8 +227,8 @@ function Mittariarvaus({ c }: { c: LeiriCtx }) {
   const [n, setN] = useState(typeof c.sent === 'number' ? c.sent : 50);
   const color = leiritOf(c.teams)[c.me.team ?? '']?.color ?? '#fff';
   return (
-    <div className="flex flex-1 flex-col justify-center gap-6">
-      <div className="kortti p-5 text-center text-2xl font-extrabold">{c.view.vihje || 'Kuunnelkaa vihje!'}</div>
+    <div className="flex flex-1 flex-col justify-center gap-6 matala:gap-3">
+      <div className="kortti p-5 text-center text-2xl font-extrabold matala:p-3 matala:text-xl">{c.view.vihje || 'Kuunnelkaa vihje!'}</div>
       <Kuuntele text={`${c.view.vihje ? `Vihje on ${c.view.vihje}. ` : ''}Onko se lähempänä: ${c.view.ala} vai ${c.view.yla}?`} />
       <Mittari ala={c.view.ala} yla={c.view.yla} viisarit={[{ n, color }]} />
       <input type="range" min={0} max={100} value={n} disabled={!c.canAnswer} onChange={(e) => setN(Number(e.target.value))} aria-label="Siirrä merkkiä" className="h-14 w-full accent-[var(--color-accent)]" />
@@ -233,8 +243,8 @@ function Keskitie({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const color = leiritOf(c.teams)[c.me.team ?? '']?.color ?? '#fff';
   const v = c.view;
   return (
-    <div className="flex flex-1 flex-col justify-center gap-4">
-      <div className="kortti flex items-center justify-center gap-4 p-4 text-2xl font-extrabold"><Ikoni n={v.esine.e} className="h-14 w-14" />{v.esine.n}</div>
+    <div className="flex flex-1 flex-col justify-center gap-4 matala:gap-2.5">
+      <div className="kortti flex items-center justify-center gap-4 p-4 text-2xl font-extrabold matala:p-2.5 matala:text-xl"><Ikoni n={v.esine.e} className="h-14 w-14 matala:h-10 matala:w-10" />{v.esine.n}</div>
       {lapsi && <Kuuntele text={`${v.esine.n}. Onko se enemmän ${v.ala} vai ${v.yla}?`} />}
       <Mittari ala={v.ala} yla={v.yla} viisarit={[{ n, color }]} />
       <input type="range" min={0} max={100} value={n} disabled={!c.canAnswer} onChange={(e) => setN(Number(e.target.value))} aria-label="Siirrä merkkiä" className="h-14 w-full accent-[var(--color-accent)]" />
@@ -259,7 +269,7 @@ function Koe({ c }: { c: LeiriCtx }) {
       <Kehote>{v.laji === 'arkku' ? 'Missä arkussa kummitus on?' : 'Missä ikkunassa kummitus ei käynyt?'}</Kehote>
       <div className="grid grid-cols-4 gap-2">
         {['A', 'B', 'C', 'D'].map((x, i) => (
-          <Nappi key={x} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-32 flex-col !px-1">
+          <Nappi key={x} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-32 flex-col !px-1 matala:min-h-24">
             <Ikoni n={v.laji === 'arkku' ? 'locked-chest' : 'window'} className="h-14 w-14" /><span className="text-2xl">{x}</span>
           </Nappi>
         ))}
@@ -274,7 +284,7 @@ function Vaihe(c: LeiriCtx) {
   const oma = leirit[me.team ?? ''];
   const lapsi = oma?.level === 'kids';
   const katso = <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
-  const odota = <Iso><Merkki n="hourglass" />{v.star && v.star !== me.team ? `Vuorossa ${leirit[v.star]?.name.toLowerCase()}` : 'Nyt on toisen laitteen vuoro'}</Iso>;
+  const odota = <Iso><Merkki n="hourglass" />{v.star && v.star !== me.team ? `Vuorossa: ${leirit[v.star]?.name}` : 'Nyt on toisen laitteen vuoro'}</Iso>;
 
   if (v.tulos) {
     const r = (v.tulos as { team: string; points: number; note?: string }[]).find((x) => x.team === me.team);
@@ -314,13 +324,12 @@ function Vaihe(c: LeiriCtx) {
           <Kehote>Mikä kuvassa on?</Kehote>
           <div className="grid grid-cols-2 gap-2">
             {o.map((x, i) => (
-              <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-24 flex-col !gap-1">
-                <Ikoni n={x.e} className="h-12 w-12" /><span>{x.n}</span>
+              <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-24 flex-col !gap-1 matala:min-h-16 matala:flex-row matala:!gap-2 matala:!px-2 matala:!text-base">
+                <Ikoni n={x.e} className="h-12 w-12 shrink-0 matala:h-9 matala:w-9" /><span>{x.n}</span>
               </Nappi>
             ))}
           </div>
-          {!v.vika && <Nappi paa disabled={!c.canAnswer} valittu={c.sent === -1} onClick={() => c.send(-1)}>Odotetaan, näytä enemmän</Nappi>}
-          <p className="text-center text-sm text-white/70">Oikeasta saa nyt {v.pisteet} pistettä.</p>
+          <p className="text-center text-sm text-white/80">Katsokaa kuvaa televisiosta. Mitä aiemmin lukitset oikean vastauksen, sitä enemmän pisteitä.</p>
         </>
       );
     }
@@ -387,9 +396,9 @@ function Vaihe(c: LeiriCtx) {
       if (!c.minun || !secret) return <Iso><Merkki n="paint-brush" />Auttakaa piirtäjää!</Iso>;
       return (
         <>
-          <div className="rounded-xl bg-accent p-3 text-center text-ink">
-            <div className="text-sm font-semibold">Piirtäkää salaa</div>
-            <div className="flex items-center justify-center gap-3 text-2xl font-black"><Ikoni n={secret.pic} /> {secret.title}</div>
+          <div className="rounded-xl bg-accent p-3 text-center text-ink matala:px-2 matala:py-1.5">
+            <div className="text-sm font-semibold matala:text-xs">Piirtäkää salaa</div>
+            <div className="flex items-center justify-center gap-3 text-2xl font-black leading-tight matala:text-xl"><Ikoni n={secret.pic} className="h-10 w-10 shrink-0 matala:h-8 matala:w-8" /> {secret.title}</div>
           </div>
           {lapsi && <Kuuntele text={secret.title} />}
           <Piirtoalusta onSend={c.send} disabled={!c.canAnswer} sent={c.sent != null} />
@@ -404,7 +413,7 @@ function Vaihe(c: LeiriCtx) {
           {v.kind === 'l-lause-vote' && players[v.uid]?.team === me.team && <p className="rounded-xl bg-white/10 p-2 text-center text-sm">Arvatkaa tekin! Oma leiri ei saa tästä pisteitä, mutta näette, tunnetteko omanne.</p>}
           {v.kind === 'l-lause-vote' && <p className="text-center text-lg"><Lause prompt={v.prompt} /></p>}
           {lapsi && <Kuuntele text={(v.options as { text: string }[]).map((o) => o.text).join('. ')} />}
-          <div className="grid gap-3">
+          <div className="grid gap-3 matala:gap-2">
             {(v.options as { id: string; text: string }[]).map((o) => {
               const own = (secret?.omat as string[] | undefined)?.includes(o.id);
               return (
@@ -448,7 +457,7 @@ function Vaihe(c: LeiriCtx) {
       if (!c.minun || !secret) return <Iso><Merkki n="think" />{players[v.uid]?.name} keksii vihjettä</Iso>;
       return (
         <>
-          <p className="rounded-xl bg-accent p-3 text-center text-lg font-bold text-muste">Salainen kohta on valkoisen viivan kohdalla</p>
+          <p className="rounded-xl bg-accent p-3 text-center text-lg font-bold text-muste matala:p-2 matala:text-base">Salainen kohta on valkoisen viivan kohdalla</p>
           <Mittari ala={v.ala} yla={v.yla} kohta={secret.kohta} />
           <Kehote>Mikä asia sopii juuri tähän kohtaan?</Kehote>
           {lapsi && <Kuuntele text={`Toinen pää on ${v.ala}. Toinen pää on ${v.yla}. Mikä asia sopii valkoisen viivan kohdalle?`} />}
@@ -483,12 +492,12 @@ function Vaihe(c: LeiriCtx) {
       return (
         <>
           <Kehote>Minkä paidan ottaisitte?</Kehote>
-          <div className="grid gap-3">
+          <div className="grid gap-3 matala:grid-cols-2 matala:gap-2">
             {(v.paidat as { id: string; kuva: string; text: string }[]).map((p, i) => {
               const own = (secret?.omat as string[] | undefined)?.includes(p.id);
               return (
-                <Nappi key={p.id} disabled={!c.canAnswer || own} valittu={c.sent === p.id} onClick={() => c.send(p.id)}>
-                  <Paita kuva={p.kuva} text={p.text} n={i} className="h-28" />
+                <Nappi key={p.id} disabled={!c.canAnswer || own} valittu={c.sent === p.id} onClick={() => c.send(p.id)} className="matala:flex-col matala:!gap-1 matala:!px-1 matala:!py-1.5 matala:!text-sm">
+                  <Paita kuva={p.kuva} text={p.text} n={i} className="h-28 shrink-0 matala:h-20" />
                   <span className="flex-1">{p.text}{own && <span className="block text-sm font-normal">teidän oma</span>}</span>
                 </Nappi>
               );
@@ -501,9 +510,9 @@ function Vaihe(c: LeiriCtx) {
       if (!c.minun || !secret) return v.star === me.team ? <Iso><Merkki n="drama-masks" />Auttakaa näyttelijää!</Iso> : <Iso><Merkki n="public-speaker" />Arvatkaa ääneen!</Iso>;
       return (
         <>
-          <div className="kortti p-5 text-center">
-            <Ikoni n={secret.pic} className="mx-auto h-28 w-28" />
-            <div className="text-2xl font-black">{secret.text}</div>
+          <div className="kortti p-5 text-center matala:flex matala:items-center matala:gap-3 matala:p-2.5 matala:text-left">
+            <Ikoni n={secret.pic} className="mx-auto h-28 w-28 shrink-0 matala:mx-0 matala:h-14 matala:w-14" />
+            <div className="text-2xl font-black matala:text-xl">{secret.text}</div>
             {secret.istuen && <div className="text-sm">Voi esittää istuen</div>}
           </div>
           {lapsi && <Kuuntele text={secret.text} />}
@@ -524,8 +533,8 @@ function Vaihe(c: LeiriCtx) {
       if (!secret) return katso;
       return (
         <>
-          <div className={`rounded-2xl p-6 text-center text-muste shadow-xl ${secret.huijari ? 'bg-accent2' : 'bg-paperi'}`}>
-            <Ikoni n={secret.huijari ? 'spy' : secret.pic} className="mx-auto h-28 w-28" />
+          <div className={`rounded-2xl p-6 text-center text-muste shadow-xl matala:p-3 ${secret.huijari ? 'bg-accent2' : 'bg-paperi'}`}>
+            <Ikoni n={secret.huijari ? 'spy' : secret.pic} className="mx-auto h-28 w-28 matala:h-16 matala:w-16" />
             <div className="text-2xl font-black text-balance">{secret.huijari ? 'Sinä olet huijari!' : secret.task}</div>
             {secret.huijari && (
               <div className="mt-2 text-lg">{{ kasi: 'Muut nostavat ehkä käden.', sormet: 'Muut näyttävät jonkin määrän sormia.', osoita: 'Muut osoittavat jotakuta.', ilme: 'Muut tekevät ilmeen.' }[v.tapa as string]} Matki heitä!</div>
@@ -563,10 +572,10 @@ function Vaihe(c: LeiriCtx) {
       const o = secret.options as string[];
       return (
         <>
-          <p className="rounded-xl bg-accent p-3 text-center text-lg font-bold text-muste">Vain sinä näet oikean vastauksen. Väitä se, tai valitse väärä ja pidä pokka!</p>
+          <p className="rounded-xl bg-accent p-3 text-center text-lg font-bold text-muste matala:p-2 matala:text-sm matala:leading-snug">Vain sinä näet oikean vastauksen. Väitä se, tai valitse väärä ja pidä pokka!</p>
           <Kehote>{v.prompt}</Kehote>
           {lapsi && <div className="text-center text-sm text-white/70">Pitäkää laitetta korvalla <Kuuntele text={`${v.prompt} Oikea vastaus on ${o[secret.correct]}. Muut vaihtoehdot: ${o.filter((_, i) => i !== secret.correct).join(', ')}.`} /></div>}
-          <div className="grid gap-2.5">
+          <div className="grid gap-2.5 matala:gap-2">
             {o.map((x, i) => (
               <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className={i === secret.correct ? '!bg-good !text-muste' : ''}>
                 {x}{i === secret.correct && <span className="text-sm font-semibold">(oikea)</span>}
@@ -585,8 +594,8 @@ function Vaihe(c: LeiriCtx) {
           {v.star === me.team && <p className="rounded-xl bg-white/10 p-2 text-center text-sm">Arvatkaa tekin! Oma leiri ei saa tästä pisteitä, mutta näette, tunnetteko omanne.</p>}
           {lapsi && <Kuuntele text={`${v.prompt} ${players[v.uid]?.name ?? ''} väittää: ${v.vaite}. Totta vai tarua?`} />}
           <div className="grid flex-1 grid-cols-2 content-center gap-3">
-            <Nappi disabled={!c.canAnswer} valittu={c.sent === 0} onClick={() => c.send(0)} className="min-h-32 !text-2xl" color="#7fd49a">Totta</Nappi>
-            <Nappi disabled={!c.canAnswer} valittu={c.sent === 1} onClick={() => c.send(1)} className="min-h-32 !text-2xl" color="#ff9b8a">Tarua</Nappi>
+            <Nappi disabled={!c.canAnswer} valittu={c.sent === 0} onClick={() => c.send(0)} className="min-h-32 !text-2xl matala:min-h-20" color="#7fd49a">Totta</Nappi>
+            <Nappi disabled={!c.canAnswer} valittu={c.sent === 1} onClick={() => c.send(1)} className="min-h-32 !text-2xl matala:min-h-20" color="#ff9b8a">Tarua</Nappi>
           </div>
         </>
       );
@@ -594,7 +603,7 @@ function Vaihe(c: LeiriCtx) {
       if (!c.minun) return v.star === me.team ? <Iso><Merkki n="easel" />Teidän piirros! Muut arvaavat, mikä se on.</Iso> : odota;
       return (
         <>
-          <Piirros kuva={v.kuva} className="mx-auto h-44" />
+          <Piirros kuva={v.kuva} className="mx-auto h-44 shrink-0 matala:h-[clamp(7rem,24dvh,11rem)]" />
           <Kehote>Mikä tämä on?</Kehote>
           {lapsi && <Kuuntele text={`Mikä tämä on? ${(v.options as string[]).join(', ')}`} />}
           <Kuvanapit c={c} options={v.options} pics={v.pics} />

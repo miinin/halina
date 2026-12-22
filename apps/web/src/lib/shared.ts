@@ -41,7 +41,7 @@ export interface AulaRow {
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'plan' | 'joulu' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja';
+export type KomentoTyyppi = 'plan' | 'joulu' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;

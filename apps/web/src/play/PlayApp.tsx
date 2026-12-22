@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { push, ref, serverTimestamp, set, update, type Database } from 'firebase/database';
 import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
-import { LEIRIT } from '@halina/engine';
+import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
+import { LeiriValinta } from './OmaLeiri.tsx';
 import { AVATAR_IDS, joinRoom, normalizeCode, paths, parseSecret, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
 import { PuhelinTausta } from '../leiri/maisema.tsx';
-import { Teltta } from '../leiri/osat.tsx';
 import { PlayerScreen } from './PlayerScreen.tsx';
 
 interface Me {
@@ -95,8 +95,10 @@ function JoinForm({
   const [code, setCode] = useState(normalizeCode(new URLSearchParams(location.search).get('code') ?? ''));
   const [name, setName] = useState(initial?.name ?? '');
   const [avatar, setAvatar] = useState(initial?.avatar ?? AVATAR_IDS[Math.floor(Math.random() * AVATAR_IDS.length)]);
-  const [team, setTeam] = useState(initial?.team ?? '');
+  const [team, setTeam] = useState(initial?.team && onVari(initial.team) ? initial.team : '');
   const [error, setError] = useState<string | null>(null);
+  // huoneen leirien nimet näkyvät, kun koodi on kirjoitettu
+  const joukkueet = useValue<Joukkueet>(db, code.length === 4 ? paths.joukkueet(code) : null);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
@@ -144,7 +146,7 @@ function JoinForm({
           />
           <span className="text-sm text-white/75">{t.join.twoNames}</span>
         </label>
-        <TeamPicker value={team} onChange={setTeam} />
+        <LeiriValinta value={team} onChange={setTeam} joukkueet={joukkueet} otsikko={t.join.team} />
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-white/70">{t.join.avatar}</legend>
           <div className="grid grid-cols-8 gap-1.5">
@@ -171,29 +173,6 @@ function JoinForm({
   );
 }
 
-export function TeamPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
-  return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-semibold text-white/70">{t.join.team}</legend>
-      <div className="grid grid-cols-3 gap-2">
-        {LEIRIT.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            aria-pressed={value === x.id}
-            onClick={() => onChange(x.id)}
-            className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border-4 bg-white/10 font-bold ${value === x.id ? '' : 'border-transparent'}`}
-            style={value === x.id ? { borderColor: x.color } : undefined}
-          >
-            <Teltta color={x.color} size={36} />
-            {x.name}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
 function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: string; code: string; onLeave: () => void; onTeam: (team: string) => void }) {
   const meta = useValue<Meta>(db, paths.meta(code));
   const state = useValue<StateRow>(db, paths.state(code));
@@ -205,6 +184,7 @@ function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: str
   const feedback = useValue<{ stepKey: string; reason: keyof typeof t.reject }>(db, paths.feedback(code, uid));
   const clock = useMemo(() => serverClock(db).now, [db]);
   const progress = useValue<{ stepKey: string; answered?: Record<string, true> }>(db, paths.progress(code));
+  const joukkueet = useValue<Joukkueet>(db, paths.joukkueet(code));
   // yhteysilmoitus vasta, kun yhteys on ollut kerran auki (ei sivun latautuessa)
   const yhteys = useValue<boolean>(db, '.info/connected');
   const [oliYhteys, setOliYhteys] = useState(false);
@@ -273,6 +253,10 @@ function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: str
       vaihdaLeiri={(team) => {
         onTeam(team);
         void update(ref(db, paths.player(code, uid)), { team }).catch(() => {});
+      }}
+      joukkueet={joukkueet}
+      muokkaaLeiria={(row: JoukkueRow) => {
+        if (onVari(me.team)) void update(ref(db, paths.joukkue(code, me.team)), row).catch(() => {});
       }}
     />
   );

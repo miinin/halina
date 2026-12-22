@@ -5,8 +5,8 @@ async function liity(browser: Browser, code: string, nimi: string, leiri: string
   const p = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
   await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
   await p.getByLabel('Nimimerkki').fill(nimi);
-  await p.getByRole('button', { name: leiri }).click();
-  await p.getByRole('button', { name: 'Mukaan!' }).click();
+  await p.getByRole('button', { name: new RegExp(`^${leiri}`) }).click({ timeout: 10_000 });
+  await p.getByRole('button', { name: 'Mukaan!' }).click({ timeout: 10_000 });
   return p;
 }
 
@@ -21,34 +21,42 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta', async ({ browser }) => {
     return { stage: h.state?.stage as string, step: h.state?.stepKey as string };
   });
 
-  const veera = await liity(browser, code, 'Veera', 'Lapset');
+  const veera = await liity(browser, code, 'Veera', 'Keltaiset');
   await expect(veera.getByText('Olet vetäjä')).toBeVisible();
-  const pekka = await liity(browser, code, 'Pekka', 'Miehet');
+  const pekka = await liity(browser, code, 'Pekka', 'Turkoosit');
   for (const p of [veera, pekka]) p.on('pageerror', (e) => errors.push(e.message));
   await expect(pekka.getByText('Veera on vetäjä ja aloittaa pelin.')).toBeVisible();
   await expect(host.getByText(/Veera on vetäjä ja ohjaa peliä puhelimestaan/)).toBeVisible();
 
-  // yksi peli ja sen kierrosmäärä
-  await veera.getByRole('tab', { name: 'Yksi peli' }).click({ timeout: 10_000 });
-  await veera.getByRole('button', { name: 'Saunamittari', exact: true }).click({ timeout: 10_000 });
-  await expect(veera.getByRole('button', { name: 'Saunamittari', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // oletuksena valitaan yksi peli ja sen kierrosmäärä
+  await expect(veera.getByRole('button', { name: 'Valitse peli' })).toBeDisabled();
+  await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
+  await expect(veera.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
   await veera.getByRole('button', { name: 'Enemmän kierroksia' }).click({ timeout: 10_000 });
   await expect(veera.locator('output')).toHaveText('4');
-  await expect(host.getByText(/^1 peli, yhteensä/)).toBeVisible();
+  await expect(host.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
 
   // kokoelma, ääneen lukeminen ja leiri vaihtuvat isolla näytöllä
   await veera.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
-  await veera.getByRole('button', { name: /^Lyhyt leiri-ilta/ }).click();
+  await veera.getByRole('button', { name: /^Lyhyt leiri-ilta/ }).click({ timeout: 10_000 });
   await expect(host.getByRole('button', { name: /^Lyhyt leiri-ilta/ })).toHaveAttribute('aria-pressed', 'true');
   // valinta päivittyy, kun iso näyttö on vahvistanut sen
-  await veera.getByLabel(/Ääneen lukeminen/).click();
+  await veera.getByLabel(/Ääneen lukeminen/).click({ timeout: 10_000 });
   await expect(host.getByText('Ääneen lukeminen: Off')).toBeVisible();
   await expect(veera.getByLabel(/Ääneen lukeminen/)).not.toBeChecked();
-  await veera.getByLabel('Leiri: Pekka').selectOption('naiset');
-  await expect(host.getByLabel('Leiri: Pekka')).toHaveValue('naiset');
+  await veera.getByLabel('Leiri: Pekka').selectOption('pinkki');
+  await expect(host.getByLabel('Leiri: Pekka')).toHaveValue('pinkki');
+
+  // leirit nimeävät itsensä ja valitsevat, ovatko lapsia vai aikuisia
+  await veera.getByRole('button', { name: 'Olemme lapsia' }).click({ timeout: 10_000 });
+  await expect(veera.getByRole('button', { name: /Pinkit: valitkaa ensin/ })).toBeDisabled();
+  await pekka.getByLabel(/Leirin nimi/).fill('Porot');
+  await pekka.getByLabel(/Leirin nimi/).press('Enter');
+  await pekka.getByRole('button', { name: 'Olemme aikuisia' }).click({ timeout: 10_000 });
+  await expect(host.locator('span', { hasText: /^Porot$/ })).toBeVisible();
 
   // aloitus ja eteneminen puhelimesta
-  await veera.getByRole('button', { name: 'Aloita peli' }).click();
+  await veera.getByRole('button', { name: 'Aloita peli' }).click({ timeout: 10_000 });
   await expect.poll(async () => (await tila()).stage).toBe('intro');
   const ennen = (await tila()).step;
   const jatka = veera.getByRole('navigation').getByRole('button', { name: 'Jatka', exact: true });

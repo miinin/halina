@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* matala ruutu (pieni puhelin, selaimen palkit): tiiviimmät välit, jotta vastausnapit mahtuvat ilman vieritystä */
+@custom-variant matala (@media (max-height: 720px));
+
 /* Iltahämärä: syvä luumu, lämmin paperi ja leirien kolme väriä. Pelien maisemat: src/leiri/maisema.tsx */
 @theme {
   --color-ink: #12222e;

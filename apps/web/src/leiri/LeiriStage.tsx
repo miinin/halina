@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import type { GameState, Kuva, LeiriModeId, LevelQuestion, TeamRow } from '@halina/engine';
+import { suurennusPisteet, type GameState, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Pop } from '../components/ui.tsx';
 import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
@@ -12,13 +12,15 @@ interface C {
   v: V;
   g: GameState;
   leirit: Leirit;
+  /** ajastetun vaiheen kulunut aika ja kesto (Suurennuslasi) */
+  aika?: { kulunut: number; kesto: number };
 }
 const luku = (n: number) => n.toLocaleString('fi-FI');
 const jaNimet = (ids: string[], l: Leirit) => ids.map((x) => l[x].name).join(' ja ');
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
-export function LeiriStage({ view, game }: { view: V; game: GameState }) {
-  const c: C = { v: view, g: game, leirit: leiritOf(game.teams) };
+export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aika?: C['aika'] }) {
+  const c: C = { v: view, g: game, leirit: leiritOf(game.teams), aika };
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex flex-1 flex-col items-center justify-center gap-6">
@@ -49,17 +51,31 @@ function Kuvakortti({ kuva, nimi, koko = 'h-20 w-20', className = '' }: { kuva: 
 }
 
 function Tulokset({ v, leirit }: C) {
+  const rivit = v.tulos as { team: string; points: number; note?: string }[];
+  // kaikki leirit samalle riville; yli kolme leiriä tiiviimmin
+  const monta = rivit.length > 3;
   return (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-3 gap-3 @3xl:gap-5">
-      {(v.tulos as { team: string; points: number; note?: string }[]).map((r, i) => (
-        <Pop key={r.team} delay={0.4 + i * 0.15} className="flex">
-          <div className="flex w-full items-center gap-3 rounded-2xl bg-black/50 px-3 py-2 @3xl:px-5 @3xl:py-3" style={{ boxShadow: `inset 0 -5px 0 ${leirit[r.team].color}` }}>
+    <div className={`mx-auto grid w-full gap-2 ${monta ? 'max-w-7xl @3xl:gap-3' : 'max-w-6xl gap-3 @3xl:gap-5'}`} style={{ gridTemplateColumns: `repeat(${Math.max(3, rivit.length)}, minmax(0, 1fr))` }}>
+      {rivit.map((r, i) => (
+        <Pop key={r.team} delay={0.4 + i * 0.15} className="flex min-w-0">
+          {monta ? (
+            // monta leiriä: nimi omalle rivilleen, jotta pitkäkin nimi mahtuu katkeamatta
+            <div className="flex w-full min-w-0 flex-col rounded-2xl bg-black/50 px-2.5 py-1.5 @3xl:px-4 @3xl:py-2.5" style={{ boxShadow: `inset 0 -5px 0 ${leirit[r.team].color}` }}>
+              <div className="truncate text-sm leading-tight font-bold @3xl:text-xl" style={{ color: leirit[r.team].color }}>{leirit[r.team].name}</div>
+              <div className="flex min-w-0 items-baseline gap-2">
+                <span className={`shrink-0 font-display text-lg font-extrabold @3xl:text-3xl ${r.points ? '' : 'text-white/45'}`}>+{r.points}</span>
+                {r.note && <span className="min-w-0 text-xs leading-tight text-white/85 @3xl:text-sm">{r.note}</span>}
+              </div>
+            </div>
+          ) : (
+          <div className="flex w-full min-w-0 items-center gap-3 rounded-2xl bg-black/50 px-3 py-2 @3xl:px-5 @3xl:py-3" style={{ boxShadow: `inset 0 -5px 0 ${leirit[r.team].color}` }}>
             <div className="min-w-0 flex-1">
               <div className="text-base font-bold @3xl:text-2xl" style={{ color: leirit[r.team].color }}>{leirit[r.team].name}</div>
               {r.note && <div className="text-sm leading-tight text-white/85 @3xl:text-base">{r.note}</div>}
             </div>
             <span className={`font-display text-xl font-extrabold @3xl:text-4xl ${r.points ? '' : 'text-white/45'}`}>+{r.points}</span>
           </div>
+          )}
         </Pop>
       ))}
     </div>
@@ -112,14 +128,17 @@ function Tasopaneeli({ otsikko, color, q, correct, tiivis = false }: { tiivis?: 
 }
 
 /** Lähikuva, joka loittonee vaihe vaiheelta. */
-const ZOOMIT = [4.8, 3.3, 2.2, 1.45];
-function Linssi({ e, kohta, vaihe }: { e: string; kohta: [number, number]; vaihe: number }) {
-  const z = ZOOMIT[vaihe];
+/** Suurennus alussa ja lopussa: kuva loittonee tasaisesti koko vastausajan. */
+const ZOOM_ALKU = 4.8;
+const ZOOM_LOPPU = 1.1;
+function Linssi({ e, kohta, osuus }: { e: string; kohta: [number, number]; osuus: number }) {
+  // eksponentiaalinen loitonnus näyttää silmään tasaiselta
+  const z = ZOOM_ALKU * (ZOOM_LOPPU / ZOOM_ALKU) ** Math.min(1, Math.max(0, osuus));
   return (
     <div className="relative shrink-0">
       <div className="absolute -bottom-12 -left-12 h-40 w-12 rotate-45 rounded-b-3xl bg-gradient-to-r from-[#8a5a33] to-[#5f3a1e]" />
       <div className="relative grid h-[27rem] w-[27rem] place-items-center overflow-hidden rounded-full border-[18px] border-[#d8a860] bg-paperi text-muste shadow-2xl">
-        <motion.div initial={{ scale: vaihe ? ZOOMIT[vaihe - 1] : z }} animate={{ scale: z }} transition={{ duration: 0.8 }} className="h-72 w-72" style={{ transformOrigin: `${kohta[0]}% ${kohta[1]}%` }}>
+        <motion.div initial={false} animate={{ scale: z }} transition={{ duration: 0.25, ease: 'linear' }} className="h-72 w-72" style={{ transformOrigin: `${kohta[0]}% ${kohta[1]}%` }}>
           <Ikoni n={e} className="h-full w-full" />
         </motion.div>
         <div className="absolute inset-0 rounded-full shadow-[inset_0_14px_40px_rgba(30,48,61,.35)]" />
@@ -180,7 +199,7 @@ function Vastausrivi({ o, reveal, v, g, leirit, keksi }: { o: { id: string; text
 // ---------- näkymät ----------
 
 function Nakyma(c: C) {
-  const { v, g, leirit } = c;
+  const { v, g, leirit, aika } = c;
   const tahti = v.star ? leirit[v.star] : undefined;
   const Tahti = () => (tahti ? <span className="font-extrabold" style={{ color: tahti.color }}>{tahti.name}</span> : null);
   switch (v.kind) {
@@ -222,23 +241,19 @@ function Nakyma(c: C) {
       );
     }
 
-    case 'l-suurennus':
+    case 'l-suurennus': {
+      const osuus = aika && aika.kesto > 0 ? aika.kulunut / aika.kesto : 0;
       return (
         <div className="flex w-full max-w-7xl items-center justify-center gap-20">
-          <Linssi e={v.e} kohta={v.kohta} vaihe={v.vaihe} />
+          <Linssi e={v.e} kohta={v.kohta} osuus={osuus} />
           <div className="varjo flex max-w-xl flex-col gap-5">
             <h1 className="text-3xl leading-tight font-extrabold @3xl:text-6xl">Mikä tämä on?</h1>
-            <p className="font-display text-4xl font-extrabold @3xl:text-7xl">{v.pisteet}<span className="ml-3 font-sans text-xl font-bold @3xl:text-3xl">pistettä</span></p>
-            <p className="text-lg font-medium text-white/90 @3xl:text-2xl">{v.vika ? 'Viimeinen kuva. Nyt pitää lukita!' : 'Lukitkaa vastaus tai odottakaa, niin kuva loittonee. Lukittua ei voi vaihtaa.'}</p>
-            {v.lukittu.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 text-lg font-bold">
-                <Ikoni n="padlock" className="h-8 w-8" />
-                {(v.lukittu as string[]).map((u) => <Laite key={u} p={g.players[u]} leirit={leirit} />)}
-              </div>
-            )}
+            <p className="font-display text-4xl font-extrabold tabular-nums @3xl:text-7xl">{suurennusPisteet(aika?.kulunut ?? 0, aika?.kesto ?? 1)}<span className="ml-3 font-sans text-xl font-bold @3xl:text-3xl">pistettä</span></p>
+            <p className="text-lg font-medium text-white/90 @3xl:text-2xl">Kuva loittonee koko ajan. Mitä aiemmin lukitsette oikean vastauksen, sitä enemmän pisteitä. Lukittua ei voi vaihtaa.</p>
           </div>
         </div>
       );
+    }
     case 'l-suurennus-reveal': {
       const x = v.options[v.correct] as Kuva;
       const luk = v.lukitukset as Record<string, { n: number; pisteet: number }>;
@@ -290,7 +305,7 @@ function Nakyma(c: C) {
     }
 
     case 'l-lahin-guess':
-      return (<><Otsikko>{v.prompt}</Otsikko><Ohje>Jokainen laite arvaa salaa oman lukunsa. Sitten veikataan, kuka osui lähimmäksi.</Ohje></>);
+      return (<><Otsikko>{v.prompt}</Otsikko><Ohje>Jokainen laite arvaa salaa oman lukunsa. Sitten veikataan, kuka osui lähimmäksi.{v.lapsilla ? ' Lapset arvaavat kapeammalta väliltä.' : ''}</Ohje></>);
     case 'l-lahin-bet':
       return (
         <>
@@ -314,7 +329,7 @@ function Nakyma(c: C) {
           <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="varjo font-display text-5xl font-extrabold @3xl:text-9xl">
             {luku(v.answer)} <span className="text-2xl @3xl:text-5xl">{v.unit}</span>
           </motion.div>
-          <div className="grid w-full max-w-7xl gap-2 @3xl:gap-4" style={{ gridTemplateColumns: `repeat(${Math.min(6, v.arvaukset.length)}, minmax(0, 1fr))` }}>
+          <div className="grid w-full max-w-7xl gap-2 @3xl:gap-4" style={{ gridTemplateColumns: `repeat(${v.arvaukset.length <= 6 ? v.arvaukset.length : Math.min(8, Math.ceil(v.arvaukset.length / 2))}, minmax(0, 1fr))` }}>
             {(v.arvaukset as { uid: string; n: number }[]).map((a) => {
               const voitti = (v.lahimmat as string[]).includes(a.uid);
               const veikkaajat = Object.entries(v.vedot as Record<string, string>).filter(([, x]) => x === a.uid).map(([u]) => u);
@@ -692,21 +707,23 @@ export function LeiriIntro({ mode, round, total }: { mode: LeiriModeId; round: n
 /** Leirien lippusalot: mitä enemmän pisteitä, sitä korkeammalle lippu nousee. */
 export function LeiriTilanne({ rows, next, loppu = false }: { rows: TeamRow[]; next?: string; loppu?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.score));
+  // kolme leiriä vierekkäin väljästi; useampi mahtuu samalle riville kapeampina
+  const monta = rows.length > 3;
   return (
     <div className="relative flex flex-1 flex-col justify-between gap-4 pt-2">
       {loppu && <Ilotulitus varit={rows.filter((r) => r.rank === 1).map((r) => r.color).concat('#fff1c4')} koko={1.6} />}
       <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? `${rows.filter((r) => r.rank === 1).map((r) => r.name).join(' ja ')} voittavat!` : 'Leirien tilanne'}</h1>
-      <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-3 items-end gap-6">
+      <div className={`mx-auto grid w-full flex-1 items-end ${monta ? 'max-w-7xl gap-3' : 'max-w-5xl gap-6'}`} style={{ gridTemplateColumns: `repeat(${Math.max(1, rows.length)}, minmax(0, 1fr))` }}>
         {[...rows].sort((a, b) => a.id.localeCompare(b.id)).map((r, i) => (
-          <div key={r.id} className="flex flex-col items-center">
+          <div key={r.id} className="flex min-w-0 flex-col items-center">
             <div className="relative h-[19rem] w-full">
               <div className="absolute bottom-0 left-1/2 h-full w-2.5 -translate-x-1/2 rounded-t-full bg-gradient-to-r from-[#f4e3c8] to-[#a98d6a]" />
               <motion.div className="absolute left-1/2" initial={{ bottom: 8 }} animate={{ bottom: 8 + (r.score / max) * 206 }} transition={{ duration: 1.6, delay: 0.3 + i * 0.2, ease: [0.3, 0.1, 0.2, 1] }}>
                 <Lippu color={r.color} voitto={loppu && r.rank === 1} />
               </motion.div>
             </div>
-            <div className="flex w-full flex-col items-center rounded-2xl bg-black/50 px-3 py-3" style={{ boxShadow: `inset 0 5px 0 ${r.color}` }}>
-              <div className="text-xl font-extrabold @3xl:text-3xl" style={{ color: r.color }}>{r.name}</div>
+            <div className="flex w-full flex-col items-center rounded-2xl bg-black/50 px-2 py-3" style={{ boxShadow: `inset 0 5px 0 ${r.color}` }}>
+              <div className={`w-full text-center leading-tight font-extrabold break-words ${monta ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`} style={{ color: r.color }}>{r.name}</div>
               <div className="font-display text-3xl font-extrabold tabular-nums @3xl:text-5xl"><Nousu n={r.score} muoto={luku} kesto={1.6} /></div>
               <div className="text-center text-sm font-semibold text-white/85 @3xl:text-xl">{loppu ? (r.best ? `Vahvin: ${t.modes[r.best].name}` : ' ') : `+${luku(r.delta)} viime pelistä`}</div>
             </div>
