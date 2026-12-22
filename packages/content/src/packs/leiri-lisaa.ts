@@ -4546,3 +4546,49 @@ Kutittava sulka;Ketsuppisade;Mummon hammasproteesi;Pupun porkkanavarasto;Kakku k
 Pullon henki;Sammakko taskussa;Vihainen ankka;Kuplakylpy;Kolme sukkaa;Robottikoira;Pikkuveljen lelu;Lumipallosota;Tiskiharja
 Märkä koira sohvalla;Tanssiva tiskikone;Muki täynnä matoja;Siivekäs possu;Puhuva kaktus;Pöllö kypärässä
 `;
+
+/** Paitapajan piirustusaiheet: kuva | aihe. Jokainen laite saa kolme, joista valitsee yhden. */
+export const PAITA_RIVIT = `
+full-pizza|Lempiruokasi
+sunglasses|Eläin, jolla on aurinkolasit
+ghost|Kummitus, joka ei pelota yhtään
+rocket|Raketti matkalla kuuhun
+clown|Kasvot, joilla on hassu ilme
+cat|Kissa tekee jotain hassua
+race-car|Auto, jolla on siivet
+cake-slice|Kakku, jossa on liikaa kynttilöitä
+sun|Aurinko, joka nauraa
+double-fish|Kala, jolla on hattu
+vintage-robot|Robotti, joka siivoaa
+ufo|Avaruusolento kylässä
+castle|Linna pilvien päällä
+dinosaur-rex|Dinosaurus juhlissa
+banana|Banaani, joka tanssii
+bear-face|Karhu, joka halaa
+sailboat|Laiva myrskyssä
+sunflower|Kukka, jolla on silmät
+owl|Pöllö silmälaseissa
+snail|Etana kilpa-autossa
+wood-cabin|Mökki metsässä
+dragon-head|Ystävällinen lohikäärme
+pig|Possu, jolla on siivet
+hamburger|Maailman korkein hampurilainen
+pirate-flag|Merirosvo ja aarre
+unicorn|Yksisarvinen
+mushroom|Sieni, jolla on kasvot
+crown|Kuningas tai kuningatar
+lighthouse|Majakka pimeällä
+strawberry|Mansikka, joka hymyilee
+ice-cream-cone|Jäätelö, joka sulaa
+rainbow-star|Sateenkaari ja tähdet
+ringed-planet|Planeetta, jolla asuu joku
+octopus|Mustekala soittaa kahdeksaa soitinta
+penguin|Pingviini lomalla
+balloons|Maailman parhaat juhlat
+skateboard|Temppu rullalaudalla
+treehouse|Unelmien puumaja
+monkey|Apina banaanikaupassa
+*santa-hat|Tonttu tekee lahjoja
+*deer|Poro, jolla on hassu nenä
+*snowman|Lumiukko, joka ei halua sulaa
+`;

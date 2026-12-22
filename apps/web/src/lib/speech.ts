@@ -53,6 +53,30 @@ export function usePuhe(): boolean {
   return useSyncExternalStore(kuunteleePuhe, puheOn);
 }
 
+/** Lukeeko koneääni myös pelien ohjeet. Pois päältä vetäjä lukee ohjeet itse, ja kone sanoo vain pelin nimen. */
+const OHJEET = 'halina.ohjeet';
+let ohjeet = (() => {
+  try {
+    return localStorage.getItem(OHJEET) !== '0';
+  } catch {
+    return true;
+  }
+})();
+export const ohjeetOn = () => ohjeet;
+export function setOhjeet(on: boolean) {
+  if (ohjeet === on) return;
+  ohjeet = on;
+  try {
+    localStorage.setItem(OHJEET, on ? '1' : '0');
+  } catch {
+    /* ei tallennusta */
+  }
+  puheKuuntelijat.forEach((f) => f());
+}
+export function useOhjeet(): boolean {
+  return useSyncExternalStore(kuunteleePuhe, ohjeetOn);
+}
+
 const siisti = (s: string) => s.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/[”"]/g, '').replace(/–/g, ', ').replace(/\+/g, ' ja ');
 
 export function speak(text: string | undefined, force = false) {

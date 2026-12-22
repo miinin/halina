@@ -258,7 +258,19 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
     };
     const tapahtumat = ['mousedown', 'dragstart', 'selectstart'] as const;
     tapahtumat.forEach((t) => el.addEventListener(t, esta));
-    return () => tapahtumat.forEach((t) => el.removeEventListener(t, esta));
+    // Kosketus: osa selaimista (etenkin iPhone) ei noudata touch-action-tyyliä SVG:ssä, vaan aloittaa
+    // sivun vierityksen ja peruu piirtovedon, jolloin kuvaan jää vain pisteitä. Ei-passiivinen
+    // kuuntelija estää vierityksen ja zoomauksen varmasti, eikä pointer-tapahtumia peruta.
+    const kosketus = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchstart', kosketus, { passive: false });
+    el.addEventListener('touchmove', kosketus, { passive: false });
+    return () => {
+      tapahtumat.forEach((t) => el.removeEventListener(t, esta));
+      el.removeEventListener('touchstart', kosketus);
+      el.removeEventListener('touchmove', kosketus);
+    };
   }, []);
   const at = (e: { clientX: number; clientY: number }): [number, number] => {
     const b = svg.current!.getBoundingClientRect();
@@ -273,7 +285,7 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
       <svg
         ref={svg}
         viewBox="0 0 255 255"
-        className={`mx-auto aspect-square w-full max-w-[max(10rem,calc(100dvh-24rem))] cursor-crosshair touch-none rounded-xl bg-[#fffaf0] shadow-xl select-none ${disabled ? 'opacity-60' : ''}`}
+        className={`mx-auto aspect-square w-full max-w-[max(10rem,calc(100dvh-24rem))] cursor-crosshair touch-none overscroll-contain rounded-xl bg-[#fffaf0] shadow-xl select-none [-webkit-touch-callout:none] [-webkit-user-select:none] ${disabled ? 'opacity-60' : ''}`}
         data-testid="piirtoalusta"
         role="img"
         aria-label="Piirtoalue"

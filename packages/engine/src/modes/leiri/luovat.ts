@@ -1,4 +1,4 @@
-import type { Apu, GameMode, HuijariItem, NaytteleItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
+import type { Apu, GameMode, HuijariItem, NaytteleItem, PaitaIdea, RoundContext, SutkausItem, Uid } from '../../types.ts';
 import {
   arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, muotoile, mukana, pisteet, poimi, PUOLIKAS, sopii, TAYSI, teksti, tulosrivit,
   vaihe, vuorossa, type LeiriTulos,
@@ -181,8 +181,13 @@ export const sutkaus: GameMode<SutkausState> = {
 
 // ---------- Paitapaja ----------
 
+/** Montako aihetta kukin laite saa valittavakseen */
+export const PAITA_AIHEITA = 3;
+
 interface PaitaState {
   apu: Apu;
+  /** piirustusaiheet; käytetyt siirtyvät jonon perään */
+  ideat: PaitaIdea[];
   n: number;
   i: number;
   stage: 'start' | 'draw' | 'slogan' | 'combine' | 'vote' | 'reveal';
@@ -197,7 +202,8 @@ export const paita: GameMode<PaitaState> = {
   id: 'paita',
   minPlayers: 2,
   needs: eiKysymyksia,
-  init: (ctx) => ({ apu: ctx.apu ?? tyhjaApu, n: ctx.count, i: 0, stage: 'start', kuvat: [], tekstit: [], jako: {}, paidat: [], aanet: {}, tulos: [] }),
+  leiri: { pool: 'paitaideat', take: () => 999 },
+  init: (ctx) => ({ apu: ctx.apu ?? tyhjaApu, ideat: [...((ctx.questions.items ?? []) as PaitaIdea[])], n: ctx.count, i: 0, stage: 'start', kuvat: [], tekstit: [], jako: {}, paidat: [], aanet: {}, tulos: [] }),
   nextPhase(s, ctx) {
     if (s.stage === 'reveal') s.i++;
     if (s.i >= s.n) return 'round-end';
@@ -209,7 +215,18 @@ export const paita: GameMode<PaitaState> = {
       s.paidat = [];
       s.aanet = {};
       s.tulos = tulosrivit(ctx, {});
-      return vaihe('draw', { kind: 'l-paita-draw', ...base }, { input: 'draw', audience: kaikkiLaitteet(ctx) });
+      const uids = kaikkiLaitteet(ctx);
+      // Jokainen laite saa omat aiheet, joista valitsee yhden. Aihe on vain apu: kuva saa olla mitä vain.
+      const secrets = s.ideat.length
+        ? Object.fromEntries(
+            uids.map((u) => {
+              const aiheet = s.ideat.splice(0, Math.min(PAITA_AIHEITA, s.ideat.length));
+              s.ideat.push(...aiheet);
+              return [u, { aiheet: aiheet.map(({ aihe, pic }) => ({ aihe, pic })) }];
+            }),
+          )
+        : undefined;
+      return vaihe('draw', { kind: 'l-paita-draw', ...base }, { input: 'draw', audience: uids, ...(secrets ? { secrets } : {}) });
     }
     if (s.stage === 'draw' && s.kuvat.length) {
       s.stage = 'slogan';

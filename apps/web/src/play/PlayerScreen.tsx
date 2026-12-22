@@ -256,9 +256,17 @@ function PhaseBody(ctx: Ctx) {
         const teema = TEEMAT[view.mode as LeiriModeId];
         return (
           <Big>
-            <span className="grid h-44 w-44 place-items-center rounded-full" style={{ background: teema.valo, color: teema.tumma }}><Ikoni n={teema.merkki} className="h-28 w-28" /></span>
+            <span className="grid h-28 w-28 place-items-center rounded-full matala:h-20 matala:w-20" style={{ background: teema.valo, color: teema.tumma }}><Ikoni n={teema.merkki} className="h-18 w-18 matala:h-12 matala:w-12" /></span>
             <div className="font-display text-2xl leading-tight font-extrabold">{m.name}</div>
-            <div className="text-lg leading-snug font-medium text-white/90">{m.rule}</div>
+            {/* samat kolme vaihetta kuin televisiossa: ohjeet voi lukea ääneen myös puhelimesta */}
+            <ol className="flex w-full flex-col gap-2 text-left text-base leading-snug font-semibold">
+              {t.ohjeet[view.mode as LeiriModeId].map(([kuva, teksti], i) => (
+                <li key={i} className="flex items-center gap-3 rounded-xl bg-black/30 p-2">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/10"><Ikoni n={kuva} className="h-7 w-7" /></span>
+                  {teksti}
+                </li>
+              ))}
+            </ol>
           </Big>
         );
       }

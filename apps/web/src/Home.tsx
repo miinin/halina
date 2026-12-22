@@ -10,7 +10,7 @@ export function Home() {
     <main className="relative isolate mx-auto flex min-h-full max-w-md flex-col justify-center gap-8 px-4 py-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.2} /></div>
       <header className="text-center">
-        <h1 className="varjo font-display text-5xl font-extrabold">Hälinä</h1>
+        <h1 className="varjo font-display text-[clamp(2rem,10.5vw,3rem)] leading-tight font-extrabold">{t.appName}</h1>
         <p className="varjo mt-3 font-medium text-white/90">{t.tagline}</p>
       </header>
       <form

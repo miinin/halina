@@ -7,7 +7,7 @@ import { Avatar, Delta, OptionTile, PlayerChip, Pop, TimerBar } from '../compone
 import { Laite, leiritOf } from '../leiri/osat.tsx';
 import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
 import { LeiriIntro, LeiriStage, LeiriTilanne } from '../leiri/LeiriStage.tsx';
-import { speak } from '../lib/speech.ts';
+import { ohjeetOn, speak } from '../lib/speech.ts';
 import type { HostLike as HostController } from './controller.ts';
 
 type V = Record<string, any>;
@@ -95,6 +95,8 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
 export function sanottava(view: V): string {
   if (view.kind === 'intro') {
     const m = t.modes[view.mode as keyof typeof t.modes];
+    // vetäjä voi lukea ohjeet itse: kone sanoo silloin vain pelin nimen
+    if (!ohjeetOn()) return `${m.name}.`;
     const ohje = onLeiripeli(view.mode) ? t.ohjeet[view.mode as LeiriModeId].map((x) => x[1]).join(' ') : m.rule;
     return `${m.name}. ${ohje}`;
   }

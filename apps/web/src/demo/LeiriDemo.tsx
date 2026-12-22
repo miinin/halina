@@ -52,7 +52,7 @@ export function LeiriDemo({ onMuut }: { onMuut: () => void }) {
       <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10"><Maisema id="leiri" /></div>
         <div className="mx-auto flex min-h-[26rem] max-w-6xl flex-col justify-center gap-5 px-4 py-12 md:px-8">
-          <h1 className="varjo font-display text-4xl leading-tight font-extrabold md:text-6xl">Hälinä</h1>
+          <h1 className="varjo font-display text-4xl leading-tight font-extrabold md:text-6xl">Mansikkaniemi</h1>
           <p className="varjo max-w-xl text-lg font-medium md:text-xl">
             Leirit nimeävät itsensä ja valitsevat, ovatko lapsia vai aikuisia. Valitse peli: näet rinnakkain television ja yhden puhelimen, ja botit vastaavat muiden puolesta.
           </p>
@@ -73,7 +73,7 @@ export function LeiriDemo({ onMuut }: { onMuut: () => void }) {
         </div>
         <OmaIlta onStart={(p) => aloita('oma', p)} />
         <p className="mt-8 text-white/70">
-          Puhelimilla pelataan varsinaisessa Hälinässä, ei tällä sivulla.{' '}
+          Puhelimilla pelataan varsinaisessa Mansikkaniemessä, ei tällä sivulla.{' '}
           <button type="button" onClick={onMuut} className="underline">Vanhat pelit ja muut testitilat</button>
         </p>
         <p className="mt-2 text-sm text-white/55">

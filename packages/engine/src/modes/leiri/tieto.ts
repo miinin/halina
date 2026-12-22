@@ -19,7 +19,8 @@ interface HarakkaState {
   stage: 'start' | 'look' | 'ask' | 'reveal';
   tulos: LeiriTulos[];
 }
-export const HARAKKA_KATSO_MS = 20_000;
+/** Katseluaika: 6 tavaraa 10 s, 8 tavaraa 12 s, ja sekunti lisää jokaista tavaraa kohti. */
+export const harakanAika = (tavaroita: number) => (tavaroita + 4) * 1000;
 /** Pöydällä on 6, 8, 10… tavaraa. */
 const poytaKoko = (i: number) => Math.min(6 + i * 2, 14);
 
@@ -47,7 +48,7 @@ export const harakka: GameMode<HarakkaState> = {
     const base = { index: s.i, total: s.q.length };
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'look';
-      return vaihe('look', { kind: 'l-harakka-look', ...base, items: t.items }, { ms: HARAKKA_KATSO_MS });
+      return vaihe('look', { kind: 'l-harakka-look', ...base, items: t.items }, { ms: harakanAika(t.items.length) });
     }
     if (s.stage === 'look') {
       s.stage = 'ask';
@@ -250,7 +251,7 @@ export const kartta: GameMode<KarttaState> = {
     const lapset = Object.keys(ctx.players).filter((u) => leiri(ctx, u)?.level === 'kids');
     return vaihe(
       'question',
-      { kind: 'l-kartta-question', index: s.i, total: s.q.length, map: q.map, name: q.name, pic: q.pic, hint: q.hint, say: `Missä on ${q.name}? Vihje: ${q.hint}` },
+      { kind: 'l-kartta-question', index: s.i, total: s.q.length, map: q.map, name: q.name, pic: q.pic, say: `Missä on ${q.name}?` },
       { input: 'point', secrets: Object.fromEntries(lapset.map((u) => [u, { alueet: q.alueet }])) },
     );
   },
