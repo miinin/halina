@@ -1,7 +1,7 @@
 import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import {
-  arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
+  arvo, bottiavain, hylkaa, hyvaksy, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
   tulosrivit, vaihe, valinta, type LeiriTulos,
 } from './yhteiset.ts';
 
@@ -27,7 +27,6 @@ const poytaKoko = (i: number) => Math.min(6 + i * 2, 14);
 export const harakka: GameMode<HarakkaState> = {
   id: 'harakka',
   minPlayers: 2,
-  needs: eiKysymyksia,
   leiri: { pool: 'esineet', take: (n) => Array.from({ length: n }, (_, i) => poytaKoko(i) + 3).reduce((a, b) => a + b, 0) },
   init(ctx) {
     const pool = [...((ctx.questions.items ?? []) as Kuva[])];
@@ -94,7 +93,6 @@ interface VisaState {
 export const tasovisa: GameMode<VisaState> = {
   id: 'tasovisa',
   minPlayers: 2,
-  needs: eiKysymyksia,
   leiri: { pool: 'visa', take: (n) => n },
   init: (ctx) => ({ q: valmistele(ctx), i: -1, stage: 'reveal', tulos: [] }),
   nextPhase(s) {
@@ -157,7 +155,6 @@ interface SuurennusState {
 export const suurennus: GameMode<SuurennusState> = {
   id: 'suurennus',
   minPlayers: 2,
-  needs: eiKysymyksia,
   leiri: { pool: 'suurennus', take: (n) => n },
   init: (ctx) => ({
     q: ((ctx.questions.items ?? []) as SuurennusItem[]).slice(0, ctx.count).map((x) => {
@@ -220,7 +217,6 @@ interface KarttaState {
 export const kartta: GameMode<KarttaState> = {
   id: 'kartta',
   minPlayers: 2,
-  needs: eiKysymyksia,
   leiri: { pool: 'kartta', take: () => 999 },
   init(ctx) {
     const pool = (ctx.questions.items ?? []) as KarttaItem[];
@@ -321,7 +317,6 @@ function lahimmat(s: LahinState): Uid[] {
 export const lahin: GameMode<LahinState> = {
   id: 'lahin',
   minPlayers: 2,
-  needs: eiKysymyksia,
   leiri: { pool: 'lahin', take: (n) => n },
   init: (ctx) => ({ q: ((ctx.questions.items ?? []) as LahinItem[]).slice(0, ctx.count), i: -1, stage: 'reveal', arvaukset: [], vedot: {}, tulos: [] }),
   nextPhase(s, ctx) {
@@ -438,7 +433,6 @@ function uusiKoe(ctx: RoundContext, n: number): Koe {
 export const kummitus: GameMode<KummitusState> = {
   id: 'kummitus',
   minPlayers: 2,
-  needs: eiKysymyksia,
   leiri: { pool: 'visa', take: (n) => n },
   init(ctx) {
     const q = valmistele(ctx);

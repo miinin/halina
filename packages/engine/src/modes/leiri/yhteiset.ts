@@ -1,4 +1,4 @@
-import type { GameMode, InputKind, Level, PhaseSpec, PhaseView, QuestionNeeds, Rng, RoundContext, Team, TimedInput, Uid, Validation } from '../../types.ts';
+import type { GameMode, InputKind, Level, PhaseSpec, PhaseView, Rng, RoundContext, Team, TimedInput, Uid, Validation } from '../../types.ts';
 import { isInt, normalizeText } from '../../util.ts';
 
 /** Oletusleirit. Nimet ja tasot voi vaihtaa peliä luotaessa. */
@@ -10,8 +10,6 @@ export const LEIRIT: Team[] = [
 
 export const TAYSI = 100;
 export const PUOLIKAS = 50;
-
-export const eiKysymyksia = (): QuestionNeeds => ({ classic: 0, estimate: 0, bluff: 0 });
 
 /** Leirin yhdistetyt laitteet vakiojärjestyksessä. */
 export function laitteet(ctx: RoundContext, team: string): Uid[] {

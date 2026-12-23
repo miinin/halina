@@ -1,31 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_PACKS, parsePack } from './index.ts';
-import { isTooClose } from '@halina/engine';
+import { BUILTIN_PACKS, leiriPerus } from './index.ts';
 
-describe('kysymyspaketit', () => {
-  it('valmis paketti läpäisee skeeman ja määrät täyttyvät', () => {
-    for (const p of BUILTIN_PACKS) {
-      const r = parsePack(p);
-      expect(r.ok, JSON.stringify(!r.ok && r.errors)).toBe(true);
+describe('sisältö', () => {
+  it('jokaisessa pelissä on runsaasti tehtäviä, myös Miinin-paketissa', () => {
+    const l = BUILTIN_PACKS[0].leiri;
+    for (const k of ['visa', 'suurennus', 'piirra', 'nayttele', 'sutkaus', 'kartta', 'lahin', 'huijari', 'eniten', 'mittari', 'paitaideat'] as const) {
+      expect(l[k].length, k).toBeGreaterThanOrEqual(40);
+      expect(l[k].filter((x) => x.teema === 'miinin').length, `${k} miinin`).toBeGreaterThanOrEqual(14);
     }
-    const p = BUILTIN_PACKS[0];
-    expect(p.classic.length).toBeGreaterThanOrEqual(40);
-    expect(p.bluff.length).toBeGreaterThanOrEqual(15);
-    expect(p.estimate.length).toBeGreaterThanOrEqual(20);
   });
 
-  it('id:t ovat uniikkeja', () => {
-    const p = BUILTIN_PACKS[0];
-    const ids = [...p.classic, ...p.estimate, ...p.bluff].map((q) => q.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it('talon valheet eivät ole liian lähellä totuutta', () => {
-    for (const q of BUILTIN_PACKS[0].bluff) for (const lie of q.houseLies) expect(isTooClose(lie, q), `${q.id}: ${lie}`).toBe(false);
-  });
-
-  it('hylkää virheellisen paketin', () => {
-    const r = parsePack({ id: 'x', name: 'x', classic: [{ id: 'a', category: 'k', prompt: 'p', options: ['a'], correct: 3 }] });
-    expect(r.ok).toBe(false);
+  it('tunnukset ovat yksilöllisiä jokaisessa sisällössä', () => {
+    for (const [k, v] of Object.entries(leiriPerus)) {
+      if (!Array.isArray(v) || typeof v[0] !== 'object' || !('id' in v[0])) continue;
+      const ids = (v as { id: string }[]).map((x) => x.id);
+      expect(new Set(ids).size, k).toBe(ids.length);
+    }
   });
 });

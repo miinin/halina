@@ -5,7 +5,7 @@ import { t } from '../i18n/fi.ts';
 import { Pop } from '../components/ui.tsx';
 import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
-import { Ikoni, Kartta, karttaPiste, Laite, Lause, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, type Leirit, Ilotulitus, Nousu } from './osat.tsx';
+import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, type Leirit, Ilotulitus, Nousu } from './osat.tsx';
 
 type V = Record<string, any>;
 interface C {
@@ -180,21 +180,6 @@ const Tehtava = ({ kuva, otsikko, children }: { kuva: string; otsikko: ReactNode
     {children && <Ohje>{children}</Ohje>}
   </>
 );
-
-/** Vaihtoehtorivi, joka paljastuksessa kertoo tekijän ja äänestäjät. */
-function Vastausrivi({ o, reveal, v, g, leirit, keksi }: { o: { id: string; text: string; truth?: boolean; teams?: string[] }; reveal: boolean; keksi: string } & C) {
-  return (
-    <div className={`flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-2.5 text-lg font-bold @3xl:px-5 @3xl:text-[1.7rem] @3xl:leading-tight ${reveal ? (o.truth ? 'kortti' : 'bg-black/45') : 'lasi'}`}>
-      {o.text}
-      {reveal && (
-        <span className="ml-auto flex flex-wrap items-center justify-end gap-1.5 text-sm font-semibold @3xl:text-lg">
-          {!o.truth && (o.teams?.length ? <span style={{ color: leirit[o.teams[0]].color }}>{jaNimet(o.teams, leirit)} {keksi}</span> : <span className="text-white/55">pelin keksimä</span>)}
-          {(v.aanet[o.id] ?? []).map((u: string) => <Laite key={u} p={g.players[u]} leirit={leirit} />)}
-        </span>
-      )}
-    </div>
-  );
-}
 
 // ---------- näkymät ----------
 
@@ -425,30 +410,6 @@ function Nakyma(c: C) {
 
     case 'l-piirra':
       return <Tehtava kuva="paint-brush" otsikko="Piirtäkää salainen aihe!">Kirjaimia ja numeroita ei saa käyttää. Koko leiri saa auttaa.</Tehtava>;
-    case 'l-lause-write':
-      return (
-        <>
-          <Laite p={g.players[v.uid]} leirit={leirit} big />
-          <Otsikko><Lause prompt={v.prompt} /></Otsikko>
-          <Ohje><b>{g.players[v.uid]?.name}</b> vastaa totta. Muut aikuiset keksivät, mitä {g.players[v.uid]?.name} voisi vastata.</Ohje>
-        </>
-      );
-    case 'l-lause-vote':
-    case 'l-lause-reveal': {
-      const reveal = v.kind === 'l-lause-reveal';
-      const o = v.options as { id: string; text: string; truth?: boolean }[];
-      return (
-        <>
-          <Laite p={g.players[v.uid]} leirit={leirit} big />
-          <Otsikko><Lause prompt={v.prompt} text={reveal ? o.find((x) => x.truth)?.text : undefined} /></Otsikko>
-          <div className="grid w-full max-w-7xl grid-cols-2 gap-3">
-            {o.map((x) => <Vastausrivi key={x.id} o={x} reveal={reveal} keksi="keksivät" {...c} />)}
-          </div>
-          {!reveal && <Ohje>Mitä {g.players[v.uid]?.name} oikeasti vastasi?</Ohje>}
-        </>
-      );
-    }
-
     case 'l-eniten-vote':
     case 'l-eniten-reveal': {
       const reveal = v.kind === 'l-eniten-reveal';
@@ -588,44 +549,6 @@ function Nakyma(c: C) {
           <Ohje>Huijaria epäilivät: {(v.aanet[v.huijari] ?? []).map((u: string) => g.players[u]?.name).join(', ') || 'ei kukaan'}</Ohje>
         </>
       );
-
-    case 'l-totta-claim':
-      return (
-        <>
-          <Laite p={g.players[v.uid]} leirit={leirit} big />
-          <Otsikko>{v.prompt}</Otsikko>
-          <Ohje><b>{g.players[v.uid]?.name}</b> näkee oikean vastauksen. Hän kertoo sen, tai keksii väärän. Kumman hän valitsee?</Ohje>
-        </>
-      );
-    case 'l-totta-vote':
-    case 'l-totta-reveal': {
-      const reveal = v.kind === 'l-totta-reveal';
-      return (
-        <>
-          <Ohje>{v.prompt}</Ohje>
-          <div className="flex flex-wrap items-center justify-center gap-5">
-            <Laite p={g.players[v.uid]} leirit={leirit} big />
-            <span className="varjo text-2xl font-bold @3xl:text-4xl">väittää:</span>
-            <motion.div initial={{ rotate: -4, opacity: 0 }} animate={{ rotate: -1.5, opacity: 1 }} className="kortti px-8 py-4 text-3xl font-extrabold @3xl:text-6xl">{v.vaite ?? 'ei mitään'}</motion.div>
-          </div>
-          {reveal ? (
-            <>
-              <Pop delay={0.3}><Otsikko>{v.vaite === null ? `Oikea vastaus: ${v.oikea}` : v.tosi ? 'Totta!' : `Tarua! Oikea vastaus: ${v.oikea}`}</Otsikko></Pop>
-              <div className="grid w-full max-w-5xl grid-cols-2 gap-4">
-                {['Totta', 'Tarua'].map((nimi, i) => (
-                  <div key={nimi} className={`flex flex-col items-center gap-2 rounded-2xl px-4 py-3 ${(i === 0) === v.tosi ? 'kortti' : 'bg-black/45'}`}>
-                    <div className="text-xl font-extrabold @3xl:text-3xl">{nimi}</div>
-                    <div className="flex flex-wrap justify-center gap-1.5">{((v.aanet[i] ?? []) as string[]).map((u) => <Laite key={u} p={g.players[u]} leirit={leirit} />)}</div>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <><Otsikko>Totta vai tarua?</Otsikko><Ohje>Katsokaa naamaa tarkasti! Saa kysyä, mutta ei kurkkia.</Ohje></>
-          )}
-        </>
-      );
-    }
 
     case 'l-toherrys-guess':
     case 'l-toherrys-reveal': {

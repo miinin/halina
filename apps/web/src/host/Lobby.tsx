@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, korjaaOhjelma, onLeiripeli, type Level, type PlanItem, type QuestionPack } from '@halina/engine';
-import { BUILTIN_PACKS, leiriPerus, parsePack } from '@halina/content';
+import { isSuspicious, korjaaOhjelma, type Level, type PlanItem } from '@halina/engine';
+import { BUILTIN_PACKS } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
@@ -13,6 +13,7 @@ import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
 import { setOhjeet, setPuhe, useOhjeet, usePuhe } from '../lib/speech.ts';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
+import { Logo } from '../components/Logo.tsx';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { joukkue, kaikkiLeirit, onVari, pelaavat, tasotta, VARIT } from '../lib/joukkueet.ts';
 
@@ -27,7 +28,7 @@ function luePlan(arvo: string | undefined): PlanItem[] | null {
     const v = JSON.parse(arvo ?? '') as unknown;
     if (!Array.isArray(v) || v.length > 24) return null;
     const p = korjaaOhjelma(v.filter((x) => typeof x?.mode === 'string' && Number.isInteger(x?.count)) as PlanItem[]);
-    return p.map((x) => ({ mode: x.mode, count: Math.max(1, Math.min(12, x.count)), ...(x.options ? { options: x.options } : {}) }));
+    return p.map((x) => ({ mode: x.mode, count: Math.max(1, Math.min(12, x.count)) }));
   } catch {
     return null;
   }
@@ -54,9 +55,6 @@ export function Lobby({
     muistettu = { ...muistettu, plan: p };
     setPlanTila(p);
   };
-  const [packs, setPacks] = useState<QuestionPack[]>(BUILTIN_PACKS);
-  const [packId, setPackId] = useState(BUILTIN_PACKS[0].id);
-  const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [speed, setSpeed] = useState(() => Number(new URLSearchParams(location.search).get('speed')) || 1);
   const [joulu, setJouluTila] = useState(muistettu.joulu);
   const setJoulu = (j: boolean) => {
@@ -77,20 +75,17 @@ export function Lobby({
   const url = joinUrl(ctrl.code);
   const players = Object.entries(ctrl.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const n = players.length;
-  const leiri = plan.some((p) => onLeiripeli(p.mode));
-  const visa = plan.some((p) => !onLeiripeli(p.mode));
   const pelaajat = players.map(([, p]) => p);
   const leirit = pelaavat(ctrl.joukkueet, pelaajat);
   const puuttuu = tasotta(ctrl.joukkueet, pelaajat);
-  const voiko = n >= MIN_TO_START && plan.length > 0 && (!leiri || (leirit.length > 1 && puuttuu.length === 0));
+  const voiko = n >= MIN_TO_START && plan.length > 0 && leirit.length > 1 && puuttuu.length === 0;
   const nappi =
     n < MIN_TO_START ? t.host.needPlayers(MIN_TO_START)
     : !plan.length ? t.host.valitsePeli
-    : leiri && leirit.length < 2 ? t.host.needTeams
-    : leiri && puuttuu.length ? t.host.valitseTaso(puuttuu.map((x) => x.name).join(', '))
+    : leirit.length < 2 ? t.host.needTeams
+    : puuttuu.length ? t.host.valitseTaso(puuttuu.map((x) => x.name).join(', '))
     : t.host.start;
-  const pack = packs.find((p) => p.id === packId) ?? packs[0];
-  const aloita = () => void ctrl.start(plan, { ...pack, leiri: pack.leiri ?? leiriPerus }, speed, { joulu, miinin, ...(leiri ? { teams: leirit } : {}) });
+  const aloita = () => void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, miinin, teams: leirit });
   // pelaajat leireittäin: ensin värien järjestyksessä, sitten leirittömät
   const ryhmat = [
     ...VARIT.map((v) => ({ id: v.id as string | null, jasenet: players.filter(([, p]) => p.team === v.id) })).filter((r) => r.jasenet.length),
@@ -122,23 +117,14 @@ export function Lobby({
     void QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#12222e', light: '#ffffff' } }).then(setQr);
   }, [url, joinPanel]);
 
-  const importFile = async (file: File) => {
-    try {
-      const r = parsePack(JSON.parse(await file.text()));
-      if (!r.ok) return setImportMsg({ ok: false, text: `${t.host.importFail} ${r.errors.join('; ')}` });
-      const total = r.pack.classic.length + r.pack.estimate.length + r.pack.bluff.length;
-      setPacks((ps) => [...ps.filter((p) => p.id !== r.pack.id), r.pack]);
-      setPackId(r.pack.id);
-      setImportMsg({ ok: true, text: t.host.importOk(r.pack.name, total) });
-    } catch (e) {
-      setImportMsg({ ok: false, text: `${t.host.importFail} ${String(e)}` });
-    }
-  };
-
   return (
     <div className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.25} /></div>
       <section className="flex flex-col gap-6">
+        <div className="flex items-center gap-4">
+          <Logo className="h-20 w-auto" />
+          <span className="varjo font-display text-4xl font-extrabold">{t.appName}</span>
+        </div>
         {joinPanel ?? (
         <div className="flex flex-wrap items-center gap-6 lasi p-6">
           <div className="w-40 shrink-0 overflow-hidden rounded-2xl bg-white p-2" dangerouslySetInnerHTML={{ __html: qr }} aria-label={url} />
@@ -238,52 +224,20 @@ export function Lobby({
         <h2 className="text-2xl font-black">{t.host.plan}</h2>
         <Kokoelma plan={plan} setPlan={setPlan} pelaajia={n} leirit={leirit} />
 
-        {/* vain visapeleillä ilman leirejä on kysymyspaketti; valinta näkyy, kun paketteja on useampi */}
-        {visa && (
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-bold">{t.host.pack}:</span>
-            {packs.length > 1 ? (
-              <select id="pack" aria-label={t.host.pack} value={packId} onChange={(e) => setPackId(e.target.value)} className="rounded-lg bg-ink2 px-3 py-2">
-                {packs.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.classic.length + p.estimate.length + p.bluff.length})
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span>{pack.name}</span>
-            )}
-            <label className="cursor-pointer rounded-lg bg-white/10 px-3 py-2 text-sm font-bold hover:bg-white/20">
-              {t.host.importJson}
-              <input
-                type="file"
-                accept="application/json,.json"
-                className="hidden"
-                onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])}
-              />
-            </label>
-            <span className="basis-full text-sm text-white/70">{t.host.packInfo}</span>
-          </div>
-        )}
-        {importMsg && <p className={`text-sm ${importMsg.ok ? 'text-good' : 'text-bad'}`}>{importMsg.text}</p>}
-
         <label className="flex items-center gap-2 font-bold">
           <input type="checkbox" checked={miinin} onChange={(e) => setMiinin(e.target.checked)} className="h-5 w-5" data-testid="miinin" />
           <span>{t.host.miinin}<span className="block text-sm font-normal text-white/70">{t.host.miininInfo}</span></span>
         </label>
-        {leiri && (
-          <label className="flex items-center gap-2 font-bold">
-            <input type="checkbox" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} className="h-5 w-5" />
-            {t.host.christmas}
-          </label>
-        )}
-        {leiri && (
-          <label className="flex items-center gap-2 font-bold">
-            <input type="checkbox" checked={puhe} onChange={(e) => setPuhe(e.target.checked)} className="h-5 w-5" />
-            {t.host.puhe(puhe)}
-          </label>
-        )}
-        {leiri && puhe && (
+        <label className="flex items-center gap-2 font-bold">
+          <input type="checkbox" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} className="h-5 w-5" />
+          {t.host.christmas}
+        </label>
+        {/* ääneen lukeminen näkyy aina, myös ennen pelin valintaa */}
+        <label className="flex items-center gap-2 font-bold">
+          <input type="checkbox" checked={puhe} onChange={(e) => setPuhe(e.target.checked)} className="h-5 w-5" />
+          {t.host.puhe(puhe)}
+        </label>
+        {puhe && (
           <label className="-mt-3 flex items-center gap-2 pl-7 font-bold">
             <input type="checkbox" checked={ohjeet} onChange={(e) => setOhjeet(e.target.checked)} className="h-5 w-5" />
             <span>{t.host.ohjeetAaneen}<span className="block text-sm font-normal text-white/70">{t.host.ohjeetItse}</span></span>
@@ -294,7 +248,7 @@ export function Lobby({
             <Icon.fullscreen /> {t.host.fullscreen} (F)
           </Button>
         )}
-        {leiri && nahdyt > 0 && (
+        {nahdyt > 0 && (
           <p className="text-sm text-white/75">
             {t.host.seen(nahdyt)}{' '}
             <button type="button" className="underline" onClick={() => { unohdaNahdyt(); setNahdyt(0); }}>{t.host.forgetSeen}</button>

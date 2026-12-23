@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * Host ja neljä laitetta pelaavat kaikki leiripelit (valmis Leiri-ilta) läpi. Laitteet käyttävät oikeaa käyttöliittymää:
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
-const PELEJA = 15;
+const PELEJA = 12;
 const LAITTEET = [['Anni+Eetu', 'Keltaiset'], ['Onni', 'Keltaiset'], ['Isä', 'Turkoosit'], ['Äiti', 'Pinkit']] as const;
 
 async function vastaa(p: Page, n: number) {
@@ -72,6 +72,8 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
   await aiti.getByRole('button', { name: 'Olemme aikuisia' }).click({ timeout: 10_000 });
   await expect(host.locator('span', { hasText: /^Tontut$/ })).toBeVisible();
   for (const kentta of await host.getByLabel('Kierroksia').all()) await kentta.fill('1');
+  // Sanattomassa toinen kierros on piirroskierros
+  await host.getByLabel('Kierroksia').nth(2).fill('2');
   await host.getByRole('button', { name: 'Aloita peli' }).click({ timeout: 10_000 });
 
   const nahdyt = new Set<string>();

@@ -1,4 +1,4 @@
-import type { ChallengeType, LeiriModeId, ModeId, RejectReason } from '@halina/engine';
+import type { LeiriModeId, ModeId, RejectReason } from '@halina/engine';
 
 /** Kaikki käyttöliittymän tekstit. Uusi kieli = uusi tiedosto samalla rakenteella. */
 export const fi = {
@@ -6,25 +6,16 @@ export const fi = {
   tagline: 'Koko perheen seurapeli, jossa kaikki voi vielä kääntyä.',
 
   modes: {
-    classic: { name: 'Perusvisa', rule: 'Vastaa oikein ja nopeasti – putkesta saa bonusta.' },
-    wager: { name: 'Panos', rule: 'Näet ensin vain kategorian. Panosta pisteitäsi – oikein tuplaa, väärin vie.' },
-    bluff: { name: 'Bluffi', rule: 'Kirjoita uskottava valhe, sitten etsi totuus muiden valheiden seasta.' },
-    survivor: { name: 'Selviytyjä', rule: 'Väärä vastaus vie kellariin. Kellarista ei kaikki palaa.' },
-    estimate: { name: 'Arvio', rule: 'Kukaan ei tiedä tarkkaan – lähimmät voittavat.' },
-    duel: { name: 'Kaksintaistelu', rule: 'Kaksi pelaajaa ottaa mittaa, muut lyövät vetoa voittajasta.' },
     harakka: { name: 'Harakka vei!', rule: 'Painakaa tavarat mieleen. Harakka vie yhden, ja leiri muistaa, mikä katosi.' },
     tasovisa: { name: 'Kolmen tason visa', rule: 'Sama aihe, mutta jokainen saa oman tasonsa kysymyksen. Jos aikuiset eivät tiedä, lapset saavat lisäpisteitä.' },
     suurennus: { name: 'Suurennuslasi', rule: 'Mikä lähikuvassa on? Kuva loittonee koko ajan. Mitä aiemmin lukitsette oikean vastauksen, sitä enemmän pisteitä.' },
     kartta: { name: 'Kartalla', rule: 'Merkitkää paikka kartalle. Mitä lähempänä, sitä enemmän pisteitä. Lapset valitsevat kolmesta alueesta.' },
     lahin: { name: 'Lähimmäs', rule: 'Arvatkaa luku salaa. Lapset arvaavat kapeammalta väliltä. Sitten veikataan, kuka osui lähimmäksi. Pisteitä saa kummastakin.' },
-    sutkaus: { name: 'Sutkaus', rule: 'Kirjoittakaa hauskin vastaus. Kaikki äänestävät, mutta omaa ei voi valita.' },
+    sutkaus: { name: 'Heitto', rule: 'Kirjoittakaa hauskin vastaus. Kaikki äänestävät, mutta omaa ei voi valita.' },
     paita: { name: 'Paitapaja', rule: 'Kaikki piirtävät paitakuvia puhelimeen tulevista aiheista ja keksivät paitatekstejä. Sitten jokainen leiri kokoaa paidan muiden kuvista ja teksteistä. Hienoin paita voittaa.' },
-    nayttele: { name: 'Näyttele!', rule: 'Yksi leiri esittää kortin ilman sanoja. Pisteet saavat sekä esittäjät että oikein arvannut leiri.' },
-    lause: { name: 'Lause loppuun', rule: 'Aikuinen täydentää lauseen itsestään totuudenmukaisesti, ja muut aikuiset keksivät, mitä hän voisi vastata. Lapset vain arvaavat, ja heidän oikea arvauksensa tuo tuplapisteet.' },
+    sanaton: { name: 'Sanaton', rule: 'Vuorossa oleva leiri saa salaisen kortin. Näyttelykierroksella se esitetään ilman sanoja, piirroskierroksella piirretään ilman kirjaimia. Pisteet saavat esittäjät ja oikein arvanneet.' },
     eniten: { name: 'Kuka meistä?', rule: 'Äänestäkää, kuka meistä sopii väitteeseen parhaiten. Pisteet saa, kun on samaa mieltä enemmistön kanssa.' },
     mittari: { name: 'Saunamittari', rule: 'Yksi näkee salaisen kohdan asteikolla ja antaa siitä vihjeen ääneen tai kirjoittaen. Muut arvaavat, mihin kohtaan vihje kuuluu. Välillä tulee tavarakierros: kaikki laittavat saman tavaran asteikolle, ja pisteitä saa, kun osuu lähelle sitä, mihin muut laittoivat.' },
-    totta: { name: 'Pokerinaama', rule: 'Yksi näkee oikean vastauksen ja väittää joko sen tai väärän vastauksen. Muut päättävät: totta vai tarua?' },
-    toherrys: { name: 'Töherrys', rule: 'Jokaisesta leiristä yksi piirtää salaisen aiheen. Muut arvaavat kuudesta vaihtoehdosta, mitä kuvassa on.' },
     huijari: { name: 'Huijari joukossa', rule: 'Kaikki saavat saman tehtävän, paitsi yksi. Kuka vain matkii muita?' },
     kummitus: { name: 'Kummitusmökki', rule: 'Paetkaa mökistä! Oikein vastanneet leirit valitsevat salaa 1–3 askelta, ja leirin enemmistö päättää. Saman määrän valinneet jäävät paikalleen. Väärästä kummitus nappaa kiinni, ja edessä on koe.' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
@@ -32,26 +23,17 @@ export const fi = {
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
   kuvaukset: {
     mittari: 'Yksi antaa vihjeen, muut arvaavat kohdan asteikolla.',
-    totta: 'Totta vai tarua? Lukekaa väittäjän ilmeestä.',
-    toherrys: 'Yksi piirtää salaisen aiheen, muut arvaavat kuvasta.',
-    lause: 'Aikuinen täydentää lauseen, muut etsivät oikean.',
     eniten: 'Äänestäkää, kuka meistä sopii väitteeseen.',
     sutkaus: 'Keksikää hauskin vastaus ja äänestäkää paras.',
     paita: 'Piirtäkää ja kootkaa hauskin paita.',
     huijari: 'Kaikki tekevät saman tehtävän, paitsi yksi. Kuka huijaa?',
-    nayttele: 'Esittäkää kortti ilman sanoja, muut arvaavat.',
+    sanaton: 'Esittäkää tai piirtäkää kortti ilman sanoja, muut arvaavat.',
     lahin: 'Arvatkaa luku. Lähimmäs osunut voittaa.',
     harakka: 'Painakaa tavarat mieleen. Mikä katosi?',
     tasovisa: 'Visa, jossa jokainen saa oman tasonsa kysymyksen.',
     suurennus: 'Kuva loittonee. Aikaisin tunnistanut saa eniten.',
     kartta: 'Merkitkää paikka kartalle. Lähin voittaa.',
     kummitus: 'Visa, jossa paetaan kummitusmökistä askel kerrallaan.',
-    classic: 'Monivalintavisa, jossa nopeus palkitaan.',
-    wager: 'Panosta pisteitäsi ennen kysymystä.',
-    bluff: 'Keksi uskottava valhe ja etsi totuus.',
-    survivor: 'Väärä vastaus vie kellariin.',
-    estimate: 'Arvioi luku. Lähimmät voittavat.',
-    duel: 'Kaksi kisaa, muut lyövät vetoa.',
   } satisfies Record<ModeId, string>,
 
   /** Leiripelien alkuruutu: kolme vaihetta kuvina. Luetaan ääneen. */
@@ -63,17 +45,12 @@ export const fi = {
     lahin: [['abacus', 'Jokainen arvaa luvun salaa. Lapset arvaavat kapeammalta väliltä.'], ['think', 'Sitten veikataan, kuka osui lähimmäksi.'], ['bullseye', 'Pisteitä saa lähimmästä arvauksesta ja oikeasta veikkauksesta.']],
     sutkaus: [['conversation', 'Saatte hassun kysymyksen.'], ['quill-ink', 'Kirjoittakaa hauskin vastaus.'], ['vote', 'Äänestäkää parasta. Omaa ei voi valita.']],
     paita: [['paint-brush', 'Jokainen saa puhelimeensa aiheen ja piirtää siitä kuvan paitaan.'], ['quill-ink', 'Jokainen keksii paitaan tekstin.'], ['t-shirt', 'Sitten leirit kokoavat paidat muiden kuvista ja teksteistä.']],
-    nayttele: [['smartphone', 'Vuorossa oleva leiri katsoo kortin salaa.'], ['drama-masks', 'Leiri esittää sen ilman sanoja.'], ['public-speaker', 'Muut arvaavat ääneen. Pisteet saavat esittäjät ja oikein arvanneet.']],
-    lause: [['quill-ink', 'Yksi aikuinen täydentää lauseen itsestään totuudenmukaisesti.'], ['domino-mask', 'Muut aikuiset keksivät, mitä hän voisi vastata.'], ['magnifying-glass', 'Sitten kaikki etsivät oikean vastauksen. Lasten oikea arvaus tuo tuplapisteet.']],
+    sanaton: [['smartphone', 'Vuorossa oleva leiri katsoo kortin salaa puhelimesta.'], ['drama-masks', 'Näyttelykierroksella kortti esitetään ilman sanoja, piirroskierroksella se piirretään ilman kirjaimia.'], ['public-speaker', 'Näytellessä muut arvaavat ääneen, piirroksen puhelimesta. Pisteet saavat esittäjät ja oikein arvanneet.']],
     eniten: [['conversation', 'Saatte väitteen, esimerkiksi: kuka nukahtaisi ensin?'], ['vote', 'Äänestäkää sitä, jota arvelette muidenkin äänestävän.'], ['laurels', 'Enemmistön kanssa samaa mieltä olleet saavat pisteet.']],
     mittari: [['eye-target', 'Yksi näkee salaisen kohdan mittarissa ja keksii siihen sopivan vihjeen.'], ['thermometer-hot', 'Muut arvaavat kohdan. Mitä lähempänä, sitä enemmän pisteitä.'], ['scales', 'Välillä tulee tavarakierros: kaikki laittavat saman tavaran mittariin. Pisteitä saa, kun osuu lähelle sitä, mihin muut laittoivat.']],
-    totta: [['eye-target', 'Yksi näkee kysymyksen oikean vastauksen.'], ['poker-hand', 'Hän väittää oikean tai väärän vastauksen. Pokerinaama päälle!'], ['vote', 'Muut äänestävät: totta vai tarua?']],
-    toherrys: [['smartphone', 'Jokaisesta leiristä yksi saa salaisen aiheen.'], ['easel', 'Hän piirtää sen ilman kirjaimia.'], ['magnifying-glass', 'Muut arvaavat kuvan kuudesta vaihtoehdosta.']],
     huijari: [['smartphone', 'Kaikki saavat saman salaisen tehtävän, paitsi huijari.'], ['hand', 'Tehkää tehtävä yhtä aikaa.'], ['spy', 'Äänestäkää, kuka on huijari.']],
     kummitus: [['exit-door', 'Olette lukittuna kummitusmökkiin. Ensimmäisenä ulos päässyt voittaa!'], ['footprint', 'Oikein vastanneet leirit valitsevat salaa 1, 2 tai 3 askelta. Jos kaksi leiriä valitsee saman määrän, ne jäävät paikalleen.'], ['ghost', 'Väärästä vastauksesta kummitus nappaa kiinni. Läpäiskää koe, tai otatte askeleen taaksepäin.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
-
-  estimateUnder: 'Variantti: Ylittämättä – yli menneet saavat nollan!',
 
   templates: {
     leirit: 'Leiri-ilta',
@@ -81,18 +58,9 @@ export const fi = {
     leiritLyhyt: 'Lyhyt leiri-ilta',
     nauru: 'Naurupaketti',
     tieto: 'Tietäjien ilta',
-    piirros: 'Piirustusilta',
+    piirros: 'Taiteilijoiden ilta',
     pikkuvaki: 'Pikkuväen ilta',
-    quick: 'Pikailta',
-    full: 'Koko ilta',
-    classroom: 'Luokkahuone',
   },
-
-  challenges: {
-    doors: { name: 'Ovet', rule: 'Valitse ovi. Yhden takana on ansa – se arvotaan vasta valintojen jälkeen.' },
-    math: { name: 'Pikalasku', rule: 'Laske kolme laskua. Väärin laskeneet ja hitain kuolevat.' },
-    sacrifice: { name: 'Uhraus', rule: 'Äänestäkää yksi teistä kuolemaan.' },
-  } satisfies Record<ChallengeType, { name: string; rule: string }>,
 
   reject: {
     'no-input': 'Nyt ei voi vastata.',
@@ -107,17 +75,9 @@ export const fi = {
     'own-team': 'Oman leirin vastausta ei voi valita.',
   } satisfies Record<RejectReason, string>,
 
-  awards: {
-    'most-fooled': { title: 'Eniten huijattu', unit: 'kertaa lankesi' },
-    'master-liar': { title: 'Mestarihuijari', unit: 'huijattua' },
-    bravest: { title: 'Rohkein panostaja', unit: '% pisteistä kerralla' },
-    'cellar-king': { title: 'Kellarin kuningas', unit: 'kellaria selvitty' },
-  },
-
   common: {
     round: (i: number, n: number) => `Kierros ${i + 1}/${n}`,
     question: (i: number, n: number) => `Kysymys ${i + 1}/${n}`,
-    duel: (i: number, n: number) => `Kaksintaistelu ${i + 1}/${n}`,
     points: (n: number) => `${n.toLocaleString('fi-FI')} p`,
     signed: (n: number) => (n > 0 ? `+${n.toLocaleString('fi-FI')}` : n < 0 ? `−${Math.abs(n).toLocaleString('fi-FI')}` : '±0'),
     final: 'FINAALI',
@@ -136,6 +96,8 @@ export const fi = {
     join: 'Liity peliin',
     host: 'Isännöi peliä',
     hostHint: 'Avaa isolla näytöllä (TV, projektori, jaettu ruutu).',
+    kokeile: 'Kokeile yksin',
+    kokeileHint: 'Yksi näyttö riittää: botit pelaavat muiden puolesta.',
   },
 
   join: {
@@ -170,6 +132,8 @@ export const fi = {
     valitsePeli: 'Valitse peli',
     valittu: 'Valittu',
     kierroksia: 'Kierroksia',
+    kokeileYksin: 'Kokeile yksin',
+    kokeileVihje: 'botit pelaavat muiden puolesta',
     vahemman: 'Vähemmän kierroksia',
     enemman: 'Enemmän kierroksia',
     collections: 'Valmiit kokoelmat',
@@ -206,7 +170,8 @@ export const fi = {
     skipWaiting: 'Jatka odottamatta',
     readAgain: 'Lue uudelleen',
     puhe: (on: boolean) => `Ääneen lukeminen: ${on ? 'On' : 'Off'}`,
-    ohjeetAaneen: 'Koneääni lukee myös pelien ohjeet',
+    ohjeetAaneen: 'Koneääni lukee myös pelien säännöt',
+    saannot: (on: boolean) => `Säännöt ääneen: ${on ? 'On' : 'Off'}`,
     ohjeetItse: 'Pois päältä luette ohjeet itse. Ohjeet näkyvät televisiossa ja puhelimissa, ja kone sanoo vain pelin nimen.',
     fullscreen: 'Koko näyttö',
     exitFullscreen: 'Pois koko näytöstä',
@@ -245,6 +210,29 @@ export const fi = {
     vetajaEi: 'Ensimmäisenä liittyvästä tulee vetäjä: hän voi ohjata peliä puhelimestaan.',
     teeVetajaksi: (nimi: string) => `Tee ${nimi} vetäjäksi`,
     vetaja: 'Vetäjä',
+  },
+
+  /** Yksin kokeilu: peli pyörii selaimessa, botit pelaavat muiden puolesta */
+  kokeile: {
+    otsikko: 'Kokeile yksin',
+    ohje: 'Valitse peli. Näet rinnakkain television ja yhden puhelimen, ja botit pelaavat muiden laitteiden puolesta. Laitetta voi vaihtaa kesken pelin.',
+    pituus: 'Pituus',
+    joulu: 'Jouluteema',
+    koko: (n: number) => `Kokeile koko Leiri-iltaa, ${n} peliä`,
+    oma: 'Kokoa oma ilta',
+    omaOhje: 'Valitse valmis kokoelma, arvo ilta tai kokoa omasi.',
+    pelaa: 'Pelaa tämä kokoelma',
+    vihje: 'Kokeillessa pelatut tehtävät eivät kulu: oikeassa illassa ne tulevat yhä uusina.',
+    muut: 'Moninpeli claude.ai:ssa',
+    kaikki: 'Kaikki pelit',
+    botit: 'Botit pelaavat muiden puolesta',
+    nakyma: 'Näkymä',
+    tv: 'Televisio',
+    puhelin: 'Puhelin',
+    vastaa: 'Vastaa',
+    laite: 'Laite',
+    vuorossa: 'Vuorossa',
+    siirry: (nimi: string) => `Siirry vuorossa olevaan laitteeseen: ${nimi}`,
   },
 
   /** Puhelimesta ohjaava pelaaja */

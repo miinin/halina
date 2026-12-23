@@ -1,5 +1,3 @@
-import type { BluffQuestion, EstimateQuestion, McQuestion } from '@halina/engine';
-
 /**
  * Miinin-paketti: perheen lempiaiheet kaikkiin peleihin. Mukana vain, kun paketti on päällä, ja silloin
  * joka toinen tehtävä tulee paketista.
@@ -124,6 +122,61 @@ Urheilu|S|Mikä on Suomen kansallispeli?|Pesäpallo;Kriketti;Golf;Rugby|baseball
 Urheilu|P|Missä lajissa hypätään isosta mäestä?|Mäkihypyssä;Uinnissa;Golfissa;Shakissa||V|Kuinka pitkä on maraton?|42,195 km;40 km;50 km;21,1 km
 Urheilu|S|Mitä uimarit pitävät silmillä?|Uimalaseja;Aurinkolaseja;Sukelluskypärää;Silmälappua||V|Missä kaupungissa pidettiin vuoden 1952 kesäolympialaiset?|Helsingissä;Tukholmassa;Oslossa;Lontoossa
 Urheilu|P|Mitä juoksukilpailun voittaja saa?|Kultamitalin;Pipon;Kakun;Sukat|medal;winter-gloves;cake-slice;socks|I|Kuka suomalainen voitti keihäänheiton olympiakultaa vuonna 1984?|Arto Härkönen;Seppo Räty;Tero Pitkämäki;Aki Parviainen
+Koripallo|P|Minkä värinen koripallo yleensä on?|Oranssi;Sininen;Vihreä;Valkoinen|#e8772e;#2b5fd9;#2a9d3a;#f4f1ea|I|Kuka keksi koripallon vuonna 1891?|James Naismith;Michael Jordan;Walter Camp;Phil Jackson
+Koripallo|S|Montako pistettä saa vapaaheitosta?|Yhden;Kolme;Kymmenen;Viisi||V|Montako pistettä saa kaaren takaa heitetystä korista?|3;2;4;1
+Koripallo|P|Mitä koripallossa heitetään koriin?|Palloa;Kiveä;Lumipalloa;Kenkää|basketball-ball;stone-pile;snowflake-1;boots|V|Ensimmäisinä koripallon koreina käytettiin ____.|persikkakoreja;ämpäreitä;kalaverkkoja;hattuja
+Joensuu|S|Mikä Joensuu on?|Kaupunki;Saari;Vuori;Kylpylä||I|Kuka keisari päätti Joensuun perustamisesta vuonna 1848?|Nikolai I;Aleksanteri II;Pietari Suuri;Katariina II
+Joensuu|S|Mitä Ilosaarirockissa kuunnellaan?|Musiikkia;Lintujen laulua;Uutisia;Iltasatuja||V|Minä vuonna Ilosaarirock järjestettiin ensimmäisen kerran?|1971;1985;1964;1999
+Joensuu|P|Mitkä eläimet uivat joessa?|Kalat;Lehmät;Kissat;Oravat|double-fish;cow;cat;squirrel|V|Mihin järveen Pielisjoki laskee Joensuussa?|Pyhäselkään;Päijänteeseen;Näsijärveen;Oulujärveen
+Brittifutis|S|Minkä värisen kortin pelaaja saa varoitukseksi?|Keltaisen;Vihreän;Sinisen;Valkoisen|#f2c200;#2a9d3a;#2b5fd9;#f4f1ea|V|Montako joukkuetta pelaa Englannin Valioliigassa?|20;18;16;24
+Brittifutis|P|Mitä fanit laulavat katsomossa?|Kannustuslauluja;Tuutulauluja;Joululauluja;Ei mitään||V|Mikä on Liverpoolin kannattajien kuuluisa laulu?|You'll Never Walk Alone;Glory Glory;Blue Moon;Sweet Caroline
+Brittifutis|S|Mitä maalivahdilla on käsissään?|Maalivahdin hanskat;Kukkaruukut;Pannukakut;Ei mitään||I|Kuka suomalainen maalivahti pelasi Boltonissa yli kymmenen vuotta?|Jussi Jääskeläinen;Antti Niemi;Lukas Hradecky;Niki Mäenpää
+Brittifutis|S|Mikä eläin on Leicester Cityn logossa?|Kettu;Leijona;Pöllö;Kissa|fox;lion;owl;cat|V|Vedonlyöjät antoivat Leicesterin mestaruudelle ennen kautta 2015–16 kertoimen 1:____.|5000;100;750;50
+MM-kisat|P|Kuka jalkapallossa saa koskea palloon kädellä?|Vain maalivahti;Kaikki pelaajat;Vain kapteeni;Ei kukaan||V|Mikä maa isännöi vuoden 2018 MM-kisoja?|Venäjä;Saksa;Brasilia;Qatar
+MM-kisat|S|Mitä pelaajat vaihtavat usein keskenään ottelun jälkeen?|Paitoja;Kenkiä;Hattuja;Puhelimia||V|Kuka teki Espanjan voittomaalin vuoden 2026 MM-finaalissa?|Ferran Torres;Lamine Yamal;Álvaro Morata;Pedri
+MM-kisat|P|Missä jalkapallo-ottelu pelataan?|Kentällä;Kylpyammeessa;Puussa;Jääkaapissa||V|Mikä maa voitti MM-kultaa Etelä-Afrikassa vuonna 2010?|Espanja;Alankomaat;Saksa;Brasilia
+MM-kisat|S|Montako maalivahtia kentällä on ottelun aikana yhteensä?|Kaksi;Yksi;Neljä;Yksitoista||V|Missä maissa vuoden 2030 MM-kisat pelataan pääosin?|Espanjassa, Portugalissa ja Marokossa;Englannissa ja Irlannissa;Saudi-Arabiassa;Australiassa ja Uudessa-Seelannissa
+MM-kisat|S|Minkä värinen jalkapallon MM-pokaali on?|Kullanvärinen;Sininen;Vihreä;Punainen|#e0b23a;#2b5fd9;#2a9d3a;#d33a2c|I|Kun MM-pokaali varastettiin Lontoossa vuonna 1966, kuka sen löysi?|Koira;Siivooja;Pikkupoika;Taksikuski
+Arsenal ja United|S|Manchester Unitedia kutsutaan Punaisiksi paholaisiksi. Minkä värinen sen paita siis on?|Punainen;Sininen;Raidallinen;Musta|#d33a2c;#2b5fd9;#f4f1ea;#222222|I|Ketä vastaan Manchester United käänsi Mestarien liigan finaalin 1999 aivan lopussa?|Bayern Münchenia;Real Madridia;Juventusta;AC Milania
+Arsenal ja United|S|Kuka joukkueessa yrittää tehdä eniten maaleja?|Hyökkääjä;Maalivahti;Valmentaja;Huoltaja||I|Mikä oli Arsenalin kotistadion ennen Emiratesia?|Highbury;Wembley;Anfield;Goodison Park
+Arsenal ja United|P|Millä joukkue matkustaa nopeimmin kaukaiseen otteluun?|Lentokoneella;Polkupyörällä;Hevosella;Kävellen||V|Kuka lentopelkoinen hollantilainen oli Arsenalin tähti 1995–2006?|Dennis Bergkamp;Robin van Persie;Marc Overmars;Ruud van Nistelrooy
+Arsenal ja United|S|Mistä maasta Cristiano Ronaldo on kotoisin?|Portugalista;Suomesta;Japanista;Kanadasta||V|Kuka pelasi Manchester Unitedissa 2003–2009 ja palasi sinne 2021?|Cristiano Ronaldo;Nani;Luís Figo;Bruno Fernandes
+Arsenal ja United|P|Kuka saa pelata jalkapalloa?|Kaikki, jotka haluavat;Vain aikuiset;Vain pojat;Vain tytöt||I|Arsenalin perustivat vuonna 1886 Woolwichin ____ työntekijät.|asetehtaan;olutpanimon;rautatieaseman;kalasataman
+Arsenal ja United|S|Kuka päättää, kuka pelaa joukkueessa?|Valmentaja;Kokki;Lentäjä;Postinkantaja||V|Manchester Unitedin perustivat vuonna 1878 ____ työntekijät nimellä Newton Heath.|rautatieyhtiön;hiilikaivoksen;kutomon;panimon
+Biologia|P|Missä ihmisellä on luita?|Koko kehossa;Vain sormissa;Vain päässä;Ei missään||V|Mikä on ihmisen pisin luu?|Reisiluu;Sääriluu;Olkaluu;Värttinäluu
+Biologia|S|Montako lonkeroa mustekalalla on?|Kahdeksan;Neljä;Kaksi;Kaksitoista||V|Montako sydäntä mustekalalla on?|Kolme;Yksi;Kaksi;Kahdeksan
+Biologia|P|Minkä värinen flamingo on?|Vaaleanpunainen;Sininen;Vihreä;Musta|#f49ac1;#2b5fd9;#2a9d3a;#222222|V|Flamingot ovat vaaleanpunaisia, koska ne syövät ____.|äyriäisiä;mansikoita;ruusunlehtiä;lohta
+TV-sarjat|P|Millä laitteella tv-sarjoja katsotaan?|Televisiolla;Leivänpaahtimella;Imurilla;Uunilla||V|Mikä sarja kertoo kuudesta ystävästä New Yorkissa?|Frendit;Seinfeld;Sinkkuelämää;Kuin kaksi marjaa
+TV-sarjat|S|Mitä tv-sarjan jakso tarkoittaa?|Yhtä osaa sarjasta;Mainoskatkoa;Kaukosäädintä;Elokuvateatteria||I|Minä vuonna Salatut elämät alkoi?|1999;1989;2005;1995
+TV-sarjat|S|Kuka on Paavo Pesusienen paras ystävä?|Patrik Tähti;Muumipeikko;Pikachu;Riku||V|Mikä eteläkorealainen sarja nousi maailmanhitiksi vuonna 2021?|Squid Game;Kingdom;Dark;Ihmemies MacGyver
+TV-sarjat|P|Mikä huonekalu on olohuoneessa usein television edessä?|Sohva;Uuni;Pesukone;Jääkaappi||V|Minkä värinen on Frendien Central Perk -kahvilan kuuluisa sohva?|Oranssi;Punainen;Vihreä;Sininen
+Lääkkeet|P|Mitä sairas tarvitsee eniten?|Lepoa;Karkkia;Pelaamista;Juoksemista||V|Mikä vaikuttava aine on Buranassa?|Ibuprofeeni;Parasetamoli;Asetyylisalisyylihappo;Kodeiini
+Lääkkeet|S|Mikä sana tarkoittaa sokeritautia?|Diabetes;Flunssa;Nuha;Hikka||I|Minä vuonna insuliini löydettiin?|1921;1885;1952;1903
+Lääkkeet|S|Miksi kipeä kohta voi tuntua paremmalta, kun aikuinen puhaltaa siihen?|Koska lohdutus auttaa;Koska tuuli parantaa;Koska kipu lentää pois;Koska iho jäätyy||V|Mitä tarkoittaa lumevaikutus?|Odotuksista johtuvaa hoidon vaikutusta;Lääkkeen sivuvaikutusta;Talvella heikkenevää tehoa;Yliannostusta
+Lääkkeet|S|Kuka neuvoo lääkkeissä apteekissa?|Farmaseutti;Poliisi;Kokki;Bussikuski||V|Mikä virasto valvoo lääkkeitä Suomessa?|Fimea;Kela;Ruokavirasto;Tulli
+Lääkkeet|P|Mitä pienelle haavalle kannattaa tehdä ensin?|Pestä se;Peittää se mullalla;Maalata se;Unohtaa se||I|Muinaiset egyptiläiset hoitivat haavoja ____, koska se estää bakteerien kasvua.|hunajalla;oluella;hiekalla;maidolla
+Lääkkeet|S|Mitä tutkija katsoo mikroskoopilla?|Tosi pieniä asioita;Tähtiä;Televisiota;Lintuja||V|Fleming löysi penisilliinin, kun hän palasi lomalta ja huomasi bakteerimaljalla ____.|hometta;jäätä;kristalleja;hiekkaa
+Pokémon|S|Mikä Pokémon on kissa, jolla on kolikko otsassa?|Meowth;Pikachu;Psyduck;Bulbasaur||V|Mikä Pokémon on numero 150 ensimmäisessä sukupolvessa?|Mewtwo;Mew;Dragonite;Snorlax
+Pokémon|P|Mikä näistä on vesityypin Pokémon?|Squirtle;Charmander;Pikachu;Bulbasaur||V|Mikä yritys kehitti alkuperäiset Pokémon-pelit?|Game Freak;Sega;Capcom;Konami
+Pokémon|S|Mikä on Ashin ensimmäinen Pokémon piirrossarjassa?|Pikachu;Charmander;Squirtle;Snorlax||V|Mikä on Ashin kotikaupunki Pokémon-sarjassa?|Pallet Town;Viridian City;Cerulean City;Pewter City
+Pokémon|S|Mikä Pokémon näyttää pieneltä tuliliskolta?|Charmander;Squirtle;Pikachu;Jigglypuff||V|Pokémonin keksijä Satoshi Tajiri sai idean lapsuuden harrastuksestaan, ____ keräämisestä.|hyönteisten;postimerkkien;kivien;kolikoiden
+Pokémon|P|Minkä väriset posket Pikachulla on?|Punaiset;Siniset;Vihreät;Mustat|#d33a2c;#2b5fd9;#2a9d3a;#222222|V|Pikachun nimi tulee japanin sanoista, jotka kuvaavat sähkön rätinää ja ____ vinkunaa.|hiiren;kissan;linnun;sammakon
+Rakentaminen|S|Missä maassa Eiffel-torni on?|Ranskassa;Suomessa;Japanissa;Brasiliassa||I|Minä vuonna Eiffel-torni valmistui?|1889;1901;1850;1925
+Rakentaminen|P|Mikä pitää sateen poissa talon sisältä?|Katto;Matto;Verho;Ovikello||V|Mikä on höyrynsulun tehtävä puutalon seinässä?|Estää sisäilman kosteuden pääsy rakenteisiin;Pitää äänet sisällä;Kantaa kattoa;Estää tulipalon
+Rakentaminen|S|Missä maassa on maailman pisin muuri?|Kiinassa;Suomessa;Ruotsissa;Islannissa||I|Mitä Kiinan muurin laastiin sekoitettiin Ming-kaudella?|Tahmeaa riisiä;Kananmunaa;Hunajaa;Maitoa
+Rakentaminen|S|Mikä on pilvenpiirtäjä?|Tosi korkea talo;Lentokone;Sateenvarjo;Lintu||V|Hongkongissa pilvenpiirtäjien rakennustelineet tehdään usein ____.|bambusta;vanhoista suksista;köysistä;paperista
+Terveys|P|Mikä saa sydämen lyömään nopeammin?|Juokseminen;Nukkuminen;Istuminen;Lukeminen||V|Mikä on punasolujen tärkein tehtävä?|Kuljettaa happea;Torjua bakteereja;Hyydyttää verta;Tuottaa hormoneja
+Terveys|S|Mitä kannattaa syödä, jotta jaksaa leikkiä koko päivän?|Monipuolista ruokaa;Pelkkiä karkkeja;Ei mitään;Pelkkää jäätelöä||V|Montako askelta päivässä mainitaan usein hyvänä tavoitteena?|10 000;1 000;50 000;3 000
+Terveys|S|Mikä elin auttaa meitä hengittämään?|Keuhkot;Maha;Polvi;Korva||I|Missä elimessä insuliinia tuotetaan?|Haimassa;Maksassa;Munuaisissa;Pernassa
+Terveys|P|Missä ajatukset syntyvät?|Päässä;Varpaissa;Kyynärpäässä;Polvessa||I|Ihmisen aivoista noin kolme neljäsosaa on ____.|vettä;hiiltä;sokeria;suolaa
+Työkoneet|P|Missä työkoneen kuljettaja istuu?|Ohjaamossa;Katolla;Kauhassa;Renkaan päällä||V|Mikä on puskutraktori englanniksi?|Bulldozer;Excavator;Forklift;Grader
+Työkoneet|S|Mitä nosturin koukulla nostetaan?|Raskaita tavaroita;Kaloja;Lentokoneita;Pilviä||V|Mikä nosturi näkyy kaupunkien työmailla korkeana tornina?|Torninosturi;Kurottaja;Siltanosturi;Henkilönostin
+Tuuri|P|Mitä leikkiä Tuurin perhe leikkii, kun lattia on laavaa?|Hypitään huonekalulta toiselle;Siivotaan;Nukutaan;Syödään||V|Mikä on Tuurin pikkusiskon Pommon englanninkielinen nimi?|Bingo;Bonnie;Bella;Bluey
+Ryhmä Hau|P|Mitä eläimiä Ryhmä Haun pennut ovat?|Koiria;Kissoja;Kaloja;Lintuja|sitting-dog;cat;double-fish;owl|V|Mikä on Ryhmä Haun johtajan Rikun englanninkielinen nimi?|Ryder;Rocky;Rubble;Robert
+Urheilu|S|Missä Formula 1 -autot kilpailevat?|Radalla;Uima-altaassa;Ladossa;Kirjastossa||I|Kuka voitti Formula 1:n maailmanmestaruuden vuosina 1998 ja 1999?|Mika Häkkinen;Michael Schumacher;Kimi Räikkönen;Damon Hill
+Urheilu|P|Mitä hiihtäjällä on käsissään?|Sauvat;Lusikat;Kirjat;Ilmapallot||V|Missä lajissa Iivo Niskanen on voittanut olympiakultaa?|Hiihdossa;Ampumahiihdossa;Mäkihypyssä;Pikaluistelussa
+Urheilu|S|Mikä suojaa jääkiekkomaalivahtia?|Maski ja pehmusteet;Sateenvarjo;Peitto;Pyyhe||V|Mikä maa on voittanut eniten miesten jääkiekon olympiakultia?|Kanada;Ruotsi;Yhdysvallat;Tšekki
+Urheilu|S|Mikä näkyy yöllä taivaalla isona ja pyöreänä?|Kuu;Aurinko;Sateenkaari;Pilvi||V|Mikä on ainoa laji, jota on pelattu Kuussa?|Golf;Jalkapallo;Tennis;Keilailu
 `;
 
 /** oikea;harha;harha;harha;harha;harha (kuva Nimi) */
@@ -268,32 +321,20 @@ Terveysvinkki, joka ei toimi yhtään
 Mitä keho sanoisi aamulla, jos se osaisi puhua?
 Urheilulaji, joka pitäisi saada olympialaisiin
 Mitä voittaja sanoo palkintopallilla, kun mikrofoni on auki liian aikaisin?
-`;
-
-/** Lause: aukko ____ */
-export const LAUSE_RIVIT = `
-Lempiurheilulajini katsoa on ____
-Jos saisin pelata missä tahansa joukkueessa, pelaisin joukkueessa ____
-Jos olisin Pokémon, osaisin ____
-Ryhmä Hausta olisin ____
-Jos olisin Tuurin perheessä, leikkisin ____
-Paras tv-sarja kautta aikojen on ____
-Jos saisin ajaa mitä tahansa työkonetta, ajaisin ____
-Jos saisin rakentaa kotiin mitä vain, rakentaisin ____
-Joensuussa parasta on ____
-Kun olen kipeä, haluan ____
-Terveellisin asia, jonka teen, on ____
-Lempiherkkuni, joka ei ole yhtään terveellinen, on ____
-Jos löytäisin uuden eläinlajin, antaisin sille nimen ____
-Kiinnostavin eläin on mielestäni ____
-Jalkapallossa parasta on ____
-Jos olisin valmentaja, joukkueeni lempinimi olisi ____
-Koripallossa vaikeinta on ____
-Jos keksisin lääkkeen, se parantaisi ____
-Urheilusuoritus, josta olen ylpeä, on ____
-Haluaisin nähdä paikan päällä ____
-MM-kisoissa kannustaisin joukkuetta ____
-Tv-sarjan hahmo, joka muistuttaa minua, on ____
+Jos olisit Pokémon, mikä olisi erikoisliikkeesi?
+Mitä Tuurin perhe leikkii, kun sataa vettä kolme viikkoa putkeen?
+Huonoin työkone kauppareissulle
+Paras asia, jonka voi tuoda kipeälle sänkyyn
+Terveellisin asia, jonka voi tehdä sohvalla makoillen
+Herkku, jonka pitäisi virallisesti olla terveellinen
+Nimi uudelle eläinlajille, joka löytyi takapihalta
+Mitä jalkapallossa pitäisi saada tehdä kädellä?
+Meidän joukkueen lempinimi, jos valmentaisimme jalkapalloa
+Koripallotemppu, jota kukaan ei ole vielä uskaltanut kokeilla
+Mitä MM-kisojen maskotti sanoo, kun oma maa häviää?
+Tv-sarjan hahmo, joka pärjäisi meidän perheessä parhaiten
+Urheilulaji, jota olisi hauskinta katsoa hidastettuna
+Missä joukkueessa pelaisit, ja millä erikoistaidolla?
 `;
 
 /** Kartta: kartta | kuva | nimi | lat | lon | vihje */
@@ -322,33 +363,32 @@ maailma|laurels-trophy|Olympia, olympialaisten synnyinpaikka|37.64|21.63|Kreikas
 
 /** Lähimmäs: kysymys | yksikkö | vastaus | liukusäätimen yläraja */
 export const LAHIN_RIVIT = `
-Montako pelaajaa on koripallokentällä yhtä aikaa, kun molemmat joukkueet lasketaan?|pelaajaa|10|40
-Montako senttiä korkealla koripallon kori on?|cm|305|600
-Montako Pokémonia oli ensimmäisissä Pokémon-peleissä?|Pokémonia|151|500
 Montako kiloa Pikachu painaa Pokédexin mukaan?|kg|6|50
-Montako Pokémon-tyyppiä on, kuten tuli, vesi ja ruoho?|tyyppiä|18|50
-Montako pelaajaa yhdellä jalkapallojoukkueella on kentällä?|pelaajaa|11|30
-Montako joukkuetta pelasi vuoden 2026 MM-kisoissa?|joukkuetta|48|100
-Montako kertaa Brasilia on voittanut miesten jalkapallon MM-kullan?|kertaa|5|20
-Montako vuotta Arsène Wenger valmensi Arsenalia?|vuotta|22|50
+Montako kiloa Snorlax painaa Pokédexin mukaan?|kg|460|2000
 Montako Valioliigan mestaruutta Alex Ferguson voitti Manchester Unitedille?|mestaruutta|13|30
 Montako maalia Wayne Rooney teki Manchester Unitedille?|maalia|253|500
-Montako maitohammasta lapsella on?|hammasta|20|50
-Montako litraa verta aikuisessa on suunnilleen?|litraa|5|20
-Montako minuuttia hampaita pitää pestä kerralla?|minuuttia|2|10
-Montako jalkaa hämähäkillä on?|jalkaa|8|20
 Montako metriä pitkä sinivalas voi enimmillään olla?|m|30|100
-Montako kiloa painaa kuutiometri vettä?|kg|1000|3000
 Montako kiloa painaa kuutiometri betonia suunnilleen?|kg|2400|5000
 Montako kilometriä on Joensuusta Helsinkiin maanteitse suunnilleen?|km|435|1000
+Montako kilometriä on Joensuusta Kolille maanteitse suunnilleen?|km|70|300
+Montako kilometriä pitkä on Pielisjoki?|km|67|300
 Montako metriä korkealla merenpinnasta on Ukko-Kolin huippu?|m|347|1000
-Montako pentua Ryhmä Haussa oli aivan alussa?|pentua|6|20
-Montako vuotta vanha Tuuri on sarjan alussa?|vuotta|6|20
 Montako minuuttia yksi Tuuri-jakso kestää suunnilleen?|minuuttia|7|60
-Montako olympiakultaa Paavo Nurmi voitti?|kultaa|9|30
-Montako rengasta on olympialipussa?|rengasta|5|20
-Montako metriä pitkä on olympiauima-allas?|m|50|200
-Montako minuuttia kestää yksi neljännes FIBA-säännöillä pelatussa koripallossa?|minuuttia|10|40
+Montako eri Pokémonia on yhdeksässä ensimmäisessä sukupolvessa yhteensä?|Pokémonia|1025|2000
+Montako pistettä Wilt Chamberlain teki yhdessä NBA-ottelussa vuonna 1962?|pistettä|100|200
+Montako Valioliigamaalia Erling Haaland teki kaudella 2022–23?|maalia|36|100
+Montako katsojaa mahtuu Old Traffordille suunnilleen?|katsojaa|74000|150000
+Montako katsojaa mahtuu Arsenalin Emirates Stadiumille suunnilleen?|katsojaa|60700|150000
+Montako maalia tehtiin vuoden 2022 MM-finaalissa varsinaisella peliajalla ja jatkoajalla yhteensä?|maalia|6|20
+Montako kilometriä jalkapalloilija juoksee yhden ottelun aikana suunnilleen?|km|11|50
+Montako grammaa painaa koripallo suunnilleen?|g|600|2000
+Montako kiloa painaa jalkapallon MM-pokaali suunnilleen?|kg|6|50
+Montako senttiä korkea on jalkapallon MM-pokaali suunnilleen?|cm|37|150
+Montako litraa verta sydän pumppaa minuutissa levossa suunnilleen?|litraa|5|30
+Montako lihasta ihmisellä on suunnilleen?|lihasta|600|2000
+Montako kiloa painaa tavallinen sementtisäkki rautakaupassa?|kg|25|100
+Montako kiloa painaa aikuinen australiankarjakoira suunnilleen?|kg|20|80
+Montako kilometriä tunnissa Usain Bolt juoksi huippuvauhdissaan suunnilleen?|km/h|44|100
 `;
 
 /** Huijari: kasi / sormet / osoita / ilme | kuva | tehtävä */
@@ -519,101 +559,3 @@ export const PALAT = `
 Koripallo jääkaapissa;Pikachun kampaus;Kaivinkone sohvalla;Tykki täynnä spagettia;Puhuva stetoskooppi;Traktori pyjamassa;Pokémon kylvyssä;Hiekkalaatikon kaivinkone;Koiranpentu helikopterissa;
 Rontin uusi leikki;Jättikokoinen laastari;Joensuun lokki;Pielisjoen hauki;Maalivahti puussa;Pokaali täynnä puuroa;Kadonnut tuomarin pilli;Tiejyrä ja banaani;Hammas, joka urheilee;Kurkkupastilli maalissa
 `;
-
-// ---------- vanhat visapelit (Visa, Panos, Selviytyjä, Kaksintaistelu, Arvio, Bluffi) ----------
-
-const mc = (id: string, category: string, prompt: string, ...options: string[]): McQuestion => ({ id: `mi-${id}`, category, prompt, options, correct: 0, teema: 'miinin' });
-const arvio = (id: string, category: string, prompt: string, unit: string, answer: number): EstimateQuestion => ({ id: `mi-${id}`, category, prompt, unit, answer, teema: 'miinin' });
-const bluffi = (id: string, category: string, prompt: string, answer: string, accepted: string[], houseLies: string[]): BluffQuestion => ({ id: `mi-${id}`, category, prompt, answer, accepted, houseLies, teema: 'miinin' });
-
-export const CLASSIC: McQuestion[] = [
-  mc('c1', 'Koripallo', 'Kuka keksi koripallon vuonna 1891?', 'James Naismith', 'Michael Jordan', 'Walter Camp', 'Phil Jackson'),
-  mc('c2', 'Koripallo', 'Kuinka pitkä on yksi neljännes FIBA-säännöillä pelatussa koripallossa?', '10 minuuttia', '12 minuuttia', '15 minuuttia', '20 minuuttia'),
-  mc('c3', 'Koripallo', 'Montako pistettä saa kaaren takaa heitetystä korista?', '3', '2', '4', '1'),
-  mc('c4', 'Kataja', 'Mitä Kataja voitti vuonna 2002 ensimmäisenä pokaalinaan?', 'Suomen cupin', 'Suomen mestaruuden', 'Euroopan cupin', 'Pohjoismaiden mestaruuden'),
-  mc('c5', 'Joensuu', 'Kuka keisari päätti Joensuun perustamisesta vuonna 1848?', 'Nikolai I', 'Aleksanteri II', 'Pietari Suuri', 'Katariina II'),
-  mc('c6', 'Joensuu', 'Minä vuonna Ilosaarirock järjestettiin ensimmäisen kerran?', '1971', '1985', '1964', '1999'),
-  mc('c7', 'Joensuu', 'Mihin järveen Pielisjoki laskee Joensuussa?', 'Pyhäselkään', 'Päijänteeseen', 'Näsijärveen', 'Oulujärveen'),
-  mc('c8', 'Brittifutis', 'Montako joukkuetta pelaa Englannin Valioliigassa?', '20', '18', '16', '24'),
-  mc('c9', 'Brittifutis', 'Mikä on Liverpoolin kannattajien kuuluisa laulu?', "You'll Never Walk Alone", 'Glory Glory', 'Blue Moon', 'Sweet Caroline'),
-  mc('c10', 'Brittifutis', 'Kuka suomalainen maalivahti pelasi Boltonissa yli kymmenen vuotta?', 'Jussi Jääskeläinen', 'Antti Niemi', 'Lukas Hradecky', 'Niki Mäenpää'),
-  mc('c11', 'MM-kisat', 'Mikä maa isännöi vuoden 2018 MM-kisoja?', 'Venäjä', 'Saksa', 'Brasilia', 'Qatar'),
-  mc('c12', 'MM-kisat', 'Kuka teki Espanjan voittomaalin vuoden 2026 MM-finaalissa?', 'Ferran Torres', 'Lamine Yamal', 'Álvaro Morata', 'Pedri'),
-  mc('c13', 'MM-kisat', 'Mikä maa voitti MM-kultaa Etelä-Afrikassa vuonna 2010?', 'Espanja', 'Alankomaat', 'Saksa', 'Brasilia'),
-  mc('c14', 'MM-kisat', 'Missä maissa vuoden 2030 MM-kisat pelataan pääosin?', 'Espanjassa, Portugalissa ja Marokossa', 'Englannissa ja Irlannissa', 'Saudi-Arabiassa', 'Australiassa ja Uudessa-Seelannissa'),
-  mc('c15', 'Arsenal ja United', 'Ketä vastaan Manchester United käänsi Mestarien liigan finaalin 1999 aivan lopussa?', 'Bayern Münchenia', 'Real Madridia', 'Juventusta', 'AC Milania'),
-  mc('c16', 'Arsenal ja United', 'Mikä oli Arsenalin kotistadion ennen Emiratesia?', 'Highbury', 'Wembley', 'Anfield', 'Goodison Park'),
-  mc('c17', 'Arsenal ja United', 'Kuka lentopelkoinen hollantilainen oli Arsenalin tähti 1995–2006?', 'Dennis Bergkamp', 'Robin van Persie', 'Marc Overmars', 'Ruud van Nistelrooy'),
-  mc('c18', 'Arsenal ja United', 'Kuka pelasi Manchester Unitedissa 2003–2009 ja palasi sinne 2021?', 'Cristiano Ronaldo', 'Nani', 'Luís Figo', 'Bruno Fernandes'),
-  mc('c19', 'Biologia', 'Mikä on ihmisen pisin luu?', 'Reisiluu', 'Sääriluu', 'Olkaluu', 'Värttinäluu'),
-  mc('c20', 'Biologia', 'Mitä yhteyttämisessä syntyy?', 'Sokeria ja happea', 'Proteiinia ja typpeä', 'Rasvaa ja vettä', 'Hiilidioksidia ja vettä'),
-  mc('c21', 'Biologia', 'Montako sydäntä mustekalalla on?', 'Kolme', 'Yksi', 'Kaksi', 'Kahdeksan'),
-  mc('c22', 'TV-sarjat', 'Mikä sarja kertoo kuudesta ystävästä New Yorkissa?', 'Frendit', 'Seinfeld', 'Sinkkuelämää', 'Kuin kaksi marjaa'),
-  mc('c23', 'TV-sarjat', 'Minä vuonna Salatut elämät alkoi?', '1999', '1989', '2005', '1995'),
-  mc('c24', 'TV-sarjat', 'Mikä eteläkorealainen sarja nousi maailmanhitiksi vuonna 2021?', 'Squid Game', 'Kingdom', 'Dark', 'Ihmemies MacGyver'),
-  mc('c25', 'Lääkkeet', 'Mikä vaikuttava aine on Buranassa?', 'Ibuprofeeni', 'Parasetamoli', 'Asetyylisalisyylihappo', 'Kodeiini'),
-  mc('c26', 'Lääkkeet', 'Minä vuonna insuliini löydettiin?', '1921', '1885', '1952', '1903'),
-  mc('c27', 'Lääkkeet', 'Mitä tarkoittaa lumevaikutus?', 'Odotuksista johtuvaa hoidon vaikutusta', 'Lääkkeen sivuvaikutusta', 'Talvella heikkenevää tehoa', 'Yliannostusta'),
-  mc('c28', 'Lääkkeet', 'Mikä virasto valvoo lääkkeitä Suomessa?', 'Fimea', 'Kela', 'Ruokavirasto', 'Tulli'),
-  mc('c29', 'Pokémon', 'Mikä Pokémon on numero 150 ensimmäisessä sukupolvessa?', 'Mewtwo', 'Mew', 'Dragonite', 'Snorlax'),
-  mc('c30', 'Pokémon', 'Mikä yritys kehitti alkuperäiset Pokémon-pelit?', 'Game Freak', 'Sega', 'Capcom', 'Konami'),
-  mc('c31', 'Pokémon', 'Mikä on Ashin kotikaupunki Pokémon-sarjassa?', 'Pallet Town', 'Viridian City', 'Cerulean City', 'Pewter City'),
-  mc('c32', 'Rakentaminen', 'Minä vuonna Eiffel-torni valmistui?', '1889', '1901', '1850', '1925'),
-  mc('c33', 'Rakentaminen', 'Mikä on höyrynsulun tehtävä puutalon seinässä?', 'Estää sisäilman kosteuden pääsy rakenteisiin', 'Pitää äänet sisällä', 'Kantaa kattoa', 'Estää tulipalon'),
-  mc('c34', 'Rakentaminen', 'Mitä Kiinan muurin laastiin sekoitettiin Ming-kaudella?', 'Tahmeaa riisiä', 'Kananmunaa', 'Hunajaa', 'Maitoa'),
-  mc('c35', 'Terveys', 'Mikä on punasolujen tärkein tehtävä?', 'Kuljettaa happea', 'Torjua bakteereja', 'Hyydyttää verta', 'Tuottaa hormoneja'),
-  mc('c36', 'Terveys', 'Montako askelta päivässä mainitaan usein hyvänä tavoitteena?', '10 000', '1 000', '50 000', '3 000'),
-  mc('c37', 'Terveys', 'Missä elimessä insuliinia tuotetaan?', 'Haimassa', 'Maksassa', 'Munuaisissa', 'Pernassa'),
-  mc('c38', 'Työkoneet', 'Mikä on puskutraktori englanniksi?', 'Bulldozer', 'Excavator', 'Forklift', 'Grader'),
-  mc('c39', 'Työkoneet', 'Mikä nosturi näkyy kaupunkien työmailla korkeana tornina?', 'Torninosturi', 'Kurottaja', 'Siltanosturi', 'Henkilönostin'),
-  mc('c40', 'Työkoneet', 'Kuka perusti metsäkonevalmistaja Ponssen?', 'Einari Vidgrén', 'Antti Herlin', 'Jorma Ollila', 'Pekka Herlin'),
-  mc('c41', 'Tuuri', 'Mikä on Tuurin pikkusiskon Pommon englanninkielinen nimi?', 'Bingo', 'Bonnie', 'Bella', 'Bluey'),
-  mc('c42', 'Ryhmä Hau', 'Mikä on Ryhmä Haun johtajan Rikun englanninkielinen nimi?', 'Ryder', 'Rocky', 'Rubble', 'Robert'),
-  mc('c43', 'Urheilu', 'Kuka voitti Formula 1:n maailmanmestaruuden vuosina 1998 ja 1999?', 'Mika Häkkinen', 'Michael Schumacher', 'Kimi Räikkönen', 'Damon Hill'),
-  mc('c44', 'Urheilu', 'Missä lajissa Iivo Niskanen on voittanut olympiakultaa?', 'Hiihdossa', 'Ampumahiihdossa', 'Mäkihypyssä', 'Pikaluistelussa'),
-  mc('c45', 'Urheilu', 'Mikä maa on voittanut eniten miesten jääkiekon olympiakultia?', 'Kanada', 'Ruotsi', 'Yhdysvallat', 'Tšekki'),
-];
-
-export const ESTIMATE: EstimateQuestion[] = [
-  arvio('e1', 'Joensuu', 'Montako asukasta Joensuussa on?', 'asukasta', 78000),
-  arvio('e2', 'Joensuu', 'Minä vuonna Joensuu perustettiin?', '', 1848),
-  arvio('e3', 'Koripallo', 'Montako senttiä korkealla koripallon kori on?', 'cm', 305),
-  arvio('e4', 'Pokémon', 'Montako eri Pokémonia on yhdeksässä ensimmäisessä sukupolvessa yhteensä?', 'Pokémonia', 1025),
-  arvio('e5', 'Koripallo', 'Montako pistettä Wilt Chamberlain teki yhdessä NBA-ottelussa vuonna 1962?', 'pistettä', 100),
-  arvio('e6', 'Brittifutis', 'Montako Valioliigamaalia Erling Haaland teki kaudella 2022–23?', 'maalia', 36),
-  arvio('e7', 'Arsenal ja United', 'Montako katsojaa mahtuu Old Traffordille suunnilleen?', 'katsojaa', 74000),
-  arvio('e8', 'Arsenal ja United', 'Montako katsojaa mahtuu Emirates Stadiumille suunnilleen?', 'katsojaa', 60700),
-  arvio('e9', 'MM-kisat', 'Minä vuonna pelattiin ensimmäiset jalkapallon MM-kisat?', '', 1930),
-  arvio('e10', 'MM-kisat', 'Montako maalia tehtiin vuoden 2022 MM-finaalissa varsinaisella ja jatkoajalla yhteensä?', 'maalia', 6),
-  arvio('e11', 'Terveys', 'Montako maitohammasta lapsella on?', 'hammasta', 20),
-  arvio('e12', 'Biologia', 'Montako metriä pitkä sinivalas voi enimmillään olla?', 'm', 30),
-  arvio('e13', 'Lääkkeet', 'Minä vuonna Alexander Fleming löysi penisilliinin?', '', 1928),
-  arvio('e14', 'Rakentaminen', 'Montako kiloa painaa kuutiometri betonia?', 'kg', 2400),
-  arvio('e15', 'Arsenal ja United', 'Montako vuotta Arsène Wenger valmensi Arsenalia?', 'vuotta', 22),
-  arvio('e16', 'Arsenal ja United', 'Montako Valioliigan mestaruutta Manchester United voitti Alex Fergusonin aikana?', 'mestaruutta', 13),
-  arvio('e17', 'Urheilu', 'Montako metriä on maraton?', 'm', 42195),
-  arvio('e18', 'Pokémon', 'Montako kiloa Pikachu painaa Pokédexin mukaan?', 'kg', 6),
-  arvio('e19', 'Joensuu', 'Montako metriä korkealla merenpinnasta on Ukko-Kolin huippu?', 'm', 347),
-  arvio('e20', 'MM-kisat', 'Montako joukkuetta pelasi vuoden 2026 MM-lopputurnauksessa?', 'joukkuetta', 48),
-  arvio('e21', 'Urheilu', 'Minä vuonna pidettiin Helsingin olympialaiset?', '', 1952),
-];
-
-export const BLUFF: BluffQuestion[] = [
-  bluffi('b1', 'Arsenal ja United', 'Arsenalin perustivat vuonna 1886 Woolwichin ____ työntekijät.', 'asetehtaan', ['asetehdas', 'ammustehtaan', 'ammustehdas', 'asevarikon', 'tykkitehtaan'], ['olutpanimon', 'rautatieaseman', 'kalasataman']),
-  bluffi('b2', 'Arsenal ja United', 'Manchester Unitedin perustivat vuonna 1878 ____ työntekijät nimellä Newton Heath.', 'rautatieyhtiön', ['rautatien', 'rautatie', 'rautatieläiset', 'rautatieläisten'], ['hiilikaivoksen', 'kutomon', 'panimon']),
-  bluffi('b3', 'Koripallo', 'Ensimmäisinä koripallon koreina käytettiin ____.', 'persikkakoreja', ['persikkakori', 'persikkakorit', 'hedelmäkoreja'], ['ämpäreitä', 'kalaverkkoja', 'hattuja']),
-  bluffi('b4', 'Pokémon', 'Pokémonin keksijä Satoshi Tajiri sai idean lapsuuden harrastuksestaan, ____ keräämisestä.', 'hyönteisten', ['ötököiden', 'hyönteiset', 'ötökät', 'kovakuoriaisten'], ['postimerkkien', 'kivien', 'kolikoiden']),
-  bluffi('b5', 'Pokémon', 'Pikachun nimi tulee japanin sanoista, jotka kuvaavat sähkön rätinää ja ____ vinkunaa.', 'hiiren', ['hiiri', 'hiirten'], ['kissan', 'linnun', 'sammakon']),
-  bluffi('b6', 'Rakentaminen', 'Hongkongissa pilvenpiirtäjien rakennustelineet tehdään usein ____.', 'bambusta', ['bambu', 'bambuista'], ['vanhoista suksista', 'köysistä', 'paperista']),
-  bluffi('b7', 'Biologia', 'Flamingot ovat vaaleanpunaisia, koska ne syövät ____.', 'äyriäisiä', ['katkarapuja', 'äyriäisiä ja leviä', 'leviä', 'levää', 'katkarapua'], ['mansikoita', 'ruusunlehtiä', 'lohta']),
-  bluffi('b8', 'MM-kisat', 'Kun MM-pokaali varastettiin Lontoossa vuonna 1966, sen löysi ____.', 'koira', ['koira pickles', 'pickles', 'koiranpentu', 'hauva'], ['siivooja', 'pikkupoika', 'taksikuski']),
-  bluffi('b9', 'Lääkkeet', 'Muinaiset egyptiläiset hoitivat haavoja ____, koska se estää bakteerien kasvua.', 'hunajalla', ['hunaja', 'hunajaa'], ['oluella', 'hiekalla', 'maidolla']),
-  bluffi('b10', 'Lääkkeet', 'Fleming löysi penisilliinin, kun hän palasi lomalta ja huomasi bakteerimaljalla ____.', 'hometta', ['home', 'homeen', 'homesientä', 'homesieni'], ['jäätä', 'kristalleja', 'hämähäkin']),
-  bluffi('b11', 'Tuuri', 'Tavallinen Tuuri-jakso kestää noin ____ minuuttia.', 'seitsemän', ['7', 'seitsemän minuuttia'], ['kaksikymmentä', 'kolme', 'neljäkymmentä']),
-  bluffi('b12', 'TV-sarjat', 'Frendien Central Perk -kahvilan kuuluisa sohva on väriltään ____.', 'oranssi', ['oranssinen', 'oranssi sohva', 'ruskeanoranssi'], ['punainen', 'vihreä', 'sininen']),
-  bluffi('b13', 'Urheilu', 'Ainoa laji, jota on pelattu Kuussa, on ____.', 'golf', ['golfia', 'golffi'], ['jalkapallo', 'tennis', 'keilailu']),
-  bluffi('b14', 'Brittifutis', 'Vedonlyöjät antoivat Leicesterin mestaruudelle ennen kautta 2015–16 kertoimen 1:____.', '5000', ['viisituhatta', '5 000'], ['100', '750', '50']),
-  bluffi('b15', 'Terveys', 'Ihmisen aivoista noin kolme neljäsosaa on ____.', 'vettä', ['vesi'], ['hiiltä', 'sokeria', 'suolaa']),
-  bluffi('b16', 'Työkoneet', 'Ponssen ensimmäinen metsäkone rakennettiin vuonna 1970 ____.', 'Vieremällä', ['vieremä', 'vieremällä'], ['Tampereella', 'Ruotsissa', 'Helsingissä']),
-  bluffi('b17', 'Joensuu', 'Joensuun kaupungintalon suunnitteli arkkitehti ____ Saarinen.', 'Eliel', ['eliel'], ['Eero', 'Kalle', 'Sakari']),
-];

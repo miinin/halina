@@ -23,9 +23,8 @@ export type MaisemaId = LeiriModeId | 'leiri';
 export const TEEMAT: Record<MaisemaId, Teema> = {
   leiri: { taivas: ['#1d3749', '#8a5444', '#ffab7c'], valo: '#ffe2b0', x: 900, y: 420, tumma: '#10202b', vuoret: true, piirre: 'linnut', merkki: 'campfire' },
   harakka: { taivas: ['#2d4b60', '#c6704f', '#ffc38d'], valo: '#fff0cf', x: 330, y: 400, tumma: '#142632', vuoret: true, piirre: 'linnut', merkki: 'raven' },
-  lause: { taivas: ['#132447', '#3c6d9c', '#f4bda3'], valo: '#ffe9d2', x: 960, y: 430, tumma: '#0c1830', piirre: 'jarvi', merkki: 'quill-ink' },
   tasovisa: { taivas: ['#0b2a38', '#1f6d73', '#a6dcb8'], valo: '#f5fbdc', x: 300, y: 190, tumma: '#08222a', piirre: 'tahdet', merkki: 'graduate-cap' },
-  nayttele: { taivas: ['#380f15', '#ab3a2e', '#ff9a63'], valo: '#ffdcae', x: 640, y: 400, tumma: '#20070b', vuoret: true, piirre: 'linnut', merkki: 'drama-masks' },
+  sanaton: { taivas: ['#380f15', '#ab3a2e', '#ff9a63'], valo: '#ffdcae', x: 640, y: 400, tumma: '#20070b', vuoret: true, piirre: 'linnut', merkki: 'drama-masks' },
   lahin: { taivas: ['#0f3434', '#3d8763', '#f2d680'], valo: '#fff6cf', x: 360, y: 410, tumma: '#0a2221', vuoret: true, piirre: 'linnut', merkki: 'bullseye' },
   sutkaus: { taivas: ['#1a2768', '#588cb2', '#ffb08a'], valo: '#ffe6e2', x: 980, y: 400, tumma: '#112534', piirre: 'tahdet', merkki: 'conversation' },
   suurennus: { taivas: ['#07202b', '#14505a', '#57a58f'], valo: '#eafbe2', x: 1010, y: 170, tumma: '#051820', piirre: 'tulikarpaset', merkki: 'magnifying-glass' },
@@ -35,8 +34,6 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   kummitus: { taivas: ['#0b1a25', '#234259', '#48667c'], valo: '#eaf6fe', x: 1020, y: 160, tumma: '#071118', vuoret: true, piirre: 'tulikarpaset', merkki: 'ghost' },
   eniten: { taivas: ['#234259', '#d4664a', '#ffd193'], valo: '#fff2d0', x: 640, y: 390, tumma: '#112533', piirre: 'linnut', merkki: 'laurels' },
   mittari: { taivas: ['#15242f', '#a3432f', '#ffb469'], valo: '#ffe6b8', x: 320, y: 420, tumma: '#1c0c0e', piirre: 'jarvi', merkki: 'thermometer-hot' },
-  totta: { taivas: ['#101b23', '#5a3026', '#c9726a'], valo: '#ffe0cf', x: 300, y: 200, tumma: '#110809', piirre: 'tahdet', merkki: 'poker-hand' },
-  toherrys: { taivas: ['#264a63', '#6a9ec3', '#ffcf9e'], valo: '#fff3df', x: 640, y: 410, tumma: '#142b3b', vuoret: true, piirre: 'linnut', merkki: 'easel' },
 };
 
 // ---------- piirtäminen ----------

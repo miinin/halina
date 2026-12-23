@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const juuri = fileURLToPath(new URL('../../..', import.meta.url));
 const kirjasto = JSON.parse(readFileSync(join(process.argv[2] ?? juuri, 'node_modules/@iconify-json/game-icons/icons.json'), 'utf8'));
-const lahteet = ['packages/content/src/packs/leiri.ts', 'packages/content/src/packs/leiri-lisaa.ts', 'packages/content/src/packs/miinin.ts', 'apps/web/src/i18n/fi.ts', 'apps/web/src/leiri/maisema.tsx', 'apps/web/src/leiri/LeiriStage.tsx', 'apps/web/src/leiri/LeiriPlayer.tsx', 'apps/web/src/leiri/kummitus.tsx', 'apps/web/src/leiri/osat.tsx', 'apps/web/src/demo/LeiriDemo.tsx'];
+const lahteet = ['packages/content/src/packs/leiri.ts', 'packages/content/src/packs/leiri-lisaa.ts', 'packages/content/src/packs/miinin.ts', 'apps/web/src/i18n/fi.ts', 'apps/web/src/leiri/maisema.tsx', 'apps/web/src/leiri/LeiriStage.tsx', 'apps/web/src/leiri/LeiriPlayer.tsx', 'apps/web/src/leiri/kummitus.tsx', 'apps/web/src/leiri/osat.tsx', 'apps/web/src/kokeile/Kokeile.tsx', 'apps/web/src/host/Kokoelma.tsx'];
 const out = {};
 for (const f of lahteet) {
   let s = '';

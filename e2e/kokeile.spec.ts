@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
+ * ja testi vastaa omankin laitteen puolesta (__leiri.vastaaHeti) ja painaa Jatka-nappia.
+ */
+const PELEJA = 12;
+
+test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
+  const errors: string[] = [];
+  const p = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto('/');
+  await p.getByRole('link', { name: 'Kokeile yksin' }).click();
+  await expect(p.getByRole('heading', { name: 'Kokeile yksin' })).toBeVisible();
+  const pelit = await p.locator('[data-peli]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-peli')!));
+  expect(pelit).toHaveLength(PELEJA);
+
+  for (const peli of pelit) {
+    await p.locator(`[data-peli=${peli}]`).click();
+    await expect(p.getByTestId('tv')).toBeVisible();
+    await expect(p.getByTestId('puhelin')).toBeVisible();
+    const loppu = Date.now() + 90_000;
+    while (Date.now() < loppu) {
+      const s = await p.evaluate(() => {
+        const c = (window as any).__leiri;
+        return { stage: c?.game?.stage as string, input: !!c?.state?.input, virhe: c?.error as string | null };
+      });
+      expect(s.virhe, peli).toBeNull();
+      if (s.stage === 'podium') break;
+      await p.evaluate((input) => {
+        const c = (window as any).__leiri;
+        if (input) c.vastaaHeti();
+        else void c.next();
+      }, s.input);
+      await p.waitForTimeout(s.input ? 900 : 150);
+    }
+    await expect(p.getByTestId('tv').getByRole('heading', { name: /voittavat!/ }), peli).toBeVisible();
+    expect(await p.evaluate(() => (window as any).__leiri.game.skipped), peli).toEqual([]);
+    await p.getByRole('button', { name: '← Kaikki pelit' }).click();
+    await expect(p.locator('[data-peli]').first()).toBeVisible();
+  }
+
+  // pelin valinnan nappi avaa pelin suoraan
+  await p.goto('/kokeile?peli=sanaton&kierroksia=2');
+  await expect(p.getByTestId('tv')).toBeVisible();
+  expect(await p.evaluate(() => (window as any).__leiri.game.plan)).toEqual([{ mode: 'sanaton', count: 2 }]);
+  expect(errors).toEqual([]);
+});
+
+test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
+  await page.goto('/host');
+  await expect(page.getByTestId('room-code')).toBeVisible();
+  // ääneen lukemisen kytkimet näkyvät heti, ennen kuin peliä on valittu
+  await expect(page.getByText(/^Ääneen lukeminen/)).toBeVisible();
+  await expect(page.getByText('Koneääni lukee myös pelien säännöt')).toBeVisible();
+  await page.getByRole('button', { name: /^Sanaton/ }).click();
+  const linkki = page.getByTestId('kokeile');
+  await expect(linkki).toHaveAttribute('href', '/kokeile?peli=sanaton&kierroksia=4');
+});

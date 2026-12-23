@@ -2,13 +2,14 @@
 
 Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.app ohjaa sinne).
 
-Selaimessa toimiva seurapelivisa. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
+Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelimuodot:** Perusvisa (pohja) + Panos, Bluffi, Selviytyjä, Arvio ja Kaksintaistelu.
-**Leiripelit** (leirit valitaan värin mukaan, nimetään itse ja merkitään lapsiksi tai aikuisiksi; lasten leireillä on helpotukset. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa): Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla, Lähimmäs, Sutkaus, Paitapaja, Näyttele!, Huijari joukossa, Lause loppuun, Kuka meistä?, Saunamittari, Pokerinaama, Töherrys ja Kummitusmökki.
+**Pelit** (leirit valitaan värin mukaan, nimetään itse ja merkitään lapsiksi tai aikuisiksi; lasten leireillä on helpotukset. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa): Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla, Lähimmäs, Heitto, Paitapaja, Sanaton (näyttely- ja piirroskierrokset vuorotellen), Huijari joukossa, Kuka meistä?, Saunamittari ja Kummitusmökki.
 **Miinin-paketti:** aulan valinnalla päälle tai pois. Perheen lempiaiheet (koripallo ja Kataja, brittifutis, MM-kisat, Arsenal ja United, biologia, tv-sarjat, lääkkeet, Pokémon, Joensuu, rakentaminen, terveys, työkoneet, Tuuri, Ryhmä Hau ja urheilu) kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/miinin.ts`.
+**Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
+**Ääneen lukeminen:** koneääni lukee kysymykset ja halutessa pelien säännöt. Kytkimet ovat aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; isoa näyttöä voi ohjata myös suoraan.
-**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: Leiri-ilta (kaikki leiripelit), Lyhyt leiri-ilta, Omat jutut, Naurupaketti, Tietäjien ilta, Piirustusilta, Pikkuväen ilta sekä vanhat Pikailta, Koko ilta ja Luokkahuone. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
+**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: Leiri-ilta (kaikki leiripelit), Lyhyt leiri-ilta, Omat jutut, Naurupaketti, Tietäjien ilta, Taiteilijoiden ilta ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
 
@@ -28,7 +29,6 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - **Pelaa yksin botteja vastaan:** `npm run bots -- --room ABCD --count 8 --accuracy 0.6`
 - **Nopeampi testipeli:** hostin aulassa on dev-tilassa valinta "Nopeus (dev)" (×2…×10).
 - **Oikeat puhelimet samassa Wi-Fissä:** `npm run dev:lan`, jolloin QR-koodi osoittaa koneen LAN-IP:hen.
-- **Oma kysymyspaketti:** host → "Tuo JSON…". Esimerkki: `packages/content/example-pack.json`.
 
 ## Leiri-ilta
 
@@ -41,7 +41,8 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - Repo on julkinen: perheen nimiä tai tarinoita ei kirjoiteta siihen.
 - Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx`.
 - Karttadata (`packages/content/src/maps.json`) on tehty Natural Earthin vapaasta aineistosta (world-atlas 2.0.2).
-- Kaikkia pelejä voi kokeilla yhdellä koneella: `npm run build:demo` → `apps/web/dist-demo/halina-demo.html`.
+- Kaikkia pelejä voi kokeilla yhdellä koneella osoitteessa /kokeile. Sama näkymä on myös erillisenä tiedostona: `npm run build:demo` → `apps/web/dist-demo/halina-demo.html`.
+- Lähimmäs-pelin luvut ovat arvioitavia (korkeuksia, painoja, matkoja), eivät ulkoa opeteltavia faktoja.
 
 ## Testit
 
@@ -49,20 +50,20 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 | --- | --- |
 | Pelimoottori (Vitest + fast-check) ja kysymyspaketit | `npm test` |
 | Tietokannan tietoturvasäännöt emulaattoria vasten | `npm run test:rules` |
-| Päästä päähän: Pikailta (3 pelaajaa) ja kaikki leiripelit (4 laitetta) | `npm run test:e2e` |
+| Päästä päähän: Leiri-ilta (4 laitetta), vetäjä ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
 | Tyypit | `npm run typecheck` |
 
 ## Rakenne
 
 ```text
-apps/web/            React + Vite + TS: /host, /play
+apps/web/            React + Vite + TS: /host, /play, /kokeile
 packages/engine/     pelimoottori ja pelimuodot (puhdas TS, ei Firebase-riippuvuutta)
-packages/content/    kysymyspakettien zod-skeema + valmis paketti (40 perus, 17 bluffi, 20 arvio)
+packages/content/    pelien sisältö riveinä (yleinen, joulu ja Miinin-paketti)
 tools/bots/          bottipelaajat
 firebase/            database.rules.json + sääntötestit
 ```
 
-Hostin selain on pelin ainoa tuomari: se ajaa moottoria, ja Firebase Realtime Database vain välittää tilan. Oikeat vastaukset ovat vain `hostOnly`-puussa, jota pelaajat eivät voi lukea. Uusi pelimuoto lisätään yhtenä moduulina `packages/engine/src/modes/` ja rekisteröidään `MODES`-tauluun.
+Hostin selain on pelin ainoa tuomari: se ajaa moottoria, ja Firebase Realtime Database vain välittää tilan. Oikeat vastaukset ovat vain `hostOnly`-puussa, jota pelaajat eivät voi lukea. Uusi peli lisätään yhtenä moduulina `packages/engine/src/modes/leiri/` ja rekisteröidään `MODES`-tauluun.
 
 ## Julkaisu Firebaseen
 

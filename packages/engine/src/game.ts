@@ -19,26 +19,19 @@ import type {
   Validation,
   VisaItem,
 } from './types.ts';
-import { classic } from './modes/classic.ts';
-import { wager } from './modes/wager.ts';
-import { bluff } from './modes/bluff.ts';
-import { survivor } from './modes/survivor.ts';
-import { estimate } from './modes/estimate.ts';
-import { duel } from './modes/duel.ts';
-import { eniten, harakka, huijari, kartta, kummitus, lahin, lause, LEIRIT, mittari, mukana, nayttele, paita, suurennus, sutkaus, tasovisa, toherrys, totta } from './modes/leiri/index.ts';
+import { eniten, harakka, huijari, kartta, kummitus, lahin, LEIRIT, mittari, mukana, paita, sanaton, suurennus, sutkaus, tasovisa } from './modes/leiri/index.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
 
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
-  classic, wager, bluff, survivor, estimate, duel,
-  harakka, tasovisa, suurennus, nayttele, kummitus, sutkaus, paita, kartta, lahin, huijari, lause, eniten, mittari, totta, toherrys,
+  harakka, tasovisa, suurennus, sanaton, kummitus, sutkaus, paita, kartta, lahin, huijari, eniten, mittari,
 };
 
-export const LEIRIPELIT: LeiriModeId[] = ['mittari', 'totta', 'toherrys', 'lause', 'eniten', 'sutkaus', 'paita', 'huijari', 'nayttele', 'lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'];
+export const LEIRIPELIT: LeiriModeId[] = ['mittari', 'sanaton', 'eniten', 'sutkaus', 'paita', 'huijari', 'lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
 /** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */
-const YHDISTETYT: Record<string, ModeId> = { sutaistu: 'toherrys', kuka: 'lause', yliali: 'lahin', keskitie: 'mittari' };
+const YHDISTETYT: Record<string, ModeId> = { sutaistu: 'sanaton', toherrys: 'sanaton', nayttele: 'sanaton', yliali: 'lahin', keskitie: 'mittari' };
 
 /** Korjaa vanhan ohjelman: yhdistetyt pelit vaihdetaan, tuntemattomat jätetään pois, ja peräkkäiset samat yhdistetään. */
 export function korjaaOhjelma(plan: readonly PlanItem[]): PlanItem[] {
@@ -90,12 +83,6 @@ export interface TeamRow extends Team {
   best?: ModeId;
 }
 
-export interface Award {
-  id: 'most-fooled' | 'master-liar' | 'bravest' | 'cellar-king';
-  uid: Uid;
-  value: number;
-}
-
 export interface RankRow {
   uid: Uid;
   score: number;
@@ -104,7 +91,7 @@ export interface RankRow {
 }
 
 export function emptyStats(): GameStats {
-  return { streak: {}, fooled: {}, fooledOthers: {}, bravest: {}, cellarSurvived: {}, roundStartScores: {} };
+  return { roundStartScores: {} };
 }
 
 export function stepKey(g: Pick<GameState, 'step'>): string {
@@ -155,20 +142,9 @@ export function painota<T extends { teema?: string }>(lista: T[], teemat: Teemat
   return out;
 }
 
-/** Arpoo jokaiselle kierrokselle omat kysymykset ilman toistoa. */
-export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnType<typeof createRng>, playerCount: number, teemat: Teemat = {}, nahdyt: readonly string[] = []) {
+/** Arpoo jokaiselle kierrokselle omat tehtävät ilman toistoa. */
+export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnType<typeof createRng>, teemat: Teemat = {}, nahdyt: readonly string[] = []): QuestionSet[] {
   const ok = sallittu(teemat);
-  const pools = {
-    classic: painota(rng.shuffle(pack.classic.filter(ok)), teemat),
-    estimate: painota(rng.shuffle(pack.estimate.filter(ok)), teemat),
-    bluff: painota(rng.shuffle(pack.bluff.filter(ok)), teemat),
-  };
-  const ptr = { classic: 0, estimate: 0, bluff: 0 };
-  const take = <K extends keyof typeof pools>(k: K, n: number) => {
-    const out = pools[k].slice(ptr[k], ptr[k] + n);
-    ptr[k] += out.length;
-    return out as (typeof pools)[K];
-  };
   // Ennen näkemättömät ensin, sitten ne, joiden näkemisestä on eniten aikaa.
   const vanha = new Map(nahdyt.map((id, i) => [id, i]));
   const varasto = new Map<keyof LeiriContent, { id?: string }[]>();
@@ -188,13 +164,7 @@ export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnT
   };
   return plan.map((item) => {
     const l = MODES[item.mode].leiri;
-    const need = MODES[item.mode].needs(item.count, playerCount);
-    return {
-      classic: take('classic', need.classic),
-      estimate: take('estimate', need.estimate),
-      bluff: take('bluff', need.bluff),
-      ...(l ? { items: [...ota(l.pool, l.take(item.count), item.count), ...(l.lisa ? ota(l.lisa, l.take(item.count), item.count) : [])] } : {}),
-    } as QuestionSet;
+    return l ? { items: [...ota(l.pool, l.take(item.count), item.count), ...(l.lisa ? ota(l.lisa, l.take(item.count), item.count) : [])] } : {};
   });
 }
 
@@ -204,7 +174,7 @@ export function createGame(opts: {
   pack: QuestionPack;
   players: Record<Uid, Player>;
   speed?: number;
-  /** leirit; oletuksena lapset, miehet ja naiset */
+  /** leirit; oletuksena kolme esimerkkileiriä */
   teams?: Team[];
   /** jouluteema päällä */
   joulu?: boolean;
@@ -217,10 +187,10 @@ export function createGame(opts: {
   const rng = createRng(holder);
   const players: Record<Uid, Player> = {};
   for (const p of Object.values(opts.players)) players[p.uid] = { ...p, score: 0, alive: true };
-  const teams = opts.plan.some((x) => onLeiripeli(x.mode)) ? (opts.teams ?? LEIRIT) : [];
-  if (teams.length) jaaLeireihin(players, teams);
+  const teams = opts.teams ?? LEIRIT;
+  jaaLeireihin(players, teams);
   const teemat: Teemat = { joulu: !!opts.joulu, miinin: !!opts.miinin };
-  const questions = drawQuestions(opts.plan, opts.pack, rng, Object.keys(players).length, teemat, opts.nahdyt);
+  const questions = drawQuestions(opts.plan, opts.pack, rng, teemat, opts.nahdyt);
   const l = opts.pack.leiri;
   const lisaa = (k: 'palat' | 'iskulauseet') => [...(teemat.miinin ? (l?.teemaApu?.miinin?.[k] ?? []) : []), ...(teemat.joulu ? (l?.teemaApu?.joulu?.[k] ?? []) : [])];
   return {
@@ -241,7 +211,7 @@ export function createGame(opts: {
     teams,
     teamScores: Object.fromEntries(teams.map((t) => [t.id, 0])),
     teamRounds: {},
-    ...(l && teams.length ? { apu: { palat: [...lisaa('palat'), ...l.palat], iskulauseet: [...lisaa('iskulauseet'), ...l.iskulauseet], esineet: l.esineet.filter(sallittu(teemat)) } } : {}),
+    ...(l ? { apu: { palat: [...lisaa('palat'), ...l.palat], iskulauseet: [...lisaa('iskulauseet'), ...l.iskulauseet], esineet: l.esineet.filter(sallittu(teemat)) } } : {}),
   };
 }
 
@@ -258,7 +228,6 @@ function ctxOf(g: GameState): RoundContext {
     players: g.players,
     rng: createRng(g),
     stats: g.stats,
-    options: g.plan[g.roundIndex]?.options ?? {},
     round: g.roundIndex,
     teams: g.teams,
   };
@@ -316,12 +285,7 @@ function playable(g: GameState, idx: number): boolean {
   if (!mode) return false;
   if (connectedCount(g) < mode.minPlayers) return false;
   const qs = g.questions[idx];
-  if (onLeiripeli(item.mode)) return mukana(ctxOf(g)).length > 1 && (!mode.leiri || (qs.items?.length ?? 0) > 0);
-  const need = mode.needs(item.count, connectedCount(g));
-  if (need.classic > 0 && qs.classic.length === 0) return false;
-  if (need.estimate > 0 && qs.estimate.length === 0 && item.mode !== 'duel') return false;
-  if (need.bluff > 0 && qs.bluff.length === 0) return false;
-  return true;
+  return mukana(ctxOf(g)).length > 1 && (!mode.leiri || (qs?.items?.length ?? 0) > 0);
 }
 
 export function ranking(g: GameState): RankRow[] {
@@ -335,7 +299,7 @@ export function ranking(g: GameState): RankRow[] {
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
     // näytellyt ja piirretyt kortit kirjataan erikseen (stats.kortit); paitojen aiheet kiertävät pelin sisällä
-    if (item.mode === 'nayttele' || item.mode === 'toherrys' || item.mode === 'paita') return [];
+    if (item.mode === 'sanaton' || item.mode === 'paita') return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);
@@ -351,21 +315,6 @@ export function teamRanking(g: GameState, round = g.roundIndex): TeamRow[] {
     return { ...t, score: g.teamScores[t.id] ?? 0, delta: r.find((x) => x.round === round)?.points ?? 0, ...(best ? { best } : {}) };
   });
   return rows.map((r) => ({ ...r, rank: 1 + rows.filter((o) => o.score > r.score).length })).sort((a, b) => a.rank - b.rank);
-}
-
-export function awards(g: GameState): Award[] {
-  const best = (rec: Record<Uid, number>, id: Award['id']): Award | null => {
-    const top = Object.entries(rec)
-      .filter(([uid, v]) => v > 0 && g.players[uid])
-      .sort((a, b) => b[1] - a[1])[0];
-    return top ? { id, uid: top[0], value: top[1] } : null;
-  };
-  return [
-    best(g.stats.fooled, 'most-fooled'),
-    best(g.stats.fooledOthers, 'master-liar'),
-    best(g.stats.bravest, 'bravest'),
-    best(g.stats.cellarSurvived, 'cellar-king'),
-  ].filter((a): a is Award => a !== null);
 }
 
 function scaled(g: GameState, p: PhaseSpec): PhaseSpec {
@@ -385,7 +334,6 @@ function introPhase(g: GameState): PhaseSpec {
       round: g.roundIndex,
       totalRounds: g.plan.length,
       final: g.plan.length > 1 && g.roundIndex === g.plan.length - 1,
-      options: item.options ?? {},
     },
   };
 }
@@ -407,7 +355,7 @@ function startRound(g: GameState, idx: number): PhaseSpec {
       durationMs: 0,
       input: null,
       audience: 'all',
-      view: { kind: 'podium', ranking: ranking(g), awards: awards(g), ...(g.teams.length ? { teams: teamRanking(g) } : {}) },
+      view: { kind: 'podium', ranking: ranking(g), teams: teamRanking(g) },
     };
   }
   g.roundIndex = idx;
