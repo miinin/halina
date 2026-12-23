@@ -3,7 +3,7 @@ import { t } from '../i18n/fi.ts';
 import { isMuted, setMuted } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
-import { setPuhe, speak, stopSpeaking, usePuhe } from '../lib/speech.ts';
+import { setOhjeet, setPuhe, speak, stopSpeaking, useOhjeet, usePuhe } from '../lib/speech.ts';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { sanottava } from './Stage.tsx';
 import type { HostLike as HostController } from './controller.ts';
@@ -14,6 +14,7 @@ const PALUU_S = 30;
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const [muted, setM] = useState(isMuted());
   const puhe = usePuhe();
+  const ohjeet = useOhjeet();
   const koko = useKokoNaytto();
   const [modOpen, setModOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -143,6 +144,11 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
               onClick={() => setPuhe(!puhe)}
             >
               {puhe ? <Icon.sound /> : <Icon.mute />} {t.host.puhe(puhe)}
+            </Button>
+          )}
+          {leiri && puhe && (
+            <Button variant="ghost" aria-pressed={ohjeet} onClick={() => setOhjeet(!ohjeet)}>
+              {t.host.saannot(ohjeet)}
             </Button>
           )}
           {document.fullscreenEnabled && (

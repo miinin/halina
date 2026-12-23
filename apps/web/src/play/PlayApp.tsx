@@ -6,6 +6,7 @@ import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { LeiriValinta } from './OmaLeiri.tsx';
 import { AVATAR_IDS, joinRoom, normalizeCode, paths, parseSecret, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
 import { t } from '../i18n/fi.ts';
+import { Logo } from '../components/Logo.tsx';
 import { Avatar, Button } from '../components/ui.tsx';
 import { PuhelinTausta } from '../leiri/maisema.tsx';
 import { PlayerScreen } from './PlayerScreen.tsx';
@@ -115,6 +116,7 @@ function JoinForm({
   return (
     <main className="relative isolate mx-auto flex min-h-full max-w-md flex-col gap-5 px-4 py-8">
       <div className="fixed inset-0 -z-10"><PuhelinTausta id="leiri" /></div>
+      <Logo className="mx-auto h-24 w-auto matala:h-16" />
       <h1 className="varjo text-center font-display text-3xl font-extrabold">{t.join.title}</h1>
       <form
         className="flex flex-col gap-4"

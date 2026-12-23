@@ -8,10 +8,11 @@ import { t } from './i18n/fi.ts';
 // hostin koodi (moottori, QR) ladataan vain /host-sivulla → pelaajan paketti pysyy pienenä
 const HostApp = lazy(() => import('./host/HostApp.tsx'));
 const PlayApp = lazy(() => import('./play/PlayApp.tsx'));
+const Kokeile = lazy(() => import('./kokeile/Kokeile.tsx').then((m) => ({ default: () => <m.Kokeile /> })));
 
 function App() {
   const path = location.pathname.replace(/\/+$/, '') || '/';
-  const page = path.startsWith('/host') ? <HostApp /> : path.startsWith('/play') ? <PlayApp /> : <Home />;
+  const page = path.startsWith('/host') ? <HostApp /> : path.startsWith('/play') ? <PlayApp /> : path.startsWith('/kokeile') ? <Kokeile /> : <Home />;
   return (
     <MotionConfig reducedMotion="user">
       <Suspense fallback={<div className="grid h-full place-items-center text-white/60">{t.common.loading}</div>}>{page}</Suspense>

@@ -1,27 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PLAN_TEMPLATES } from '@halina/engine';
-import { BUILTIN_PACKS } from '@halina/content';
 import { t } from '../i18n/fi.ts';
-import { AVATAR_IDS, parsePhase } from '../lib/shared.ts';
+import { AVATAR_IDS } from '../lib/shared.ts';
 import { normalizeCode, randomCode } from '../lib/codes.ts';
 import { Avatar, Button } from '../components/ui.tsx';
 import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
 import { Lobby } from '../host/Lobby.tsx';
 import { useHostSounds } from '../host/sounds.ts';
-import { PlayerScreen, inAudience } from '../play/PlayerScreen.tsx';
-import { DemoController, ME } from './DemoController.ts';
-import { LeiriDemo } from './LeiriDemo.tsx';
+import { PlayerScreen } from '../play/PlayerScreen.tsx';
+import { Kokeile } from '../kokeile/Kokeile.tsx';
 import { RoomHost } from './RoomHost.ts';
 import { clientId, getRoom, receiveState, roomName, type Broadcast, type NamedRoomLike, type RoomLike } from './net.ts';
 
-type Screen = 'leiri' | 'home' | 'solo' | 'host' | 'join';
-
-const TEMPLATE_PLANS = {
-  quick: 'Perusvisa · Arvio · Bluffi · Panos',
-  full: 'Perusvisa · Bluffi · Selviytyjä · Arvio · Kaksintaistelu · Panos',
-  classroom: 'Perusvisa · Arvio · Selviytyjä',
-} as const;
+type Screen = 'leiri' | 'home' | 'host' | 'join';
 
 const gutter = { paddingLeft: 'max(16px, env(safe-area-inset-left, 0px))', paddingRight: 'max(16px, env(safe-area-inset-right, 0px))' };
 
@@ -58,8 +49,7 @@ export function DemoApp() {
   const room = useRoom();
   const [screen, setScreen] = useState<Screen>('leiri');
   const home = () => setScreen('home');
-  if (screen === 'leiri') return <LeiriDemo onMuut={home} />;
-  if (screen === 'solo') return <Solo onExit={home} />;
+  if (screen === 'leiri') return <Kokeile onMuut={home} />;
   if (screen === 'host' && room) return <HostFlow room={room} onExit={home} />;
   if (screen === 'join' && room) return <JoinFlow room={room} onExit={home} />;
   return <Home room={room} onPick={setScreen} />;
@@ -80,15 +70,16 @@ function Home({ room, onPick }: { room: RoomLike | null | undefined; onPick: (s:
   return (
     <main className="mx-auto flex min-h-full max-w-5xl flex-col justify-center gap-10 py-12" style={gutter}>
       <header className="flex max-w-2xl flex-col gap-4">
-        <span className="eyebrow text-accent">Seurapelivisa · testiversio</span>
+        <button type="button" onClick={() => onPick('leiri')} className="self-start text-sm font-semibold text-paper/70 hover:text-paper">← Kokeile pelejä bottien kanssa</button>
+        <span className="eyebrow text-accent">Moninpeli · testiversio</span>
         <Wordmark />
         <p className="text-lg leading-relaxed text-paper/75">
-          Yksi iso näyttö pyörittää peliä, pelaajat vastaavat omilla laitteillaan. Viisi pelimuotoa: Panos, Bluffi,
-          Selviytyjä, Arvio ja Kaksintaistelu.
+          Yksi iso näyttö pyörittää peliä, pelaajat vastaavat omilla laitteillaan. Tällä sivulla pelataan claude.ai:n
+          reaaliaikaisen kanavan kautta.
         </p>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <Choice
           eyebrow="Iso näyttö"
           title="Isännöi peliä"
@@ -103,12 +94,6 @@ function Home({ room, onPick }: { room: RoomLike | null | undefined; onPick: (s:
           text="Syötä isolla näytöllä näkyvä neljän kirjaimen koodi."
           disabled={!multi}
           onClick={() => onPick('join')}
-        />
-        <Choice
-          eyebrow="Yksin"
-          title="Kokeile bottien kanssa"
-          text="Iso näyttö ja oma puhelinnäkymä rinnakkain, muut pelaajat ovat botteja."
-          onClick={() => onPick('solo')}
         />
       </div>
 
@@ -190,169 +175,6 @@ function ColorPicker({ value, name, onChange }: { value: string; name: string; o
 }
 
 const inputCls = 'h-12 w-full rounded-lg border border-line bg-paper px-4 text-lg font-semibold text-ink';
-
-// ---------- yksin bottien kanssa ----------
-
-function Solo({ onExit }: { onExit: () => void }) {
-  const [ctrl, setCtrl] = useState<DemoController | null>(null);
-  useEffect(() => () => ctrl?.dispose(), [ctrl]);
-  if (!ctrl) return <SoloSetup onStart={setCtrl} onExit={onExit} />;
-  return <SoloGame ctrl={ctrl} onExit={() => setCtrl(null)} />;
-}
-
-function SoloSetup({ onStart, onExit }: { onStart: (c: DemoController) => void; onExit: () => void }) {
-  const [name, setName] = useState(() => store('name', 'Minä'));
-  const [avatar, setAvatar] = useState(() => store('avatar', 'frog'));
-  const [bots, setBots] = useState(5);
-  const [template, setTemplate] = useState<keyof typeof TEMPLATE_PLANS>('quick');
-  const [speed, setSpeed] = useState(1);
-
-  const start = () => {
-    save('name', name.trim());
-    save('avatar', avatar);
-    const c = new DemoController({ me: { name: name.trim() || 'Minä', avatar }, bots });
-    onStart(c);
-    void c.start(PLAN_TEMPLATES.find((p) => p.id === template)!.plan, BUILTIN_PACKS[0], speed);
-  };
-
-  return (
-    <div className="min-h-full">
-      <BackBar onExit={onExit} />
-      <main className="mx-auto flex max-w-3xl flex-col gap-6 py-8" style={gutter}>
-        <div>
-          <span className="eyebrow text-accent">Yksin</span>
-          <h1 className="mt-2 text-3xl font-black">Kokeile bottien kanssa</h1>
-        </div>
-        <form
-          className="grid gap-6 rounded-xl border border-line bg-ink2/60 p-5 md:grid-cols-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            start();
-          }}
-        >
-          <div className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1" htmlFor="solo-name">
-              <span className="text-sm font-semibold text-paper/70">{t.join.name}</span>
-              <input id="solo-name" value={name} maxLength={12} onChange={(e) => setName(e.target.value.slice(0, 12))} className={inputCls} />
-            </label>
-            <ColorPicker value={avatar} name={name} onChange={setAvatar} />
-            <label className="flex flex-col gap-1" htmlFor="solo-bots">
-              <span className="text-sm font-semibold text-paper/70">Botteja: {bots}</span>
-              <input id="solo-bots" type="range" min={2} max={7} value={bots} onChange={(e) => setBots(Number(e.target.value))} className="accent-[var(--color-accent)]" />
-            </label>
-          </div>
-          <div className="flex flex-col gap-4">
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-semibold text-paper/70">{t.host.plan}</legend>
-              {PLAN_TEMPLATES.filter((p): p is typeof p & { id: keyof typeof TEMPLATE_PLANS } => p.id in TEMPLATE_PLANS).map((p) => (
-                <label
-                  key={p.id}
-                  className={`flex cursor-pointer flex-col rounded-lg border px-4 py-3 ${template === p.id ? 'border-accent bg-accent/10' : 'border-line'}`}
-                >
-                  <input type="radio" name="tpl" className="sr-only" checked={template === p.id} onChange={() => setTemplate(p.id)} />
-                  <span className="font-semibold">
-                    {t.templates[p.id]} <span className="tabular-nums text-sm text-paper/60">{t.host.pelia(p.plan.length)}</span>
-                  </span>
-                  <span className="text-sm text-paper/60">{TEMPLATE_PLANS[p.id]}</span>
-                </label>
-              ))}
-            </fieldset>
-            <SpeedPicker value={speed} onChange={setSpeed} />
-          </div>
-          <Button type="submit" className="text-lg md:col-span-2">
-            Aloita peli
-          </Button>
-        </form>
-      </main>
-    </div>
-  );
-}
-
-function SpeedPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  return (
-    <fieldset className="flex items-center gap-2">
-      <legend className="sr-only">Tahti</legend>
-      <span className="text-sm font-semibold text-paper/70">Tahti</span>
-      {[
-        { id: 1, label: 'Normaali' },
-        { id: 0.5, label: 'Nopea' },
-      ].map((s) => (
-        <button
-          key={s.id}
-          type="button"
-          onClick={() => onChange(s.id)}
-          className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${value === s.id ? 'border-paper bg-paper text-ink' : 'border-line'}`}
-        >
-          {s.label}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
-
-function SoloGame({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
-  useSubscribe(ctrl);
-  useHostSounds(ctrl);
-  const [tab, setTab] = useState<'stage' | 'phone'>('phone');
-  const clock = useMemo(() => () => ctrl.now(), [ctrl]);
-  const me = ctrl.roster[ME];
-  const state = ctrl.state;
-
-  useEffect(() => {
-    if (!ctrl.game) onExit();
-  });
-
-  if (!ctrl.game || !state || !me) return null;
-  const { audience } = parsePhase(state);
-  const needsMe = !!state.input && inAudience(audience, ME, me.alive) && ctrl.inputs[ME] === undefined;
-  const reason = ctrl.feedback(ME);
-
-  return (
-    <div className="flex h-full min-h-screen flex-col">
-      <div className="flex gap-2 p-2 lg:hidden" role="tablist">
-        {(['stage', 'phone'] as const).map((id) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={`relative flex-1 rounded-lg border py-2 text-sm font-semibold ${tab === id ? 'border-paper bg-paper text-ink' : 'border-line'}`}
-          >
-            {id === 'stage' ? 'Iso näyttö' : 'Oma puhelin'}
-            {id === 'phone' && needsMe && tab !== 'phone' && (
-              <span className="absolute -top-1.5 right-2 rounded bg-accent px-1.5 text-xs text-ink">Vastaa</span>
-            )}
-          </button>
-        ))}
-      </div>
-      <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <section className={`relative min-w-0 flex-col ${tab === 'stage' ? 'flex' : 'hidden'} lg:flex`} aria-label="Iso näyttö">
-          <div className="flex flex-1 flex-col overflow-hidden [&_main]:min-h-0 [&_main]:px-4 [&_main]:pb-6 lg:[&_main]:px-8">
-            <Stage ctrl={ctrl} />
-          </div>
-          <Controls ctrl={ctrl} navClass="sticky bottom-0 flex-wrap" />
-        </section>
-        <aside className={`${tab === 'phone' ? 'flex' : 'hidden'} min-w-0 justify-center border-line lg:flex lg:items-start lg:border-l lg:py-6`} aria-label="Oma puhelin">
-          <div className="w-full max-w-md overflow-hidden lg:sticky lg:top-6 lg:h-[780px] lg:w-[370px] lg:rounded-[2rem] lg:border-[8px] lg:border-[#05090a] lg:bg-ink lg:shadow-2xl">
-            <div className="h-full overflow-y-auto">
-              <PlayerScreen
-                uid={ME}
-                code={ctrl.code}
-                me={me}
-                players={ctrl.roster}
-                state={state}
-                sent={ctrl.inputs[ME]?.value}
-                error={reason ? t.reject[reason as keyof typeof t.reject] : null}
-                send={(v) => ctrl.input(ME, v)}
-                clock={clock}
-              />
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  );
-}
 
 // ---------- moninpeli: host ----------
 

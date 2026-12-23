@@ -74,18 +74,6 @@ export function Laite({ p, leirit, children, big = false }: { p: Pick<Player, 'n
   );
 }
 
-/** Lause, jonka aukkoon täydennetään vastaus. */
-export function Lause({ prompt, text, paperilla = false }: { prompt: string; text?: string; paperilla?: boolean }) {
-  const [alku, loppu = ''] = prompt.split('____');
-  return (
-    <>
-      {alku}
-      {text ? <span className={paperilla ? 'text-[#b3325f]' : 'text-accent'}>{text.charAt(0).toLocaleLowerCase('fi') + text.slice(1)}</span> : <span aria-label="aukko" className="inline-block w-[3.2em] translate-y-1 rounded-full border-b-[0.14em] border-accent" />}
-      {loppu}
-    </>
-  );
-}
-
 // ---------- saunamittari ----------
 
 /** Puinen löylymittari. Lapset näkevät viisarit samassa kohdassa kuin säätimessä (0–100). */

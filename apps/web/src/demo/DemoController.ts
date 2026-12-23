@@ -56,8 +56,12 @@ export class DemoController implements HostLike {
   /** laitteet, joiden puolesta botti ei vastaa (demossa itse ohjattu laite) */
   ohjattu = new Set<Uid>();
 
-  constructor(opts: { me?: { name: string; avatar: string }; bots: number; accuracy?: number; code?: string }) {
+  /** kirjataanko näytetyt tehtävät muistiin (yksin kokeilu ei saa kuluttaa oikeiden iltojen tehtäviä) */
+  private muistaa: boolean;
+
+  constructor(opts: { me?: { name: string; avatar: string }; bots: number; accuracy?: number; code?: string; muistaa?: boolean }) {
     this.code = opts.code ?? 'DEMO';
+    this.muistaa = opts.muistaa ?? true;
     this.accuracy = opts.accuracy ?? 0.55;
     if (opts.me) this.roster[ME] = { ...opts.me, score: 0, alive: true, connected: true, joinedAt: 0 };
     this.setBots(opts.bots);
@@ -252,7 +256,7 @@ export class DemoController implements HostLike {
     const phase = g.phase!;
     const now = this.now();
     this.game = g;
-    if (g.teams?.length) lisaaNahdyt(naytetyt(g));
+    if (g.teams?.length && this.muistaa) lisaaNahdyt(naytetyt(g));
     this.inputs = {};
     this.reviewed = new Set();
     this.hiddenTexts = new Set();

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';
+import { Logo } from '../components/Logo.tsx';
 import { HostController } from './controller.ts';
 import { Lobby } from './Lobby.tsx';
 import { Stage } from './Stage.tsx';
@@ -99,6 +100,7 @@ export default function HostApp() {
     return (
       <div className="grid h-full place-items-center">
         <div className="flex flex-col gap-4 text-center">
+          <Logo className="mx-auto h-40 w-auto" />
           <h1 className="font-display text-5xl font-extrabold">{t.appName}</h1>
           <Button disabled={busy} onClick={() => resume(resumable)} className="text-2xl">
             {t.host.resume(resumable.code)}

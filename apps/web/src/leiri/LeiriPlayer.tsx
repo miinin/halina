@@ -4,7 +4,7 @@ import type { PlayerRow } from '../lib/shared.ts';
 import { speak } from '../lib/speech.ts';
 import { Icon } from '../components/icons.tsx';
 import { kokeenKesto } from './kummitus.tsx';
-import { Ikoni, Kartta, karttaPiste, Lause, leiritOf, Mittari, Nappi, Nasta, Paita, Piirros, Piirtoalusta, Nousu } from './osat.tsx';
+import { Ikoni, Kartta, karttaPiste, leiritOf, Mittari, Nappi, Nasta, Paita, Piirros, Piirtoalusta, Nousu } from './osat.tsx';
 
 type V = Record<string, any>;
 export interface LeiriCtx {
@@ -432,13 +432,10 @@ function Vaihe(c: LeiriCtx) {
         </>
       );
     case 'l-sutkaus-vote':
-    case 'l-lause-vote':
-      if (!c.minun) return v.kind === 'l-lause-vote' ? <Iso><Merkki n="domino-mask" />Muut etsivät oikeaa vastausta. Pitäkää pokka!</Iso> : odota;
+      if (!c.minun) return odota;
       return (
         <>
-          <Kehote>{v.kind === 'l-sutkaus-vote' ? v.prompt : `Mitä ${players[v.uid]?.name ?? ''} oikeasti vastasi?`}</Kehote>
-          {v.kind === 'l-lause-vote' && players[v.uid]?.team === me.team && <p className="rounded-xl bg-white/10 p-2 text-center text-sm">Arvatkaa tekin! Oma leiri ei saa tästä pisteitä, mutta näette, tunnetteko omanne.</p>}
-          {v.kind === 'l-lause-vote' && <p className="text-center text-lg"><Lause prompt={v.prompt} /></p>}
+          <Kehote>{v.prompt}</Kehote>
           {lapsi && <Kuuntele text={(v.options as { text: string }[]).map((o) => o.text).join('. ')} />}
           <div className="grid gap-3 matala:gap-2">
             {(v.options as { id: string; text: string }[]).map((o) => {
@@ -452,22 +449,6 @@ function Vaihe(c: LeiriCtx) {
           </div>
         </>
       );
-    case 'l-lause-write': {
-      if (!c.minun)
-        return lapsi
-          ? <Iso><Merkki n="magnifying-glass" />{players[v.uid]?.name} vastaa nyt, ja aikuiset keksivät vääriä vastauksia.<div className="text-lg font-normal">Te pääsette arvaamaan. Oikea arvaus tuo teille tuplapisteet!</div></Iso>
-          : <Iso><Merkki n="domino-mask" />{players[v.uid]?.name} vastaa nyt. Voitte auttaa kirjoittamisessa.</Iso>;
-      const itse = v.uid === uid;
-      const nimi = players[v.uid]?.name ?? '';
-      return (
-        <>
-          <p className={`rounded-xl p-3 text-center text-lg font-bold ${itse ? 'bg-accent text-ink' : 'bg-white/12'}`}>{itse ? 'Vastaa totta itsestäsi!' : `Mitä ${nimi} voisi vastata? Keksikää uskottava vastaus.`}</p>
-          <Kehote><Lause prompt={v.prompt} /></Kehote>
-          {lapsi && <Kuuntele text={`${String(v.prompt).replace('____', '')}. ${itse ? 'Vastaa totta itsestäsi.' : `Mitä ${nimi} voisi vastata?`}`} />}
-          <Tekstikentta c={c} max={40} vihje={itse ? 'Sinun vastauksesi' : `Näin ${nimi} voisi vastata`} muotoile />
-        </>
-      );
-    }
     case 'l-eniten-vote':
       return (
         <>
@@ -594,38 +575,6 @@ function Vaihe(c: LeiriCtx) {
         </>
       );
 
-    case 'l-totta-claim': {
-      if (!c.minun || !secret) return v.star === me.team ? <Iso><Merkki n="poker-hand" />{players[v.uid]?.name} päättää, mitä väittää. Pitäkää pokka!</Iso> : <Iso><Merkki n="eye-target" />Katsokaa televisiota</Iso>;
-      const o = secret.options as string[];
-      return (
-        <>
-          <p className="rounded-xl bg-accent p-3 text-center text-lg font-bold text-muste matala:p-2 matala:text-sm matala:leading-snug">Vain sinä näet oikean vastauksen. Väitä se, tai valitse väärä ja pidä pokka!</p>
-          <Kehote>{v.prompt}</Kehote>
-          {lapsi && <div className="text-center text-sm text-white/70">Pitäkää laitetta korvalla <Kuuntele text={`${v.prompt} Oikea vastaus on ${o[secret.correct]}. Muut vaihtoehdot: ${o.filter((_, i) => i !== secret.correct).join(', ')}.`} /></div>}
-          <div className="grid gap-2.5 matala:gap-2">
-            {o.map((x, i) => (
-              <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className={i === secret.correct ? '!bg-good !text-muste' : ''}>
-                {x}{i === secret.correct && <span className="text-sm font-semibold">(oikea)</span>}
-              </Nappi>
-            ))}
-          </div>
-        </>
-      );
-    }
-    case 'l-totta-vote':
-      if (!c.minun) return <Iso><Merkki n="poker-hand" />Muut arvioivat nyt. Ei ilmeitä!</Iso>;
-      return (
-        <>
-          <p className="text-center text-white/80">{v.prompt}</p>
-          <div className="kortti p-4 text-center text-2xl font-extrabold">{players[v.uid]?.name} väittää: {v.vaite}</div>
-          {v.star === me.team && <p className="rounded-xl bg-white/10 p-2 text-center text-sm">Arvatkaa tekin! Oma leiri ei saa tästä pisteitä, mutta näette, tunnetteko omanne.</p>}
-          {lapsi && <Kuuntele text={`${v.prompt} ${players[v.uid]?.name ?? ''} väittää: ${v.vaite}. Totta vai tarua?`} />}
-          <div className="grid flex-1 grid-cols-2 content-center gap-3">
-            <Nappi disabled={!c.canAnswer} valittu={c.sent === 0} onClick={() => c.send(0)} className="min-h-32 !text-2xl matala:min-h-20" color="#7fd49a">Totta</Nappi>
-            <Nappi disabled={!c.canAnswer} valittu={c.sent === 1} onClick={() => c.send(1)} className="min-h-32 !text-2xl matala:min-h-20" color="#ff9b8a">Tarua</Nappi>
-          </div>
-        </>
-      );
     case 'l-toherrys-guess':
       if (!c.minun) return v.star === me.team ? <Iso><Merkki n="easel" />Teidän piirros! Muut arvaavat, mikä se on.</Iso> : odota;
       return (

@@ -1,6 +1,6 @@
-import type { Apu, GameMode, HuijariItem, NaytteleItem, PaitaIdea, RoundContext, SutkausItem, Uid } from '../../types.ts';
+import type { Apu, GameMode, HuijariItem, PaitaIdea, RoundContext, SutkausItem, Uid } from '../../types.ts';
 import {
-  arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, leiri, muotoile, mukana, pisteet, poimi, PUOLIKAS, sopii, TAYSI, teksti, tulosrivit,
+  arvo, bottiavain, hylkaa, hyvaksy, laitteet, leiri, muotoile, mukana, pisteet, PUOLIKAS, teksti, tulosrivit,
   vaihe, vuorossa, type LeiriTulos,
 } from './yhteiset.ts';
 import { bottiPiirros, onPiirros } from './piirros.ts';
@@ -65,65 +65,6 @@ function aanipisteet(ctx: RoundContext, o: Aanestettava[], aanet: Record<string,
   return { deltas, taysosuma };
 }
 
-// ---------- Näyttele! ----------
-
-interface NaytteleState {
-  pool: NaytteleItem[];
-  n: number;
-  i: number;
-  stage: 'start' | 'act' | 'reveal';
-  kortti: NaytteleItem | null;
-  star: string;
-  vaihto: boolean;
-  arvasi: string | null;
-  tulos: LeiriTulos[];
-}
-export const nayttele: GameMode<NaytteleState> = {
-  id: 'nayttele',
-  minPlayers: 2,
-  needs: eiKysymyksia,
-  leiri: { pool: 'nayttele', take: () => 999 },
-  init: (ctx) => ({ pool: [...((ctx.questions.items ?? []) as NaytteleItem[])], n: ctx.count, i: -1, stage: 'start', kortti: null, star: '', vaihto: false, arvasi: null, tulos: [] }),
-  nextPhase(s, ctx) {
-    if (s.stage === 'act' && !s.vaihto) {
-      s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-nayttele-reveal', index: s.i, total: s.n, star: s.star, text: s.kortti!.text, pic: s.kortti!.pic, arvasi: s.arvasi, tulos: s.tulos });
-    }
-    const teams = mukana(ctx);
-    if (!s.vaihto) {
-      if (++s.i >= s.n || !s.pool.length || teams.length < 2) return 'round-end';
-      s.star = teams[s.i % teams.length].id;
-    }
-    s.vaihto = false;
-    s.stage = 'act';
-    const t = ctx.teams.find((x) => x.id === s.star)!;
-    s.kortti = poimi(s.pool, (x) => sopii(x.for, t)) ?? s.kortti;
-    if (s.kortti) (ctx.stats.kortit ??= []).push(s.kortti.id);
-    const u = vuorossa(ctx, s.star, s.i);
-    return vaihe(
-      'act',
-      { kind: 'l-nayttele', index: s.i, total: s.n, star: s.star },
-      { input: 'card', audience: u ? [u] : [], secrets: u ? { [u]: { text: s.kortti!.text, pic: s.kortti!.pic, istuen: !!s.kortti!.istuen, vaihda: s.pool.length > 0 } } : {} },
-    );
-  },
-  validateInput(s, phase, raw, _p, ctx) {
-    if (phase.input !== 'card') return hylkaa('no-input');
-    return raw === 'ohi' || (raw === 'vaihda' && s.pool.length > 0) || mukana(ctx).some((t) => t.id === raw && t.id !== s.star) ? hyvaksy(raw) : hylkaa('invalid');
-  },
-  resolve(s, phase, inputs, ctx) {
-    const teamDeltas: Record<string, number> = {};
-    if (phase.name === 'act') {
-      const v = (Object.values(inputs)[0]?.value as string | undefined) ?? 'ohi';
-      s.vaihto = v === 'vaihda';
-      s.arvasi = v === 'ohi' || v === 'vaihda' ? null : v;
-      if (s.arvasi) teamDeltas[s.arvasi] = teamDeltas[s.star] = TAYSI;
-      if (!s.vaihto) s.tulos = tulosrivit(ctx, teamDeltas);
-    }
-    return { deltas: {}, teamDeltas };
-  },
-  answerKey: bottiavain((s, _p, _u, ctx) => (ctx.rng.next() < 0.8 ? ctx.rng.pick(mukana(ctx).filter((t) => t.id !== s.star)).id : 'ohi')),
-};
-
 // ---------- Sutkaus ----------
 
 interface SutkausState {
@@ -139,7 +80,6 @@ interface SutkausState {
 export const sutkaus: GameMode<SutkausState> = {
   id: 'sutkaus',
   minPlayers: 2,
-  needs: eiKysymyksia,
   leiri: { pool: 'sutkaus', take: (n) => n },
   init: (ctx) => ({ apu: ctx.apu ?? tyhjaApu, q: ((ctx.questions.items ?? []) as SutkausItem[]).slice(0, ctx.count), i: -1, stage: 'reveal', options: [], aanet: {}, taysosuma: null, tulos: [] }),
   nextPhase(s, ctx) {
@@ -201,7 +141,6 @@ interface PaitaState {
 export const paita: GameMode<PaitaState> = {
   id: 'paita',
   minPlayers: 2,
-  needs: eiKysymyksia,
   leiri: { pool: 'paitaideat', take: () => 999 },
   init: (ctx) => ({ apu: ctx.apu ?? tyhjaApu, ideat: [...((ctx.questions.items ?? []) as PaitaIdea[])], n: ctx.count, i: 0, stage: 'start', kuvat: [], tekstit: [], jako: {}, paidat: [], aanet: {}, tulos: [] }),
   nextPhase(s, ctx) {
@@ -314,7 +253,6 @@ interface HuijariState {
 export const huijari: GameMode<HuijariState> = {
   id: 'huijari',
   minPlayers: 4,
-  needs: eiKysymyksia,
   leiri: { pool: 'huijari', take: (n) => n },
   init(ctx) {
     // Huijarin vuoro kiertää leiristä toiseen, jotta jokainen leiri pääsee huijaamaan.

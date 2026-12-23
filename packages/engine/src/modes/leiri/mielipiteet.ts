@@ -1,7 +1,7 @@
 import type { EnitenItem, GameMode, Kuva, MittariItem, RoundContext, RoundInit, Uid } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
-import { arvo, bottiavain, eiKysymyksia, hylkaa, hyvaksy, laitteet, mukana, muotoile, pisteet, PUOLIKAS, TAYSI, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, laitteet, mukana, muotoile, pisteet, PUOLIKAS, TAYSI, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
 
 // ---------- Kuka meistä? ----------
 
@@ -32,7 +32,6 @@ interface EnitenState {
 export const eniten: GameMode<EnitenState> = {
   id: 'eniten',
   minPlayers: 3,
-  needs: eiKysymyksia,
   leiri: { pool: 'eniten', take: (n) => n },
   init: (ctx) => ({ q: ((ctx.questions.items ?? []) as EnitenItem[]).slice(0, ctx.count), i: -1, stage: 'reveal', ketka: [], aanet: {}, valitut: [], tulos: [] }),
   nextPhase(s, ctx) {
@@ -125,7 +124,6 @@ export function mittarinKohdat(ctx: RoundInit): MittariKohta[] {
 export const mittari: GameMode<MittariState> = {
   id: 'mittari',
   minPlayers: 2,
-  needs: eiKysymyksia,
   // vihjekierrokset ja varalle asteikkoja tavarakierroksiin
   leiri: { pool: 'mittari', take: (n) => n * 2 },
   init: (ctx) => ({ q: mittarinKohdat(ctx), i: 0, stage: 'start', vihje: '', aaneen: false, arvaukset: [], keski: 50, osuma: [], tulos: [] }),

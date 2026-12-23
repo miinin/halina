@@ -3,13 +3,15 @@ import { t } from './i18n/fi.ts';
 import { normalizeCode } from './lib/room.ts';
 import { Button } from './components/ui.tsx';
 import { Maisema } from './leiri/maisema.tsx';
+import { Logo } from './components/Logo.tsx';
 
 export function Home() {
   const [code, setCode] = useState('');
   return (
     <main className="relative isolate mx-auto flex min-h-full max-w-md flex-col justify-center gap-8 px-4 py-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.2} /></div>
-      <header className="text-center">
+      <header className="flex flex-col items-center text-center">
+        <Logo className="mb-2 h-36 w-auto" />
         <h1 className="varjo font-display text-[clamp(2rem,10.5vw,3rem)] leading-tight font-extrabold">{t.appName}</h1>
         <p className="varjo mt-3 font-medium text-white/90">{t.tagline}</p>
       </header>
@@ -41,6 +43,10 @@ export function Home() {
           {t.home.host}
         </a>
         <p className="varjo mt-1 text-sm text-white/85">{t.home.hostHint}</p>
+        <a href="/kokeile" className="mt-5 inline-block font-bold text-accent underline underline-offset-4">
+          {t.home.kokeile}
+        </a>
+        <p className="varjo mt-1 text-sm text-white/85">{t.home.kokeileHint}</p>
         <p className="varjo mt-6 text-xs text-white/75">Siluettikuvat: game-icons.net (CC BY 3.0)</p>
       </div>
     </main>

@@ -554,6 +554,21 @@ Liikenne|P|Minkä värinen valo tarkoittaa, että saa mennä?|Vihreä;Punainen;K
 Metsän puut|S|Mikä näistä on havupuu?|Kuusi;Koivu;Vaahtera;Tammi||I|Mikä on Suomen kansalliskukka?|Kielo;Ruusu;Päivänkakkara;Sinivuokko
 Eurot|S|Montako senttiä yhdessä eurossa on?|Sata;Kymmenen;Tuhat;Viisikymmentä||V|Mikä oli Suomen raha ennen euroa?|Markka;Kruunu;Taaleri;Rupla
 Talvirieha|P|Mistä lumiukon nenä tehdään perinteisesti?|Porkkanasta;Banaanista;Kurkusta;Omenasta|carrot;banana;pickle;shiny-apple|I|Mikä on potkukelkka?|Kelkka, jota työnnetään seisten;Hevosen vetämä reki;Lasten liukurikelkka;Moottorikelkka
+Kaupunki|S|Mitä bussissa tehdään, kun haluaa jäädä pois seuraavalla pysäkillä?|Painetaan nappia;Huudetaan kovaa;Hypätään ikkunasta;Mennään nukkumaan||V|Suomen ensimmäinen ____ avattiin Helsingissä vuonna 1982.|metro;pizzeria;liukuporras;hampurilaisravintola
+Ruotsi|S|Mitä kieltä Ruotsissa puhutaan?|Ruotsia;Ranskaa;Japania;Espanjaa||V|Ruotsin sana smultron tarkoittaa suomeksi ____.|metsämansikkaa;mustikkaa;voileipää;pientä kahvikuppia
+Australian eläimet|P|Mikä eläin hyppii Australiassa?|Kenguru;Karhu;Lehmä;Hirvi|kangaroo;bear-face;cow;deer|V|Wombatin uloste on muodoltaan ____.|kuutio;spiraali;tähti;sydän
+Skotlanti|S|Mikä soitin on Skotlannissa kuuluisa?|Säkkipilli;Kantele;Banjo;Sitar||V|Skotlannin kansalliseläin on ____.|yksisarvinen;saukko;punahirvi;ylämaankarja
+Hedelmät|P|Minkä värinen kypsä banaani on?|Keltainen;Sininen;Punainen;Musta|#f2c230;#2f6fd0;#e2483d;#222222|V|Kasvitieteellisesti banaani on ____.|marja;palkokasvi;sitrushedelmä;pähkinä
+Eiffel-torni|S|Miksi kesällä on lämpimämpää kuin talvella?|Aurinko paistaa pidempään ja korkeammalta;Lumi sulaa;Linnut palaavat;Lomat alkavat||V|Eiffel-torni voi olla kesällä jopa noin ____ senttimetriä korkeampi kuin talvella.|15;2;40;70
+Ankeriaat|S|Mikä kala on pitkä ja liukas kuin käärme?|Ankerias;Ahven;Kampela;Lohi||I|Euroopan ankeriaat lisääntyvät ____.|Sargassomerellä;Itämerellä;Välimerellä;Mustallamerellä
+Eläinten historia|P|Mikä eläin sanoo kot kot?|Kana;Lehmä;Koira;Kissa|chicken;cow;sitting-dog;cat|I|Ranskan Falaisessa vietiin vuonna 1386 oikeuteen ja tuomittiin julkisesti ____.|sika;kissa;kukko;papukaija
+Norja|S|Mitä sotilaat tekevät paraatissa?|Marssivat;Uivat;Nukkuvat;Leipovat||V|Norjan kuninkaallinen kaarti on ylentänyt useaan kertaan kunniajäsenensä, joka on ____ nimeltä Sir Nils Olav.|pingviini;hirvi;poro;bernhardinkoira
+Kiinan muuri|P|Mistä muuri rakennetaan?|Kivistä;Vaahtokarkeista;Paperista;Jäätelöstä||V|Toisin kuin usein väitetään, Kiinan muuria ei erota paljaalla silmällä ____.|Kuusta;lentokoneesta;kuumailmapallosta;naapurikylästä
+Puhelimet|S|Millä lähetetään tekstiviesti?|Puhelimella;Kynällä;Postikortilla;Radiolla||V|Maailman ensimmäinen tekstiviesti lähetettiin vuonna 1992, ja se kuului: ____.|Merry Christmas;Hello world;Testi testi;Can you hear me
+Hunaja|P|Kuka tekee hunajaa?|Mehiläinen;Lehmä;Kana;Kala||I|Hunaja säilyy lähes ikuisesti: arkeologit ovat löytäneet yhä syömäkelpoista hunajaa ____.|egyptiläisistä haudoista;viikinkilaivan hylystä;Pompeijin raunioista;jäätikön sisältä
+Lehmät|P|Mitä lehmästä saadaan?|Maitoa;Munia;Villaa;Hunajaa||V|Tutkimusten mukaan lehmillä on usein ____, joista erossa ne stressaantuvat.|parhaat ystävät;lempilaulut;omat vakiopaikat;lempivärit
+Jääkarhut|S|Missä jääkarhu asuu?|Pohjoisen jäillä;Aavikolla;Viidakossa;Kaupungissa||V|Minkä värinen jääkarhun iho on turkin alla?|Musta;Vaaleanpunainen;Sininen;Läpinäkyvä
+Kahvi|P|Mitä kuningas pitää päässään?|Kruunua;Kypärää;Pipoa;Lippalakkia||I|Ruotsissa kahvi oli 1700-luvulla useaan otteeseen ____.|kielletty;verotonta;myynnissä vain apteekeissa;vain kuninkaan juoma
 `;
 
 /** kuva Nimi; viisi harhaa */
@@ -2065,425 +2080,6 @@ Uusi juhlapäivä, jota vietetään vain meidän suvussa
 Mitä peruna tekee viikonloppuna?
 *Mitä joulukinkku ajattelee aattoaamuna?
 `;
-
-export const LAUSE_RIVIT = `
-Lempivuodenaikani on ____
-Jos saisin olla päivän joku muu, olisin ____
-Salaa tykkään ____
-Paras ruoka maailmassa on ____
-Viimeksi nauroin, kun ____
-Jos löytäisin aarteen, siinä olisi ____
-Kesällä parasta on ____
-Minun mielestäni kaikilla pitäisi olla ____
-Pahin haju, jonka tiedän, on ____
-Lapsena luulin, että ____
-Isona haluan tai halusin olla ____
-En osaa yhtään ____
-Jos keksisin uuden juhlapäivän, silloin ____
-Minun on vaikea vastustaa ____
-Lempivärini tuo mieleen ____
-Taskustani löytyy usein ____
-Jos saisin yhden taikaesineen, se olisi ____
-Olen hyvä piilottamaan ____
-Maailman kaunein paikka on ____
-Aamulla ensimmäiseksi ajattelen ____
-Jos menisin avaruuteen, ottaisin mukaan ____
-Minua jännittää ____
-Paras elokuva on ____
-Jos olisin opettaja, opettaisin ____
-Lempieläimeni on ____
-Viimeksi pelästyin, kun ____
-Jos minulla olisi robotti, se saisi ____
-En ole koskaan ____
-Saunassa parasta on ____
-Olen ylpeä siitä, että ____
-Pyöräretkelle ottaisin evääksi ____
-Outo tapani on ____
-Jos saisin syödä vain yhtä ruokaa, se olisi ____
-Minulla olisi aina aikaa ____
-Haluaisin tavata ____
-Jos kirjoittaisin kirjan, se kertoisi ____
-Hauskin sana on ____
-Vihaan, kun joku ____
-Jos minulla olisi siivet, lentäisin ____
-Paras tapa viettää sunnuntai on ____
-Lempileluni on tai oli ____
-Jos puhuisin eläinten kieltä, juttelisin ____
-Suurin saavutukseni on ____
-Kaupasta ostan aina ____
-Jos saisin vaihtaa nimeni, se olisi ____
-Minulta kysytään usein ____
-Jos saisin rakentaa mitä vain, rakentaisin ____
-Huonoin ostokseni on ollut ____
-Minua rauhoittaa ____
-Jos olisin ruoka, olisin ____
-Kotona parasta on ____
-Jos saisin jäädä yhteen ikään, se olisi ____
-Minusta tuntuu hassulta ____
-Osaisinpa ____
-Jos olisin kuuluisa, se johtuisi siitä, että ____
-Lempilauluni on ____
-En lähde matkalle ilman ____
-Jos saisin lopettaa yhden asian, se olisi ____
-*Joulun paras ruoka on ____
-*Paras joulumuistoni on ____
-*Jos olisin tonttu, tehtäväni olisi ____
-Maailman paras ääni on ____
-Jos saisin lentää minne vain, lentäisin ____
-Sadepäivänä parasta on ____
-Jos olisin supersankari, nimeni olisi ____
-Minusta on ihanaa, kun joku ____
-Jos voisin puhua yhden huonekalun kanssa, se olisi ____
-Ennen nukkumaanmenoa ____
-Jos perustaisin yhtyeen, sen nimi olisi ____
-Parhaat eväät retkellä ovat ____
-Jos löytäisin satasen maasta, ____
-Minut tunnistaa siitä, että ____
-Jos saisin yhden toivomuksen, toivoisin ____
-Lumessa parasta on ____
-Pienenä pelkäsin ____
-Jos olisin opettaja, antaisin läksyksi ____
-Minun mielestäni turhin keksintö on ____
-Unissani olen usein ____
-Jos saisin keksiä uuden jäätelömaun, se olisi ____
-Minun huoneessani on aina ____
-Haluaisin nähdä joskus omin silmin ____
-Jos olisin merirosvo, ryöstäisin ____
-Kun kukaan ei näe, ____
-Jos olisin sää, olisin ____
-Vaikein asia aamulla on ____
-Jos olisin kulkuneuvo, olisin ____
-Hauskin nimi lehmälle olisi ____
-Minua harmittaa, jos ____
-Jos saisin opettaa koiralle yhden tempun, se olisi ____
-Paras paikka piiloutua on ____
-Jos minulla olisi aikakone, matkustaisin ____
-Minusta parasta saunan jälkeen on ____
-Jos saisin valita tämän illan ruoan, se olisi ____
-Olen joskus rikkonut ____
-Jos olisin kirja, nimeni olisi ____
-Minulle tulee nälkä, kun näen ____
-En ymmärrä, miksi ihmiset ____
-Jos saisin keksiä uuden lain, kaikkien pitäisi ____
-Lempiherkkuni elokuvan aikana on ____
-Jos saisin vieraaksi kenet tahansa, kutsuisin ____
-Olen kerran eksynyt ____
-Jos olisin soitin, olisin ____
-Paras vitsi kertoo ____
-Jos muuttaisin toiseen maahan, se olisi ____
-Minulla on kotona liian monta ____
-Jos meille tulisi uusi lemmikki, haluaisin ____
-Huonoin paikka nukkua on ____
-Jos voittaisin kultamitalin, lajini olisi ____
-Kaikkein mukavin vaate on ____
-Jos minusta tehtäisiin patsas, se pitäisi kädessään ____
-Viimeksi opin ____
-Jos minulla olisi häntä, se olisi ____
-Minun superherkkuni leivän päällä on ____
-Jos talossani olisi salainen huone, siellä olisi ____
-Tylsässä jonossa minä ____
-Jos saisin maalata kotitaloni uudelleen, siitä tulisi ____
-Parasta viikonlopussa on ____
-Jos voisin pysäyttää ajan, ____
-Ennen kuin täytän sata vuotta, haluan ____
-Lempikirjani tai lempisatuni on ____
-Jos minut kutsuttaisiin kuninkaan luo, pukisin päälleni ____
-Yllättävän hyvää on ____
-Jos jäisin hissiin, haluaisin seurakseni ____
-Minun ikioma taikasanani olisi ____
-Syksyssä parasta on ____
-Jos olisin kasvi, olisin ____
-Minulta puuttuu vielä ____
-Jos saisin suunnitella koulupäivän, ____
-Maailman oudoin ääni on ____
-Jos olisin mauste, olisin ____
-Pahinta, mitä pyykkikoneesta voi löytyä, on ____
-Jos kirjoittaisin laulun, se kertoisi ____
-Kun soitetaan lempimusiikkiani, ____
-Vahvin muistoni kesälomalta on ____
-Jos olisin merenpohjassa asuva otus, söisin ____
-Hienoin asia, jonka olen itse tehnyt, on ____
-Jos tulisin kouluun tai töihin eläimen selässä, se olisi ____
-Mielestäni kaikkien pitäisi kerran elämässä ____
-Jos keksisin uuden urheilulajin, siinä heitettäisiin ____
-Kylmin paikka, jossa olen ollut, on ____
-Jos kotini seinät osaisivat puhua, ne sanoisivat ____
-Iltapalaksi sopii parhaiten ____
-Jos olisin noita, muuttaisin ____
-Minulle sopisi parhaiten työ, jossa ____
-Salainen reseptini on ____
-*Jouluaattona odotan eniten ____
-*Jos saisin koristella kuusen miten vain, laittaisin siihen ____
-*Outo asia, joka sopisi joulupöytään, on ____
-Maailman paras välipala on ____
-Jos saisin keksiä uuden eläimen, se olisi ____
-Paras paikka lukea on ____
-Pihalla tykkään eniten ____
-Jos minulla olisi oma laiva, sen nimi olisi ____
-Jos saisin olla päivän ajan näkymätön, menisin ____
-Kauppareissulla otan aina ____
-Lempiharrastukseni on ____
-Jos voisin muuttaa yhden asian kotonani, ____
-Minulle tärkein asia aamulla on ____
-Kun on tylsää, minä ____
-Jos saisin uuden huoneen, siellä olisi ____
-Jos saisin valita kaikkien illallisen, söisimme ____
-Paras kesäleikki on ____
-Lempisanani on ____
-Minua hävettää vähän, kun ____
-Kun olen iloinen, minä ____
-Jos keksisin uuden pelin, siinä pitäisi ____
-Paras paikka nukahtaa on ____
-Jos voisin vaihtaa paikkaa jonkun kanssa päiväksi, se olisi ____
-Kaikkein mukavinta on, kun ____
-Pahimmasta päivästäni muistan, että ____
-Ylpein olen ____
-Jos menisin sirkukseen, esitykseni olisi ____
-Maailman paras haju on ____
-Lempivuorokaudenaikani on ____
-Jos saisin rakentaa puistoon jotain, se olisi ____
-Jos olisin keksijä, keksisin ____
-Inhokkiruokani on ____
-Minusta on hauska nähdä, kun ____
-Jos saisin oman jäätelöauton, myisin ____
-Haluaisin joskus matkustaa ____
-Lempiviikonpäiväni on ____
-Paras retki, jolla olen ollut, oli ____
-Jos voisin puhua yhden kuuluisan ihmisen kanssa, kysyisin ____
-Joulun jälkeen odotan ____
-Jos olisin taikuri, temppuni olisi ____
-Minulla ei ole koskaan tarpeeksi ____
-Jos saisin olla elokuvassa, roolini olisi ____
-Kun sataa, haluan ____
-Jos saisin uuden lempinimen, se olisi ____
-Pidän eniten äänestä, joka ____
-Jos minulla olisi lohikäärme, se ____
-Tänään haluaisin ____
-Jos saisin olla yhden päivän opettaja, tunnilla ____
-Minua jännittää, kun ____
-Kun olin pieni, halusin aina ____
-Paras lahja, jonka olen antanut, on ____
-Jos rakentaisin majan, se olisi ____
-En jaksa koskaan ____
-Lempiruoka-aineeni on ____
-Paras urheilulaji on ____
-Jos keksisin superhahmon, sen voima olisi ____
-Paras temppu, jonka osaan, on ____
-Jos voisin hengittää veden alla, ____
-Jos saisin päättää perheen lomasta, menisimme ____
-Lempikarkkini on ____
-Rauhoittavin ääni on ____
-Jos saisin vaihtaa yhden ruoan väriä, ____
-Paras tapa juhlia on ____
-Jos olisin lintu, laulaisin ____
-Jos kotimme olisi laiva, minä olisin ____
-Isona minulla on oma ____
-Kalleinta, mitä olen rikkonut, oli ____
-Jos olisin vuodenaika, olisin ____
-Jos saisin valita, kaikki kulkisivat ____
-Viimeksi tein jotain uutta, kun ____
-Jos saisin valita tämän illan musiikin, kuuntelisimme ____
-Jos saisin uuden taidon heti, se olisi ____
-Hassuin asia, jonka olen nähnyt, on ____
-Paras kirjan tai elokuvan hahmo on ____
-Talvessa parasta on ____
-Jos keksisin uuden juoman, siinä olisi ____
-Paras tapa herätä on ____
-Pelaan mieluiten ____
-Jos asuisin metsässä, tekisin päivisin ____
-Jos voisin muuttaa tämän päivän säätä, ____
-Jos minulla olisi vapaa päivä, ____
-Kotimme hauskin esine on ____
-Jos olisin ruokakaupan omistaja, myisin ____
-Jos voisin kutsua yhden eläimen kylään, kutsuisin ____
-Paras paikka Suomessa on ____
-Jos minulla olisi kaksi tuntia lisää, ____
-Haluaisin olla hyvä ____
-Jos keksisin uuden juhlapäivän nimen, se olisi ____
-Minulle sanotaan usein, että ____
-Jos maailmassa olisi vain yksi väri, toivoisin sen olevan ____
-Kun joku on surullinen, minä ____
-Jos tulisin kuuluisaksi, haluaisin, että ____
-Paras keksintö on ____
-Jos osaisin taikoa, taikoisin ____
-Viimeksi tein jotain rohkeaa, kun ____
-Jos olisin huonekalu, olisin ____
-Jos saisin syödä jäätelöä milloin vain, söisin sitä ____
-Jos asuisin Kuussa, ikävöisin eniten ____
-Mieluiten istun ____
-Jos minusta kirjoitettaisiin satu, sen nimi olisi ____
-Jos saisin opettaa kaikille yhden asian, se olisi ____
-Paras tapa viettää sadepäivää on ____
-Jos voisin herätä minne vain, heräisin ____
-Ikävin kotityö on ____
-Jos lemmikkini voisi puhua, se valittaisi ____
-Kun kuulen sanan kesä, ajattelen ____
-Jos olisin kasvi puutarhassa, olisin ____
-Lempiasuni on ____
-Jos voisin keksiä uuden karkin, se maistuisi ____
-Paras paikka piknikille on ____
-Haluaisin tietää, miksi ____
-Minua naurattaa, kun joku ____
-Jos minun pitäisi esiintyä nyt, esittäisin ____
-Jos olisin rakennus, olisin ____
-Jos saisin valita, asuisin ____
-Kesällä haluan aina ____
-Jos voisin muuttua eläimeksi päiväksi, menisin ____
-Jos maailmassa ei olisi sähköä, tekisin ____
-Mieluiten syön aamupalaksi ____
-Jos saisin uuden harrastuksen, se olisi ____
-Jos olisin sääennustaja, lupaisin ____
-Paras piirrettävä asia on ____
-Jos voisin keksiä uuden koulun säännön, ____
-Unelmieni mökillä olisi ____
-Jos olisin tähti, loistaisin ____
-Jos voisin palata yhteen päivään, se olisi ____
-Jos rakentaisin robotin, sen nimi olisi ____
-Paras herkku saunan jälkeen on ____
-Minulla menee aina kauan ____
-Jos olisin muusikko, soittaisin ____
-Jos saisin olla eläintarhan hoitaja, hoitaisin ____
-Paras talvipäivä on, kun ____
-Jos voisin valita lempparikirjaimen, se olisi ____
-Jos saisin nimetä tähden, nimeäisin sen ____
-Jos olisin sirkustaiteilija, osaisin ____
-Mukavin ääni on ____
-Jos voisin keksiä uuden sään, se olisi ____
-Paras paikka kotona on ____
-Jos maailmassa olisi vielä yksi vuodenaika, se olisi ____
-Jos minulla olisi oma kauppa, se olisi täynnä ____
-Jos voisin tehdä yhden asian paremmin, se olisi ____
-Jos menisin aarteenetsintään, ottaisin mukaan ____
-Kun pääsen kotiin, ensimmäisenä ____
-Jos saisin uuden lelun, se olisi ____
-Jos voisin lopettaa yhden äänen maailmasta, se olisi ____
-Jos asuisin linnassa, minulla olisi ____
-Jos keksisin uuden urheilulajin, se pelattaisiin ____
-Lempilauluni sanat kertovat ____
-Jos olisin keittiöväline, olisin ____
-Paras pelikaveri on ____
-Jos voisin osata yhtä kieltä heti, se olisi ____
-Jos saisin uuden lempileikin, siinä ____
-Hauskin juttu, joka meille on tapahtunut, on ____
-Jos saisin oman saaren, sinne tulisi ____
-Jos olisin dinosaurus, olisin ____
-Jos voisin keksiä uuden värin, se olisi ____
-Jos saisin olla kirjan päähenkilö, minä ____
-Paras tapa saada hyvä mieli on ____
-Jos voisin nukkua missä vain, nukkuisin ____
-Jos voisin syödä vain yhtä hedelmää, se olisi ____
-Jos olisin pilvi, näyttäisin ____
-Minusta on ihanaa, kun on ____
-Jos saisin valita kaikille saman pipon, siinä olisi ____
-Jos voisin keksiä uuden huvipuistolaitteen, se ____
-Jos isovanhemmat olisivat lapsia, he tekisivät ____
-Paras muisto tältä vuodelta on ____
-Jos voisin kutsua juhliin kenet tahansa, juhlissa olisi ____
-*Jouluna tärkeintä on ____
-*Jos saisin olla tonttu päivän, ____
-*Paras jouluherkku on ____
-Jos saisin keksiä uuden lelun, se ____
-Paras hetki päivässä on ____
-Jos saisin valita, menisimme huomenna ____
-Jos osaisin puhua kasveille, kysyisin ____
-Pidän eniten vaatteista, joissa on ____
-Jos voisin muuttaa yhden säännön lempipelissäni, ____
-Jos saisin oman tv-ohjelman, siinä ____
-Jos minulla olisi oma vuori, sen nimi olisi ____
-Paras ääni aamulla on ____
-Jos eläimet osaisivat puhua, kysyisin ensin ____
-Jos saisin viedä kouluun tai töihin yhden eläimen, se olisi ____
-Iltaisin tykkään ____
-Jos olisin keksijä, ensimmäinen keksintöni olisi ____
-Jos saisin muuttaa yhden laulun sanat, ____
-Paras paikka katsella tähtiä on ____
-Jos voisin valita oman supervoiman, se olisi ____
-Jos saisin rakentaa oman huvipuiston, siellä olisi ____
-Jos olisin kirjailija, kirjoittaisin kirjan ____
-Jos olisin lumiukko, toivoisin ____
-Paras tapa kuluttaa lauantaiaamu on ____
-Jos voisin puhua tulevaisuuden itselleni, sanoisin ____
-Jos saisin maalata minkä tahansa, maalaisin ____
-Jos voisin keksiä uuden eläimen, sillä olisi ____
-Tykkään kuunnella, kun joku ____
-Jos minulla olisi rajattomasti aikaa, ____
-Jos kodissamme olisi liukumäki, se menisi ____
-Kesäloman paras hetki on ____
-Paras ruoka retkellä on ____
-Jos voisin oppia soittamaan heti, soittaisin ____
-Jos olisin säätiedottaja, ennustaisin huomiseksi ____
-Jos saisin keksiä uuden leikin, sen nimi olisi ____
-Jos voisin muuttaa yhden eläimen värin, ____
-Jos saisin olla kapteeni, laivani nimi olisi ____
-Jos minulla olisi taikasauva, ____
-Hauskin asia talvessa on ____
-Jos saisin valita kaikille saman harrastuksen, se olisi ____
-Paras tapa saada toinen nauramaan on ____
-Jos voisin asua missä tahansa kirjassa, asuisin ____
-Jos voisin vaihtaa yhden asian koulussa tai töissä, ____
-Jos olisin eläintarhan johtaja, ____
-Jos saisin pitää yhden kesäpäivän ikuisesti, ____
-Jos minusta tulisi kuningas tai kuningatar, ensimmäiseksi ____
-Kun tulen kotiin, haluan nähdä ____
-Jos voisin muuttaa yhden asian maailmassa, ____
-Jos olisin taikuri, kadottaisin ____
-Lempipaikkani mummolassa on ____
-Jos saisin valita koko perheelle lemmikin, se olisi ____
-Jos voisin muuttua yhdeksi päiväksi esineeksi, olisin ____
-Jos saisin uuden huoneen, sen väri olisi ____
-Paras tapa juhlia kevättä on ____
-Jos keksisin uuden pullan, sen täyte olisi ____
-Jos saisin olla puoli tuntia näkymätön, ____
-Jos voisin lähettää postikortin kenelle tahansa, lähettäisin ____
-Paras metsäretken eväs on ____
-Jos joutuisin autiolle saarelle, rakentaisin ensin ____
-Jos saisin keksiä uuden joukkueen nimen, se olisi ____
-Jos voisin asua eläimen kodissa, valitsisin ____
-Jos voisin herätä huomenna taitavana jossain, se olisi ____
-Paras asia sateessa on ____
-Jos olisin puu, olisin ____
-Jos saisin keksiä uuden sanan, se tarkoittaisi ____
-Jos saisin valita, joka päivä olisi ____
-Jos voisin ottaa kuvan mistä tahansa, kuvaisin ____
-Lempipaikkani kodissamme on ____
-Jos saisin pitää yhden asian salaisuutena ikuisesti, se olisi ____
-Jos voisin keksiä uuden juhlaperinteen, ____
-Jos saisin valita tämän illan pelin, valitsisin ____
-*Jos saisin keksiä uuden joululaulun, se kertoisi ____
-*Joulusukkaan toivoisin ____
-Lapsena pelkäsin ____
-Lempiherkkuni on ____
-Kesällä odotan eniten ____
-Jos voittaisin lotossa, ostaisin ensin ____
-Paras ääni maailmassa on ____
-Täydellinen sunnuntai alkaa ____
-Jos voisin lentää, lentäisin ____
-Pahin kotityö on ____
-Jos saisin taikasauvan, taikoisin ____
-Mukavinta talvessa on ____
-Lempivärini on ____
-Hassuin asia, jonka olen tehnyt, on ____
-Paras tapa rentoutua on ____
-Jos saisin matkustaa minne vain, menisin ____
-Jos saisin yhden supervoiman, se olisi ____
-Hauskin muisto mökiltä on ____
-Paras jäätelömaku on ____
-Jos pitäisin kauppaa, myisin ____
-Jos saisin vaihtaa paikkaa jonkun kanssa päiväksi, valitsisin ____
-Unelmatyöni on ____
-Paras leikki on ____
-Kaunein paikka, jossa olen käynyt, on ____
-Aamulla ensimmäiseksi teen ____
-Jos voisin puhua yhden eläimen kanssa, se olisi ____
-Paras lautapeli on ____
-Jos järjestäisin juhlat, niissä olisi ____
-*Pikkujoulujen paras ohjelma on ____
-Jos saisin uuden lemmikin, se olisi ____
-Lempieväsretken eväs on ____
-Jos olisin satuhahmo, olisin ____
-Paras talviurheilulaji on ____
-`;
-
 /** kartta | kuva | nimi | leveysaste | pituusaste | vihje */
 export const KARTTA_RIVIT = `
 suomi|control-tower|Tampere|61.50|23.76|Kahden ison järven välissä, vähän Helsingistä ylöspäin.
@@ -2716,39 +2312,21 @@ maailma|snowing|Nuuk|64.18|-51.72|Grönlannin vasemmalla rannikolla.
 
 /** kysymys | yksikkö | vastaus | liukusäätimen yläraja */
 export const LAHIN_RIVIT = `
-Montako minuuttia on yhdessä vuorokaudessa?|minuuttia|1440|5000
-Montako tuntia on yhdessä viikossa?|tuntia|168|500
-Montako pelaajaa on jalkapallo-ottelussa kentällä yhtä aikaa?|pelaajaa|22|60
-Montako senttiä korkealla koripallokori on?|cm|305|1000
-Montako kirjainta on suomen aakkosissa, kun å, ä ja ö lasketaan?|kirjainta|29|80
-Montako kilometriä on Maapallon ympäri päiväntasaajaa pitkin?|km|40075|100000
 Montako kilometriä Kuuhun on keskimäärin?|km|384400|1000000
-Montako metriä korkea on Mount Everest?|m|8849|20000
 Montako kilometriä pitkä Suomi on etelästä pohjoiseen?|km|1157|4000
 Montako kilometriä pitkä on Kemijoki?|km|550|2000
 Montako metriä pitkä oli Titanic?|m|269|1000
 Montako metriä korkea on Lontoon Big Benin torni?|m|96|400
 Montako metriä korkea on Vapaudenpatsas jalustoineen?|m|93|400
 Montako palaa on tavallisessa dominopelissä?|palaa|28|100
-Montako lonkeroa on yhteensä kolmella mustekalalla?|lonkeroa|24|80
-Montako värillistä ruutua on Rubikin kuutiossa?|ruutua|54|200
 Montako senttiä leveä on jalkapallomaali?|cm|732|2000
 Montako senttiä leveä on jääkiekkomaali?|cm|183|600
 Montako grammaa painaa miesten keihäs?|g|800|3000
-Montako maitohammasta lapsella on, kun kaikki ovat puhjenneet?|hammasta|20|60
 Montako ruutua on Monopoly-laudan reunalla?|ruutua|40|120
 Montako vuotta kesti satavuotinen sota?|vuotta|116|300
 Minkä ikäisenä Mozart kuoli?|vuotiaana|35|100
-Montako sekuntia on yhdessä vuorokaudessa?|sekuntia|86400|300000
-Montako tuntia on tavallisessa vuodessa, jossa on 365 päivää?|tuntia|8760|20000
 Montako kieltä on suuressa konserttiharpussa?|kieltä|47|150
-Paljonko ovat yhden nopan kaikki silmäluvut yhteensä?|silmää|21|60
-Mikä on suurin pistemäärä, jonka kolmella tikalla voi saada dartsissa?|pistettä|180|600
-Mikä on paras mahdollinen tulos yhdessä keilasarjassa?|pistettä|300|1000
-Montako jäsenmaata YK:ssa on?|maata|193|500
 Montako itsenäistä valtiota on Afrikassa?|valtiota|54|150
-Montako jäsenmaata Euroopan unionissa on?|maata|27|80
-Montako maakuntaa Suomessa on?|maakuntaa|19|60
 Montako metriä korkea on Tampereen Näsinneula?|m|168|600
 Montako metriä korkea on Pisan kalteva torni?|m|56|200
 Montako kerrosta on New Yorkin Empire State Buildingissa?|kerrosta|102|300
@@ -2758,55 +2336,23 @@ Montako kilometriä pitkä on Tonava?|km|2850|8000
 Montako kilometriä pitkä on Niili?|km|6650|15000
 Montako metriä syvä on Suomen syvin järvi Päijänne?|m|95|400
 Montako astetta kuuma Auringon pinta suunnilleen on?|astetta|5500|20000
-Montako kilometriä valo kulkee yhdessä sekunnissa?|km|299792|1000000
-Montako metriä ääni kulkee ilmassa yhdessä sekunnissa?|m|343|1000
-Montako jalkaa on yhteensä seitsemällä hämähäkillä?|jalkaa|56|200
 Montako päivää kana hautoo muniaan ennen kuin tiput kuoriutuvat?|päivää|21|90
-Paljonko on, kun laskee yhteen kaikki luvut yhdestä sataan?|yhteensä|5050|15000
-Montako runoa on Kalevalassa?|runoa|50|150
 Montako säettä on Kalevalassa?|säettä|22795|60000
-Montako kirjaa on Raamatussa yhteensä?|kirjaa|66|200
 Montako minuuttia Titanicilla kesti upota?|minuuttia|160|600
 Minkä ikäinen Elvis Presley oli kuollessaan?|vuotta|42|100
 Minkä ikäiseksi eli maailman vanhin ihminen, jonka ikä on varmistettu?|vuotta|122|200
-Montako vuotta Elisabet II ehti hallita Britanniaa?|vuotta|70|200
-Montako vuotta Suomi kuului Venäjään ennen itsenäistymistään?|vuotta|108|300
-Montako järveä ja lampea Suomessa virallisesti on?|järveä|187888|600000
 Montako grammaa painaa miesten kuula kuulantyönnössä?|g|7260|20000
 Montako senttiä on miesten korkeushypyn maailmanennätys?|cm|245|600
 Montako senttiä on miesten pituushypyn maailmanennätys?|cm|895|2500
 Montako metriä pitkä on jääkiekkokaukalo?|m|60|200
 Montako metriä pitkä on koripallokenttä?|m|28|100
-Montako palloa lottokoneessa on arvonnan alussa?|palloa|40|100
 Montako grammaa painoi puhelin Nokia 3310?|g|133|500
-Montako metriä on yksi merimaili?|m|1852|5000
 Montako metriä korkea on Japanin Fuji-vuori?|m|3776|10000
 Montako Maan vuorokautta kestää vuosi Marsissa?|vuorokautta|687|2000
-Montako sekuntia Auringon valolta kestää tulla Maahan?|sekuntia|499|2000
 Montako korttia on Uno-pakassa?|korttia|108|300
-Montako minuuttia on yhdessä viikossa?|minuuttia|10080|30000
-Montako särmää kuutiolla on?|särmää|12|40
-Montako ruutua sudokussa on?|ruutua|81|250
-Montako nappulaa tammilaudalla on pelin alussa?|nappulaa|24|80
-Montako pistettä yatzy-pelissä saa yatzysta?|pistettä|50|150
-Montako numeroitua keilaa mölkyssä on?|keilaa|12|40
-Montako pelaajaa joukkueesta on lentopallokentällä yhtä aikaa?|pelaajaa|6|20
-Montako pelaajaa joukkueesta on rugbykentällä yhtä aikaa?|pelaajaa|15|40
-Montako metriä maratonin koko matka on?|m|42195|100000
-Montako metriä on juoksuradan yksi kierros?|m|400|1000
-Montako aitaa on 110 metrin aitajuoksussa?|aitaa|10|30
 Montako mustaa kosketinta pianossa on?|kosketinta|36|100
-Montako kieltä on yhteensä kitarassa, viulussa ja bassokitarassa?|kieltä|14|40
-Montako kieltä on perinteisessä pienessä kanteleessa?|kieltä|5|20
-Minkä ikäinen Harry Potter on aloittaessaan Tylypahkassa?|vuotta|11|50
-Montako tähteä on EU:n lipussa?|tähteä|12|50
-Montako tähteä Otavassa on?|tähteä|7|30
 Montako kilometriä on Maan läpimitta?|km|12742|40000
-Missä lämpötilassa vesi kiehuu fahrenheitasteina?|°F|212|500
 Montako luuta on yhdessä kädessä ranne mukaan lukien?|luuta|27|80
-Montako litraa verta aikuisella suunnilleen on?|litraa|5|20
-Montako kromosomia ihmisellä on?|kromosomia|46|150
-Montako silmää useimmilla hämähäkeillä on?|silmää|8|30
 Montako päivää kissa suunnilleen odottaa poikasiaan?|päivää|65|200
 Montako kilometriä on Helsingistä Tallinnaan linnuntietä suunnilleen?|km|80|300
 Montako kilometriä pitkä on Suomen ja Venäjän raja suunnilleen?|km|1340|4000
@@ -2815,44 +2361,16 @@ Montako itsenäistä valtiota Etelä-Amerikassa on?|valtiota|12|50
 Montako aikavyöhykettä Venäjällä on?|aikavyöhykettä|11|40
 Montako metriä syvä on Itämeri syvimmillään?|m|459|2000
 Montako huonetta on Buckinghamin palatsissa?|huonetta|775|3000
-Montako päivää talvisota kesti?|päivää|105|400
-Monesko presidentti Alexander Stubb on?|presidentti|13|50
 Minkä ikäisenä Jean Sibelius kuoli?|vuotiaana|91|150
 Minkä ikäisenä Tove Jansson kuoli?|vuotiaana|86|150
 Minkä ikäisenä Aleksis Kivi kuoli?|vuotiaana|38|100
 Minkä ikäisenä Albert Einstein kuoli?|vuotiaana|76|150
 Minkä ikäisenä kuningatar Elisabet II kuoli?|vuotiaana|96|150
 Minkä ikäinen Neil Armstrong oli kävellessään Kuussa?|vuotta|38|100
-Montako ihmistä on kävellyt Kuussa?|ihmistä|12|50
-Montako teelusikallista on yhdessä ruokalusikallisessa?|teelusikallista|3|10
-Montako millilitraa on yksi ruokalusikallinen?|ml|15|50
-Montako erilaista eurokolikkoa on?|kolikkoa|8|30
-Montako vokaalia suomen kielessä on?|vokaalia|8|20
-Montako sijamuotoa suomen kielessä tavallisesti lasketaan olevan?|sijamuotoa|15|50
-Montako numeroitua sinfoniaa Sibelius sävelsi?|sinfoniaa|7|20
-Montako sinfoniaa Beethoven sävelsi?|sinfoniaa|9|30
-Montako erilaista palikkaa Tetriksessä on?|palikkaa|7|20
-Montako haamua jahtaa Pac-Mania?|haamua|4|20
-Montako Pokémonia oli ensimmäisissä Pokémon-peleissä?|Pokémonia|151|500
-Montako sakaraa meritähdellä yleensä on?|sakaraa|5|20
-Montako sydäntä mustekalalla on?|sydäntä|3|10
-Montako mahaa lehmällä on?|mahaa|4|10
 Montako vuotta Halleyn komeetan käyntien välillä suunnilleen on?|vuotta|76|200
 Montako minuuttia avaruusasemalla kestää kiertää Maa suunnilleen?|minuuttia|90|300
 Montako kirjainta on sanassa lentokone­suihku­turbiini­moottori­apu­mekaanikko­ali­upseeri­oppilas?|kirjainta|61|200
-Paljonko on 2 potenssiin 10?|tulos|1024|3000
-*Montako poroa vetää Joulupukin rekeä ilman Petteriä?|poroa|8|30
-Montako itsenäistä valtiota Pohjoismaihin kuuluu?|valtiota|5|20
-Montako osavaltiota Saksassa on?|osavaltiota|16|60
 Montako kantonia Sveitsissä on?|kantonia|26|80
-Montako tähteä Kiinan lipussa on?|tähteä|5|20
-Montako raitaa Yhdysvaltain lipussa on?|raitaa|13|50
-Montako numeroitua lohkoa tikkataulun kehällä on?|lohkoa|20|60
-Montako vuotta oli Titanicin uppoamisesta Suomen itsenäistymiseen?|vuotta|5|30
-Montako vuotta vanha Suomi oli Helsingin olympialaisissa 1952?|vuotta|35|100
-Montako vuotta oli talvisodan alusta ensimmäiseen kuukävelyyn?|vuotta|30|100
-Montako vuotta oli Berliinin muurin murtumisesta euron tuloon Suomeen?|vuotta|13|50
-Montako pistettä on nopan vastakkaisilla sivuilla aina yhteensä?|pistettä|7|20
 Montako asukasta Ahvenanmaalla on suunnilleen?|asukasta|30000|100000
 Montako kilometriä on Finlandia-hiihdon perinteinen matka?|km|62|200
 Montako vuotta Mauno Koivisto oli presidenttinä?|vuotta|12|50
@@ -2860,11 +2378,6 @@ Montako munaa kana munii vuodessa suunnilleen?|munaa|300|1000
 Montako metriä pitkäksi sinivalas voi kasvaa suunnilleen?|m|30|100
 Montako hiusta ihmisen päässä on suunnilleen?|hiusta|100000|500000
 Montako kuntaa Ahvenanmaalla on?|kuntaa|16|60
-Montako osavaltiota Australiassa on?|osavaltiota|6|30
-Montako provinssia Kanadassa on?|provinssia|10|40
-Montako tähteä Australian lipussa on?|tähteä|6|30
-Montako pelaajaa pesäpallojoukkueesta on kentällä ulkovuorossa?|pelaajaa|9|30
-Montako erää miesten Grand Slam -tennisottelussa voidaan enintään pelata?|erää|5|20
 Montako senttiä on naisten pituushypyn maailmanennätys?|cm|752|2000
 Montako täyttä metriä on miesten keihäänheiton maailmanennätys?|m|98|300
 Montako kilometriä Tour de Francessa ajetaan suunnilleen?|km|3500|10000
@@ -2872,22 +2385,14 @@ Montako kilometriä on Ruotsin Vasaloppet-hiihto?|km|90|300
 Montako asukasta Islannissa on suunnilleen?|asukasta|390000|1000000
 Montako asukasta Lapissa on suunnilleen?|asukasta|177000|500000
 Montako asukasta Helsingissä on suunnilleen?|asukasta|680000|2000000
-Montako asukasta Suomessa on suunnilleen?|asukasta|5600000|20000000
 Montako kilometriä on linnuntietä Helsingistä Pariisiin suunnilleen?|km|1900|6000
 Montako astetta on Suomen lämpimin mitattu lämpötila?|astetta|37|80
 Montako päivää kaamos kestää Utsjoella suunnilleen?|päivää|50|200
-Montako saunaa Suomessa on suunnilleen?|saunaa|3000000|10000000
 Montako kiloa kahvia suomalainen juo vuodessa suunnilleen?|kg|10|50
 Montako kilometriä tunnissa Pendolino ajaa Suomessa enimmillään?|km/h|220|600
 Montako minuuttia elokuva Titanic kestää?|minuuttia|195|500
 Montako jaksoa 1990-luvun Muumi-animaatiosarjassa on?|jaksoa|104|300
-Montako Harry Potter -elokuvaa on tehty?|elokuvaa|8|30
-Montako merkkiä suomalaisessa henkilötunnuksessa on?|merkkiä|11|40
-Montako numeroa suomalaisessa postinumerossa on?|numeroa|5|20
-Montako merkkiä tavallisessa suomalaisessa rekisterikilvessä on?|merkkiä|6|20
-Montako kertaa Suomi on voittanut miesten jääkiekon maailmanmestaruuden vuoteen 2025 mennessä?|kertaa|4|20
 Montako ottelua on jalkapallon MM-kisoissa 2026?|ottelua|104|300
-Montako maata osallistuu jalkapallon MM-kisoihin 2026?|maata|48|150
 Montako kilometriä on Suomen ja Ruotsin raja suunnilleen?|km|600|2000
 Montako kilometriä on Suomen ja Norjan raja suunnilleen?|km|730|2000
 Montako asukasta on Utsjoen kunnassa suunnilleen?|asukasta|1200|5000
@@ -2895,9 +2400,6 @@ Montako metriä korkea on Pariisin Eiffel-torni antenneineen?|m|330|1000
 Montako metriä korkea on Dubain Burj Khalifa?|m|828|2500
 Montako metriä korkea on Suomen korkein tunturi Halti Suomen puolella?|m|1324|4000
 Montako miljoonaa kilometriä on Maasta Aurinkoon keskimäärin?|miljoonaa km|150|500
-Montako kuuta Marsilla on?|kuuta|2|10
-Montako luuta aikuisella ihmisellä on?|luuta|206|600
-Montako hammasta aikuisella on, kun viisaudenhampaat lasketaan mukaan?|hammasta|32|100
 Montako kertaa aikuisen sydän lyö minuutissa levossa suunnilleen?|kertaa|70|200
 Montako kiloa aikuinen afrikannorsu-uros painaa suunnilleen?|kg|6000|20000
 Montako kilometriä tunnissa gepardi juoksee enimmillään suunnilleen?|km/h|110|300
@@ -2907,8 +2409,6 @@ Montako hammasta aikuisella koiralla on?|hammasta|42|120
 Montako tuntia koala nukkuu vuorokaudessa suunnilleen?|tuntia|20|24
 Montako poroa Suomessa on suunnilleen?|poroa|200000|600000
 Montako vuotta Urho Kekkonen oli presidenttinä suunnilleen?|vuotta|26|100
-Montako merkkiä yhteen tekstiviestiin mahtuu?|merkkiä|160|500
-Montako kosketinta tavallisessa pianossa on?|kosketinta|88|300
 Montako astetta pakkasta on Suomen kylmin mitattu lämpötila?|astetta|51|100
 Montako senttiä on Suomen lumensyvyysennätys?|cm|190|600
 Montako tuntia aurinko on taivaalla Helsingissä juhannuksena suunnilleen?|tuntia|19|24
@@ -2917,8 +2417,6 @@ Montako asukasta Oulussa on suunnilleen?|asukasta|215000|700000
 Montako asukasta Ruotsissa on suunnilleen?|asukasta|10500000|30000000
 Montako asukasta Virossa on suunnilleen?|asukasta|1370000|5000000
 Montako asukasta Norjassa on suunnilleen?|asukasta|5500000|20000000
-Montako miljardia ihmistä maailmassa on suunnilleen?|miljardia|8|30
-Montako jäsenmaata Natossa on?|maata|32|100
 Montako kilometriä on Helsingistä Rovaniemelle maanteitse suunnilleen?|km|830|3000
 Montako kilometriä on Helsingistä Turkuun maanteitse suunnilleen?|km|165|600
 Montako kilometriä on Helsingistä Tukholmaan linnuntietä suunnilleen?|km|400|1500
@@ -2940,22 +2438,12 @@ Montako olympiamitalia Paavo Nurmi voitti?|mitalia|12|40
 Montako olympiakultaa Lasse Virén voitti?|kultaa|4|20
 Montako F1-osakilpailua Kimi Räikkönen voitti urallaan?|voittoa|21|80
 Montako maailmancupin osakilpailua Matti Nykänen voitti?|voittoa|46|150
-Montako minuuttia koripallo-ottelussa on peliaikaa Euroopan säännöillä?|minuuttia|40|150
 Montako kilometriä Ironman-triathlonissa pyöräillään?|km|180|600
-Montako kirjaa Harry Potter -sarjassa on?|kirjaa|7|30
 Montako kertaa Tuntematon sotilas on filmattu elokuvaksi?|kertaa|3|10
-Montako noppaa Yatzyssa heitetään?|noppaa|5|20
-Montako korttia jokainen saa käteensä Unon alussa?|korttia|7|30
-Montako nappulaa jokaisella pelaajalla on Kimblessä?|nappulaa|4|20
-Montako nappulaa shakkilaudalla on yhteensä pelin alussa?|nappulaa|32|100
-Montako jalkaa on yhteensä kolmella muurahaisella ja kahdella koiralla?|jalkaa|26|100
-Montako siipeä on yhteensä kolmella perhosella?|siipeä|12|40
-Montako varvasta on yhteensä viidellä ihmisellä?|varvasta|50|200
 Montako kiloa aikuinen hirvisonni painaa suunnilleen?|kg|500|1500
 Montako vuotta kotikissa elää suunnilleen?|vuotta|15|50
 Montako litraa maitoa suomalainen lehmä lypsää päivässä suunnilleen?|litraa|30|100
 Montako litraa maitoa tarvitaan yhteen kiloon juustoa suunnilleen?|litraa|10|40
-Montako kansanedustajaa eduskunnassa on?|kansanedustajaa|200|600
 Montako metriä korkea on Pariisin Riemukaari?|m|50|200
 Montako metriä korkea on Rio de Janeiron Kristus-patsas ilman jalustaa?|m|30|100
 Montako metriä korkea on Gizan suuri pyramidi nykyään?|m|139|500
@@ -2980,47 +2468,53 @@ Montako prosenttia Suomen pinta-alasta on järviä ja jokia suunnilleen?|%|10|10
 Montako neliökilometriä on Suomen pinta-ala suunnilleen?|km²|338000|1000000
 Montako asukasta Suomessa asuu neliökilometriä kohden suunnilleen?|asukasta|18|100
 *Montako kilometriä on Rovaniemen keskustasta napapiirille suunnilleen?|km|8|50
-Montako kilometriä tunnissa Suomen nopein sallittu nopeus moottoritiellä on?|km/h|120|300
 Montako senttiä pitkä on tavallinen vastasyntynyt vauva suunnilleen?|cm|50|150
 Montako grammaa tavallinen vastasyntynyt vauva painaa suunnilleen?|g|3500|10000
 Montako metriä sekunnissa nopein ihminen juoksee suunnilleen?|m/s|12|50
-Montako jalkaa hyönteisellä on?|jalkaa|6|30
-Montako sakaraa lumihiutaleessa yleensä on?|sakaraa|6|20
-Montako luuta aikuisen ihmisen kehossa on?|luuta|206|600
-Montako astetta on suorassa kulmassa?|astetta|90|360
-Montako astetta vesi kiehuu merenpinnan tasolla?|astetta|100|300
-Montako minuuttia jalkapallo-ottelu kestää ilman lisäaikoja?|minuuttia|90|200
-Montako minuuttia jääkiekko-ottelun varsinainen peliaika on?|minuuttia|60|200
-Montako jääkiekkoilijaa joukkueella on kentällä yhtä aikaa maalivahti mukaan lukien?|pelaajaa|6|20
-Montako ruutua shakkilaudalla on?|ruutua|64|200
-Montako nappulaa kummallakin pelaajalla on shakin alussa?|nappulaa|16|50
-Montako korttia tavallisessa korttipakassa on ilman jokereita?|korttia|52|150
-Montako silmää nopan kaikissa tahkoissa on yhteensä?|silmää|21|60
-Montako planeettaa aurinkokunnassa on?|planeettaa|8|20
-Montako minuuttia auringonvalo kulkee Maahan suunnilleen?|minuuttia|8|60
-Montako yli viiden aarin järveä Suomessa on suunnilleen?|järveä|188000|500000
-Montako poroa Suomessa on talvella suunnilleen?|poroa|200000|1000000
-Montako metriä syvä Päijänne on syvimmästä kohdasta suunnilleen?|m|95|300
-Montako kilometriä pitkä maraton on?|km|42|100
-Montako metriä pitkä olympiauima-allas on?|m|50|200
-Minä vuonna ihminen kävi ensimmäisen kerran Kuussa?|vuonna|1969|2100
-Minä vuonna Helsingissä pidettiin kesäolympialaiset?|vuonna|1952|2100
-Minä vuonna Suomi voitti ensimmäisen jääkiekon maailmanmestaruutensa?|vuonna|1995|2100
-Minä vuonna Lordi voitti Euroviisut?|vuonna|2006|2100
-Minä vuonna euro tuli Suomessa käteisrahaksi?|vuonna|2002|2100
-Minä vuonna Titanic upposi?|vuonna|1912|2100
-Minä vuonna Berliinin muuri murtui?|vuonna|1989|2100
-Minä vuonna Kalevala ilmestyi ensimmäisen kerran?|vuonna|1835|2100
 Montako millimetriä pitkä A4-paperin pitkä sivu on?|mm|297|1000
 Montako grammaa tavallinen kananmuna painaa suunnilleen?|g|60|300
 Montako tuntia vastasyntynyt vauva nukkuu vuorokaudessa suunnilleen?|tuntia|16|24
 Montako kuukautta norsun tiineys kestää suunnilleen?|kuukautta|22|60
-Montako tuntia yhdessä vuodessa on?|tuntia|8760|20000
 Montako kilometriä Helsingistä on Tampereelle maanteitse suunnilleen?|km|175|1000
-Montako tähteä Yhdysvaltain lipussa on?|tähteä|50|150
-Montako väriä sateenkaaressa perinteisesti sanotaan olevan?|väriä|7|20
-Montako sormea ja varvasta ihmisellä on yhteensä?|kpl|20|60
-Montako päivää on helmikuussa, kun ei ole karkausvuosi?|päivää|28|60
+Montako kiloa painaa tavallinen henkilöauto suunnilleen?|kg|1500|5000
+Montako litraa vettä mahtuu tavalliseen kylpyammeeseen suunnilleen?|litraa|200|1000
+Montako litraa vettä kuluu kymmenen minuutin suihkussa suunnilleen?|litraa|120|500
+Montako senttiä korkea on kerrostalon yksi kerros suunnilleen?|cm|300|1000
+Montako senttiä pitkä on tavallinen banaani suunnilleen?|cm|20|100
+Montako grammaa painaa tavallinen omena suunnilleen?|g|150|1000
+Montako kiloa painaa aikuinen jääkarhu-uros suunnilleen?|kg|500|2000
+Montako kiloa painaa aikuinen karhu-uros Suomessa suunnilleen?|kg|200|1000
+Montako kertaa aikuisen sydän lyö vuorokaudessa suunnilleen?|kertaa|100000|500000
+Montako litraa ilmaa aikuinen hengittää vuorokaudessa suunnilleen?|litraa|11000|50000
+Montako metriä pitkä on tavallinen kaupunkibussi suunnilleen?|m|12|50
+Montako matkustajaa mahtuu Airbus A380 -lentokoneeseen enimmillään?|matkustajaa|853|2000
+Montako matkustajaa mahtuu Silja Serenade -laivaan?|matkustajaa|2852|10000
+Montako metriä pitkä on Silja Serenade -laiva?|m|203|600
+Montako kiloa painaa sinivalaan sydän suunnilleen?|kg|180|1000
+Montako metriä korkea on maailman korkein elävä puu?|m|116|300
+Montako kiloa painaa aikuinen strutsi suunnilleen?|kg|120|500
+Montako litraa vettä janoinen kameli voi juoda kerralla suunnilleen?|litraa|100|400
+Montako vuotta grönlanninhai voi elää suunnilleen?|vuotta|400|1000
+Montako grammaa sokeria on 0,33 litran tavallisessa kolatölkissä?|g|35|200
+Montako kilokaloria kuluu tunnin reippaalla kävelyllä suunnilleen?|kcal|300|1000
+Montako metriä kenguru voi loikata yhdellä hypyllä enimmillään?|m|9|30
+Montako senttiä korkealle kirppu voi hypätä suunnilleen?|cm|20|100
+Montako litraa on tavallisen henkilöauton polttoainetankki suunnilleen?|litraa|50|200
+Montako kilometriä tavallinen sähköauto kulkee yhdellä latauksella suunnilleen?|km|400|1500
+Montako senttiä pitkä on uusi teroittamaton lyijykynä?|cm|19|100
+Montako grammaa painaa tavallinen kännykkä suunnilleen?|g|200|1000
+Montako askelta aikuinen ottaa kilometrin matkalla suunnilleen?|askelta|1300|5000
+Montako kertaa ihminen räpäyttää silmiään minuutissa suunnilleen?|kertaa|15|100
+Montako kilometriä verisuonia aikuisella ihmisellä on yhteensä suunnilleen?|km|100000|500000
+Montako päivää yksi punasolu elää suunnilleen?|päivää|120|500
+Montako porrasta on Eiffel-tornin huipulle?|porrasta|1665|5000
+Montako ikkunaa on New Yorkin Empire State Buildingissa?|ikkunaa|6514|20000
+Montako litraa vettä on olympiauima-altaassa suunnilleen?|litraa|2500000|10000000
+Montako tonnia painaa Eiffel-torni suunnilleen?|tonnia|10000|50000
+Montako tonnia painaa Vapaudenpatsas suunnilleen?|tonnia|225|1000
+Montako litraa jäätelöä suomalainen syö vuodessa suunnilleen?|litraa|12|50
+Montako kiloa painaa aikuinen kotikissa suunnilleen?|kg|4|20
+Montako minuuttia muna keitetään kovaksi suunnilleen?|minuuttia|9|30
 `;
 
 /** kasi | sormet | osoita | ilme  — kuva — tehtävä */

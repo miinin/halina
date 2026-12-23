@@ -1,24 +1,20 @@
 export type Uid = string;
 
-export type ClassicModeId = 'classic' | 'wager' | 'bluff' | 'survivor' | 'estimate' | 'duel';
-/** Leiripelit: pelaajat ovat leireissä ja pisteet menevät leirille. */
+/** Leiripelit: pelaajat ovat leireissä ja pisteet menevät leirille. Kaikki pelit ovat leiripelejä. */
 export type LeiriModeId =
   | 'harakka'
   | 'tasovisa'
   | 'suurennus'
-  | 'nayttele'
+  | 'sanaton'
   | 'kummitus'
   | 'sutkaus'
   | 'paita'
   | 'kartta'
   | 'lahin'
   | 'huijari'
-  | 'lause'
   | 'eniten'
-  | 'mittari'
-  | 'totta'
-  | 'toherrys';
-export type ModeId = ClassicModeId | LeiriModeId;
+  | 'mittari';
+export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */
 export type Level = 'kids' | 'adults';
@@ -35,57 +31,21 @@ export interface Player {
   name: string;
   avatar: string;
   score: number;
-  /** false = haamu (Selviytyjä). Muissa muodoissa aina true. */
+  /** aina true (vanhojen tallennettujen tilojen yhteensopivuus) */
   alive: boolean;
   connected: boolean;
   /** leirin tunnus (leiripelit). Yksi pelaaja = yksi laite. */
   team?: string;
 }
 
-// ---------- Kysymykset ----------
-
-export interface McQuestion {
-  id: string;
-  category: string;
-  prompt: string;
-  /** 2–4 vaihtoehtoa */
-  options: string[];
-  /** oikean vaihtoehdon indeksi options-taulukossa */
-  correct: number;
-  teema?: Teema;
-}
-
-export interface EstimateQuestion {
-  id: string;
-  teema?: Teema;
-  category?: string;
-  prompt: string;
-  unit?: string;
-  answer: number;
-}
-
-export interface BluffQuestion {
-  id: string;
-  teema?: Teema;
-  category?: string;
-  /** Kysymys, jossa aukko merkitään ____ */
-  prompt: string;
-  answer: string;
-  /** Muut hyväksytyt muodot totuudesta (hylätään valheina) */
-  accepted?: string[];
-  /** Valmiit "talon valheet" */
-  houseLies: string[];
-}
+// ---------- Sisältö ----------
 
 export interface QuestionPack {
   id: string;
   name: string;
   language: string;
-  classic: McQuestion[];
-  estimate: EstimateQuestion[];
-  bluff: BluffQuestion[];
   /** leiripelien sisältö */
-  leiri?: LeiriContent;
+  leiri: LeiriContent;
 }
 
 // ---------- Leiripelien sisältö ----------
@@ -139,10 +99,6 @@ export interface NaytteleItem extends Teemallinen {
 export interface SutkausItem extends Teemallinen {
   prompt: string;
 }
-/** Lauseen alku, jonka pelaaja täydentää itsestään. Aukko merkitään ____ */
-export interface LauseItem extends Teemallinen {
-  prompt: string;
-}
 /** Kuka meistä… ; `prompt` on lauseen loppu kysymysmerkkeineen */
 export interface EnitenItem extends Teemallinen {
   prompt: string;
@@ -187,7 +143,6 @@ export interface LeiriContent {
   piirra: PiirraItem[];
   nayttele: NaytteleItem[];
   sutkaus: SutkausItem[];
-  lauseet: LauseItem[];
   eniten: EnitenItem[];
   mittari: MittariItem[];
   kartta: KarttaItem[];
@@ -205,47 +160,26 @@ export interface LeiriContent {
 
 export type Apu = Pick<LeiriContent, 'palat' | 'iskulauseet' | 'esineet'>;
 
-export interface QuestionNeeds {
-  classic: number;
-  estimate: number;
-  bluff: number;
-}
-
 export interface QuestionSet {
-  classic: McQuestion[];
-  estimate: EstimateQuestion[];
-  bluff: BluffQuestion[];
   /** leiripelin sisältö tälle kierrokselle */
   items?: unknown[];
 }
 
 // ---------- Kierrokset ----------
 
-export type DuelPairing = 'top-vs-random' | 'bottom-two' | 'random';
-
-export interface RoundOptions {
-  /** Arvio: "Ylittämättä"-variantti */
-  estimateVariant?: 'closest' | 'under';
-  duelPairing?: DuelPairing;
-}
-
 export interface PlanItem {
   mode: ModeId;
-  /** kysymysten (tai kaksintaistelujen) määrä */
+  /** kierrosten tai tehtävien määrä */
   count: number;
-  options?: RoundOptions;
 }
 
 // ---------- Vaiheet ----------
 
 export type InputKind =
   | 'mc' // number: vaihtoehdon indeksi
-  | 'wager' // number: panos
-  | 'number' // number: arvio
-  | 'text' // string: bluffi
+  | 'number' // number: arvaus
+  | 'text' // string: vapaa teksti
   | 'choice' // string: vaihtoehdon id
-  | 'door' // number 0..2
-  | 'math' // number[3]
   | 'vote' // string: uid
   | 'bet' // string: uid
   | 'draw' // string: piirros (leiri/piirros.ts)
@@ -301,16 +235,6 @@ export interface Resolution {
 }
 
 export interface GameStats {
-  /** perusvisan putki */
-  streak: Record<Uid, number>;
-  /** kuinka monta kertaa pelaaja lankesi bluffiin */
-  fooled: Record<Uid, number>;
-  /** kuinka monta pelaajaa pelaaja huijasi */
-  fooledOthers: Record<Uid, number>;
-  /** suurin yksittäinen panos suhteessa pisteisiin (0..1+) */
-  bravest: Record<Uid, number>;
-  /** selvityt kellarit */
-  cellarSurvived: Record<Uid, number>;
   /** pisteet kierroksen alussa (välitulostaulua varten) */
   roundStartScores: Record<Uid, number>;
   /** näytetyt näyttelykortit (vaihdettuja on vaikea päätellä jälkikäteen) */
@@ -328,7 +252,6 @@ export interface RoundContext {
   players: Record<Uid, Player>;
   rng: Rng;
   stats: GameStats;
-  options: RoundOptions;
   /** kierroksen järjestysnumero (0-pohjainen) – stepKey-tunnisteisiin */
   round: number;
   /** leirit; tyhjä, jos peliä pelataan ilman leirejä */
@@ -349,7 +272,6 @@ export interface RoundInit extends RoundContext {
 export interface GameMode<S = any> {
   id: ModeId;
   minPlayers: number;
-  needs(count: number, playerCount: number): QuestionNeeds;
   /** leiripeli: mistä sisällöstä ja montako kohtaa kierros ottaa (999 = saa katsoa kaikkia); lisa = toinen sisältö samalla määrällä */
   leiri?: { pool: keyof LeiriContent; lisa?: keyof LeiriContent; take(count: number): number };
   init(ctx: RoundInit): S;
