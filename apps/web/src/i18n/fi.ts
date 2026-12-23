@@ -191,7 +191,7 @@ export const fi = {
     forgetSeen: 'Unohda pelatut',
     christmas: 'Jouluteema: mukana myös joulutehtäviä',
     miinin: 'Miinin-paketti',
-    miininInfo: 'Koripalloa, futista, Pokémonia, Tuuria, Ryhmä Hauta, työkoneita ja paljon muuta. Joka toinen tehtävä tulee paketista.',
+    miininInfo: 'Joka toinen tehtävä tulee paketista.',
     mute: 'Äänet pois',
     unmute: 'Äänet päälle',
     moderation: 'Moderointi',
