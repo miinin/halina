@@ -10,3 +10,5 @@ playwright-report/
 .env.local
 .env.*.local
 dist-demo/
+# Vakoojan paikkojen alkuperäiset kuvat (isoja): pienennetyt ovat kansiossa apps/web/src/assets/paikat
+/vakooja/

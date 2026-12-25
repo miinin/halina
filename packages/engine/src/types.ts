@@ -13,7 +13,17 @@ export type LeiriModeId =
   | 'lahin'
   | 'huijari'
   | 'eniten'
-  | 'mittari';
+  | 'mittari'
+  | 'vakooja'
+  | 'potypuhe'
+  | 'puhelin'
+  | 'peitesanat'
+  | 'samavihje'
+  | 'vaarataulu'
+  | 'ihmissusi'
+  | 'pommi'
+  | 'aalto'
+  | 'kolme';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -136,7 +146,27 @@ export interface HuijariItem extends Teemallinen {
   pic: string;
 }
 
+/** Kuvallinen sana sanapeleihin (Peitesanat, Sama vihje, Kolme kierrosta) */
+export interface SanaItem extends Teemallinen {
+  text: string;
+  pic: string;
+}
+/** Vakooja mökissä: paikka. Valokuva haetaan tunnuksella, `pic` on varakuva. */
+export interface PaikkaItem extends Teemallinen {
+  nimi: string;
+  pic: string;
+}
+/** Pötypuhetta: outo mutta tosi kysymys, oikea vastaus ja talon omat valheet */
+export interface PotyItem extends Teemallinen {
+  prompt: string;
+  truth: string;
+  talon: string[];
+}
+
 export interface LeiriContent {
+  sanat: SanaItem[];
+  paikat: PaikkaItem[];
+  poty: PotyItem[];
   esineet: Kuva[];
   visa: VisaItem[];
   suurennus: SuurennusItem[];
@@ -225,6 +255,7 @@ export type RejectReason =
   | 'own-lie'
   | 'out-of-range'
   | 'self-vote'
+  | 'used'
   | 'own-team';
 
 export interface Resolution {
@@ -278,6 +309,8 @@ export interface GameMode<S = any> {
   nextPhase(s: S, ctx: RoundContext): PhaseSpec | 'round-end';
   validateInput(s: S, phase: PhaseSpec, raw: unknown, p: Player, ctx: RoundContext): Validation;
   resolve(s: S, phase: PhaseSpec, inputs: Record<Uid, TimedInput>, ctx: RoundContext): Resolution;
+  /** vastaus kelpaa, mutta pelaaja jatkaa vielä: vaihe ei pääty siihen (esim. selittäjän kesken oleva vuoro) */
+  kesken?(s: S, phase: PhaseSpec, value: unknown): boolean;
   /** kierroksen lopun bonukset (esim. selviytymisbonus) */
   finish?(s: S, ctx: RoundContext): Resolution;
   /** oikea vastaus nykyiseen vaiheeseen – vain hostOnly-puuhun (botit ja debug) */

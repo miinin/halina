@@ -1,10 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
  * ja testi vastaa omankin laitteen puolesta (__leiri.vastaaHeti) ja painaa Jatka-nappia.
  */
-const PELEJA = 12;
+const PELEJA = 22;
 
 test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const errors: string[] = [];
@@ -16,7 +16,10 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const pelit = await p.locator('[data-peli]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-peli')!));
   expect(pelit).toHaveLength(PELEJA);
 
-  for (const peli of pelit) {
+  // pelit neljällä välilehdellä rinnakkain: yksitellen 22 peliä veisi monta minuuttia
+  const jono = [...pelit];
+  const pelaa = async (p: Page) => {
+  for (let peli = jono.shift(); peli; peli = jono.shift()) {
     await p.locator(`[data-peli=${peli}]`).click();
     await expect(p.getByTestId('tv')).toBeVisible();
     await expect(p.getByTestId('puhelin')).toBeVisible();
@@ -40,6 +43,14 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
     await p.getByRole('button', { name: '← Kaikki pelit' }).click();
     await expect(p.locator('[data-peli]').first()).toBeVisible();
   }
+  };
+  const lisaa = await Promise.all([1, 2, 3].map(async () => {
+    const q = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
+    q.on('pageerror', (e) => errors.push(e.message));
+    await q.goto('/kokeile');
+    return q;
+  }));
+  await Promise.all([p, ...lisaa].map(pelaa));
 
   // pelin valinnan nappi avaa pelin suoraan
   await p.goto('/kokeile?peli=sanaton&kierroksia=2');

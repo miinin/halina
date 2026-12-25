@@ -1,4 +1,4 @@
-import type { LeiriModeId, ModeId, RejectReason } from '@halina/engine';
+import type { LeiriModeId, ModeId, PELIRYHMAT, RejectReason } from '@halina/engine';
 
 /** Kaikki käyttöliittymän tekstit. Uusi kieli = uusi tiedosto samalla rakenteella. */
 export const fi = {
@@ -18,6 +18,16 @@ export const fi = {
     mittari: { name: 'Saunamittari', rule: 'Yksi näkee salaisen kohdan asteikolla ja antaa siitä vihjeen ääneen tai kirjoittaen. Muut arvaavat, mihin kohtaan vihje kuuluu. Välillä tulee tavarakierros: kaikki laittavat saman tavaran asteikolle, ja pisteitä saa, kun osuu lähelle sitä, mihin muut laittoivat.' },
     huijari: { name: 'Huijari joukossa', rule: 'Kaikki saavat saman tehtävän, paitsi yksi. Kuka vain matkii muita?' },
     kummitus: { name: 'Kummitusmökki', rule: 'Paetkaa mökistä! Oikein vastanneet leirit valitsevat salaa 1–3 askelta, ja leirin enemmistö päättää. Saman määrän valinneet jäävät paikalleen. Väärästä kummitus nappaa kiinni, ja edessä on koe.' },
+    vakooja: { name: 'Vakooja mökissä', rule: 'Kaikki paitsi vakooja näkevät puhelimestaan saman paikan. Kysykää toisiltanne paikasta ja vastatkaa varovasti. Lopuksi äänestetään, kuka on vakooja, ja vakooja saa arvata paikan televisiossa näkyvistä kuvista.' },
+    potypuhe: { name: 'Pötypuhetta', rule: 'Outoon kysymykseen on yksi oikea vastaus. Jokainen keksii siihen uskottavan väärän, ja sitten etsitään oikea. Pisteitä saa oikeasta vastauksesta ja siitä, että muut uskovat teidän keksintönne.' },
+    puhelin: { name: 'Rikkinäinen puhelin', rule: 'Jokainen keksii lauseen. Seuraava piirtää sen, seuraava kuvailee piirroksen ja seuraava piirtää taas kuvauksen. Lopuksi ketjut näytetään televisiossa, ja hauskin kohta saa pisteet.' },
+    peitesanat: { name: 'Peitesanat', rule: 'Leirit jakautuvat kahteen puoleen. Vihjeen antaja näkee puhelimestaan, mitkä sanat ovat oman puolen, ja yhdistää niitä yhdellä vihjeellä ja luvulla. Ensimmäisenä kaikki sanansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
+    samavihje: { name: 'Sama vihje', rule: 'Yksi arvaa, ja muut kirjoittavat hänelle yhden sanan vihjeen salaisesta sanasta. Samanlaiset vihjeet poistuvat ennen kuin arvaaja näkee ne. Tämä on yhteispeli: oikeasta arvauksesta kaikki leirit saavat pisteet.' },
+    vaarataulu: { name: 'Väärä taulu', rule: 'Jokainen piirtää oudon aiheen. Muut leirit keksivät piirrokselle väärän nimen, ja sitten etsitään oikea. Pisteitä saa oikeasta nimestä, muiden huijaamisesta ja selkeästä piirroksesta.' },
+    ihmissusi: { name: 'Mökin ihmissusi', rule: 'Puhelin jakaa salaiset roolit, ja televisio johtaa peliä. Yöllä jokainen valitsee puhelimestaan jonkun, päivällä jutellaan ja äänestetään, kuka on ihmissusi. Saunaan lähteneet saavat yhä veikata. Tarvitaan vähintään kuusi laitetta.' },
+    pommi: { name: 'Pommi saunassa', rule: 'Yksi näkee puhelimestaan pommin, ja purkuohjeet ovat muiden puhelimissa. Pommi puretaan vain puhumalla, ja aika käy. Kolmesta virheestä pamahtaa. Tämä on yhteispeli: kaikki leirit saavat samat pisteet.' },
+    aalto: { name: 'Samalla aallolla', rule: 'Oman leirin parit kirjoittavat yhtä aikaa jonkin sanan. Sitten kumpikin yrittää keksiä sanan, joka on kahden edellisen välissä, kunnes pari kirjoittaa saman sanan. Mitä vähemmillä yrityksillä osuu, sitä enemmän pisteitä. Puhua ei saa.' },
+    kolme: { name: 'Kolme kierrosta', rule: 'Samat sanat pelataan kolmesti: ensin selitetään vapaasti, sitten yhdellä sanalla ja lopuksi esittäen. Oma leiri arvaa ääneen niin monta kuin ehtii. Jokainen arvattu sana tuo pisteitä.' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
@@ -34,7 +44,26 @@ export const fi = {
     suurennus: 'Kuva loittonee. Aikaisin tunnistanut saa eniten.',
     kartta: 'Merkitkää paikka kartalle. Lähin voittaa.',
     kummitus: 'Visa, jossa paetaan kummitusmökistä askel kerrallaan.',
+    vakooja: 'Kaikki tietävät paikan, paitsi vakooja. Kuka hän on?',
+    potypuhe: 'Keksikää väärä vastaus ja löytäkää oikea.',
+    puhelin: 'Lause piirretään, piirros kuvaillaan ja piirretään taas.',
+    peitesanat: 'Kaksi puolta kilpailee: yksi vihje, monta sanaa.',
+    samavihje: 'Yhteispeli: kirjoita vihje, jota kukaan muu ei keksi.',
+    vaarataulu: 'Piirtäkää outo aihe ja huijatkaa muut valenimellä.',
+    ihmissusi: 'Salaiset roolit: löytäkää ihmissusi ennen aamua.',
+    pommi: 'Yhteispeli: yksi näkee pommin, muilla on ohjeet.',
+    aalto: 'Pari etsii samaa sanaa puhumatta.',
+    kolme: 'Oma leiri arvaa: selitä, sano yksi sana, esitä.',
   } satisfies Record<ModeId, string>,
+
+  /** Pelien ryhmät valikoissa */
+  ryhmat: {
+    joukkue: 'Joukkue- ja yhteispelit',
+    huijaus: 'Huijaa ja paljasta',
+    piirto: 'Piirrä ja esitä',
+    jutut: 'Omat jutut',
+    tieto: 'Tieto ja tarkkuus',
+  } satisfies Record<(typeof PELIRYHMAT)[number]['id'], string>,
 
   /** Leiripelien alkuruutu: kolme vaihetta kuvina. Luetaan ääneen. */
   ohjeet: {
@@ -50,6 +79,16 @@ export const fi = {
     mittari: [['eye-target', 'Yksi näkee salaisen kohdan mittarissa ja keksii siihen sopivan vihjeen.'], ['thermometer-hot', 'Muut arvaavat kohdan. Mitä lähempänä, sitä enemmän pisteitä.'], ['scales', 'Välillä tulee tavarakierros: kaikki laittavat saman tavaran mittariin. Pisteitä saa, kun osuu lähelle sitä, mihin muut laittoivat.']],
     huijari: [['smartphone', 'Kaikki saavat saman salaisen tehtävän, paitsi huijari.'], ['hand', 'Tehkää tehtävä yhtä aikaa.'], ['spy', 'Äänestäkää, kuka on huijari.']],
     kummitus: [['exit-door', 'Olette lukittuna kummitusmökkiin. Ensimmäisenä ulos päässyt voittaa!'], ['footprint', 'Oikein vastanneet leirit valitsevat salaa 1, 2 tai 3 askelta. Jos kaksi leiriä valitsee saman määrän, ne jäävät paikalleen.'], ['ghost', 'Väärästä vastauksesta kummitus nappaa kiinni. Läpäiskää koe, tai otatte askeleen taaksepäin.']],
+    vakooja: [['smartphone', 'Kaikki näkevät puhelimestaan saman paikan, paitsi vakooja.'], ['conversation', 'Kysykää toisiltanne paikasta. Vastatkaa niin, ettei vakooja arvaa sitä.'], ['spy', 'Äänestäkää vakooja. Hän saa vielä arvata paikan ruudun kuvista.']],
+    potypuhe: [['conversation', 'Saatte oudon kysymyksen, johon on yksi oikea vastaus.'], ['quill-ink', 'Jokainen keksii uskottavan väärän vastauksen.'], ['vote', 'Etsikää oikea. Pisteitä saa myös, kun muut uskovat teitä.']],
+    puhelin: [['quill-ink', 'Jokainen keksii hassun lauseen.'], ['paint-brush', 'Seuraava piirtää lauseen, ja sitä seuraava kuvailee pelkän piirroksen.'], ['tv', 'Lopuksi katsotaan, mitä lauseille tapahtui. Hauskin kohta saa pisteet.']],
+    peitesanat: [['card-random', 'Kaksi puolta etsii omia sanojaan samalta pöydältä.'], ['public-speaker', 'Vihjeen antaja sanoo yhden sanan ja luvun: moneenko korttiin vihje sopii.'], ['skull-crossed-bones', 'Varokaa mustaa korttia: sen avannut puoli häviää heti.']],
+    samavihje: [['quill-ink', 'Yksi arvaa, muut kirjoittavat hänelle yhden sanan vihjeen.'], ['trash-can', 'Samanlaiset vihjeet poistuvat, joten keksikää jotain omaa.'], ['shaking-hands', 'Pelaatte yhdessä: oikeasta arvauksesta kaikki saavat pisteet.']],
+    vaarataulu: [['paint-brush', 'Jokainen piirtää puhelimeensa oudon aiheen.'], ['quill-ink', 'Muut leirit keksivät piirrokselle väärän nimen.'], ['easel', 'Löytäkää oikea nimi joukosta. Huijaamisestakin saa pisteitä.']],
+    ihmissusi: [['smartphone', 'Puhelin kertoo salaisen roolisi. Joukossa on ihmissusi.'], ['wolf-howl', 'Yöllä kaikki valitsevat puhelimestaan jonkun ihan hiljaa.'], ['vote', 'Päivällä jutellaan ja äänestetään, kuka lähtee saunaan.']],
+    pommi: [['time-bomb', 'Yksi näkee pommin, mutta ei ohjeita.'], ['open-book', 'Muiden puhelimissa on ohjeet. Kertokaa ääneen, mitä näette!'], ['stopwatch', 'Purkakaa viisi kohtaa ennen kuin aika loppuu. Kolme virhettä, ja pam!']],
+    aalto: [['quill-ink', 'Pari kirjoittaa yhtä aikaa minkä tahansa sanan.'], ['think', 'Sitten kumpikin miettii, mikä sana on niiden kahden välissä.'], ['sound-waves', 'Jatkakaa puhumatta, kunnes kirjoitatte saman sanan.']],
+    kolme: [['conversation', 'Selittäkää sanat ensin vapaasti omalle leirille.'], ['lips', 'Toisella kierroksella samat sanat selitetään yhdellä sanalla.'], ['drama-masks', 'Kolmannella kierroksella samat sanat esitetään ilman ääntä.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
   templates: {
@@ -59,6 +98,8 @@ export const fi = {
     nauru: 'Naurupaketti',
     tieto: 'Tietäjien ilta',
     piirros: 'Taiteilijoiden ilta',
+    joukkueet: 'Joukkuepelien ilta',
+    uudet: 'Uudet pelit',
     pikkuvaki: 'Pikkuväen ilta',
   },
 
@@ -73,6 +114,7 @@ export const fi = {
     'out-of-range': 'Panos on liian suuri.',
     'self-vote': 'Et voi äänestää itseäsi.',
     'own-team': 'Oman leirin vastausta ei voi valita.',
+    used: 'Sana on jo pelissä. Keksi toinen.',
   } satisfies Record<RejectReason, string>,
 
   common: {
@@ -132,6 +174,7 @@ export const fi = {
     valitsePeli: 'Valitse peli',
     valittu: 'Valittu',
     kierroksia: 'Kierroksia',
+    sanoja: 'Sanoja',
     kokeileYksin: 'Kokeile yksin',
     kokeileVihje: 'botit pelaavat muiden puolesta',
     vahemman: 'Vähemmän kierroksia',

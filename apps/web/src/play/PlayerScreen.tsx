@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { onLeiripeli, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
+import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { Ikoni, Ilotulitus, Teltta } from '../leiri/osat.tsx';
 import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
 import { parsePhase, type PlayerRow, type StateRow } from '../lib/shared.ts';
@@ -83,7 +84,7 @@ export function PlayerScreen({
 
   const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, vaihdaLeiri, joukkueet, muokkaaLeiria };
   // vastattuaan näkee, keitä vielä odotetaan
-  const odotettavat = vastanneet && state.input && sent !== undefined && sent !== null
+  const odotettavat = vastanneet && state.input && !KESKEN.includes(String(view.kind)) && sent !== undefined && sent !== null
     ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience)
         .filter((u) => u !== uid && players[u] && !vastanneet.includes(u))
     : null;

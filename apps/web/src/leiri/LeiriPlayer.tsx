@@ -1,37 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import type { Kuva, Team } from '@halina/engine';
-import type { PlayerRow } from '../lib/shared.ts';
+import { useEffect, useState } from 'react';
+import type { Kuva } from '@halina/engine';
 import { speak } from '../lib/speech.ts';
 import { Icon } from '../components/icons.tsx';
 import { kokeenKesto } from './kummitus.tsx';
+import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
+import { KESKEN, UusiVaihe } from './uudetPlayer.tsx';
 import { Ikoni, Kartta, karttaPiste, leiritOf, Mittari, Nappi, Nasta, Paita, Piirros, Piirtoalusta, Nousu } from './osat.tsx';
-
-type V = Record<string, any>;
-export interface LeiriCtx {
-  uid: string;
-  me: PlayerRow;
-  players: Record<string, PlayerRow>;
-  view: V;
-  teams: Team[];
-  secret: V | null;
-  /** tämän laitteen vuoro vastata */
-  minun: boolean;
-  canAnswer: boolean;
-  sent: unknown;
-  send: (v: unknown) => void;
-  error: string | null;
-}
-
-const Iso = ({ children }: { children: ReactNode }) => <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center text-2xl font-bold">{children}</div>;
-/** Tilannetta kuvaava iso merkki. */
-const Merkki = ({ n }: { n: string }) => <span className="kortti grid h-28 w-28 place-items-center !rounded-full matala:h-20 matala:w-20"><Ikoni n={n} className="h-16 w-16 matala:h-12 matala:w-12" /></span>;
-const Kehote = ({ children }: { children: ReactNode }) => <h2 className="text-center text-xl leading-tight font-black text-balance">{children}</h2>;
-/** Laite lukee tekstin ääneen: lapsille, jotka eivät vielä lue. */
-const Kuuntele = ({ text }: { text: string }) => (
-  <button type="button" onClick={() => speak(text, true)} className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-semibold matala:min-h-9 matala:text-sm">
-    <Icon.sound /> Kuuntele
-  </button>
-);
 
 /** Paitapajan piirustusaihe. Laite saa muutaman aiheen; seuraavan saa napista. */
 function PaitaAihe({ aiheet, lapsi }: { aiheet?: { aihe: string; pic: string }[]; lapsi: boolean }) {
@@ -66,68 +40,8 @@ export function LeiriPlayer(c: LeiriCtx) {
     <div className="flex flex-1 flex-col gap-4 matala:gap-2.5">
       <Vaihe {...c} />
       {c.error && <p className="rounded-xl bg-bad/25 p-3 text-center font-bold">{c.error}</p>}
-      {c.minun && c.sent !== undefined && c.sent !== null && !c.error && <p className="text-center font-semibold text-good">Lähetetty. Voitte vielä vaihtaa.</p>}
+      {c.minun && c.sent !== undefined && c.sent !== null && !c.error && !KESKEN.includes(c.view.kind) && <p className="text-center font-semibold text-good">{c.sent === true ? 'Valmis!' : 'Lähetetty. Voitte vielä vaihtaa.'}</p>}
     </div>
-  );
-}
-
-function Kuvanapit({ c, options, pics, cols = 2 }: { c: LeiriCtx; options: string[]; pics?: string[]; cols?: 1 | 2 }) {
-  return (
-    <div className={`grid flex-1 content-center gap-3 matala:gap-2 ${cols === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-      {options.map((o, i) => (
-        <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className={pics ? 'min-h-28 flex-col matala:min-h-16 matala:flex-row matala:!gap-2 matala:!px-2 matala:text-left matala:!text-base' : 'min-h-16 matala:min-h-12'}>
-          {pics && <Ikoni n={pics[i]} className="h-16 w-16 shrink-0 matala:h-9 matala:w-9" />}
-          <span>{o}</span>
-        </Nappi>
-      ))}
-    </div>
-  );
-}
-
-/** Teksti kirjoittamalla tai valmiista paloista (lapset). Palan voi valita yhdellä painalluksella. */
-/** Kirjoitettaessa näkyy jo lopullinen asu: ensimmäinen kirjain isolla, muut pienellä. */
-const samaAsu = (s: string) => {
-  const x = s.replace(/^\s+/, '').toLocaleLowerCase('fi');
-  return x.charAt(0).toLocaleUpperCase('fi') + x.slice(1);
-};
-
-function Tekstikentta({ c, max, vihje, muotoile = false }: { c: LeiriCtx; max: number; vihje: string; muotoile?: boolean }) {
-  const [text, setText] = useState(typeof c.sent === 'string' ? c.sent : '');
-  const palat = (c.secret?.palat ?? []) as string[];
-  return (
-    <form
-      className="flex flex-col gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (text.trim()) c.send(text.trim());
-      }}
-    >
-      {palat.length > 0 && (
-        <>
-          <p className="text-center text-white/75">Valitkaa valmis tai keksikää oma. Näppäimistön mikrofonilla voi sanella.</p>
-          <div className="grid grid-cols-2 gap-2">
-            {palat.map((p) => (
-              <Nappi key={p} disabled={!c.canAnswer} valittu={c.sent === p} onClick={() => { setText(p); speak(p, true); c.send(p); }} className="min-h-16 !text-base">
-                {p}
-              </Nappi>
-            ))}
-          </div>
-        </>
-      )}
-      <input
-        value={text}
-        onChange={(e) => setText((muotoile ? samaAsu(e.target.value) : e.target.value).slice(0, max))}
-        maxLength={max}
-        placeholder={vihje}
-        aria-label={vihje}
-        disabled={!c.canAnswer}
-        autoComplete="off"
-        className="h-16 rounded-xl bg-paperi px-4 text-xl font-bold text-muste shadow-xl"
-      />
-      <button type="submit" disabled={!c.canAnswer || !text.trim()} className="min-h-14 nappi rounded-2xl bg-accent text-xl font-bold text-muste disabled:opacity-40">
-        Lähetä
-      </button>
-    </form>
   );
 }
 
@@ -588,6 +502,6 @@ function Vaihe(c: LeiriCtx) {
     case 'l-keskitie-place':
       return <Keskitie c={c} lapsi={lapsi} />;
     default:
-      return katso;
+      return <UusiVaihe {...c} />;
   }
 }
