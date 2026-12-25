@@ -5,7 +5,7 @@ import { BUILTIN_PACKS, leiriPerus } from './index.ts';
 describe('sisältö', () => {
   it('jokaisessa pelissä on runsaasti tehtäviä, myös omassa paketissa', () => {
     const l = BUILTIN_PACKS[0].leiri;
-    for (const k of ['visa', 'suurennus', 'piirra', 'nayttele', 'sutkaus', 'kartta', 'lahin', 'huijari', 'eniten', 'mittari', 'paitaideat', 'poty', 'sanat'] as const) {
+    for (const k of ['visa', 'suurennus', 'piirra', 'sutkaus', 'kartta', 'lahin', 'huijari', 'eniten', 'mittari', 'poty', 'sanat'] as const) {
       expect(l[k].length, k).toBeGreaterThanOrEqual(40);
       expect(l[k].filter((x) => x.teema === 'omaPaketti').length, `${k} omaPaketti`).toBeGreaterThanOrEqual(14);
     }

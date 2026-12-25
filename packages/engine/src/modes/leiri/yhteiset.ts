@@ -1,4 +1,4 @@
-import type { GameMode, InputKind, Level, PhaseSpec, PhaseView, Rng, RoundContext, Team, TimedInput, Uid, Validation } from '../../types.ts';
+import type { GameMode, InputKind, PhaseSpec, PhaseView, Rng, RoundContext, Team, TimedInput, Uid, Validation } from '../../types.ts';
 import { isInt, normalizeText } from '../../util.ts';
 
 /** Oletusleirit. Nimet ja tasot voi vaihtaa peliä luotaessa. */
@@ -162,14 +162,6 @@ export function sekoita<T extends { options: string[]; pics?: string[]; correct:
     correct: order.indexOf(q.correct),
   };
 }
-
-/** Poistaa ja palauttaa ensimmäisen ehdon täyttävän (tai muuten ensimmäisen) alkion. */
-export function poimi<T>(arr: T[], ok: (x: T) => boolean): T | undefined {
-  const i = arr.findIndex(ok);
-  return arr.splice(i < 0 ? 0 : i, 1)[0];
-}
-
-export const sopii = (f: Level | 'all', t: Team) => f === 'all' || f === t.level;
 
 export const arvo = (inputs: Record<Uid, TimedInput>, uid: Uid): unknown => inputs[uid]?.value;
 

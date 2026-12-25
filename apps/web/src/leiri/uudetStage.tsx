@@ -31,10 +31,10 @@ function Vaihtoehdot({ c }: { c: C }) {
   const o = v.options as { id: string; text: string; uids: string[]; truth?: boolean; talo?: boolean }[];
   const tiivis = o.length > 8;
   return (
-    <div className={`grid w-full gap-2.5 ${v.kuva || o.length > 4 ? 'grid-cols-2' : 'max-w-5xl'} ${!v.kuva && o.length > 8 ? '@3xl:grid-cols-3' : ''}`}>
+    <div className={`grid w-full gap-2.5 ${o.length > 4 ? 'grid-cols-2' : 'max-w-5xl'} ${o.length > 8 ? '@3xl:grid-cols-3' : ''}`}>
       {o.map((x, i) => (
         <motion.div key={x.id} {...nousu(i)} className={`flex flex-col justify-center rounded-2xl px-4 ${tiivis ? 'min-h-12 py-1.5' : 'min-h-16 py-2'} ${reveal ? (x.truth ? 'kortti outline-4 outline-white' : 'bg-black/50') : 'lasi'}`}>
-          <span className={`leading-tight font-extrabold text-balance ${tiivis || v.kuva ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`}>{x.text}</span>
+          <span className={`leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`}>{x.text}</span>
           {reveal && (
             <span className="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-bold @3xl:text-base">
               {x.truth ? <span className="rounded-full bg-good px-2.5 text-muste">Totta!</span> : x.talo ? <span className="opacity-75">Pelin keksimä</span> : <span className="opacity-90">Keksi: <b className="text-accent">{x.uids.map((u) => c.g.players[u]?.name).join(', ')}</b></span>}
@@ -50,23 +50,7 @@ function Vaihtoehdot({ c }: { c: C }) {
 function Valhe({ c }: { c: C }) {
   const { v } = c;
   const kysy = v.kind === 'l-valhe-write';
-  const ohje = kysy
-    ? <Ohje>{v.kuva ? 'Piirtäjä tietää aiheen. Muut: keksikää piirrokselle uskottava nimi!' : 'Keksikää uskottava väärä vastaus. Pisteitä saa, kun muut uskovat sen.'}</Ohje>
-    : null;
-  if (v.kuva)
-    return (
-      <div className="grid w-full max-w-7xl items-center gap-8 @3xl:grid-cols-[auto_minmax(0,1fr)]">
-        <div className="flex flex-col items-center gap-2">
-          <Piirros kuva={v.kuva} kehys className={`mx-auto h-[calc(var(--tvh,1vh)*34)] ${v.kind === 'l-valhe-reveal' ? '@3xl:h-[calc(var(--tvh,1vh)*46)]' : '@3xl:h-[calc(var(--tvh,1vh)*54)]'}`} />
-          <span className="flex items-center gap-2 text-lg font-bold">Piirsi <Laput uids={[v.uid]} c={c} /></span>
-        </div>
-        <div className="flex flex-col items-center gap-4">
-          <Otsikko pieni={!kysy}>{kysy ? 'Mikä tämä on olevinaan?' : v.kind === 'l-valhe-vote' ? 'Mikä on taulun oikea nimi?' : 'Oikea nimi oli'}</Otsikko>
-          {kysy ? ohje : <Vaihtoehdot c={c} />}
-        </div>
-      </div>
-    );
-  return (<><Otsikko pieni={!kysy}>{v.prompt}</Otsikko>{kysy ? ohje : <Vaihtoehdot c={c} />}</>);
+  return (<><Otsikko pieni={!kysy}>{v.prompt}</Otsikko>{kysy ? <Ohje>Keksikää uskottava väärä vastaus. Pisteitä saa, kun muut uskovat sen.</Ohje> : <Vaihtoehdot c={c} />}</>);
 }
 
 // ---------- rikkinäinen puhelin ----------
@@ -373,14 +357,14 @@ function Samavihje({ c }: { c: C }) {
 
 function Aalto({ c }: { c: C }) {
   const { v, g } = c;
-  const ryhmat = v.ryhmat as { uids: string[]; sanat: Record<string, string>[]; osuma: number | null; sana: string }[];
+  const parit = v.parit as { uids: string[]; sanat: Record<string, string>[]; osuma: number | null; sana: string }[];
   const reveal = v.kind === 'l-aalto-reveal';
-  const monta = ryhmat.length > 4;
+  const monta = parit.length > 4;
   return (
     <>
       <Otsikko pieni>{reveal ? 'Samalla aallolla' : v.yritys === 1 ? 'Kirjoittakaa mikä tahansa sana' : 'Mikä sana on näiden välissä?'}</Otsikko>
-      <div className={`grid w-full max-w-7xl gap-3 ${ryhmat.length === 1 ? '' : ryhmat.length === 2 || ryhmat.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}>
-        {ryhmat.map((r, i) => {
+      <div className={`grid w-full max-w-7xl gap-3 ${parit.length === 1 ? '' : parit.length === 2 || parit.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+        {parit.map((r, i) => {
           const viime = r.sanat[r.sanat.length - 1];
           return (
             <div key={i} className={`flex flex-col items-center justify-center gap-2 ${r.osuma ? 'kortti' : 'lasi'} ${monta ? 'min-h-24 p-2.5' : 'min-h-36 p-4'}`}>
@@ -394,7 +378,7 @@ function Aalto({ c }: { c: C }) {
                   {r.uids.map((u) => (
                     <span key={u} className="flex min-w-0 flex-col items-center gap-1">
                       <span className="font-bold text-accent @3xl:text-lg">{g.players[u]?.name}</span>
-                      <span className={`leading-tight font-extrabold break-words ${monta ? 'text-xl' : r.uids.length > 2 ? 'text-xl @3xl:text-3xl' : 'text-2xl @3xl:text-4xl'}`}>{viime?.[u] ?? '…'}</span>
+                      <span className={`leading-tight font-extrabold break-words ${monta ? 'text-xl' : 'text-2xl @3xl:text-4xl'}`}>{viime?.[u] ?? '…'}</span>
                     </span>
                   ))}
                 </div>
@@ -403,6 +387,7 @@ function Aalto({ c }: { c: C }) {
           );
         })}
       </div>
+      {v.tauolla && <span className="flex items-center gap-2 text-lg font-bold @3xl:text-2xl">Tauolla <Laput uids={[v.tauolla]} c={c} pieni /></span>}
       {!reveal && <Ohje>{v.yritys === 1 ? 'Parit kirjoittavat yhtä aikaa puhumatta.' : 'Pari yrittää kirjoittaa saman sanan. Vanhoja sanoja ei saa käyttää, eikä puhua saa.'} Yritys {v.yritys}/{v.yrityksia}.</Ohje>}
     </>
   );
@@ -451,7 +436,6 @@ export function UudetNakyma(c: C) {
   const laji = String(v.kind).split('-')[1];
   switch (laji) {
     case 'valhe': return <Valhe c={c} />;
-    case 'taulu': return <Tehtava kuva="easel" otsikko="Piirtäkää oma taulunne">Jokainen sai puhelimeensa oudon aiheen. Älkää näyttäkö sitä muille! Kirjaimia ja numeroita ei saa käyttää.</Tehtava>;
     case 'puhelin':
       if (v.ketju) return <Ketju c={c} />;
       return (

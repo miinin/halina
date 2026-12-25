@@ -5,10 +5,8 @@ export type LeiriModeId =
   | 'harakka'
   | 'tasovisa'
   | 'suurennus'
-  | 'sanaton'
   | 'kummitus'
   | 'sutkaus'
-  | 'paita'
   | 'kartta'
   | 'lahin'
   | 'huijari'
@@ -19,7 +17,6 @@ export type LeiriModeId =
   | 'puhelin'
   | 'peitesanat'
   | 'samavihje'
-  | 'vaarataulu'
   | 'ihmissusi'
   | 'pommi'
   | 'aalto'
@@ -99,13 +96,6 @@ export interface PiirraItem extends Teemallinen {
   title: string;
   pic: string;
 }
-export interface NaytteleItem extends Teemallinen {
-  text: string;
-  pic: string;
-  for: Level | 'all';
-  /** voi esittää istuen */
-  istuen?: boolean;
-}
 export interface SutkausItem extends Teemallinen {
   prompt: string;
 }
@@ -134,11 +124,6 @@ export interface LahinItem extends Teemallinen {
   answer: number;
   /** liukusäätimen yläraja */
   max: number;
-}
-/** Paitapajan piirustusaihe */
-export interface PaitaIdea extends Teemallinen {
-  aihe: string;
-  pic: string;
 }
 export interface HuijariItem extends Teemallinen {
   tapa: 'kasi' | 'sormet' | 'osoita' | 'ilme';
@@ -171,7 +156,6 @@ export interface LeiriContent {
   visa: VisaItem[];
   suurennus: SuurennusItem[];
   piirra: PiirraItem[];
-  nayttele: NaytteleItem[];
   sutkaus: SutkausItem[];
   eniten: EnitenItem[];
   mittari: MittariItem[];
@@ -180,15 +164,11 @@ export interface LeiriContent {
   huijari: HuijariItem[];
   /** bottien vastaukset Sutkauksessa (ihmiset kirjoittavat aina itse) */
   palat: string[];
-  /** valmiita paitatekstejä */
-  iskulauseet: string[];
-  /** Paitapajan piirustusaiheet */
-  paitaideat: PaitaIdea[];
-  /** teemojen omat palat ja paitatekstit */
-  teemaApu?: Partial<Record<Teema, Partial<Pick<LeiriContent, 'palat' | 'iskulauseet'>>>>;
+  /** teemojen omat palat */
+  teemaApu?: Partial<Record<Teema, Partial<Pick<LeiriContent, 'palat'>>>>;
 }
 
-export type Apu = Pick<LeiriContent, 'palat' | 'iskulauseet' | 'esineet'>;
+export type Apu = Pick<LeiriContent, 'palat' | 'esineet'>;
 
 export interface QuestionSet {
   /** leiripelin sisältö tälle kierrokselle */
@@ -213,8 +193,7 @@ export type InputKind =
   | 'vote' // string: uid
   | 'bet' // string: uid
   | 'draw' // string: piirros (leiri/piirros.ts)
-  | 'card' // string: leirin id | 'ohi' | 'vaihda'
-  | 'combo' // { d: piirroksen id, s: tekstin id }
+  | 'combo' // { s: vihjesana, n: korttien määrä }
   | 'point' // [lon, lat]
   | 'ready'; // true
 
@@ -268,7 +247,7 @@ export interface Resolution {
 export interface GameStats {
   /** pisteet kierroksen alussa (välitulostaulua varten) */
   roundStartScores: Record<Uid, number>;
-  /** näytetyt näyttelykortit (vaihdettuja on vaikea päätellä jälkikäteen) */
+  /** pelin aikana nostetut kortit, joita ei voi päätellä kysymyslistasta (piirrosaiheet, paikat) */
   kortit?: string[];
 }
 
@@ -303,8 +282,8 @@ export interface RoundInit extends RoundContext {
 export interface GameMode<S = any> {
   id: ModeId;
   minPlayers: number;
-  /** leiripeli: mistä sisällöstä ja montako kohtaa kierros ottaa (999 = saa katsoa kaikkia); lisa = toinen sisältö samalla määrällä */
-  leiri?: { pool: keyof LeiriContent; lisa?: keyof LeiriContent; take(count: number): number };
+  /** leiripeli: mistä sisällöstä ja montako kohtaa kierros ottaa (999 = saa katsoa kaikkia) */
+  leiri?: { pool: keyof LeiriContent; take(count: number): number };
   init(ctx: RoundInit): S;
   nextPhase(s: S, ctx: RoundContext): PhaseSpec | 'round-end';
   validateInput(s: S, phase: PhaseSpec, raw: unknown, p: Player, ctx: RoundContext): Validation;

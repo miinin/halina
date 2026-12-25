@@ -9,7 +9,7 @@ import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat
 /** Kolmessa kierroksessa luku on sanojen määrä: kierroksia on aina kolme. */
 export const maaranNimi = (m: ModeId) => (m === 'kolme' ? t.host.sanoja : t.host.kierroksia);
 const Ryhmaotsikko = ({ children }: { children: ReactNode }) => <h3 className="col-span-full mt-2 text-lg font-extrabold text-accent first:mt-0">{children}</h3>;
-const ARVONTA = [3, 5, 8, 12];
+const ARVONTA = [3, 5, 8, 10];
 /** pelit, joissa leirit ovat vuorollaan pääosassa: vuorottelevatko kaikki leirit vai vain aikuisten */
 const VUOROPELIT: Partial<Record<ModeId, 'kaikki' | 'aikuiset'>> = { mittari: 'kaikki' };
 const kopio = (p: PlanItem[]) => p.map((x) => ({ ...x }));
