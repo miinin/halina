@@ -4,17 +4,18 @@ import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
 import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { LapsiKytkin } from './Tiedot.tsx';
-import { AVATAR_IDS, joinRoom, normalizeCode, paths, parseSecret, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
+import { joinRoom, normalizeCode, paths, parseSecret, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
 import { tarkistaVersio } from '../lib/versio.ts';
 import { t } from '../i18n/fi.ts';
 import { Logo } from '../components/Logo.tsx';
-import { Avatar, Button } from '../components/ui.tsx';
+import { Button } from '../components/ui.tsx';
 import { PuhelinTausta } from '../leiri/maisema.tsx';
 import { PlayerScreen } from './PlayerScreen.tsx';
 
 interface Me {
   name: string;
-  avatar: string;
+  /** puuttuu ennen ensimmäistä liittymistä: huone antaa vapaan värin */
+  avatar?: string;
   lapsi?: boolean;
 }
 
@@ -92,7 +93,8 @@ function JoinForm({
 }) {
   const [code, setCode] = useState(normalizeCode(new URLSearchParams(location.search).get('code') ?? ''));
   const [name, setName] = useState(initial?.name ?? '');
-  const [avatar, setAvatar] = useState(initial?.avatar ?? AVATAR_IDS[Math.floor(Math.random() * AVATAR_IDS.length)]);
+  // QR-koodilla palannut tuttu puhelin: yksi napautus riittää
+  const [tuttu, setTuttu] = useState(!!initial?.name && code.length === 4);
   const [lapsi, setLapsi] = useState(!!initial?.lapsi);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -102,11 +104,14 @@ function JoinForm({
     if (n.length < 1 || n.length > 24) return setError(t.join.nameRequired);
     setBusy(true);
     setError(null);
-    const me = { name: n, avatar, lapsi };
+    const me: Me = { name: n, lapsi, ...(initial?.avatar ? { avatar: initial.avatar } : {}) };
     const r = await joinRoom(db, uid, code, me);
     setBusy(false);
     if (r.ok) onJoined(code, me);
-    else setError(r.error === 'not-found' ? t.join.notFound : r.error === 'kicked' ? t.join.kicked : t.join.error);
+    else {
+      if (r.error === 'not-found') setTuttu(false);
+      setError(r.error === 'not-found' ? t.join.notFound : r.error === 'kicked' ? t.join.kicked : t.join.error);
+    }
   };
 
   return (
@@ -114,6 +119,14 @@ function JoinForm({
       <div className="fixed inset-0 -z-10"><PuhelinTausta id="leiri" /></div>
       <Logo className="mx-auto h-24 w-auto matala:h-16" />
       <h1 className="varjo text-center font-display text-3xl font-extrabold">{t.join.title}</h1>
+      {tuttu ? (
+        <div className="flex flex-col gap-4">
+          <p className="varjo text-center text-lg">{t.join.huone} <b className="tracking-widest">{code}</b></p>
+          {error && <p role="alert" className="rounded-xl bg-bad/20 p-3 font-semibold text-bad">{error}</p>}
+          <Button disabled={busy} onClick={() => void submit()} className="min-h-16 text-2xl">{t.join.jatkaNimella(name)}</Button>
+          <button type="button" onClick={() => setTuttu(false)} className="varjo min-h-11 font-bold underline underline-offset-4">{t.join.eriTiedot}</button>
+        </div>
+      ) : (
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -145,28 +158,12 @@ function JoinForm({
           <span className="text-sm text-white/75">{t.join.twoNames}</span>
         </label>
         <LapsiKytkin value={lapsi} onChange={setLapsi} />
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-white/70">{t.join.avatar}</legend>
-          <div className="grid grid-cols-8 gap-1.5">
-            {AVATAR_IDS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-label={id}
-                aria-pressed={avatar === id}
-                onClick={() => setAvatar(id)}
-                className={`grid aspect-square min-h-11 place-items-center rounded-lg border-2 ${avatar === id ? 'border-accent' : 'border-transparent'}`}
-              >
-                <Avatar id={id} name={name} size="sm" />
-              </button>
-            ))}
-          </div>
-        </fieldset>
         {error && <p className="rounded-xl bg-bad/20 p-3 font-semibold text-bad">{error}</p>}
         <Button type="submit" disabled={busy || code.length !== 4 || !name.trim()} className="text-xl">
           {t.join.submit}
         </Button>
       </form>
+      )}
     </main>
   );
 }

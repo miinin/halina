@@ -1,32 +1,7 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { avaaHost, liity, PIENI } from './apu.ts';
 
 /** Ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; iso näyttö vain näyttää. */
-const PUHELIN = { width: 390, height: 844 };
-const PIENI = { width: 360, height: 600 };
-
-async function avaaHost(browser: Browser, errors: string[]) {
-  const host = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
-  host.on('pageerror', (e) => errors.push(e.message));
-  await host.goto('/host');
-  const code = (await host.getByTestId('room-code').textContent())!.trim();
-  const tila = () => host.evaluate(() => {
-    const h = (window as any).__halinaHost;
-    return { stage: h.state?.stage as string, step: h.state?.stepKey as string, mode: h.game?.plan[0]?.mode as string | undefined, roster: h.roster as Record<string, { name: string; team?: string; lapsi?: boolean }> };
-  });
-  return { host, code, tila };
-}
-
-/** Liittymiseen riittää nimi. */
-async function liity(browser: Browser, errors: string[], code: string, nimi: string, { lapsi = false, koko = PUHELIN } = {}): Promise<Page> {
-  const p = await (await browser.newContext({ viewport: koko, isMobile: true, hasTouch: true })).newPage();
-  p.on('pageerror', (e) => errors.push(`${nimi}: ${e.message}`));
-  await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
-  await p.getByLabel('Nimimerkki').fill(nimi);
-  if (lapsi) await p.getByLabel(/Lapsi pelaa/).check();
-  await p.getByRole('button', { name: 'Mukaan!' }).click({ timeout: 10_000 });
-  await expect(p.getByText(/Olet mukana!|Olet vetäjä/)).toBeVisible();
-  return p;
-}
 /** Näkyykö nappi kokonaan ilman vieritystä. */
 async function ruudulla(p: Page, nimi: RegExp) {
   const b = (await p.getByRole('button', { name: nimi }).boundingBox())!;

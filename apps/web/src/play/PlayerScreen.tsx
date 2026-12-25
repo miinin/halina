@@ -10,7 +10,8 @@ import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
 import { Avatar, Button, Delta, Pop, TimerBar } from '../components/ui.tsx';
-import { AulaPalkki, leirejaTarvitaan, luePlan, VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
+import { luePlan } from '../lib/ohjelma.ts';
+import { AulaPalkki, leirejaTarvitaan, VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
 import { Arkki } from './Arkki.tsx';
 import { TiedotArkki } from './Tiedot.tsx';
 import { OmaLeiri } from './OmaLeiri.tsx';
@@ -118,7 +119,7 @@ export function PlayerScreen({
   }, [step]);
 
   return (
-    <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col" style={iso ? { zoom: 1.15 } : undefined}>
+    <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col overflow-x-clip" style={iso ? { zoom: 1.15 } : undefined}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
       <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 matala:py-1.5 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
         {oma && (!yksin || puoli) ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
@@ -157,7 +158,7 @@ export function PlayerScreen({
         </Arkki>
       )}
       {tiedot && muokkaaMinua && (
-        <TiedotArkki otsikko={t.play.omatTiedot} me={me} tallenna={muokkaaMinua} sulje={() => setTiedot(false)} peliKesken={state.stage !== 'lobby' && state.stage !== 'podium'} />
+        <TiedotArkki varatut={Object.entries(players).filter(([u]) => u !== uid).map(([, p]) => p.avatar)} otsikko={t.play.omatTiedot} me={me} tallenna={muokkaaMinua} sulje={() => setTiedot(false)} peliKesken={state.stage !== 'lobby' && state.stage !== 'podium'} />
       )}
       {yhteysPoikki && (
         <div role="status" className="bg-bad/90 px-4 py-2 text-center font-semibold">{t.play.offline}</div>
@@ -242,7 +243,7 @@ function PhaseBody(ctx: Ctx) {
   const { view, me } = ctx;
   switch (view.kind) {
     case 'lobby': {
-      const plan = luePlan(ctx.aula?.plan);
+      const plan = luePlan(ctx.aula?.plan) ?? [];
       return (
         <Big>
           <Pop className="matala:hidden">

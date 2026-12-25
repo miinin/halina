@@ -17,6 +17,7 @@ import {
   tarvitseeLeirit,
   validateInput,
   type GameState,
+  type ModeId,
   type PlanItem,
   type QuestionPack,
   type TimedInput,
@@ -25,7 +26,8 @@ import {
 } from '@halina/engine';
 import { serverClock } from '../lib/hooks.ts';
 import { NIMI_MAX, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
-import { lobbyState, paths, pelaajiksi, reserveCode, ROOM_TTL_MS, siistiTiedot, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
+import { ehdota, luePlan } from '../lib/ohjelma.ts';
+import { AVATAR_IDS, lobbyState, paths, pelaajiksi, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
 import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
 import { setMuted } from '../lib/sound.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
@@ -69,6 +71,11 @@ export interface HostLike {
   pause(minRemaining?: number): Promise<void>;
   resume(): Promise<void>;
   rematch(): Promise<void>;
+  /** lopputuloksissa ehdotetut pelit, ja suoraan ohjelmaan siirtyminen (ei Kokeile-tilassa) */
+  ehdotukset?: PlanItem[];
+  pelaa?(plan: PlanItem[]): Promise<void>;
+  /** aula aloittaa tämän heti, kun se on mahdollista */
+  odottava?: PlanItem[] | null;
   toLobby(): Promise<void>;
   kick(uid: Uid): Promise<void>;
   start(plan: PlanItem[], pack: QuestionPack, speed?: number, opts?: StartOptions): Promise<void>;
@@ -110,7 +117,11 @@ export class HostController implements HostLike {
   error: string | null = null;
   vetaja: Uid | null = null;
   joukkueet: Joukkueet = {};
+  ehdotukset: PlanItem[] = [];
+  odottava: PlanItem[] | null = null;
 
+  /** tässä istunnossa pelatut pelit, viimeisin lopussa */
+  private pelatut: ModeId[] = [];
   private vetajaLadattu = false;
   private komentoKuuntelijat = new Set<(k: Komento) => void>();
   private aulaJson = '';
@@ -166,6 +177,10 @@ export class HostController implements HostLike {
       await c.toLobby();
       return c;
     }
+    if (c.game) {
+      c.pelatut = c.game.plan.map((x) => x.mode);
+      if (c.game.stage === 'podium') c.ehdotukset = luePlan((await get(ref(db, `${paths.aula(code)}/ehdotukset`))).val() as string) ?? [];
+    }
     if (c.game && c.state && c.game.stage !== 'podium' && !c.state.paused && c.state.stepKey === stepKey(c.game)) {
       await c.pause(RESUME_MIN_MS);
     }
@@ -209,6 +224,7 @@ export class HostController implements HostLike {
       onValue(ref(this.db, paths.players(this.code)), (snap) => {
         this.roster = (snap.val() as Record<Uid, PlayerRow>) ?? {};
         void this.varmistaVetaja();
+        this.erotaVarit();
         if (this.game) {
           this.game = syncPlayers(this.game, pelaajiksi(this.roster, this.game.players));
         }
@@ -259,6 +275,20 @@ export class HostController implements HostLike {
     if (uusi !== this.vetaja) await this.asetaVetaja(uusi).catch((e) => this.fail(e));
   }
 
+  /** Kaksi yhtä aikaa liittynyttä on voinut saada saman värin: myöhemmin tullut vaihtaa. */
+  private erotaVarit() {
+    const jono = Object.entries(this.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0) || (a[0] < b[0] ? -1 : 1));
+    if (jono.length > AVATAR_IDS.length) return;
+    const varatut: string[] = [];
+    for (const [uid, p] of jono) {
+      if (varatut.includes(p.avatar)) {
+        void this.muokkaa(uid, { avatar: vapaaVari(Object.values(this.roster).map((x) => x.avatar)) });
+        return;
+      }
+      varatut.push(p.avatar);
+    }
+  }
+
   async asetaVetaja(uid: Uid | null) {
     this.vetaja = uid;
     await set(ref(this.db, `${paths.meta(this.code)}/vetaja`), uid);
@@ -295,6 +325,11 @@ export class HostController implements HostLike {
       case 'lopeta':
         if (g) void this.toLobby();
         return;
+      case 'pelaa': {
+        const plan = luePlan(k.arvo);
+        if (g?.stage === 'podium' && plan?.length) void this.pelaa(plan);
+        return;
+      }
       case 'uusinta':
         if (g?.stage === 'podium') void this.rematch();
         return;
@@ -521,6 +556,12 @@ export class HostController implements HostLike {
       updates[`${paths.player(c, p.uid)}/alive`] = p.alive;
       if (leireja && p.team && onVari(p.team)) updates[`${paths.player(c, p.uid)}/team`] = p.team;
     }
+    const mode = g.plan[g.roundIndex]?.mode;
+    if (mode && mode !== this.pelatut[this.pelatut.length - 1]) this.pelatut.push(mode);
+    if (g.stage === 'podium') {
+      this.ehdotukset = this.uudetEhdotukset(g);
+      updates[`${paths.aula(c)}/ehdotukset`] = JSON.stringify(this.ehdotukset);
+    }
     this.game = g;
     if (g.teams?.length) lisaaNahdyt(naytetyt(g));
     await update(ref(this.db), updates);
@@ -600,6 +641,16 @@ export class HostController implements HostLike {
     const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, { joulu: this.joulu, miinin: this.miinin }, lueNahdyt());
     this.game = fresh;
     await this.next();
+  }
+
+  private uudetEhdotukset(g: GameState): PlanItem[] {
+    return ehdota(this.pelatut, Object.values(this.roster).filter((p) => p.connected !== false).length, g.seed);
+  }
+
+  /** Lopputuloksista suoraan seuraavaan peliin: aula jakaa tarvittaessa leirit ja aloittaa. */
+  async pelaa(plan: PlanItem[]) {
+    this.odottava = plan;
+    await this.toLobby();
   }
 
   async toLobby() {

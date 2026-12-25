@@ -7,6 +7,13 @@ export const AVATARS: Record<string, string> = {
   octopus: '#c2527a', unicorn: '#d48aa5', tiger: '#e08e2b', monkey: '#7a8a99', hedgehog: '#5c7c5a', koala: '#4c6fa0', chick: '#b8b04a', whale: '#2f8f9d',
 };
 export const AVATAR_IDS = Object.keys(AVATARS);
+/** Väri, jota kenelläkään ei ole. Oma entinen väri säilyy, jos se on vapaa. */
+export function vapaaVari(varatut: string[], oma?: string): string {
+  if (oma && oma in AVATARS && !varatut.includes(oma)) return oma;
+  const vapaat = AVATAR_IDS.filter((x) => !varatut.includes(x));
+  const joukko = vapaat.length ? vapaat : AVATAR_IDS;
+  return joukko[Math.floor(Math.random() * joukko.length)];
+}
 
 export interface PlayerRow {
   name: string;
@@ -68,11 +75,13 @@ export interface AulaRow {
   /** aloitusnapin teksti (kertoo myös, mitä puuttuu) */
   nappi: string;
   /** kuuluuko ison näytön ääni, ja jos ei, miksi */
+  /** pelin päätyttyä: ehdotukset seuraavaksi, PlanItem[] JSON-merkkijonona */
+  ehdotukset?: string;
   aani?: 'ok' | 'estetty' | 'pois' | 'ei-suomea';
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'plan' | 'joulu' | 'miinin' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet';
+export type KomentoTyyppi = 'plan' | 'joulu' | 'miinin' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'pelaa';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;

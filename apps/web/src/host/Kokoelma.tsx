@@ -23,7 +23,7 @@ function epatasan(item: PlanItem, leirit: Team[] | undefined): boolean {
   return item.count % n !== 0;
 }
 
-function Merkki({ m, iso = false }: { m: ModeId; iso?: boolean }) {
+export function Merkki({ m, iso = false }: { m: ModeId; iso?: boolean }) {
   const koko = iso ? 'h-16 w-16' : 'h-12 w-12';
   const kuva = iso ? 'h-11 w-11' : 'h-8 w-8';
   const teema = TEEMAT[m];

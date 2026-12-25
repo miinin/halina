@@ -10,7 +10,7 @@ import { onTaysi } from '../leiri/uudetStage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
 /** sekunnit palkintokorokkeella ennen paluuta pelin valintaan */
-const PALUU_S = 30;
+const PALUU_S = 60;
 
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const muted = useMykistetty();
@@ -124,14 +124,17 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
         )}
         {podium && (
           <>
-            <Button onClick={() => void ctrl.toLobby()} className="text-xl">
-              {t.host.seuraavaPeli}
-            </Button>
+            {ctrl.pelaa && ctrl.ehdotukset?.map((x) => (
+              <Button key={x.mode} onClick={() => void ctrl.pelaa!([x])}><Icon.play /> {t.modes[x.mode].name}</Button>
+            ))}
             <Button variant="ghost" onClick={() => void ctrl.rematch()}>
-              <Icon.repeat /> {t.host.rematch}
+              <Icon.repeat /> {t.vetaja.uusinta}
+            </Button>
+            <Button variant="ghost" onClick={() => void ctrl.toLobby()}>
+              {t.vetaja.aulaan}
             </Button>
             {paluu !== null && paluu > 0 && (
-              <span className="flex items-center gap-2 text-white/75">
+              <span className="flex items-center gap-2 text-sm whitespace-nowrap text-white/75">
                 {t.host.paluu(paluu)}
                 <button type="button" onClick={() => setPaluu(null)} className="rounded-lg bg-white/10 px-2.5 py-1 text-sm font-bold hover:bg-white/20">{t.host.jaaTahan}</button>
               </span>
@@ -141,7 +144,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
         <div className="ml-auto flex gap-2">
           {/* mikä tahansa napautus avaa äänet; nappi kertoo, että sellainen tarvitaan */}
           {estetty && !muted && <Button className="text-lg"><Icon.sound /> {t.host.aanetNappi}</Button>}
-          {leiri && (
+          {leiri && !podium && (
             <Button
               variant="ghost"
               aria-pressed={puhe}
@@ -150,7 +153,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
               {puhe ? <Icon.sound /> : <Icon.mute />} {t.host.puhe(puhe)}
             </Button>
           )}
-          {leiri && puhe && (
+          {leiri && puhe && !podium && (
             <Button variant="ghost" aria-pressed={ohjeet} onClick={() => setOhjeet(!ohjeet)}>
               {t.host.saannot(ohjeet)}
             </Button>

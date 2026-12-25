@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, korjaaOhjelma, MODES, tarvitseeLeirit, type PlanItem } from '@halina/engine';
+import { isSuspicious, MODES, tarvitseeLeirit, type PlanItem } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
+import { luePlan } from '../lib/ohjelma.ts';
 import { lueNahdyt, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
@@ -26,18 +27,6 @@ let muistettu: { plan: PlanItem[]; joulu: boolean } = { plan: [], joulu: false }
 let jako = { code: '', lukossa: false, siemen: 0 };
 const uusiSiemen = () => crypto.getRandomValues(new Uint32Array(1))[0] | 0;
 
-/** Vetäjän lähettämä ohjelma: vain tunnetut pelit ja järkevät määrät. */
-function luePlan(arvo: string | undefined): PlanItem[] | null {
-  try {
-    const v = JSON.parse(arvo ?? '') as unknown;
-    if (!Array.isArray(v) || v.length > 24) return null;
-    const p = korjaaOhjelma(v.filter((x) => typeof x?.mode === 'string' && Number.isInteger(x?.count)) as PlanItem[]);
-    return p.map((x) => ({ mode: x.mode, count: Math.max(1, Math.min(12, x.count)) }));
-  } catch {
-    return null;
-  }
-}
-
 export function joinUrl(code: string) {
   return `${LAN_ORIGIN || location.origin}/play?code=${code}`;
 }
@@ -54,7 +43,7 @@ export function Lobby({
   extraSettings?: ReactNode;
   showSpeed?: boolean;
 }) {
-  const [plan, setPlanTila] = useState<PlanItem[]>(() => muistettu.plan);
+  const [plan, setPlanTila] = useState<PlanItem[]>(() => ctrl.odottava ?? muistettu.plan);
   const setPlan = (p: PlanItem[]) => {
     muistettu = { ...muistettu, plan: p };
     setPlanTila(p);
@@ -116,6 +105,14 @@ export function Lobby({
     if (leireja) lukitse();
     void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, miinin, teams: leirit });
   };
+  // lopputuloksissa valittu peli alkaa heti, kun leirit on jaettu; jos se ei voi alkaa, se jää valituksi
+  useEffect(() => {
+    if (!ctrl.odottava || jaossa) return;
+    ctrl.odottava = null;
+    muistettu = { ...muistettu, plan };
+    if (voiko) aloita();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctrl, jaossa, voiko]);
   // pelaajat leireittäin: ensin värien järjestyksessä, sitten leirittömät
   const ryhmat = !leireja ? [{ id: null, jasenet: players }].filter((r) => r.jasenet.length) : [
     ...VARIT.map((v) => ({ id: v.id as string | null, jasenet: players.filter(([, p]) => p.team === v.id) })).filter((r) => r.jasenet.length),

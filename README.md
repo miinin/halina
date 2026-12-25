@@ -4,7 +4,7 @@ Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.ap
 
 Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelit** (liittymiseen riittää nimi. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Leirejä on vain leirien kisoissa ja Peitesanoissa: peli jakaa ne valmiiksi, ja vetäjä voi muuttaa jakoa. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa, Pommissa ja Kolmessa kierroksessa):
+**Pelit** (liittymiseen riittää nimi, ja tuttu puhelin palaa yhdellä napautuksella. Peli antaa jokaiselle oman värin. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Leirejä on vain leirien kisoissa ja Peitesanoissa: peli jakaa ne valmiiksi, ja vetäjä voi muuttaa jakoa. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa, Pommissa ja Kolmessa kierroksessa):
 
 *Uudet pelit* (ei leiripisteitä: jokainen kerää omat pisteensä, tai tulos on kaikkien yhteinen)
 
@@ -22,7 +22,7 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 **Ääneen lukeminen:** koneääni lukee kysymykset ja halutessa pelien säännöt. Kytkimet ovat aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; aloitusnappi, pelaajat ja asetukset ovat aina näkyvässä alapalkissa. Isoa näyttöä voi ohjata myös suoraan. Oman nimen voi vaihtaa milloin vain puhelimen yläreunasta, ja vetäjä voi korjata muidenkin nimet.
-**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: uusista peleistä Kaikki uudet, Huijarien ilta ja Yhteispelien ilta, leirien kisoista Leiri-ilta (kaikki kisat), Lyhyt leiri-ilta, Naurupaketti, Tietäjien ilta ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
+**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. Toinen tapa on **kokoelma**: uusista peleistä Kaikki uudet, Huijarien ilta ja Yhteispelien ilta, leirien kisoista Leiri-ilta (kaikki kisat), Lyhyt leiri-ilta, Naurupaketti, Tietäjien ilta ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
 

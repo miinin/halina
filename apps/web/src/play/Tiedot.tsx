@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { t } from '../i18n/fi.ts';
-import { Button } from '../components/ui.tsx';
+import { Avatar, Button } from '../components/ui.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
-import { NIMI_PITUUS, type OmatTiedot, type PlayerRow } from '../lib/shared.ts';
+import { AVATAR_IDS, NIMI_PITUUS, type OmatTiedot, type PlayerRow } from '../lib/shared.ts';
 import { Arkki } from './Arkki.tsx';
 
 export function LapsiKytkin({ value, onChange, lukossa = false }: { value: boolean; onChange: (v: boolean) => void; lukossa?: boolean }) {
@@ -18,14 +18,15 @@ export function LapsiKytkin({ value, onChange, lukossa = false }: { value: boole
   );
 }
 
-/** Nimen ja helpotusten vaihto: oma tai vetäjän korjaama. */
-export function TiedotArkki({ otsikko, me, tallenna, sulje, peliKesken = false }: { otsikko: string; me: PlayerRow; tallenna: (x: OmatTiedot) => void; sulje: () => void; peliKesken?: boolean }) {
+/** Nimen, värin ja helpotusten vaihto: omat tai vetäjän korjaamat. */
+export function TiedotArkki({ otsikko, me, varatut, tallenna, sulje, peliKesken = false }: { otsikko: string; me: PlayerRow; /** muiden värit */ varatut: string[]; tallenna: (x: OmatTiedot) => void; sulje: () => void; peliKesken?: boolean }) {
   const [nimi, setNimi] = useState(me.name);
   const [lapsi, setLapsi] = useState(!!me.lapsi);
+  const [avatar, setAvatar] = useState(me.avatar);
   const valmis = () => {
     const name = nimi.trim();
     if (!name) return;
-    const muutos: OmatTiedot = { ...(name !== me.name ? { name } : {}), ...(lapsi !== !!me.lapsi ? { lapsi } : {}) };
+    const muutos: OmatTiedot = { ...(name !== me.name ? { name } : {}), ...(avatar !== me.avatar ? { avatar } : {}), ...(lapsi !== !!me.lapsi ? { lapsi } : {}) };
     if (Object.keys(muutos).length) tallenna(muutos);
     sulje();
   };
@@ -53,6 +54,16 @@ export function TiedotArkki({ otsikko, me, tallenna, sulje, peliKesken = false }
         </label>
       </form>
       <LapsiKytkin value={lapsi} onChange={setLapsi} lukossa={peliKesken} />
+      <fieldset>
+        <legend className="mb-1 text-sm font-semibold text-white/70">{t.join.avatar}</legend>
+        <div className="grid grid-cols-8 gap-1">
+          {AVATAR_IDS.map((id, i) => (
+            <button key={id} type="button" aria-label={t.join.vari(i + 1)} aria-pressed={avatar === id} disabled={varatut.includes(id) && id !== me.avatar} onClick={() => setAvatar(id)} className={`grid min-h-11 place-items-center rounded-lg border-2 disabled:opacity-20 ${avatar === id ? 'border-accent' : 'border-transparent'}`}>
+              <Avatar id={id} name={nimi} size="sm" />
+            </button>
+          ))}
+        </div>
+      </fieldset>
     </Arkki>
   );
 }
