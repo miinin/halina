@@ -1,7 +1,7 @@
 import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
+  arvo, bottiavain, hylkaa, hyvaksy, lapsena, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
   tulosrivit, vaihe, valinta, type LeiriTulos,
 } from './yhteiset.ts';
 
@@ -77,8 +77,14 @@ interface Tasokysymys {
 }
 const julkinen = (q: LevelQuestion) => ({ star: q.star, prompt: q.prompt, options: q.options, ...(q.pics ? { pics: q.pics } : {}) });
 const tasot = (q: Tasokysymys) => ({ topic: q.topic, kids: julkinen(q.kids), adults: julkinen(q.adults) });
-const omaKysymys = (ctx: RoundContext, q: Tasokysymys, uid: Uid) => q[leiri(ctx, uid)?.level ?? 'adults'];
-const puhu = (q: Tasokysymys) => `Lapset: ${q.kids.prompt} ${q.kids.options.join(', ')}. Aikuiset: ${q.adults.prompt}`;
+const omaKysymys = (ctx: RoundContext, q: Tasokysymys, uid: Uid) => q[lapsena(ctx, uid) ? 'kids' : 'adults'];
+/** Kysymys luetaan vain niille, jotka ovat mukana. */
+const puhu = (ctx: RoundContext, q: Tasokysymys) => {
+  const uids = Object.keys(ctx.players);
+  const lapsille = uids.some((u) => lapsena(ctx, u)) ? `Lapset: ${q.kids.prompt} ${q.kids.options.join(', ')}.` : '';
+  const aikuisille = uids.some((u) => !lapsena(ctx, u)) ? `Aikuiset: ${q.adults.prompt}` : '';
+  return [lapsille, aikuisille].filter(Boolean).join(' ');
+};
 const valmistele = (ctx: RoundInit): Tasokysymys[] =>
   ((ctx.questions.items ?? []) as VisaItem[]).slice(0, ctx.count).map((v) => ({ topic: v.topic, kids: sekoita(v.kids, ctx.rng), adults: sekoita(v.adults, ctx.rng) }));
 
@@ -95,7 +101,7 @@ export const tasovisa: GameMode<VisaState> = {
   minPlayers: 2,
   leiri: { pool: 'visa', take: (n) => n },
   init: (ctx) => ({ q: valmistele(ctx), i: -1, stage: 'reveal', tulos: [] }),
-  nextPhase(s) {
+  nextPhase(s, ctx) {
     if (s.stage === 'question') {
       s.stage = 'reveal';
       const q = s.q[s.i];
@@ -105,7 +111,7 @@ export const tasovisa: GameMode<VisaState> = {
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'question';
-    return vaihe('question', { kind: 'l-visa-question', index: s.i, total: s.q.length, ...tasot(s.q[s.i]), say: puhu(s.q[s.i]) }, { input: 'mc' });
+    return vaihe('question', { kind: 'l-visa-question', index: s.i, total: s.q.length, ...tasot(s.q[s.i]), say: puhu(ctx, s.q[s.i]) }, { input: 'mc' });
   },
   validateInput: (s, phase, raw, p, ctx) => (phase.input === 'mc' ? valinta(raw, omaKysymys(ctx, s.q[s.i], p.uid).options.length) : hylkaa('no-input')),
   resolve(s, phase, inputs, ctx) {
@@ -244,7 +250,7 @@ export const kartta: GameMode<KarttaState> = {
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'question';
     const q = s.q[s.i];
-    const lapset = Object.keys(ctx.players).filter((u) => leiri(ctx, u)?.level === 'kids');
+    const lapset = Object.keys(ctx.players).filter((u) => lapsena(ctx, u));
     return vaihe(
       'question',
       { kind: 'l-kartta-question', index: s.i, total: s.q.length, map: q.map, name: q.name, pic: q.pic, say: `Missä on ${q.name}?` },
@@ -275,7 +281,7 @@ export const kartta: GameMode<KarttaState> = {
   },
   answerKey: bottiavain((s, _p, u, ctx) => {
     const q = s.q[s.i];
-    if (leiri(ctx, u)?.level === 'kids') return ctx.rng.next() < 0.65 ? [q.lon, q.lat] : ctx.rng.pick(q.alueet);
+    if (lapsena(ctx, u)) return ctx.rng.next() < 0.65 ? [q.lon, q.lat] : ctx.rng.pick(q.alueet);
     const d = (KARTTA_KM[q.map] ?? 1000) / 70;
     return [Math.max(-179, Math.min(179, q.lon + (ctx.rng.next() - 0.5) * d * 1.6)), Math.max(-85, Math.min(85, q.lat + (ctx.rng.next() - 0.5) * d))];
   }),
@@ -337,7 +343,7 @@ export const lahin: GameMode<LahinState> = {
     s.arvaukset = [];
     s.vedot = {};
     const q = s.q[s.i];
-    const lapset = Object.keys(ctx.players).filter((u) => leiri(ctx, u)?.level === 'kids');
+    const lapset = Object.keys(ctx.players).filter((u) => lapsena(ctx, u));
     const haarukka = lapset.length ? lastenHaarukka(q.answer, q.max, ctx.rng) : null;
     return vaihe(
       'guess',
@@ -499,7 +505,7 @@ export const kummitus: GameMode<KummitusState> = {
     s.i++;
     if (s.i >= s.q.length) return 'round-end';
     s.stage = 'question';
-    return vaihe('question', { kind: 'l-visa-question', kummitus: true, index: s.i, total: s.q.length, ...tasot(s.q[s.i]), ...base, say: puhu(s.q[s.i]) }, { input: 'mc' });
+    return vaihe('question', { kind: 'l-visa-question', kummitus: true, index: s.i, total: s.q.length, ...tasot(s.q[s.i]), ...base, say: puhu(ctx, s.q[s.i]) }, { input: 'mc' });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (phase.input !== 'mc') return hylkaa('no-input');

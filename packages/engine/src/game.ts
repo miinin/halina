@@ -573,13 +573,13 @@ export function answerKey(g: GameState): unknown {
 /** Liittyneet, nimen/avatarin muutokset ja yhteystila. Pisteet ja elossa-tila pysyvät moottorilla. */
 export function syncPlayers(
   game: GameState,
-  roster: Record<Uid, Pick<Player, 'name' | 'avatar' | 'connected' | 'team'>>,
+  roster: Record<Uid, Pick<Player, 'name' | 'avatar' | 'connected' | 'team' | 'lapsi'>>,
 ): GameState {
   const g = clone(game);
   for (const [uid, r] of Object.entries(roster)) {
     const p = g.players[uid];
-    if (p) Object.assign(p, { name: r.name, avatar: r.avatar, connected: r.connected, ...(r.team ? { team: r.team } : {}) });
-    else g.players[uid] = { uid, name: r.name, avatar: r.avatar, connected: r.connected, score: 0, alive: true, ...(r.team ? { team: r.team } : {}) };
+    if (p) Object.assign(p, { name: r.name, avatar: r.avatar, connected: r.connected, ...(r.team ? { team: r.team } : {}), ...(r.lapsi !== undefined ? { lapsi: r.lapsi } : {}) });
+    else g.players[uid] = { uid, name: r.name, avatar: r.avatar, connected: r.connected, score: 0, alive: true, ...(r.team ? { team: r.team } : {}), ...(r.lapsi !== undefined ? { lapsi: r.lapsi } : {}) };
   }
   if (g.teams?.length) {
     jaaLeireihin(g.players, g.teams);

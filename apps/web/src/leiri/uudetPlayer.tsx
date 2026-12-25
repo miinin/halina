@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { POMMI_VARIT, type Moduuli, type Sivu } from '@halina/engine';
+import { onLapsi, POMMI_VARIT, type Moduuli, type Sivu } from '@halina/engine';
 import { speak } from '../lib/speech.ts';
-import { Ikoni, leiritOf, Nappi, Nousu, Piirros, Piirtoalusta } from './osat.tsx';
+import { Ikoni, Nappi, Nousu, Piirros, Piirtoalusta } from './osat.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
 import { Iso, Kehote, Kuuntele, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
@@ -590,7 +590,7 @@ const yhteinen = (v: LeiriCtx['view']): string =>
 
 /** Joulukuun 2026 uusien pelien puhelinnäkymät. */
 export function UusiVaihe(c: LeiriCtx) {
-  const lapsi = leiritOf(c.teams)[c.me.team ?? '']?.level === 'kids';
+  const lapsi = onLapsi(c.me, c.teams);
   const laji = String(c.view.kind).split('-')[1];
   if (laji !== 'vakooja' && c.view.saivat) {
     if (laji === 'aalto' && c.view.tauolla === c.uid) return <Iso><Merkki n="tv" />Sinulla oli tauko</Iso>;

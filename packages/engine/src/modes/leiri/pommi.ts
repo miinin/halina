@@ -1,5 +1,5 @@
 import type { GameMode, Rng, RoundContext, Uid } from '../../types.ts';
-import { bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, leiri, vaihe } from './yhteiset.ts';
+import { bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, lapsena, vaihe } from './yhteiset.ts';
 
 /**
  * Pommi saunassa: purkaja näkee laitteen puhelimessaan, ja muiden puhelimissa on purkuohjeen sivut. Kaikki
@@ -142,7 +142,7 @@ export const pommi: GameMode<PommiState> = {
     s.virheet = 0;
     s.viime = null;
     s.loppu = null;
-    s.aika = AIKA_MS + (leiri(ctx, s.purkaja)?.level === 'kids' ? LAPSILLE_LISAA_MS : 0);
+    s.aika = AIKA_MS + (lapsena(ctx, s.purkaja) ? LAPSILLE_LISAA_MS : 0);
     return vaihe('valmis', { kind: 'l-pommi-valmis', ...base(), aika: s.aika / 1000 }, { input: 'ready', audience: uids, secrets: ohjeet() });
   },
   validateInput(s, phase, raw) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { onLeiriton, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow, type Yhteistulos } from '@halina/engine';
+import { onLapsi, onLeiriton, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow, type Yhteistulos } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
@@ -194,6 +194,9 @@ function Nakyma(c: C) {
       const ok = v.correct as { kids: number; adults: number } | undefined;
       const aikuiset = g.teams.filter((x) => x.level === 'adults');
       const lapset = g.teams.filter((x) => x.level === 'kids');
+      // lapsen kysymys näkyy vain, jos joku pelaa lapsena; lapsi voi olla myös aikuisten leirissä
+      const lapsia = Object.values(g.players).some((p) => onLapsi(p, g.teams));
+      const aikuisia = Object.values(g.players).some((p) => !onLapsi(p, g.teams));
       const napattu = (v.kokeessa ?? []) as string[];
       return (
         <>
@@ -201,9 +204,9 @@ function Nakyma(c: C) {
             {napattu.length > 0 && <Haamu className="h-12 w-12" />}
             {napattu.length > 0 ? `Kummitus nappasi: ${jaNimet(napattu, leirit)}` : v.kummitus && v.oikein?.length ? `Oikein: ${jaNimet(v.oikein, leirit)}` : v.topic}
           </div>
-          <div className="grid w-full max-w-[100rem] gap-4 @3xl:grid-cols-2">
-            <Tasopaneeli tiivis={v.kummitus} otsikko={lapset.map((x) => x.name).join(' ja ')} color={lapset[0]?.color ?? '#ffb931'} q={v.kids} correct={ok?.kids} />
-            <Tasopaneeli tiivis={v.kummitus} otsikko={aikuiset.map((x) => x.name).join(' ja ')} color={aikuiset[0]?.color ?? '#58cbe0'} q={v.adults} correct={ok?.adults} />
+          <div className={`grid w-full max-w-[100rem] gap-4 ${lapsia && aikuisia ? '@3xl:grid-cols-2' : ''}`}>
+            {lapsia && <Tasopaneeli tiivis={v.kummitus} otsikko={lapset.map((x) => x.name).join(' ja ') || 'Lapset'} color={lapset[0]?.color ?? '#ffb931'} q={v.kids} correct={ok?.kids} />}
+            {aikuisia && <Tasopaneeli tiivis={v.kummitus} otsikko={aikuiset.map((x) => x.name).join(' ja ') || 'Aikuiset'} color={aikuiset[0]?.color ?? '#58cbe0'} q={v.adults} correct={ok?.adults} />}
           </div>
           {v.kummitus && <Kaytava pos={v.pos} maali={v.maali} leirit={leirit} napatut={napattu} />}
         </>

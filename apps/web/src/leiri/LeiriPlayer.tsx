@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Kuva } from '@halina/engine';
+import { onLapsi, type Kuva } from '@halina/engine';
 import { kokeenKesto } from './kummitus.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KESKEN, UusiVaihe } from './uudetPlayer.tsx';
@@ -164,7 +164,7 @@ function Vaihe(c: LeiriCtx) {
   const { view: v, secret, me, players, uid } = c;
   const leirit = leiritOf(c.teams);
   const oma = leirit[me.team ?? ''];
-  const lapsi = oma?.level === 'kids';
+  const lapsi = onLapsi(me, c.teams);
   const katso = <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
   const odota = <Iso><Merkki n="hourglass" />{v.star && v.star !== me.team ? `Vuorossa: ${leirit[v.star]?.name}` : 'Nyt on toisen laitteen vuoro'}</Iso>;
 

@@ -79,18 +79,51 @@ export function useOhjeet(): boolean {
 
 const siisti = (s: string) => s.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/[”"]/g, '').replace(/–/g, ', ').replace(/\+/g, ' ja ');
 
+let viimeisin = 0;
+/** teksti, jonka selain esti: luetaan, kun lupa tulee */
+let estetty: { text: string; at: number } | null = null;
+
 export function speak(text: string | undefined, force = false) {
   if (AUTOMAATTI || !synth || !text || !puhe || (!force && isMuted())) return;
+  const vuoro = ++viimeisin;
   const voice = finnishVoice();
-  if (!voice) return;
-  synth.cancel();
+  if (!voice) {
+    // äänet latautuvat sivun avaamisen jälkeen: ensimmäinen teksti odottaa niitä
+    if (!synth.getVoices().length) synth.addEventListener('voiceschanged', () => vuoro === viimeisin && finnishVoice() && speak(text, force), { once: true });
+    return;
+  }
+  // turha keskeytys voi Chromessa hukata myös uuden tekstin
+  if (synth.speaking || synth.pending) synth.cancel();
   const u = new SpeechSynthesisUtterance(siisti(text));
   u.voice = voice;
   u.lang = voice.lang;
   u.rate = 0.95;
+  u.onerror = (e) => {
+    if (e.error === 'not-allowed') estetty = { text, at: Date.now() };
+  };
   synth.speak(u);
 }
 
+/** Selain salli äänet: äsken estetty teksti luetaan nyt. */
+export function puheSallittu() {
+  const e = estetty;
+  estetty = null;
+  if (e && Date.now() - e.at < 60_000) speak(e.text);
+}
+
+/** Onko laitteessa suomenkielinen ääni. Ilman sitä puhetta ei kuulu lainkaan. */
+export function useSuomiAani(): boolean {
+  return useSyncExternalStore(
+    (fn) => {
+      synth?.addEventListener('voiceschanged', fn);
+      return () => synth?.removeEventListener('voiceschanged', fn);
+    },
+    () => !!finnishVoice(),
+  );
+}
+
 export function stopSpeaking() {
+  viimeisin++;
+  estetty = null;
   synth?.cancel();
 }

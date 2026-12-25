@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from '../i18n/fi.ts';
-import { isMuted, setMuted } from '../lib/sound.ts';
+import { setMuted, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { setOhjeet, setPuhe, speak, stopSpeaking, useOhjeet, usePuhe } from '../lib/speech.ts';
@@ -13,7 +13,8 @@ import type { HostLike as HostController } from './controller.ts';
 const PALUU_S = 30;
 
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
-  const [muted, setM] = useState(isMuted());
+  const muted = useMykistetty();
+  const estetty = useAanetEstetty();
   const puhe = usePuhe();
   const ohjeet = useOhjeet();
   const koko = useKokoNaytto();
@@ -138,6 +139,8 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
           </>
         )}
         <div className="ml-auto flex gap-2">
+          {/* mikä tahansa napautus avaa äänet; nappi kertoo, että sellainen tarvitaan */}
+          {estetty && !muted && <Button className="text-lg"><Icon.sound /> {t.host.aanetNappi}</Button>}
           {leiri && (
             <Button
               variant="ghost"
@@ -162,7 +165,6 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
             onClick={() => {
               setMuted(!muted);
               if (!muted) stopSpeaking();
-              setM(!muted);
             }}
             aria-label={muted ? t.host.unmute : t.host.mute}
           >

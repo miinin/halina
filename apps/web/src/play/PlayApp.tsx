@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { push, ref, serverTimestamp, set, update, type Database } from 'firebase/database';
 import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
 import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
-import { LeiriValinta } from './OmaLeiri.tsx';
+import { LapsiKytkin } from './Tiedot.tsx';
 import { AVATAR_IDS, joinRoom, normalizeCode, paths, parseSecret, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
 import { tarkistaVersio } from '../lib/versio.ts';
 import { t } from '../i18n/fi.ts';
@@ -15,7 +15,7 @@ import { PlayerScreen } from './PlayerScreen.tsx';
 interface Me {
   name: string;
   avatar: string;
-  team?: string;
+  lapsi?: boolean;
 }
 
 export default function PlayApp() {
@@ -36,7 +36,7 @@ export default function PlayApp() {
       if (candidate && candidate === saved) {
         const me = store.get<Me>('me');
         if (me) {
-          const r = await joinRoom(fb.db, id, candidate, me.name, me.avatar, me.team);
+          const r = await joinRoom(fb.db, id, candidate, me, true);
           if (r.ok) setCode(candidate);
           else store.set('room', null);
         }
@@ -64,11 +64,7 @@ export default function PlayApp() {
       db={fb.db}
       uid={uid}
       code={code}
-      onTeam={(team) => {
-        const me = store.get<Me>('me');
-        // seuraava paluu huoneeseen käyttää uutta leiriä
-        if (me) store.set('me', { ...me, team });
-      }}
+      onMe={(me) => store.set('me', me)}
       onLeave={() => {
         store.set('room', null);
         setCode(null);
@@ -97,10 +93,8 @@ function JoinForm({
   const [code, setCode] = useState(normalizeCode(new URLSearchParams(location.search).get('code') ?? ''));
   const [name, setName] = useState(initial?.name ?? '');
   const [avatar, setAvatar] = useState(initial?.avatar ?? AVATAR_IDS[Math.floor(Math.random() * AVATAR_IDS.length)]);
-  const [team, setTeam] = useState(initial?.team && onVari(initial.team) ? initial.team : '');
+  const [lapsi, setLapsi] = useState(!!initial?.lapsi);
   const [error, setError] = useState<string | null>(null);
-  // huoneen leirien nimet näkyvät, kun koodi on kirjoitettu
-  const joukkueet = useValue<Joukkueet>(db, code.length === 4 ? paths.joukkueet(code) : null);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
@@ -108,9 +102,10 @@ function JoinForm({
     if (n.length < 1 || n.length > 24) return setError(t.join.nameRequired);
     setBusy(true);
     setError(null);
-    const r = await joinRoom(db, uid, code, n, avatar, team || undefined);
+    const me = { name: n, avatar, lapsi };
+    const r = await joinRoom(db, uid, code, me);
     setBusy(false);
-    if (r.ok) onJoined(code, { name: n, avatar, ...(team ? { team } : {}) });
+    if (r.ok) onJoined(code, me);
     else setError(r.error === 'not-found' ? t.join.notFound : r.error === 'kicked' ? t.join.kicked : t.join.error);
   };
 
@@ -149,7 +144,7 @@ function JoinForm({
           />
           <span className="text-sm text-white/75">{t.join.twoNames}</span>
         </label>
-        <LeiriValinta value={team} onChange={setTeam} joukkueet={joukkueet} otsikko={t.join.team} />
+        <LapsiKytkin value={lapsi} onChange={setLapsi} />
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-white/70">{t.join.avatar}</legend>
           <div className="grid grid-cols-8 gap-1.5">
@@ -176,7 +171,7 @@ function JoinForm({
   );
 }
 
-function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: string; code: string; onLeave: () => void; onTeam: (team: string) => void }) {
+function PlayerGame({ db, uid, code, onLeave, onMe }: { db: Database; uid: string; code: string; onLeave: () => void; onMe: (me: Me) => void }) {
   const meta = useValue<Meta>(db, paths.meta(code));
   const state = useValue<StateRow>(db, paths.state(code));
   const players = useValue<Record<string, PlayerRow>>(db, paths.players(code)) ?? {};
@@ -195,7 +190,7 @@ function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: str
     if (yhteys) setOliYhteys(true);
   }, [yhteys]);
   const olenVetaja = !!meta?.vetaja && meta.vetaja === uid;
-  const aula = useValue<AulaRow>(db, olenVetaja ? paths.aula(code) : null);
+  const aula = useValue<AulaRow>(db, paths.aula(code));
   const ohjaus = useMemo(
     () => ({
       laheta: (tyyppi: KomentoTyyppi, arvo?: string) =>
@@ -213,6 +208,12 @@ function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: str
   }, [stage, state?.round]);
 
   const me = players[uid];
+  // puhelin muistaa sen, mitä huoneessa on: myös vetäjän korjaama nimi jää talteen
+  const talteen = useRef(onMe);
+  talteen.current = onMe;
+  useEffect(() => {
+    if (me?.name) talteen.current({ name: me.name, avatar: me.avatar, lapsi: !!me.lapsi });
+  }, [me?.name, me?.avatar, me?.lapsi]);
 
   if (kicked) {
     return (
@@ -259,10 +260,8 @@ function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: str
       vetajaNimi={meta?.vetaja ? players[meta.vetaja]?.name : undefined}
       vastanneet={progress?.stepKey === step ? Object.keys(progress.answered ?? {}) : undefined}
       yhteysPoikki={oliYhteys && yhteys === false}
-      vaihdaLeiri={(team) => {
-        onTeam(team);
-        void update(ref(db, paths.player(code, uid)), { team }).catch(() => {});
-      }}
+      aula={aula}
+      muokkaaMinua={(tiedot) => void update(ref(db, paths.player(code, uid)), tiedot).catch(() => {})}
       joukkueet={joukkueet}
       muokkaaLeiria={(row: JoukkueRow) => {
         if (onVari(me.team)) void update(ref(db, paths.joukkue(code, me.team)), row).catch(() => {});

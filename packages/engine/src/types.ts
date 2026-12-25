@@ -43,6 +43,8 @@ export interface Player {
   connected: boolean;
   /** leirin tunnus (leiripelit). Yksi pelaaja = yksi laite. */
   team?: string;
+  /** lapsi pelaa tällä laitteella: helpotukset. Jos tieto puuttuu, ratkaisee leirin taso. */
+  lapsi?: boolean;
 }
 
 // ---------- Sisältö ----------

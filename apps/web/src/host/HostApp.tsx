@@ -8,6 +8,9 @@ import { Lobby } from './Lobby.tsx';
 import { Stage } from './Stage.tsx';
 import { Controls } from './Controls.tsx';
 import { useHostSounds } from './sounds.ts';
+import { puheSallittu } from '../lib/speech.ts';
+import { sfx, useAanetEstetty } from '../lib/sound.ts';
+import { AaniIlmoitus } from './Aanet.tsx';
 import { useHereilla, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 
 interface SavedRoom {
@@ -126,6 +129,15 @@ function useCtrl(ctrl: HostController) {
 function HostRoom({ ctrl }: { ctrl: HostController }) {
   useCtrl(ctrl);
   useHostSounds(ctrl);
+  const estetty = useAanetEstetty();
+  const oli = useRef(false);
+  useEffect(() => {
+    if (oli.current && !estetty) {
+      sfx.join();
+      puheSallittu();
+    }
+    oli.current = estetty;
+  }, [estetty]);
   // dev: testit ja botit voivat tarkastella hostin tilaa
   if (import.meta.env.DEV) (window as any).__halinaHost = ctrl;
   const inGame = !!ctrl.game && ctrl.state?.stage !== 'lobby';
@@ -137,7 +149,10 @@ function HostRoom({ ctrl }: { ctrl: HostController }) {
           <Controls ctrl={ctrl} />
         </>
       ) : (
-        <Lobby ctrl={ctrl} />
+        <>
+          <AaniIlmoitus />
+          <Lobby ctrl={ctrl} />
+        </>
       )}
       {ctrl.error && <div className="fixed bottom-2 left-2 rounded bg-bad px-3 py-1 text-sm">{ctrl.error}</div>}
     </div>

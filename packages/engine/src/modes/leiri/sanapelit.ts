@@ -2,7 +2,7 @@ import type { Apu, GameMode, RoundContext, SanaItem, Team, Uid } from '../../typ
 import { isInt, normalizeText } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, laitteet, leiri, mukana, muotoile, samaSana, TAYSI, vaihe,
+  arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, laitteet, lapsena, mukana, muotoile, samaSana, TAYSI, vaihe,
 } from './yhteiset.ts';
 
 // ---------- Peitesanat ----------
@@ -67,10 +67,11 @@ interface PeiteState {
 const toinen = (p: PuoliId): PuoliId => (p === 'a' ? 'b' : 'a');
 const jaljellaOlevat = (s: PeiteState, v: Vari) => s.lauta.filter((k) => k.vari === v && !k.auki).length;
 
-/** Puolen laitteet; aikuisleirien laitteet ensin, joten ensimmäisen vihjeen antaa aikuinen, jos puolella on aikuisia. */
+/** Puolen laitteet; aikuisten laitteet ensin, joten ensimmäisen vihjeen antaa aikuinen, jos puolella on aikuisia. */
 function puolenLaitteet(ctx: RoundContext, ids: string[]): Uid[] {
   const teams = mukana(ctx).filter((t) => ids.includes(t.id));
-  return [...teams.filter((t) => t.level === 'adults'), ...teams.filter((t) => t.level === 'kids')].flatMap((t) => laitteet(ctx, t.id));
+  const uids = teams.flatMap((t) => laitteet(ctx, t.id));
+  return [...uids.filter((u) => !lapsena(ctx, u)), ...uids.filter((u) => lapsena(ctx, u))];
 }
 
 export const peitesanat: GameMode<PeiteState> = {
@@ -352,7 +353,7 @@ export const aalto: GameMode<AaltoState> = {
     s.yritys++;
     const uids = s.parit.filter((r) => !r.osuma).flatMap((r) => r.uids).filter((u) => ctx.players[u]?.connected);
     // ensimmäinen sana on vapaa: lapset voivat valita sen valmiista
-    const lapset = s.yritys === 1 ? uids.filter((u) => leiri(ctx, u)?.level === 'kids') : [];
+    const lapset = s.yritys === 1 ? uids.filter((u) => lapsena(ctx, u)) : [];
     const secrets = Object.fromEntries(lapset.map((u) => [u, { palat: ctx.rng.shuffle((s.apu?.esineet ?? []).filter((x) => x.n.length <= 12)).slice(0, 6).map((x) => x.n) }]));
     const say = s.yritys === 1 ? 'Kirjoittakaa mikä tahansa sana.' : 'Mikä sana on näiden kahden välissä?';
     return vaihe('sana', { kind: 'l-aalto-sana', ...base(), say }, { input: 'text', audience: uids, ...(lapset.length ? { secrets } : {}) });
@@ -428,7 +429,7 @@ export const kolme: GameMode<KolmeState> = {
     if (s.stage === 'vuoro') {
       s.stage = 'selita';
       s.kasi = ctx.rng.shuffle(s.pakka);
-      const taso = leiri(ctx, s.uid)?.level ?? 'adults';
+      const taso = lapsena(ctx, s.uid) ? 'kids' : 'adults';
       return vaihe(
         'selita',
         { kind: 'l-kolme-selita', ...base() },

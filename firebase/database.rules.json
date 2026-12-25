@@ -44,6 +44,7 @@
             "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
             "avatar": { ".validate": "newData.isString() && newData.val().length <= 24" },
             "team": { ".validate": "newData.isString() && newData.val().length <= 16" },
+            "lapsi": { ".validate": "newData.isBoolean()" },
             "connected": { ".validate": "newData.isBoolean()" },
             "joinedAt": { ".validate": "newData.isNumber()" },
             "score": {
