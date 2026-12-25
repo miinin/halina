@@ -6,12 +6,14 @@ import { Pop } from '../components/ui.tsx';
 import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
 import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Tehtava, type C, type V } from './palikat.tsx';
-import { UudetNakyma } from './uudetStage.tsx';
+import { onTaysi, UudetNakyma } from './uudetStage.tsx';
 import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, Ilotulitus, Nousu } from './osat.tsx';
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
 export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aika?: C['aika'] }) {
   const c: C = { v: view, g: game, leirit: leiritOf(game.teams), aika };
+  // koko ruudun kuvat: ei reunoja, ja pisteet näkyvät ylälaidan palkissa
+  if (onTaysi(view)) return <UudetNakyma {...c} />;
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex flex-1 flex-col items-center justify-center gap-6">

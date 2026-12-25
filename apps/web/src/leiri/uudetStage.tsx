@@ -112,19 +112,22 @@ const Askeleet = ({ askel, pituus }: { askel: number; pituus: number }) => (
 
 // ---------- vakooja ----------
 
-/** Paikat näkyvät koko pelin ajan: vakooja arvaa niistä, ja muut keksivät niistä kysymyksiä. */
-function Paikat({ c }: { c: C }) {
+/**
+ * Paikat näkyvät koko pelin ajan: vakooja arvaa niistä, ja muut keksivät niistä kysymyksiä.
+ * Ruudukko täyttää kaiken tilan, joka ylälaidan palkilta (VakoojaOtsikko, host/Stage.tsx) jää.
+ */
+function Vakooja({ c }: { c: C }) {
   const { v } = c;
   const paikat = v.paikat as Paikka[];
   const reveal = v.kind === 'l-vakooja-reveal';
   return (
-    <div className="grid w-full grid-cols-8 gap-2">
+    <div className="grid min-h-0 w-full flex-1 auto-rows-[minmax(0,1fr)] grid-cols-8 gap-1">
       {paikat.map((p) => {
         const oikea = reveal && p.id === v.paikka;
         const arvattu = reveal && p.id === v.arvaus;
         return (
-          <div key={p.id} className={`relative rounded-xl ${oikea ? 'z-10 outline-6 outline-accent' : arvattu ? 'outline-6 outline-bad' : ''} ${reveal && !oikea && !arvattu ? 'opacity-35' : ''}`}>
-            <PaikkaKuva p={p} className={reveal ? 'h-[calc(var(--tvh,1vh)*15.5)]' : 'h-[calc(var(--tvh,1vh)*18.2)]'} teksti={p.nimi.length > 21 || p.nimi.split(' ').some((x) => x.length > 15) ? 'text-xs @3xl:text-[0.8rem]' : 'text-sm @3xl:text-[0.95rem]'} ikoni="h-12 w-12" />
+          <div key={p.id} className={`relative flex min-h-0 min-w-0 rounded-md transition-opacity duration-500 ${oikea ? 'z-10 outline-6 outline-accent' : arvattu ? 'z-10 outline-6 outline-bad' : ''} ${reveal && !oikea && !arvattu ? 'opacity-35' : ''}`}>
+            <PaikkaKuva p={p} rivi className="min-w-0 flex-1" ikoni="h-20 w-20" />
           </div>
         );
       })}
@@ -132,8 +135,10 @@ function Paikat({ c }: { c: C }) {
   );
 }
 
-function Vakooja({ c }: { c: C }) {
-  const { v, g } = c;
+/** Vakoojan ylälaita: otsikko ja sen alla yksi rivi ohjetta tai pisteitä. */
+export const onTaysi = (v: C['v']) => typeof v.kind === 'string' && v.kind.startsWith('l-vakooja');
+export function VakoojaOtsikko({ c }: { c: C }) {
+  const { v, g, leirit } = c;
   const otsikko: Record<string, ReactNode> = {
     'l-vakooja-read': 'Katsokaa puhelimesta salaa, missä olette',
     'l-vakooja-ask': <><Laput uids={[v.aloittaa]} c={c} /> aloittaa: kysy joltakulta paikasta!</>,
@@ -145,15 +150,21 @@ function Vakooja({ c }: { c: C }) {
     'l-vakooja-read': 'Yksi teistä on vakooja, joka ei tiedä paikkaa.',
     'l-vakooja-ask': 'Vastannut kysyy seuraavaksi. Vastatkaa niin, että muut uskovat teitä mutta vakooja ei arvaa paikkaa.',
     'l-vakooja-vote': 'Äänestäkää puhelimesta. Vakoojakin äänestää, ettei paljastu.',
+    'l-vakooja-guess': 'Vakooja valitsee paikan puhelimestaan. Älkää paljastako sitä!',
   };
   return (
-    <>
-      <div className="flex flex-col items-center gap-1">
-        <h1 className="varjo flex flex-wrap items-center justify-center gap-3 text-center text-2xl leading-tight font-extrabold @3xl:text-4xl">{otsikko[v.kind]}</h1>
-        {ohje[v.kind] && <p className="varjo text-center text-base font-medium text-white/90 @3xl:text-xl">{ohje[v.kind]}</p>}
-      </div>
-      <Paikat c={c} />
-    </>
+    <div className="flex min-w-0 flex-col">
+      <h1 className="varjo flex flex-wrap items-center gap-x-2 text-xl leading-tight font-extrabold @3xl:text-[1.7rem]">{otsikko[v.kind]}</h1>
+      {v.tulos ? (
+        <div className="mt-0.5 flex flex-wrap gap-x-5 text-sm leading-tight font-bold @3xl:text-lg">
+          {(v.tulos as { team: string; points: number; note?: string }[]).map((r) => (
+            <span key={r.team} className="varjo"><span style={{ color: leirit[r.team].color }}>{leirit[r.team].name}</span> +{r.points}{r.note && <span className="font-medium text-white/85"> ({r.note})</span>}</span>
+          ))}
+        </div>
+      ) : (
+        <p className="varjo text-sm leading-tight font-medium text-white/90 @3xl:text-lg">{ohje[v.kind]}</p>
+      )}
+    </div>
   );
 }
 
