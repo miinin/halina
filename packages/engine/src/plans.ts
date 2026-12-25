@@ -1,105 +1,19 @@
 import { createRng } from './util.ts';
+import type { Sarja } from './game.ts';
 import type { ModeId, PlanItem } from './types.ts';
 
 export interface PlanTemplate {
-  id: 'leirit' | 'leiritLyhyt' | 'leiritOmat' | 'nauru' | 'tieto' | 'piirros' | 'pikkuvaki' | 'uudet' | 'joukkueet';
+  id: 'uudet' | 'huijarit' | 'yhdessa' | 'leirit' | 'leiritLyhyt' | 'leiritOmat' | 'nauru' | 'tieto' | 'pikkuvaki';
+  sarja: Sarja;
   plan: PlanItem[];
 }
 
 /** Valmiit kokoelmat. */
 export const PLAN_TEMPLATES: PlanTemplate[] = [
-  // Leiri-ilta: kaikki pelit. Vauhdikkaat ja rauhalliset, omat jutut ja tiedolla ratkaistavat vuorottelevat.
-  {
-    id: 'leirit',
-    plan: [
-      { mode: 'harakka', count: 2 },
-      { mode: 'eniten', count: 3 },
-      { mode: 'samavihje', count: 3 },
-      { mode: 'sanaton', count: 4 },
-      { mode: 'tasovisa', count: 3 },
-      { mode: 'vakooja', count: 1 },
-      { mode: 'sutkaus', count: 2 },
-      { mode: 'lahin', count: 4 },
-      { mode: 'puhelin', count: 1 },
-      { mode: 'mittari', count: 6 },
-      { mode: 'potypuhe', count: 2 },
-      { mode: 'aalto', count: 1 },
-      { mode: 'suurennus', count: 3 },
-      { mode: 'huijari', count: 3 },
-      { mode: 'peitesanat', count: 1 },
-      { mode: 'kartta', count: 3 },
-      { mode: 'vaarataulu', count: 1 },
-      { mode: 'pommi', count: 1 },
-      { mode: 'kolme', count: 6 },
-      { mode: 'paita', count: 1 },
-      { mode: 'ihmissusi', count: 1 },
-      { mode: 'kummitus', count: 5 },
-    ],
-  },
-  {
-    id: 'leiritLyhyt',
-    plan: [
-      { mode: 'harakka', count: 2 },
-      { mode: 'mittari', count: 3 },
-      { mode: 'sanaton', count: 2 },
-      { mode: 'kummitus', count: 4 },
-    ],
-  },
-  // Vain pelejä, joissa pelaajat tuottavat sisällön
-  {
-    id: 'leiritOmat',
-    plan: [
-      { mode: 'eniten', count: 4 },
-      { mode: 'mittari', count: 6 },
-      { mode: 'sutkaus', count: 2 },
-      { mode: 'huijari', count: 3 },
-      { mode: 'paita', count: 1 },
-    ],
-  },
-  {
-    id: 'nauru',
-    plan: [
-      { mode: 'mittari', count: 3 },
-      { mode: 'sutkaus', count: 2 },
-      { mode: 'huijari', count: 3 },
-      { mode: 'eniten', count: 4 },
-      { mode: 'sanaton', count: 2 },
-      { mode: 'paita', count: 1 },
-    ],
-  },
-  {
-    id: 'tieto',
-    plan: [
-      { mode: 'lahin', count: 3 },
-      { mode: 'tasovisa', count: 5 },
-      { mode: 'kartta', count: 3 },
-      { mode: 'suurennus', count: 3 },
-      { mode: 'kummitus', count: 5 },
-    ],
-  },
-  {
-    id: 'piirros',
-    plan: [
-      { mode: 'puhelin', count: 1 },
-      { mode: 'sanaton', count: 4 },
-      { mode: 'vaarataulu', count: 1 },
-      { mode: 'paita', count: 1 },
-    ],
-  },
-  // Selvät joukkue- ja yhteispelit
-  {
-    id: 'joukkueet',
-    plan: [
-      { mode: 'aalto', count: 2 },
-      { mode: 'peitesanat', count: 1 },
-      { mode: 'samavihje', count: 3 },
-      { mode: 'pommi', count: 2 },
-      { mode: 'kolme', count: 9 },
-    ],
-  },
-  // Joulukuun 2026 uutuudet
+  // Uudet pelit: omat pisteet tai yhteinen tulos, ei leirien kisaa
   {
     id: 'uudet',
+    sarja: 'uudet',
     plan: [
       { mode: 'aalto', count: 1 },
       { mode: 'vakooja', count: 2 },
@@ -113,9 +27,92 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
       { mode: 'ihmissusi', count: 1 },
     ],
   },
+  {
+    id: 'huijarit',
+    sarja: 'uudet',
+    plan: [
+      { mode: 'potypuhe', count: 3 },
+      { mode: 'vakooja', count: 3 },
+      { mode: 'vaarataulu', count: 1 },
+    ],
+  },
+  {
+    id: 'yhdessa',
+    sarja: 'uudet',
+    plan: [
+      { mode: 'samavihje', count: 6 },
+      { mode: 'pommi', count: 3 },
+      { mode: 'kolme', count: 9 },
+    ],
+  },
+  // Leiri-ilta: kaikki leirien kisat. Vauhdikkaat ja rauhalliset, omat jutut ja tiedolla ratkaistavat vuorottelevat.
+  {
+    id: 'leirit',
+    sarja: 'kisat',
+    plan: [
+      { mode: 'harakka', count: 2 },
+      { mode: 'eniten', count: 3 },
+      { mode: 'sanaton', count: 4 },
+      { mode: 'tasovisa', count: 3 },
+      { mode: 'sutkaus', count: 2 },
+      { mode: 'lahin', count: 4 },
+      { mode: 'mittari', count: 6 },
+      { mode: 'suurennus', count: 3 },
+      { mode: 'huijari', count: 3 },
+      { mode: 'kartta', count: 3 },
+      { mode: 'paita', count: 1 },
+      { mode: 'kummitus', count: 5 },
+    ],
+  },
+  {
+    id: 'leiritLyhyt',
+    sarja: 'kisat',
+    plan: [
+      { mode: 'harakka', count: 2 },
+      { mode: 'mittari', count: 3 },
+      { mode: 'sanaton', count: 2 },
+      { mode: 'kummitus', count: 4 },
+    ],
+  },
+  // Vain pelejä, joissa pelaajat tuottavat sisällön
+  {
+    id: 'leiritOmat',
+    sarja: 'kisat',
+    plan: [
+      { mode: 'eniten', count: 4 },
+      { mode: 'mittari', count: 6 },
+      { mode: 'sutkaus', count: 2 },
+      { mode: 'huijari', count: 3 },
+      { mode: 'paita', count: 1 },
+    ],
+  },
+  {
+    id: 'nauru',
+    sarja: 'kisat',
+    plan: [
+      { mode: 'mittari', count: 3 },
+      { mode: 'sutkaus', count: 2 },
+      { mode: 'huijari', count: 3 },
+      { mode: 'eniten', count: 4 },
+      { mode: 'sanaton', count: 2 },
+      { mode: 'paita', count: 1 },
+    ],
+  },
+  {
+    id: 'tieto',
+    sarja: 'kisat',
+    plan: [
+      { mode: 'lahin', count: 3 },
+      { mode: 'tasovisa', count: 5 },
+      { mode: 'kartta', count: 3 },
+      { mode: 'suurennus', count: 3 },
+      { mode: 'kummitus', count: 5 },
+    ],
+  },
   // Pienimmätkin pärjäävät itse: kuvia, piirtämistä ja näyttelemistä, ei kirjoittamista (mittarin vihjeen voi sanoa ääneen)
   {
     id: 'pikkuvaki',
+    sarja: 'kisat',
     plan: [
       { mode: 'harakka', count: 2 },
       { mode: 'sanaton', count: 4 },
@@ -164,10 +161,10 @@ export const PITUUDET: Record<ModeId, [number, number, number]> = {
   aalto: [1, 2, 4], kolme: [6, 9, 12],
 };
 
-/** Ihmissusi ei ole mukana arvonnassa, koska se tarvitsee vähintään kuusi laitetta. */
-/** Rauhalliset (tieto) ja vauhdikkaat (luovat, yhteiset) pelit vuorottelevat arvotussa illassa. */
-const TIETOPELIT: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'potypuhe', 'samavihje', 'peitesanat'];
-const LUOVAT: ModeId[] = ['sanaton', 'sutkaus', 'huijari', 'mittari', 'paita', 'eniten', 'vakooja', 'puhelin', 'vaarataulu', 'pommi', 'aalto', 'kolme'];
+/** Arvonnassa ovat leirien kisat: niistä kertyy yhteinen tilanne koko illalle. */
+/** Rauhalliset (tieto) ja vauhdikkaat (luovat) pelit vuorottelevat arvotussa illassa. */
+const TIETOPELIT: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka'];
+const LUOVAT: ModeId[] = ['sanaton', 'sutkaus', 'huijari', 'mittari', 'paita', 'eniten'];
 
 /** Arpoo annetun määrän eri leiripelejä normaalin pituisina. Kummitusmökki on viimeisenä, jos pelejä on vähintään neljä. */
 export function arvoPelit(maara: number, seed: number): PlanItem[] {

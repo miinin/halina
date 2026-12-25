@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { arvoPelit, DEFAULT_COUNTS, MODES, PELIRYHMAT, PITUUDET, PLAN_TEMPLATES, type ModeId, type PlanItem, type Team } from '@halina/engine';
+import { arvoPelit, DEFAULT_COUNTS, MODES, onLeiriton, PELIRYHMAT, PITUUDET, PLAN_TEMPLATES, SARJAT, sarjanPelit, type ModeId, type PlanItem, type Sarja, type Team } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nuoli } from '../leiri/osat.tsx';
@@ -86,13 +86,20 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
     muuta(p);
   };
   const kaikki = plan.length > 0 && [0, 1, 2].find((k) => plan.every((x) => x.count === PITUUDET[x.mode][k]));
-  const [tapa, setTapa] = useState<'yksi' | 'kokoelma'>(() => (plan.length > 1 ? 'kokoelma' : 'yksi'));
+  const yksi = plan.length === 1 ? plan[0] : null;
+  const sarja: Sarja = yksi && !onLeiriton(yksi.mode) ? 'kisat' : 'uudet';
+  const [tapa, setTapa] = useState<Sarja | 'kokoelma'>(() => (plan.length > 1 ? 'kokoelma' : sarja));
   // kun ohjelma vaihtuu muualla (vetäjän puhelin tai iso näyttö) usean pelin kokoelmaksi, näytetään se
   const monta = plan.length > 1;
   useEffect(() => {
     if (monta) setTapa('kokoelma');
   }, [monta]);
-  const yksi = plan.length === 1 ? plan[0] : null;
+  // samoin välilehti seuraa muualla valittua peliä
+  const valittu = yksi?.mode;
+  useEffect(() => {
+    if (valittu) setTapa(sarja);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valittu]);
   const valitse = (m: ModeId) => muuta([{ mode: m, count: yksi?.mode === m ? yksi.count : DEFAULT_COUNTS[m] }]);
   const Siru = ({ nimi: n, p, poista }: { nimi: string; p: PlanItem[]; poista?: () => void }) => (
     <span className={`inline-flex items-center rounded-xl ${sama(p) ? 'bg-accent text-ink' : 'bg-white/10'}`}>
@@ -104,16 +111,16 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
   );
 
   const valilehdet = (
-    <div role="tablist" aria-label={t.host.plan} className="grid grid-cols-2 gap-1 rounded-xl bg-white/6 p-1">
-      {(['yksi', 'kokoelma'] as const).map((x) => (
-        <button key={x} type="button" role="tab" aria-selected={tapa === x} onClick={() => setTapa(x)} className={`rounded-lg px-3 py-2.5 text-lg font-bold ${tapa === x ? 'bg-paperi text-muste' : 'text-white/80 hover:bg-white/10'}`}>
-          {x === 'yksi' ? t.host.yksiPeli : t.host.kokoelmalla}
+    <div role="tablist" aria-label={t.host.plan} className="grid grid-cols-3 gap-1 rounded-xl bg-white/6 p-1">
+      {([...SARJAT, 'kokoelma'] as const).map((x) => (
+        <button key={x} type="button" role="tab" aria-selected={tapa === x} onClick={() => setTapa(x)} className={`rounded-lg px-1.5 py-2.5 leading-tight font-bold @lg:text-lg ${tapa !== x ? 'text-white/80 hover:bg-white/10' : x === 'uudet' ? 'bg-accent text-muste' : 'bg-paperi text-muste'}`}>
+          {x === 'kokoelma' ? t.host.kokoelmalla : t.sarjat[x].nimi}
         </button>
       ))}
     </div>
   );
 
-  if (tapa === 'yksi') {
+  if (tapa !== 'kokoelma') {
     const kortti = (m: ModeId) => {
       const on = yksi?.mode === m;
       const tooFew = on && pelaajia !== undefined && pelaajia < MODES[m].minPlayers;
@@ -142,10 +149,10 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
       );
     };
     return (
-      <div className="flex flex-col gap-4">
+      <div className="@container flex flex-col gap-4">
         {valilehdet}
-        {!yksi && <p className="text-white/80">{t.host.yksiVihje}</p>}
-        {PELIRYHMAT.map((r) => (
+        <p className="text-white/85"><b className="text-white">{t.host.peliaKpl(sarjanPelit(tapa).length)}</b> {t.sarjat[tapa].kuvaus}{!yksi && ` ${t.host.yksiVihje}`}</p>
+        {PELIRYHMAT.filter((r) => r.sarja === tapa).map((r) => (
           <section key={r.id} aria-label={t.ryhmat[r.id]} className="flex flex-col gap-2">
             <Ryhmaotsikko>{t.ryhmat[r.id]}</Ryhmaotsikko>
             <ul className="grid grid-flow-dense grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">{r.pelit.map(kortti)}</ul>
@@ -156,13 +163,15 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="@container flex flex-col gap-4">
       {valilehdet}
       <div>
-        <h3 className="mb-2 text-sm font-bold tracking-wide text-white/70 uppercase">{t.host.collections}</h3>
-        <div className="flex flex-wrap gap-2">
-          {PLAN_TEMPLATES.map((x) => <Siru key={x.id} nimi={t.templates[x.id]} p={x.plan} />)}
-        </div>
+        {SARJAT.map((s) => (
+          <div key={s} className="mb-3">
+            <h3 className="mb-2 font-extrabold text-accent">{t.sarjat[s].nimi}</h3>
+            <div className="flex flex-wrap gap-2">{PLAN_TEMPLATES.filter((x) => x.sarja === s).map((x) => <Siru key={x.id} nimi={t.templates[x.id]} p={x.plan} />)}</div>
+          </div>
+        ))}
       </div>
       {omat.length > 0 && (
         <div>
@@ -227,7 +236,7 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
       </div>
       {lisaa && (
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
-          {PELIRYHMAT.flatMap((r) => [<Ryhmaotsikko key={r.id}>{t.ryhmat[r.id]}</Ryhmaotsikko>, ...r.pelit.map((m) => (
+          {PELIRYHMAT.flatMap((r) => [<Ryhmaotsikko key={r.id}>{t.sarjat[r.sarja].nimi}: {t.ryhmat[r.id].toLocaleLowerCase('fi')}</Ryhmaotsikko>, ...r.pelit.map((m) => (
             <button key={m} type="button" onClick={() => muuta([...plan, { mode: m, count: DEFAULT_COUNTS[m] }])} className="flex items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5 text-left hover:bg-white/16">
               <Merkki m={m} />
               <span className="min-w-0 leading-tight">

@@ -140,6 +140,9 @@ h2 {
 .lippu { transform-origin: left center; animation: lippu 2.8s ease-in-out infinite alternate; }
 .staattinen * { animation: none !important; }
 .himmennys { transition: opacity 0.6s; }
+/* Vakoojan kuvanauha: nauha on kahteen kertaan, joten puolivälissä alku näkyy samassa kohdassa ja liuku jatkuu saumatta */
+.kuvanauha { animation: kuvanauha 80s linear infinite; will-change: transform; }
+@keyframes kuvanauha { to { transform: translateX(-50%); } }
 @keyframes tuike { 50% { opacity: 0.1; } }
 @keyframes karpanen { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 50% { transform: translate(34px, -46px); } 70% { opacity: 0.8; } }
 @keyframes pilvet { from { transform: translateX(-40px); } to { transform: translateX(70px); } }

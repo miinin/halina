@@ -30,6 +30,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta', async ({ browser }) => {
 
   // oletuksena valitaan yksi peli ja sen kierrosmäärä
   await expect(veera.getByRole('button', { name: 'Valitse peli' })).toBeDisabled();
+  await veera.getByRole('tab', { name: 'Leirien kisat' }).click({ timeout: 10_000 });
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
   await expect(veera.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
   await veera.getByRole('button', { name: 'Enemmän kierroksia' }).click({ timeout: 10_000 });

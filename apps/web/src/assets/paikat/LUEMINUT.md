@@ -8,7 +8,8 @@ Peli käyttää tämän kansion kuvia. Puuttuvan kuvan tilalla näkyy siluetti, 
 3. Julkaise muutos.
 
 - Muoto: pystykuva 3:4
-- Skripti leikkaa pois ylälaidan nimibannerin (ylin viidennes), ja peli kirjoittaa nimen kuvan alle. Näin kuva täyttää ruudun mahdollisimman hyvin.
+- Kuva näkyy pelissä kokonaan, joten paikan nimi luetaan kuvaan piirretystä kyltistä. Skripti poistaa vain valkoisen reunuksen.
+- Kyltin ylimääräisen sanan voi peittää lisäämällä sen alueen skriptin `PEITA`-taulukkoon.
 - Repo on julkinen: käytä vain kuvia, jotka saa julkaista
 
 | Tiedosto | Paikka |

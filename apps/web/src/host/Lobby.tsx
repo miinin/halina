@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, korjaaOhjelma, MODES, vainYksinpeleja, type Level, type PlanItem } from '@halina/engine';
+import { isSuspicious, korjaaOhjelma, MODES, tarvitseeLeirit, type Level, type PlanItem } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
@@ -78,8 +78,8 @@ export function Lobby({
   const pelaajat = players.map(([, p]) => p);
   const leirit = pelaavat(ctrl.joukkueet, pelaajat);
   const puuttuu = tasotta(ctrl.joukkueet, pelaajat);
-  // yksinpelissä leireillä ei ole väliä
-  const yksin = vainYksinpeleja(plan);
+  // uusissa peleissä leireillä ei ole väliä (paitsi Peitesanoissa, jossa niistä tulee kaksi puolta)
+  const yksin = plan.length > 0 && !plan.some((x) => tarvitseeLeirit(x.mode));
   const vahintaan = yksin ? Math.max(...plan.map((x) => MODES[x.mode].minPlayers)) : MIN_TO_START;
   const voiko = n >= vahintaan && plan.length > 0 && (yksin || (leirit.length > 1 && puuttuu.length === 0));
   const nappi =

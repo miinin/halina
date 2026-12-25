@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Host ja neljä laitetta pelaavat kaikki leiripelit (valmis Leiri-ilta) läpi. Laitteet käyttävät oikeaa käyttöliittymää:
+ * Host ja neljä laitetta pelaavat kaikki pelit läpi: leirien kisat (Leiri-ilta) ja uudet pelit (Kaikki uudet). Laitteet käyttävät oikeaa käyttöliittymää:
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
-/** Leiri-illan 22 pelistä Mökin ihmissusi jää pois, koska se tarvitsee kuusi laitetta */
-const PELEJA = 21;
+/** Uusista Mökin ihmissusi (viimeinen) jää pois, koska se tarvitsee kuusi laitetta */
+const ILLAT = [{ kokoelma: 'Leiri-ilta', peleja: 12, ohitetut: [] as number[] }, { kokoelma: 'Kaikki uudet', peleja: 9, ohitetut: [9] }];
 const LAITTEET = [['Anni+Eetu', 'Keltaiset'], ['Onni', 'Keltaiset'], ['Isä', 'Turkoosit'], ['Äiti', 'Pinkit']] as const;
 
 async function vastaa(p: Page, n: number) {
@@ -33,14 +33,14 @@ async function vastaa(p: Page, n: number) {
   }
   const kartta = p.locator('main svg.cursor-crosshair');
   if (await kartta.count()) await kartta.click({ timeout: 800, position: { x: 90, y: 60 } });
-  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Tämä paita|Luettu|valmis|Valmis$|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi/ });
+  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Tämä paita|Luettu|valmis|Valmis$|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
   if (await lukitse.count()) return void (await lukitse.first().click({ timeout: 800 }));
   const napit = p.locator('main button:not([disabled])').filter({ hasNotText: /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ });
   const k = await napit.count();
   if (k) await napit.nth(Math.floor(Math.random() * k)).click({ timeout: 800 });
 }
 
-test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => {
+for (const { kokoelma, peleja, ohitetut } of ILLAT) test(`${kokoelma} pelataan neljällä laitteella`, async ({ browser }) => {
   test.setTimeout(900_000);
   const errors: string[] = [];
   const host = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
@@ -69,14 +69,14 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
   await anni.getByRole('button', { name: 'Olemme lapsia' }).click({ timeout: 10_000 });
   await isa.getByRole('button', { name: 'Olemme aikuisia' }).click({ timeout: 10_000 });
   await host.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
-  await host.getByRole('button', { name: /^Leiri-ilta/ }).click({ timeout: 10_000 });
+  await host.getByRole('button', { name: new RegExp(`^${kokoelma}`) }).click({ timeout: 10_000 });
   await expect(host.getByRole('button', { name: /Pinkit: valitkaa ensin/ })).toBeDisabled();
   await aiti.getByRole('button', { name: 'Olemme aikuisia' }).click({ timeout: 10_000 });
   await expect(host.locator('span', { hasText: /^Tontut$/ })).toBeVisible();
   for (const kentta of await host.getByLabel('Kierroksia').all()) await kentta.fill('1');
   // Sanattomassa toinen kierros on piirroskierros
-  await host.getByLabel('Kierroksia').nth(3).fill('2');
-  await host.getByLabel('Sanoja').fill('2');
+  if (kokoelma === 'Leiri-ilta') await host.getByLabel('Kierroksia').nth(2).fill('2');
+  else await host.getByLabel('Sanoja').fill('2');
   await host.getByRole('button', { name: 'Aloita peli' }).click({ timeout: 10_000 });
 
   const nahdyt = new Set<string>();
@@ -112,10 +112,10 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
       await host.getByRole('button', { name: 'Jatka', exact: true }).or(host.getByRole('button', { name: 'Ohita' })).first().click({ timeout: 2000 }).catch(() => {});
     } else await host.waitForTimeout(100);
   }
-  await expect(host.getByRole('heading', { name: /voittavat!/ })).toBeVisible();
-  expect(nahdyt.size).toBe(PELEJA);
-  expect(salaiset.size).toBeGreaterThan(0);
-  expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([20]);
-  for (const p of laitteet) await expect(p.getByText(/(Tontut|Turkoosit|Pinkit): \d\./)).toBeVisible();
+  await expect(host.getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!/ })).toBeVisible();
+  expect(nahdyt.size).toBe(peleja);
+  if (kokoelma === 'Leiri-ilta') expect(salaiset.size).toBeGreaterThan(0);
+  expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual(ohitetut);
+  for (const p of laitteet) await expect(p.getByText(kokoelma === 'Leiri-ilta' ? /(Tontut|Turkoosit|Pinkit): \d\./ : /(Anni\+Eetu|Onni|Isä|Äiti): \d\./)).toBeVisible();
   expect(errors).toEqual([]);
 });

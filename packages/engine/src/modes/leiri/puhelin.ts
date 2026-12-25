@@ -1,7 +1,7 @@
 import type { GameMode, PiirraItem, RoundContext, Uid } from '../../types.ts';
-import { aani, botinAani, laskeAanet, siisti } from './luovat.ts';
+import { laskeAanet, siisti } from './luovat.ts';
 import { bottiPiirros, onPiirros } from './piirros.ts';
-import { bottiavain, hylkaa, hyvaksy, laitteet, mukana, muotoile, pisteet, tulosrivit, vaihe, type LeiriTulos } from './yhteiset.ts';
+import { botinOmaAani, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, muotoile, omaAani, omatKohdat, pisteet, vaihe } from './yhteiset.ts';
 
 /**
  * Rikkinäinen puhelin: jokainen aloittaa ketjun lauseella, seuraava piirtää sen, seuraava kuvailee piirroksen
@@ -31,19 +31,10 @@ interface PuhelinState {
   /** näytettävä ketju */
   e: number;
   aanet: Record<string, Uid[]>;
-  tulos: LeiriTulos[];
-}
-
-/** Leirit lomittain, jotta piirros siirtyy mahdollisimman usein toiseen leiriin. */
-function lomita(ctx: RoundContext): Uid[] {
-  const jonot = ctx.rng.shuffle(mukana(ctx)).map((t) => ctx.rng.shuffle(laitteet(ctx, t.id)));
-  const out: Uid[] = [];
-  for (let k = 0; jonot.some((j) => j.length > k); k++) for (const j of jonot) if (j[k]) out.push(j[k]);
-  return out;
 }
 
 /** Äänestettävät kohdat: kaikki paitsi ketjun aloittanut lause. */
-const kohdat = (ctx: RoundContext, ketju: Linkki[]) => ketju.map((l, i) => ({ id: String(i), teams: [ctx.players[l.uid]?.team ?? ''] })).slice(1);
+const kohdat = (ketju: Linkki[]) => ketju.map((l, i) => ({ id: String(i), uids: [l.uid] })).slice(1);
 
 export const puhelin: GameMode<PuhelinState> = {
   id: 'puhelin',
@@ -54,13 +45,13 @@ export const puhelin: GameMode<PuhelinState> = {
     const kaytetty = new Set(ctx.stats.kortit ?? []);
     return {
       pool: ((ctx.questions.items ?? []) as PiirraItem[]).filter((x) => !kaytetty.has(x.id)),
-      i: -1, n: ctx.count, stage: 'start', jono: [], ketjut: [], askel: 0, pituus: 0, e: 0, aanet: {}, tulos: [],
+      i: -1, n: ctx.count, stage: 'start', jono: [], ketjut: [], askel: 0, pituus: 0, e: 0, aanet: {},
     };
   },
   nextPhase(s, ctx) {
     if (s.stage === 'esitys') {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-puhelin-reveal', index: s.e, total: s.ketjut.length, ketju: s.ketjut[s.e], aanet: s.aanet, tulos: s.tulos });
+      return vaihe('reveal', { kind: 'l-puhelin-reveal', index: s.e, total: s.ketjut.length, ketju: s.ketjut[s.e], aanet: s.aanet });
     }
     if (s.stage === 'ketju' && ++s.askel < s.pituus) {
       const piirra = s.askel % 2 === 1;
@@ -78,16 +69,14 @@ export const puhelin: GameMode<PuhelinState> = {
       if (++s.e < s.ketjut.length) {
         s.stage = 'esitys';
         s.aanet = {};
-        s.tulos = tulosrivit(ctx, {});
         const ketju = s.ketjut[s.e];
-        const o = kohdat(ctx, ketju);
+        const o = kohdat(ketju);
         // tekijät paljastuvat vasta äänestyksen jälkeen
-        const audience = s.jono.filter((u) => ctx.players[u] && o.some((x) => !x.teams.includes(ctx.players[u].team ?? '')));
-        const secrets = Object.fromEntries(audience.map((u) => [u, { omat: o.filter((x) => x.teams.includes(ctx.players[u].team!)).map((x) => x.id) }]));
-        return vaihe('vote', { kind: 'l-puhelin-esitys', index: s.e, total: s.ketjut.length, ketju: ketju.map(({ laji, arvo }) => ({ laji, arvo })) }, { input: 'choice', audience, secrets });
+        const audience = s.jono.filter((u) => ctx.players[u] && o.some((x) => !x.uids.includes(u)));
+        return vaihe('vote', { kind: 'l-puhelin-esitys', index: s.e, total: s.ketjut.length, ketju: ketju.map(({ laji, arvo }) => ({ laji, arvo })) }, { input: 'choice', audience, secrets: omatKohdat(ctx, o) });
       }
     }
-    s.jono = lomita(ctx);
+    s.jono = ctx.rng.shuffle(kaikkiLaitteet(ctx));
     if (++s.i >= s.n || s.jono.length < 3) return 'round-end';
     s.stage = 'ketju';
     s.askel = 0;
@@ -102,23 +91,21 @@ export const puhelin: GameMode<PuhelinState> = {
     );
     return vaihe('write', { kind: 'l-puhelin-lause', askel: 0, pituus: s.pituus }, { input: 'text', audience: s.jono, secrets });
   },
-  validateInput(s, phase, raw, p, ctx) {
+  validateInput(s, phase, raw, p) {
     if (phase.input === 'draw') return onPiirros(raw) ? hyvaksy(raw) : hylkaa('invalid');
     if (phase.input === 'text') return siisti(raw, 60);
-    return phase.input === 'choice' ? aani(kohdat(ctx, s.ketjut[s.e]), raw, ctx, p.uid) : hylkaa('no-input');
+    return phase.input === 'choice' ? omaAani(kohdat(s.ketjut[s.e]), raw, p.uid) : hylkaa('no-input');
   },
   resolve(s, phase, inputs, ctx) {
     if (phase.name === 'vote') {
       s.aanet = laskeAanet(inputs);
       const kaikki = Object.values(s.aanet).flat();
-      const deltas: Record<string, number> = {};
-      for (const o of kohdat(ctx, s.ketjut[s.e])) {
-        const [t] = o.teams;
-        const voisivat = kaikki.filter((u) => ctx.players[u]?.team !== t);
-        if (voisivat.length) deltas[t] = (deltas[t] ?? 0) + pisteet((s.aanet[o.id]?.length ?? 0) / voisivat.length, KETJU_PISTEET);
+      const deltas: Record<Uid, number> = {};
+      for (const { id, uids: [u] } of kohdat(s.ketjut[s.e])) {
+        const voisivat = kaikki.filter((x) => x !== u).length;
+        deltas[u] = voisivat ? pisteet((s.aanet[id]?.length ?? 0) / voisivat, KETJU_PISTEET) : 0;
       }
-      s.tulos = tulosrivit(ctx, deltas);
-      return { deltas: {}, teamDeltas: deltas };
+      return { deltas };
     }
     if (phase.name === 'write' || phase.name === 'draw') {
       s.ketjut.forEach((ketju, c) => {
@@ -139,6 +126,6 @@ export const puhelin: GameMode<PuhelinState> = {
   answerKey: bottiavain((s, p, u, ctx) => {
     if (p.input === 'draw') return bottiPiirros(ctx.rng);
     if (p.input === 'text') return ctx.rng.pick((p.secrets?.[u]?.palat as string[] | undefined) ?? ['Iloinen otus kävelyllä', 'Lehmä juhlapuvussa', 'Hassu koira', 'Sarvipää lomalla']);
-    return botinAani(kohdat(ctx, s.ketjut[s.e]), ctx, u);
+    return botinOmaAani(kohdat(s.ketjut[s.e]), ctx, u);
   }),
 };

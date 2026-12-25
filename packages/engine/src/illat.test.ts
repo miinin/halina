@@ -5,16 +5,20 @@ import { loppuun, pack, pelaajat, peli } from './testiapu.ts';
 /** Kokonaiset illat ovat raskaita: omassa tiedostossa ne ajetaan muiden testien rinnalla. */
 describe('kokonaiset illat', () => {
   it('valmiit illat pelataan kokonaan', () => {
-    for (const t of PLAN_TEMPLATES.filter((x) => x.id.startsWith('leirit'))) {
+    for (const t of PLAN_TEMPLATES) {
       const { g } = loppuun(peli(t.plan));
       expect(g.skipped).toEqual([]);
+      if (t.sarja === 'uudet') {
+        expect(g.phase!.view).not.toHaveProperty('teams');
+        continue;
+      }
       expect(teamRanking(g)).toHaveLength(3);
       expect(teamRanking(g)[0].rank).toBe(1);
     }
   });
 
   it('peräkkäiset illat eivät toista tehtäviä ennen kuin ne loppuvat', () => {
-    const plan = PLAN_TEMPLATES.find((t) => t.id === 'leirit')!.plan;
+    const plan = PLAN_TEMPLATES.filter((t) => t.id === 'leirit' || t.id === 'uudet').flatMap((t) => t.plan);
     let nahdyt: string[] = [];
     for (let ilta = 1; ilta <= 20; ilta++) {
       const { g } = loppuun(createGame({ seed: ilta, plan, pack, players: pelaajat(), nahdyt }));

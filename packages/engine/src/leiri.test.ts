@@ -4,7 +4,7 @@ import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { leiriPerus } from '../../content/src/packs/leiri.ts';
 import { asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 import {
-  advance, answerKey, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
+  advance, answerKey, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, sarjanPelit, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
   teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
 
@@ -22,7 +22,7 @@ describe('leiripelit', () => {
       // poikkeukset: Suurennuslasin kuva loittonee ajassa, pommi tikittää ja Kolmessa kierroksessa selitetään aikaa vastaan
       const ajassa = ['l-suurennus', 'l-pommi-purku', 'l-kolme-selita'];
       for (const x of nahty) if (x.phase?.input && !ajassa.includes(String(x.phase.view.kind))) expect(x.phase.durationMs).toBe(0);
-      expect(Object.values({ ...g.teamScores, ...g.omat }).some((n) => n > 0)).toBe(true);
+      expect([...Object.values({ ...g.teamScores, ...g.omat }), ...(g.yhteiset ?? []).map((x) => x.max)].some((n) => n > 0)).toBe(true);
     }
   });
 
@@ -290,8 +290,9 @@ describe('pisteet ja säännöt', () => {
     expect(g.phase!.view.arvaajat).toEqual(Object.keys(g.players).sort());
   });
 
-  it('leiri-ilta sisältää kaikki leiripelit täsmälleen kerran', () => {
-    expect(PLAN_TEMPLATES.find((t) => t.id === 'leirit')!.plan.map((p) => p.mode).sort()).toEqual([...LEIRIPELIT].sort());
+  it('leiri-ilta ja uudet pelit sisältävät sarjansa kaikki pelit kerran, eikä yksikään kokoelma sekoita sarjoja', () => {
+    for (const [id, sarja] of [['leirit', 'kisat'], ['uudet', 'uudet']] as const) expect(PLAN_TEMPLATES.find((t) => t.id === id)!.plan.map((p) => p.mode).sort()).toEqual([...sarjanPelit(sarja)].sort());
+    for (const x of PLAN_TEMPLATES) for (const p of x.plan) expect(sarjanPelit(x.sarja), x.id).toContain(p.mode);
   });
 
   it('kuka meistä: saman laitteen henkilöt ovat erikseen, enemmistön kanssa äänestäneet saavat pisteet', () => {
