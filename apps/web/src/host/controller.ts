@@ -24,6 +24,7 @@ import {
   type Team,
   type Uid,
 } from '@halina/engine';
+import { BUILTIN_PACKS } from '@halina/content';
 import { serverClock } from '../lib/hooks.ts';
 import { NIMI_MAX, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { ehdota, luePlan } from '../lib/ohjelma.ts';
@@ -167,9 +168,11 @@ export class HostController implements HostLike {
     if (!hostOnly.exists()) return null;
     const c = new HostController(db, uid, code);
     const json = hostOnly.child('gameJson').val() as string | null;
-    const packJson = hostOnly.child('packJson').val() as string | null;
-    if (json) c.game = JSON.parse(json);
-    if (packJson) c.pack = JSON.parse(packJson);
+    if (json) {
+      c.game = JSON.parse(json);
+      // paketti on jo tällä sivulla: sitä (yli 600 kt) ei kierrätetä verkon kautta, koska se hidastaisi joka aloitusta
+      c.pack = BUILTIN_PACKS[0];
+    }
     c.state = state.val();
     c.attach();
     // kesken jääneessä illassa on peli, joka on sittemmin poistettu: jatketaan aulasta
@@ -594,7 +597,6 @@ export class HostController implements HostLike {
     this.game = createGame({ seed, plan, pack, players, speed, joulu: opts.joulu, miinin: opts.miinin, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     this.joulu = !!opts.joulu;
     this.miinin = !!opts.miinin;
-    await set(ref(this.db, `${paths.hostOnly(this.code)}/packJson`), JSON.stringify(pack));
     await this.next();
   }
 
