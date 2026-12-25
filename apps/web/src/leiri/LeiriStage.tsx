@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { suurennusPisteet, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow } from '@halina/engine';
+import { onLeiriton, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow, type Yhteistulos } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
@@ -12,7 +12,9 @@ import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Mittari, Nasta, Pai
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
 export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aika?: C['aika'] }) {
-  const c: C = { v: view, g: game, leirit: leiritOf(game.teams), aika };
+  // leirittömissä peleissä nimet ovat kaikilla samanvärisiä: leirit eivät vaikuta mihinkään
+  const mode = game.plan[game.roundIndex]?.mode;
+  const c: C = { v: view, g: game, leirit: mode && !tarvitseeLeirit(mode) ? {} : leiritOf(game.teams), aika };
   // koko ruudun kuvat: ei reunoja, ja pisteet näkyvät ylälaidan palkissa
   if (onTaysi(view)) return <UudetNakyma {...c} />;
   return (
@@ -21,6 +23,26 @@ export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aik
         <Nakyma {...c} />
       </div>
       {view.tulos && <Tulokset {...c} />}
+      {view.saivat && mode && onLeiriton(mode) && <Saivat {...c} />}
+    </div>
+  );
+}
+
+/** Leirittömän pelin tulosrivi: saman verran saaneet yhdessä, eniten saaneet ensin. */
+function Saivat({ v, g }: C) {
+  const saivat = Object.entries(v.saivat as Record<string, number>).filter(([u]) => g.players[u]);
+  const summat = [...new Set(saivat.map(([, n]) => n))].filter((n) => n > 0).sort((a, b) => b - a);
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2 @3xl:gap-3">
+      {summat.map((n, i) => (
+        <Pop key={n} delay={0.4 + i * 0.15} className="flex">
+          <span className="flex items-center gap-3 rounded-2xl bg-black/50 px-4 py-1.5 text-base font-bold @3xl:text-xl">
+            <span className="font-display text-xl font-extrabold text-accent @3xl:text-3xl">+{n}</span>
+            {saivat.filter(([, x]) => x === n).map(([u]) => g.players[u].name).join(', ')}
+          </span>
+        </Pop>
+      ))}
+      {!summat.length && <span className="rounded-2xl bg-black/50 px-4 py-1.5 text-lg font-bold">Kukaan ei saanut pisteitä.</span>}
     </div>
   );
 }
@@ -591,9 +613,33 @@ export function LeiriIntro({ mode, round, total }: { mode: LeiriModeId; round: n
 
 // ---------- tilanne ja loppu ----------
 
-/** Leirien lippusalot: mitä enemmän pisteitä, sitä korkeammalle lippu nousee. */
-/** Yksinpelin tulokset: jokainen pelaaja omana rivinään. */
-export function HenkiloTilanne({ rows, peli, next, loppu = false }: { rows: HenkiloRow[]; peli?: string; next?: string; loppu?: boolean }) {
+/** Yhteispelin tulos: montako onnistui. */
+const YhteisRivi = ({ x, iso = false }: { x: Yhteistulos; iso?: boolean }) => (
+  <Pop className="flex">
+    <div className={`kortti flex items-center ${iso ? 'gap-8 px-10 py-6' : 'gap-4 px-5 py-2'}`}>
+      <Ikoni n={TEEMAT[x.mode].merkki} className={iso ? 'h-24 w-24 @3xl:h-36 @3xl:w-36' : 'h-10 w-10'} />
+      <div>
+        <div className={`font-extrabold ${iso ? 'text-xl @3xl:text-3xl' : 'text-lg'}`}>{t.yhteistulos[x.mode as keyof typeof t.yhteistulos]}</div>
+        <div className={`font-display leading-none font-extrabold tabular-nums ${iso ? 'text-6xl @3xl:text-8xl' : 'text-2xl'}`}>{x.n}/{x.max}</div>
+      </div>
+    </div>
+  </Pop>
+);
+
+/** Yhteispeli: ei järjestystä, vaan kaikkien yhteinen tulos. */
+export function YhteisTilanne({ rows, peli, next, loppu = false }: { rows: Yhteistulos[]; peli?: string; next?: string; loppu?: boolean }) {
+  return (
+    <div className="relative flex flex-1 flex-col items-center justify-center gap-8 pt-2">
+      {loppu && rows.some((x) => x.n > 0) && <Ilotulitus varit={['#ffb931', '#58cbe0', '#fff1c4']} koko={1.6} />}
+      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? (rows.every((x) => x.n === x.max) ? 'Täydellinen yhteispeli!' : 'Hyvin pelattu yhdessä!') : `${peli}: yhteinen tulos`}</h1>
+      <div className="flex flex-wrap justify-center gap-5">{rows.map((x, i) => <YhteisRivi key={i} x={x} iso={rows.length < 3} />)}</div>
+      {next && <Pilleri>Seuraavaksi: {next}</Pilleri>}
+    </div>
+  );
+}
+
+/** Omat pisteet: jokainen pelaaja omana rivinään. */
+export function HenkiloTilanne({ rows, yhteiset = [], peli, next, loppu = false }: { rows: HenkiloRow[]; /** illan yhteispelit */ yhteiset?: Yhteistulos[]; peli?: string; next?: string; loppu?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.score));
   const voittajat = rows.filter((r) => r.rank === 1 && r.score > 0);
   const nimet = voittajat.map((r) => r.name);
@@ -620,11 +666,13 @@ export function HenkiloTilanne({ rows, peli, next, loppu = false }: { rows: Henk
           </Pop>
         ))}
       </div>
+      {yhteiset.length > 0 && <div className="flex flex-wrap items-center justify-center gap-3">{yhteiset.map((x, i) => <YhteisRivi key={i} x={x} />)}</div>}
       {next && <div className="flex justify-center"><Pilleri>Seuraavaksi: {next}</Pilleri></div>}
     </div>
   );
 }
 
+/** Leirien lippusalot: mitä enemmän pisteitä, sitä korkeammalle lippu nousee. */
 export function LeiriTilanne({ rows, next, loppu = false }: { rows: TeamRow[]; next?: string; loppu?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.score));
   // kolme leiriä vierekkäin väljästi; useampi mahtuu samalle riville kapeampina

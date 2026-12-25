@@ -6,17 +6,22 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 
 **Pelit** (leirit valitaan värin mukaan, nimetään itse ja merkitään lapsiksi tai aikuisiksi; lasten leireillä on helpotukset. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa, Pommissa ja Kolmessa kierroksessa):
 
-- Joukkue- ja yhteispelit: Peitesanat, Kolme kierrosta, Samalla aallolla, Sama vihje ja Pommi saunassa
-- Huijaa ja paljasta: Vakooja mökissä, Pötypuhetta, Huijari joukossa ja Mökin ihmissusi (vähintään 6 laitetta)
-- Piirrä ja esitä: Rikkinäinen puhelin, Väärä taulu, Sanaton (näyttely- ja piirroskierrokset vuorotellen) ja Paitapaja
-- Omat jutut: Saunamittari, Kuka meistä? ja Heitto
+*Uudet pelit* (ei leiripisteitä: jokainen kerää omat pisteensä, tai tulos on kaikkien yhteinen)
+
+- Huijaa ja paljasta: Vakooja mökissä, Mökin ihmissusi (vähintään 6 laitetta), Pötypuhetta ja Väärä taulu
+- Kaikki samalla puolella: Pommi saunassa, Sama vihje ja Kolme kierrosta
+- Sanoja ja piirroksia: Rikkinäinen puhelin, Samalla aallolla ja Peitesanat (leirit muodostavat kaksi puolta)
+
+*Leirien kisat* (leirit keräävät yhteisiä pisteitä)
+
+- Esitä, keksi ja äänestä: Saunamittari, Kuka meistä?, Heitto, Sanaton (näyttely- ja piirroskierrokset vuorotellen), Huijari joukossa ja Paitapaja
 - Tieto ja tarkkuus: Lähimmäs, Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla ja Kummitusmökki
 
 **Miinin-paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/miinin.ts`.
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
 **Ääneen lukeminen:** koneääni lukee kysymykset ja halutessa pelien säännöt. Kytkimet ovat aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; isoa näyttöä voi ohjata myös suoraan.
-**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: Leiri-ilta (kaikki leiripelit), Lyhyt leiri-ilta, Omat jutut, Naurupaketti, Tietäjien ilta, Taiteilijoiden ilta, Joukkuepelien ilta, Uudet pelit ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
+**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: uusista peleistä Kaikki uudet, Huijarien ilta ja Yhteispelien ilta, leirien kisoista Leiri-ilta (kaikki kisat), Lyhyt leiri-ilta, Omat jutut, Naurupaketti, Tietäjien ilta ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
 

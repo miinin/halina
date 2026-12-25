@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { LEIRIPELIT, PELIRYHMAT, PITUUDET, PLAN_TEMPLATES, type Level, type ModeId, type PlanItem, type Team } from '@halina/engine';
+import { LEIRIPELIT, PELIRYHMAT, PITUUDET, PLAN_TEMPLATES, SARJAT, type Level, type ModeId, type PlanItem, type Team } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
@@ -35,6 +35,7 @@ const JOUKKUEET: Joukkueet = Object.fromEntries(MUKANA.map((x) => [x.id, { nimi:
 const LEIRIT: Team[] = MUKANA.map((x) => joukkue(x.id, JOUKKUEET));
 const LAITTEET = MUKANA.flatMap((l) => l.laitteet.map((name, n) => ({ uid: `bot-${l.id}-${n + 1}`, name, team: l.id })));
 const MIININ_AVAIN = 'halina.miinin';
+const LEIRI_ILTA = PLAN_TEMPLATES.find((x) => x.id === 'leirit')!.plan;
 
 export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [peli, setPeli] = useState<{ ctrl: DemoController; id: string } | null>(null);
@@ -99,18 +100,22 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
               {t.kokeile.joulu}
             </label>
           </div>
-          <div>
-            <button type="button" onClick={() => aloita('ilta', PLAN_TEMPLATES[0].plan)} className="nappi rounded-2xl bg-accent px-6 py-4 text-lg font-extrabold text-muste">
-              {t.kokeile.koko(PLAN_TEMPLATES[0].plan.length)}
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => aloita('ilta', LEIRI_ILTA)} className="nappi rounded-2xl bg-accent px-6 py-4 text-lg font-extrabold text-muste">
+              {t.kokeile.koko(LEIRI_ILTA.length)}
             </button>
           </div>
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4 py-8 md:px-8">
-        {PELIRYHMAT.map((r) => (
-        <section key={r.id} aria-label={t.ryhmat[r.id]} className="mb-9">
-        <h2 className="mb-3 font-display text-2xl font-extrabold">{t.ryhmat[r.id]}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {SARJAT.map((s) => (
+        <section key={s} id={s} aria-label={t.sarjat[s].nimi} className={`mb-10 rounded-3xl p-4 md:p-6 ${s === 'uudet' ? 'bg-accent/10 ring-2 ring-accent' : 'bg-white/5'}`}>
+        <h2 className={`font-display text-3xl font-extrabold md:text-4xl ${s === 'uudet' ? 'text-accent' : ''}`}>{t.sarjat[s].nimi}</h2>
+        <p className="mt-1 mb-6 text-lg text-white/85">{t.sarjat[s].kuvaus}</p>
+        {PELIRYHMAT.filter((r) => r.sarja === s).map((r) => (
+        <section key={r.id} aria-label={t.ryhmat[r.id]} className="mt-6">
+        <h3 className="mb-3 text-xl font-extrabold">{t.ryhmat[r.id]}</h3>
+        <div className={`grid gap-4 sm:grid-cols-2 ${r.pelit.length % 4 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
           {r.pelit.map((m) => (
             <button key={m} type="button" data-peli={m} onClick={() => yksi(m)} className="peli group relative isolate flex min-h-60 flex-col justify-end overflow-hidden rounded-3xl p-5 text-left shadow-xl">
               <span className="staattinen absolute inset-0 -z-10 transition-transform duration-500 group-hover:scale-105"><Maisema id={m} aurinko={false} /></span>
@@ -122,6 +127,8 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
             </button>
           ))}
         </div>
+        </section>
+        ))}
         </section>
         ))}
         <OmaIlta onStart={(p) => aloita('oma', p)} />
@@ -248,7 +255,7 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
               </div>
             ))}
           </div>
-          <div className="mx-auto h-[min(700px,80dvh)] w-full max-w-[400px] overflow-hidden rounded-[2rem] border-8 border-[#05090a] bg-ink shadow-2xl">
+          <div className="mx-auto h-[min(700px,80dvh)] w-full max-w-[400px] [transform:translateZ(0)] overflow-hidden rounded-[2rem] border-8 border-[#05090a] bg-ink shadow-2xl">
             <div className="h-full overflow-y-auto" data-testid="puhelin">
               <PlayerScreen
                 key={uid}

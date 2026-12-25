@@ -38,7 +38,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
       }, s.input);
       await p.waitForTimeout(s.input ? 900 : 150);
     }
-    await expect(p.getByTestId('tv').getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!/ }), peli).toBeVisible();
+    await expect(p.getByTestId('tv').getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!|yhteispeli!|yhdessä!/ }), peli).toBeVisible();
     expect(await p.evaluate(() => (window as any).__leiri.game.skipped), peli).toEqual([]);
     await p.getByRole('button', { name: '← Kaikki pelit' }).click();
     await expect(p.locator('[data-peli]').first()).toBeVisible();
@@ -65,6 +65,7 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   // ääneen lukemisen kytkimet näkyvät heti, ennen kuin peliä on valittu
   await expect(page.getByText(/^Ääneen lukeminen/)).toBeVisible();
   await expect(page.getByText('Koneääni lukee myös pelien säännöt')).toBeVisible();
+  await page.getByRole('tab', { name: 'Leirien kisat' }).click();
   await page.getByRole('button', { name: /^Sanaton/ }).click();
   const linkki = page.getByTestId('kokeile');
   await expect(linkki).toHaveAttribute('href', '/kokeile?peli=sanaton&kierroksia=4');

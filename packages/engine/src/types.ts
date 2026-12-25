@@ -313,6 +313,8 @@ export interface GameMode<S = any> {
   kesken?(s: S, phase: PhaseSpec, value: unknown): boolean;
   /** kierroksen lopun bonukset (esim. selviytymisbonus) */
   finish?(s: S, ctx: RoundContext): Resolution;
+  /** yhteispelin tulos kierroksen lopussa: kaikki voittavat tai häviävät yhdessä, eikä kukaan saa pisteitä */
+  yhteistulos?(s: S): { n: number; max: number };
   /** oikea vastaus nykyiseen vaiheeseen – vain hostOnly-puuhun (botit ja debug) */
   answerKey?(s: S, phase: PhaseSpec, ctx: RoundContext): unknown;
   /** hostin moderointi: piilota pelaajan vapaateksti. Palauttaa uuden näkymän, jos se muuttui. */

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { expectedResponders, onLeiripeli, onValmis, type LeiriModeId, type Player } from '@halina/engine';
+import { expectedResponders, onLeiripeli, onValmis, tarvitseeLeirit, type LeiriModeId, type Player } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { TimerBar } from '../components/ui.tsx';
 import { Laite, leiritOf } from '../leiri/osat.tsx';
 import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
-import { HenkiloTilanne, LeiriIntro, LeiriStage, LeiriTilanne } from '../leiri/LeiriStage.tsx';
+import { HenkiloTilanne, LeiriIntro, LeiriStage, LeiriTilanne, YhteisTilanne } from '../leiri/LeiriStage.tsx';
 import { onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
 import { ohjeetOn, speak } from '../lib/speech.ts';
 import type { HostLike as HostController } from './controller.ts';
@@ -56,7 +56,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
     <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
       {leiri && (
         <div className="absolute inset-0 -z-10 overflow-hidden">
-          <Maisema key={maisema} id={maisema} aurinko={!(intro && maisema !== 'leiri')} himmea={intro || view.teams || view.henkilot ? 0.12 : 0.46} />
+          <Maisema key={maisema} id={maisema} aurinko={!(intro && maisema !== 'leiri')} himmea={intro || view.teams || view.henkilot || view.yhteiset ? 0.12 : 0.46} />
         </div>
       )}
       <main data-taysi={taysi || undefined} className={`relative flex flex-1 flex-col ${taysi ? 'min-h-0 gap-1.5 px-1.5 pt-1.5 pb-[3.75rem]' : 'gap-4 px-8 pt-5 pb-24'}`}>
@@ -120,6 +120,8 @@ function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boo
   const expected = expectedResponders(g);
   const done = new Set(Object.entries(ctrl.inputs).filter(([uid, i]) => onValmis(g, uid, i.value)).map(([u]) => u));
   const kaikki = expected.length > 0 && expected.every((u) => done.has(u));
+  const mode = g.plan[g.roundIndex]?.mode;
+  const leirit = mode && !tarvitseeLeirit(mode) ? {} : leiritOf(g.teams);
   if (tiivis) {
     // vain luku ja viimeiset odotettavat: nimilaput veisivät kuvilta kokonaisen rivin
     const puuttuu = expected.filter((u) => !done.has(u));
@@ -146,8 +148,7 @@ function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boo
           className="inline-flex"
           title={g.players[uid]?.name}
         >
-          <Laite p={g.players[uid]} leirit={leiritOf(g.teams)} />
-
+          <Laite p={g.players[uid]} leirit={leirit} />
         </motion.span>
       ))}
     </div>
@@ -160,7 +161,9 @@ function View(ctx: StageCtx) {
   if (typeof view.kind === 'string' && view.kind.startsWith('l-'))
     return <LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} />;
   if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} />;
-  if (view.henkilot) return <HenkiloTilanne rows={view.henkilot} loppu={view.kind === 'podium'} peli={t.modes[ctx.ctrl.game!.plan[view.round]?.mode]?.name} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} />;
+  const tulos = { loppu: view.kind === 'podium', peli: t.modes[ctx.ctrl.game!.plan[view.round]?.mode]?.name, next: view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name };
+  if (view.henkilot) return <HenkiloTilanne rows={view.henkilot} yhteiset={view.yhteiset} {...tulos} />;
+  if (view.yhteiset) return <YhteisTilanne rows={view.yhteiset} {...tulos} />;
   if (view.teams) return <LeiriTilanne rows={view.teams} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} />;
   return null;
 }

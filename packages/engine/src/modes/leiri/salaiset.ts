@@ -1,6 +1,6 @@
 import type { GameMode, PaikkaItem, PhaseSpec, RoundContext, Uid } from '../../types.ts';
 import { laskeAanet } from './luovat.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, laitteet, mukana, osuus, pisteet, TAYSI, tulosrivit, vaihe, type LeiriTulos } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, pisteet, TAYSI, vaihe } from './yhteiset.ts';
 
 // ---------- Vakooja mökissä ----------
 
@@ -21,8 +21,6 @@ interface VakoojaState {
   arvaus: string | null;
   /** tämän kierroksen pisteet; vakoojan arvaus lisätään äänestyksen jälkeen */
   pisteet: Record<Uid, number>;
-  /** pisteet koko pelissä */
-  yhteensa: Record<Uid, number>;
 }
 /** Yksinpeli (YKSINPELIT, game.ts): leireillä ei ole merkitystä, ja jokainen laite saa omat pisteensä. */
 export const vakooja: GameMode<VakoojaState> = {
@@ -31,12 +29,12 @@ export const vakooja: GameMode<VakoojaState> = {
   leiri: { pool: 'paikat', take: () => 999 },
   init: (ctx) => ({
     pool: [...((ctx.questions.items ?? []) as PaikkaItem[])], n: ctx.count, i: -1, stage: 'start', paikka: null, ruudukko: [], vakooja: '', aloittaa: '',
-    aanet: {}, kiinni: false, arvaus: null, pisteet: {}, yhteensa: {},
+    aanet: {}, kiinni: false, arvaus: null, pisteet: {},
   }),
   nextPhase(s, ctx) {
     const uids = kaikkiLaitteet(ctx);
     // paikat ovat näkyvissä jokaisessa vaiheessa
-    const base = () => ({ index: s.i, total: s.n, paikat: s.ruudukko, pisteet: s.yhteensa });
+    const base = () => ({ index: s.i, total: s.n, paikat: s.ruudukko });
     const kortit = () => Object.fromEntries(uids.map((u) => [u, u === s.vakooja ? { vakooja: true } : { paikka: s.paikka!.id }]));
     if (s.stage === 'read') {
       s.stage = 'ask';
@@ -88,7 +86,6 @@ export const vakooja: GameMode<VakoojaState> = {
     if (phase.name === 'guess') {
       s.arvaus = (arvo(inputs, s.vakooja) as string | undefined) ?? null;
       if (s.arvaus === s.paikka!.id) s.pisteet[s.vakooja] = (s.pisteet[s.vakooja] ?? 0) + TAYSI;
-      for (const [u, n] of Object.entries(s.pisteet)) s.yhteensa[u] = (s.yhteensa[u] ?? 0) + n;
       return { deltas: { ...s.pisteet } };
     }
     return { deltas: {} };
@@ -128,7 +125,6 @@ interface SusiState {
   voitto: 'mokki' | 'sudet' | null;
   /** päivä-äänten osumat susiin: [osumat, äänet] */
   vainu: Record<Uid, [number, number]>;
-  tulos: LeiriTulos[];
 }
 
 const eniten = (aanet: Record<Uid, Uid[]>): Uid[] => {
@@ -157,7 +153,7 @@ export const ihmissusi: GameMode<SusiState> = {
   id: 'ihmissusi',
   minPlayers: 6,
   init: (ctx) => ({
-    n: ctx.count, i: -1, stage: 'start', roolit: {}, jono: [], elossa: [], yo: 0, uhri: null, pelastui: false, naky: null, aanet: {}, tuomittu: null, voitto: null, vainu: {}, tulos: [],
+    n: ctx.count, i: -1, stage: 'start', roolit: {}, jono: [], elossa: [], yo: 0, uhri: null, pelastui: false, naky: null, aanet: {}, tuomittu: null, voitto: null, vainu: {},
   }),
   nextPhase(s, ctx) {
     const nimi = (u: Uid | null) => (u ? (ctx.players[u]?.name ?? '') : '');
@@ -194,7 +190,7 @@ export const ihmissusi: GameMode<SusiState> = {
     if (s.stage === 'tuomio' && !s.voitto) return yohon();
     if (s.stage === 'aamu' || s.stage === 'tuomio') {
       s.stage = 'loppu';
-      return vaihe('loppu', { kind: 'l-susi-loppu', ...base(), voitto: s.voitto, roolit: s.roolit, tulos: s.tulos, say: s.voitto === 'mokki' ? 'Mökki on turvassa! Kaikki ihmissudet löytyivät.' : 'Ihmissudet voittivat!' });
+      return vaihe('loppu', { kind: 'l-susi-loppu', ...base(), voitto: s.voitto, roolit: s.roolit, say: s.voitto === 'mokki' ? 'Mökki on turvassa! Kaikki ihmissudet löytyivät.' : 'Ihmissudet voittivat!' });
     }
     const uids = kaikkiLaitteet(ctx);
     if (++s.i >= s.n || uids.length < 4) return 'round-end';
@@ -254,17 +250,14 @@ export const ihmissusi: GameMode<SusiState> = {
     }
     // pisteet vasta, kun aamu tai tuomio on nähty: muuten puhelimen pistemäärä paljastaisi lopun
     if ((phase.name === 'aamu' || phase.name === 'tuomio') && s.voitto) {
-      const teamDeltas: Record<string, number> = {};
-      const notes: Record<string, string> = {};
-      for (const t of mukana(ctx)) {
-        const voittaja = (u: Uid) => !!s.roolit[u] && (s.roolit[u] === 'susi') === (s.voitto === 'sudet');
-        const osumat = laitteet(ctx, t.id).map((u) => (s.vainu[u] ? s.vainu[u][0] / s.vainu[u][1] : 0));
-        const susi = laitteet(ctx, t.id).some((u) => s.roolit[u] === 'susi');
-        teamDeltas[t.id] = pisteet(osuus(ctx, t.id, voittaja), VOITTO) + pisteet(osumat.reduce((a, b) => a + b, 0) / osumat.length, VAINU) + (susi && s.voitto === 'sudet' ? TAYSI : 0);
-        if (susi) notes[t.id] = 'ihmissusi leirissä';
-      }
-      s.tulos = tulosrivit(ctx, teamDeltas, notes);
-      return { deltas: {}, teamDeltas };
+      // sutena voittaminen on vaikeinta, joten siitä saa eniten
+      return {
+        deltas: Object.fromEntries(s.jono.map((u) => {
+          const susi = s.roolit[u] === 'susi';
+          const [osumat, n] = s.vainu[u] ?? [0, 1];
+          return [u, (susi === (s.voitto === 'sudet') ? VOITTO + (susi ? TAYSI : 0) : 0) + pisteet(osumat / n, VAINU)];
+        })),
+      };
     }
     return { deltas: {} };
   },

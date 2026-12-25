@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
-  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, samaSana, susia, validateInput,
+  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, onYhteispeli, sarjanPelit, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, samaSana, susia, validateInput,
   type GameState, type Level, type RoundContext,
 } from './index.ts';
 import { asti, laita, loppuun, pack, pelaajat, peli } from './testiapu.ts';
@@ -83,13 +83,14 @@ describe('Pötypuhetta ja Väärä taulu', () => {
     g = laita(g, (u) => (u.startsWith('lapset') ? 'vihreä hernekeitto' : u.startsWith('miehet') ? 'VIHREÄ hernekeitto.' : `naisten juttu ${u.endsWith('0') ? 'yksi' : 'kaksi'}`));
     const o = nakyma(g).options as { id: string; text: string }[];
     expect(o.filter((x) => x.text === 'Vihreä hernekeitto')).toHaveLength(1);
-    expect(julkinen(g)).not.toMatch(/truth|teams|talo"/);
+    expect(julkinen(g)).not.toMatch(/truth|uids|talo"/);
     const valhe = o.find((x) => x.text === 'Vihreä hernekeitto')!.id;
     const totuus = tila(g).options.find((x: any) => x.truth).id;
-    expect(validateInput(g, 'lapset0', valhe)).toEqual({ ok: false, reason: 'own-team' });
+    expect(validateInput(g, 'lapset0', valhe)).toEqual({ ok: false, reason: 'own-lie' });
     const r = laita(g, (u) => (u.startsWith('naiset') ? valhe : totuus));
-    // naiset lankesivat: heidän 2 ääntään on puolet muiden leirien näkökulmasta
-    expect(r.teamScores).toEqual({ lapset: 150, miehet: 150, naiset: 0 });
+    // naiset lankesivat: kaksi ääntä viidestä muusta
+    expect(r.omat).toEqual({ lapset0: 140, lapset1: 140, miehet0: 140, miehet1: 140, naiset0: 0, naiset1: 0 });
+    expect(nakyma(r).saivat).toEqual(r.omat);
   });
   it('vaihtoehtoja on tarpeeksi, vaikka kukaan ei kirjoita', () => {
     for (let seed = 1; seed < 15; seed++) {
@@ -97,14 +98,14 @@ describe('Pötypuhetta ja Väärä taulu', () => {
       expect(nakyma(g).options.length).toBeGreaterThanOrEqual(3);
     }
   });
-  it('Väärä taulu: jokainen piirtää, piirtäjän leiri ei vastaa eikä aihe vuoda', () => {
+  it('Väärä taulu: jokainen piirtää, kaikki muut vastaavat eikä aihe vuoda', () => {
     const { nahty } = loppuun(peli([{ mode: 'vaarataulu', count: 1 }]));
     const piirto = nahty.find((x) => x.phase!.view.kind === 'l-taulu-draw')!;
     expect(expectedResponders(piirto)).toHaveLength(6);
     const arvaukset = nahty.filter((x) => x.phase!.view.kind === 'l-valhe-vote');
     expect(arvaukset).toHaveLength(6);
     for (const x of arvaukset) {
-      expect(expectedResponders(x).every((u) => leirinOf(u) !== nakyma(x).star)).toBe(true);
+      expect(expectedResponders(x).sort()).toEqual(Object.keys(x.players).filter((u) => u !== nakyma(x).uid).sort());
       expect(nakyma(x).options.length).toBeGreaterThanOrEqual(4);
       expect(julkinen(x)).not.toContain('truth');
     }
@@ -164,8 +165,8 @@ describe('Peitesanat', () => {
     expect(nakyma(laita(g, () => musta))).toMatchObject({ kind: 'l-peite-reveal', voittaja: toinen });
     for (const i of omat) g = laita(g, () => i);
     expect(nakyma(g)).toMatchObject({ kind: 'l-peite-reveal', voittaja: vuoro });
-    for (const t of tila(g).puolet[vuoro]) expect(g.teamScores[t]).toBe(200);
-    for (const t of tila(g).puolet[toinen]) expect(g.teamScores[t]).toBe(0);
+    // voitto tuo pisteet jokaiselle voittajalle, ei leirille
+    for (const u of Object.keys(g.players)) expect(g.omat![u]).toBe(tila(g).puolet[vuoro].includes(leirinOf(u)) ? 100 : 0);
   });
   it('väärä sana vaihtaa vuoron', () => {
     const g = laita(alku(), () => ({ s: '', n: 3 }));
@@ -204,14 +205,17 @@ describe('Sama vihje', () => {
     expect(nakyma(r).vihjeet).toHaveLength(3);
     expect(nakyma(r).poistui).toBe(2);
     expect(julkinen(r)).not.toContain('Zeppelini');
-    // oikea arvaus: kaikille täydet
-    expect(laita(r, () => sana.toUpperCase()).teamScores).toEqual({ lapset: 100, miehet: 100, naiset: 100 });
-    // muu arvaus menee tuomarille, joka on toisesta leiristä
+    // yhteispeli: oikea arvaus kasvattaa yhteistä tulosta, eikä kukaan saa pisteitä
+    const oikein = laita(r, () => sana.toUpperCase());
+    expect(nakyma(oikein)).toMatchObject({ oikein: true, yhteensa: 1 });
+    expect(nakyma(advance(oikein))).toMatchObject({ kind: 'podium', yhteiset: [{ mode: 'samavihje', n: 1, max: 1 }] });
+    expect(nakyma(advance(oikein))).not.toHaveProperty('henkilot');
+    // muu arvaus menee tuomarille
     const t = laita(r, () => 'jotain ihan muuta');
     expect(nakyma(t).kind).toBe('l-samavihje-judge');
-    expect(leirinOf(tila(t).tuomari)).not.toBe(leirinOf(arvaaja));
-    expect(laita(t, () => 1).teamScores.lapset).toBe(100);
-    expect(laita(t, () => 0).teamScores.lapset).toBe(0);
+    expect(tila(t).tuomari).not.toBe(arvaaja);
+    expect(nakyma(laita(t, () => 1)).yhteensa).toBe(1);
+    expect(nakyma(laita(t, () => 0)).yhteensa).toBe(0);
     expect(nakyma(laita(r, () => false))).toMatchObject({ kind: 'l-samavihje-reveal', oikein: false });
     expect(paljastaa('hammaspeikko', 'Peikko')).toBe(true);
   });
@@ -244,10 +248,10 @@ describe('Mökin ihmissusi', () => {
     const [susi] = kuka(g, 'susi');
     g = laita(advance(g), (u) => (u === susi ? 'ohi' : susi));
     expect(nakyma(g)).toMatchObject({ kind: 'l-susi-tuomio', tuomittu: susi, rooli: 'susi' });
-    expect(Object.values(g.teamScores)).toEqual([0, 0, 0]);
+    expect(nakyma(g).pisteet).toEqual({});
     g = advance(g);
     expect(nakyma(g)).toMatchObject({ kind: 'l-susi-loppu', voitto: 'mokki' });
-    for (const t of ['lapset', 'miehet', 'naiset']) expect(g.teamScores[t]).toBe(t === leirinOf(susi) ? 130 : 250);
+    for (const u of Object.keys(g.players)) expect(g.omat![u]).toBe(u === susi ? 0 : 250);
   });
   it('tonttu pelastaa, ja sudet voittavat, kun mökki ei löydä niitä', () => {
     let g = laitaYo(alku());
@@ -272,7 +276,7 @@ describe('Mökin ihmissusi', () => {
     expect(tila(g).voitto).toBe('sudet');
     g = advance(g);
     expect(g.phase!.view.kind).toBe('l-susi-loppu');
-    expect(g.teamScores[leirinOf(susi)]).toBe(200);
+    expect(g.omat![susi]).toBe(300);
   });
   function laitaYo(g: GameState) {
     const susi = kuka(g, 'susi');
@@ -298,7 +302,7 @@ describe('Pommi saunassa', () => {
       expect(julkinen(g)).not.toMatch(/moduuli"|sivut/);
     }
   });
-  it('kaikki kohdat oikein: kaikki leirit saavat täydet, ja aika kuluu vaiheesta toiseen', () => {
+  it('kaikki kohdat oikein: pommi on purettu yhdessä, ja aika kuluu vaiheesta toiseen', () => {
     let g = alku();
     const aika = g.phase!.durationMs;
     for (let k = 0; k < POMMI_MODUULEJA; k++) {
@@ -307,7 +311,8 @@ describe('Pommi saunassa', () => {
       g = anna(g, oikea(g));
     }
     expect(nakyma(g)).toMatchObject({ kind: 'l-pommi-reveal', purettu: true });
-    expect(g.teamScores).toEqual({ lapset: 100, miehet: 100, naiset: 100 });
+    expect(nakyma(advance(g)).yhteiset).toEqual([{ mode: 'pommi', n: 1, max: 1 }]);
+    expect(g.omat).toEqual({});
   });
   it('kolmesta virheestä tai ajan loppumisesta pamahtaa', () => {
     let g = alku();
@@ -332,18 +337,20 @@ describe('Pommi saunassa', () => {
 });
 
 describe('Samalla aallolla', () => {
-  it('parit ovat omasta leiristä, ja sama sana päättää parin pelin', () => {
+  it('sama sana päättää parin pelin, ja kumpikin saa pisteet', () => {
     let g = asti(peli([{ mode: 'aalto', count: 1 }]), 'l-aalto-sana');
     // yhden kirjaimen ero olisi kirjoitusvirhe, joten sanojen pitää erota selvästi
     const eri = (u: string, a: string) => `${a.repeat(4)} ${u.endsWith('0') ? 'kivi' : 'pilvilinna'} ${u.slice(0, 3)}`;
-    expect(nakyma(g).ryhmat.map((r: any) => new Set(r.uids.map(leirinOf)).size)).toEqual([1, 1, 1]);
-    g = laita(g, (u) => (u.startsWith('lapset') ? 'Karhu' : eri(u, 'x')));
+    const parit = nakyma(g).ryhmat.map((r: any) => r.uids) as string[][];
+    expect(parit.map((x) => x.length)).toEqual([2, 2, 2]);
+    const [eka, toka, kolmas] = parit;
+    g = laita(g, (u) => (eka.includes(u) ? 'Karhu' : eri(u, 'x')));
     expect(expectedResponders(g)).toHaveLength(4);
-    expect(validateInput(g, 'miehet0', eri('miehet1', 'X'))).toEqual({ ok: false, reason: 'used' });
-    g = laita(g, (u) => (u.startsWith('miehet') ? 'Jäätelö' : eri(u, 'y')));
+    expect(validateInput(g, toka[0], eri(toka[1], 'X'))).toEqual({ ok: false, reason: 'used' });
+    g = laita(g, (u) => (toka.includes(u) ? 'Jäätelö' : eri(u, 'y')));
     for (let i = 0; i < 5; i++) g = laita(g, (u) => eri(u, 'abcde'[i]));
     expect(g.phase!.view.kind).toBe('l-aalto-reveal');
-    expect(g.teamScores).toEqual({ lapset: 150, miehet: 120, naiset: 0 });
+    expect(g.omat).toEqual(Object.fromEntries([...eka.map((u) => [u, 150]), ...toka.map((u) => [u, 120]), ...kolmas.map((u) => [u, 0])]));
   });
   it('kaikki pääsevät mukaan kaikilla kokoonpanoilla', () => {
     for (const l of [[1, 1, 1], [3, 1, 2], [2, 1, 1], [5, 1, 4], [1, 0, 1]]) {
@@ -365,7 +372,7 @@ describe('Kolme kierrosta', () => {
     for (const x of ['0aa', '1g', '2a', 'ab', 5]) expect(validateInput(g, uid, x).ok).toBe(false);
     // aika loppui kesken: siihen mennessä arvatut lasketaan
     g = advance(g, { [uid]: { value: '0ab', ms: 1 } });
-    expect(g.teamScores[leirinOf(uid)]).toBe(40);
+    expect(tila(g).saalis).toEqual([2, 0, 0]);
     expect(nakyma(g)).toMatchObject({ kind: 'l-kolme-vuoro', jaljella: 4, osa: 0 });
     const osat: Record<number, string[]> = { 0: [], 1: [], 2: [] };
     osat[0].push(...tila(g).viime.sanat);
@@ -377,8 +384,19 @@ describe('Kolme kierrosta', () => {
     }
     const sanat = tila(g).sanat.map((x: any) => x.text).sort();
     for (const o of [0, 1, 2]) expect(osat[o].sort()).toEqual(sanat);
-    expect(Object.values(g.teamScores).reduce((a, b) => a + b)).toBe(6 * 3 * 20);
+    expect(nakyma(advance(g)).yhteiset).toEqual([{ mode: 'kolme', n: 18, max: 18 }]);
   });
+});
+
+it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paitsi Peitesanoissa)', () => {
+  for (const mode of sarjanPelit('uudet')) {
+    const { g } = loppuun(peli([{ mode, count: 1 }]));
+    expect(g.teamScores, mode).toEqual({ lapset: 0, miehet: 0, naiset: 0 });
+    expect(JSON.stringify(g.phase!.view), mode).not.toContain('teams');
+    expect('yhteiset' in nakyma(g), mode).toBe(onYhteispeli(mode));
+    expect('henkilot' in nakyma(g), mode).toBe(!onYhteispeli(mode));
+    expect(loppuun(peli([{ mode, count: 1 }], 1, [6])).g.skipped, mode).toEqual(tarvitseeLeirit(mode) ? [0] : []);
+  }
 });
 
 it('yhden hengen leirit: uudet pelit toimivat kahdella ja kolmella laitteella', () => {

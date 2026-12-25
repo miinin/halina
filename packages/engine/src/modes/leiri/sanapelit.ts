@@ -1,9 +1,8 @@
 import type { Apu, GameMode, RoundContext, SanaItem, Team, Uid } from '../../types.ts';
 import { isInt, normalizeText } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
-import { henkilot } from './mielipiteet.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kiertava, laitteet, leiri, mukana, muotoile, pisteet, samaSana, TAYSI, tulosrivit, vaihe, type LeiriTulos,
+  arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, laitteet, leiri, mukana, muotoile, samaSana, TAYSI, vaihe,
 } from './yhteiset.ts';
 
 // ---------- Peitesanat ----------
@@ -64,9 +63,6 @@ interface PeiteState {
   loppu: boolean;
   /** löydettäviä sanoja erän alussa */
   sanoja: Record<PuoliId, number>;
-  /** ratkenneen erän pisteet, joita ei ole vielä annettu */
-  maksamatta: Record<string, number> | null;
-  tulos: LeiriTulos[];
 }
 const toinen = (p: PuoliId): PuoliId => (p === 'a' ? 'b' : 'a');
 const jaljellaOlevat = (s: PeiteState, v: Vari) => s.lauta.filter((k) => k.vari === v && !k.auki).length;
@@ -77,28 +73,13 @@ function puolenLaitteet(ctx: RoundContext, ids: string[]): Uid[] {
   return [...teams.filter((t) => t.level === 'adults'), ...teams.filter((t) => t.level === 'kids')].flatMap((t) => laitteet(ctx, t.id));
 }
 
-/** Löydetyistä sanoista enintään 100 ja voitosta 100 pistettä puolen jokaiselle leirille. */
-function pisteyta(s: PeiteState, ctx: RoundContext) {
-  const d: Record<string, number> = {};
-  const notes: Record<string, string> = {};
-  for (const p of ['a', 'b'] as const) {
-    const loytyi = s.sanoja[p] - jaljellaOlevat(s, p);
-    for (const t of s.puolet[p]) {
-      d[t] = pisteet(loytyi / s.sanoja[p]) + (s.voittaja === p ? TAYSI : 0);
-      notes[t] = `${loytyi}/${s.sanoja[p]} sanaa`;
-    }
-  }
-  s.maksamatta = d;
-  s.tulos = tulosrivit(ctx, d, notes);
-}
-
 export const peitesanat: GameMode<PeiteState> = {
   id: 'peitesanat',
   minPlayers: 4,
   leiri: { pool: 'sanat', take: (n) => n * PEITE_KORTTEJA },
   init: (ctx) => ({
     pool: [...((ctx.questions.items ?? []) as SanaItem[])], n: ctx.count, i: -1, stage: 'start', lauta: [], puolet: { a: [], b: [] }, vuoro: 'a', vuoroja: { a: 0, b: 0 },
-    antaja: '', vihje: null, jaljella: 0, viime: null, voittaja: null, loppu: false, sanoja: { a: 0, b: 0 }, maksamatta: null, tulos: [],
+    antaja: '', vihje: null, jaljella: 0, viime: null, voittaja: null, loppu: false, sanoja: { a: 0, b: 0 },
   }),
   nextPhase(s, ctx) {
     const puoli = (p: PuoliId): Puoli => {
@@ -126,20 +107,12 @@ export const peitesanat: GameMode<PeiteState> = {
         // yhden laitteen puolella vihjeen antaja painaa itse sitä, mitä muut näyttävät ruudulta
         return vaihe('arvaa', { kind: 'l-peite-arvaa', ...base(), vihje: s.vihje, arvauksia: s.jaljella, yksin: !muut.length, say }, { input: 'choice', audience: muut.length ? muut : [s.antaja] });
       }
-      // vuoro vaihtuu
-      if (s.vuoroja.a + s.vuoroja.b < VUOROJA) {
-        s.vuoro = toinen(s.vuoro);
-        return vihjevaihe();
-      }
-      // vihjeet loppuivat: enemmän löytänyt voittaa
-      const [a, b] = [jaljellaOlevat(s, 'a'), jaljellaOlevat(s, 'b')];
-      s.voittaja = a === b ? null : a < b ? 'a' : 'b';
-      s.loppu = true;
-      pisteyta(s, ctx);
+      s.vuoro = toinen(s.vuoro);
+      return vihjevaihe();
     }
     if (s.stage !== 'start' && s.stage !== 'reveal') {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-peite-reveal', ...base(true), voittaja: s.voittaja, tulos: s.tulos });
+      return vaihe('reveal', { kind: 'l-peite-reveal', ...base(true), voittaja: s.voittaja });
     }
     if (++s.i >= s.n || mukana(ctx).length < 2 || s.pool.length < PEITE_KORTTEJA) return 'round-end';
     s.puolet = jaaPuolet(ctx, s.i);
@@ -152,7 +125,6 @@ export const peitesanat: GameMode<PeiteState> = {
     s.viime = null;
     s.voittaja = null;
     s.loppu = false;
-    s.maksamatta = null;
     const varit = ctx.rng.shuffle<Vari>([
       ...Array<Vari>(s.sanoja.a).fill('a'), ...Array<Vari>(s.sanoja.b).fill('b'), 'musta', ...Array<Vari>(PEITE_KORTTEJA - 1 - s.sanoja.a - s.sanoja.b).fill('ei'),
     ]);
@@ -196,16 +168,19 @@ export const peitesanat: GameMode<PeiteState> = {
         s.jaljella = k.vari === s.vuoro ? s.jaljella - 1 : 0;
         if (k.vari === 'musta') s.voittaja = toinen(s.vuoro);
         else for (const p of ['a', 'b'] as const) if (!jaljellaOlevat(s, p)) s.voittaja = p;
-        if (s.voittaja) {
-          s.loppu = true;
-          pisteyta(s, ctx);
-        }
+        if (s.voittaja) s.loppu = true;
       }
     }
-    // pisteet annetaan, kun erä on ratkennut
-    const teamDeltas = s.maksamatta ?? {};
-    s.maksamatta = null;
-    return { deltas: {}, teamDeltas };
+    if (phase.name !== 'vihje' && phase.name !== 'arvaa') return { deltas: {} };
+    // vihjeet loppuivat: enemmän löytänyt voittaa
+    if (!s.loppu && !(s.vihje && s.jaljella > 0) && s.vuoroja.a + s.vuoroja.b >= VUOROJA) {
+      const [a, b] = [jaljellaOlevat(s, 'a'), jaljellaOlevat(s, 'b')];
+      s.voittaja = a === b ? null : a < b ? 'a' : 'b';
+      s.loppu = true;
+    }
+    if (!s.loppu) return { deltas: {} };
+    // voitosta pisteet puolen jokaiselle laitteelle: puolet voivat vaihtua erästä toiseen
+    return { deltas: Object.fromEntries(kaikkiLaitteet(ctx).map((u) => [u, s.voittaja && s.puolet[s.voittaja].includes(ctx.players[u].team!) ? TAYSI : 0])) };
   },
   answerKey: bottiavain((s, p, _u, ctx) => {
     if (p.input === 'combo') return { s: ctx.rng.pick(['Kesäloma', 'Mummola', 'Kiireinen', 'Pehmeä', 'Hankala'].filter((x) => !s.lauta.some((k) => samaSana(k.text, x)))), n: 1 + ctx.rng.int(3) };
@@ -229,7 +204,6 @@ interface SamaVihjeState {
   oikein: boolean;
   /** yhdessä arvattuja sanoja */
   yhteensa: number;
-  tulos: LeiriTulos[];
 }
 
 /** Vihje paljastaa sanan, jos se on sama sana, sen osa tai sisältää sen. */
@@ -244,7 +218,7 @@ export const samavihje: GameMode<SamaVihjeState> = {
   minPlayers: 3,
   leiri: { pool: 'sanat', take: (n) => n },
   init: (ctx) => ({
-    q: ((ctx.questions.items ?? []) as SanaItem[]).slice(0, ctx.count), i: -1, stage: 'start', arvaaja: '', tuomari: '', vihjeet: [], arvaus: null, oikein: false, yhteensa: 0, tulos: [],
+    q: ((ctx.questions.items ?? []) as SanaItem[]).slice(0, ctx.count), i: -1, stage: 'start', arvaaja: '', tuomari: '', vihjeet: [], arvaus: null, oikein: false, yhteensa: 0,
   }),
   nextPhase(s, ctx) {
     const base = () => ({ index: s.i, total: s.q.length, arvaaja: s.arvaaja, yhteensa: s.yhteensa });
@@ -266,16 +240,14 @@ export const samavihje: GameMode<SamaVihjeState> = {
     if (s.stage === 'guess' || s.stage === 'judge') {
       s.stage = 'reveal';
       const { text, pic } = s.q[s.i];
-      return vaihe('reveal', { kind: 'l-samavihje-reveal', ...base(), text, pic, vihjeet: s.vihjeet, arvaus: s.arvaus === true ? '' : s.arvaus, oikein: s.oikein, tulos: s.tulos });
+      return vaihe('reveal', { kind: 'l-samavihje-reveal', ...base(), text, pic, vihjeet: s.vihjeet, arvaus: s.arvaus === true ? '' : s.arvaus, oikein: s.oikein });
     }
     const uids = kaikkiLaitteet(ctx);
     if (++s.i >= s.q.length || uids.length < 2) return 'round-end';
     s.stage = 'clue';
-    s.arvaaja = kiertava(ctx, s.i).uid;
+    s.arvaaja = kierto(ctx, s.i);
     const muut = uids.filter((u) => u !== s.arvaaja);
-    // tuomari mieluiten toisesta leiristä
-    const vieraat = muut.filter((u) => leiri(ctx, u)?.id !== leiri(ctx, s.arvaaja)?.id);
-    s.tuomari = (vieraat.length ? vieraat : muut)[s.i % (vieraat.length || muut.length)];
+    s.tuomari = ctx.rng.pick(muut);
     s.vihjeet = [];
     s.arvaus = null;
     s.oikein = false;
@@ -304,13 +276,10 @@ export const samavihje: GameMode<SamaVihjeState> = {
       s.oikein = typeof s.arvaus === 'string' && samaSana(s.arvaus, s.q[s.i].text);
       if (!s.oikein && s.arvaus !== null) return { deltas: {} };
     } else s.oikein = arvo(inputs, s.tuomari) === 1;
-    // yhteispeli: oikeasta arvauksesta kaikki leirit saavat täydet
     if (s.oikein) s.yhteensa++;
-    const teamDeltas = Object.fromEntries(mukana(ctx).map((t) => [t.id, s.oikein ? TAYSI : 0]));
-    const oma = ctx.players[s.arvaaja]?.team;
-    s.tulos = tulosrivit(ctx, teamDeltas, oma ? { [oma]: 'arvaajan leiri' } : {});
-    return { deltas: {}, teamDeltas };
+    return { deltas: {} };
   },
+  yhteistulos: (s) => ({ n: s.yhteensa, max: s.q.length }),
   answerKey: bottiavain((s, p, _u, ctx) => {
     if (p.name === 'judge') return 0;
     if (p.name === 'guess') return s.i === 0 || ctx.rng.next() < 0.6 ? s.q[s.i].text : false;
@@ -340,23 +309,13 @@ interface AaltoState {
   stage: 'start' | 'sana' | 'reveal';
   yritys: number;
   ryhmat: AaltoRyhma[];
-  tulos: LeiriTulos[];
 }
 
-/** Parit omasta leiristä. Pariton laite tekee kolmikon, ja yhden laitteen leirit saavat parin toisistaan. */
+/** Parit arvotaan kaikista joka erään uudelleen. Pariton laite tekee yhdestä parista kolmikon. */
 export function aaltoRyhmat(ctx: RoundContext): Uid[][] {
+  const d = ctx.rng.shuffle(kaikkiLaitteet(ctx));
   const out: Uid[][] = [];
-  const yksin: Uid[] = [];
-  for (const t of mukana(ctx)) {
-    const d = ctx.rng.shuffle(laitteet(ctx, t.id));
-    if (d.length === 1) yksin.push(d[0]);
-    else for (let i = 0; i + 1 < d.length; i += 2) out.push(i + 3 === d.length ? d.slice(i) : d.slice(i, i + 2));
-  }
-  for (let i = 0; i + 1 < yksin.length; i += 2) out.push(yksin.slice(i, i + 2));
-  if (yksin.length % 2) {
-    const pienin = [...out].sort((a, b) => a.length - b.length)[0];
-    if (pienin) pienin.push(yksin[yksin.length - 1]);
-  }
+  for (let i = 0; i + 1 < d.length; i += 2) out.push(i + 3 === d.length ? d.slice(i) : d.slice(i, i + 2));
   return out;
 }
 const kaytetyt = (r: AaltoRyhma) => r.sanat.flatMap((x) => Object.values(x));
@@ -364,12 +323,12 @@ const kaytetyt = (r: AaltoRyhma) => r.sanat.flatMap((x) => Object.values(x));
 export const aalto: GameMode<AaltoState> = {
   id: 'aalto',
   minPlayers: 2,
-  init: (ctx) => ({ apu: ctx.apu ?? null, n: ctx.count, i: -1, stage: 'start', yritys: 0, ryhmat: [], tulos: [] }),
+  init: (ctx) => ({ apu: ctx.apu ?? null, n: ctx.count, i: -1, stage: 'start', yritys: 0, ryhmat: [] }),
   nextPhase(s, ctx) {
     const base = () => ({ index: s.i, total: s.n, ryhmat: s.ryhmat, yritys: s.yritys, yrityksia: AALTO_YRITYKSIA });
     if (s.stage === 'sana' && (s.yritys >= AALTO_YRITYKSIA || s.ryhmat.every((r) => r.osuma))) {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-aalto-reveal', ...base(), tulos: s.tulos });
+      return vaihe('reveal', { kind: 'l-aalto-reveal', ...base() });
     }
     if (s.stage !== 'sana') {
       if (++s.i >= s.n) return 'round-end';
@@ -408,17 +367,7 @@ export const aalto: GameMode<AaltoState> = {
       }
     }
     if (s.yritys < AALTO_YRITYKSIA && !s.ryhmat.every((r) => r.osuma)) return { deltas: {} };
-    const teamDeltas: Record<string, number> = {};
-    for (const t of mukana(ctx)) {
-      const omat = laitteet(ctx, t.id);
-      const p = omat.map((u) => {
-        const o = s.ryhmat.find((r) => r.uids.includes(u))?.osuma;
-        return o ? AALTO_PISTEET[o - 1] : 0;
-      });
-      teamDeltas[t.id] = Math.round(p.reduce((a, b) => a + b, 0) / omat.length / 10) * 10;
-    }
-    s.tulos = tulosrivit(ctx, teamDeltas);
-    return { deltas: {}, teamDeltas };
+    return { deltas: Object.fromEntries(s.ryhmat.flatMap((r) => r.uids.map((u) => [u, r.osuma ? AALTO_PISTEET[r.osuma - 1] : 0]))) };
   },
   answerKey: bottiavain((s, _p, u, ctx) => {
     const r = s.ryhmat.find((x) => x.uids.includes(u));
@@ -433,7 +382,8 @@ export const aalto: GameMode<AaltoState> = {
 // ---------- Kolme kierrosta ----------
 
 export const KOLME_MS = { adults: 60_000, kids: 90_000 };
-const KOLME_SANA_PISTEET = 20;
+/** vuoroja enintään yhdessä osassa, jos sanoja ei arvata */
+const KOLME_VUOROJA = 12;
 
 interface KolmeState {
   sanat: SanaItem[];
@@ -447,12 +397,10 @@ interface KolmeState {
   vuoro: number;
   /** vuoroja tässä osassa */
   vuoroja: number;
-  star: string;
   uid: Uid;
-  viime: { team: string; uid: Uid; sanat: string[] } | null;
-  /** leirin arvaamat sanat osittain */
-  saalis: Record<string, [number, number, number]>;
-  tulos: LeiriTulos[];
+  viime: { uid: Uid; sanat: string[] } | null;
+  /** arvatut sanat osittain */
+  saalis: [number, number, number];
 }
 
 export const kolme: GameMode<KolmeState> = {
@@ -462,30 +410,26 @@ export const kolme: GameMode<KolmeState> = {
   leiri: { pool: 'sanat', take: (n) => n },
   init: (ctx) => {
     const sanat = ((ctx.questions.items ?? []) as SanaItem[]).slice(0, ctx.count);
-    return { sanat, stage: 'start', osa: 0, pakka: sanat.map((_, i) => i), kasi: [], vuoro: -1, vuoroja: 0, star: '', uid: '', viime: null, saalis: {}, tulos: [] };
+    return { sanat, stage: 'start', osa: 0, pakka: sanat.map((_, i) => i), kasi: [], vuoro: -1, vuoroja: 0, uid: '', viime: null, saalis: [0, 0, 0] };
   },
   nextPhase(s, ctx) {
-    const base = () => ({ osa: s.osa, star: s.star, uid: s.uid, jaljella: s.pakka.length, sanoja: s.sanat.length, saalis: s.saalis });
-    if (s.stage === 'reveal' || mukana(ctx).length < 2) return 'round-end';
+    const base = () => ({ osa: s.osa, uid: s.uid, jaljella: s.pakka.length, sanoja: s.sanat.length, saalis: s.saalis });
+    if (s.stage === 'reveal' || kaikkiLaitteet(ctx).length < 2) return 'round-end';
     if (s.stage === 'vuoro') {
       s.stage = 'selita';
       s.kasi = ctx.rng.shuffle(s.pakka);
       const taso = leiri(ctx, s.uid)?.level ?? 'adults';
-      // yhden pelaajan leirillä ei ole omia arvaajia: silloin kaikki saavat arvata
-      const yksin = henkilot(ctx).filter((h) => h.team === s.star).length < 2;
       return vaihe(
         'selita',
-        { kind: 'l-kolme-selita', ...base(), yksin },
+        { kind: 'l-kolme-selita', ...base() },
         { input: 'choice', audience: [s.uid], ms: KOLME_MS[taso], secrets: { [s.uid]: { sanat: s.kasi.map((i) => ({ text: s.sanat[i].text, pic: s.sanat[i].pic })) } } },
       );
     }
     // osa loppuu, kun pakka on tyhjä (tai kun vuoroja on kulunut kohtuuttomasti)
-    if (!s.pakka.length || s.vuoroja >= mukana(ctx).length * 4) {
+    if (!s.pakka.length || s.vuoroja >= KOLME_VUOROJA) {
       if (s.osa === 2) {
         s.stage = 'reveal';
-        const summa = Object.fromEntries(mukana(ctx).map((t) => [t.id, (s.saalis[t.id] ?? [0, 0, 0]).reduce((a, b) => a + b, 0)]));
-        s.tulos = tulosrivit(ctx, Object.fromEntries(Object.entries(summa).map(([t, n]) => [t, n * KOLME_SANA_PISTEET])), Object.fromEntries(Object.entries(summa).map(([t, n]) => [t, n === 1 ? '1 sana' : `${n} sanaa`])));
-        return vaihe('reveal', { kind: 'l-kolme-reveal', ...base(), sanat: s.sanat.map(({ text, pic }) => ({ text, pic })), viime: s.viime, tulos: s.tulos });
+        return vaihe('reveal', { kind: 'l-kolme-reveal', ...base(), sanat: s.sanat.map(({ text, pic }) => ({ text, pic })), viime: s.viime, yhteensaVuoroja: s.vuoro + 1 });
       }
       s.osa++;
       s.vuoroja = 0;
@@ -494,8 +438,7 @@ export const kolme: GameMode<KolmeState> = {
     s.stage = 'vuoro';
     s.vuoro++;
     s.vuoroja++;
-    const { team, uid } = kiertava(ctx, s.vuoro);
-    s.star = team;
+    const uid = kierto(ctx, s.vuoro);
     s.uid = uid;
     return vaihe('vuoro', { kind: 'l-kolme-vuoro', ...base(), viime: s.viime, uusi: s.vuoroja === 1 }, { input: 'ready', audience: [uid] });
   },
@@ -512,9 +455,10 @@ export const kolme: GameMode<KolmeState> = {
     const v = (arvo(inputs, s.uid) as string | undefined) ?? '0';
     const arvatut = [...v.slice(1)].map((c) => s.kasi[c.charCodeAt(0) - 97]);
     s.pakka = s.pakka.filter((i) => !arvatut.includes(i));
-    s.viime = { team: s.star, uid: s.uid, sanat: arvatut.map((i) => s.sanat[i].text) };
-    (s.saalis[s.star] ??= [0, 0, 0])[s.osa] += arvatut.length;
-    return { deltas: {}, teamDeltas: { [s.star]: arvatut.length * KOLME_SANA_PISTEET } };
+    s.viime = { uid: s.uid, sanat: arvatut.map((i) => s.sanat[i].text) };
+    s.saalis[s.osa] += arvatut.length;
+    return { deltas: {} };
   },
+  yhteistulos: (s) => ({ n: s.saalis.reduce((a, b) => a + b, 0), max: s.sanat.length * 3 }),
   answerKey: bottiavain((s, p, _u, ctx) => (p.input === 'ready' ? true : `1${s.kasi.slice(0, 1 + ctx.rng.int(4)).map((_, i) => String.fromCharCode(97 + i)).join('')}`)),
 };

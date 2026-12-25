@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { onLeiripeli, onYksinpeli, type HenkiloRow, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
+import { onLeiripeli, onLeiriton, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { Ikoni, Ilotulitus, Teltta } from '../leiri/osat.tsx';
@@ -93,9 +93,12 @@ export function PlayerScreen({
   const [iso, setIso] = useState(isoTeksti());
   const peli = state.mode && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : null;
 
-  // yksinpelissä leiriä ei näytetä: oma väri ja omat pisteet
+  // leirittömässä pelissä leiriä ei näytetä: oma väri ja omat pisteet, tai yhteispelissä ei pisteitä lainkaan
   const henkilot = view.henkilot as HenkiloRow[] | undefined;
-  const yksin = !!henkilot || (!!peli && onYksinpeli(peli));
+  const yhdessa = !henkilot && (!!view.yhteiset || (!!peli && onYhteispeli(peli) && state.stage !== 'podium'));
+  const yksin = !!henkilot || yhdessa || (!!peli && onLeiriton(peli) && state.stage !== 'podium');
+  // Peitesanoissa leiri kertoo oman puolen
+  const puoli = yksin && !henkilot && !!peli && tarvitseeLeirit(peli);
   const pisteet = yksin ? (henkilot?.find((x) => x.uid === uid)?.score ?? (view.pisteet as Record<string, number> | undefined)?.[uid] ?? 0) : me.score;
 
   // näyttö pysyy päällä koko pelin ajan
@@ -111,15 +114,17 @@ export function PlayerScreen({
     <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col" style={iso ? { zoom: 1.15 } : undefined}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
       <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 matala:py-1.5 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
-        {oma && !yksin ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
+        {oma && (!yksin || puoli) ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
         <div className="min-w-0 flex-1">
           <div className="truncate font-bold">{me.name}</div>
-          <div className="text-sm text-white/60">{yksin ? t.play.yksin : oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</div>
+          <div className="text-sm text-white/60">{yhdessa ? t.play.yhdessa : yksin && !puoli ? t.play.yksin : oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</div>
         </div>
-        <div className="text-right">
-          <div className="text-xs text-white/60">{oma && !yksin ? t.play.teamScore : t.play.yourScore}</div>
-          <div className="text-2xl font-black tabular-nums">{pisteet.toLocaleString('fi-FI')}</div>
-        </div>
+        {!yhdessa && (
+          <div className="text-right">
+            <div className="text-xs text-white/60">{oma && !yksin ? t.play.teamScore : t.play.yourScore}</div>
+            <div className="text-2xl font-black tabular-nums">{pisteet.toLocaleString('fi-FI')}</div>
+          </div>
+        )}
         <button type="button" onClick={() => setOhje(true)} aria-label={t.play.help} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/12 text-white/90">
           <Icon.help />
         </button>
@@ -274,6 +279,18 @@ function PhaseBody(ctx: Ctx) {
             <Avatar id={me.avatar} name={me.name} size="xl" />
             <div className="text-4xl font-black">{me.name}: {oma.rank}.</div>
             <div className="text-5xl font-black tabular-nums">{oma.score.toLocaleString('fi-FI')}</div>
+          </Big>
+        );
+      const yhteiset = view.yhteiset as Yhteistulos[] | undefined;
+      if (yhteiset)
+        return (
+          <Big>
+            {yhteiset.map((x, i) => (
+              <div key={i} className="kortti w-full p-4">
+                <div className="text-xl font-extrabold">{t.yhteistulos[x.mode as keyof typeof t.yhteistulos]}</div>
+                <div className="font-display text-5xl font-black tabular-nums">{x.n}/{x.max}</div>
+              </div>
+            ))}
           </Big>
         );
       const leiri = (view.teams as { id: string; name: string; rank: number; delta: number; color: string }[] | undefined)?.find((r) => r.id === ctx.me.team);

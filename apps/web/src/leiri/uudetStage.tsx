@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Kuvakortti, Ohje, Otsikko, Pilleri, Tehtava, type C } from './palikat.tsx';
 import { Ikoni, Laite, Piirros } from './osat.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
@@ -26,9 +26,9 @@ function Kello({ c, iso = false }: { c: C; iso?: boolean }) {
 }
 
 function Vaihtoehdot({ c }: { c: C }) {
-  const { v, leirit } = c;
+  const { v } = c;
   const reveal = v.kind === 'l-valhe-reveal';
-  const o = v.options as { id: string; text: string; teams: string[]; truth?: boolean; talo?: boolean }[];
+  const o = v.options as { id: string; text: string; uids: string[]; truth?: boolean; talo?: boolean }[];
   const tiivis = o.length > 8;
   return (
     <div className={`grid w-full gap-2.5 ${v.kuva || o.length > 4 ? 'grid-cols-2' : 'max-w-5xl'} ${!v.kuva && o.length > 8 ? '@3xl:grid-cols-3' : ''}`}>
@@ -37,7 +37,7 @@ function Vaihtoehdot({ c }: { c: C }) {
           <span className={`leading-tight font-extrabold text-balance ${tiivis || v.kuva ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`}>{x.text}</span>
           {reveal && (
             <span className="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-bold @3xl:text-base">
-              {x.truth ? <span className="rounded-full bg-good px-2.5 text-muste">Totta!</span> : x.talo ? <span className="opacity-75">Pelin keksimä</span> : <span className="opacity-90">Keksi: {x.teams.map((id, k) => <b key={id} style={{ color: leirit[id].color }}>{k ? ', ' : ''}{leirit[id].name}</b>)}</span>}
+              {x.truth ? <span className="rounded-full bg-good px-2.5 text-muste">Totta!</span> : x.talo ? <span className="opacity-75">Pelin keksimä</span> : <span className="opacity-90">Keksi: <b className="text-accent">{x.uids.map((u) => c.g.players[u]?.name).join(', ')}</b></span>}
               {(v.aanet[x.id] ?? []).length > 0 && <Laput uids={v.aanet[x.id]} c={c} pieni />}
             </span>
           )}
@@ -51,7 +51,7 @@ function Valhe({ c }: { c: C }) {
   const { v } = c;
   const kysy = v.kind === 'l-valhe-write';
   const ohje = kysy
-    ? <Ohje>{v.kuva ? 'Piirtäjän leiri tietää aiheen. Muut: keksikää piirrokselle uskottava nimi!' : 'Keksikää uskottava väärä vastaus. Pisteitä saa, kun muut uskovat sen.'}</Ohje>
+    ? <Ohje>{v.kuva ? 'Piirtäjä tietää aiheen. Muut: keksikää piirrokselle uskottava nimi!' : 'Keksikää uskottava väärä vastaus. Pisteitä saa, kun muut uskovat sen.'}</Ohje>
     : null;
   if (v.kuva)
     return (
@@ -95,7 +95,7 @@ function Ketju({ c }: { c: C }) {
           );
         })}
       </div>
-      {!reveal && <Ohje>Äänestäkää puhelimesta ketjun hauskinta kohtaa. Oman leirin kohtaa ei voi valita.</Ohje>}
+      {!reveal && <Ohje>Äänestäkää puhelimesta ketjun hauskinta kohtaa. Omaa kohtaa ei voi valita.</Ohje>}
     </>
   );
 }
@@ -112,25 +112,45 @@ const Askeleet = ({ askel, pituus }: { askel: number; pituus: number }) => (
 
 // ---------- vakooja ----------
 
+/** Nauhan pari päällekkäisiä kuvia. Korkeus on puolet laatikosta, ja leveys seuraa kuvan muotoa. */
+const NAUHAKUVA = 'h-[calc(50cqh-3px)] rounded-lg';
+
 /**
- * Paikat näkyvät koko pelin ajan: vakooja arvaa niistä, ja muut keksivät niistä kysymyksiä.
- * Ruudukko täyttää kaiken tilan, joka ylälaidan palkilta (VakoojaOtsikko, host/Stage.tsx) jää.
+ * Kuvat liukuvat hitaasti ohi kahtena rivinä. Nauha on noin kahden ruudun levyinen, joten kuvat ovat kokonaisia ja
+ * isoja, ja jokainen paikka tulee näkyviin noin puolessa minuutissa. Koko luettelo on myös puhelimissa.
+ * Jos koneen animaatiot on kytketty pois, kaikki paikat näkyvät yhtä aikaa pienempinä.
  */
 function Vakooja({ c }: { c: C }) {
   const { v } = c;
+  const paikallaan = useReducedMotion();
   const paikat = v.paikat as Paikka[];
   const reveal = v.kind === 'l-vakooja-reveal';
+  const parit = Array.from({ length: Math.ceil(paikat.length / 2) }, (_, i) => paikat.slice(i * 2, i * 2 + 2));
+  const oikea = reveal && paikat.find((p) => p.id === v.paikka);
+  const arvaus = reveal && v.arvaus !== v.paikka && paikat.find((p) => p.id === v.arvaus);
   return (
-    <div className="grid min-h-0 w-full flex-1 auto-rows-[minmax(0,1fr)] grid-cols-8 gap-1">
-      {paikat.map((p) => {
-        const oikea = reveal && p.id === v.paikka;
-        const arvattu = reveal && p.id === v.arvaus;
-        return (
-          <div key={p.id} className={`relative flex min-h-0 min-w-0 rounded-md transition-opacity duration-500 ${oikea ? 'z-10 outline-6 outline-accent' : arvattu ? 'z-10 outline-6 outline-bad' : ''} ${reveal && !oikea && !arvattu ? 'opacity-35' : ''}`}>
-            <PaikkaKuva p={p} rivi className="min-w-0 flex-1" ikoni="h-20 w-20" />
+    <div className="relative isolate -mx-1.5 min-h-0 flex-1 overflow-hidden [container-type:size]">
+      <div className={`h-full transition-opacity duration-700 ${reveal ? 'opacity-25' : ''}`}>
+        {paikallaan ? (
+          <div className="grid h-full grid-cols-8 content-center justify-items-center gap-1">{paikat.map((p) => <PaikkaKuva key={p.id} p={p} className="h-[calc(33.3cqh-4px)] rounded-md" />)}</div>
+        ) : (
+          <div className="kuvanauha flex w-max" data-testid="kuvanauha">
+            {[0, 1].map((k) => parit.map((x, i) => (
+              <div key={`${k}-${i}`} aria-hidden={k > 0} className="flex flex-col gap-1.5 pr-1.5">{x.map((p) => <PaikkaKuva key={p.id} p={p} className={NAUHAKUVA} />)}</div>
+            )))}
           </div>
-        );
-      })}
+        )}
+      </div>
+      {oikea && (
+        <div className="absolute inset-0 flex items-end justify-center gap-[6cqw] pb-[2cqh]">
+          {[{ p: oikea, nimi: 'Täällä oltiin', vari: 'outline-accent' }, ...(arvaus ? [{ p: arvaus, nimi: 'Vakoojan arvaus', vari: 'outline-bad' }] : [])].map((x, i) => (
+            <motion.figure key={x.p.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.2 + i * 0.5, type: 'spring', stiffness: 120, damping: 16 }} className="flex flex-col items-center gap-[1.5cqh]">
+              <figcaption className="varjo text-[4.5cqh] leading-none font-extrabold">{x.nimi}</figcaption>
+              <PaikkaKuva p={x.p} className={`h-[88cqh] rounded-2xl shadow-2xl outline-8 ${x.vari}`} />
+            </motion.figure>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -174,16 +194,16 @@ export function VakoojaOtsikko({ c }: { c: C }) {
 // ---------- ihmissusi ----------
 
 function Kyla({ c }: { c: C }) {
-  const { v, g, leirit } = c;
+  const { v, g } = c;
   const roolit = v.roolit as Record<string, Rooli> | undefined;
-  const kaikki = [...(v.elossa as string[]), ...(v.poissa as string[])].sort((a, b) => (g.players[a]?.team ?? '').localeCompare(g.players[b]?.team ?? '') || a.localeCompare(b));
+  const kaikki = [...(v.elossa as string[]), ...(v.poissa as string[])].sort((a, b) => (g.players[a]?.name ?? '').localeCompare(g.players[b]?.name ?? '', 'fi'));
   return (
     <div className="flex max-w-6xl flex-wrap items-stretch justify-center gap-3">
       {kaikki.map((u) => {
         const poissa = (v.poissa as string[]).includes(u);
         const aania = ((v.aanet?.[u] ?? []) as string[]).length;
         return (
-          <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-55' : ''}`} style={{ background: leirit[g.players[u]?.team ?? '']?.color ?? '#9fb3b6' }}>
+          <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-55' : ''}`} style={{ background: '#fff1dc' }}>
             <Ikoni n={roolit ? ROOLIT[roolit[u]].kuva : poissa ? 'heat-haze' : 'wood-cabin'} className="h-10 w-10 @3xl:h-12 @3xl:w-12" />
             <span className="text-lg leading-tight font-extrabold @3xl:text-2xl">{g.players[u]?.name}</span>
             {roolit ? <span className="font-bold">{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold">{[poissa && 'saunassa', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
@@ -259,7 +279,7 @@ function Pommi({ c }: { c: C }) {
       <motion.div initial={{ scale: v.purettu ? 0.7 : 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }}><Ikoni n={v.purettu ? 'party-popper' : 'mushroom-cloud'} className={`h-32 w-32 @3xl:h-48 @3xl:w-48 ${v.purettu ? 'text-good' : 'text-accent2'}`} /></motion.div>
       <Otsikko>{v.purettu ? 'Pommi purettu, sauna pelastui!' : 'Pam! Kiuas lensi järveen.'}</Otsikko>
       <PommiTila c={c} />
-      <Ohje>{v.purettu ? `Aikaa jäi ${v.aika} sekuntia.` : 'Pisteitä tulee puretuista kohdista.'}</Ohje>
+      <Ohje>{v.purettu ? `Aikaa jäi ${v.aika} sekuntia.` : 'Seuraavalla kerralla onnistuu!'}</Ohje>
     </>
   );
 }
@@ -322,7 +342,7 @@ function Samavihje({ c }: { c: C }) {
           <Kuvakortti kuva={v.pic} koko="h-24 w-24 @3xl:h-36 @3xl:w-36" className="!p-5" />
           <div className="flex flex-col gap-2">
             <Otsikko>{v.text}</Otsikko>
-            <p className="varjo text-center text-xl font-bold @3xl:text-3xl">{v.oikein ? 'Oikein! Kaikki leirit saavat pisteet.' : v.arvaus ? `Arvaus oli ${v.arvaus}` : 'Tällä kertaa ei osunut.'}</p>
+            <p className="varjo text-center text-xl font-bold @3xl:text-3xl">{v.oikein ? 'Oikein, hienoa yhteistyötä!' : v.arvaus ? `Arvaus oli ${v.arvaus}` : 'Tällä kertaa ei osunut.'}</p>
           </div>
         </div>
         <div className="flex max-w-6xl flex-wrap justify-center gap-2.5">
@@ -352,7 +372,7 @@ function Samavihje({ c }: { c: C }) {
 }
 
 function Aalto({ c }: { c: C }) {
-  const { v, g, leirit } = c;
+  const { v, g } = c;
   const ryhmat = v.ryhmat as { uids: string[]; sanat: Record<string, string>[]; osuma: number | null; sana: string }[];
   const reveal = v.kind === 'l-aalto-reveal';
   const monta = ryhmat.length > 4;
@@ -373,7 +393,7 @@ function Aalto({ c }: { c: C }) {
                 <div className="flex w-full flex-wrap items-stretch justify-center gap-x-6 gap-y-1">
                   {r.uids.map((u) => (
                     <span key={u} className="flex min-w-0 flex-col items-center gap-1">
-                      <span className="font-bold @3xl:text-lg" style={{ color: leirit[g.players[u]?.team ?? '']?.color }}>{g.players[u]?.name}</span>
+                      <span className="font-bold text-accent @3xl:text-lg">{g.players[u]?.name}</span>
                       <span className={`leading-tight font-extrabold break-words ${monta ? 'text-xl' : r.uids.length > 2 ? 'text-xl @3xl:text-3xl' : 'text-2xl @3xl:text-4xl'}`}>{viime?.[u] ?? '…'}</span>
                     </span>
                   ))}
@@ -391,30 +411,21 @@ function Aalto({ c }: { c: C }) {
 // ---------- kolme kierrosta ----------
 
 function Kolme({ c }: { c: C }) {
-  const { v, leirit } = c;
+  const { v } = c;
   const osa = KOLME_OSAT[v.osa];
-  const leiri = leirit[v.star];
-  const mukana = c.g.teams.filter((x) => Object.values(c.g.players).some((p) => p.team === x.id));
-  const Saalis = () => (
-    <div className="flex flex-wrap justify-center gap-3">
-      {mukana.map((x) => (
-        <span key={x.id} className="rounded-full bg-black/45 px-4 py-1 text-lg font-bold @3xl:text-2xl"><span style={{ color: x.color }}>{x.name}</span> {((v.saalis[x.id] ?? [0, 0, 0]) as number[]).reduce((a, b) => a + b, 0)}</span>
-      ))}
-    </div>
-  );
   if (v.kind === 'l-kolme-selita')
     return (
       <>
         <Pilleri>{osa.nimi}</Pilleri>
         <Kello c={c} iso />
         <Otsikko pieni>{osa.saanto}</Otsikko>
-        <Ohje>{v.yksin ? <>Selittää <b style={{ color: leiri?.color }}>{c.g.players[v.uid]?.name}</b>. Kaikki saavat arvata!</> : <><b style={{ color: leiri?.color }}>{leiri?.name}</b> arvaavat ääneen. Muut ovat hiljaa.</>} Sanoja pakassa {v.jaljella}.</Ohje>
+        <Ohje><b className="text-accent">{c.g.players[v.uid]?.name}</b> selittää, kaikki muut arvaavat ääneen. Sanoja pakassa {v.jaljella}.</Ohje>
       </>
     );
   if (v.kind === 'l-kolme-reveal')
     return (
       <>
-        <Otsikko pieni>Kaikki sanat kolmesti!</Otsikko>
+        <Otsikko pieni>{(v.saalis as number[]).every((n) => n === v.sanoja) ? `Kaikki sanat kolmesti, ${v.yhteensaVuoroja} vuorossa!` : `Arvasitte ${(v.saalis as number[]).reduce((a, b) => a + b, 0)}/${v.sanoja * 3} sanaa`}</Otsikko>
         <div className="flex max-w-6xl flex-wrap justify-center gap-3">{(v.sanat as { text: string; pic: string }[]).map((x) => <Kuvakortti key={x.text} kuva={x.pic} nimi={x.text} koko="h-12 w-12 @3xl:h-16 @3xl:w-16" className="w-28 @3xl:w-44" />)}</div>
       </>
     );
@@ -430,7 +441,7 @@ function Kolme({ c }: { c: C }) {
       <Otsikko><Laput uids={[v.uid]} c={c} /> selittää</Otsikko>
       <Ohje>{osa.saanto} {v.uusi && v.osa > 0 ? 'Sanat ovat samat kuin äsken.' : ''}</Ohje>
       {v.viime && <p className="varjo max-w-5xl text-center text-lg font-bold @3xl:text-2xl">Äsken arvattiin: {v.viime.sanat.join(', ') || 'ei yhtään'}</p>}
-      <Saalis />
+      <Pilleri>Pakassa {v.jaljella}/{v.sanoja} sanaa</Pilleri>
     </>
   );
 }

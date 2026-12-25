@@ -1,5 +1,5 @@
 import type { GameMode, Rng, RoundContext, Uid } from '../../types.ts';
-import { bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kiertava, leiri, mukana, pisteet, TAYSI, tulosrivit, vaihe, type LeiriTulos } from './yhteiset.ts';
+import { bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, leiri, vaihe } from './yhteiset.ts';
 
 /**
  * Pommi saunassa: purkaja näkee laitteen puhelimessaan, ja muiden puhelimissa on purkuohjeen sivut. Kaikki
@@ -103,7 +103,8 @@ interface PommiState {
   virheet: number;
   viime: 'oikein' | 'vaarin' | null;
   loppu: 'purettu' | 'pamahti' | null;
-  tulos: LeiriTulos[];
+  /** purettuja pommeja koko pelissä */
+  purettuja: number;
 }
 
 /** Jokainen sivu on ainakin yhdellä, ja jokaisella on ainakin yksi sivu. */
@@ -117,7 +118,7 @@ function jaaSivut(ctx: RoundContext, muut: Uid[]): Record<Uid, number[]> {
 export const pommi: GameMode<PommiState> = {
   id: 'pommi',
   minPlayers: 2,
-  init: (ctx) => ({ n: ctx.count, i: -1, stage: 'start', purkaja: '', sivut: [], jako: {}, lajit: [], moduuli: null, k: 0, aika: 0, virheet: 0, viime: null, loppu: null, tulos: [] }),
+  init: (ctx) => ({ n: ctx.count, i: -1, stage: 'start', purkaja: '', sivut: [], jako: {}, lajit: [], moduuli: null, k: 0, aika: 0, virheet: 0, viime: null, loppu: null, purettuja: 0 }),
   nextPhase(s, ctx) {
     const base = () => ({ index: s.i, total: s.n, purkaja: s.purkaja, k: s.k, maara: POMMI_MODUULEJA, virheet: s.virheet, virheita: POMMI_VIRHEITA });
     const ohjeet = () => Object.fromEntries(Object.entries(s.jako).map(([u, x]) => [u, { sivut: x.map((j) => s.sivut[j]) }]));
@@ -127,12 +128,12 @@ export const pommi: GameMode<PommiState> = {
     }
     if (s.stage === 'purku') {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-pommi-reveal', ...base(), purettu: s.loppu === 'purettu', aika: Math.round(s.aika / 1000), tulos: s.tulos });
+      return vaihe('reveal', { kind: 'l-pommi-reveal', ...base(), purettu: s.loppu === 'purettu', aika: Math.round(s.aika / 1000), purettuja: s.purettuja });
     }
     const uids = kaikkiLaitteet(ctx);
     if (++s.i >= s.n || uids.length < 2) return 'round-end';
     s.stage = 'valmis';
-    s.purkaja = kiertava(ctx, s.i).uid;
+    s.purkaja = kierto(ctx, s.i);
     s.sivut = teeSivut(ctx.rng);
     s.jako = jaaSivut(ctx, uids.filter((u) => u !== s.purkaja));
     s.lajit = [...ctx.rng.shuffle(LAJIT), ctx.rng.pick(LAJIT)].slice(0, POMMI_MODUULEJA);
@@ -171,12 +172,10 @@ export const pommi: GameMode<PommiState> = {
     }
     if (!s.loppu) return { deltas: {} };
     s.aika = Math.max(0, s.aika);
-    // yhteispeli: kaikki leirit saavat saman verran
-    const p = s.loppu === 'purettu' ? TAYSI : pisteet(s.k / POMMI_MODUULEJA, 50);
-    const teamDeltas = Object.fromEntries(mukana(ctx).map((t) => [t.id, p]));
-    s.tulos = tulosrivit(ctx, teamDeltas);
-    return { deltas: {}, teamDeltas };
+    if (s.loppu === 'purettu') s.purettuja++;
+    return { deltas: {} };
   },
+  yhteistulos: (s) => ({ n: s.purettuja, max: s.n }),
   answerKey: bottiavain((s, p, _u, ctx) => {
     if (p.input === 'ready') return true;
     const oikea = ratkaisu(s.moduuli!, s.sivut);

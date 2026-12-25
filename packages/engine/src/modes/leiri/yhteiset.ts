@@ -74,7 +74,7 @@ export function vaihe(
 }
 
 export const hyvaksy = <T>(value: T): Validation<T> => ({ ok: true, value });
-export const hylkaa = (reason: 'invalid' | 'no-input' | 'empty' | 'too-long' | 'too-close' | 'own-team' | 'self-vote' | 'used'): Validation<never> => ({ ok: false, reason });
+export const hylkaa = (reason: 'invalid' | 'no-input' | 'empty' | 'too-long' | 'too-close' | 'own-team' | 'own-lie' | 'self-vote' | 'used'): Validation<never> => ({ ok: false, reason });
 
 export const valinta = (raw: unknown, n: number): Validation => (isInt(raw) && raw >= 0 && raw < n ? hyvaksy(raw) : hylkaa('invalid'));
 
@@ -110,6 +110,38 @@ export function samaSana(a: string, b: string): boolean {
 
 /** Leireihin kuuluvat yhdistetyt laitteet. */
 export const kaikkiLaitteet = (ctx: RoundContext): Uid[] => mukana(ctx).flatMap((t) => laitteet(ctx, t.id));
+
+/** Laitteet leirit lomittain: peräkkäiset vuorot osuvat eri porukoille. */
+export function lomittain(ctx: RoundContext): Uid[] {
+  const jonot = mukana(ctx).map((t) => laitteet(ctx, t.id));
+  const out: Uid[] = [];
+  for (let k = 0; jonot.some((j) => j.length > k); k++) for (const j of jonot) if (j[k]) out.push(j[k]);
+  return out;
+}
+/** Leirittömien pelien vuoro: jokainen laite vuorollaan, leirin koosta riippumatta. */
+export const kierto = (ctx: RoundContext, n: number): Uid => {
+  const uids = lomittain(ctx);
+  return uids[(n + ctx.round) % uids.length];
+};
+
+/** Leirittömien pelien äänestys: vaihtoehdon tekijät eivät voi valita sitä itse. */
+export interface OmaVaihtoehto {
+  id: string;
+  uids: Uid[];
+  truth?: boolean;
+}
+export const omatKohdat = (ctx: RoundContext, o: OmaVaihtoehto[]) =>
+  Object.fromEntries(kaikkiLaitteet(ctx).map((u) => [u, { omat: o.filter((x) => x.uids.includes(u)).map((x) => x.id) }]));
+export const omaAani = (o: OmaVaihtoehto[], raw: unknown, uid: Uid): Validation => {
+  const x = o.find((y) => y.id === raw);
+  return !x ? hylkaa('invalid') : x.uids.includes(uid) ? hylkaa('own-lie') : hyvaksy(x.id);
+};
+export const botinOmaAani = (o: OmaVaihtoehto[], ctx: RoundContext, uid: Uid) => {
+  const sallitut = o.filter((x) => !x.uids.includes(uid));
+  const tosi = sallitut.find((x) => x.truth);
+  if (tosi && ctx.rng.next() < 0.45) return tosi.id;
+  return sallitut.length ? ctx.rng.pick(sallitut).id : null;
+};
 
 /** Vuoro kiertää leiristä toiseen ja leirin sisällä laitteesta toiseen. */
 export function kiertava(ctx: RoundContext, n: number): { team: string; uid: Uid } {
