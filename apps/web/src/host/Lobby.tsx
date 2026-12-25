@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, korjaaOhjelma, MODES, tarvitseeLeirit, type Level, type PlanItem } from '@halina/engine';
+import { isSuspicious, korjaaOhjelma, MODES, tarvitseeLeirit, type PlanItem } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
@@ -11,16 +11,20 @@ import { lueNahdyt, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
-import { setOhjeet, setPuhe, useOhjeet, usePuhe } from '../lib/speech.ts';
+import { setOhjeet, setPuhe, speak, useOhjeet, usePuhe, useSuomiAani } from '../lib/speech.ts';
+import { setMuted, sfx, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
-import { joukkue, kaikkiLeirit, onVari, pelaavat, tasotta, VARIT } from '../lib/joukkueet.ts';
+import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, VARIT } from '../lib/joukkueet.ts';
 
 const MIN_TO_START = 2;
 const MIININ_AVAIN = 'halina.miinin';
 /** Aulaan palatessa valinta on tallessa: saman pelin voi aloittaa heti uudelleen. */
 let muistettu: { plan: PlanItem[]; joulu: boolean } = { plan: [], joulu: false };
+/** Leirien jako huoneittain. Lukittu jako ei enää muutu itsestään: joku on siirretty käsin, tai leireillä on jo pelattu. */
+let jako = { code: '', lukossa: false, siemen: 0 };
+const uusiSiemen = () => crypto.getRandomValues(new Uint32Array(1))[0] | 0;
 
 /** Vetäjän lähettämä ohjelma: vain tunnetut pelit ja järkevät määrät. */
 function luePlan(arvo: string | undefined): PlanItem[] | null {
@@ -69,29 +73,51 @@ export function Lobby({
   };
   const puhe = usePuhe();
   const ohjeet = useOhjeet();
+  const mykistetty = useMykistetty();
+  const estetty = useAanetEstetty();
+  const suomi = useSuomiAani();
+  const aani = mykistetty ? 'pois' : estetty ? 'estetty' : puhe && !suomi ? 'ei-suomea' : 'ok';
   const koko = useKokoNaytto();
   const [nahdyt, setNahdyt] = useState(() => lueNahdyt().length);
   const [qr, setQr] = useState('');
   const url = joinUrl(ctrl.code);
   const players = Object.entries(ctrl.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const n = players.length;
-  const pelaajat = players.map(([, p]) => p);
-  const leirit = pelaavat(ctrl.joukkueet, pelaajat);
-  const puuttuu = tasotta(ctrl.joukkueet, pelaajat);
-  // uusissa peleissä leireillä ei ole väliä (paitsi Peitesanoissa, jossa niistä tulee kaksi puolta)
-  const yksin = plan.length > 0 && !plan.some((x) => tarvitseeLeirit(x.mode));
-  const vahintaan = yksin ? Math.max(...plan.map((x) => MODES[x.mode].minPlayers)) : MIN_TO_START;
-  const voiko = n >= vahintaan && plan.length > 0 && (yksin || (leirit.length > 1 && puuttuu.length === 0));
+  // leirejä tarvitaan vain leirien kisoissa ja Peitesanoissa: muuten niistä ei puhuta
+  const leireja = plan.some((x) => tarvitseeLeirit(x.mode));
+  const [, paivita] = useState(0);
+  const lukitse = () => void (jako.lukossa = true);
+  const jaaUudelleen = () => {
+    jako = { code: ctrl.code, lukossa: false, siemen: uusiSiemen() };
+    paivita((x) => x + 1);
+  };
+  // peli jakaa leirit itse; tyhjä = kaikki ovat jo paikoillaan
+  let siirrot: Record<string, string> = {};
+  if (leireja && n > 1) {
+    if (jako.code !== ctrl.code) jako = { code: ctrl.code, lukossa: players.some(([, p]) => onVari(p.team)), siemen: uusiSiemen() };
+    const tavoite = jako.lukossa ? sijoitaUudet(ctrl.roster) : jaaLeirit(ctrl.roster, jako.siemen);
+    siirrot = Object.fromEntries(Object.entries(tavoite).filter(([u, x]) => ctrl.roster[u]?.team !== x));
+  }
+  const siirtoAvain = JSON.stringify(siirrot);
+  useEffect(() => {
+    if (siirtoAvain !== '{}') void ctrl.setTeams(JSON.parse(siirtoAvain) as Record<string, string>);
+  }, [ctrl, siirtoAvain]);
+  const leirit = pelaavat(ctrl.joukkueet, players.map(([, p]) => p));
+  const vahintaan = !plan.length ? MIN_TO_START : leireja && plan.length > 1 ? MIN_TO_START : Math.max(...plan.map((x) => MODES[x.mode].minPlayers));
+  const jaossa = leireja && siirtoAvain !== '{}';
+  const voiko = n >= vahintaan && plan.length > 0 && !jaossa && (!leireja || leirit.length > 1);
   const nappi =
-    n < vahintaan ? t.host.needPlayers(vahintaan)
-    : !plan.length ? t.host.valitsePeli
-    : yksin ? t.host.start
-    : leirit.length < 2 ? t.host.needTeams
-    : puuttuu.length ? t.host.valitseTaso(puuttuu.map((x) => x.name).join(', '))
-    : t.host.start;
-  const aloita = () => void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, miinin, teams: leirit });
+    !plan.length ? t.host.valitsePeli
+    : n < vahintaan ? t.host.needPlayers(vahintaan)
+    : jaossa ? t.host.jaetaan
+    : leireja && leirit.length < 2 ? t.host.needTeams
+    : t.host.aloitaPeli(plan.length === 1 ? t.modes[plan[0].mode].name : t.host.pelia(plan.length));
+  const aloita = () => {
+    if (leireja) lukitse();
+    void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, miinin, teams: leirit });
+  };
   // pelaajat leireittäin: ensin värien järjestyksessä, sitten leirittömät
-  const ryhmat = [
+  const ryhmat = !leireja ? [{ id: null, jasenet: players }].filter((r) => r.jasenet.length) : [
     ...VARIT.map((v) => ({ id: v.id as string | null, jasenet: players.filter(([, p]) => p.team === v.id) })).filter((r) => r.jasenet.length),
     { id: null, jasenet: players.filter(([, p]) => !onVari(p.team)) },
   ].filter((r) => r.jasenet.length);
@@ -99,10 +125,10 @@ export function Lobby({
 
   // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
   useEffect(() => {
-    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), joulu, miinin, valmis: voiko && plan.length > 0, nappi });
-  }, [ctrl, plan, joulu, miinin, voiko, nappi, puhe]);
-  const tuoreet = useRef({ voiko, plan, aloita, setMiinin });
-  tuoreet.current = { voiko, plan, aloita, setMiinin };
+    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), joulu, miinin, valmis: voiko, nappi, aani });
+  }, [ctrl, plan, joulu, miinin, voiko, nappi, puhe, aani]);
+  const tuoreet = useRef({ voiko, aloita, setMiinin, jaaUudelleen });
+  tuoreet.current = { voiko, aloita, setMiinin, jaaUudelleen };
   useEffect(
     () =>
       ctrl.kuuntele?.((k) => {
@@ -111,7 +137,9 @@ export function Lobby({
           if (p) setPlan(p);
         } else if (k.tyyppi === 'joulu') setJoulu(k.arvo === '1');
         else if (k.tyyppi === 'miinin') tuoreet.current.setMiinin(k.arvo === '1');
-        else if (k.tyyppi === 'aloita' && tuoreet.current.voiko && tuoreet.current.plan.length) tuoreet.current.aloita();
+        else if (k.tyyppi === 'leiri') jako.lukossa = true;
+        else if (k.tyyppi === 'jaa') tuoreet.current.jaaUudelleen();
+        else if (k.tyyppi === 'aloita' && tuoreet.current.voiko) tuoreet.current.aloita();
       }),
     [ctrl],
   );
@@ -149,27 +177,19 @@ export function Lobby({
           <div className="flex flex-col gap-3">
             {ryhmat.map((r) => {
               const l = r.id ? joukkue(r.id, ctrl.joukkueet) : null;
-              const taso = r.id ? ctrl.joukkueet[r.id]?.taso : undefined;
               return (
                 <div key={r.id ?? '-'} className="rounded-2xl bg-white/6 p-3" style={l ? { boxShadow: `inset 6px 0 0 ${l.color}` } : undefined}>
-                  <div className="mb-2 flex flex-wrap items-center gap-2 pl-2">
+                  {leireja && <div className="mb-2 flex flex-wrap items-center gap-2 pl-2">
                     {l ? (
                       <>
                         <Teltta color={l.color} size={30} />
                         <span className="text-xl font-extrabold" style={{ color: l.color }}>{l.name}</span>
                         {isSuspicious(l.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
-                        <span className={`ml-auto flex gap-1 rounded-xl p-1 ${taso ? '' : 'ring-2 ring-accent2'}`}>
-                          {(['kids', 'adults'] as Level[]).map((x) => (
-                            <button key={x} type="button" aria-pressed={taso === x} onClick={() => void ctrl.asetaJoukkue(l.id, { taso: x })} className={`rounded-lg px-3 py-1 text-sm font-bold ${taso === x ? 'bg-paperi text-muste' : 'bg-white/10 hover:bg-white/20'}`}>
-                              {x === 'kids' ? t.host.lapset : t.host.aikuiset}
-                            </button>
-                          ))}
-                        </span>
                       </>
                     ) : (
                       <span className="font-bold text-white/70">{t.host.ilmanLeiria}</span>
                     )}
-                  </div>
+                  </div>}
           <div className="flex flex-wrap gap-2">
             <AnimatePresence>
               {r.jasenet.map(([uid, p]) => (
@@ -183,9 +203,22 @@ export function Lobby({
                 >
                   <Avatar id={p.avatar} name={p.name} size="sm" />
                   <span className="text-lg font-bold">{p.name}</span>
-                  <select
+                  <button
+                    type="button"
+                    aria-pressed={!!p.lapsi}
+                    aria-label={t.host.onLapsi(p.name)}
+                    title={t.host.onLapsi(p.name)}
+                    onClick={() => void ctrl.muokkaa(uid, { lapsi: !p.lapsi })}
+                    className={`grid h-8 w-8 place-items-center rounded-lg ${p.lapsi ? 'bg-paperi text-muste' : 'text-white/30 hover:bg-white/15 hover:text-white'}`}
+                  >
+                    <Ikoni n="kid-slide" className="h-6 w-6" />
+                  </button>
+                  {leireja && <select
                     value={onVari(p.team) ? p.team : ''}
-                    onChange={(e) => void ctrl.setTeam(uid, e.target.value)}
+                    onChange={(e) => {
+                      lukitse();
+                      void ctrl.setTeam(uid, e.target.value);
+                    }}
                     aria-label={`${t.host.team}: ${p.name}`}
                     className="max-w-32 rounded-lg px-1.5 py-1 text-sm font-bold text-ink"
                     style={{ background: VARIT.find((x) => x.id === p.team)?.color ?? '#9fb3b6' }}
@@ -194,7 +227,7 @@ export function Lobby({
                     {kaikkiLeirit(ctrl.joukkueet).map((x) => (
                       <option key={x.id} value={x.id}>{x.name}</option>
                     ))}
-                  </select>
+                  </select>}
                   {isSuspicious(p.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
                   {ctrl.asetaVetaja && (uid === ctrl.vetaja ? (
                     <span title={t.host.vetaja} aria-label={t.host.vetaja} className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-ink"><Ikoni n="crown" className="h-6 w-6" /></span>
@@ -219,15 +252,19 @@ export function Lobby({
               );
             })}
           </div>
-          {yksin && <p className="mt-3 font-bold text-accent">{t.host.eiLeireja}</p>}
-          {!yksin && ryhmat.some((r) => r.id) && <p className="mt-3 text-white/75">{t.host.tasoOhje}</p>}
+          {leireja && leirit.length > 1 && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <p className="min-w-60 flex-1 text-white/75">{t.host.jakoOhje}</p>
+              <Button variant="ghost" onClick={jaaUudelleen}><Icon.repeat /> {t.host.jaaLeirit}</Button>
+            </div>
+          )}
           {ctrl.asetaVetaja && <p className="mt-2 text-white/75">{vetaja ? t.host.vetajaOn(vetaja.name) : t.host.vetajaEi}</p>}
         </div>
       </section>
 
       <section className="flex flex-col gap-5 lasi p-6">
         <h2 className="text-2xl font-black">{t.host.plan}</h2>
-        <Kokoelma plan={plan} setPlan={setPlan} pelaajia={n} leirit={leirit} />
+        <Kokoelma plan={plan} setPlan={setPlan} pelaajia={n} leirit={leireja ? leirit : undefined} />
 
         <label className="flex items-center gap-2 font-bold">
           <input type="checkbox" checked={miinin} onChange={(e) => setMiinin(e.target.checked)} className="h-5 w-5" data-testid="miinin" />
@@ -237,11 +274,19 @@ export function Lobby({
           <input type="checkbox" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} className="h-5 w-5" />
           {t.host.christmas}
         </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 font-bold">
+            <input type="checkbox" checked={!mykistetty} onChange={(e) => setMuted(!e.target.checked)} className="h-5 w-5" />
+            {t.host.aanetPaalla}
+          </label>
+          <button type="button" disabled={mykistetty} onClick={() => { sfx.reveal(); setTimeout(() => speak(t.host.aaniKoe, true), 700); }} className="rounded-xl bg-white/10 px-3.5 py-2 font-bold hover:bg-white/20 disabled:opacity-40">{t.host.kokeileAanta}</button>
+        </div>
         {/* ääneen lukeminen näkyy aina, myös ennen pelin valintaa */}
         <label className="flex items-center gap-2 font-bold">
           <input type="checkbox" checked={puhe} onChange={(e) => setPuhe(e.target.checked)} className="h-5 w-5" />
           {t.host.puhe(puhe)}
         </label>
+        {puhe && !suomi && <p className="-mt-3 pl-7 text-sm font-semibold text-accent2">{t.host.eiSuomea}</p>}
         {puhe && (
           <label className="-mt-3 flex items-center gap-2 pl-7 font-bold">
             <input type="checkbox" checked={ohjeet} onChange={(e) => setOhjeet(e.target.checked)} className="h-5 w-5" />
@@ -277,7 +322,7 @@ export function Lobby({
         <div className="sticky bottom-4 z-10 mt-auto rounded-2xl bg-ink2 shadow-[0_-12px_30px_rgba(0,0,0,.35)]">
           <Button
             className="w-full text-2xl"
-            disabled={!voiko || plan.length === 0}
+            disabled={!voiko}
             onClick={aloita}
           >
             {nappi}

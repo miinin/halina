@@ -4,7 +4,7 @@ Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.ap
 
 Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelit** (leirit valitaan värin mukaan, nimetään itse ja merkitään lapsiksi tai aikuisiksi; lasten leireillä on helpotukset. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa, Pommissa ja Kolmessa kierroksessa):
+**Pelit** (liittymiseen riittää nimi. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Leirejä on vain leirien kisoissa ja Peitesanoissa: peli jakaa ne valmiiksi, ja vetäjä voi muuttaa jakoa. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa, Pommissa ja Kolmessa kierroksessa):
 
 *Uudet pelit* (ei leiripisteitä: jokainen kerää omat pisteensä, tai tulos on kaikkien yhteinen)
 
@@ -20,7 +20,8 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 **Miinin-paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/miinin.ts`.
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
 **Ääneen lukeminen:** koneääni lukee kysymykset ja halutessa pelien säännöt. Kytkimet ovat aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
-**Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; isoa näyttöä voi ohjata myös suoraan.
+**Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.
+**Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; aloitusnappi, pelaajat ja asetukset ovat aina näkyvässä alapalkissa. Isoa näyttöä voi ohjata myös suoraan. Oman nimen voi vaihtaa milloin vain puhelimen yläreunasta, ja vetäjä voi korjata muidenkin nimet.
 **Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: uusista peleistä Kaikki uudet, Huijarien ilta ja Yhteispelien ilta, leirien kisoista Leiri-ilta (kaikki kisat), Lyhyt leiri-ilta, Naurupaketti, Tietäjien ilta ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
@@ -44,7 +45,7 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 
 ## Leiri-ilta
 
-- Jokainen laite valitsee leirin liittyessään. Isäntä voi vaihtaa leirin aulassa.
+- Peli jakaa leirit (`apps/web/src/lib/joukkueet.ts`): lapset omaansa ja aikuiset suunnilleen yhtä suuriin. Käsin tehty siirto lukitsee jaon, ja myöhässä tulleet sijoitetaan sopivaan leiriin. *Jaa leirit uudelleen* arpoo uuden jaon.
 - Vastausvaihe päättyy, kun kaikki ovat vastanneet. Muuten peli etenee isännän **Jatka**-napista, välilyönnistä tai oikeasta nuolesta.
 - Iso näyttö lukee tekstit ääneen, jos selaimessa on suomenkielinen ääni (Windowsissa varmin on Edge). Lasten laitteissa on lisäksi **Kuuntele**-nappi.
 - Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts`, `leiri-lisaa.ts` ja `uudet.ts` (sanapelit, Vakoojan paikat ja Pötypuhe) (yksi rivi = yksi tehtävä). Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.

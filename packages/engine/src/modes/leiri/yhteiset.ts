@@ -34,6 +34,11 @@ export function leiri(ctx: RoundContext, uid: Uid): Team | undefined {
   return ctx.teams.find((t) => t.id === ctx.players[uid]?.team);
 }
 
+/** Pelaako laitteella lapsi: laitteen oma valinta, tai sen puuttuessa leirin taso. */
+export const onLapsi = (p: { team?: string; lapsi?: boolean } | undefined, teams: readonly Team[]): boolean =>
+  p?.lapsi ?? teams.find((t) => t.id === p?.team)?.level === 'kids';
+export const lapsena = (ctx: RoundContext, uid: Uid): boolean => onLapsi(ctx.players[uid], ctx.teams);
+
 /** Osuus leirin laitteista, joille ehto täyttyy. Näin laitteiden määrä ei vaikuta pisteisiin. */
 export function osuus(ctx: RoundContext, team: string, ok: (uid: Uid) => boolean): number {
   const d = laitteet(ctx, team);

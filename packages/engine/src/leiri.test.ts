@@ -4,6 +4,7 @@ import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { leiriPerus } from '../../content/src/packs/leiri.ts';
 import { asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 import {
+  onLapsi,
   advance, answerKey, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, sarjanPelit, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
   teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
@@ -409,5 +410,21 @@ describe('sisältö', () => {
     for (const x of leiriPerus.eniten) expect(x.prompt, x.prompt).toMatch(/\?$/);
     for (const x of leiriPerus.lahin) expect(x.max).toBeGreaterThan(x.answer);
     for (const k of Object.values(leiriPerus)) if (typeof k[0] === 'object' && 'id' in k[0]) expect(new Set((k as { id: string }[]).map((x) => x.id)).size).toBe(k.length);
+  });
+});
+
+describe('lapsi pelaa -valinta', () => {
+  it('helpotukset seuraavat laitetta, eivät leiriä', () => {
+    const players = pelaajat([2, 2, 2]);
+    players.miehet0.lapsi = true;
+    players.lapset0.lapsi = false;
+    const g = asti(createGame({ seed: 3, plan: [{ mode: 'tasovisa', count: 1 }], pack, players }), 'l-visa-question');
+    const { kids, adults } = (g.modeState as { q: { kids: { correct: number }; adults: { correct: number } }[] }).q[0];
+    const v = laita(g, (u) => (u === 'miehet0' ? kids.correct : u.startsWith('lapset') && u !== 'lapset0' ? kids.correct : adults.correct));
+    expect((v.phase!.view.tulos as { points: number }[]).every((x) => x.points > 0)).toBe(true);
+    expect(onLapsi(players.miehet0, g.teams)).toBe(true);
+    expect(onLapsi(players.miehet1, g.teams)).toBe(false);
+    expect(onLapsi(players.lapset1, g.teams)).toBe(true);
+    expect(onLapsi(players.lapset0, g.teams)).toBe(false);
   });
 });

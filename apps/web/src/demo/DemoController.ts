@@ -21,7 +21,7 @@ import {
   type Uid,
 } from '@halina/engine';
 import type { FreeText, HostLike, RawInput, StartOptions } from '../host/controller.ts';
-import { AVATAR_IDS, lobbyState, type PlayerRow, type StateRow } from '../lib/shared.ts';
+import { AVATAR_IDS, lobbyState, pelaajiksi, siistiTiedot, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 import type { JoukkueRow, Joukkueet } from '../lib/joukkueet.ts';
 
@@ -97,10 +97,7 @@ export class DemoController implements HostLike {
       [uid]: cur ? { ...cur, ...info, connected } : { ...info, score: 0, alive: true, connected, joinedAt: Date.now() },
     };
     if (this.game) {
-      this.game = syncPlayers(
-        this.game,
-        Object.fromEntries(Object.entries(this.roster).map(([u, r]) => [u, { name: r.name, avatar: r.avatar, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }])),
-      );
+      this.game = syncPlayers(this.game, pelaajiksi(this.roster, this.game.players));
     }
     this.emit();
   }
@@ -288,14 +285,22 @@ export class DemoController implements HostLike {
   // ---------- hostin toiminnot ----------
 
   private players() {
-    return Object.fromEntries(
-      Object.entries(this.roster).map(([uid, r]) => [uid, { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }]),
-    );
+    return pelaajiksi(this.roster);
   }
 
   async setTeam(uid: Uid, team: string) {
     const cur = this.roster[uid];
     if (cur) this.upsertPlayer(uid, { name: cur.name, avatar: cur.avatar, team }, cur.connected !== false);
+  }
+
+  async setTeams(jako: Record<Uid, string>) {
+    this.roster = Object.fromEntries(Object.entries(this.roster).map(([u, r]) => [u, jako[u] ? { ...r, team: jako[u] } : r]));
+    this.emit();
+  }
+
+  async muokkaa(uid: Uid, tiedot: OmatTiedot) {
+    if (this.roster[uid]) this.roster = { ...this.roster, [uid]: { ...this.roster[uid], ...siistiTiedot(tiedot) } };
+    this.emit();
   }
 
   async asetaJoukkue(id: string, row: JoukkueRow) {

@@ -14,6 +14,7 @@ import {
   removePlayer,
   syncPlayers,
   stepKey,
+  tarvitseeLeirit,
   validateInput,
   type GameState,
   type PlanItem,
@@ -23,9 +24,10 @@ import {
   type Uid,
 } from '@halina/engine';
 import { serverClock } from '../lib/hooks.ts';
-import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
-import { lobbyState, paths, reserveCode, ROOM_TTL_MS, type AulaRow, type Komento, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
+import { NIMI_MAX, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
+import { lobbyState, paths, pelaajiksi, reserveCode, ROOM_TTL_MS, siistiTiedot, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
 import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
+import { setMuted } from '../lib/sound.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 
 export interface RawInput {
@@ -71,7 +73,11 @@ export interface HostLike {
   kick(uid: Uid): Promise<void>;
   start(plan: PlanItem[], pack: QuestionPack, speed?: number, opts?: StartOptions): Promise<void>;
   setTeam(uid: Uid, team: string): Promise<void>;
-  /** leirien itse valitsemat nimet ja tasot */
+  /** monta siirtoa kerralla (leirien jako) */
+  setTeams(jako: Record<Uid, string>): Promise<void>;
+  /** pelaajan nimi, väri tai helpotukset */
+  muokkaa(uid: Uid, tiedot: OmatTiedot): Promise<void>;
+  /** leirien itse valitsemat nimet */
   joukkueet: Joukkueet;
   asetaJoukkue(id: string, row: JoukkueRow): Promise<void>;
   freeTexts(): FreeText[];
@@ -204,12 +210,7 @@ export class HostController implements HostLike {
         this.roster = (snap.val() as Record<Uid, PlayerRow>) ?? {};
         void this.varmistaVetaja();
         if (this.game) {
-          this.game = syncPlayers(
-            this.game,
-            Object.fromEntries(
-              Object.entries(this.roster).map(([uid, r]) => [uid, { name: r.name, avatar: r.avatar, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }]),
-            ),
-          );
+          this.game = syncPlayers(this.game, pelaajiksi(this.roster, this.game.players));
         }
         this.emit();
       }),
@@ -303,6 +304,9 @@ export class HostController implements HostLike {
       case 'puhe':
         setPuhe(k.arvo === '1');
         return;
+      case 'aanet':
+        setMuted(k.arvo !== '1');
+        return;
       case 'ohjeet':
         setOhjeet(k.arvo === '1');
         return;
@@ -310,7 +314,10 @@ export class HostController implements HostLike {
         if (g) return;
         try {
           const { uid, team } = JSON.parse(k.arvo ?? '') as { uid: Uid; team: string };
-          if (this.roster[uid] && onVari(team)) void this.setTeam(uid, team);
+          if (!this.roster[uid] || !onVari(team)) return;
+          // aula lukitsee jaon ennen siirtoa, ettei se jaa leirejä uudelleen
+          this.komentoKuuntelijat.forEach((f) => f(k));
+          void this.setTeam(uid, team);
         } catch {
           /* rikkinäinen komento */
         }
@@ -318,12 +325,18 @@ export class HostController implements HostLike {
       }
       case 'joukkue': {
         try {
-          const { id, nimi, taso } = JSON.parse(k.arvo ?? '') as { id: string } & JoukkueRow;
-          const row: JoukkueRow = {
-            ...(typeof nimi === 'string' && nimi.trim() ? { nimi: nimi.trim().slice(0, 20) } : {}),
-            ...(taso === 'kids' || taso === 'adults' ? { taso } : {}),
-          };
+          const { id, nimi } = JSON.parse(k.arvo ?? '') as { id: string } & JoukkueRow;
+          const row: JoukkueRow = typeof nimi === 'string' && nimi.trim() ? { nimi: nimi.trim().slice(0, NIMI_MAX) } : {};
           if (Object.keys(row).length) void this.asetaJoukkue(id, row);
+        } catch {
+          /* rikkinäinen komento */
+        }
+        return;
+      }
+      case 'tiedot': {
+        try {
+          const { uid, ...tiedot } = JSON.parse(k.arvo ?? '') as { uid: Uid } & Record<string, unknown>;
+          void this.muokkaa(uid, tiedot);
         } catch {
           /* rikkinäinen komento */
         }
@@ -500,11 +513,13 @@ export class HostController implements HostLike {
       [`${paths.hostOnly(c)}/gameJson`]: JSON.stringify(g),
       [`${paths.hostOnly(c)}/answerKey`]: { stepKey: state.stepKey, value: JSON.stringify(answerKey(g)) },
     };
+    // leirittömän pelin sisäinen jako ei muuta pelaajien leirejä
+    const leireja = g.plan.some((x) => tarvitseeLeirit(x.mode));
     for (const p of Object.values(g.players)) {
       if (!this.roster[p.uid]) continue;
       updates[`${paths.player(c, p.uid)}/score`] = p.score;
       updates[`${paths.player(c, p.uid)}/alive`] = p.alive;
-      if (p.team) updates[`${paths.player(c, p.uid)}/team`] = p.team;
+      if (leireja && p.team && onVari(p.team)) updates[`${paths.player(c, p.uid)}/team`] = p.team;
     }
     this.game = g;
     if (g.teams?.length) lisaaNahdyt(naytetyt(g));
@@ -517,17 +532,22 @@ export class HostController implements HostLike {
     await update(ref(this.db, paths.player(this.code, uid)), { team });
   }
 
+  async setTeams(jako: Record<Uid, string>) {
+    const updates = Object.fromEntries(Object.entries(jako).filter(([u, x]) => this.roster[u] && onVari(x)).map(([u, x]) => [`${paths.player(this.code, u)}/team`, x]));
+    if (Object.keys(updates).length) await update(ref(this.db), updates).catch((e) => this.fail(e));
+  }
+
+  async muokkaa(uid: Uid, tiedot: OmatTiedot) {
+    const row = siistiTiedot(tiedot);
+    if (this.roster[uid] && Object.keys(row).length) await update(ref(this.db, paths.player(this.code, uid)), row).catch((e) => this.fail(e));
+  }
+
   async asetaJoukkue(id: string, row: JoukkueRow) {
     if (onVari(id)) await update(ref(this.db, paths.joukkue(this.code, id)), row);
   }
 
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
-    const players = Object.fromEntries(
-      Object.entries(this.roster).map(([uid, r]) => [
-        uid,
-        { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) },
-      ]),
-    );
+    const players = pelaajiksi(this.roster);
     this.pack = pack;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
     this.game = createGame({ seed, plan, pack, players, speed, joulu: opts.joulu, miinin: opts.miinin, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
@@ -576,9 +596,7 @@ export class HostController implements HostLike {
 
   async rematch() {
     if (!this.game || !this.pack) return;
-    const players = Object.fromEntries(
-      Object.entries(this.roster).map(([uid, r]) => [uid, { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}) }]),
-    );
+    const players = pelaajiksi(this.roster);
     const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, { joulu: this.joulu, miinin: this.miinin }, lueNahdyt());
     this.game = fresh;
     await this.next();

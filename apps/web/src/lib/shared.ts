@@ -1,4 +1,4 @@
-import type { Audience, InputKind, PhaseView, Team } from '@halina/engine';
+import type { Audience, InputKind, PhaseView, Player, Team } from '@halina/engine';
 
 /** Firebase-vapaat tyypit ja apurit (käytössä myös demossa). */
 /** Pelaajan tunnusväri (vanhat id:t säilyvät, jotta tallennetut valinnat toimivat). */
@@ -17,6 +17,31 @@ export interface PlayerRow {
   joinedAt?: number;
   /** leirin tunnus (leiripelit) */
   team?: string;
+  /** lapsi pelaa tällä laitteella: helpotukset */
+  lapsi?: boolean;
+}
+
+/** Mitä pelaaja saa itse muuttaa ja vetäjä korjata. */
+export type OmatTiedot = Partial<Pick<PlayerRow, 'name' | 'avatar' | 'lapsi'>>;
+export const NIMI_PITUUS = 24;
+/** Vain kelvolliset kentät; tyhjä nimi jää pois. */
+export function siistiTiedot(x: Record<string, unknown>): OmatTiedot {
+  const name = typeof x.name === 'string' ? x.name.trim().slice(0, NIMI_PITUUS) : '';
+  return {
+    ...(name ? { name } : {}),
+    ...(typeof x.avatar === 'string' && x.avatar in AVATARS ? { avatar: x.avatar } : {}),
+    ...(typeof x.lapsi === 'boolean' ? { lapsi: x.lapsi } : {}),
+  };
+}
+
+/** Huoneen pelaajat pelimoottorille. Kesken pelin helpotukset eivät vaihdu: nyt = pelin nykyiset pelaajat. */
+export function pelaajiksi(roster: Record<string, PlayerRow>, nyt: Record<string, Player> = {}): Record<string, Player> {
+  return Object.fromEntries(
+    Object.entries(roster).map(([uid, r]) => {
+      const lapsi = nyt[uid] ? nyt[uid].lapsi : r.lapsi;
+      return [uid, { uid, name: r.name, avatar: r.avatar, score: 0, alive: true, connected: r.connected !== false, ...(r.team ? { team: r.team } : {}), ...(lapsi !== undefined ? { lapsi } : {}) }];
+    }),
+  );
 }
 
 export interface Meta {
@@ -42,10 +67,12 @@ export interface AulaRow {
   valmis: boolean;
   /** aloitusnapin teksti (kertoo myös, mitä puuttuu) */
   nappi: string;
+  /** kuuluuko ison näytön ääni, ja jos ei, miksi */
+  aani?: 'ok' | 'estetty' | 'pois' | 'ei-suomea';
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'plan' | 'joulu' | 'miinin' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet';
+export type KomentoTyyppi = 'plan' | 'joulu' | 'miinin' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;

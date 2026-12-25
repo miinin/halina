@@ -1,13 +1,13 @@
 import type { Level, Team } from '@halina/engine';
 
-/** rooms/$code/joukkueet/$id: joukkueen itse valitsema nimi ja taso. Jäsenet muokkaavat omaansa. */
+/** rooms/$code/joukkueet/$id: leirin itse valitsema nimi. Taso on vain esimerkkileireillä: muuten sen ratkaisevat pelaajat. */
 export interface JoukkueRow {
   nimi?: string;
   taso?: Level;
 }
 export type Joukkueet = Record<string, JoukkueRow>;
 
-/** Leirit valitaan värin mukaan. Nimen ja tason leiri päättää itse. */
+/** Leirien värit. Nimen leiri päättää itse. */
 export const VARIT = [
   { id: 'keltainen', nimi: 'Keltaiset', color: '#ffb931' },
   { id: 'pinkki', nimi: 'Pinkit', color: '#ff7f95' },
@@ -19,23 +19,78 @@ export const VARIT = [
 export const NIMI_MAX = 20;
 export const onVari = (id: string | undefined): id is string => VARIT.some((v) => v.id === id);
 
-/** Leiri sellaisena kuin peli sen näkee. Tasoa valitsematon leiri lasketaan aikuisiksi. */
+/** Leiri sellaisena kuin peli sen näkee. */
 export function joukkue(id: string, rivit: Joukkueet | null | undefined): Team {
   const v = VARIT.find((x) => x.id === id) ?? VARIT[0];
   const r = rivit?.[id];
   return { id: v.id, name: r?.nimi?.trim() || v.nimi, color: v.color, level: r?.taso ?? 'adults' };
 }
 
-/** Leirit, joissa on pelaajia, värien järjestyksessä. */
-export function pelaavat(rivit: Joukkueet | null | undefined, pelaajat: { team?: string }[]): Team[] {
-  const kaytossa = new Set(pelaajat.map((p) => p.team));
-  return VARIT.filter((v) => kaytossa.has(v.id)).map((v) => joukkue(v.id, rivit));
+type Leirilainen = { team?: string; lapsi?: boolean };
+
+/** Leirit, joissa on pelaajia, värien järjestyksessä. Lasten leiri on se, jossa yli puolet laitteista on lapsilla. */
+export function pelaavat(rivit: Joukkueet | null | undefined, pelaajat: Leirilainen[]): Team[] {
+  return VARIT.flatMap((v) => {
+    const omat = pelaajat.filter((p) => p.team === v.id);
+    if (!omat.length) return [];
+    const l = joukkue(v.id, rivit);
+    if (omat.every((p) => p.lapsi === undefined)) return [l];
+    return [{ ...l, level: omat.filter((p) => p.lapsi).length * 2 > omat.length ? ('kids' as const) : ('adults' as const) }];
+  });
 }
 
-/** Leirit, joilla on pelaajia mutta ei vielä valittua tasoa (lapset vai aikuiset). */
-export function tasotta(rivit: Joukkueet | null | undefined, pelaajat: { team?: string }[]): Team[] {
-  return pelaavat(rivit, pelaajat).filter((t) => !rivit?.[t.id]?.taso);
+/** Sama tunnus ja siemen antavat aina saman luvun: jako ei vaihdu itsestään. */
+function arpa(uid: string, siemen: number): number {
+  let h = 2166136261 ^ siemen;
+  for (const c of uid) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  return (h ^ (h >>> 13)) >>> 0;
 }
 
-/** Kaikki värit nimineen: liittyessä ja leiriä vaihtaessa. */
+/**
+ * Valmis jako: lapset omaan leiriinsä ja aikuiset niin moneen leiriin, että leirit ovat suunnilleen samankokoisia
+ * eikä aikuisia jää turhaan yksin.
+ * Jos lapsia tai aikuisia ei ole lainkaan, kaikki jaetaan tasan.
+ */
+export function jaaLeirit(pelaajat: Record<string, Leirilainen>, siemen: number): Record<string, string> {
+  const uids = Object.keys(pelaajat).sort((a, b) => arpa(a, siemen) - arpa(b, siemen) || (a < b ? -1 : 1));
+  if (uids.length < 2) return {};
+  const lapset = uids.filter((u) => pelaajat[u].lapsi);
+  const muut = uids.filter((u) => !pelaajat[u].lapsi);
+  const ryhmat: { uids: string[]; leireja: number }[] = [];
+  if (lapset.length && muut.length) {
+    const omia = lapset.length >= 6 ? 2 : 1;
+    ryhmat.push({ uids: lapset, leireja: omia }, { uids: muut, leireja: Math.max(1, Math.min(3, Math.ceil(muut.length / 2), Math.round((muut.length * omia) / lapset.length))) });
+  } else {
+    const n = uids.length;
+    ryhmat.push({ uids, leireja: n === 3 || n >= 6 ? 3 : 2 });
+  }
+  const out: Record<string, string> = {};
+  let vari = 0;
+  for (const r of ryhmat) {
+    r.uids.forEach((u, i) => (out[u] = VARIT[vari + (i % r.leireja)].id));
+    vari += r.leireja;
+  }
+  return out;
+}
+
+/** Myöhemmin tulleet valmiisiin leireihin: lapsi lasten leiriin ja aikuinen aikuisten, pienimpään sopivaan. */
+export function sijoitaUudet(pelaajat: Record<string, Leirilainen>): Record<string, string> {
+  const nyt = Object.fromEntries(Object.entries(pelaajat).map(([u, p]) => [u, { ...p }]));
+  const out: Record<string, string> = {};
+  for (const u of Object.keys(nyt).sort()) {
+    if (onVari(nyt[u].team)) continue;
+    const leirit = pelaavat(null, Object.values(nyt));
+    const koko = (id: string) => Object.values(nyt).filter((p) => p.team === id).length;
+    const samat = leirit.filter((l) => (l.level === 'kids') === !!nyt[u].lapsi);
+    const vapaa = VARIT.find((v) => !koko(v.id));
+    // yhdestä leiristä ei synny kisaa: seuraava tulija perustaa toisen
+    const id = leirit.length < 2 && vapaa ? vapaa.id : [...(samat.length ? samat : leirit)].sort((a, b) => koko(a.id) - koko(b.id))[0].id;
+    out[u] = id;
+    nyt[u].team = id;
+  }
+  return out;
+}
+
+/** Kaikki värit nimineen: pelaajaa siirrettäessä. */
 export const kaikkiLeirit = (rivit: Joukkueet | null | undefined): Team[] => VARIT.map((v) => joukkue(v.id, rivit));

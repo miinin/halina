@@ -47,26 +47,26 @@ export async function joinRoom(
   db: Database,
   uid: string,
   code: string,
-  name: string,
-  avatar: string,
-  team?: string,
+  me: { name: string; avatar: string; lapsi?: boolean },
+  /** paluu samaan huoneeseen: huoneen tiedot pätevät, koska vetäjä on voinut korjata nimen */
+  paluu = false,
 ): Promise<{ ok: true } | { ok: false; error: JoinError }> {
   try {
     const meta = await get(ref(db, paths.meta(code)));
     if (!meta.exists()) return { ok: false, error: 'not-found' };
     if ((await get(ref(db, paths.kicked(code, uid)))).exists()) return { ok: false, error: 'kicked' };
-    const me = await get(ref(db, paths.player(code, uid)));
-    if (me.exists()) {
-      await update(ref(db, paths.player(code, uid)), { name, avatar, connected: true, ...(team ? { team } : {}) });
+    const vanha = await get(ref(db, paths.player(code, uid)));
+    if (vanha.exists()) {
+      await update(ref(db, paths.player(code, uid)), { ...(paluu ? {} : { name: me.name, avatar: me.avatar, lapsi: !!me.lapsi }), connected: true });
     } else {
       await set(ref(db, paths.player(code, uid)), {
-        name,
-        avatar,
+        name: me.name,
+        avatar: me.avatar,
+        lapsi: !!me.lapsi,
         score: 0,
         alive: true,
         connected: true,
         joinedAt: serverTimestamp(),
-        ...(team ? { team } : {}),
       });
     }
     return { ok: true };

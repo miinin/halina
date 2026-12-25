@@ -1,3 +1,5 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+
 /** Äänet syntetisoidaan WebAudiolla – ei äänitiedostoja ladattavaksi. */
 type Note = [freq: number, startS: number, durS: number, type?: OscillatorType, gain?: number];
 
@@ -17,8 +19,18 @@ export function isMuted() {
   return muted;
 }
 
+const kuuntelijat = new Set<() => void>();
+const ilmoita = () => kuuntelijat.forEach((f) => f());
+const kuuntele = (fn: () => void) => {
+  kuuntelijat.add(fn);
+  return () => void kuuntelijat.delete(fn);
+};
+export const useMykistetty = () => useSyncExternalStore(kuuntele, isMuted);
+
 export function setMuted(m: boolean) {
+  if (muted === m) return;
   muted = m;
+  ilmoita();
   try {
     localStorage.setItem(KEY, m ? '1' : '0');
   } catch {
@@ -26,11 +38,58 @@ export function setMuted(m: boolean) {
   }
 }
 
+function konteksti(): AudioContext {
+  if (!ctx) {
+    ctx = new AudioContext();
+    ctx.onstatechange = ilmoita;
+  }
+  return ctx;
+}
+
+/**
+ * Selain estää kaikki äänet, myös puheen, kunnes sivua on kerran napautettu. Näin käy, kun iso näyttö avataan suoraan
+ * osoitteestaan tai päivitetään ja peliä ohjataan puhelimesta. Palauttaa true, kun äänet ovat estettyinä.
+ */
+export function useAanetEstetty(): boolean {
+  const kaynnissa = useSyncExternalStore(kuuntele, () => ctx?.state === 'running');
+  // sallittukin ääni käynnistyy pienellä viiveellä: ilmoitus ei saa välähtää turhaan
+  const [odotettu, setOdotettu] = useState(false);
+  useEffect(() => {
+    const avaa = () => {
+      try {
+        void konteksti().resume().catch(() => {});
+      } catch {
+        /* selaimessa ei ole ääntä */
+      }
+    };
+    avaa();
+    const id = setTimeout(() => setOdotettu(true), 1200);
+    window.addEventListener('click', avaa);
+    window.addEventListener('keydown', avaa);
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener('click', avaa);
+      window.removeEventListener('keydown', avaa);
+    };
+  }, []);
+  return odotettu && !kaynnissa && typeof AudioContext !== 'undefined';
+}
+
 function play(notes: Note[]) {
   if (muted || AUTOMAATTI) return;
   try {
-    ctx ??= new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
+    const c = konteksti();
+    if (c.state === 'running') return soita(c, notes);
+    // estetyt äänet eivät saa kasaantua: vanhentunutta ei soiteta, kun lupa lopulta tulee
+    const nyt = Date.now();
+    void c.resume().then(() => Date.now() - nyt < 500 && soita(c, notes)).catch(() => {});
+  } catch {
+    /* ei ääntä */
+  }
+}
+
+function soita(ctx: AudioContext, notes: Note[]) {
+  try {
     const t0 = ctx.currentTime + 0.02;
     for (const [f, s, d, type = 'sine', g = 0.15] of notes) {
       const o = ctx.createOscillator();

@@ -82,6 +82,9 @@ describe('pelaajat', () => {
     );
     await assertFails(update(ref(db('alice'), `rooms/${CODE}/players/alice`), { score: 9999 }));
     await assertSucceeds(update(ref(db('alice'), `rooms/${CODE}/players/alice`), { name: 'Liisa', connected: false }));
+    await assertSucceeds(update(ref(db('alice'), `rooms/${CODE}/players/alice`), { lapsi: true }));
+    await assertFails(update(ref(db('alice'), `rooms/${CODE}/players/alice`), { lapsi: 'kyllä' }));
+    await assertFails(update(ref(db('bob'), `rooms/${CODE}/players/alice`), { lapsi: false }));
   });
   it('toisen pelaajan riviä ei voi muokata', async () => {
     await assertFails(update(ref(db('bob'), `rooms/${CODE}/players/alice`), { name: 'Hölmö' }));
