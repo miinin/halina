@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { tarvitseeLeirit, type PlanItem } from '@halina/engine';
+import { tarvitseeLeirit } from '@halina/engine';
+import { luePlan } from '../lib/ohjelma.ts';
 import { kaikkiLeirit, onVari, pelaavat, VARIT, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
-import { Kokoelma } from '../host/Kokoelma.tsx';
+import { Kokoelma, Merkki } from '../host/Kokoelma.tsx';
 import type { AulaRow, KomentoTyyppi, PlayerRow, StateRow } from '../lib/shared.ts';
 import { Arkki } from './Arkki.tsx';
 import { LeirinNimi } from './OmaLeiri.tsx';
@@ -17,17 +18,8 @@ export interface VetajaOhjaus {
   laheta: (tyyppi: KomentoTyyppi, arvo?: string) => void;
 }
 
-export function luePlan(plan: string | undefined): PlanItem[] {
-  try {
-    const v = JSON.parse(plan ?? '') as unknown;
-    return Array.isArray(v) ? (v as PlanItem[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 /** Tarvitseeko valittu ohjelma leirejä. Muuten leireistä ei puhuta puhelimessa lainkaan. */
-export const leirejaTarvitaan = (aula: AulaRow | null | undefined) => luePlan(aula?.plan).some((x) => tarvitseeLeirit(x.mode));
+export const leirejaTarvitaan = (aula: AulaRow | null | undefined) => (luePlan(aula?.plan) ?? []).some((x) => tarvitseeLeirit(x.mode));
 
 /** Aula: pelin valinta. Aloitus, pelaajat ja asetukset ovat alapalkissa. */
 export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjaus; players: Record<string, PlayerRow>; joukkueet?: Joukkueet | null }) {
@@ -40,7 +32,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
       </div>
       {aula ? (
         <Kokoelma
-          plan={luePlan(aula.plan)}
+          plan={luePlan(aula.plan) ?? []}
           setPlan={(p) => laheta('plan', JSON.stringify(p))}
           pelaajia={Object.keys(players).length}
           leirit={leirejaTarvitaan(aula) ? pelaavat(joukkueet, Object.values(players)) : undefined}
@@ -169,7 +161,7 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
         </Arkki>
       )}
       {muokattava && players[muokattava] && (
-        <TiedotArkki key={muokattava} otsikko={t.vetaja.muokkaa(players[muokattava].name)} me={players[muokattava]} tallenna={(x) => laheta('tiedot', JSON.stringify({ uid: muokattava, ...x }))} sulje={() => setMuokattava(null)} />
+        <TiedotArkki key={muokattava} varatut={jarjestys.filter(([u]) => u !== muokattava).map(([, p]) => p.avatar)} otsikko={t.vetaja.muokkaa(players[muokattava].name)} me={players[muokattava]} tallenna={(x) => laheta('tiedot', JSON.stringify({ uid: muokattava, ...x }))} sulje={() => setMuokattava(null)} />
       )}
     </>
   );
@@ -195,6 +187,7 @@ export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; s
     return () => clearTimeout(id);
   }, [varmista]);
   const podium = state.stage === 'podium';
+  const ehdotukset = (podium && luePlan(aula?.ehdotukset)) || [];
   const eteenpain = () => {
     setPainettu(state.stepKey);
     laheta('jatka', state.stepKey);
@@ -206,11 +199,24 @@ export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; s
 
   return (
     <nav ref={nav} aria-label={t.host.vetaja} className={palkkiLuokat}>
+      {podium && ehdotukset.length > 0 && (
+        <section aria-label={t.vetaja.seuraavaksi} className="mx-auto mb-2 max-w-md">
+          <h2 className="mb-1.5 text-sm font-bold text-white/80">{t.vetaja.seuraavaksi}</h2>
+          <div className="grid grid-cols-3 gap-2">
+            {ehdotukset.map((x) => (
+              <button key={x.mode} type="button" disabled={painettu === state.stepKey} onClick={() => { setPainettu(state.stepKey); laheta('pelaa', JSON.stringify([x])); }} className="flex min-h-24 min-w-0 flex-col items-center justify-start gap-1 rounded-2xl bg-accent px-1.5 py-2 text-center text-sm leading-tight font-extrabold text-ink disabled:opacity-50 matala:min-h-20 matala:py-1.5 [&>span:first-child]:matala:h-9 [&>span:first-child]:matala:w-9">
+                <Merkki m={x.mode} />
+                <span className="w-full hyphens-auto break-words" lang="fi">{t.modes[x.mode].name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="mx-auto flex max-w-md items-center gap-2">
         {podium ? (
           <>
-            <Button className="min-h-14 flex-1 matala:min-h-12" onClick={() => laheta('lopeta')}>{t.vetaja.aulaan}</Button>
-            <Button variant="ghost" className="min-h-14 matala:min-h-12" onClick={() => laheta('uusinta')}><Icon.repeat /> {t.vetaja.uusinta}</Button>
+            <Button variant="ghost" className="min-h-12 min-w-0 flex-1 !px-2" disabled={painettu === state.stepKey} onClick={() => { setPainettu(state.stepKey); laheta('uusinta'); }}><Icon.repeat /> {t.vetaja.uusinta}</Button>
+            <Button variant="ghost" className="min-h-12 min-w-0 flex-1 !px-2" onClick={() => laheta('lopeta')}>{t.vetaja.aulaan}</Button>
           </>
         ) : (
           <>

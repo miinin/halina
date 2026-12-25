@@ -3,6 +3,7 @@ import type { Uid } from '@halina/engine';
 
 export * from './codes.ts';
 import { randomCode } from './codes.ts';
+import { vapaaVari, type PlayerRow } from './shared.ts';
 export const ROOM_TTL_MS = 24 * 3600_000;
 
 export * from './shared.ts';
@@ -47,7 +48,7 @@ export async function joinRoom(
   db: Database,
   uid: string,
   code: string,
-  me: { name: string; avatar: string; lapsi?: boolean },
+  me: { name: string; avatar?: string; lapsi?: boolean },
   /** paluu samaan huoneeseen: huoneen tiedot pätevät, koska vetäjä on voinut korjata nimen */
   paluu = false,
 ): Promise<{ ok: true } | { ok: false; error: JoinError }> {
@@ -56,12 +57,15 @@ export async function joinRoom(
     if (!meta.exists()) return { ok: false, error: 'not-found' };
     if ((await get(ref(db, paths.kicked(code, uid)))).exists()) return { ok: false, error: 'kicked' };
     const vanha = await get(ref(db, paths.player(code, uid)));
+    const muut = Object.entries(((await get(ref(db, paths.players(code)))).val() ?? {}) as Record<string, PlayerRow>).filter(([u]) => u !== uid);
+    // jokaisella on oma väri ilman valitsemista; sen voi vaihtaa omista tiedoista
+    const avatar = vapaaVari(muut.map(([, p]) => p.avatar), me.avatar);
     if (vanha.exists()) {
-      await update(ref(db, paths.player(code, uid)), { ...(paluu ? {} : { name: me.name, avatar: me.avatar, lapsi: !!me.lapsi }), connected: true });
+      await update(ref(db, paths.player(code, uid)), { ...(paluu ? {} : { name: me.name, avatar, lapsi: !!me.lapsi }), connected: true });
     } else {
       await set(ref(db, paths.player(code, uid)), {
         name: me.name,
-        avatar: me.avatar,
+        avatar,
         lapsi: !!me.lapsi,
         score: 0,
         alive: true,
