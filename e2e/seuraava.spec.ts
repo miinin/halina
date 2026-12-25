@@ -62,6 +62,16 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   const roster = Object.values((await tila()).roster);
   expect(new Set(roster.map((r) => r.team)).size).toBeGreaterThan(1);
 
+  // iso näyttö päivitetään kesken pelin: peli jatkuu, ja Sama uudestaan toimii sen jälkeenkin
+  const kesken = (await tila()).mode;
+  await host.reload();
+  await host.getByRole('button', { name: `Jatka huonetta ${code}` }).click();
+  await expect.poll(async () => (await tila().catch(() => null))?.mode).toBe(kesken);
+  await loppuun(host);
+  await veera.getByRole('button', { name: 'Sama uudestaan' }).click();
+  await expect.poll(async () => (await tila()).stage).not.toBe('podium');
+  expect((await tila()).mode).toBe(kesken);
+
   // värin voi vaihtaa vapaaseen, ei toisen väriin
   await aino.getByRole('button', { name: 'Muuta tietoja: Aino' }).click();
   await expect(aino.getByRole('button', { name: /^Väri \d+$/, disabled: true })).toHaveCount(3);
