@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
  * Host ja neljä laitetta pelaavat kaikki leiripelit (valmis Leiri-ilta) läpi. Laitteet käyttävät oikeaa käyttöliittymää:
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
-const PELEJA = 12;
+/** Leiri-illan 22 pelistä Mökin ihmissusi jää pois, koska se tarvitsee kuusi laitetta */
+const PELEJA = 21;
 const LAITTEET = [['Anni+Eetu', 'Keltaiset'], ['Onni', 'Keltaiset'], ['Isä', 'Turkoosit'], ['Äiti', 'Pinkit']] as const;
 
 async function vastaa(p: Page, n: number) {
@@ -32,14 +33,15 @@ async function vastaa(p: Page, n: number) {
   }
   const kartta = p.locator('main svg.cursor-crosshair');
   if (await kartta.count()) await kartta.click({ timeout: 800, position: { x: 90, y: 60 } });
-  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Tämä paita|Luettu/ });
+  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Tämä paita|Luettu|valmis|Valmis$|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi/ });
   if (await lukitse.count()) return void (await lukitse.first().click({ timeout: 800 }));
-  const napit = p.locator('main button:not([disabled])').filter({ hasNotText: /Kuuntele|Uusi kortti|Odotetaan/ });
+  const napit = p.locator('main button:not([disabled])').filter({ hasNotText: /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ });
   const k = await napit.count();
   if (k) await napit.nth(Math.floor(Math.random() * k)).click({ timeout: 800 });
 }
 
 test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => {
+  test.setTimeout(900_000);
   const errors: string[] = [];
   const host = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
   host.on('pageerror', (e) => errors.push(e.message));
@@ -73,12 +75,13 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
   await expect(host.locator('span', { hasText: /^Tontut$/ })).toBeVisible();
   for (const kentta of await host.getByLabel('Kierroksia').all()) await kentta.fill('1');
   // Sanattomassa toinen kierros on piirroskierros
-  await host.getByLabel('Kierroksia').nth(2).fill('2');
+  await host.getByLabel('Kierroksia').nth(3).fill('2');
+  await host.getByLabel('Sanoja').fill('2');
   await host.getByRole('button', { name: 'Aloita peli' }).click({ timeout: 10_000 });
 
   const nahdyt = new Set<string>();
   const salaiset = new Set<string>();
-  const loppu = Date.now() + 480_000;
+  const loppu = Date.now() + 840_000;
   let n = 0;
   let edellinen = '';
   let painettu = 0;
@@ -112,7 +115,7 @@ test('kaikki leiripelit pelataan neljällä laitteella', async ({ browser }) => 
   await expect(host.getByRole('heading', { name: /voittavat!/ })).toBeVisible();
   expect(nahdyt.size).toBe(PELEJA);
   expect(salaiset.size).toBeGreaterThan(0);
-  expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([]);
+  expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([20]);
   for (const p of laitteet) await expect(p.getByText(/(Tontut|Turkoosit|Pinkit): \d\./)).toBeVisible();
   expect(errors).toEqual([]);
 });

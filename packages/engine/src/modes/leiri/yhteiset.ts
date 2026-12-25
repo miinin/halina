@@ -74,7 +74,7 @@ export function vaihe(
 }
 
 export const hyvaksy = <T>(value: T): Validation<T> => ({ ok: true, value });
-export const hylkaa = (reason: 'invalid' | 'no-input' | 'empty' | 'too-long' | 'too-close' | 'own-team' | 'self-vote'): Validation<never> => ({ ok: false, reason });
+export const hylkaa = (reason: 'invalid' | 'no-input' | 'empty' | 'too-long' | 'too-close' | 'own-team' | 'self-vote' | 'used'): Validation<never> => ({ ok: false, reason });
 
 export const valinta = (raw: unknown, n: number): Validation => (isInt(raw) && raw >= 0 && raw < n ? hyvaksy(raw) : hylkaa('invalid'));
 
@@ -87,6 +87,35 @@ export function teksti(raw: unknown, max = 40): Validation<string> {
 export function muotoile(s: string): string {
   const x = s.replace(/\s+/g, ' ').trim().replace(/[\s.!,…]+$/u, '').toLocaleLowerCase('fi');
   return x.charAt(0).toLocaleUpperCase('fi') + x.slice(1);
+}
+
+const PAATTEET = /^(t|n|a|ä|ta|tä|ja|jä|it)$/;
+/** Yksi kirjoitusvirhe: yksi merkki liikaa, puuttuu tai on väärin. */
+function yksiVirhe(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
+/** Sama sana, vaikka toinen olisi taivutettu tai siinä olisi yksi kirjoitusvirhe: koira = koirat = Koira! */
+export function samaSana(a: string, b: string): boolean {
+  const x = normalizeText(a).replace(/ /g, '');
+  const y = normalizeText(b).replace(/ /g, '');
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const [lyhyt, pitka] = x.length <= y.length ? [x, y] : [y, x];
+  if (lyhyt.length >= 4 && pitka.startsWith(lyhyt) && PAATTEET.test(pitka.slice(lyhyt.length))) return true;
+  return lyhyt.length >= 6 && yksiVirhe(x, y);
+}
+
+/** Leireihin kuuluvat yhdistetyt laitteet. */
+export const kaikkiLaitteet = (ctx: RoundContext): Uid[] => mukana(ctx).flatMap((t) => laitteet(ctx, t.id));
+
+/** Vuoro kiertää leiristä toiseen ja leirin sisällä laitteesta toiseen. */
+export function kiertava(ctx: RoundContext, n: number): { team: string; uid: Uid } {
+  const teams = mukana(ctx);
+  const t = teams[n % teams.length];
+  return { team: t.id, uid: vuorossa(ctx, t.id, Math.floor(n / teams.length) + ctx.round)! };
 }
 
 export const sama = (a: string, b: string) => normalizeText(a) === normalizeText(b);

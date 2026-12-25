@@ -316,7 +316,7 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
             aria-label={VARINIMET[i]}
             aria-pressed={vari === i}
             onClick={() => setVari(i)}
-            className={`aspect-square max-h-10 justify-self-center rounded-full border-4 ${vari === i ? 'border-white' : 'border-white/15'}`}
+            className={`aspect-square w-full max-w-10 justify-self-center rounded-full border-4 ${vari === i ? 'border-white' : 'border-white/15'}`}
             style={{ background: c }}
           />
         ))}

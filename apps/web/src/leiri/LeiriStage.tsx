@@ -1,22 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { suurennusPisteet, type GameState, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Pop } from '../components/ui.tsx';
 import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
-import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, type Leirit, Ilotulitus, Nousu } from './osat.tsx';
-
-type V = Record<string, any>;
-interface C {
-  v: V;
-  g: GameState;
-  leirit: Leirit;
-  /** ajastetun vaiheen kulunut aika ja kesto (Suurennuslasi) */
-  aika?: { kulunut: number; kesto: number };
-}
-const luku = (n: number) => n.toLocaleString('fi-FI');
-const jaNimet = (ids: string[], l: Leirit) => ids.map((x) => l[x].name).join(' ja ');
+import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Tehtava, type C, type V } from './palikat.tsx';
+import { UudetNakyma } from './uudetStage.tsx';
+import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, Ilotulitus, Nousu } from './osat.tsx';
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
 export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aika?: C['aika'] }) {
@@ -27,25 +18,6 @@ export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aik
         <Nakyma {...c} />
       </div>
       {view.tulos && <Tulokset {...c} />}
-    </div>
-  );
-}
-
-// ---------- rakennuspalikat ----------
-
-/** Ruudun pääteksti. */
-const Otsikko = ({ children, pieni = false }: { children: ReactNode; pieni?: boolean }) => (
-  <h1 className={`varjo max-w-6xl text-center leading-[1.08] font-extrabold text-balance ${pieni ? 'text-2xl @3xl:text-4xl' : 'text-3xl @3xl:text-5xl @7xl:text-6xl'}`}>{children}</h1>
-);
-const Ohje = ({ children }: { children: ReactNode }) => <p className="varjo max-w-5xl text-center text-lg font-medium text-balance text-white/90 @3xl:text-[1.7rem] @3xl:leading-snug">{children}</p>;
-const Pilleri = ({ children }: { children: ReactNode }) => <div className="rounded-full bg-black/35 px-5 py-1.5 text-base font-bold @3xl:text-2xl">{children}</div>;
-
-/** Valaistu kuvakortti. */
-function Kuvakortti({ kuva, nimi, koko = 'h-20 w-20', className = '' }: { kuva: string; nimi?: string; koko?: string; className?: string }) {
-  return (
-    <div className={`kortti flex flex-col items-center justify-center gap-1 px-2 py-3 ${className}`}>
-      <Ikoni n={kuva} className={koko} />
-      {nimi && <div className="text-center text-sm leading-tight font-bold @3xl:text-xl">{nimi}</div>}
     </div>
   );
 }
@@ -169,17 +141,6 @@ function Laskuri({ tapa }: { tapa: string }) {
     </motion.div>
   );
 }
-
-/** Iso kuva ja otsikko odotusruutuihin, joissa pelaajat tekevät jotain puhelimella. */
-const Tehtava = ({ kuva, otsikko, children }: { kuva: string; otsikko: ReactNode; children?: ReactNode }) => (
-  <>
-    <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5 }} className="kortti grid h-40 w-40 place-items-center !rounded-full @3xl:h-60 @3xl:w-60">
-      <Ikoni n={kuva} className="h-24 w-24 @3xl:h-36 @3xl:w-36" />
-    </motion.div>
-    <Otsikko>{otsikko}</Otsikko>
-    {children && <Ohje>{children}</Ohje>}
-  </>
-);
 
 // ---------- näkymät ----------
 
@@ -595,7 +556,7 @@ function Nakyma(c: C) {
       );
     }
     default:
-      return null;
+      return <UudetNakyma {...c} />;
   }
 }
 

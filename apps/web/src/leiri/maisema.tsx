@@ -34,6 +34,16 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   kummitus: { taivas: ['#0b1a25', '#234259', '#48667c'], valo: '#eaf6fe', x: 1020, y: 160, tumma: '#071118', vuoret: true, piirre: 'tulikarpaset', merkki: 'ghost' },
   eniten: { taivas: ['#234259', '#d4664a', '#ffd193'], valo: '#fff2d0', x: 640, y: 390, tumma: '#112533', piirre: 'linnut', merkki: 'laurels' },
   mittari: { taivas: ['#15242f', '#a3432f', '#ffb469'], valo: '#ffe6b8', x: 320, y: 420, tumma: '#1c0c0e', piirre: 'jarvi', merkki: 'thermometer-hot' },
+  vakooja: { taivas: ['#0c2430', '#2f6072', '#c9b98a'], valo: '#fbf0cf', x: 980, y: 190, tumma: '#081820', vuoret: true, piirre: 'tulikarpaset', merkki: 'sherlock-holmes' },
+  potypuhe: { taivas: ['#59242a', '#d9803f', '#ffe08a'], valo: '#fff7d0', x: 350, y: 390, tumma: '#2a1012', piirre: 'linnut', merkki: 'lips' },
+  puhelin: { taivas: ['#123a4a', '#3c93a0', '#ffd0a0'], valo: '#fff1dc', x: 930, y: 400, tumma: '#0b232d', vuoret: true, piirre: 'linnut', merkki: 'smartphone' },
+  peitesanat: { taivas: ['#10283a', '#b4533f', '#f6bd84'], valo: '#ffedc9', x: 640, y: 395, tumma: '#0d1a25', vuoret: true, piirre: 'linnut', merkki: 'card-random' },
+  samavihje: { taivas: ['#0f3a35', '#4d9a78', '#ffe4a0'], valo: '#fffbe0', x: 960, y: 400, tumma: '#0a2320', piirre: 'linnut', merkki: 'talk' },
+  vaarataulu: { taivas: ['#4a1f2b', '#c95a4c', '#ffcf95'], valo: '#fff3d6', x: 320, y: 390, tumma: '#240f16', vuoret: true, piirre: 'linnut', merkki: 'easel' },
+  ihmissusi: { taivas: ['#060d14', '#1a3040', '#44596a'], valo: '#f4efd8', x: 960, y: 170, tumma: '#04090d', vuoret: true, piirre: 'tahdet', merkki: 'werewolf' },
+  pommi: { taivas: ['#1d0f10', '#8e2f20', '#ffa04d'], valo: '#ffe0a0', x: 340, y: 420, tumma: '#170a0a', piirre: 'jarvi', merkki: 'time-bomb' },
+  aalto: { taivas: ['#0b2d4a', '#3a86a8', '#cfeedd'], valo: '#f8fff0', x: 900, y: 400, tumma: '#08202f', piirre: 'jarvi', merkki: 'sound-waves' },
+  kolme: { taivas: ['#2b3a1c', '#96963c', '#ffdf90'], valo: '#fff8d2', x: 620, y: 400, tumma: '#18210f', vuoret: true, piirre: 'linnut', merkki: 'card-pick' },
 };
 
 // ---------- piirtäminen ----------

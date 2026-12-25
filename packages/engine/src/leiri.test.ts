@@ -2,44 +2,11 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { leiriPerus } from '../../content/src/packs/leiri.ts';
+import { asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 import {
-  advance, answerKey, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
+  advance, answerKey, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, LEIRIPELIT, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
   teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
-
-const pack: QuestionPack = { id: 't', name: 't', language: 'fi', leiri: leiriPerus };
-const LEIRI = ['lapset', 'miehet', 'naiset'];
-
-function pelaajat(laitteita = [2, 2, 2]): Record<string, Player> {
-  const out: Record<string, Player> = {};
-  laitteita.forEach((n, t) => {
-    for (let i = 0; i < n; i++) out[`${LEIRI[t]}${i}`] = { uid: `${LEIRI[t]}${i}`, name: `${LEIRI[t]} ${i}`, avatar: 'fox', score: 0, alive: true, connected: true, team: LEIRI[t] };
-  });
-  return out;
-}
-const peli = (plan: PlanItem[], seed = 1, laitteita?: number[], joulu = false) => createGame({ seed, plan, pack, players: pelaajat(laitteita), joulu });
-const botit = (g: GameState) => {
-  const key = answerKey(g);
-  return Object.fromEntries(expectedResponders(g).map((u) => [u, { value: botAnswer(g.phase!.input!, g.phase!.view, u, 0, key, 1), ms: 0 }]));
-};
-/** Pelaa loppuun; palauttaa nähdyt vaiheet. */
-function loppuun(g: GameState, vastaa: (g: GameState) => ReturnType<typeof botit> = botit) {
-  const nahty: GameState[] = [];
-  for (let i = 0; i < 600 && g.stage !== 'podium'; i++) {
-    g = advance(g, g.phase?.input ? vastaa(g) : {});
-    nahty.push(g);
-  }
-  return { g, nahty };
-}
-/** Etenee annettuun vaiheeseen. */
-function asti(g: GameState, kind: string): GameState {
-  for (let i = 0; i < 60; i++) {
-    if (g.phase?.view.kind === kind) return g;
-    g = advance(g, g.phase?.input ? botit(g) : {});
-  }
-  throw new Error(`ei löytynyt: ${kind}`);
-}
-const laita = (g: GameState, f: (uid: string) => unknown) => advance(g, Object.fromEntries(expectedResponders(g).map((u) => [u, { value: f(u), ms: 0 }])));
 
 describe('leiripelit', () => {
   it.each(LEIRIPELIT)('%s: botit pelaavat läpi, kaikki syötteet kelpaavat eikä aikaraja lopeta vastaamista', (mode) => {
@@ -52,8 +19,9 @@ describe('leiripelit', () => {
       });
       expect(g.stage).toBe('podium');
       expect(g.skipped).toEqual([]);
-      // ainoa poikkeus: Suurennuslasin kuva loittonee ajassa
-      for (const x of nahty) if (x.phase?.input && x.phase.view.kind !== 'l-suurennus') expect(x.phase.durationMs).toBe(0);
+      // poikkeukset: Suurennuslasin kuva loittonee ajassa, pommi tikittää ja Kolmessa kierroksessa selitetään aikaa vastaan
+      const ajassa = ['l-suurennus', 'l-pommi-purku', 'l-kolme-selita'];
+      for (const x of nahty) if (x.phase?.input && !ajassa.includes(String(x.phase.view.kind))) expect(x.phase.durationMs).toBe(0);
       expect(Object.values(g.teamScores).some((n) => n > 0)).toBe(true);
     }
   });
@@ -68,7 +36,7 @@ describe('leiripelit', () => {
         for (let seed = 1; seed <= 4; seed++) {
           const { g } = loppuun(createGame({ seed, plan: [{ mode, count: 3 }], pack, players, teams }));
           expect(g.stage, `${mode} ${tasot}`).toBe('podium');
-          expect(g.skipped, `${mode} ${tasot}`).toEqual([]);
+          expect(g.skipped, `${mode} ${tasot}`).toEqual(Object.keys(players).length < MODES[mode].minPlayers ? [0] : []);
           expect(Object.keys(g.teamScores).sort()).toEqual(teams.map((x) => x.id));
         }
       }
@@ -90,15 +58,6 @@ describe('leiripelit', () => {
     );
   });
 
-  it('valmiit illat pelataan kokonaan', () => {
-    for (const t of PLAN_TEMPLATES.filter((x) => x.id.startsWith('leirit'))) {
-      const { g } = loppuun(peli(t.plan));
-      expect(g.skipped).toEqual([]);
-      expect(teamRanking(g)).toHaveLength(3);
-      expect(teamRanking(g)[0].rank).toBe(1);
-    }
-  });
-
   it('jouluteema on mukana vain pyydettäessä', () => {
     const kysymykset = (joulu: boolean) => JSON.stringify(peli([{ mode: 'tasovisa', count: 999 }, { mode: 'sutkaus', count: 999 }], 3, undefined, joulu).questions);
     expect(kysymykset(false)).not.toContain('"teema"');
@@ -116,7 +75,8 @@ describe('leiripelit', () => {
     // jokaisessa leiripelissä on paketin sisältöä
     for (const mode of LEIRIPELIT) {
       const items = createGame({ seed: 7, plan: [{ mode, count: 2 }], pack, players: pelaajat(), miinin: true }).questions[0].items as { teema?: string }[] | undefined;
-      if (items?.length) expect(items.some((x) => x.teema === 'miinin'), mode).toBe(true);
+      // paikat ovat kaikille samat: niihin ei ole paketin omaa sisältöä
+      if (items?.length && mode !== 'vakooja') expect(items.some((x) => x.teema === 'miinin'), mode).toBe(true);
     }
     // visassa ensimmäiset kysymykset vuorottelevat
     const visa = createGame({ seed: 9, plan: [{ mode: 'tasovisa', count: 6 }], pack, players: pelaajat(), miinin: true }).questions[0].items as { teema?: string }[];
@@ -387,20 +347,6 @@ describe('pisteet ja säännöt', () => {
     expect(ero(r).lapset).toBe(150);
     expect(ero(r).miehet).toBe(ero(r).naiset);
   });
-
-  it('peräkkäiset illat eivät toista tehtäviä ennen kuin ne loppuvat', () => {
-    const plan = PLAN_TEMPLATES.find((t) => t.id === 'leirit')!.plan;
-    let nahdyt: string[] = [];
-    for (let ilta = 1; ilta <= 20; ilta++) {
-      const { g } = loppuun(createGame({ seed: ilta, plan, pack, players: pelaajat(), nahdyt }));
-      const nyt = naytetyt(g);
-      expect(nyt.length).toBeGreaterThan(35);
-      expect(nyt.filter((x) => nahdyt.includes(x)), `ilta ${ilta}`).toEqual([]);
-      nahdyt = [...nahdyt, ...nyt];
-    }
-    // 20 kokonaista iltaa: raskas, joten aikaraja on väljempi kuin oletus
-  }, 30_000);
-
 
   it('sanaton: näyttely- ja piirroskierrokset vuorottelevat, ja jokainen leiri on kerran vuorossa kierroksella', () => {
     const { g, nahty } = loppuun(peli([{ mode: 'sanaton', count: 4 }], 4, [1, 1, 1]));

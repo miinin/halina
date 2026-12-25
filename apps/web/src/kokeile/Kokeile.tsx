@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { LEIRIPELIT, PITUUDET, PLAN_TEMPLATES, type Level, type ModeId, type PlanItem, type Team } from '@halina/engine';
+import { LEIRIPELIT, PELIRYHMAT, PITUUDET, PLAN_TEMPLATES, type Level, type ModeId, type PlanItem, type Team } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
@@ -9,7 +9,7 @@ import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
-import { Kokoelma } from '../host/Kokoelma.tsx';
+import { Kokoelma, maaranNimi } from '../host/Kokoelma.tsx';
 import { useHostSounds } from '../host/sounds.ts';
 import { inAudience, PlayerScreen } from '../play/PlayerScreen.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
@@ -107,18 +107,23 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4 py-8 md:px-8">
+        {PELIRYHMAT.map((r) => (
+        <section key={r.id} aria-label={t.ryhmat[r.id]} className="mb-9">
+        <h2 className="mb-3 font-display text-2xl font-extrabold">{t.ryhmat[r.id]}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {LEIRIPELIT.map((m) => (
+          {r.pelit.map((m) => (
             <button key={m} type="button" data-peli={m} onClick={() => yksi(m)} className="peli group relative isolate flex min-h-60 flex-col justify-end overflow-hidden rounded-3xl p-5 text-left shadow-xl">
               <span className="staattinen absolute inset-0 -z-10 transition-transform duration-500 group-hover:scale-105"><Maisema id={m} aurinko={false} /></span>
               <span className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-black/80 to-transparent" />
               <span className="absolute top-5 right-5 grid h-24 w-24 place-items-center rounded-full" style={{ background: TEEMAT[m].valo, color: TEEMAT[m].tumma }}><Ikoni n={TEEMAT[m].merkki} className="h-16 w-16" /></span>
               <span className="varjo font-display text-xl leading-tight font-extrabold">{t.modes[m].name}</span>
               <span className="mt-1.5 text-[0.95rem] leading-snug text-white/90">{t.kuvaukset[m]}</span>
-              <span className="mt-2 text-sm font-bold text-accent">{t.host.kierroksia}: {PITUUDET[m][pituus]}</span>
+              <span className="mt-2 text-sm font-bold text-accent">{maaranNimi(m)}: {PITUUDET[m][pituus]}</span>
             </button>
           ))}
         </div>
+        </section>
+        ))}
         <OmaIlta onStart={(p) => aloita('oma', p)} />
         <p className="mt-8 text-white/70">
           {t.kokeile.vihje}

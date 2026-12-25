@@ -1,6 +1,7 @@
 import * as L from './leiri-lisaa.ts';
 import * as M from './miinin.ts';
-import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, NaytteleItem, PaitaIdea, SuurennusItem, VisaItem } from '@halina/engine';
+import * as U from './uudet.ts';
+import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, NaytteleItem, PaikkaItem, PaitaIdea, PotyItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
 
 /**
  * Leiripelien sisältö. Ympärivuotinen; `teema: 'joulu'` on mukana vain, kun jouluteema on päällä.
@@ -207,7 +208,34 @@ const MIININ = (() => {
   return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, miinin(v as object[])])) as unknown as typeof m;
 })();
 
+// ---------- uudet pelit (uudet.ts) ----------
+
+const potyt = (etu: string, r: string) => rivit(etu, r, ([prompt, truth, talon], id): PotyItem => ({ id, prompt, truth, talon: talon.split(';') }));
+
+/** Sanapelien sanat: omat rivit, tavarat ja Suurennuslasin kuvat. Jokainen sana ja kuva on listassa kerran. */
+const sana = ({ e, n }: Kuva): SanaItem => ({ id: tunnus('s', n), text: n, pic: e });
+function eriSanat(lista: SanaItem[]): SanaItem[] {
+  const sanat = new Set<string>();
+  const kuvat = new Set<string>();
+  return lista.filter((x) => {
+    if (x.text.length > 14 || sanat.has(x.text) || kuvat.has(x.pic)) return false;
+    sanat.add(x.text);
+    kuvat.add(x.pic);
+    return true;
+  });
+}
+const SANAT: SanaItem[] = eriSanat([
+  ...kuvat(U.SANAT_RIVIT.replaceAll('|', ' ')).map(sana),
+  ...[...ESINEET, ...kuvat(L.ESINEET_LISAA)].map(sana),
+  ...[...SUURENNUS, ...LISAA.suurennus].filter((x) => !x.teema).map(sana),
+  ...kuvat(M.ESINEET).map(sana).map((x) => ({ ...x, teema: 'miinin' as const })),
+]);
+const PAIKAT: PaikkaItem[] = U.PAIKAT_RIVIT.trim().split('\n').map((r) => { const [id, pic, nimi] = r.split('|'); return { id: `paikka-${id}`, nimi, pic }; });
+
 export const leiriPerus: LeiriContent = {
+  sanat: SANAT,
+  paikat: PAIKAT,
+  poty: [...potyt('q', U.POTY_RIVIT), ...miinin(potyt('miq', U.POTY_MIININ))],
   eniten: [...LISAA.eniten, ...MIININ.eniten],
   mittari: [...LISAA.mittari, ...MIININ.mittari],
   paitaideat: [...LISAA.paitaideat, ...MIININ.paitaideat],

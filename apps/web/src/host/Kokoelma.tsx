@@ -1,12 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { arvoPelit, DEFAULT_COUNTS, LEIRIPELIT, MODES, PITUUDET, PLAN_TEMPLATES, type ModeId, type PlanItem, type Team } from '@halina/engine';
+import { arvoPelit, DEFAULT_COUNTS, MODES, PELIRYHMAT, PITUUDET, PLAN_TEMPLATES, type ModeId, type PlanItem, type Team } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nuoli } from '../leiri/osat.tsx';
 import { TEEMAT } from '../leiri/maisema.tsx';
 import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat.ts';
 
-const KAIKKI = LEIRIPELIT;
+/** Kolmessa kierroksessa luku on sanojen määrä: kierroksia on aina kolme. */
+export const maaranNimi = (m: ModeId) => (m === 'kolme' ? t.host.sanoja : t.host.kierroksia);
+const Ryhmaotsikko = ({ children }: { children: ReactNode }) => <h3 className="col-span-full mt-2 text-lg font-extrabold text-accent first:mt-0">{children}</h3>;
 const ARVONTA = [3, 5, 8, 12];
 /** pelit, joissa leirit ovat vuorollaan pääosassa: vuorottelevatko kaikki leirit vai vain aikuisten */
 const VUOROPELIT: Partial<Record<ModeId, 'kaikki' | 'aikuiset'>> = { mittari: 'kaikki' };
@@ -34,7 +36,7 @@ function Kierrokset({ item, aseta }: { item: PlanItem; aseta: (n: number) => voi
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <span className="flex items-center gap-2">
-        <span className="font-bold">{t.host.kierroksia}</span>
+        <span className="font-bold">{maaranNimi(item.mode)}</span>
         <button type="button" disabled={item.count <= 1} onClick={() => aseta(item.count - 1)} aria-label={t.host.vahemman} className="grid h-12 w-12 place-items-center rounded-xl bg-white/12 text-2xl font-black hover:bg-white/20 disabled:opacity-30">−</button>
         <output aria-live="polite" className="w-9 text-center text-3xl font-black tabular-nums">{item.count}</output>
         <button type="button" disabled={item.count >= 12} onClick={() => aseta(item.count + 1)} aria-label={t.host.enemman} className="grid h-12 w-12 place-items-center rounded-xl bg-white/12 text-2xl font-black hover:bg-white/20 disabled:opacity-30">+</button>
@@ -143,7 +145,12 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
       <div className="flex flex-col gap-4">
         {valilehdet}
         {!yksi && <p className="text-white/80">{t.host.yksiVihje}</p>}
-        <ul className="grid grid-flow-dense grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">{KAIKKI.map(kortti)}</ul>
+        {PELIRYHMAT.map((r) => (
+          <section key={r.id} aria-label={t.ryhmat[r.id]} className="flex flex-col gap-2">
+            <Ryhmaotsikko>{t.ryhmat[r.id]}</Ryhmaotsikko>
+            <ul className="grid grid-flow-dense grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">{r.pelit.map(kortti)}</ul>
+          </section>
+        ))}
       </div>
     );
   }
@@ -199,8 +206,8 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
               <input
                 type="number" min={1} max={12} value={item.count}
                 onChange={(e) => edit(i, { count: Math.max(1, Math.min(12, Number(e.target.value) || 1)) })}
-                aria-label={t.host.kierroksia}
-                title={t.host.kierroksia}
+                aria-label={maaranNimi(item.mode)}
+                title={maaranNimi(item.mode)}
                 className="w-12 rounded-lg bg-ink2 px-1 py-1.5 text-center font-bold text-white"
               />
               {tooFew && <span className="text-xs text-accent2">{t.host.minPlayersNote(mode.minPlayers)}</span>}
@@ -220,7 +227,7 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
       </div>
       {lisaa && (
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
-          {KAIKKI.map((m) => (
+          {PELIRYHMAT.flatMap((r) => [<Ryhmaotsikko key={r.id}>{t.ryhmat[r.id]}</Ryhmaotsikko>, ...r.pelit.map((m) => (
             <button key={m} type="button" onClick={() => muuta([...plan, { mode: m, count: DEFAULT_COUNTS[m] }])} className="flex items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5 text-left hover:bg-white/16">
               <Merkki m={m} />
               <span className="min-w-0 leading-tight">
@@ -228,7 +235,7 @@ export function Kokoelma({ plan, setPlan, pelaajia, leirit }: { plan: PlanItem[]
                 <span className="block text-xs text-white/70">{t.kuvaukset[m]}</span>
               </span>
             </button>
-          ))}
+          ))])}
         </div>
       )}
       <form

@@ -19,15 +19,27 @@ import type {
   Validation,
   VisaItem,
 } from './types.ts';
-import { eniten, harakka, huijari, kartta, kummitus, lahin, LEIRIT, mittari, mukana, paita, sanaton, suurennus, sutkaus, tasovisa } from './modes/leiri/index.ts';
+import {
+  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, paita, peitesanat, pommi, potypuhe, puhelin, samavihje,
+  sanaton, suurennus, sutkaus, tasovisa, vaarataulu, vakooja,
+} from './modes/leiri/index.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
 
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
   harakka, tasovisa, suurennus, sanaton, kummitus, sutkaus, paita, kartta, lahin, huijari, eniten, mittari,
+  vakooja, potypuhe, puhelin, peitesanat, samavihje, vaarataulu, ihmissusi, pommi, aalto, kolme,
 };
 
-export const LEIRIPELIT: LeiriModeId[] = ['mittari', 'sanaton', 'eniten', 'sutkaus', 'paita', 'huijari', 'lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'];
+/** Pelit ryhmittäin: valikko näyttää ne tässä järjestyksessä. */
+export const PELIRYHMAT: { id: 'joukkue' | 'huijaus' | 'piirto' | 'jutut' | 'tieto'; pelit: LeiriModeId[] }[] = [
+  { id: 'joukkue', pelit: ['peitesanat', 'kolme', 'aalto', 'samavihje', 'pommi'] },
+  { id: 'huijaus', pelit: ['vakooja', 'potypuhe', 'huijari', 'ihmissusi'] },
+  { id: 'piirto', pelit: ['puhelin', 'vaarataulu', 'sanaton', 'paita'] },
+  { id: 'jutut', pelit: ['mittari', 'eniten', 'sutkaus'] },
+  { id: 'tieto', pelit: ['lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'] },
+];
+export const LEIRIPELIT: LeiriModeId[] = PELIRYHMAT.flatMap((r) => r.pelit);
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
 /** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */
@@ -299,7 +311,7 @@ export function ranking(g: GameState): RankRow[] {
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
     // näytellyt ja piirretyt kortit kirjataan erikseen (stats.kortit); paitojen aiheet kiertävät pelin sisällä
-    if (item.mode === 'sanaton' || item.mode === 'paita') return [];
+    if (['sanaton', 'paita', 'vakooja', 'vaarataulu', 'puhelin'].includes(item.mode)) return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);
@@ -411,8 +423,14 @@ export function isPhaseComplete(g: GameState, inputs: Record<Uid, unknown>): boo
   if (!g.phase?.input) return false;
   return expected.length > 0 && expected.every((uid) => {
     const raw = inputs[uid];
-    return raw !== undefined && validateInput(g, uid, raw).ok;
+    return raw !== undefined && onValmis(g, uid, raw);
   });
+}
+
+/** Onko pelaajan vastaus kelvollinen ja lopullinen. Kesken oleva vuoro kelpaa, mutta ei vielä päätä vaihetta. */
+export function onValmis(g: GameState, uid: Uid, raw: unknown): boolean {
+  const v = validateInput(g, uid, raw);
+  return v.ok && !currentMode(g)?.kesken?.(g.modeState, g.phase!, v.value);
 }
 
 /**

@@ -4,12 +4,19 @@ Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.ap
 
 Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelit** (leirit valitaan värin mukaan, nimetään itse ja merkitään lapsiksi tai aikuisiksi; lasten leireillä on helpotukset. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa): Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla, Lähimmäs, Heitto, Paitapaja, Sanaton (näyttely- ja piirroskierrokset vuorotellen), Huijari joukossa, Kuka meistä?, Saunamittari ja Kummitusmökki.
+**Pelit** (leirit valitaan värin mukaan, nimetään itse ja merkitään lapsiksi tai aikuisiksi; lasten leireillä on helpotukset. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa, Pommissa ja Kolmessa kierroksessa):
+
+- Joukkue- ja yhteispelit: Peitesanat, Kolme kierrosta, Samalla aallolla, Sama vihje ja Pommi saunassa
+- Huijaa ja paljasta: Vakooja mökissä, Pötypuhetta, Huijari joukossa ja Mökin ihmissusi (vähintään 6 laitetta)
+- Piirrä ja esitä: Rikkinäinen puhelin, Väärä taulu, Sanaton (näyttely- ja piirroskierrokset vuorotellen) ja Paitapaja
+- Omat jutut: Saunamittari, Kuka meistä? ja Heitto
+- Tieto ja tarkkuus: Lähimmäs, Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla ja Kummitusmökki
+
 **Miinin-paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/miinin.ts`.
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
 **Ääneen lukeminen:** koneääni lukee kysymykset ja halutessa pelien säännöt. Kytkimet ovat aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; isoa näyttöä voi ohjata myös suoraan.
-**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: Leiri-ilta (kaikki leiripelit), Lyhyt leiri-ilta, Omat jutut, Naurupaketti, Tietäjien ilta, Taiteilijoiden ilta ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
+**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen palataan valintaan. Toinen tapa on **kokoelma**: Leiri-ilta (kaikki leiripelit), Lyhyt leiri-ilta, Omat jutut, Naurupaketti, Tietäjien ilta, Taiteilijoiden ilta, Joukkuepelien ilta, Uudet pelit ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
 
@@ -35,11 +42,12 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - Jokainen laite valitsee leirin liittyessään. Isäntä voi vaihtaa leirin aulassa.
 - Vastausvaihe päättyy, kun kaikki ovat vastanneet. Muuten peli etenee isännän **Jatka**-napista, välilyönnistä tai oikeasta nuolesta.
 - Iso näyttö lukee tekstit ääneen, jos selaimessa on suomenkielinen ääni (Windowsissa varmin on Edge). Lasten laitteissa on lisäksi **Kuuntele**-nappi.
-- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts` ja `leiri-lisaa.ts` (yksi rivi = yksi tehtävä). Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.
+- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts`, `leiri-lisaa.ts` ja `uudet.ts` (sanapelit, Vakoojan paikat ja Pötypuhe) (yksi rivi = yksi tehtävä). Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.
 - Samalla laitteella voi pelata kaksi: nimi "Anni+Eetu" näkyy Kuka meistä? -pelissä kahtena henkilönä.
 - Joulutehtävät (`teema: 'joulu'`) ovat mukana vain, kun jouluteema valitaan aulassa.
 - Repo on julkinen: perheen nimiä tai tarinoita ei kirjoiteta siihen.
 - Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx`.
+- Vakoojan paikkojen kuvat laitetaan kansioon `apps/web/src/assets/paikat`. Alkuperäiset pienennetään komennolla `python apps/web/scripts/paikat.py`. Tiedostonimet ja ohje: [LUEMINUT.md](apps/web/src/assets/paikat/LUEMINUT.md). Puuttuvan kuvan tilalla näkyy siluetti.
 - Karttadata (`packages/content/src/maps.json`) on tehty Natural Earthin vapaasta aineistosta (world-atlas 2.0.2).
 - Kaikkia pelejä voi kokeilla yhdellä koneella osoitteessa /kokeile. Sama näkymä on myös erillisenä tiedostona: `npm run build:demo` → `apps/web/dist-demo/halina-demo.html`.
 - Lähimmäs-pelin luvut ovat arvioitavia (korkeuksia, painoja, matkoja), eivät ulkoa opeteltavia faktoja.

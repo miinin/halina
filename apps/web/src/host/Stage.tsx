@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { expectedResponders, onLeiripeli, validateInput, type LeiriModeId, type Player } from '@halina/engine';
+import { expectedResponders, onLeiripeli, onValmis, type LeiriModeId, type Player } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
@@ -106,7 +106,7 @@ export function sanottava(view: V): string {
 function Answered({ ctrl }: { ctrl: HostController }) {
   const g = ctrl.game!;
   const expected = expectedResponders(g);
-  const done = new Set(Object.entries(ctrl.inputs).filter(([uid, i]) => validateInput(g, uid, i.value).ok).map(([u]) => u));
+  const done = new Set(Object.entries(ctrl.inputs).filter(([uid, i]) => onValmis(g, uid, i.value)).map(([u]) => u));
   const kaikki = expected.length > 0 && expected.every((u) => done.has(u));
   return (
     <div className="flex flex-wrap items-center gap-2">

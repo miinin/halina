@@ -160,7 +160,9 @@ export class DemoController implements HostLike {
     for (const p of Object.values(g.players)) {
       if (!p.uid.startsWith('bot') || !inAudience(phase.audience, p)) continue;
       // ilman aikarajaa botit miettivät hetken, jotta ihminen ehtii ottaa laitteen itselleen
-      const delay = phase.view.kind === 'l-koe' ? 12_000 + Math.random() * 2000 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
+      const kind = phase.view.kind;
+      // pommissa ja Kolmessa kierroksessa botti vastaa muutamassa sekunnissa: aikaraja on ihmisille
+      const delay = kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? 12_000 + Math.random() * 2000 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
       this.bottiVastaa(p.uid, step, key, delay);
     }
   }

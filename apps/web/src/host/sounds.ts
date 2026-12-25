@@ -21,8 +21,8 @@ export function useHostSounds(ctrl: HostController) {
     if (!step || step === lastStep.current) return;
     lastStep.current = step;
     if (kind === 'podium') sfx.fanfare();
-    else if (kind === 'cellar' || kind === 'cellar-verdict' || kind === 'l-koe') sfx.doom();
-    else if (kind.endsWith('reveal') || kind === 'duel-result' || kind === 'scoreboard') sfx.reveal();
+    else if (kind === 'cellar' || kind === 'cellar-verdict' || kind === 'l-koe' || kind === 'l-susi-yo' || (kind === 'l-pommi-reveal' && !ctrl.game?.phase?.view.purettu)) sfx.doom();
+    else if (kind.endsWith('reveal') || kind === 'l-susi-loppu' || kind === 'duel-result' || kind === 'scoreboard') sfx.reveal();
     else sfx.whoosh();
   }, [step, kind]);
 
