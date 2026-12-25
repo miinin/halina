@@ -20,15 +20,15 @@ import type {
   VisaItem,
 } from './types.ts';
 import {
-  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, paita, peitesanat, pommi, potypuhe, puhelin, samavihje,
-  sanaton, suurennus, sutkaus, tasovisa, vaarataulu, vakooja,
+  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, peitesanat, pommi, potypuhe, puhelin, samavihje,
+  suurennus, sutkaus, tasovisa, vakooja,
 } from './modes/leiri/index.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
 
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
-  harakka, tasovisa, suurennus, sanaton, kummitus, sutkaus, paita, kartta, lahin, huijari, eniten, mittari,
-  vakooja, potypuhe, puhelin, peitesanat, samavihje, vaarataulu, ihmissusi, pommi, aalto, kolme,
+  harakka, tasovisa, suurennus, kummitus, sutkaus, kartta, lahin, huijari, eniten, mittari,
+  vakooja, potypuhe, puhelin, peitesanat, samavihje, ihmissusi, pommi, aalto, kolme,
 };
 
 /** Uudet pelit pelataan ilman leiripisteitä, leirien kisat leireinä. */
@@ -40,10 +40,10 @@ export interface Peliryhma {
 }
 /** Pelit ryhmittäin: valikko näyttää ne tässä järjestyksessä. */
 export const PELIRYHMAT: Peliryhma[] = [
-  { id: 'huijaus', sarja: 'uudet', pelit: ['vakooja', 'ihmissusi', 'potypuhe', 'vaarataulu'] },
+  { id: 'huijaus', sarja: 'uudet', pelit: ['vakooja', 'ihmissusi', 'potypuhe'] },
   { id: 'yhdessa', sarja: 'uudet', pelit: ['pommi', 'samavihje', 'kolme'] },
   { id: 'sanat', sarja: 'uudet', pelit: ['puhelin', 'aalto', 'peitesanat'] },
-  { id: 'jutut', sarja: 'kisat', pelit: ['mittari', 'eniten', 'sutkaus', 'sanaton', 'huijari', 'paita'] },
+  { id: 'jutut', sarja: 'kisat', pelit: ['mittari', 'eniten', 'sutkaus', 'huijari'] },
   { id: 'tieto', sarja: 'kisat', pelit: ['lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'] },
 ];
 export const SARJAT: Sarja[] = ['uudet', 'kisat'];
@@ -65,7 +65,7 @@ export const tarvitseeLeirit = (m: ModeId): boolean => !onLeiriton(m) || m === '
 export const vainLeirittomia = (plan: readonly PlanItem[]): boolean => plan.length > 0 && plan.every((x) => onLeiriton(x.mode));
 
 /** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */
-const YHDISTETYT: Record<string, ModeId> = { sutaistu: 'sanaton', toherrys: 'sanaton', nayttele: 'sanaton', yliali: 'lahin', keskitie: 'mittari' };
+const YHDISTETYT: Record<string, ModeId> = { yliali: 'lahin', keskitie: 'mittari' };
 
 /** Korjaa vanhan ohjelman: yhdistetyt pelit vaihdetaan, tuntemattomat jätetään pois, ja peräkkäiset samat yhdistetään. */
 export function korjaaOhjelma(plan: readonly PlanItem[]): PlanItem[] {
@@ -217,7 +217,7 @@ export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnT
   };
   return plan.map((item) => {
     const l = MODES[item.mode].leiri;
-    return l ? { items: [...ota(l.pool, l.take(item.count), item.count), ...(l.lisa ? ota(l.lisa, l.take(item.count), item.count) : [])] } : {};
+    return l ? { items: ota(l.pool, l.take(item.count), item.count) } : {};
   });
 }
 
@@ -245,7 +245,7 @@ export function createGame(opts: {
   const teemat: Teemat = { joulu: !!opts.joulu, miinin: !!opts.miinin };
   const questions = drawQuestions(opts.plan, opts.pack, rng, teemat, opts.nahdyt);
   const l = opts.pack.leiri;
-  const lisaa = (k: 'palat' | 'iskulauseet') => [...(teemat.miinin ? (l?.teemaApu?.miinin?.[k] ?? []) : []), ...(teemat.joulu ? (l?.teemaApu?.joulu?.[k] ?? []) : [])];
+  const palat = [...(teemat.miinin ? (l?.teemaApu?.miinin?.palat ?? []) : []), ...(teemat.joulu ? (l?.teemaApu?.joulu?.palat ?? []) : [])];
   return {
     version: 1,
     seed: opts.seed,
@@ -264,7 +264,7 @@ export function createGame(opts: {
     teams,
     teamScores: Object.fromEntries(teams.map((t) => [t.id, 0])),
     teamRounds: {},
-    ...(l ? { apu: { palat: [...lisaa('palat'), ...l.palat], iskulauseet: [...lisaa('iskulauseet'), ...l.iskulauseet], esineet: l.esineet.filter(sallittu(teemat)) } } : {}),
+    ...(l ? { apu: { palat: [...palat, ...l.palat], esineet: l.esineet.filter(sallittu(teemat)) } } : {}),
   };
 }
 
@@ -356,8 +356,8 @@ export function ranking(g: GameState): RankRow[] {
 /** Tähän mennessä näytettyjen leiripelitehtävien tunnukset: host tallettaa ne, jotta seuraava ilta ei toista samoja. */
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
-    // näytellyt ja piirretyt kortit kirjataan erikseen (stats.kortit); paitojen aiheet kiertävät pelin sisällä
-    if (['sanaton', 'paita', 'vakooja', 'vaarataulu', 'puhelin'].includes(item.mode)) return [];
+    // piirrosaiheet ja paikat kirjataan erikseen (stats.kortit)
+    if (['vakooja', 'puhelin'].includes(item.mode)) return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);

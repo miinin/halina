@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
 /** Uusista Mökin ihmissusi (viimeinen) jää pois, koska se tarvitsee kuusi laitetta */
-const ILLAT = [{ kokoelma: 'Leiri-ilta', peleja: 12, ohitetut: [] as number[] }, { kokoelma: 'Kaikki uudet', peleja: 9, ohitetut: [9] }];
+const ILLAT = [{ kokoelma: 'Leiri-ilta', peleja: 10, ohitetut: [] as number[] }, { kokoelma: 'Kaikki uudet', peleja: 8, ohitetut: [8] }];
 const LAITTEET = [['Anni+Eetu', 'Keltaiset'], ['Onni', 'Keltaiset'], ['Isä', 'Turkoosit'], ['Äiti', 'Pinkit']] as const;
 
 async function vastaa(p: Page, n: number) {
@@ -33,7 +33,7 @@ async function vastaa(p: Page, n: number) {
   }
   const kartta = p.locator('main svg.cursor-crosshair');
   if (await kartta.count()) await kartta.click({ timeout: 800, position: { x: 90, y: 60 } });
-  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Tämä paita|Luettu|valmis|Valmis$|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
+  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Luettu|valmis|Valmis$|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
   if (await lukitse.count()) return void (await lukitse.first().click({ timeout: 800 }));
   const napit = p.locator('main button:not([disabled])').filter({ hasNotText: /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ });
   const k = await napit.count();
@@ -95,7 +95,7 @@ for (const { kokoelma, peleja, ohitetut } of ILLAT) test(`${kokoelma} pelataan n
     expect(s.virhe).toBeNull();
     if (s.stage === 'podium') break;
     if (s.mode) nahdyt.add(s.mode);
-    if (s.kind === 'l-piirra') for (const p of laitteet) if (await p.getByText('Piirtäkää salaa').count()) salaiset.add((await p.locator('main .bg-accent').first().innerText()).trim());
+    if (s.kind === 'l-puhelin-piirra') for (const p of laitteet) if (await p.getByText('Piirrä tämä').count()) salaiset.add((await p.locator('main .bg-accent').first().innerText()).trim());
     if (s.input) {
       // vastataan kerran vaihetta kohti: jatkuva vaihtelu lykkäisi vaiheen loppua (kaikkien vastattua odotetaan hetki)
       if (s.step !== vastattu || Date.now() - vastausaika > 3000) {
@@ -114,7 +114,7 @@ for (const { kokoelma, peleja, ohitetut } of ILLAT) test(`${kokoelma} pelataan n
   }
   await expect(host.getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!/ })).toBeVisible();
   expect(nahdyt.size).toBe(peleja);
-  if (kokoelma === 'Leiri-ilta') expect(salaiset.size).toBeGreaterThan(0);
+  if (kokoelma === 'Kaikki uudet') expect(salaiset.size).toBeGreaterThan(0);
   expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual(ohitetut);
   for (const p of laitteet) await expect(p.getByText(kokoelma === 'Leiri-ilta' ? /(Tontut|Turkoosit|Pinkit): \d\./ : /(Anni\+Eetu|Onni|Isä|Äiti): \d\./)).toBeVisible();
   expect(errors).toEqual([]);

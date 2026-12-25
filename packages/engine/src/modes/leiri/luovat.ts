@@ -1,19 +1,11 @@
-import type { Apu, GameMode, HuijariItem, PaitaIdea, RoundContext, SutkausItem, Uid } from '../../types.ts';
+import type { Apu, GameMode, HuijariItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, laitteet, leiri, muotoile, mukana, pisteet, PUOLIKAS, teksti, tulosrivit,
-  vaihe, vuorossa, type LeiriTulos,
+  arvo, bottiavain, hylkaa, hyvaksy, laitteet, muotoile, mukana, pisteet, PUOLIKAS, teksti, tulosrivit,
+  vaihe, type LeiriTulos,
 } from './yhteiset.ts';
-import { bottiPiirros, onPiirros } from './piirros.ts';
 
-const tyhjaApu: Apu = { palat: [], iskulauseet: [], esineet: [] };
+const tyhjaApu: Apu = { palat: [], esineet: [] };
 
-/** Lapsileirin laitteille arvotaan valmiit palat, joten kirjoittaa ei tarvitse. */
-function palatLaitteille(ctx: RoundContext, uids: Uid[], lista: string[], n = 6): Record<Uid, { palat: string[] }> {
-  const pool = ctx.rng.shuffle(lista);
-  return Object.fromEntries(uids.filter((u) => leiri(ctx, u)?.level === 'kids').map((u) => [u, { palat: pool.slice(0, n) }]));
-}
-const yksiPerLeiri = (ctx: RoundContext, n: number, ohita?: string): Uid[] =>
-  mukana(ctx).filter((t) => t.id !== ohita).map((t) => vuorossa(ctx, t.id, n)!);
 /** Kaikki leireihin kuuluvat laitteet: isossakin leirissä jokainen pääsee tekemään. */
 const kaikkiLaitteet = (ctx: RoundContext): Uid[] => Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
 
@@ -117,127 +109,6 @@ export const sutkaus: GameMode<SutkausState> = {
     return { deltas: {} };
   },
   answerKey: bottiavain((s, p, u, ctx) => (p.input === 'text' ? (s.apu.palat.length ? ctx.rng.pick(s.apu.palat) : 'Kolme lokkia') : botinAani(s.options, ctx, u))),
-};
-
-// ---------- Paitapaja ----------
-
-/** Montako aihetta kukin laite saa valittavakseen */
-export const PAITA_AIHEITA = 3;
-
-interface PaitaState {
-  apu: Apu;
-  /** piirustusaiheet; käytetyt siirtyvät jonon perään */
-  ideat: PaitaIdea[];
-  n: number;
-  i: number;
-  stage: 'start' | 'draw' | 'slogan' | 'combine' | 'vote' | 'reveal';
-  kuvat: { id: string; team: string; kuva: string }[];
-  tekstit: { id: string; team: string; text: string }[];
-  jako: Record<Uid, { kuvat: PaitaState['kuvat']; tekstit: PaitaState['tekstit'] }>;
-  paidat: (Aanestettava & { kuva: string; text: string })[];
-  aanet: Record<string, Uid[]>;
-  tulos: LeiriTulos[];
-}
-export const paita: GameMode<PaitaState> = {
-  id: 'paita',
-  minPlayers: 2,
-  leiri: { pool: 'paitaideat', take: () => 999 },
-  init: (ctx) => ({ apu: ctx.apu ?? tyhjaApu, ideat: [...((ctx.questions.items ?? []) as PaitaIdea[])], n: ctx.count, i: 0, stage: 'start', kuvat: [], tekstit: [], jako: {}, paidat: [], aanet: {}, tulos: [] }),
-  nextPhase(s, ctx) {
-    if (s.stage === 'reveal') s.i++;
-    if (s.i >= s.n) return 'round-end';
-    const base = { index: s.i, total: s.n };
-    if (s.stage === 'start' || s.stage === 'reveal') {
-      s.stage = 'draw';
-      s.kuvat = [];
-      s.tekstit = [];
-      s.paidat = [];
-      s.aanet = {};
-      s.tulos = tulosrivit(ctx, {});
-      const uids = kaikkiLaitteet(ctx);
-      // Jokainen laite saa omat aiheet, joista valitsee yhden. Aihe on vain apu: kuva saa olla mitä vain.
-      const secrets = s.ideat.length
-        ? Object.fromEntries(
-            uids.map((u) => {
-              const aiheet = s.ideat.splice(0, Math.min(PAITA_AIHEITA, s.ideat.length));
-              s.ideat.push(...aiheet);
-              return [u, { aiheet: aiheet.map(({ aihe, pic }) => ({ aihe, pic })) }];
-            }),
-          )
-        : undefined;
-      return vaihe('draw', { kind: 'l-paita-draw', ...base }, { input: 'draw', audience: uids, ...(secrets ? { secrets } : {}) });
-    }
-    if (s.stage === 'draw' && s.kuvat.length) {
-      s.stage = 'slogan';
-      const uids = kaikkiLaitteet(ctx);
-      return vaihe('slogan', { kind: 'l-paita-slogan', ...base }, { input: 'text', audience: uids, secrets: palatLaitteille(ctx, uids, s.apu.iskulauseet) });
-    }
-    if (s.stage === 'slogan') {
-      s.stage = 'combine';
-      const uids = yksiPerLeiri(ctx, s.i);
-      const talon = ctx.rng.shuffle(s.apu.iskulauseet);
-      s.jako = {};
-      uids.forEach((u, k) => {
-        const team = ctx.players[u].team;
-        const muut = s.kuvat.filter((x) => x.team !== team);
-        const lisat = talon.slice(k * 2, k * 2 + 2).map((text, j) => ({ id: `talo${k}${j}`, team: '', text }));
-        s.jako[u] = { kuvat: muut.length ? muut : s.kuvat, tekstit: ctx.rng.shuffle([...s.tekstit.filter((x) => x.team !== team), ...lisat]) };
-      });
-      const secrets = Object.fromEntries(
-        Object.entries(s.jako).map(([u, j]) => [u, { kuvat: j.kuvat.map(({ id, kuva }) => ({ id, kuva })), tekstit: j.tekstit.map(({ id, text }) => ({ id, text })) }]),
-      );
-      return vaihe('combine', { kind: 'l-paita-combine', ...base }, { input: 'combo', audience: uids, secrets });
-    }
-    if (s.stage === 'combine' && s.paidat.length > 1) {
-      s.stage = 'vote';
-      return vaihe(
-        'vote',
-        { kind: 'l-paita-vote', ...base, paidat: s.paidat.map(({ id, kuva, text }) => ({ id, kuva, text })), say: 'Minkä paidan ottaisitte?' },
-        { input: 'choice', secrets: omat(ctx, s.paidat) },
-      );
-    }
-    s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-paita-reveal', ...base, paidat: s.paidat, aanet: s.aanet, tulos: s.tulos });
-  },
-  validateInput(s, phase, raw, p, ctx) {
-    if (phase.input === 'draw') return onPiirros(raw) ? hyvaksy(raw) : hylkaa('invalid');
-    if (phase.input === 'text') return teksti(raw);
-    if (phase.input === 'choice') return aani(s.paidat, raw, ctx, p.uid);
-    if (phase.input === 'combo') {
-      const v = raw as { d?: unknown; s?: unknown } | null;
-      const j = s.jako[p.uid];
-      return j && v && j.kuvat.some((k) => k.id === v.d) && j.tekstit.some((t) => t.id === v.s) ? hyvaksy({ d: v.d, s: v.s }) : hylkaa('invalid');
-    }
-    return hylkaa('no-input');
-  },
-  resolve(s, phase, inputs, ctx) {
-    const rivit = Object.entries(inputs).filter(([u]) => ctx.players[u]?.team);
-    if (phase.name === 'draw') s.kuvat = rivit.map(([u, i], k) => ({ id: `k${k}`, team: ctx.players[u].team!, kuva: i.value as string }));
-    if (phase.name === 'slogan') s.tekstit = rivit.map(([u, i], k) => ({ id: `t${k}`, team: ctx.players[u].team!, text: i.value as string }));
-    if (phase.name === 'combine') {
-      s.paidat = ctx.rng
-        .shuffle(
-          rivit.map(([u, i]) => {
-            const v = i.value as { d: string; s: string };
-            return { teams: [ctx.players[u].team!], kuva: s.jako[u].kuvat.find((k) => k.id === v.d)!.kuva, text: s.jako[u].tekstit.find((t) => t.id === v.s)!.text };
-          }),
-        )
-        .map((x, i) => ({ ...x, id: tunnus(i) }));
-    }
-    if (phase.name === 'vote') {
-      s.aanet = laskeAanet(inputs);
-      const { deltas } = aanipisteet(ctx, s.paidat, s.aanet);
-      s.tulos = tulosrivit(ctx, deltas);
-      return { deltas: {}, teamDeltas: deltas };
-    }
-    return { deltas: {} };
-  },
-  answerKey: bottiavain((s, p, u, ctx) => {
-    if (p.input === 'draw') return bottiPiirros(ctx.rng);
-    if (p.input === 'text') return s.apu.iskulauseet.length ? ctx.rng.pick(s.apu.iskulauseet) : 'En jaa';
-    if (p.input === 'combo') return s.jako[u] ? { d: ctx.rng.pick(s.jako[u].kuvat).id, s: ctx.rng.pick(s.jako[u].tekstit).id } : null;
-    return botinAani(s.paidat, ctx, u);
-  }),
 };
 
 // ---------- Huijari joukossa ----------

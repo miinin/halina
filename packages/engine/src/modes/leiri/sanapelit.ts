@@ -294,7 +294,7 @@ export const AALTO_YRITYKSIA = 7;
 /** Pisteet sen mukaan, monennellako yrityksellä sanat osuivat yhteen */
 const AALTO_PISTEET = [150, 120, 100, 80, 60, 40, 20];
 
-export interface AaltoRyhma {
+export interface AaltoPari {
   uids: Uid[];
   /** sanat yrityksittäin */
   sanat: Record<Uid, string>[];
@@ -308,37 +308,49 @@ interface AaltoState {
   i: number;
   stage: 'start' | 'sana' | 'reveal';
   yritys: number;
-  ryhmat: AaltoRyhma[];
+  parit: AaltoPari[];
+  /** laite, joka jäi tällä kierroksella ilman paria, ja aiemmat tauot laitteittain */
+  tauolla: Uid | null;
+  tauot: Record<Uid, number>;
 }
 
-/** Parit arvotaan kaikista joka erään uudelleen. Pariton laite tekee yhdestä parista kolmikon. */
-export function aaltoRyhmat(ctx: RoundContext): Uid[][] {
+/**
+ * Parit arvotaan kaikista joka kierrokselle uudelleen. Parissa on aina kaksi laitetta.
+ * Jos laitteita on pariton määrä, yksi pitää taukoa: vuoro menee sille, joka on levännyt vähiten.
+ */
+export function aaltoParit(ctx: RoundContext, tauot: Record<Uid, number> = {}): { parit: Uid[][]; tauolla: Uid | null } {
   const d = ctx.rng.shuffle(kaikkiLaitteet(ctx));
-  const out: Uid[][] = [];
-  for (let i = 0; i + 1 < d.length; i += 2) out.push(i + 3 === d.length ? d.slice(i) : d.slice(i, i + 2));
-  return out;
+  let tauolla: Uid | null = null;
+  if (d.length % 2) {
+    const vahiten = Math.min(...d.map((u) => tauot[u] ?? 0));
+    tauolla = d.splice(d.findIndex((u) => (tauot[u] ?? 0) === vahiten), 1)[0];
+  }
+  return { parit: d.flatMap((u, i) => (i % 2 ? [[d[i - 1], u]] : [])), tauolla };
 }
-const kaytetyt = (r: AaltoRyhma) => r.sanat.flatMap((x) => Object.values(x));
+const kaytetyt = (r: AaltoPari) => r.sanat.flatMap((x) => Object.values(x));
 
 export const aalto: GameMode<AaltoState> = {
   id: 'aalto',
   minPlayers: 2,
-  init: (ctx) => ({ apu: ctx.apu ?? null, n: ctx.count, i: -1, stage: 'start', yritys: 0, ryhmat: [] }),
+  init: (ctx) => ({ apu: ctx.apu ?? null, n: ctx.count, i: -1, stage: 'start', yritys: 0, parit: [], tauolla: null, tauot: {} }),
   nextPhase(s, ctx) {
-    const base = () => ({ index: s.i, total: s.n, ryhmat: s.ryhmat, yritys: s.yritys, yrityksia: AALTO_YRITYKSIA });
-    if (s.stage === 'sana' && (s.yritys >= AALTO_YRITYKSIA || s.ryhmat.every((r) => r.osuma))) {
+    const base = () => ({ index: s.i, total: s.n, parit: s.parit, tauolla: s.tauolla, yritys: s.yritys, yrityksia: AALTO_YRITYKSIA });
+    if (s.stage === 'sana' && (s.yritys >= AALTO_YRITYKSIA || s.parit.every((r) => r.osuma))) {
       s.stage = 'reveal';
       return vaihe('reveal', { kind: 'l-aalto-reveal', ...base() });
     }
     if (s.stage !== 'sana') {
       if (++s.i >= s.n) return 'round-end';
-      s.ryhmat = aaltoRyhmat(ctx).map((uids) => ({ uids, sanat: [], osuma: null, sana: '' }));
-      if (!s.ryhmat.length) return 'round-end';
+      const { parit, tauolla } = aaltoParit(ctx, s.tauot);
+      s.parit = parit.map((uids) => ({ uids, sanat: [], osuma: null, sana: '' }));
+      s.tauolla = tauolla;
+      if (tauolla) s.tauot[tauolla] = (s.tauot[tauolla] ?? 0) + 1;
+      if (!s.parit.length) return 'round-end';
       s.yritys = 0;
       s.stage = 'sana';
     }
     s.yritys++;
-    const uids = s.ryhmat.filter((r) => !r.osuma).flatMap((r) => r.uids).filter((u) => ctx.players[u]?.connected);
+    const uids = s.parit.filter((r) => !r.osuma).flatMap((r) => r.uids).filter((u) => ctx.players[u]?.connected);
     // ensimmäinen sana on vapaa: lapset voivat valita sen valmiista
     const lapset = s.yritys === 1 ? uids.filter((u) => leiri(ctx, u)?.level === 'kids') : [];
     const secrets = Object.fromEntries(lapset.map((u) => [u, { palat: ctx.rng.shuffle((s.apu?.esineet ?? []).filter((x) => x.n.length <= 12)).slice(0, 6).map((x) => x.n) }]));
@@ -348,33 +360,31 @@ export const aalto: GameMode<AaltoState> = {
   validateInput(s, phase, raw, p) {
     if (phase.input !== 'text') return hylkaa('no-input');
     const v = siisti(raw, 30);
-    const r = s.ryhmat.find((x) => x.uids.includes(p.uid));
+    const r = s.parit.find((x) => x.uids.includes(p.uid));
     // jo sanottua sanaa ei saa toistaa
     return v.ok && r && kaytetyt(r).some((x) => normalizeText(x) === normalizeText(v.value as string)) ? hylkaa('used') : v;
   },
   resolve(s, phase, inputs, ctx) {
     if (phase.name !== 'sana') return { deltas: {} };
-    for (const r of s.ryhmat) {
+    for (const r of s.parit) {
       if (r.osuma) continue;
       const sanat = Object.fromEntries(r.uids.filter((u) => inputs[u]).map((u) => [u, muotoile(inputs[u].value as string)]));
       r.sanat.push(sanat);
-      const lista = Object.values(sanat);
-      // kolmikossa riittää, että kahden sanat osuvat yhteen
-      const osuma = lista.find((x, i) => lista.some((y, j) => j > i && samaSana(x, y)));
-      if (osuma) {
+      const [x, y] = Object.values(sanat);
+      if (x && y && samaSana(x, y)) {
         r.osuma = s.yritys;
-        r.sana = osuma;
+        r.sana = x;
       }
     }
-    if (s.yritys < AALTO_YRITYKSIA && !s.ryhmat.every((r) => r.osuma)) return { deltas: {} };
-    return { deltas: Object.fromEntries(s.ryhmat.flatMap((r) => r.uids.map((u) => [u, r.osuma ? AALTO_PISTEET[r.osuma - 1] : 0]))) };
+    if (s.yritys < AALTO_YRITYKSIA && !s.parit.every((r) => r.osuma)) return { deltas: {} };
+    return { deltas: Object.fromEntries(s.parit.flatMap((r) => r.uids.map((u) => [u, r.osuma ? AALTO_PISTEET[r.osuma - 1] : 0]))) };
   },
   answerKey: bottiavain((s, _p, u, ctx) => {
-    const r = s.ryhmat.find((x) => x.uids.includes(u));
+    const r = s.parit.find((x) => x.uids.includes(u));
     const vanhat = (r ? kaytetyt(r) : []).map(normalizeText);
     const sanat = (s.apu?.esineet ?? []).map((x) => x.n).filter((x) => x.length <= 30 && !vanhat.includes(normalizeText(x)));
     if (!sanat.length) return `Sana ${u.length} ${ctx.rng.int(9999)}`;
-    // samaan ryhmään kuuluvat botit päätyvät välillä samaan sanaan
+    // saman parin botit päätyvät välillä samaan sanaan
     return s.yritys > 1 && ctx.rng.next() < 0.6 ? sanat[(s.yritys * 37 + s.i * 11 + (r?.uids[0].length ?? 0)) % sanat.length] : ctx.rng.pick(sanat);
   }),
 };

@@ -440,16 +440,19 @@ function Samavihje({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
 
 function Aalto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const { view: v } = c;
-  const r = (v.ryhmat as { uids: string[]; sanat: Record<string, string>[]; osuma: number | null; sana: string }[]).find((x) => x.uids.includes(c.uid));
-  if (!r) return <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
+  const r = (v.parit as { uids: string[]; sanat: Record<string, string>[]; osuma: number | null; sana: string }[]).find((x) => x.uids.includes(c.uid));
+  if (!r)
+    return v.tauolla === c.uid
+      ? <Iso><Merkki n="tv" />Sinulla on nyt tauko<Pieni>Pelaajia on pariton määrä, joten yksi vuorollaan jää ilman paria. {v.index + 1 < v.total ? 'Seuraavalla kierroksella pääset taas mukaan.' : 'Seuraa televisiosta, löytävätkö muut saman sanan.'}</Pieni></Iso>
+      : <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
   if (r.osuma) return <Iso><Merkki n="shaking-hands" />Sama sana: {r.sana}!<Pieni>Odottakaa muita pareja.</Pieni></Iso>;
-  const kumppanit = r.uids.filter((u) => u !== c.uid).map((u) => c.players[u]?.name).join(' ja ');
+  const kumppani = c.players[r.uids.find((u) => u !== c.uid) ?? '']?.name;
   const viime = r.sanat[r.sanat.length - 1];
   const sanat = viime ? [...new Set(r.uids.map((u) => viime[u]).filter(Boolean))] : [];
   return (
     <>
       <Kehote>{viime ? 'Mikä sana on näiden välissä?' : 'Kirjoita mikä tahansa sana'}</Kehote>
-      <Vihje>Parisi: <b>{kumppanit}</b>. Älkää puhuko!</Vihje>
+      <Vihje>Parisi: <b>{kumppani}</b>. Älkää puhuko!</Vihje>
       {sanat.length > 0 && <div className="flex flex-wrap justify-center gap-2">{sanat.map((x) => <span key={x} className="kortti px-5 py-3 text-2xl font-extrabold matala:py-2">{x}</span>)}</div>}
       {lapsi && <Kuuntele text={sanat.length ? `${sanat.join(' ja ')}. Mikä sana on näiden välissä?` : 'Kirjoittakaa mikä tahansa sana.'} />}
       <Tekstikentta c={c} max={30} vihje="Yksi sana" muotoile />
@@ -509,23 +512,19 @@ function Kolme({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
 
 function Valhe({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const { view: v, secret } = c;
-  const kysymys = v.kuva ? (v.kind === 'l-valhe-write' ? 'Mikä tämä on olevinaan?' : 'Mikä on taulun oikea nimi?') : v.prompt;
-  const taulu = v.kuva && <Piirros kuva={v.kuva} className="mx-auto h-44 shrink-0 matala:h-[clamp(7rem,24dvh,11rem)]" />;
-  if (!c.minun) return <Iso>{taulu || <Merkki n="easel" />}Sinun taulusi!<Pieni>Älä paljasta, mitä se esittää.</Pieni></Iso>;
+  const kysymys = v.prompt as string;
   if (v.kind === 'l-valhe-write')
     return (
       <>
-        {taulu}
         <Kehote>{kysymys}</Kehote>
         {lapsi && <Kuuntele text={kysymys} />}
-        <Tekstikentta c={c} max={45} vihje={v.kuva ? 'Uskottava väärä nimi' : 'Uskottava väärä vastaus'} muotoile />
+        <Tekstikentta c={c} max={45} vihje="Uskottava väärä vastaus" muotoile />
         {lapsi && <Vihje>Voitte sanella vastauksen näppäimistön mikrofonilla.</Vihje>}
       </>
     );
   const o = v.options as { id: string; text: string }[];
   return (
     <>
-      {taulu}
       <Kehote>{kysymys}</Kehote>
       {lapsi && <Kuuntele text={`${kysymys} ${o.map((x) => x.text).join('. ')}`} />}
       <div className="grid gap-2.5 matala:gap-2">
@@ -585,20 +584,6 @@ function Puhelin({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   );
 }
 
-function Taulu({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
-  if (!c.minun || !c.secret) return <Iso><Merkki n="paint-brush" />Auttakaa piirtäjää!</Iso>;
-  return (
-    <>
-      <div className="rounded-xl bg-accent p-3 text-center text-muste matala:px-2 matala:py-1.5">
-        <div className="text-sm font-semibold matala:text-xs">Piirrä salaa</div>
-        <div className="flex items-center justify-center gap-3 text-2xl leading-tight font-black matala:text-xl"><Ikoni n={c.secret.pic} className="h-10 w-10 matala:h-8 matala:w-8" />{c.secret.title}</div>
-      </div>
-      {lapsi && <Kuuntele text={c.secret.title} />}
-      <Piirtoalusta onSend={c.send} disabled={!c.canAnswer} sent={c.sent != null} />
-    </>
-  );
-}
-
 /** Yhteispelin kohdan tulos sanoina. */
 const yhteinen = (v: LeiriCtx['view']): string =>
   v.kind === 'l-pommi-reveal' ? (v.purettu ? 'Pommi purettu!' : 'Pam!') : v.kind === 'l-samavihje-reveal' ? (v.oikein ? 'Oikein!' : `Sana oli ${v.text}`) : 'Kaikki kolme kierrosta pelattu!';
@@ -608,13 +593,13 @@ export function UusiVaihe(c: LeiriCtx) {
   const lapsi = leiritOf(c.teams)[c.me.team ?? '']?.level === 'kids';
   const laji = String(c.view.kind).split('-')[1];
   if (laji !== 'vakooja' && c.view.saivat) {
+    if (laji === 'aalto' && c.view.tauolla === c.uid) return <Iso><Merkki n="tv" />Sinulla oli tauko</Iso>;
     const sain = (c.view.saivat as Record<string, number>)[c.uid] ?? 0;
     return <Iso><div className={`font-display text-7xl font-black tabular-nums ${sain ? 'text-good' : 'text-white/50'}`}>+<Nousu n={sain} /></div>{sain ? 'Hienoa!' : 'Tällä kertaa ei pisteitä'}</Iso>;
   }
   if (['pommi', 'samavihje', 'kolme'].includes(laji) && String(c.view.kind).endsWith('-reveal')) return <Iso><Merkki n={c.view.purettu === false || c.view.oikein === false ? 'shaking-hands' : 'party-popper'} />{yhteinen(c.view)}</Iso>;
   switch (laji) {
     case 'valhe': return <Valhe c={c} lapsi={lapsi} />;
-    case 'taulu': return <Taulu c={c} lapsi={lapsi} />;
     case 'puhelin': return <Puhelin c={c} lapsi={lapsi} />;
     case 'vakooja': return <Vakooja c={c} />;
     case 'susi': return <Susi c={c} />;

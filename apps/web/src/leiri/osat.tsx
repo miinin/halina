@@ -330,35 +330,6 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
   );
 }
 
-// ---------- paita ----------
-
-const PAITAVARIT = ['#3f7fb5', '#cf4f63', '#2f8f76', '#4d6b7a', '#d98b2b'];
-export function Paita({ kuva, text, n = 0, className = '' }: { kuva: string; text: string; n?: number; className?: string }) {
-  // pitkä teksti kahdelle riville
-  const sanat = text.split(' ');
-  const rivit = text.length > 16 && sanat.length > 1
-    ? sanat.reduce<string[]>((r, s) => ((r[0] + ' ' + s).trim().length <= Math.ceil(text.length / 2) + 3 && !r[1] ? [(r[0] + ' ' + s).trim(), ''] : [r[0], (r[1] + ' ' + s).trim()]), ['', ''])
-    : [text];
-  const koko = Math.min(22, 158 / Math.max(...rivit.map((r) => r.length), 1) / 0.58);
-  return (
-    <svg viewBox="0 0 300 300" className={`drop-shadow-[0_14px_18px_rgba(0,0,0,.45)] ${className}`} role="img" aria-label={`Paita: ${text}`}>
-      <path d="M100 18 Q150 48 200 18 L250 38 L294 104 L246 130 L238 112 V284 H62 V112 L54 130 L6 104 L50 38Z" fill={PAITAVARIT[n % PAITAVARIT.length]} />
-      <path d="M238 112V284H196C214 230 212 160 200 96l50-58 44 66-48 26Z" fill="#000" opacity=".13" />
-      <path d="M100 18 Q150 48 200 18 L192 15 Q150 38 108 15Z" fill="#000" opacity=".28" />
-      <path d="M62 112V150M74 270q60 8 150 0" stroke="#fff" strokeOpacity=".25" strokeWidth="3" strokeDasharray="6 5" fill="none" />
-      <svg x="90" y="66" width="120" height="120" viewBox="0 0 255 255">
-        <rect width="255" height="255" rx="20" fill="#fffaf0" />
-        <Vedot v={pura(kuva)} />
-      </svg>
-      {rivit.map((r, i) => (
-        <text key={i} x="150" y={(rivit.length > 1 ? 216 : 228) + i * (koko + 4)} textAnchor="middle" fontSize={koko} fontWeight="800" fill="#fff" fontFamily="Figtree, sans-serif">
-          {r}
-        </text>
-      ))}
-    </svg>
-  );
-}
-
 // ---------- napit ----------
 
 export function Nappi({

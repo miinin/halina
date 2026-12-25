@@ -1,7 +1,7 @@
 /**
  * Joulukuun 2026 uusien pelien sisältö riveinä: Vakooja mökissä, Pötypuhetta ja sanapelit
  * (Peitesanat, Sama vihje, Kolme kierrosta). Säännöt ovat samat kuin tiedostossa leiri-lisaa.ts.
- * Rikkinäinen puhelin ja Väärä taulu käyttävät samoja aiheita kuin Sanattoman piirroskierros (PIIRRA_RIVIT).
+ * Rikkinäisen puhelimen aiheet ovat tiedostoissa leiri-lisaa.ts ja miinin.ts (PIIRRA_RIVIT).
  */
 
 /**

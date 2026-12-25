@@ -7,6 +7,7 @@ import {
   isPhaseComplete,
   onValmis,
   isSuspicious,
+  MODES,
   moderate,
   naytetyt,
   rematch as rematchGame,
@@ -154,6 +155,11 @@ export class HostController implements HostLike {
     if (packJson) c.pack = JSON.parse(packJson);
     c.state = state.val();
     c.attach();
+    // kesken jääneessä illassa on peli, joka on sittemmin poistettu: jatketaan aulasta
+    if (c.game?.plan.some((x) => !(x.mode in MODES))) {
+      await c.toLobby();
+      return c;
+    }
     if (c.game && c.state && c.game.stage !== 'podium' && !c.state.paused && c.state.stepKey === stepKey(c.game)) {
       await c.pause(RESUME_MIN_MS);
     }

@@ -1,7 +1,7 @@
 import * as L from './leiri-lisaa.ts';
 import * as M from './miinin.ts';
 import * as U from './uudet.ts';
-import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, NaytteleItem, PaikkaItem, PaitaIdea, PotyItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
+import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, PaikkaItem, PotyItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
 
 /**
  * Leiripelien sisältö. Ympärivuotinen; `teema: 'joulu'` on mukana vain, kun jouluteema on päällä.
@@ -109,43 +109,6 @@ const SUURENNUS: SuurennusItem[] = [
   { ...suur('z-j1', 'snowman Lumiukko', 'penguin Pingviini', 'panda Panda', 'ghost Kummitus', 'baby-face Vauva', 'hourglass Tiimalasi'), teema: 'joulu' },
 ];
 
-/** Näyteltävät: yksi selkeä asia, jonka voi arvata yhdellä tai kahdella sanalla. */
-const nay = (id: string, f: NaytteleItem['for'], pic: string, text: string, istuen = false): NaytteleItem => ({ id, for: f, pic, text, ...(istuen ? { istuen } : {}) });
-const NAYTTELE: NaytteleItem[] = [
-  nay('y1', 'kids', 'elephant', 'Norsu'),
-  nay('y2', 'kids', 'monkey', 'Apina'),
-  nay('y3', 'kids', 'frog', 'Sammakko'),
-  nay('y4', 'kids', 'penguin', 'Pingviini'),
-  nay('y5', 'kids', 'snake', 'Käärme'),
-  nay('y6', 'kids', 'vintage-robot', 'Robotti'),
-  nay('y7', 'kids', 'ghost', 'Kummitus'),
-  nay('y8', 'kids', 'toothbrush', 'Hampaiden pesu', true),
-  nay('y9', 'kids', 'pool-dive', 'Uiminen'),
-  nay('y10', 'kids', 'night-sleep', 'Nukkuminen', true),
-  nay('y11', 'adults', 'fishing-pole', 'Kalastaminen', true),
-  nay('y12', 'adults', 'steering-wheel', 'Auton ajaminen', true),
-  nay('y13', 'adults', 'violin', 'Viulun soittaminen', true),
-  nay('y14', 'adults', 'vacuum-cleaner', 'Imurointi'),
-  nay('y15', 'adults', 'baby-face', 'Vauvan nukuttaminen', true),
-  nay('y16', 'adults', 'weight-lifting-up', 'Painonnosto'),
-  nay('y17', 'adults', 'comb', 'Kampaaja'),
-  nay('y18', 'adults', 'hot-surface', 'Saunominen', true),
-  nay('y19', 'adults', 'photo-camera', 'Valokuvaaja'),
-  nay('y20', 'adults', 'juggler', 'Jonglööri'),
-  nay('y21', 'all', 'skier', 'Hiihtäminen'),
-  nay('y22', 'all', 'boxing-glove', 'Nyrkkeily'),
-  nay('y23', 'all', 'grand-piano', 'Pianon soittaminen', true),
-  nay('y24', 'all', 'noodles', 'Spagetin syöminen', true),
-  nay('y25', 'all', 'kangaroo', 'Kenguru'),
-  nay('y26', 'all', 'chicken', 'Kana'),
-  nay('y27', 'all', 'snowman', 'Lumiukon tekeminen'),
-  nay('y28', 'all', 'cycling', 'Pyöräily'),
-  nay('y29', 'all', 'shower', 'Suihkussa käynti'),
-  nay('y30', 'all', 'balloons', 'Ilmapallon puhaltaminen', true),
-  { ...nay('y-j1', 'all', 'present', 'Lahjan avaaminen', true), teema: 'joulu' },
-  { ...nay('y-j2', 'all', 'santa-hat', 'Joulupukki'), teema: 'joulu' },
-];
-
 const paikka = (id: string, map: string, pic: string, name: string, lat: number, lon: number, hint: string): KarttaItem => ({ id, map, pic, name, lat, lon, hint });
 const KARTTA: KarttaItem[] = [
   paikka('k-helsinki', 'suomi', 'modern-city', 'Helsinki', 60.17, 24.94, 'Etelässä meren rannalla. Siellä on paljon taloja ja raitiovaunuja.'),
@@ -191,7 +154,6 @@ const sisalto = (L: typeof import('./leiri-lisaa.ts') | typeof M, e: string) => 
   visa: rivit(`${e}v`, L.VISA_RIVIT, ([topic, p, kp, ko, kuvatK, a, ap, ao], id): VisaItem => ({ id, topic, kids: q(TAHDET[p], kp, ko.split(';'), kuvatK ? kuvatK.split(';') : undefined), adults: q(TAHDET[a], ap, ao.split(';')) })),
   suurennus: rivit(`${e}z`, L.SUURENNUS_RIVIT, ([r], id): SuurennusItem => { const [oikea, ...harhat] = r.split(';'); return suur(id, oikea, ...harhat); }),
   piirra: rivit(`${e}p`, L.PIIRRA_RIVIT, ([pic, title], id) => ({ id, pic, title })),
-  nayttele: rivit(`${e}y`, L.NAYTTELE_RIVIT, ([k, pic, text, i], id): NaytteleItem => nay(id, k === 'K' ? 'kids' : k === 'A' ? 'adults' : 'all', pic, text, i === 'i')),
   sutkaus: rivit(`${e}u`, L.SUTKAUS_RIVIT, ([prompt], id) => ({ id, prompt })),
   kartta: rivit(`${e}k`, L.KARTTA_RIVIT, ([map, pic, name, lat, lon, hint], id): KarttaItem => paikka(id, map, pic, name, Number(lat), Number(lon), hint)),
   lahin: rivit(`${e}l`, L.LAHIN_RIVIT, ([prompt, unit, answer, max], id): LahinItem => luku(id, prompt, unit, Number(answer), Number(max))),
@@ -199,7 +161,6 @@ const sisalto = (L: typeof import('./leiri-lisaa.ts') | typeof M, e: string) => 
   eniten: rivit(`${e}e`, L.ENITEN_RIVIT, ([prompt], id) => ({ id, prompt })),
   // kolmas kenttä "-": asteikko ei sovi tavaroille
   mittari: rivit(`${e}m`, L.MITTARI_RIVIT, ([ala, yla, t], id) => ({ id, ala, yla, ...(t === '-' ? { tavaroille: false as const } : {}) })),
-  paitaideat: rivit(`${e}t`, L.PAITA_RIVIT, ([pic, aihe], id): PaitaIdea => ({ id, pic, aihe })),
 });
 const LISAA = sisalto(L, '');
 const miinin = <T extends object>(xs: T[]): (T & { teema: 'miinin' })[] => xs.map((x) => ({ ...x, teema: 'miinin' as const }));
@@ -238,14 +199,12 @@ export const leiriPerus: LeiriContent = {
   poty: [...potyt('q', U.POTY_RIVIT), ...miinin(potyt('miq', U.POTY_MIININ))],
   eniten: [...LISAA.eniten, ...MIININ.eniten],
   mittari: [...LISAA.mittari, ...MIININ.mittari],
-  paitaideat: [...LISAA.paitaideat, ...MIININ.paitaideat],
   visa: [...VISA, ...LISAA.visa, ...MIININ.visa],
   suurennus: [...SUURENNUS, ...LISAA.suurennus, ...MIININ.suurennus],
   esineet: [...ESINEET, ...kuvat(L.ESINEET_LISAA), ...miinin(kuvat(M.ESINEET))],
-  nayttele: [...NAYTTELE, ...LISAA.nayttele, ...MIININ.nayttele],
   kartta: [...KARTTA, ...LISAA.kartta, ...MIININ.kartta],
   lahin: [...LAHIN, ...LISAA.lahin, ...MIININ.lahin],
-  teemaApu: { miinin: { palat: lista(M.PALAT), iskulauseet: lista(M.ISKULAUSEET) } },
+  teemaApu: { miinin: { palat: lista(M.PALAT) } },
   piirra: [
     ...LISAA.piirra,
     ...MIININ.piirra,
@@ -299,10 +258,5 @@ export const leiriPerus: LeiriContent = {
     ...lista(L.PALAT_LISAA),
     'Vihainen lokki', 'Isän vanhat sukat', 'Räjähtävä puuro', 'Sata kiloa nakkeja', 'Jättiläisvauva', 'Kakku, jolla on silmät', 'Pieru purkissa',
     'Laulava vessaharja', 'Salainen tunneli mummolaan', 'Kolme lehmää ja yksi pyörä', 'Limainen peruna', 'Karvainen banaani', 'Tanssiva makkara', 'Ninja pyjamassa', 'Liikaa ketsuppia',
-  ],
-  iskulauseet: [
-    ...lista(L.ISKULAUSEET),
-    'En jaa', 'Kysy äidiltä', 'Minä en koskenut siihen', 'Maailman paras nukkuja', 'Vielä viisi minuuttia', 'Tämä oli puhdas aamulla', 'Nakkimestari', 'Varo, söin hernekeittoa',
-    'Virallinen pomo', 'Täällä haisee voitto', 'Ei ennen kahvia', 'Synnyin tanssimaan', 'Kadonnut, palauta sohvalle', 'Huomenna siivoan',
   ],
 };

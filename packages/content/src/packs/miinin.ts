@@ -203,7 +203,7 @@ lightning-arc Salama;flame Liekki;water-drop Vesipisara;snowflake-1 Lumihiutale;
 cannon Tykki;anchor Ankkuri;steam-locomotive Höyryveturi;ringing-bell Kello;barrel Tynnyri;cannon-ball Tykinkuula
 `;
 
-/** kuvat | otsikko (Töherrys) */
+/** kuvat | otsikko (Rikkinäinen puhelin) */
 export const PIIRRA_RIVIT = `
 basketball-ball elephant|Norsu pelaa koripalloa
 sitting-dog helicopter|Koira lentää helikopteria
@@ -241,52 +241,6 @@ heart-organ running-shoe|Sydän lähtee lenkille
 dna2 spiral-lollipop|Kierteinen tikkari
 house crane|Talo nousee nosturilla
 tadpole frog|Nuijapäästä sammakoksi
-`;
-
-/** K = lapset, A = aikuiset, E = kaikki | kuva | näyteltävä | i = voi esittää istuen */
-export const NAYTTELE_RIVIT = `
-K|basketball-ball|Koripallon pomputtelu
-K|sitting-dog|Koiranpentu
-K|farm-tractor|Traktori
-K|helicopter|Helikopteri
-K|fire-extinguisher|Palomies sammuttaa tulta
-K|police-car|Poliisi ohjaa liikennettä
-K|soccer-ball|Maalin tekeminen
-K|butterfly|Perhonen
-K|lightning-arc|Pikachu
-K|bulldozer|Kaivinkone
-K|caterpillar|Toukka
-K|frog|Nuijapää
-A|crane|Nosturinkuljettaja|i
-A|forklift|Trukkikuski|i
-A|claw-hammer|Naulan lyöminen|i
-A|chainsaw|Moottorisahalla sahaaminen
-A|medicine-pills|Ison tabletin nieleminen|i
-A|stethoscope|Lääkäri kuuntelee sydäntä|i
-A|medical-thermometer|Kuumeen mittaaminen|i
-A|microscope|Mikroskoopilla tutkiminen|i
-A|trophy|Mestaruuspokaalin nostaminen
-A|whistle|Punaisen kortin näyttäminen
-A|goal-keeper|Maalivahti torjuu rangaistuspotkun
-A|basketball-basket|Koripallon donkkaus
-A|tv-remote|Kanavien selaaminen sohvalla|i
-A|popcorn|Jännittävän sarjan katsominen|i
-A|paint-roller|Seinän maalaaminen
-A|drill|Porakoneella poraaminen
-A|brick-wall|Muurari muuraa tiiliä
-E|ice-skate|Luistelu
-E|hockey|Maalin tuuletus jääkiekossa
-E|swimfins|Sukeltaja
-E|running-shoe|Pikajuoksun lähtö
-E|steamroller|Tiejyrä
-E|jumping-dog|Koira jahtaa häntäänsä
-E|balloons|Ilmapallon pomputtelu
-E|bug-net|Pokémonin nappaaminen
-E|soap|Käsien peseminen|i
-E|ambulance|Ambulanssi hälyttää
-E|ladder|Tikkailla kiipeäminen
-E|mining-helmet|Rakennusmies
-E|skier|Hiihtäjä tulee maaliin
 `;
 
 /** Sutkaus: avoin kysymys */
@@ -480,31 +434,6 @@ Rauhallinen ottelu|Kauden kuumin ottelu|-
 Huono maalivahti|Loistava maalivahti
 `;
 
-/** Paitapaja: kuva | piirustusaihe */
-export const PAITA_RIVIT = `
-basketball-ball|Koripallo lentää koriin
-basketball-jersey|Joukkueesi uusi logo
-lightning-arc|Pokémon, jota ei ole vielä keksitty
-sitting-dog|Ryhmä Haun uusi pentu
-jumping-dog|Tuuri ja Pommo leikkivät
-bulldozer|Kaivinkone kaivaa aarretta
-farm-tractor|Traktori, jolla on kasvot
-crane|Nosturi nostaa jotain outoa
-house|Talo, jonka rakentaisit itse
-medicine-pills|Superlääke ja sen voima
-heart-organ|Sydän, joka urheilee
-tv-tower|Joensuun uusi maamerkki
-double-fish|Pielisjoen iso kala
-trophy|MM-kisojen uusi maskotti
-soccer-ball|Jalkapallofanin kasvomaalaus
-cannon|Tykki, joka ampuu konfettia
-microscope|Pikkuinen otus mikroskoopin alla
-butterfly|Perhonen, jolla on hienot kuviot
-tv|Tv-sarjan sankari
-podium-winner|Voittaja palkintopallilla
-skier|Hiihtäjä täydessä vauhdissa
-`;
-
 /** Harakka vei! ja Saunamittarin tavarat: kuva Nimi */
 export const ESINEET = `
 basketball-ball Koripallo
@@ -545,13 +474,6 @@ brain Aivot
 lungs Keuhkot
 cannon Tykki
 tadpole Nuijapää
-`;
-
-/** Paitatekstit (Paitapaja) */
-export const ISKULAUSEET = `
-Kori tai ei mitään;Kolmonen kaaren takaa;Pomppu, pomppu, kori;Pielisjoen kasvatti;Kaivan, siis olen;Traktori on minun autoni;Kauha täynnä;Rakennan vielä tänään;Naulan kantaan;
-Ota yksi ja nuku;Apteekki on auki;Sydän lyö sinulle;Terve kuin pukki;Nappaa ne kaikki;Pikachu, valitsen sinut;Leiki niin kuin Tuuri;Ei pentu liian pieni;Maali!;Tykkimiehet;Unelmien teatteri;
-Vielä yksi jakso;Kauden finaali;Biologia rokkaa;Solu kerrallaan;Urheilu on elämää;Mitali kaulassa;Puolustus voittaa mestaruuksia;Kataja kasvaa;Joensuun ylpeys
 `;
 
 /** Valmiit palat lapsille ja boteille (Sutkaus) */

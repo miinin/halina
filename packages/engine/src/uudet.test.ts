@@ -70,7 +70,7 @@ describe('Vakooja mökissä', () => {
   });
 });
 
-describe('Pötypuhetta ja Väärä taulu', () => {
+describe('Pötypuhetta', () => {
   it('oikeaa vastausta ei voi kirjoittaa valheeksi', () => {
     expect(liianLahella('sen aivot', 'Aivot')).toBe(true);
     expect(liianLahella('Kolme kuukautta', 'Kolme vuotta')).toBe(false);
@@ -97,19 +97,6 @@ describe('Pötypuhetta ja Väärä taulu', () => {
       const g = advance(asti(peli([{ mode: 'potypuhe', count: 1 }], seed), 'l-valhe-write'));
       expect(nakyma(g).options.length).toBeGreaterThanOrEqual(3);
     }
-  });
-  it('Väärä taulu: jokainen piirtää, kaikki muut vastaavat eikä aihe vuoda', () => {
-    const { nahty } = loppuun(peli([{ mode: 'vaarataulu', count: 1 }]));
-    const piirto = nahty.find((x) => x.phase!.view.kind === 'l-taulu-draw')!;
-    expect(expectedResponders(piirto)).toHaveLength(6);
-    const arvaukset = nahty.filter((x) => x.phase!.view.kind === 'l-valhe-vote');
-    expect(arvaukset).toHaveLength(6);
-    for (const x of arvaukset) {
-      expect(expectedResponders(x).sort()).toEqual(Object.keys(x.players).filter((u) => u !== nakyma(x).uid).sort());
-      expect(nakyma(x).options.length).toBeGreaterThanOrEqual(4);
-      expect(julkinen(x)).not.toContain('truth');
-    }
-    for (const x of nahty.filter((y) => y.phase!.view.kind === 'l-valhe-write')) expect(JSON.stringify(x.phase)).not.toContain(tila(x).q[tila(x).i].truth);
   });
 });
 
@@ -341,7 +328,7 @@ describe('Samalla aallolla', () => {
     let g = asti(peli([{ mode: 'aalto', count: 1 }]), 'l-aalto-sana');
     // yhden kirjaimen ero olisi kirjoitusvirhe, joten sanojen pitää erota selvästi
     const eri = (u: string, a: string) => `${a.repeat(4)} ${u.endsWith('0') ? 'kivi' : 'pilvilinna'} ${u.slice(0, 3)}`;
-    const parit = nakyma(g).ryhmat.map((r: any) => r.uids) as string[][];
+    const parit = nakyma(g).parit.map((r: any) => r.uids) as string[][];
     expect(parit.map((x) => x.length)).toEqual([2, 2, 2]);
     const [eka, toka, kolmas] = parit;
     g = laita(g, (u) => (eka.includes(u) ? 'Karhu' : eri(u, 'x')));
@@ -352,11 +339,23 @@ describe('Samalla aallolla', () => {
     expect(g.phase!.view.kind).toBe('l-aalto-reveal');
     expect(g.omat).toEqual(Object.fromEntries([...eka.map((u) => [u, 150]), ...toka.map((u) => [u, 120]), ...kolmas.map((u) => [u, 0])]));
   });
-  it('kaikki pääsevät mukaan kaikilla kokoonpanoilla', () => {
-    for (const l of [[1, 1, 1], [3, 1, 2], [2, 1, 1], [5, 1, 4], [1, 0, 1]]) {
-      const g = asti(peli([{ mode: 'aalto', count: 1 }], 1, l), 'l-aalto-sana');
-      expect(expectedResponders(g)).toHaveLength(l.reduce((a, b) => a + b));
-      for (const r of nakyma(g).ryhmat) expect([2, 3]).toContain(r.uids.length);
+  it('parissa on aina kaksi, ja parittomalla määrällä yksi on vuorollaan tauolla', () => {
+    for (const l of [[1, 1, 1], [3, 1, 2], [2, 1, 1], [5, 1, 4], [1, 0, 1], [3, 1, 1], [4, 2, 1]]) {
+      const n = l.reduce((a, b) => a + b);
+      for (let seed = 1; seed <= 5; seed++) {
+        const { g, nahty } = loppuun(peli([{ mode: 'aalto', count: n }], seed, l));
+        const alut = nahty.filter((x) => x.phase!.view.kind === 'l-aalto-sana' && nakyma(x).yritys === 1);
+        expect(alut).toHaveLength(n);
+        for (const x of alut) {
+          for (const r of nakyma(x).parit) expect(new Set(r.uids).size).toBe(2);
+          const kaikki = [...nakyma(x).parit.flatMap((r: any) => r.uids), ...(nakyma(x).tauolla ? [nakyma(x).tauolla] : [])];
+          expect(kaikki.sort()).toEqual(Object.keys(g.players).sort());
+          expect(Boolean(nakyma(x).tauolla)).toBe(n % 2 === 1);
+          expect(expectedResponders(x)).not.toContain(nakyma(x).tauolla);
+        }
+        // kun kierroksia on yhtä monta kuin pelaajia, jokainen on tauolla täsmälleen kerran
+        if (n % 2) expect(new Set(alut.map((x) => nakyma(x).tauolla)).size).toBe(n);
+      }
     }
   });
 });
@@ -401,7 +400,7 @@ it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paits
 
 it('yhden hengen leirit: uudet pelit toimivat kahdella ja kolmella laitteella', () => {
   for (const l of [[1, 1, 0], [1, 1, 1], [3, 0, 1]]) {
-    for (const mode of ['vakooja', 'potypuhe', 'puhelin', 'peitesanat', 'samavihje', 'vaarataulu', 'pommi', 'aalto', 'kolme'] as const) {
+    for (const mode of ['vakooja', 'potypuhe', 'puhelin', 'peitesanat', 'samavihje', 'pommi', 'aalto', 'kolme'] as const) {
       for (let seed = 1; seed < 5; seed++) expect(loppuun(createGame({ seed, plan: [{ mode, count: 2 }], pack, players: pelaajat(l) })).g.stage, `${mode} ${l}`).toBe('podium');
     }
   }

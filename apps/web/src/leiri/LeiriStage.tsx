@@ -8,7 +8,7 @@ import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
 import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Tehtava, type C, type V } from './palikat.tsx';
 import { onTaysi, UudetNakyma } from './uudetStage.tsx';
-import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Mittari, Nasta, Paita, Piirros, Ilotulitus, Nousu } from './osat.tsx';
+import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Mittari, Nasta, Ilotulitus, Nousu } from './osat.tsx';
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
 export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aika?: C['aika'] }) {
@@ -171,8 +171,6 @@ function Laskuri({ tapa }: { tapa: string }) {
 
 function Nakyma(c: C) {
   const { v, g, leirit, aika } = c;
-  const tahti = v.star ? leirit[v.star] : undefined;
-  const Tahti = () => (tahti ? <span className="font-extrabold" style={{ color: tahti.color }}>{tahti.name}</span> : null);
   switch (v.kind) {
     case 'l-harakka-look':
       return (<><Otsikko>Katsokaa tarkasti!</Otsikko><Tavarat items={v.items} /></>);
@@ -394,8 +392,6 @@ function Nakyma(c: C) {
         </>
       );
 
-    case 'l-piirra':
-      return <Tehtava kuva="paint-brush" otsikko="Piirtäkää salainen aihe!">Kirjaimia ja numeroita ei saa käyttää. Koko leiri saa auttaa.</Tehtava>;
     case 'l-eniten-vote':
     case 'l-eniten-reveal': {
       const reveal = v.kind === 'l-eniten-reveal';
@@ -479,46 +475,6 @@ function Nakyma(c: C) {
       );
     }
 
-    case 'l-paita-draw':
-      return (<><Paita kuva="" text="?" className="h-[calc(var(--tvh,1vh)*46)]" /><Otsikko>Piirtäkää paitaan kuva</Otsikko><Ohje>Jokainen sai puhelimeensa aiheen. Toinen leiri käyttää kuvaanne!</Ohje></>);
-    case 'l-paita-slogan':
-      return (<><Paita kuva="" text="Teksti tähän" n={1} className="h-[calc(var(--tvh,1vh)*46)]" /><Otsikko>Keksikää paitaan teksti</Otsikko></>);
-    case 'l-paita-combine':
-      return <Tehtava kuva="t-shirt" otsikko="Yhdistäkää paras paita">Kuvat ja tekstit ovat muiden leirien tekemiä.</Tehtava>;
-    case 'l-paita-vote':
-    case 'l-paita-reveal': {
-      const reveal = v.kind === 'l-paita-reveal';
-      const paras = Math.max(0, ...(v.paidat as { id: string }[]).map((p) => (reveal ? (v.aanet[p.id] ?? []).length : 0)));
-      return (
-        <>
-          <Otsikko>{reveal ? 'Muotinäytöksen tulos' : 'Minkä paidan ottaisitte?'}</Otsikko>
-          <div className="relative flex w-full max-w-6xl justify-center gap-3 pt-6 @3xl:gap-10">
-            <div className="absolute inset-x-0 top-2 h-2 rounded-full bg-[#3a2415] shadow-lg" />
-            {(v.paidat as { id: string; kuva: string; text: string; teams?: string[] }[]).map((p, i) => {
-              const n = reveal ? (v.aanet[p.id] ?? []).length : 0;
-              return (
-                <motion.div key={p.id} initial={{ y: -60, opacity: 0, rotate: 5 }} animate={{ y: 0, opacity: reveal && n < paras ? 0.55 : 1, rotate: 0 }} transition={{ delay: i * 0.3, type: 'spring', stiffness: 90 }} className="flex origin-top flex-col items-center">
-                  <Paita kuva={p.kuva} text={p.text} n={i} className="w-full max-w-[min(26rem,calc(var(--tvh,1vh)*45))]" />
-                  {reveal && <div className="varjo mt-1 text-center text-lg font-bold @3xl:text-2xl"><span style={{ color: leirit[p.teams![0]].color }}>{leirit[p.teams![0]].name}</span>, {n} ääntä</div>}
-                </motion.div>
-              );
-            })}
-          </div>
-        </>
-      );
-    }
-
-    case 'l-nayttele':
-      return <Tehtava kuva="drama-masks" otsikko={<><Tahti /> näyttelevät</>}>Muut arvaavat ääneen. Näyttelijä merkitsee, kumpi leiri keksi oikean vastauksen.</Tehtava>;
-    case 'l-nayttele-reveal':
-      return (
-        <>
-          <Kuvakortti kuva={v.pic} koko="h-32 w-32 @3xl:h-56 @3xl:w-56" className="!p-8" />
-          <Otsikko>{v.text}</Otsikko>
-          <Ohje>{v.arvasi ? <>Oikein arvasivat <b style={{ color: leirit[v.arvasi].color }}>{leirit[v.arvasi].name}</b>!</> : 'Tätä ei arvannut kukaan.'}</Ohje>
-        </>
-      );
-
     case 'l-huijari-read':
       return <Tehtava kuva="spy" otsikko="Katsokaa tehtävä salaa">Yksi laitteista on huijari. Se ei tiedä tehtävää, vaan yrittää matkia muita.</Tehtava>;
     case 'l-huijari-act':
@@ -535,31 +491,6 @@ function Nakyma(c: C) {
           <Ohje>Huijaria epäilivät: {(v.aanet[v.huijari] ?? []).map((u: string) => g.players[u]?.name).join(', ') || 'ei kukaan'}</Ohje>
         </>
       );
-
-    case 'l-toherrys-guess':
-    case 'l-toherrys-reveal': {
-      const reveal = v.kind === 'l-toherrys-reveal';
-      return (
-        <div className="grid w-full max-w-7xl items-center gap-8 @3xl:grid-cols-[auto_minmax(0,1fr)]">
-          <div className="flex flex-col items-center gap-3">
-            <Pilleri>Piirsivät <Tahti /></Pilleri>
-            <Piirros kuva={v.kuva} kehys className="mx-auto h-[calc(var(--tvh,1vh)*34)] @3xl:h-[calc(var(--tvh,1vh)*54)]" />
-          </div>
-          <div className="flex flex-col gap-3">
-            <h1 className="varjo text-2xl font-extrabold @3xl:text-5xl">{reveal ? 'Se oli' : 'Mikä tämä on?'}</h1>
-            <div className="grid grid-cols-2 gap-2.5">
-              {(v.options as string[]).map((o, i) => (
-                <div key={i} className={`flex min-h-16 flex-wrap items-center gap-3 rounded-2xl px-3 py-2 text-lg font-bold @3xl:text-2xl ${reveal ? (i === v.correct ? 'kortti' : 'bg-black/45 text-white/60') : 'lasi'}`}>
-                  <Ikoni n={v.pics[i]} className="h-9 w-9 @3xl:h-12 @3xl:w-12" />
-                  {o}
-                  {reveal && <span className="ml-auto flex flex-wrap gap-1">{((v.aanet[i] ?? []) as string[]).map((u) => <Laite key={u} p={g.players[u]} leirit={leirit} />)}</span>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    }
 
     case 'l-keskitie-place':
     case 'l-keskitie-reveal': {

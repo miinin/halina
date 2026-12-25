@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
  * ja testi vastaa omankin laitteen puolesta (__leiri.vastaaHeti) ja painaa Jatka-nappia.
  */
-const PELEJA = 22;
+const PELEJA = 19;
 
 test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const errors: string[] = [];
@@ -16,7 +16,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const pelit = await p.locator('[data-peli]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-peli')!));
   expect(pelit).toHaveLength(PELEJA);
 
-  // pelit neljällä välilehdellä rinnakkain: yksitellen 22 peliä veisi monta minuuttia
+  // pelit neljällä välilehdellä rinnakkain: yksitellen 19 peliä veisi monta minuuttia
   const jono = [...pelit];
   const pelaa = async (p: Page) => {
   for (let peli = jono.shift(); peli; peli = jono.shift()) {
@@ -53,9 +53,9 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   await Promise.all([p, ...lisaa].map(pelaa));
 
   // pelin valinnan nappi avaa pelin suoraan
-  await p.goto('/kokeile?peli=sanaton&kierroksia=2');
+  await p.goto('/kokeile?peli=huijari&kierroksia=2');
   await expect(p.getByTestId('tv')).toBeVisible();
-  expect(await p.evaluate(() => (window as any).__leiri.game.plan)).toEqual([{ mode: 'sanaton', count: 2 }]);
+  expect(await p.evaluate(() => (window as any).__leiri.game.plan)).toEqual([{ mode: 'huijari', count: 2 }]);
   expect(errors).toEqual([]);
 });
 
@@ -66,7 +66,7 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await expect(page.getByText(/^Ääneen lukeminen/)).toBeVisible();
   await expect(page.getByText('Koneääni lukee myös pelien säännöt')).toBeVisible();
   await page.getByRole('tab', { name: 'Leirien kisat' }).click();
-  await page.getByRole('button', { name: /^Sanaton/ }).click();
+  await page.getByRole('button', { name: /^Huijari joukossa/ }).click();
   const linkki = page.getByTestId('kokeile');
-  await expect(linkki).toHaveAttribute('href', '/kokeile?peli=sanaton&kierroksia=4');
+  await expect(linkki).toHaveAttribute('href', '/kokeile?peli=huijari&kierroksia=3');
 });
