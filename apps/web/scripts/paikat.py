@@ -14,6 +14,11 @@ RIVIT = (JUURI / 'packages/content/src/packs/uudet.ts').read_text(encoding='utf-
 TUNNUKSET = [r.split('|')[0] for r in RIVIT.strip().splitlines()]
 
 
+# Nimibannerin alareuna osuutena kuvan korkeudesta. Peli kirjoittaa nimen itse, joten banneri veisi vain tilaa.
+BANNERI = 0.19
+BANNERIT = {'huoltoasemankahvio': 0.235}
+
+
 def tunnus(nimi: str) -> str:
     return re.sub(r'[^a-z0-9]', '', nimi.lower().translate(str.maketrans('äöå', 'aoa')))
 
@@ -36,6 +41,7 @@ for f in sorted((JUURI / 'vakooja').iterdir()):
         print('TUNTEMATON NIMI, ohitettiin:', f.name)
         continue
     k = ilman_kehysta(Image.open(f).convert('RGB'))
+    k = k.crop((0, int(k.height * BANNERIT.get(t, BANNERI)), k.width, k.height))
     k.thumbnail((600, 800), Image.LANCZOS)
     k.save(ULOS / f'{t}.webp', quality=78, method=6)
     print(f'{t}.webp', k.size, (ULOS / f'{t}.webp').stat().st_size // 1024, 'kt')

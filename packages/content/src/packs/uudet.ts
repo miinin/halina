@@ -11,10 +11,10 @@
 export const PAIKAT_RIVIT = `
 mansikkaniemi|strawberry|Mansikkaniemi
 ruokolahti|lion|Ruokolahti
-satama|harbor-dock|Lappeenrannan satama (Vetykioski)
+satama|harbor-dock|Lappeenrannan satama
 imatrankoski|waterfall|Imatrankoski
 kummakivi|stone-sphere|Kummakivi
-ruotsinlaivanyokerho|cargo-ship|Ruotsinlaivan yökerho / buffet
+ruotsinlaivanyokerho|cargo-ship|Ruotsinlaivan yökerho
 taloyhtiontalkoot|rake|Taloyhtiön talkoot
 yleinensauna|hot-surface|Yleinen sauna
 kesafestarit|guitar|Kesäfestarit

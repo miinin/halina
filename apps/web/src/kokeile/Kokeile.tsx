@@ -166,7 +166,7 @@ function Televisio({ children }: { children: ReactNode }) {
       <div ref={box} className="relative overflow-hidden rounded-lg" style={{ height: 720 * k }}>
         <div
           data-testid="tv"
-          className="absolute top-0 left-0 flex h-[720px] w-[1280px] origin-top-left flex-col overflow-hidden bg-ink [&_main]:!pt-4 [&_main]:!pb-4"
+          className="absolute top-0 left-0 flex h-[720px] w-[1280px] origin-top-left flex-col overflow-hidden bg-ink [&_main]:!pt-4 [&_main]:!pb-4 [&_main[data-taysi]]:!pt-1.5 [&_main[data-taysi]]:!pb-1.5"
           style={{ transform: `scale(${k})`, ['--tvh' as string]: '7.2px' }}
         >
           {children}

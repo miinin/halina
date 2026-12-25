@@ -8,6 +8,7 @@ import { TimerBar } from '../components/ui.tsx';
 import { Laite, leiritOf } from '../leiri/osat.tsx';
 import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
 import { LeiriIntro, LeiriStage, LeiriTilanne } from '../leiri/LeiriStage.tsx';
+import { onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
 import { ohjeetOn, speak } from '../lib/speech.ts';
 import type { HostLike as HostController } from './controller.ts';
 
@@ -48,6 +49,8 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   }, [step, leiri]);
 
   const intro = view.kind === 'intro';
+  // koko ruudun kuvat: kaikki tieto yhteen palkkiin, ja kuvat pysyvät paikallaan vaiheesta toiseen
+  const taysi = onTaysi(view);
   const maisema: MaisemaId = mode && onLeiripeli(mode) && g.stage !== 'podium' && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
   return (
     <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
@@ -56,7 +59,15 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
           <Maisema key={maisema} id={maisema} aurinko={!(intro && maisema !== 'leiri')} himmea={intro || view.teams ? 0.12 : 0.46} />
         </div>
       )}
-      <main className={`relative flex flex-1 flex-col gap-4 px-8 pt-5 ${leiri ? 'pb-24' : 'pb-24'}`}>
+      <main data-taysi={taysi || undefined} className={`relative flex flex-1 flex-col ${taysi ? 'min-h-0 gap-1.5 px-1.5 pt-1.5 pb-[3.75rem]' : 'gap-4 px-8 pt-5 pb-24'}`}>
+        {taysi ? (
+          <header className="flex items-center gap-4 px-2">
+            <div className="min-w-0 flex-1"><VakoojaOtsikko c={{ v: view, g, leirit: leiritOf(g.teams) }} /></div>
+            {g.phase?.input && <Answered ctrl={ctrl} tiivis />}
+            {s && s.durationMs > 0 && <div className="w-48"><TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} /></div>}
+            <span className="rounded-full bg-black/35 px-3 py-1 font-display text-sm font-bold tracking-widest text-white">{ctrl.code}</span>
+          </header>
+        ) : (
         <header className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-white/80 @3xl:text-lg">
           <span className="flex items-center gap-2 font-display text-base font-extrabold text-white @3xl:text-xl"><Logo className="h-7 w-auto @3xl:h-9" />{t.appName}</span>
           {mode && g.stage !== 'podium' && !intro && (
@@ -74,18 +85,19 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
           )}
           <span className={`${g.plan.length > 1 && g.stage !== 'podium' ? '' : 'ml-auto'} rounded-full bg-black/35 px-4 py-1 font-display text-sm font-bold tracking-widest text-white @3xl:text-base`}>{ctrl.code}</span>
         </header>
-        {s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
+        )}
+        {!taysi && s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
         {s?.paused && (
           <div className="absolute inset-x-0 top-28 z-20 mx-auto w-fit rounded-2xl bg-accent px-8 py-3 text-xl font-black text-muste shadow-xl @3xl:text-3xl">
             <Icon.pause /> {t.common.paused}
           </div>
         )}
         <AnimatePresence mode="wait">
-          <motion.section key={s?.stepKey} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.3 }} className="flex flex-1 flex-col">
+          <motion.section key={taysi ? `taysi-${view.index}` : s?.stepKey} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.3 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
             <View {...ctx} />
           </motion.section>
         </AnimatePresence>
-        {g.phase?.input && <Answered ctrl={ctrl} />}
+        {!taysi && g.phase?.input && <Answered ctrl={ctrl} />}
       </main>
     </div>
   );
@@ -103,11 +115,21 @@ export function sanottava(view: V): string {
   return typeof view.say === 'string' ? view.say : '';
 }
 
-function Answered({ ctrl }: { ctrl: HostController }) {
+function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boolean }) {
   const g = ctrl.game!;
   const expected = expectedResponders(g);
   const done = new Set(Object.entries(ctrl.inputs).filter(([uid, i]) => onValmis(g, uid, i.value)).map(([u]) => u));
   const kaikki = expected.length > 0 && expected.every((u) => done.has(u));
+  if (tiivis) {
+    // vain luku ja viimeiset odotettavat: nimilaput veisivät kuvilta kokonaisen rivin
+    const puuttuu = expected.filter((u) => !done.has(u));
+    return (
+      <div className="varjo shrink-0 text-right text-sm leading-tight font-bold @3xl:text-lg">
+        {kaikki ? t.common.allAnswered : t.common.answered(done.size, expected.length)}
+        {puuttuu.length > 0 && puuttuu.length <= 3 && <div className="text-white/80">Odotetaan: {puuttuu.map((u) => g.players[u]?.name).join(', ')}</div>}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap items-center gap-2">
       {kaikki ? (

@@ -8,17 +8,17 @@ Peli käyttää tämän kansion kuvia. Puuttuvan kuvan tilalla näkyy siluetti, 
 3. Julkaise muutos.
 
 - Muoto: pystykuva 3:4
-- Televisiossa näkyy kuvan keskiosa ilman ylälaidan nimibanneria, ja peli kirjoittaa nimen kuvan alle. Puhelimessa näkyy koko kuva.
+- Skripti leikkaa pois ylälaidan nimibannerin (ylin viidennes), ja peli kirjoittaa nimen kuvan alle. Näin kuva täyttää ruudun mahdollisimman hyvin.
 - Repo on julkinen: käytä vain kuvia, jotka saa julkaista
 
 | Tiedosto | Paikka |
 | --- | --- |
 | `mansikkaniemi.jpeg` | Mansikkaniemi |
 | `ruokolahti.jpeg` | Ruokolahti |
-| `satama.jpeg` | Lappeenrannan satama (Vetykioski) |
+| `satama.jpeg` | Lappeenrannan satama |
 | `imatrankoski.jpeg` | Imatrankoski |
 | `kummakivi.jpeg` | Kummakivi |
-| `ruotsinlaivanyokerho.jpeg` | Ruotsinlaivan yökerho / buffet |
+| `ruotsinlaivanyokerho.jpeg` | Ruotsinlaivan yökerho |
 | `taloyhtiontalkoot.jpeg` | Taloyhtiön talkoot |
 | `yleinensauna.jpeg` | Yleinen sauna |
 | `kesafestarit.jpeg` | Kesäfestarit |

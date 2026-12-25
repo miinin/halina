@@ -6,6 +6,7 @@ import { Icon } from '../components/icons.tsx';
 import { setOhjeet, setPuhe, speak, stopSpeaking, useOhjeet, usePuhe } from '../lib/speech.ts';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { sanottava } from './Stage.tsx';
+import { onTaysi } from '../leiri/uudetStage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
 /** sekunnit palkintokorokkeella ennen paluuta pelin valintaan */
@@ -88,7 +89,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
           </ul>
         </aside>
       )}
-      <nav className={`${navClass} z-20 flex items-center gap-2 border-t border-line bg-ink/95 px-4 py-3 backdrop-blur`}>
+      <nav className={`${navClass} z-20 flex items-center gap-2 border-t border-line bg-ink/95 px-4 ${onTaysi(ctrl.game?.phase?.view ?? {}) ? 'py-1' : 'py-3'} backdrop-blur`}>
         {!podium && s && (
           <>
             {jatka && leiri ? (
