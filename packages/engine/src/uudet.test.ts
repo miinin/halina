@@ -43,11 +43,30 @@ describe('Vakooja mökissä', () => {
     expect(nakyma(kiinni)).toMatchObject({ kind: 'l-vakooja-guess', kiinni: true, vakooja: v });
     expect(expectedResponders(kiinni)).toEqual([v]);
     const oikea = tila(g).paikka.id;
-    expect(laita(kiinni, () => oikea).teamScores).toEqual({ lapset: 100, miehet: 100, naiset: 100, [leirinOf(v)]: 200 });
+    const muut = Object.keys(g.players).filter((u) => u !== v);
+    const osui = laita(kiinni, () => oikea);
+    expect(osui.omat).toEqual(Object.fromEntries([...muut, v].map((u) => [u, 100])));
+    // yksinpeli ei muuta leirien pisteitä
+    expect(osui.teamScores).toEqual({ lapset: 0, miehet: 0, naiset: 0 });
     const pako = laita(g, (u) => (u === muu ? v : muu));
     expect(nakyma(pako).kiinni).toBe(false);
     const vaara = nakyma(pako).paikat.find((p: any) => p.id !== oikea).id;
-    expect(laita(pako, () => vaara).teamScores[leirinOf(v)]).toBeGreaterThanOrEqual(100);
+    // yksi osui oikeaan, ja pakoon päässyt vakooja saa omat pisteensä
+    expect(laita(pako, () => vaara).omat).toEqual({ [muu]: 100, [v]: 100 });
+  });
+  it('on yksinpeli: leirejä ei tarvita, ja lopussa on pelaajien tulokset', () => {
+    const { g } = loppuun(peli([{ mode: 'vakooja', count: 2 }], 3, [4]));
+    expect(g.skipped).toEqual([]);
+    expect(nakyma(g)).not.toHaveProperty('teams');
+    expect(nakyma(g).henkilot).toHaveLength(4);
+    expect(nakyma(g).henkilot[0]).toMatchObject({ rank: 1, score: Math.max(...Object.values(g.omat!)) });
+  });
+  it('illan keskellä leirien tilanne säilyy ennallaan', () => {
+    const { g, nahty } = loppuun(peli([{ mode: 'harakka', count: 2 }, { mode: 'vakooja', count: 1 }, { mode: 'harakka', count: 1 }]));
+    const tilanteet = nahty.filter((x) => x.phase!.view.kind === 'scoreboard');
+    expect(tilanteet.map((x) => ['teams', 'henkilot'].filter((k) => k in nakyma(x)))).toEqual([['teams'], ['henkilot']]);
+    expect(tilanteet[1].teamScores).toEqual(tilanteet[0].teamScores);
+    expect(nakyma(g).teams).toHaveLength(3);
   });
 });
 

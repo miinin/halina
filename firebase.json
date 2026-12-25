@@ -12,7 +12,11 @@
       ],
       "rewrites": [
         {
-          "source": "**",
+          "source": "/*",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/*/",
           "destination": "/index.html"
         }
       ],
@@ -27,7 +31,25 @@
           ]
         },
         {
-          "source": "/index.html",
+          "source": "/",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "/*",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "/*/",
           "headers": [
             {
               "key": "Cache-Control",

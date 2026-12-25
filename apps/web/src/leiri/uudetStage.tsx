@@ -138,12 +138,17 @@ function Vakooja({ c }: { c: C }) {
 /** Vakoojan ylälaita: otsikko ja sen alla yksi rivi ohjetta tai pisteitä. */
 export const onTaysi = (v: C['v']) => typeof v.kind === 'string' && v.kind.startsWith('l-vakooja');
 export function VakoojaOtsikko({ c }: { c: C }) {
-  const { v, g, leirit } = c;
+  const { v, g } = c;
+  // yksinpeli: nimet ilman leirien värejä
+  const nimi = (u: string) => <span className="rounded-full bg-paperi px-3.5 py-0.5 text-muste [text-shadow:none]">{g.players[u]?.name}</span>;
+  // samat pisteet saaneet yhteen: rivi pysyy lyhyenä isollakin porukalla
+  const saivat = Object.entries((v.saivat ?? {}) as Record<string, number>).filter(([u, n]) => n > 0 && g.players[u]);
+  const summat = [...new Set(saivat.map(([, n]) => n))].sort((a, b) => b - a);
   const otsikko: Record<string, ReactNode> = {
     'l-vakooja-read': 'Katsokaa puhelimesta salaa, missä olette',
-    'l-vakooja-ask': <><Laput uids={[v.aloittaa]} c={c} /> aloittaa: kysy joltakulta paikasta!</>,
+    'l-vakooja-ask': <>{nimi(v.aloittaa)} aloittaa: kysy joltakulta paikasta!</>,
     'l-vakooja-vote': 'Kuka on vakooja?',
-    'l-vakooja-guess': <><Laput uids={[v.vakooja]} c={c} /> on vakooja{v.kiinni ? ' ja jäi kiinni' : ' ja pääsi pakoon'}! Missä muut ovat?</>,
+    'l-vakooja-guess': <>{nimi(v.vakooja)} on vakooja{v.kiinni ? ' ja jäi kiinni' : ' ja pääsi pakoon'}! Missä muut ovat?</>,
     'l-vakooja-reveal': <>Vakooja {g.players[v.vakooja]?.name} {v.arvaus === v.paikka ? 'arvasi paikan oikein!' : v.arvaus ? 'arvasi paikan väärin' : 'ei arvannut paikkaa'}</>,
   };
   const ohje: Record<string, string> = {
@@ -155,11 +160,9 @@ export function VakoojaOtsikko({ c }: { c: C }) {
   return (
     <div className="flex min-w-0 flex-col">
       <h1 className="varjo flex flex-wrap items-center gap-x-2 text-xl leading-tight font-extrabold @3xl:text-[1.7rem]">{otsikko[v.kind]}</h1>
-      {v.tulos ? (
+      {v.saivat ? (
         <div className="mt-0.5 flex flex-wrap gap-x-5 text-sm leading-tight font-bold @3xl:text-lg">
-          {(v.tulos as { team: string; points: number; note?: string }[]).map((r) => (
-            <span key={r.team} className="varjo"><span style={{ color: leirit[r.team].color }}>{leirit[r.team].name}</span> +{r.points}{r.note && <span className="font-medium text-white/85"> ({r.note})</span>}</span>
-          ))}
+          {summat.length ? summat.map((n) => <span key={n} className="varjo"><span className="text-accent">+{n}</span> {saivat.filter(([, x]) => x === n).map(([u]) => g.players[u].name).join(', ')}</span>) : <span className="varjo">Kukaan ei saanut pisteitä.</span>}
         </div>
       ) : (
         <p className="varjo text-sm leading-tight font-medium text-white/90 @3xl:text-lg">{ohje[v.kind]}</p>

@@ -38,7 +38,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
       }, s.input);
       await p.waitForTimeout(s.input ? 900 : 150);
     }
-    await expect(p.getByTestId('tv').getByRole('heading', { name: /voittavat!/ }), peli).toBeVisible();
+    await expect(p.getByTestId('tv').getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!/ }), peli).toBeVisible();
     expect(await p.evaluate(() => (window as any).__leiri.game.skipped), peli).toEqual([]);
     await p.getByRole('button', { name: '← Kaikki pelit' }).click();
     await expect(p.locator('[data-peli]').first()).toBeVisible();

@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { onLeiripeli, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
+import { onLeiripeli, onYksinpeli, type HenkiloRow, type Audience, type LeiriModeId, type ModeId } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { Ikoni, Ilotulitus, Teltta } from '../leiri/osat.tsx';
 import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
-import { parsePhase, type PlayerRow, type StateRow } from '../lib/shared.ts';
+import { AVATARS, parsePhase, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
@@ -93,6 +93,11 @@ export function PlayerScreen({
   const [iso, setIso] = useState(isoTeksti());
   const peli = state.mode && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : null;
 
+  // yksinpelissä leiriä ei näytetä: oma väri ja omat pisteet
+  const henkilot = view.henkilot as HenkiloRow[] | undefined;
+  const yksin = !!henkilot || (!!peli && onYksinpeli(peli));
+  const pisteet = yksin ? (henkilot?.find((x) => x.uid === uid)?.score ?? (view.pisteet as Record<string, number> | undefined)?.[uid] ?? 0) : me.score;
+
   // näyttö pysyy päällä koko pelin ajan
   useHereilla();
   // värähdys, kun vastausvuoro alkaa; pidempi, kun vuoro on vain muutamalla (esim. vihjeen antaja)
@@ -106,14 +111,14 @@ export function PlayerScreen({
     <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col" style={iso ? { zoom: 1.15 } : undefined}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
       <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 matala:py-1.5 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
-        {oma ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
+        {oma && !yksin ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
         <div className="min-w-0 flex-1">
           <div className="truncate font-bold">{me.name}</div>
-          <div className="text-sm text-white/60">{oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</div>
+          <div className="text-sm text-white/60">{yksin ? t.play.yksin : oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</div>
         </div>
         <div className="text-right">
-          <div className="text-xs text-white/60">{oma ? t.play.teamScore : t.play.yourScore}</div>
-          <div className="text-2xl font-black tabular-nums">{me.score.toLocaleString('fi-FI')}</div>
+          <div className="text-xs text-white/60">{oma && !yksin ? t.play.teamScore : t.play.yourScore}</div>
+          <div className="text-2xl font-black tabular-nums">{pisteet.toLocaleString('fi-FI')}</div>
         </div>
         <button type="button" onClick={() => setOhje(true)} aria-label={t.play.help} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/12 text-white/90">
           <Icon.help />
@@ -261,6 +266,16 @@ function PhaseBody(ctx: Ctx) {
     }
     case 'scoreboard':
     case 'podium': {
+      const oma = (view.henkilot as HenkiloRow[] | undefined)?.find((x) => x.uid === ctx.uid);
+      if (oma)
+        return (
+          <Big>
+            {view.kind === 'podium' && oma.rank === 1 && oma.score > 0 && <Ilotulitus varit={[AVATARS[me.avatar] ?? '#ffb931', '#fff1c4']} koko={0.8} />}
+            <Avatar id={me.avatar} name={me.name} size="xl" />
+            <div className="text-4xl font-black">{me.name}: {oma.rank}.</div>
+            <div className="text-5xl font-black tabular-nums">{oma.score.toLocaleString('fi-FI')}</div>
+          </Big>
+        );
       const leiri = (view.teams as { id: string; name: string; rank: number; delta: number; color: string }[] | undefined)?.find((r) => r.id === ctx.me.team);
       if (!leiri) return <Big>{t.play.lookUp}</Big>;
       return (

@@ -5,6 +5,7 @@ import { serverClock, useValue } from '../lib/hooks.ts';
 import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { LeiriValinta } from './OmaLeiri.tsx';
 import { AVATAR_IDS, joinRoom, normalizeCode, paths, parseSecret, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
+import { tarkistaVersio } from '../lib/versio.ts';
 import { t } from '../i18n/fi.ts';
 import { Logo } from '../components/Logo.tsx';
 import { Avatar, Button } from '../components/ui.tsx';
@@ -204,6 +205,12 @@ function PlayerGame({ db, uid, code, onLeave, onTeam }: { db: Database; uid: str
   );
 
   useEffect(() => trackPresence(db, paths.player(code, uid)), [db, code, uid]);
+
+  // puhelin on voinut olla auki edellisestä julkaisusta asti: vaihdetaan uuteen pelien välissä, ei kesken vastauksen
+  const stage = state?.stage;
+  useEffect(() => {
+    if (stage === 'intro' || stage === 'scoreboard' || stage === 'podium') void tarkistaVersio();
+  }, [stage, state?.round]);
 
   const me = players[uid];
 

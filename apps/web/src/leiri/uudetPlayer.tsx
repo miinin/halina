@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { POMMI_VARIT, type Moduuli, type Sivu } from '@halina/engine';
 import { speak } from '../lib/speech.ts';
 import { Ikoni, leiritOf, Nappi, Piirros, Piirtoalusta } from './osat.tsx';
-import { PaikkaKuva, type Paikka } from './paikat.tsx';
+import { haeKuva, PaikkaKuva, type Paikka } from './paikat.tsx';
 import { Iso, Kehote, Kuuntele, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
 
@@ -23,12 +23,12 @@ function Piilokortti({ children, nimi, tiivis = false }: { children: ReactNode; 
   );
 }
 
-function Pelaajat({ c, uids, omaKay = false, lisa }: { c: LeiriCtx; uids: string[]; omaKay?: boolean; lisa?: ReactNode }) {
+function Pelaajat({ c, uids, omaKay = false, lisa, yksin = false }: { c: LeiriCtx; uids: string[]; omaKay?: boolean; lisa?: ReactNode; /** yksinpeli: ei leirien värejä */ yksin?: boolean }) {
   const leirit = leiritOf(c.teams);
   return (
     <div className="grid grid-cols-2 gap-2.5">
       {uids.filter((u) => omaKay || u !== c.uid).map((u) => (
-        <Nappi key={u} color={leirit[c.players[u]?.team ?? '']?.color} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2">{c.players[u]?.name}{u === c.uid ? ' (sinä)' : ''}</Nappi>
+        <Nappi key={u} color={yksin ? undefined : leirit[c.players[u]?.team ?? '']?.color} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2">{c.players[u]?.name}{u === c.uid ? ' (sinä)' : ''}</Nappi>
       ))}
       {lisa}
     </div>
@@ -46,6 +46,10 @@ function Vakooja({ c }: { c: LeiriCtx }) {
   const { view: v, secret } = c;
   const paikat = v.paikat as Paikka[];
   const oma = paikat.find((p) => p.id === secret?.paikka);
+  // oma kuva haetaan jo valmiiksi, jotta se näkyy heti, kun kortin avaa
+  useEffect(() => {
+    if (secret?.paikka) haeKuva(String(secret.paikka));
+  }, [secret?.paikka]);
   // jokaisella laitteella on eri kysymykset, ja ne pysyvät samoina koko kierroksen
   const siemen = [...c.uid].reduce((a, x) => a + x.charCodeAt(0), v.index * 5);
   if (v.kind === 'l-vakooja-guess') {
@@ -63,6 +67,17 @@ function Vakooja({ c }: { c: LeiriCtx }) {
       </>
     );
   }
+  if (v.kind === 'l-vakooja-reveal') {
+    const paikka = paikat.find((p) => p.id === v.paikka);
+    const sain = (v.saivat as Record<string, number>)[c.uid] ?? 0;
+    return (
+      <>
+        <Kehote>{v.vakooja === c.uid ? 'Sinä olit vakooja' : `Vakooja oli ${c.players[v.vakooja]?.name}`}</Kehote>
+        {paikka && <PaikkaKuva p={paikka} className="h-72 w-full matala:h-52" teksti="text-xl" ikoni="h-20 w-20" />}
+        <p className="text-center text-2xl font-extrabold">{sain ? `Sait ${sain} pistettä` : 'Et saanut pisteitä'}</p>
+      </>
+    );
+  }
   const kortti = (
     <Piilokortti nimi="kortti" tiivis={v.kind !== 'l-vakooja-read'}>
       {secret?.vakooja ? (
@@ -72,7 +87,7 @@ function Vakooja({ c }: { c: LeiriCtx }) {
       ) : null}
     </Piilokortti>
   );
-  if (v.kind === 'l-vakooja-vote') return (<><Kehote>Kuka on vakooja?</Kehote><Pelaajat c={c} uids={Object.keys(c.players).filter((u) => c.players[u].team)} /></>);
+  if (v.kind === 'l-vakooja-vote') return (<><Kehote>Kuka on vakooja?</Kehote><Pelaajat yksin c={c} uids={Object.keys(c.players).filter((u) => c.players[u].team)} /></>);
   if (v.kind === 'l-vakooja-ask')
     return (
       <>

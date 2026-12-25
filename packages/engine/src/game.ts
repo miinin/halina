@@ -42,6 +42,12 @@ export const PELIRYHMAT: { id: 'joukkue' | 'huijaus' | 'piirto' | 'jutut' | 'tie
 export const LEIRIPELIT: LeiriModeId[] = PELIRYHMAT.flatMap((r) => r.pelit);
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
+/** Yksinpelit: jokainen laite kerää omat pisteensä, eivätkä ne vaikuta leirien tilanteeseen. */
+export const YKSINPELIT: ModeId[] = ['vakooja'];
+export const onYksinpeli = (m: ModeId): boolean => YKSINPELIT.includes(m);
+/** Onko ohjelmassa vain yksinpelejä: silloin leirejä ei tarvita lainkaan. */
+export const vainYksinpeleja = (plan: readonly PlanItem[]): boolean => plan.length > 0 && plan.every((x) => onYksinpeli(x.mode));
+
 /** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */
 const YHDISTETYT: Record<string, ModeId> = { sutaistu: 'sanaton', toherrys: 'sanaton', nayttele: 'sanaton', yliali: 'lahin', keskitie: 'mittari' };
 
@@ -85,6 +91,17 @@ export interface GameState {
   /** leirin pisteet kierroksittain */
   teamRounds: Record<string, { round: number; mode: ModeId; points: number }[]>;
   apu?: Apu;
+  /** yksinpelin henkilökohtaiset pisteet */
+  omat?: Record<Uid, number>;
+}
+
+/** Yksinpelin tulosrivi */
+export interface HenkiloRow {
+  uid: Uid;
+  name: string;
+  avatar: string;
+  score: number;
+  rank: number;
 }
 
 export interface TeamRow extends Team {
@@ -266,7 +283,12 @@ function applyTeamResolution(g: GameState, res: Resolution) {
 }
 
 function applyResolution(g: GameState, res: Resolution) {
-  if (g.teams?.length) {
+  const mode = g.plan[g.roundIndex]?.mode;
+  if (mode && onYksinpeli(mode)) {
+    const omat = (g.omat ??= {});
+    for (const [uid, d] of Object.entries(res.deltas)) omat[uid] = (omat[uid] ?? 0) + d;
+    res = { deltas: {}, patches: res.patches };
+  } else if (g.teams?.length) {
     applyTeamResolution(g, res);
     res = { deltas: {}, patches: res.patches };
   }
@@ -297,7 +319,7 @@ function playable(g: GameState, idx: number): boolean {
   if (!mode) return false;
   if (connectedCount(g) < mode.minPlayers) return false;
   const qs = g.questions[idx];
-  return mukana(ctxOf(g)).length > 1 && (!mode.leiri || (qs?.items?.length ?? 0) > 0);
+  return (onYksinpeli(item.mode) || mukana(ctxOf(g)).length > 1) && (!mode.leiri || (qs?.items?.length ?? 0) > 0);
 }
 
 export function ranking(g: GameState): RankRow[] {
@@ -327,6 +349,15 @@ export function teamRanking(g: GameState, round = g.roundIndex): TeamRow[] {
     return { ...t, score: g.teamScores[t.id] ?? 0, delta: r.find((x) => x.round === round)?.points ?? 0, ...(best ? { best } : {}) };
   });
   return rows.map((r) => ({ ...r, rank: 1 + rows.filter((o) => o.score > r.score).length })).sort((a, b) => a.rank - b.rank);
+}
+
+/** Yksinpelin tulokset parhaasta alkaen. */
+export function henkiloRanking(g: GameState): HenkiloRow[] {
+  const rows = Object.values(g.players)
+    .filter((p) => p.connected || g.omat?.[p.uid])
+    .map((p) => ({ uid: p.uid, name: p.name, avatar: p.avatar, score: g.omat?.[p.uid] ?? 0 }))
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'fi'));
+  return rows.map((r) => ({ ...r, rank: 1 + rows.filter((o) => o.score > r.score).length }));
 }
 
 function scaled(g: GameState, p: PhaseSpec): PhaseSpec {
@@ -367,10 +398,11 @@ function startRound(g: GameState, idx: number): PhaseSpec {
       durationMs: 0,
       input: null,
       audience: 'all',
-      view: { kind: 'podium', ranking: ranking(g), teams: teamRanking(g) },
+      view: { kind: 'podium', ranking: ranking(g), ...(vainYksinpeleja(g.plan) ? { henkilot: henkiloRanking(g) } : { teams: teamRanking(g) }) },
     };
   }
   g.roundIndex = idx;
+  if (!vainYksinpeleja(g.plan)) g.omat = {};
   g.stage = 'intro';
   g.modeState = null;
   g.stats.roundStartScores = Object.fromEntries(Object.values(g.players).map((p) => [p.uid, p.score]));
@@ -394,7 +426,7 @@ function finishRound(g: GameState): PhaseSpec {
       round: g.roundIndex,
       totalRounds: g.plan.length,
       ranking: ranking(g),
-      ...(g.teams.length ? { teams: teamRanking(g) } : {}),
+      ...(onYksinpeli(g.plan[g.roundIndex].mode) ? { henkilot: henkiloRanking(g) } : g.teams.length ? { teams: teamRanking(g) } : {}),
       nextMode: g.plan[next].mode,
       nextRound: next,
     },
