@@ -1,6 +1,6 @@
 import type { GameMode, PaikkaItem, PhaseSpec, RoundContext, Uid } from '../../types.ts';
 import { laskeAanet } from './luovat.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kiertava, laitteet, mukana, osuus, pisteet, TAYSI, tulosrivit, vaihe, type LeiriTulos } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, laitteet, mukana, osuus, pisteet, TAYSI, tulosrivit, vaihe, type LeiriTulos } from './yhteiset.ts';
 
 // ---------- Vakooja mökissä ----------
 
@@ -19,22 +19,24 @@ interface VakoojaState {
   aanet: Record<Uid, Uid[]>;
   kiinni: boolean;
   arvaus: string | null;
-  /** äänestyksen pisteet ennen vakoojan arvausta */
-  pisteet: Record<string, number>;
-  tulos: LeiriTulos[];
+  /** tämän kierroksen pisteet; vakoojan arvaus lisätään äänestyksen jälkeen */
+  pisteet: Record<Uid, number>;
+  /** pisteet koko pelissä */
+  yhteensa: Record<Uid, number>;
 }
+/** Yksinpeli (YKSINPELIT, game.ts): leireillä ei ole merkitystä, ja jokainen laite saa omat pisteensä. */
 export const vakooja: GameMode<VakoojaState> = {
   id: 'vakooja',
   minPlayers: 3,
   leiri: { pool: 'paikat', take: () => 999 },
   init: (ctx) => ({
     pool: [...((ctx.questions.items ?? []) as PaikkaItem[])], n: ctx.count, i: -1, stage: 'start', paikka: null, ruudukko: [], vakooja: '', aloittaa: '',
-    aanet: {}, kiinni: false, arvaus: null, pisteet: {}, tulos: [],
+    aanet: {}, kiinni: false, arvaus: null, pisteet: {}, yhteensa: {},
   }),
   nextPhase(s, ctx) {
     const uids = kaikkiLaitteet(ctx);
     // paikat ovat näkyvissä jokaisessa vaiheessa
-    const base = () => ({ index: s.i, total: s.n, paikat: s.ruudukko });
+    const base = () => ({ index: s.i, total: s.n, paikat: s.ruudukko, pisteet: s.yhteensa });
     const kortit = () => Object.fromEntries(uids.map((u) => [u, u === s.vakooja ? { vakooja: true } : { paikka: s.paikka!.id }]));
     if (s.stage === 'read') {
       s.stage = 'ask';
@@ -50,7 +52,7 @@ export const vakooja: GameMode<VakoojaState> = {
     }
     if (s.stage === 'guess') {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-vakooja-reveal', ...base(), vakooja: s.vakooja, kiinni: s.kiinni, paikka: s.paikka!.id, arvaus: s.arvaus, aanet: s.aanet, tulos: s.tulos });
+      return vaihe('reveal', { kind: 'l-vakooja-reveal', ...base(), vakooja: s.vakooja, kiinni: s.kiinni, paikka: s.paikka!.id, arvaus: s.arvaus, aanet: s.aanet, saivat: s.pisteet });
     }
     if (++s.i >= s.n || uids.length < 3 || !s.pool.length) return 'round-end';
     s.stage = 'read';
@@ -60,8 +62,8 @@ export const vakooja: GameMode<VakoojaState> = {
     const muut = ctx.rng.shuffle(s.pool.filter((x) => x.id !== s.paikka!.id)).slice(0, PAIKKOJA - 1);
     // aakkosjärjestys on aina sama: paikan löytää nopeasti, eikä järjestys paljasta mitään
     s.ruudukko = [s.paikka, ...muut].map(({ id, nimi, pic }) => ({ id, nimi, pic })).sort((a, b) => a.nimi.localeCompare(b.nimi, 'fi'));
-    // vakoojan vuoro kiertää leiristä toiseen, mutta laite arvotaan
-    s.vakooja = ctx.rng.pick(laitteet(ctx, kiertava(ctx, s.i + ctx.rng.int(mukana(ctx).length)).team));
+    // puhdas arvonta: jos vuoro kiertäisi, edellinen vakooja olisi varmasti syytön
+    s.vakooja = ctx.rng.pick(uids);
     s.aloittaa = ctx.rng.pick(uids);
     s.aanet = {};
     s.kiinni = false;
@@ -80,21 +82,14 @@ export const vakooja: GameMode<VakoojaState> = {
       const etsijat = Object.fromEntries(Object.entries(inputs).filter(([u]) => u !== s.vakooja));
       s.aanet = laskeAanet(etsijat);
       s.kiinni = (s.aanet[s.vakooja]?.length ?? 0) * 2 > Object.keys(etsijat).length;
-      s.pisteet = {};
-      for (const t of mukana(ctx)) {
-        const etsii = laitteet(ctx, t.id).filter((u) => u !== s.vakooja);
-        const osui = etsii.filter((u) => arvo(inputs, u) === s.vakooja).length;
-        s.pisteet[t.id] = (etsii.length ? pisteet(osui / etsii.length) : 0) + (ctx.players[s.vakooja]?.team === t.id && !s.kiinni ? TAYSI : 0);
-      }
+      s.pisteet = Object.fromEntries((s.aanet[s.vakooja] ?? []).map((u) => [u, TAYSI]));
+      if (!s.kiinni) s.pisteet[s.vakooja] = TAYSI;
     }
     if (phase.name === 'guess') {
       s.arvaus = (arvo(inputs, s.vakooja) as string | undefined) ?? null;
-      const oma = ctx.players[s.vakooja]?.team;
-      const osui = s.arvaus === s.paikka!.id;
-      const d = { ...s.pisteet };
-      if (oma && osui) d[oma] = (d[oma] ?? 0) + TAYSI;
-      s.tulos = tulosrivit(ctx, d, oma ? { [oma]: osui ? 'vakooja tiesi paikan' : 'vakooja leirissä' } : {});
-      return { deltas: {}, teamDeltas: d };
+      if (s.arvaus === s.paikka!.id) s.pisteet[s.vakooja] = (s.pisteet[s.vakooja] ?? 0) + TAYSI;
+      for (const [u, n] of Object.entries(s.pisteet)) s.yhteensa[u] = (s.yhteensa[u] ?? 0) + n;
+      return { deltas: { ...s.pisteet } };
     }
     return { deltas: {} };
   },

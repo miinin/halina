@@ -4,6 +4,10 @@ import { MotionConfig } from 'motion/react';
 import './styles.css';
 import { Home } from './Home.tsx';
 import { t } from './i18n/fi.ts';
+import { kuunteleVanhaaVersiota, tarkistaVersio } from './lib/versio.ts';
+
+kuunteleVanhaaVersiota();
+void tarkistaVersio();
 
 // hostin koodi (moottori, QR) ladataan vain /host-sivulla → pelaajan paketti pysyy pienenä
 const HostApp = lazy(() => import('./host/HostApp.tsx'));

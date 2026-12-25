@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { suurennusPisteet, type GameState, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow } from '@halina/engine';
+import { suurennusPisteet, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
-import { Pop } from '../components/ui.tsx';
+import { Avatar, Pop } from '../components/ui.tsx';
+import { AVATARS } from '../lib/shared.ts';
 import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
 import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Tehtava, type C, type V } from './palikat.tsx';
@@ -591,6 +592,39 @@ export function LeiriIntro({ mode, round, total }: { mode: LeiriModeId; round: n
 // ---------- tilanne ja loppu ----------
 
 /** Leirien lippusalot: mitä enemmän pisteitä, sitä korkeammalle lippu nousee. */
+/** Yksinpelin tulokset: jokainen pelaaja omana rivinään. */
+export function HenkiloTilanne({ rows, peli, next, loppu = false }: { rows: HenkiloRow[]; peli?: string; next?: string; loppu?: boolean }) {
+  const max = Math.max(1, ...rows.map((r) => r.score));
+  const voittajat = rows.filter((r) => r.rank === 1 && r.score > 0);
+  const nimet = voittajat.map((r) => r.name);
+  const otsikko = !loppu ? `${peli}: tulokset`
+    : !nimet.length || nimet.length === rows.length || nimet.length > 4 ? 'Tasapeli!'
+    : `${nimet.length > 1 ? `${nimet.slice(0, -1).join(', ')} ja ${nimet.at(-1)}` : nimet[0]} ${nimet.length > 1 ? 'voittavat!' : 'voittaa!'}`;
+  // yli seitsemän pelaajaa kahteen palstaan
+  const palstat = rows.length > 7 ? 2 : 1;
+  const tiivis = rows.length > 5 * palstat;
+  return (
+    <div className="relative flex flex-1 flex-col justify-center gap-6 pt-2">
+      {loppu && voittajat.length > 0 && <Ilotulitus varit={voittajat.map((r) => AVATARS[r.avatar] ?? '#ffb931').concat('#fff1c4')} koko={1.6} />}
+      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{otsikko}</h1>
+      <div className={`relative mx-auto grid w-full gap-x-5 ${tiivis ? 'gap-y-1.5' : 'gap-y-2.5'} ${palstat > 1 ? 'max-w-7xl grid-flow-col grid-cols-2' : 'max-w-4xl'}`} style={palstat > 1 ? { gridTemplateRows: `repeat(${Math.ceil(rows.length / 2)}, auto)` } : undefined}>
+        {rows.map((r, i) => (
+          <Pop key={r.uid} delay={0.1 + i * 0.07} className="flex min-w-0">
+            <div className={`relative flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl bg-black/50 px-4 ${tiivis ? 'py-1' : 'py-2'} ${loppu && r.rank === 1 && r.score > 0 ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
+              <motion.span aria-hidden className="absolute inset-y-0 left-0 bg-white/12" initial={{ width: 0 }} animate={{ width: `${(r.score / max) * 100}%` }} transition={{ duration: 1.2, delay: 0.3 }} />
+              <span className="relative w-10 shrink-0 text-right font-display text-xl font-extrabold tabular-nums text-white/80 @3xl:text-2xl">{r.rank}.</span>
+              <span className="relative shrink-0"><Avatar id={r.avatar} name={r.name} size={tiivis ? 'sm' : 'md'} /></span>
+              <span className="relative min-w-0 flex-1 truncate text-xl font-extrabold @3xl:text-3xl">{r.name}</span>
+              <span className="relative font-display text-2xl font-extrabold tabular-nums @3xl:text-4xl"><Nousu n={r.score} muoto={luku} kesto={1.2} /></span>
+            </div>
+          </Pop>
+        ))}
+      </div>
+      {next && <div className="flex justify-center"><Pilleri>Seuraavaksi: {next}</Pilleri></div>}
+    </div>
+  );
+}
+
 export function LeiriTilanne({ rows, next, loppu = false }: { rows: TeamRow[]; next?: string; loppu?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.score));
   // kolme leiriä vierekkäin väljästi; useampi mahtuu samalle riville kapeampina
