@@ -31,7 +31,7 @@ Peli käyttää tämän kansion kuvia. Puuttuvan kuvan tilalla näkyy siluetti, 
 | `hylattyhuvipuisto.jpeg` | Hylätty huvipuisto |
 | `keskiaikaisetmarkkinat.jpeg` | Keskiaikaiset markkinat |
 | `maanalainenbunkkeri.jpeg` | Maanalainen bunkkeri |
-| `tositvnkuvaukset.jpeg` | Tosi-tv:n kuvaukset |
+| `tositv.jpeg` | Tosi-tv:n kuvaukset |
 | `antiikkihuutokauppa.jpeg` | Antiikkihuutokauppa |
 | `salainenagenttikoulu.jpeg` | Salainen agenttikoulu |
 | `aikakoneenlaboratorio.jpeg` | Aikakoneen laboratorio |

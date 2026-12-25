@@ -27,7 +27,7 @@ elokuvankuvauspaikka|clapperboard|Elokuvan kuvauspaikka
 hylattyhuvipuisto|carousel|Hylätty huvipuisto
 keskiaikaisetmarkkinat|medieval-pavilion|Keskiaikaiset markkinat
 maanalainenbunkkeri|bunker|Maanalainen bunkkeri
-tositvnkuvaukset|video-camera|Tosi-tv:n kuvaukset
+tositv|video-camera|Tosi-tv:n kuvaukset
 antiikkihuutokauppa|banging-gavel|Antiikkihuutokauppa
 salainenagenttikoulu|secret-book|Salainen agenttikoulu
 aikakoneenlaboratorio|backward-time|Aikakoneen laboratorio
