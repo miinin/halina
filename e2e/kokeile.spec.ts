@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
  * ja testi vastaa omankin laitteen puolesta (__leiri.vastaaHeti) ja painaa Jatka-nappia.
  */
-const PELEJA = 19;
+const PELEJA = 20;
 
 test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const errors: string[] = [];
@@ -16,7 +16,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const pelit = await p.locator('[data-peli]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-peli')!));
   expect(pelit).toHaveLength(PELEJA);
 
-  // pelit neljällä välilehdellä rinnakkain: yksitellen 19 peliä veisi monta minuuttia
+  // pelit neljällä välilehdellä rinnakkain: yksitellen 20 peliä veisi monta minuuttia
   const jono = [...pelit];
   const pelaa = async (p: Page) => {
   for (let peli = jono.shift(); peli; peli = jono.shift()) {

@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
 /** Uusista Mökin ihmissusi (viimeinen) jää pois, koska se tarvitsee kuusi laitetta */
-const ILLAT = [{ kokoelma: 'Leiri-ilta', peleja: 10, ohitetut: [] as number[] }, { kokoelma: 'Kaikki uudet', peleja: 8, ohitetut: [8] }];
+const ILLAT = [{ kokoelma: 'Leiri-ilta', peleja: 10, ohitetut: [] as number[] }, { kokoelma: 'Kaikki uudet', peleja: 9, ohitetut: [9] }];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
 async function vastaa(p: Page, n: number) {

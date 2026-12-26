@@ -20,7 +20,7 @@ import type {
   VisaItem,
 } from './types.ts';
 import {
-  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, peitesanat, pommi, potypuhe, puhelin, samavihje,
+  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, peitesanat, pommi, potypuhe, puhelin, saanto, samavihje,
   suurennus, sutkaus, tasovisa, vakooja,
 } from './modes/leiri/index.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
@@ -28,7 +28,7 @@ import { audienceUids, createRng, inAudience } from './util.ts';
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
   harakka, tasovisa, suurennus, kummitus, sutkaus, kartta, lahin, huijari, eniten, mittari,
-  vakooja, potypuhe, puhelin, peitesanat, samavihje, ihmissusi, pommi, aalto, kolme,
+  vakooja, potypuhe, puhelin, peitesanat, samavihje, ihmissusi, pommi, aalto, kolme, saanto,
 };
 
 /** Uudet pelit pelataan ilman leiripisteitä, leirien kisat leireinä. */
@@ -41,7 +41,7 @@ export interface Peliryhma {
 /** Pelit ryhmittäin: valikko näyttää ne tässä järjestyksessä. */
 export const PELIRYHMAT: Peliryhma[] = [
   { id: 'huijaus', sarja: 'uudet', pelit: ['vakooja', 'ihmissusi', 'potypuhe'] },
-  { id: 'yhdessa', sarja: 'uudet', pelit: ['pommi', 'samavihje', 'kolme'] },
+  { id: 'yhdessa', sarja: 'uudet', pelit: ['saanto', 'pommi', 'samavihje', 'kolme'] },
   { id: 'sanat', sarja: 'uudet', pelit: ['puhelin', 'aalto', 'peitesanat'] },
   { id: 'jutut', sarja: 'kisat', pelit: ['mittari', 'eniten', 'sutkaus', 'huijari'] },
   { id: 'tieto', sarja: 'kisat', pelit: ['lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'] },
@@ -356,8 +356,8 @@ export function ranking(g: GameState): RankRow[] {
 /** Tähän mennessä näytettyjen leiripelitehtävien tunnukset: host tallettaa ne, jotta seuraava ilta ei toista samoja. */
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
-    // piirrosaiheet ja paikat kirjataan erikseen (stats.kortit)
-    if (['vakooja', 'puhelin'].includes(item.mode)) return [];
+    // piirrosaiheet, paikat ja säännöt kirjataan erikseen (stats.kortit)
+    if (['vakooja', 'puhelin', 'saanto'].includes(item.mode)) return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);

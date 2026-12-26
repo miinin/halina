@@ -20,7 +20,8 @@ export type LeiriModeId =
   | 'ihmissusi'
   | 'pommi'
   | 'aalto'
-  | 'kolme';
+  | 'kolme'
+  | 'saanto';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -143,6 +144,12 @@ export interface PaikkaItem extends Teemallinen {
   nimi: string;
   pic: string;
 }
+/** Salainen sääntö: ohje vastaajille. Laji: ele, ääni, sana tai vastauksen sisältö. */
+export interface SaantoItem extends Teemallinen {
+  laji: 'liike' | 'aani' | 'sana' | 'sisalto';
+  text: string;
+  pic: string;
+}
 /** Pötypuhetta: outo mutta tosi kysymys, oikea vastaus ja talon omat valheet */
 export interface PotyItem extends Teemallinen {
   prompt: string;
@@ -154,6 +161,7 @@ export interface LeiriContent {
   sanat: SanaItem[];
   paikat: PaikkaItem[];
   poty: PotyItem[];
+  saannot: SaantoItem[];
   esineet: Kuva[];
   visa: VisaItem[];
   suurennus: SuurennusItem[];

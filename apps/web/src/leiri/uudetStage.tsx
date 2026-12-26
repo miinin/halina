@@ -431,6 +431,41 @@ function Kolme({ c }: { c: C }) {
   );
 }
 
+// ---------- salainen sääntö ----------
+
+function Saanto({ c }: { c: C }) {
+  const { v } = c;
+  const arvaaja = <Laput uids={[v.arvaaja]} c={c} />;
+  if (v.kind === 'l-saanto-read')
+    return <Tehtava kuva="secret-book" otsikko={<>{arvaaja} arvaa</>}>Muut lukevat puhelimestaan salaisen säännön. Älkää sanoko sitä ääneen!</Tehtava>;
+  if (v.kind === 'l-saanto-ask')
+    return <Tehtava kuva="conversation" otsikko={<>{arvaaja} kysyy mitä vain</>}>Muut vastaavat vuorollaan salaisen säännön mukaan. Mitä outoa vastauksissa on?</Tehtava>;
+  if (v.kind === 'l-saanto-guess') {
+    const o = v.options as { text: string; pic: string }[];
+    return (
+      <>
+        <Otsikko pieni>{arvaaja} Mikä on salainen sääntö?</Otsikko>
+        <div className="grid w-full max-w-6xl grid-cols-2 gap-2.5">
+          {o.map((x, i) => (
+            <motion.div key={x.text} {...nousu(i)} className="kortti flex min-h-16 items-center gap-4 px-4 py-2">
+              <Ikoni n={x.pic} className="h-11 w-11 shrink-0 @3xl:h-14 @3xl:w-14" /><span className="text-lg leading-tight font-extrabold @3xl:text-2xl">{x.text}</span>
+            </motion.div>
+          ))}
+        </div>
+        <Ohje>Vielä saa kysyä. Muut: älkää auttako!</Ohje>
+      </>
+    );
+  }
+  return (
+    <>
+      <Kuvakortti kuva={v.pic} koko="h-24 w-24 @3xl:h-40 @3xl:w-40" className="!p-6" />
+      <Otsikko>{v.text}</Otsikko>
+      <Ohje>{v.oikein ? 'Oikein, sääntö selvisi!' : v.arvaus ? `Arvaus oli: ${v.arvaus}` : 'Sääntö jäi salaisuudeksi.'}</Ohje>
+      <Pilleri>Sääntöjä selvitetty {v.yhteensa}/{v.index + 1}</Pilleri>
+    </>
+  );
+}
+
 export function UudetNakyma(c: C) {
   const { v } = c;
   const laji = String(v.kind).split('-')[1];
@@ -453,6 +488,7 @@ export function UudetNakyma(c: C) {
     case 'samavihje': return <Samavihje c={c} />;
     case 'aalto': return <Aalto c={c} />;
     case 'kolme': return <Kolme c={c} />;
+    case 'saanto': return <Saanto c={c} />;
     default: return null;
   }
 }

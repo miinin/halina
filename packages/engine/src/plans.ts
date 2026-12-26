@@ -15,6 +15,7 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     id: 'uudet',
     sarja: 'uudet',
     plan: [
+      { mode: 'saanto', count: 2 },
       { mode: 'aalto', count: 2 },
       { mode: 'vakooja', count: 2 },
       { mode: 'puhelin', count: 1 },
@@ -39,6 +40,7 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     id: 'yhdessa',
     sarja: 'uudet',
     plan: [
+      { mode: 'saanto', count: 3 },
       { mode: 'samavihje', count: 6 },
       { mode: 'pommi', count: 3 },
       { mode: 'kolme', count: 9 },
@@ -127,6 +129,7 @@ export const DEFAULT_COUNTS: Record<ModeId, number> = {
   pommi: 3,
   aalto: 3,
   kolme: 9,
+  saanto: 3,
 };
 
 /**
@@ -139,7 +142,7 @@ export const PITUUDET: Record<ModeId, [number, number, number]> = {
   vakooja: [1, 3, 6], potypuhe: [2, 3, 5], puhelin: [1, 2, 3], peitesanat: [1, 2, 3], samavihje: [3, 6, 9], ihmissusi: [1, 2, 3], pommi: [1, 3, 6],
   // Kolmessa kierroksessa luku on sanojen määrä: samat sanat pelataan aina kolmesti
   // Samalla aallolla vähintään kaksi kierrosta: ensimmäisellä tauolla ollut pääsee varmasti pelaamaan
-  aalto: [2, 3, 5], kolme: [6, 9, 12],
+  aalto: [2, 3, 5], kolme: [6, 9, 12], saanto: [2, 3, 6],
 };
 
 /** Arvonnassa ovat leirien kisat: niistä kertyy yhteinen tilanne koko illalle. */

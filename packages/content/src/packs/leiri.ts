@@ -1,7 +1,7 @@
 import * as L from './leiri-lisaa.ts';
 import * as M from './oma.ts';
 import * as U from './uudet.ts';
-import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, PaikkaItem, PotyItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
+import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, PaikkaItem, PotyItem, SaantoItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
 
 /**
  * Leiripelien sisältö. Ympärivuotinen; `teema: 'joulu'` on mukana vain, kun jouluteema on päällä.
@@ -173,6 +173,8 @@ const OMA = (() => {
 
 const potyt = (etu: string, r: string) => rivit(etu, r, ([prompt, truth, talon], id): PotyItem => ({ id, prompt, truth, talon: talon.split(';') }));
 
+const saannot = (etu: string, r: string) => rivit(etu, r, ([laji, pic, text], id): SaantoItem => ({ id, laji: laji as SaantoItem['laji'], pic, text }));
+
 /** Sanapelien sanat: omat rivit, tavarat ja Suurennuslasin kuvat. Jokainen sana ja kuva on listassa kerran. */
 const sana = ({ e, n }: Kuva): SanaItem => ({ id: tunnus('s', n), text: n, pic: e });
 function eriSanat(lista: SanaItem[]): SanaItem[] {
@@ -197,6 +199,7 @@ export const leiriPerus: LeiriContent = {
   sanat: SANAT,
   paikat: PAIKAT,
   poty: [...potyt('q', U.POTY_RIVIT), ...omaPaketti(potyt('miq', U.POTY_OMA))],
+  saannot: [...saannot('o', U.SAANNOT_RIVIT), ...omaPaketti(saannot('mio', U.SAANNOT_OMA))],
   eniten: [...LISAA.eniten, ...OMA.eniten],
   mittari: [...LISAA.mittari, ...OMA.mittari],
   visa: [...VISA, ...LISAA.visa, ...OMA.visa],

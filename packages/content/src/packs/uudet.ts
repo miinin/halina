@@ -1,5 +1,5 @@
 /**
- * Joulukuun 2026 uusien pelien sisältö riveinä: Vakooja mökissä, Pötypuhetta ja sanapelit
+ * Joulukuun 2026 uusien pelien sisältö riveinä: Vakooja mökissä, Pötypuhetta, Salainen sääntö ja sanapelit
  * (Peitesanat, Sama vihje, Kolme kierrosta). Säännöt ovat samat kuin tiedostossa leiri-lisaa.ts.
  * Rikkinäisen puhelimen aiheet ovat tiedostoissa leiri-lisaa.ts ja oma.ts (PIIRRA_RIVIT).
  */
@@ -251,4 +251,102 @@ Montako silmää mehiläisellä on?|Viisi|Kaksi;Kahdeksan;Sata
 *Mitä Ukrainassa ripustetaan kuuseen tuomaan onnea?|Hämähäkinseittejä|Perunoita;Villasukkia;Sieniä
 *Millä Venezuelan Caracasissa mennään jouluaamuna kirkkoon?|Rullaluistimilla|Aasilla;Köysiradalla;Takaperin
 *Mitä Norjassa piilotetaan jouluaattona noidilta?|Luudat|Kattilat;Sukset;Villasukat
+`;
+
+/**
+ * Salainen sääntö: laji | kuva | sääntö. Lajit: liike ja aani (lapsikin huomaa ne), sana ja sisalto.
+ * Sääntöä pitää voida noudattaa missä tahansa vastauksessa, ja viisivuotiaankin pitää osata se. Säännöt eivät saa
+ * mennä päällekkäin: arvaajan vaihtoehdoissa voi olla mikä tahansa muu sääntö. Enintään 45 merkkiä.
+ */
+export const SAANNOT_RIVIT = `
+liike|nose-front|Koske nenääsi, kun vastaat
+liike|human-ear|Koske korvaasi, kun vastaat
+liike|beard|Silitä leukaasi, kun vastaat
+liike|comb|Haro hiuksiasi, kun vastaat
+liike|think|Kallista pääsi vinoon, kun vastaat
+liike|hand|Viittaa ennen kuin vastaat
+liike|high-five|Lyö kädet yhteen ennen kuin vastaat
+liike|heart-organ|Pidä kättä sydämellä, kun vastaat
+liike|muscle-up|Näytä hauista, kun vastaat
+liike|footprint|Tömistä jalkaa ennen kuin vastaat
+liike|sleepy|Pidä silmät kiinni, kun vastaat
+liike|light-bulb|Katso kattoon, kun vastaat
+liike|converse-shoe|Katso lattiaan, kun vastaat
+liike|pointing|Osoita kysyjää, kun vastaat
+liike|armchair|Nouse seisomaan, kun vastaat
+liike|hearts|Lähetä lentosuukko, kun olet vastannut
+liike|stomach|Taputa vatsaasi, kun vastaat
+liike|police-badge|Tee kunniaa ennen kuin vastaat
+liike|pillow|Haukottele ennen kuin vastaat
+liike|winter-gloves|Vilkuta ennen kuin vastaat
+liike|tree-swing|Keinu puolelta toiselle, kun vastaat
+liike|eye-target|Iske silmää, kun olet vastannut
+liike|lips|Näytä kieltä, kun olet vastannut
+liike|binoculars|Tee käsillä kiikarit, kun vastaat
+aani|mouse|Kuiskaa vastauksesi
+aani|megaphone|Vastaa todella kovalla äänellä
+aani|snail|Puhu todella hitaasti
+aani|race-car|Puhu todella nopeasti
+aani|love-song|Laula vastauksesi
+aani|bear-face|Puhu hyvin matalalla äänellä
+aani|hummingbird|Puhu hyvin korkealla äänellä
+aani|vintage-robot|Puhu kuin robotti
+aani|party-popper|Naura ennen kuin vastaat
+aani|balloons|Huokaise syvään ennen kuin vastaat
+aani|cat|Naukaise vastauksen lopuksi
+aani|cow|Ammu kuin lehmä ennen kuin vastaat
+aani|sitting-dog|Haukahda ennen kuin vastaat
+aani|pig|Röhkäise kuin possu ennen kuin vastaat
+aani|recycle|Sano vastauksesi kahteen kertaan
+aani|musical-notes|Hyräile hetki ennen kuin vastaat
+aani|pirate-captain|Puhu kuin merirosvo
+aani|baby-face|Puhu kuin vauva
+aani|water-drop|Vastaa itkuisella äänellä
+aani|werewolf|Vastaa vihaisella äänellä
+aani|ghost|Puhu kuin kummitus
+aani|hourglass|Ole hetki hiljaa ennen kuin vastaat
+aani|medical-thermometer|Yski ennen kuin vastaat
+aani|rooster|Kiekaise ennen kuin vastaat
+sana|palette|Mainitse vastauksessa jokin väri
+sana|paw|Mainitse vastauksessa jokin eläin
+sana|fork-knife-spoon|Mainitse vastauksessa jokin ruoka
+sana|abacus|Mainitse vastauksessa jokin numero
+sana|t-shirt|Mainitse vastauksessa jokin vaate
+sana|conversation|Sano vastauksessa kysyjän nimi
+sana|mirror-mirror|Sano vastauksessa oma nimesi
+sana|present|Sano vastauksen lopuksi kiitos
+sana|crystal-ball|Aloita vastaus sanalla ehkä
+sana|wooden-chair|Aloita vastaus sanoilla no niin
+sana|dice-six-faces-five|Vastaa vain yhdellä sanalla
+sana|raining|Mainitse vastauksessa jokin sää
+sana|car-wheel|Mainitse vastauksessa jokin kulkuneuvo
+sana|family-house|Mainitse vastauksessa joku sukulainen
+sana|world|Mainitse vastauksessa jokin maa
+sana|sofa|Mainitse vastauksessa jokin huonekalu
+sana|tooth|Mainitse vastauksessa jokin ruumiinosa
+sana|hot-surface|Sano vastauksessa sana sauna
+sana|calendar|Mainitse vastauksessa jokin viikonpäivä
+sana|key|Sano vastauksessa sana salaisuus
+sana|rose|Kutsu kysyjää kullaksi
+sana|clown|Sano vastauksessa sana hupsista
+sisalto|puppet|Valehtele jokaisessa vastauksessa
+sisalto|talk|Kysy vastauksen lopuksi: entä sinä?
+sisalto|laurels|Kehu kysyjää joka vastauksessa
+sisalto|wooden-door|Vastaa ihan eri asiasta kuin kysyttiin
+sisalto|medicine-pills|Valita jostain joka vastauksessa
+sisalto|crown|Kehu itseäsi joka vastauksessa
+sisalto|giant|Liioittele kaikkea valtavasti
+sisalto|sound-waves|Pyydä aina toistamaan kysymys
+sisalto|sherlock-holmes|Epäile kysyjää jostakin
+sisalto|astronaut-helmet|Vastaa kuin olisit avaruudessa
+sisalto|shield|Vastaa kuin olisit supersankari
+sisalto|party-hat|Innostu valtavasti joka kysymyksestä
+sisalto|spider-alt|Pelästy joka kysymystä
+sisalto|stopwatch|Vastaa kuin sinulla olisi kova kiire
+sisalto|snowflake-1|Vastaa kuin palelisit kovasti
+sisalto|shaking-hands|Pyydä anteeksi ennen kuin vastaat
+sisalto|wood-frame|Vastaa vieressäsi istuvan puolesta
+sisalto|king|Vastaa kuin olisit kuningas tai kuningatar
+sisalto|treasure-map|Vastaa kuin olisit eksyksissä
+sisalto|cooking-pot|Vastaa kuin sinulla olisi kova nälkä
 `;

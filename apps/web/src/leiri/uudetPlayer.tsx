@@ -4,7 +4,7 @@ import { onLapsi, POMMI_VARIT, type Moduuli, type Sivu } from '@halina/engine';
 import { speak } from '../lib/speech.ts';
 import { Ikoni, Nappi, Nousu, Piirros, Piirtoalusta } from './osat.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
-import { Iso, Kehote, Kuuntele, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
+import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
 
 /** Vaiheet, joissa lähetetty vastaus on välitieto tai lopullinen: "voitte vielä vaihtaa" ei pidä paikkaansa. */
@@ -42,6 +42,9 @@ const KYSYMYKSIA = [
   'Kuinka usein käyt täällä?', 'Mitä ottaisit tänne mukaan?', 'Voiko täällä juosta?', 'Tulisitko tänne lapsen kanssa?', 'Mihin aikaan täällä on eniten väkeä?', 'Maksaako tänne tulo jotain?',
 ];
 
+/** Vakoojan oma kortti: koko ruudun kuva kuten muillakin, joten vakoojaa ei tunnista vilkaisemalla. */
+const VAKOOJAN_KUVA: Paikka = { id: 'vakooja', nimi: 'Sinä olet vakooja!', pic: 'spy' };
+
 /** Koko ruudun kuva: paikka näkyy kokonaisena reunasta reunaan. Napautus sulkee. */
 function Kuvaruutu({ p, onClose, children }: { p?: Paikka; onClose: () => void; children?: ReactNode }) {
   return (
@@ -78,8 +81,9 @@ function Vakooja({ c }: { c: LeiriCtx }) {
   const [auki, setAuki] = useState<Paikka | 'oma' | null>(null);
   // oma kuva haetaan jo valmiiksi, jotta se näkyy heti, kun kortin avaa
   useEffect(() => {
-    if (secret?.paikka) haeKuva(String(secret.paikka));
-  }, [secret?.paikka]);
+    if (secret?.vakooja) haeKuva(VAKOOJAN_KUVA.id);
+    else if (secret?.paikka) haeKuva(String(secret.paikka));
+  }, [secret?.paikka, secret?.vakooja]);
   const sulje = () => setAuki(null);
   // jokaisella laitteella on eri kysymykset, ja ne pysyvät samoina koko kierroksen
   const siemen = [...c.uid].reduce((a, x) => a + x.charCodeAt(0), v.index * 5);
@@ -122,9 +126,8 @@ function Vakooja({ c }: { c: LeiriCtx }) {
     </button>
   );
   const ruutu = auki === 'oma' ? (
-    <Kuvaruutu p={secret?.vakooja ? undefined : oma} onClose={sulje}>
-      {secret?.vakooja && <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center"><Ikoni n="spy" className="h-44 w-44 text-accent" /><span className="text-3xl font-extrabold">Sinä olet vakooja!</span><span className="text-lg">Muut tietävät paikan. Esitä, että tiedät sinäkin, ja päättele se.</span></div>}
-      <p className="varjo px-4 text-center text-lg font-extrabold">{secret?.vakooja ? 'Pidä se salassa.' : 'Älä sano paikkaa ääneen.'} <span className="font-semibold text-white/85">Piilota napauttamalla.</span></p>
+    <Kuvaruutu p={secret?.vakooja ? VAKOOJAN_KUVA : oma} onClose={sulje}>
+      <p className="varjo px-4 text-center text-lg leading-tight font-extrabold">{secret?.vakooja ? 'Sinä olet vakooja! Päättele, missä muut ovat.' : 'Älä sano paikkaa ääneen.'} <span className="font-semibold text-white/85">Piilota napauttamalla.</span></p>
     </Kuvaruutu>
   ) : auki ? <Kuvaruutu p={auki} onClose={sulje} /> : null;
   if (v.kind === 'l-vakooja-ask')
@@ -508,6 +511,64 @@ function Kolme({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   return secret ? <Selitys c={c} sanat={secret.sanat} lapsi={lapsi} /> : null;
 }
 
+// ---------- salainen sääntö ----------
+
+const KYSY_MITA_VAIN = [
+  'Mitä söit aamulla?', 'Mikä on lempivärisi?', 'Mitä teit eilen?', 'Minne haluaisit matkustaa?', 'Mitä pelkäät?', 'Mikä on paras herkku?',
+  'Mitä tekisit miljoonalla eurolla?', 'Kuka täällä on hauskin?', 'Mikä eläin olisit?', 'Mitä teet huomenna?', 'Millainen sää tänään on?', 'Mitä toivot lahjaksi?',
+];
+
+function Saanto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
+  const { view: v, secret } = c;
+  const arvaaja = c.players[v.arvaaja]?.name;
+  if (v.arvaaja === c.uid) {
+    if (v.kind === 'l-saanto-read') return <Iso><Merkki n="think" />Sinä arvaat!<Pieni>Muut lukevat nyt salaisen sääntönsä. Älä katso heidän puhelimiaan.</Pieni></Iso>;
+    if (v.kind === 'l-saanto-ask') {
+      const siemen = [...c.uid].reduce((a, x) => a + x.charCodeAt(0), v.index * 3);
+      const kysymykset = [0, 4, 8].map((k) => KYSY_MITA_VAIN[(siemen + k) % KYSY_MITA_VAIN.length]);
+      return (
+        <>
+          <Kehote>Kysy muilta mitä vain ja tarkkaile, miten he vastaavat</Kehote>
+          <div className="flex flex-1 flex-col justify-center gap-2 rounded-2xl bg-black/30 p-4 matala:p-3">
+            <span className="text-sm font-bold text-white/75">Kysy esimerkiksi</span>
+            {kysymykset.map((k) => <span key={k} className="text-xl leading-tight font-semibold matala:text-lg">{k}</span>)}
+          </div>
+          {lapsi && <Kuuntele text={`Kysy muilta esimerkiksi näin. ${kysymykset.join(' ')}`} />}
+          <Vihje>Kysy ainakin kolmelta. Kaikilla on sama sääntö.</Vihje>
+          <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Haluan arvata</Nappi>
+        </>
+      );
+    }
+    const o = v.options as { text: string; pic: string }[];
+    return (
+      <>
+        <Kehote>Mikä on salainen sääntö?</Kehote>
+        {lapsi && <Kuuntele text={`Mikä on salainen sääntö? ${o.map((x) => x.text).join('. ')}.`} />}
+        {lapsi ? <Kuvanapit c={c} options={o.map((x) => x.text)} pics={o.map((x) => x.pic)} /> : (
+          // kahdeksan vaihtoehtoa mahtuu ruudulle ilman vieritystä
+          <div className="flex flex-col gap-2 matala:gap-1.5">
+            {o.map((x, i) => <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="!min-h-13 !justify-start !py-1 text-left !text-base matala:!min-h-11"><Ikoni n={x.pic} className="h-9 w-9 shrink-0 matala:h-7 matala:w-7" /><span className="leading-tight">{x.text}</span></Nappi>)}
+          </div>
+        )}
+      </>
+    );
+  }
+  if (!secret) return <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
+  const luku = v.kind === 'l-saanto-read';
+  return (
+    <>
+      <Kehote>{luku ? `Salainen sääntö: ${arvaaja} yrittää arvata sen` : v.kind === 'l-saanto-ask' ? `Vastaa säännön mukaan, kun ${arvaaja} kysyy` : `${arvaaja} arvaa. Älkää auttako!`}</Kehote>
+      <Piilokortti nimi="sääntö">
+        <Ikoni n={secret.pic} className="h-24 w-24 matala:h-16 matala:w-16" />
+        <span className="text-2xl leading-tight font-extrabold text-balance">{secret.text}</span>
+      </Piilokortti>
+      <Vihje>{luku ? 'Kaikilla muilla on sama sääntö. Älkää sanoko sitä ääneen.' : 'Noudata sääntöä luontevasti: ei liian selvästi, mutta joka kerta.'}</Vihje>
+      {luku && lapsi && <Vihje>Jos et osaa vielä lukea, pyydä jotakuta kuiskaamaan. {arvaaja} ei saa kuulla!</Vihje>}
+      {luku && <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Luin, valmis</Nappi>}
+    </>
+  );
+}
+
 // ---------- valheet ja rikkinäinen puhelin ----------
 
 function Valhe({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
@@ -586,7 +647,7 @@ function Puhelin({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
 
 /** Yhteispelin kohdan tulos sanoina. */
 const yhteinen = (v: LeiriCtx['view']): string =>
-  v.kind === 'l-pommi-reveal' ? (v.purettu ? 'Pommi purettu!' : 'Pam!') : v.kind === 'l-samavihje-reveal' ? (v.oikein ? 'Oikein!' : `Sana oli ${v.text}`) : 'Kaikki kolme kierrosta pelattu!';
+  v.kind === 'l-pommi-reveal' ? (v.purettu ? 'Pommi purettu!' : 'Pam!') : v.kind === 'l-samavihje-reveal' ? (v.oikein ? 'Oikein!' : `Sana oli ${v.text}`) : v.kind === 'l-saanto-reveal' ? `${v.oikein ? 'Oikein!' : 'Ei osunut.'} Sääntö oli: ${v.text}` : 'Kaikki kolme kierrosta pelattu!';
 
 /** Joulukuun 2026 uusien pelien puhelinnäkymät. */
 export function UusiVaihe(c: LeiriCtx) {
@@ -597,7 +658,7 @@ export function UusiVaihe(c: LeiriCtx) {
     const sain = (c.view.saivat as Record<string, number>)[c.uid] ?? 0;
     return <Iso><div className={`font-display text-7xl font-black tabular-nums ${sain ? 'text-good' : 'text-white/50'}`}>+<Nousu n={sain} /></div>{sain ? 'Hienoa!' : 'Tällä kertaa ei pisteitä'}</Iso>;
   }
-  if (['pommi', 'samavihje', 'kolme'].includes(laji) && String(c.view.kind).endsWith('-reveal')) return <Iso><Merkki n={c.view.purettu === false || c.view.oikein === false ? 'shaking-hands' : 'party-popper'} />{yhteinen(c.view)}</Iso>;
+  if (['pommi', 'samavihje', 'kolme', 'saanto'].includes(laji) && String(c.view.kind).endsWith('-reveal')) return <Iso><Merkki n={c.view.purettu === false || c.view.oikein === false ? 'shaking-hands' : 'party-popper'} />{yhteinen(c.view)}</Iso>;
   switch (laji) {
     case 'valhe': return <Valhe c={c} lapsi={lapsi} />;
     case 'puhelin': return <Puhelin c={c} lapsi={lapsi} />;
@@ -608,6 +669,7 @@ export function UusiVaihe(c: LeiriCtx) {
     case 'samavihje': return <Samavihje c={c} lapsi={lapsi} />;
     case 'aalto': return <Aalto c={c} lapsi={lapsi} />;
     case 'kolme': return <Kolme c={c} lapsi={lapsi} />;
+    case 'saanto': return <Saanto c={c} lapsi={lapsi} />;
     default: return <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
   }
 }

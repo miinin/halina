@@ -1,9 +1,10 @@
 """Pienentää Vakoojan paikkojen kuvat: vakooja/<tunnus>.jpeg -> apps/web/src/assets/paikat/<tunnus>.webp
 
-Käyttö: python apps/web/scripts/paikat.py   (tarvitsee Pillow-kirjaston)
+Käyttö: python apps/web/scripts/paikat.py [tunnus ...]   (tarvitsee Pillow-kirjaston; ilman tunnuksia kaikki kuvat)
 Tunnukset ja ohje: apps/web/src/assets/paikat/LUEMINUT.md
 """
 import re
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
@@ -12,6 +13,9 @@ JUURI = Path(__file__).resolve().parents[3]
 ULOS = JUURI / 'apps/web/src/assets/paikat'
 RIVIT = (JUURI / 'packages/content/src/packs/uudet.ts').read_text(encoding='utf-8').split('PAIKAT_RIVIT = `')[1].split('`;')[0]
 TUNNUKSET = [r.split('|')[0] for r in RIVIT.strip().splitlines()]
+# vakoojan oma kortti ei ole paikka, mutta kuva tehdään samalla tavalla
+TUNNUKSET.append('vakooja')
+VAIN = set(sys.argv[1:])
 
 
 # Kylteistä poistettavat sanat: alue osuuksina kuvasta (vasen, ylä, oikea, ala). Alue täytetään kyltin omalla värillä.
@@ -57,6 +61,8 @@ for f in sorted((JUURI / 'vakooja').iterdir()):
     t = tunnus(f.stem)
     if t not in TUNNUKSET:
         print('TUNTEMATON NIMI, ohitettiin:', f.name)
+        continue
+    if VAIN and t not in VAIN:
         continue
     k = Image.open(f).convert('RGB')
     if t in REUNUS:

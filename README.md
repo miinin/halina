@@ -9,7 +9,7 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 *Uudet pelit* (ei leiripisteitä: jokainen kerää omat pisteensä, tai tulos on kaikkien yhteinen)
 
 - Huijaa ja paljasta: Vakooja mökissä, Mökin ihmissusi (vähintään 6 laitetta) ja Pötypuhetta
-- Kaikki samalla puolella: Pommi saunassa, Sama vihje ja Kolme kierrosta
+- Kaikki samalla puolella: Salainen sääntö, Pommi saunassa, Sama vihje ja Kolme kierrosta
 - Sanoja ja piirroksia: Rikkinäinen puhelin, Samalla aallolla (aina pareittain; parittomalla määrällä yksi vuorollaan tauolla) ja Peitesanat (leirit muodostavat kaksi puolta)
 
 *Leirien kisat* (leirit keräävät yhteisiä pisteitä)
@@ -48,12 +48,12 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - Peli jakaa leirit (`apps/web/src/lib/joukkueet.ts`): lapset omaansa ja aikuiset suunnilleen yhtä suuriin. Käsin tehty siirto lukitsee jaon, ja myöhässä tulleet sijoitetaan sopivaan leiriin. *Jaa leirit uudelleen* arpoo uuden jaon.
 - Vastausvaihe päättyy, kun kaikki ovat vastanneet. Muuten peli etenee isännän **Jatka**-napista, välilyönnistä tai oikeasta nuolesta.
 - Iso näyttö lukee tekstit ääneen, jos selaimessa on suomenkielinen ääni (Windowsissa varmin on Edge). Lasten laitteissa on lisäksi **Kuuntele**-nappi.
-- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts`, `leiri-lisaa.ts` ja `uudet.ts` (sanapelit, Vakoojan paikat ja Pötypuhe) (yksi rivi = yksi tehtävä). Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.
+- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts`, `leiri-lisaa.ts` ja `uudet.ts` (sanapelit, Vakoojan paikat, Pötypuhe ja Salaisen säännön säännöt) (yksi rivi = yksi tehtävä). Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.
 - Samalla laitteella voi pelata kaksi: nimi "Anni+Eetu" näkyy Kuka meistä? -pelissä kahtena henkilönä.
 - Joulutehtävät (`teema: 'joulu'`) ovat mukana vain, kun jouluteema valitaan aulassa.
 - Repo on julkinen: perheen nimiä tai tarinoita ei kirjoiteta siihen.
 - Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx`.
-- Vakoojan paikkojen kuvat laitetaan kansioon `apps/web/src/assets/paikat`. Alkuperäiset pienennetään komennolla `python apps/web/scripts/paikat.py`. Tiedostonimet ja ohje: [LUEMINUT.md](apps/web/src/assets/paikat/LUEMINUT.md). Puuttuvan kuvan tilalla näkyy siluetti.
+- Vakoojan paikkojen ja vakoojan oman kortin kuvat laitetaan kansioon `apps/web/src/assets/paikat`. Alkuperäiset pienennetään komennolla `python apps/web/scripts/paikat.py`. Tiedostonimet ja ohje: [LUEMINUT.md](apps/web/src/assets/paikat/LUEMINUT.md). Puuttuvan kuvan tilalla näkyy siluetti.
 - Karttadata (`packages/content/src/maps.json`) on tehty Natural Earthin vapaasta aineistosta (world-atlas 2.0.2).
 - Kaikkia pelejä voi kokeilla yhdellä koneella osoitteessa /kokeile. Sama näkymä on myös erillisenä tiedostona: `npm run build:demo` → `apps/web/dist-demo/halina-demo.html`.
 - Lähimmäs-pelin luvut ovat arvioitavia (korkeuksia, painoja, matkoja), eivät ulkoa opeteltavia faktoja.

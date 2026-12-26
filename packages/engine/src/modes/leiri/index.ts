@@ -7,4 +7,5 @@ export { potypuhe, liianLahella } from './valheet.ts';
 export { puhelin, PUHELIN_MAX, type Linkki } from './puhelin.ts';
 export { vakooja, ihmissusi, susia, PAIKKOJA, type Rooli } from './salaiset.ts';
 export { paljastaa, aaltoParit, peitesanat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
+export { saanto, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA } from './saanto.ts';
 export { pommi, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, ratkaisu, type Moduuli, type Sivu } from './pommi.ts';

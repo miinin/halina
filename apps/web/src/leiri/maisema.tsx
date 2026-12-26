@@ -41,6 +41,7 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   pommi: { taivas: ['#1d0f10', '#8e2f20', '#ffa04d'], valo: '#ffe0a0', x: 340, y: 420, tumma: '#170a0a', piirre: 'jarvi', merkki: 'time-bomb' },
   aalto: { taivas: ['#0b2d4a', '#3a86a8', '#cfeedd'], valo: '#f8fff0', x: 900, y: 400, tumma: '#08202f', piirre: 'jarvi', merkki: 'sound-waves' },
   kolme: { taivas: ['#2b3a1c', '#96963c', '#ffdf90'], valo: '#fff8d2', x: 620, y: 400, tumma: '#18210f', vuoret: true, piirre: 'linnut', merkki: 'card-pick' },
+  saanto: { taivas: ['#10303a', '#5a8f7a', '#ffc98f'], valo: '#fff3d0', x: 330, y: 400, tumma: '#0a2028', vuoret: true, piirre: 'tulikarpaset', merkki: 'secret-book' },
 };
 
 // ---------- piirtäminen ----------

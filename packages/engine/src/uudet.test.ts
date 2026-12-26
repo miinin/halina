@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
-  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, onYhteispeli, sarjanPelit, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, samaSana, susia, validateInput,
+  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, onYhteispeli, sarjanPelit, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA, samaSana, susia, validateInput,
   type GameState, type Level, type RoundContext,
 } from './index.ts';
 import { asti, laita, loppuun, pack, pelaajat, peli } from './testiapu.ts';
@@ -387,6 +387,55 @@ describe('Kolme kierrosta', () => {
   });
 });
 
+describe('Salainen sääntö', () => {
+  const alku = (seed = 1) => asti(peli([{ mode: 'saanto', count: 1 }], seed), 'l-saanto-read');
+  it('kaikki muut näkevät saman säännön, eikä se vuoda televisioon tai arvaajalle ennen loppua', () => {
+    let g = alku();
+    const { arvaaja, saanto } = tila(g);
+    for (const kind of ['read', 'ask', 'guess']) {
+      expect(nakyma(g).kind).toBe(`l-saanto-${kind}`);
+      expect(Object.keys(g.phase!.secrets!).sort()).toEqual(Object.keys(g.players).filter((u) => u !== arvaaja).sort());
+      for (const x of Object.values(g.phase!.secrets!)) expect(x.text).toBe(saanto.text);
+      if (kind !== 'guess') expect(julkinen(g)).not.toContain(saanto.text);
+      else expect(nakyma(g)).not.toHaveProperty('text');
+      expect(expectedResponders(g).includes(arvaaja)).toBe(kind !== 'read');
+      g = laita(g, () => (kind === 'guess' ? tila(g).correct : true));
+    }
+    expect(nakyma(g)).toMatchObject({ kind: 'l-saanto-reveal', text: saanto.text, oikein: true, yhteensa: 1 });
+    expect(nakyma(advance(g))).toMatchObject({ kind: 'podium', yhteiset: [{ mode: 'saanto', n: 1, max: 1 }] });
+  });
+
+  it('väärä ja puuttuva arvaus eivät tuo osumaa', () => {
+    const g = asti(alku(), 'l-saanto-guess');
+    expect(nakyma(laita(g, () => (tila(g).correct + 1) % nakyma(g).options.length))).toMatchObject({ oikein: false, yhteensa: 0 });
+    expect(nakyma(advance(g))).toMatchObject({ oikein: false, arvaus: '' });
+    expect(validateInput(g, tila(g).arvaaja, 99).ok).toBe(false);
+  });
+
+  it('lapsi saa helpon säännön ja neljä eri lajin vaihtoehtoa, aikuinen kahdeksan', () => {
+    const nahty = new Set<string>();
+    for (let seed = 1; seed < 25; seed++) {
+      const g = alku(seed);
+      const { arvaaja, options, correct, saanto } = tila(g);
+      const lapsi = leirinOf(arvaaja) === 'lapset';
+      nahty.add(arvaaja);
+      expect(options).toHaveLength(lapsi ? SAANTO_LAPSELLE : SAANTO_VAIHTOEHTOJA);
+      expect(new Set(options.map((x: any) => x.text)).size).toBe(options.length);
+      expect(options[correct].text).toBe(saanto.text);
+      if (lapsi) expect(['liike', 'aani']).toContain(saanto.laji);
+    }
+    // aloittava arvaaja arvotaan
+    expect(nahty.size).toBeGreaterThan(3);
+  });
+
+  it('arvaaja vaihtuu joka kierroksella, eikä sääntö toistu', () => {
+    const { nahty } = loppuun(peli([{ mode: 'saanto', count: 6 }], 4));
+    const luvut = nahty.filter((x) => x.phase!.view.kind === 'l-saanto-read');
+    expect(new Set(luvut.map((x) => tila(x).arvaaja)).size).toBe(6);
+    expect(new Set(luvut.map((x) => tila(x).saanto.id)).size).toBe(6);
+  });
+});
+
 it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paitsi Peitesanoissa)', () => {
   for (const mode of sarjanPelit('uudet')) {
     const { g } = loppuun(peli([{ mode, count: 1 }]));
@@ -400,7 +449,7 @@ it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paits
 
 it('yhden hengen leirit: uudet pelit toimivat kahdella ja kolmella laitteella', () => {
   for (const l of [[1, 1, 0], [1, 1, 1], [3, 0, 1]]) {
-    for (const mode of ['vakooja', 'potypuhe', 'puhelin', 'peitesanat', 'samavihje', 'pommi', 'aalto', 'kolme'] as const) {
+    for (const mode of ['vakooja', 'potypuhe', 'puhelin', 'peitesanat', 'samavihje', 'pommi', 'aalto', 'kolme', 'saanto'] as const) {
       for (let seed = 1; seed < 5; seed++) expect(loppuun(createGame({ seed, plan: [{ mode, count: 2 }], pack, players: pelaajat(l) })).g.stage, `${mode} ${l}`).toBe('podium');
     }
   }
