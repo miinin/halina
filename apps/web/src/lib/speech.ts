@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { puheeksi } from './puheteksti.ts';
 import { AUTOMAATTI, isMuted } from './sound.ts';
 
 /**
@@ -9,7 +10,8 @@ const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? win
 
 export function finnishVoice(): SpeechSynthesisVoice | null {
   const all = synth?.getVoices() ?? [];
-  const fi = all.filter((v) => v.lang.toLowerCase().startsWith('fi'));
+  // vain suomi: pelkkä alku "fi" osuisi myös filipinoon (fil-PH)
+  const fi = all.filter((v) => /^fi([-_]|$)/i.test(v.lang));
   return fi.find((v) => /natural|online|premium|enhanced/i.test(v.name)) ?? fi[0] ?? null;
 }
 // Chrome lataa äänet vasta pyydettäessä
@@ -77,8 +79,6 @@ export function useOhjeet(): boolean {
   return useSyncExternalStore(kuunteleePuhe, ohjeetOn);
 }
 
-const siisti = (s: string) => s.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/[”"]/g, '').replace(/–/g, ', ').replace(/\+/g, ' ja ');
-
 let viimeisin = 0;
 /** teksti, jonka selain esti: luetaan, kun lupa tulee */
 let estetty: { text: string; at: number; tapa: Puhetapa } | null = null;
@@ -97,7 +97,7 @@ export function speak(text: string | undefined, force = false, tapa: Puhetapa = 
   }
   // turha keskeytys voi Chromessa hukata myös uuden tekstin
   if (synth.speaking || synth.pending) synth.cancel();
-  const u = new SpeechSynthesisUtterance(siisti(text));
+  const u = new SpeechSynthesisUtterance(puheeksi(text));
   u.voice = voice;
   u.lang = voice.lang;
   u.rate = tapa === 'kertoja' ? 0.82 : 0.95;

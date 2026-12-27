@@ -122,7 +122,7 @@ const omaKysymys = (ctx: RoundContext, q: Tasokysymys, uid: Uid) => q[lapsena(ct
 /** Kysymys luetaan vain niille, jotka ovat mukana. */
 const puhu = (ctx: RoundContext, q: Tasokysymys) => {
   const uids = Object.keys(ctx.players);
-  const lapsille = uids.some((u) => lapsena(ctx, u)) ? `Lapset: ${q.kids.prompt} ${q.kids.options.join(', ')}.` : '';
+  const lapsille = uids.some((u) => lapsena(ctx, u)) ? `Lapset: ${q.kids.prompt} ${q.kids.options.slice(0, -1).join(', ')} vai ${q.kids.options.at(-1)}?` : '';
   const aikuisille = uids.some((u) => !lapsena(ctx, u)) ? `Aikuiset: ${q.adults.prompt}` : '';
   return [lapsille, aikuisille].filter(Boolean).join(' ');
 };
