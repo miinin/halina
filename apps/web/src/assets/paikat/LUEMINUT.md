@@ -11,6 +11,7 @@ Peli käyttää tämän kansion kuvia. Puuttuvan kuvan tilalla näkyy siluetti, 
 - Muoto: pystykuva 3:4
 - Kuva näkyy pelissä kokonaan, joten paikan nimi luetaan kuvaan piirretystä kyltistä. Skripti poistaa vain valkoisen reunuksen.
 - Kyltin ylimääräisen sanan voi peittää lisäämällä sen alueen skriptin `PEITA`-taulukkoon.
+- Kyltissä ei ole pikkukuvia nimen vieressä. Jos uudessa kuvassa on, lisää niiden alueet skriptin `PIKKUKUVAT`-taulukkoon.
 - Repo on julkinen: käytä vain kuvia, jotka saa julkaista
 
 | Tiedosto | Paikka |
