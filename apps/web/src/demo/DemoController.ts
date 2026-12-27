@@ -162,7 +162,7 @@ export class DemoController implements HostLike {
       // ilman aikarajaa botit miettivät hetken, jotta ihminen ehtii ottaa laitteen itselleen
       const kind = phase.view.kind;
       // pommissa ja Kolmessa kierroksessa botti vastaa muutamassa sekunnissa: aikaraja on ihmisille
-      const delay = kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? 12_000 + Math.random() * 2000 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
+      const delay = (key as { yhdessa?: boolean } | null)?.yhdessa ? 5000 + Math.random() * 700 : kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? 12_000 + Math.random() * 2000 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
       this.bottiVastaa(p.uid, step, key, delay);
     }
   }
@@ -177,6 +177,13 @@ export class DemoController implements HostLike {
       }
       const me = this.game.players[uid];
       if (!me || this.ohjattu.has(uid) || this.inputs[uid]) return;
+      // Pommin yhteiset tehtävät: botti odottaa vuoroaan ja painaa yhtä aikaa vasta ihmisen jälkeen
+      const { jono, yhdessa } = (key ?? {}) as { jono?: Uid[]; yhdessa?: boolean };
+      const edella = jono ? jono.slice(0, jono.indexOf(uid)) : yhdessa ? Object.keys(this.game.players).filter((u) => !u.startsWith('bot') || this.ohjattu.has(u)) : [];
+      if (edella.some((u) => this.game!.players[u] && inAudience(phase.audience, this.game!.players[u]) && !this.inputs[u])) {
+        this.timers.push(setTimeout(fire, 200 + Math.random() * 400));
+        return;
+      }
       this.input(uid, botAnswer(phase.input, phase.view, uid, me.score, key, this.accuracy));
     };
     this.timers.push(setTimeout(fire, delay));
@@ -187,7 +194,8 @@ export class DemoController implements HostLike {
     const g = this.game;
     if (!g?.phase?.input) return;
     const key = answerKey(g);
-    for (const p of Object.values(g.players)) {
+    const jono = (key as { jono?: Uid[] } | null)?.jono ?? [];
+    for (const p of Object.values(g.players).sort((a, b) => jono.indexOf(a.uid) - jono.indexOf(b.uid))) {
       if (inAudience(g.phase.audience, p) && !this.inputs[p.uid]) this.input(p.uid, botAnswer(g.phase.input, g.phase.view, p.uid, p.score, key, this.accuracy));
     }
   }

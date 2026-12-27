@@ -1,7 +1,12 @@
 import { type ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { Kuvakortti, Ohje, Otsikko, Pilleri, Tehtava, type C } from './palikat.tsx';
-import { Ikoni, Laite, Piirros } from './osat.tsx';
+import { motion } from 'motion/react';
+import { kolmeArvatut } from '@halina/engine';
+import { useAnimaatiot, useAskelet } from '../lib/animaatiot.ts';
+import { t } from '../i18n/fi.ts';
+import { Kuvakortti, Nimi, Ohje, Otsikko, Pilleri, Rasti, Tehtava, Vastaus, type C } from './palikat.tsx';
+import { Ikoni, Laite } from './osat.tsx';
+import { Piirros } from './piirto.tsx';
+import { Pommi } from './pommiStage.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
 import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
 
@@ -10,13 +15,13 @@ import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
 const nousu = (i: number, askel = 0.06) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * askel, duration: 0.35 } });
 
 /** Laitteiden nimilaput. */
-function Laput({ uids, c, tyhja = 'ei kukaan', pieni = false }: { uids: string[]; c: C; tyhja?: string; pieni?: boolean }) {
+export function Laput({ uids, c, tyhja = 'ei kukaan', pieni = false }: { uids: string[]; c: C; tyhja?: string; pieni?: boolean }) {
   if (!uids.length) return <span className="text-white/75">{tyhja}</span>;
-  return <span className={`inline-flex flex-wrap items-center justify-center gap-1.5 ${pieni ? '[&>span]:!px-2.5 [&>span]:!py-0.5 [&>span]:!text-sm' : ''}`}>{uids.map((u) => <Laite key={u} p={c.g.players[u]} leirit={c.leirit} />)}</span>;
+  return <span className={`inline-flex flex-wrap items-center justify-center gap-1.5 ${pieni ? '[&>span]:!px-2.5 [&>span]:!py-0.5 [&>span]:!text-base @3xl:[&>span]:!text-xl' : ''}`}>{uids.map((u) => <Laite key={u} p={c.g.players[u]} leirit={c.leirit} />)}</span>;
 }
 
 /** Jäljellä oleva aika isona: minuutit ja sekunnit. */
-function Kello({ c, iso = false }: { c: C; iso?: boolean }) {
+export function Kello({ c, iso = false }: { c: C; iso?: boolean }) {
   const s = Math.max(0, Math.ceil(((c.aika?.kesto ?? 0) - (c.aika?.kulunut ?? 0)) / 1000));
   return (
     <div role="timer" className={`varjo font-display font-extrabold tabular-nums ${iso ? 'text-6xl @3xl:text-[8.5rem]' : 'text-5xl @3xl:text-8xl'} leading-none ${s <= 10 ? 'text-accent2' : ''}`}>
@@ -25,24 +30,31 @@ function Kello({ c, iso = false }: { c: C; iso?: boolean }) {
   );
 }
 
+/** Paljastus kolmessa nopeassa askeleessa: kuka valitsi mitä, kuka keksi valheet ja lopuksi totuus. Yhteensä vajaat kaksi sekuntia. */
 function Vaihtoehdot({ c }: { c: C }) {
   const { v } = c;
   const reveal = v.kind === 'l-valhe-reveal';
+  const askel = useAskelet(2, 750, 550);
   const o = v.options as { id: string; text: string; uids: string[]; truth?: boolean; talo?: boolean }[];
   const tiivis = o.length > 8;
   return (
-    <div className={`grid w-full gap-2.5 ${o.length > 4 ? 'grid-cols-2' : 'max-w-5xl'} ${o.length > 8 ? '@3xl:grid-cols-3' : ''}`}>
-      {o.map((x, i) => (
-        <motion.div key={x.id} {...nousu(i)} className={`flex flex-col justify-center rounded-2xl px-4 ${tiivis ? 'min-h-12 py-1.5' : 'min-h-16 py-2'} ${reveal ? (x.truth ? 'kortti outline-4 outline-white' : 'bg-black/50') : 'lasi'}`}>
-          <span className={`leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`}>{x.text}</span>
-          {reveal && (
-            <span className="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-bold @3xl:text-base">
-              {x.truth ? <span className="rounded-full bg-good px-2.5 text-muste">Totta!</span> : x.talo ? <span className="opacity-75">Pelin keksimä</span> : <span className="opacity-90">Keksi: <b className="text-accent">{x.uids.map((u) => c.g.players[u]?.name).join(', ')}</b></span>}
-              {(v.aanet[x.id] ?? []).length > 0 && <Laput uids={v.aanet[x.id]} c={c} pieni />}
-            </span>
-          )}
-        </motion.div>
-      ))}
+    <div className={`grid w-full gap-2.5 @3xl:gap-3.5 ${o.length > 4 ? 'grid-cols-2' : 'max-w-5xl'} ${o.length > 8 ? '@3xl:grid-cols-3' : ''}`}>
+      {o.map((x, i) => {
+        const totta = reveal && x.truth && askel >= 2;
+        const vale = reveal && !x.truth && askel >= 1;
+        return (
+          <motion.div key={x.id} {...(reveal ? { initial: false, animate: { scale: totta ? 1.04 : 1 } } : nousu(i, 0.04))} className={`flex flex-col justify-center rounded-2xl px-4 transition-colors duration-200 ${tiivis ? 'min-h-12 py-1.5' : 'min-h-16 py-2'} ${totta ? 'z-10 bg-good text-muste outline-[6px] outline-white' : vale ? 'bg-black/55' : 'lasi'}`}>
+            <span className={`leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'} ${vale ? 'opacity-75' : ''}`}>{x.text}</span>
+            {reveal && (
+              <span className="mt-1 flex min-h-7 flex-wrap items-center gap-1.5 text-base font-bold @3xl:min-h-9 @3xl:text-xl">
+                {totta && <span className="flex items-center gap-1.5 rounded-full bg-muste px-3 text-lg text-good @3xl:text-2xl"><Rasti />{t.oikeaVastaus}</span>}
+                {vale && (x.talo ? <span className="opacity-80">Pelin keksimä</span> : <span>Keksi: <b className="text-accent">{x.uids.map((u) => c.g.players[u]?.name).join(', ')}</b></span>)}
+                {(v.aanet[x.id] ?? []).length > 0 && <Laput uids={v.aanet[x.id]} c={c} pieni />}
+              </span>
+            )}
+          </motion.div>
+        );
+      })}
     </div>
   );
 }
@@ -55,31 +67,34 @@ function Valhe({ c }: { c: C }) {
 
 // ---------- rikkinäinen puhelin ----------
 
+/** Ketju aukeaa kohta kerrallaan vetäjän tahtiin: uusin kohta on isoin, ja vanhat siirtyvät sen viereen. */
 function Ketju({ c }: { c: C }) {
   const { v } = c;
   const reveal = v.kind === 'l-puhelin-reveal';
+  const avaus = v.kind === 'l-puhelin-avaus';
   const k = v.ketju as { laji: 'lause' | 'kuva'; arvo: string; uid?: string }[];
   const eniten = Math.max(1, ...Object.values((v.aanet ?? {}) as Record<string, string[]>).map((a) => a.length));
   return (
     <>
-      <Otsikko pieni>{reveal ? 'Näin siinä kävi' : 'Mitä lauseelle tapahtui?'}</Otsikko>
+      <Otsikko pieni>{reveal ? 'Näin siinä kävi' : k.length === 1 && avaus ? 'Tästä se alkoi' : 'Mitä lauseelle tapahtui?'}</Otsikko>
       <div className="flex w-full items-stretch justify-center gap-7">
         {k.map((x, i) => {
           const n = ((v.aanet?.[String(i)] ?? []) as string[]).length;
+          const uusin = avaus && i === k.length - 1;
           return (
-            <motion.div key={i} initial={reveal ? false : { opacity: 0, scale: 0.7, x: -50 }} animate={{ opacity: 1, scale: 1, x: 0 }} transition={{ delay: reveal ? 0 : 0.4 + i * 1.6, duration: 0.5 }} className="relative flex w-0 max-w-60 flex-1 flex-col items-center gap-2">
+            <motion.div key={i} initial={reveal ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }} style={{ flexGrow: uusin ? 2.4 : 1 }} className={`relative flex w-0 flex-col items-center gap-2 transition-all duration-300 ${uusin ? 'max-w-[34rem]' : 'max-w-60'}`}>
               {i > 0 && <span aria-hidden className="varjo absolute top-1/2 -left-6 -translate-y-1/2 text-3xl font-black">›</span>}
               <span className="rounded-full bg-black/45 px-3 text-lg font-extrabold">{i + 1}</span>
-              <div className={`grid h-[calc(var(--tvh,1vh)*33)] w-full place-items-center overflow-hidden rounded-2xl ${reveal && n === eniten ? 'outline-6 outline-accent' : ''} ${x.laji === 'lause' ? 'kortti p-3' : ''}`}>
-                {x.laji === 'lause' ? <span className="text-center text-xl leading-tight font-extrabold break-words text-balance @3xl:text-[1.7rem]">{x.arvo}</span> : <Piirros kuva={x.arvo} className="h-full w-full" />}
+              <div className={`grid w-full place-items-center overflow-hidden rounded-2xl ${avaus ? 'h-[calc(var(--tvh,1vh)*46)]' : 'h-[calc(var(--tvh,1vh)*33)]'} ${reveal && n === eniten ? 'outline-8 outline-accent' : ''} ${x.laji === 'lause' ? 'kortti p-3' : ''}`}>
+                {x.laji === 'lause' ? <span className={`text-center leading-tight font-extrabold break-words text-balance ${uusin ? 'text-3xl @3xl:text-6xl' : 'text-xl @3xl:text-[1.7rem]'}`}>{x.arvo}</span> : <Piirros kuva={x.arvo} className="h-full w-full" />}
               </div>
               {x.uid && <Laput uids={[x.uid]} c={c} />}
-              {reveal && <span className="text-lg font-bold">{n ? (n === 1 ? '1 ääni' : `${n} ääntä`) : ' '}</span>}
+              {reveal && <span className="varjo text-xl font-bold @3xl:text-2xl">{n ? (n === 1 ? '1 ääni' : `${n} ääntä`) : ' '}</span>}
             </motion.div>
           );
         })}
       </div>
-      {!reveal && <Ohje>Äänestäkää puhelimesta ketjun hauskinta kohtaa. Omaa kohtaa ei voi valita.</Ohje>}
+      {!reveal && <Ohje>{avaus ? `Kohta ${k.length}/${v.pituus}. Seuraava kohta aukeaa Jatka-napista.` : 'Äänestäkää puhelimesta ketjun hauskinta kohtaa. Omaa kohtaa ei voi valita.'}</Ohje>}
     </>
   );
 }
@@ -106,7 +121,7 @@ const NAUHAKUVA = 'h-[calc(50cqh-3px)] rounded-lg';
  */
 function Vakooja({ c }: { c: C }) {
   const { v } = c;
-  const paikallaan = useReducedMotion();
+  const paikallaan = !useAnimaatiot();
   const paikat = v.paikat as Paikka[];
   const reveal = v.kind === 'l-vakooja-reveal';
   const parit = Array.from({ length: Math.ceil(paikat.length / 2) }, (_, i) => paikat.slice(i * 2, i * 2 + 2));
@@ -126,9 +141,10 @@ function Vakooja({ c }: { c: C }) {
         )}
       </div>
       {oikea && (
-        <div className="absolute inset-0 flex items-end justify-center gap-[6cqw] pb-[2cqh]">
+        <div className="absolute inset-0 flex items-end justify-center gap-[4cqw] pb-[2cqh]">
+          {Object.keys(v.aanet ?? {}).length > 0 && <Epailyt c={c} />}
           {[{ p: oikea, nimi: 'Täällä oltiin', vari: 'outline-accent' }, ...(arvaus ? [{ p: arvaus, nimi: 'Vakoojan arvaus', vari: 'outline-bad' }] : [])].map((x, i) => (
-            <motion.figure key={x.p.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.2 + i * 0.5, type: 'spring', stiffness: 120, damping: 16 }} className="flex flex-col items-center gap-[1.5cqh]">
+            <motion.figure key={x.p.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1 + i * 0.2, type: 'spring', stiffness: 220, damping: 20 }} className="flex flex-col items-center gap-[1.5cqh]">
               <figcaption className="varjo text-[4.5cqh] leading-none font-extrabold">{x.nimi}</figcaption>
               <PaikkaKuva p={x.p} className={`h-[88cqh] rounded-2xl shadow-2xl outline-8 ${x.vari}`} />
             </motion.figure>
@@ -136,6 +152,22 @@ function Vakooja({ c }: { c: C }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Kuka epäili ketäkin: vakooja ensin, sitten eniten epäillyt syyttömät. */
+function Epailyt({ c: { v, g } }: { c: C }) {
+  const rivit = Object.entries(v.aanet as Record<string, string[]>).filter(([u, a]) => g.players[u] && a.length).sort(([a, x], [b, y]) => Number(b === v.vakooja) - Number(a === v.vakooja) || y.length - x.length);
+  return (
+    <section aria-label="Kuka epäili ketä" className="flex max-h-[92cqh] w-[24cqw] flex-col gap-[1.4cqh] self-center rounded-2xl bg-black/75 p-[2.4cqh]">
+      <h2 className="text-[4cqh] leading-none font-extrabold">Kuka epäili ketä?</h2>
+      {rivit.slice(0, 7).map(([u, a]) => (
+        <div key={u} className={`rounded-xl px-[1.8cqh] py-[1cqh] leading-tight ${u === v.vakooja ? 'bg-good text-muste' : 'bg-white/12'}`}>
+          <div className="text-[3.6cqh] font-extrabold">{g.players[u].name}{u === v.vakooja ? ' (vakooja)' : ''}</div>
+          <div className="text-[3cqh] font-semibold">{a.map((x) => g.players[x]?.name).join(', ')}</div>
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -190,7 +222,7 @@ function Kyla({ c }: { c: C }) {
           <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-55' : ''}`} style={{ background: '#fff1dc' }}>
             <Ikoni n={roolit ? ROOLIT[roolit[u]].kuva : poissa ? 'heat-haze' : 'wood-cabin'} className="h-10 w-10 @3xl:h-12 @3xl:w-12" />
             <span className="text-lg leading-tight font-extrabold @3xl:text-2xl">{g.players[u]?.name}</span>
-            {roolit ? <span className="font-bold">{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold">{[poissa && 'saunassa', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
+            {roolit ? <span className={`font-bold @3xl:text-xl ${roolit[u] === 'susi' ? 'rounded-full bg-bad px-3 text-white' : ''}`}>{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold @3xl:text-lg">{[poissa && 'saunassa', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
           </div>
         );
       })}
@@ -198,74 +230,35 @@ function Kyla({ c }: { c: C }) {
   );
 }
 
+/** Montako mitäkin salaista roolia: kerrotaan alussa, jotta uudet roolit eivät tule yllätyksenä. */
+const roolilista = (mukana: Rooli[]) => mukana.filter((r) => r !== 'susi' && r !== 'mokkilainen').map((r) => ({ tietaja: 'tietäjä', tonttu: 'saunatonttu', kaksonen: 'kaksi kaksosta', narri: 'mökin narri', naapuri: 'utelias naapuri' })[r as 'narri']);
+
 function Susi({ c }: { c: C }) {
   const { v } = c;
   const roolina = (r: Rooli) => <>Rooli oli <b className="text-accent">{ROOLIT[r].nimi.toLocaleLowerCase('fi')}</b>.</>;
+  const nimi = (u: string) => c.g.players[u]?.name;
   switch (v.kind) {
-    case 'l-susi-roolit':
-      return <Tehtava kuva="werewolf" otsikko="Katsokaa roolinne salaa">{v.susia === 1 ? 'Joukossa on yksi ihmissusi' : `Joukossa on ${v.susia} ihmissutta`}, tietäjä ja saunatonttu. Älkää näyttäkö puhelinta kenellekään.</Tehtava>;
+    case 'l-susi-roolit': {
+      const muut = roolilista(v.mukana ?? ['tietaja', 'tonttu']);
+      return <Tehtava kuva="werewolf" otsikko="Katsokaa roolinne salaa">Joukossa on {v.susia === 1 ? 'yksi ihmissusi' : `${v.susia} ihmissutta`}{muut.length > 0 && <>, {muut.slice(0, -1).join(', ')}{muut.length > 1 ? ' ja ' : ''}{muut.at(-1)}</>}. Älkää näyttäkö puhelinta kenellekään.</Tehtava>;
+    }
     case 'l-susi-yo':
       return (<><Ikoni n="wolf-howl" className="h-32 w-32 text-white/90 @3xl:h-44 @3xl:w-44" /><Otsikko>Yö {v.yo}</Otsikko><Ohje>Kaikki valitsevat puhelimesta, ihan hiljaa. Pitäkää ruutu piilossa.</Ohje><Kyla c={c} /></>);
     case 'l-susi-aamu':
       return (
         <>
-          <Otsikko>{v.uhri ? <>{c.g.players[v.uhri]?.name} pakeni yöllä saunaan!</> : v.pelastui ? 'Saunatonttu pelasti jonkun!' : 'Kaikki ovat tallella'}</Otsikko>
-          <Ohje>{v.uhri ? roolina(v.rooli) : v.pelastui ? 'Ihmissusi yritti sisään, mutta ovi pysyi kiinni.' : 'Mutta joukossa on ihmissusi. Tietäjä sai yöllä vihjeen.'}</Ohje>
+          <Otsikko>{v.uhri ? <><span className="text-accent">{nimi(v.uhri)}</span> pakeni yöllä saunaan!</> : v.pelastui ? 'Saunatonttu pelasti jonkun!' : 'Kaikki ovat tallella'}</Otsikko>
+          <Ohje>{v.uhri ? roolina(v.rooli) : v.pelastui ? 'Ihmissusi yritti sisään, mutta ovi pysyi kiinni.' : 'Mutta joukossa on ihmissusi. Katsokaa yön viesti puhelimesta.'}</Ohje>
           <Kyla c={c} />
         </>
       );
     case 'l-susi-paiva':
       return (<><Otsikko>Kuka on ihmissusi?</Otsikko><Ohje>Jutelkaa ensin ja äänestäkää sitten. Eniten ääniä saanut lähtee saunaan. Saunasta saa veikata, mutta ei puhua.</Ohje><Kyla c={c} /></>);
     case 'l-susi-tuomio':
-      return (<><Otsikko>{v.tuomittu ? `${c.g.players[v.tuomittu]?.name} lähtee saunaan` : 'Kukaan ei lähde saunaan'}</Otsikko><Ohje>{v.tuomittu ? roolina(v.rooli) : 'Äänet menivät tasan tai kukaan ei saanut ääniä.'}</Ohje><Kyla c={c} /></>);
+      return (<><Otsikko>{v.tuomittu ? <><span className="text-accent">{nimi(v.tuomittu)}</span> lähtee saunaan</> : 'Kukaan ei lähde saunaan'}</Otsikko><Ohje>{v.tuomittu ? <>{roolina(v.rooli)}{v.rooli === 'narri' && ' Juuri sitä narri halusi, ja peli jatkuu!'}</> : 'Äänet menivät tasan tai kukaan ei saanut ääniä.'}</Ohje><Kyla c={c} /></>);
     default:
-      return (<><Otsikko>{v.voitto === 'mokki' ? 'Mökki voitti!' : 'Ihmissudet voittivat!'}</Otsikko><Kyla c={c} /></>);
+      return (<><Otsikko>{v.voitto === 'mokki' ? 'Mökki voitti!' : 'Ihmissudet voittivat!'}</Otsikko>{v.narriVoitti && <Pilleri>Myös mökin narri voitti: hän pääsi saunaan muiden äänillä.</Pilleri>}<Kyla c={c} /></>);
   }
-}
-
-// ---------- pommi ----------
-
-function PommiTila({ c }: { c: C }) {
-  const { v } = c;
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-10">
-      <div className="flex flex-col items-center gap-2">
-        <span className="text-lg font-bold @3xl:text-2xl">Purettu {v.k}/{v.maara}</span>
-        <span className="flex gap-2">{Array.from({ length: v.maara }, (_, i) => <span key={i} className={`h-6 w-12 rounded-full @3xl:h-8 @3xl:w-16 ${i < v.k ? 'bg-good' : 'bg-white/20'}`} />)}</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <span className="text-lg font-bold @3xl:text-2xl">Virheitä {v.virheet}/{v.virheita}</span>
-        <span className="flex gap-2">{Array.from({ length: v.virheita }, (_, i) => <span key={i} className={`grid h-6 w-12 place-items-center rounded-full text-xl font-black @3xl:h-8 @3xl:w-16 ${i < v.virheet ? 'bg-bad' : 'bg-white/20'}`}>{i < v.virheet ? '×' : ''}</span>)}</span>
-      </div>
-    </div>
-  );
-}
-
-function Pommi({ c }: { c: C }) {
-  const { v } = c;
-  if (v.kind === 'l-pommi-valmis')
-    return <Tehtava kuva="time-bomb" otsikko={<><Laput uids={[v.purkaja]} c={c} /> purkaa pommin</>}>Vain purkaja näkee laitteen, ja ohjeet ovat muiden puhelimissa. Kertokaa toisillenne ääneen, mitä näette. Aikaa on {Math.round(v.aika / 60)} minuuttia.</Tehtava>;
-  if (v.kind === 'l-pommi-purku') {
-    const puuttuu = (c.aika?.kesto ?? 0) - (c.aika?.kulunut ?? 0);
-    return (
-      <>
-        <div className="flex items-center gap-10">
-          <motion.div animate={{ scale: [1, 1.08, 1] }} transition={{ duration: puuttuu < 30_000 ? 0.5 : 1, repeat: Infinity }}><Ikoni n="time-bomb" className="h-32 w-32 @3xl:h-52 @3xl:w-52" /></motion.div>
-          <Kello c={c} iso />
-        </div>
-        <PommiTila c={c} />
-        <Ohje>{v.viime === 'oikein' ? 'Oikein! Seuraava kohta.' : v.viime === 'vaarin' ? 'Väärin! Aikaa meni 15 sekuntia, ja kohta vaihtui.' : <>{c.g.players[v.purkaja]?.name} kuvailee laitetta, muut etsivät oikean ohjeen.</>}</Ohje>
-      </>
-    );
-  }
-  return (
-    <>
-      <motion.div initial={{ scale: v.purettu ? 0.7 : 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }}><Ikoni n={v.purettu ? 'party-popper' : 'mushroom-cloud'} className={`h-32 w-32 @3xl:h-48 @3xl:w-48 ${v.purettu ? 'text-good' : 'text-accent2'}`} /></motion.div>
-      <Otsikko>{v.purettu ? 'Pommi purettu, sauna pelastui!' : 'Pam! Kiuas lensi järveen.'}</Otsikko>
-      <PommiTila c={c} />
-      <Ohje>{v.purettu ? `Aikaa jäi ${v.aika} sekuntia.` : 'Seuraavalla kerralla onnistuu!'}</Ohje>
-    </>
-  );
 }
 
 // ---------- peitesanat ----------
@@ -302,14 +295,36 @@ function Peite({ c }: { c: C }) {
         {lauta.map((k, i) => {
           const auki = k.auki || reveal;
           return (
-            <motion.div key={i} initial={false} animate={{ rotateY: k.auki ? 360 : 0 }} transition={{ duration: 0.5 }} className={`flex items-center gap-2.5 rounded-xl px-3 shadow-lg ${reveal ? 'h-[calc(var(--tvh,1vh)*11.5)]' : 'h-[calc(var(--tvh,1vh)*13.5)]'} ${auki ? (k.vari === 'musta' ? 'text-white' : 'text-muste') : 'bg-paperi text-muste'} ${reveal && !k.auki ? 'opacity-55' : ''}`} style={auki ? { background: vari(k.vari) } : undefined}>
-              <Ikoni n={k.pic} className="h-10 w-10 @3xl:h-14 @3xl:w-14" />
-              <span className="min-w-0 text-base leading-tight font-extrabold hyphens-auto @3xl:text-[1.35rem]" lang="fi">{k.text}</span>
-            </motion.div>
+            // kortti kääntyy oikeasti: edessä sana, takana sana ja puolen väri
+            <div key={i} className={`relative [perspective:900px] ${reveal ? 'h-[calc(var(--tvh,1vh)*11.5)]' : 'h-[calc(var(--tvh,1vh)*13.5)]'} ${reveal && !k.auki ? 'opacity-70' : ''}`}>
+              <motion.div initial={false} animate={{ rotateY: auki ? 180 : 0, scale: k.auki && k.text === v.viime?.text ? [1, 1.18, 1] : 1 }} transition={{ duration: 0.55, delay: reveal && !k.auki ? (i % 5) * 0.04 : 0, ease: 'easeInOut' }} className="absolute inset-0 [transform-style:preserve-3d]">
+                {[false, true].map((takana) => (
+                  <div key={String(takana)} aria-hidden={takana !== auki} className={`absolute inset-0 flex items-center gap-2.5 rounded-xl px-3 shadow-lg [backface-visibility:hidden] ${takana ? '[transform:rotateY(180deg)]' : ''} ${takana && k.vari === 'musta' ? 'text-white outline-2 outline-white/60' : 'text-muste'}`} style={{ background: (takana && vari(k.vari)) || '#fff6e6' }}>
+                    <Ikoni n={k.pic} className="h-10 w-10 @3xl:h-14 @3xl:w-14" />
+                    <span className="min-w-0 text-base leading-tight font-extrabold hyphens-auto @3xl:text-[1.35rem]" lang="fi">{k.text}</span>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
           );
         })}
       </div>
     </>
+  );
+}
+
+/** Musta kortti: huone pimenee hetkeksi, ja kortti kääntyy keskelle ruutua. */
+export function MustaKortti({ text, pic }: { text: string; pic?: string }) {
+  const ohi = useAskelet(1, 0, 1700);
+  if (ohi) return null;
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="absolute inset-0 z-30 grid place-items-center bg-black/90 [perspective:1200px]">
+      <motion.div initial={{ rotateY: 180, scale: 0.4 }} animate={{ rotateY: 0, scale: 1 }} transition={{ duration: 0.6, ease: 'easeOut' }} className="flex flex-col items-center gap-4 rounded-3xl border-4 border-white/70 bg-[#0c1216] px-14 py-9 text-white shadow-[0_0_120px_rgb(255_60_40/.55)]">
+        {pic && <Ikoni n={pic} className="h-32 w-32 @3xl:h-48 @3xl:w-48" />}
+        <span className="text-4xl font-extrabold @3xl:text-7xl">{text}</span>
+        <span className="text-xl font-bold text-accent2 @3xl:text-3xl">Musta kortti!</span>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -318,20 +333,14 @@ function Peite({ c }: { c: C }) {
 function Samavihje({ c }: { c: C }) {
   const { v } = c;
   if (v.kind === 'l-samavihje-clue')
-    return <Tehtava kuva="talk" otsikko={<><Laput uids={[v.arvaaja]} c={c} /> arvaa</>}>Muut näkevät salaisen sanan puhelimessaan. Kirjoittakaa siitä yhden sanan vihje. Samat vihjeet poistuvat, joten keksikää jotain omaa!</Tehtava>;
+    return <Tehtava kuva="talk" otsikko={<><Nimi>{c.g.players[v.arvaaja]?.name}</Nimi> arvaa</>}>Muut näkevät salaisen sanan puhelimessaan. Kirjoittakaa siitä yhden sanan vihje. Samat vihjeet poistuvat, joten keksikää jotain omaa!</Tehtava>;
   if (v.kind === 'l-samavihje-reveal')
     return (
       <>
-        <div className="flex items-center gap-8">
-          <Kuvakortti kuva={v.pic} koko="h-24 w-24 @3xl:h-36 @3xl:w-36" className="!p-5" />
-          <div className="flex flex-col gap-2">
-            <Otsikko>{v.text}</Otsikko>
-            <p className="varjo text-center text-xl font-bold @3xl:text-3xl">{v.oikein ? 'Oikein, hienoa yhteistyötä!' : v.arvaus ? `Arvaus oli ${v.arvaus}` : 'Tällä kertaa ei osunut.'}</p>
-          </div>
-        </div>
+        <Vastaus kuva={v.pic} otsikko={v.oikein ? 'Oikein!' : t.oikeaVastaus} lisa={!v.oikein && v.arvaus ? `Arvaus: ${v.arvaus}` : undefined}>{v.text}</Vastaus>
         <div className="flex max-w-6xl flex-wrap justify-center gap-2.5">
           {(v.vihjeet as { uid: string; text: string; pois: boolean }[]).map((x) => (
-            <span key={x.uid} className={`flex items-center gap-3 rounded-2xl px-4 py-2 text-lg font-extrabold @3xl:text-2xl ${x.pois ? 'bg-black/45 line-through opacity-70' : 'kortti'}`}>{x.text}<Laput uids={[x.uid]} c={c} pieni /></span>
+            <span key={x.uid} className={`flex items-center gap-3 rounded-2xl px-4 py-2 text-lg font-extrabold @3xl:text-2xl ${x.pois ? 'bg-black/45' : 'kortti'}`}>{x.pois ? <span className="relative opacity-75">{x.text}<motion.span aria-label="poistui" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.25, duration: 0.25 }} className="absolute inset-x-0 top-1/2 h-1 origin-left bg-accent2" /></span> : x.text}<Laput uids={[x.uid]} c={c} pieni /></span>
           ))}
         </div>
         <Ohje>Yhteensä oikein {v.yhteensa}</Ohje>
@@ -344,14 +353,30 @@ function Samavihje({ c }: { c: C }) {
         <><Otsikko>”{v.arvaus || 'Sanottiin ääneen'}”</Otsikko><Ohje>{c.g.players[v.tuomari]?.name} katsoo, onko vastaus oikein.</Ohje></>
       ) : (
         <>
-          <Otsikko><Laput uids={[v.arvaaja]} c={c} />, mikä sana?</Otsikko>
+          <Otsikko><Nimi>{c.g.players[v.arvaaja]?.name}</Nimi>, mikä sana?</Otsikko>
           <div className="flex max-w-6xl flex-wrap justify-center gap-4">
-            {vihjeet.map((x, i) => <motion.span key={i} {...nousu(i, 0.25)} className="kortti px-7 py-4 text-2xl font-extrabold @3xl:text-5xl">{x}</motion.span>)}
+            {vihjeet.map((x, i) => <motion.span key={i} {...nousu(i, 0.07)} className="kortti px-7 py-4 text-2xl font-extrabold @3xl:text-5xl">{x}</motion.span>)}
           </div>
           <Ohje>{!vihjeet.length ? 'Kaikki vihjeet olivat samoja tai puuttuivat! Arvatkaa silti.' : v.poistui ? `${v.poistui} samaa vihjettä poistui. Muut: älkää auttako!` : 'Muut: älkää auttako!'}</Ohje>
         </>
       )}
     </>
+  );
+}
+
+/** Parin koko matka: mitä kumpikin kirjoitti milläkin yrityksellä. */
+function Sanapolku({ r }: { r: { uids: string[]; sanat: Record<string, string>[]; osuma: number | null } }) {
+  // viimeinen pari näkyy jo isona
+  const polku = r.sanat.slice(0, -1);
+  if (!polku.length) return null;
+  return (
+    <ol aria-label="Sanojen matka" className="flex w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+      {polku.map((s, i) => (
+        <li key={i} className="flex items-center gap-1.5 text-base leading-tight font-bold @3xl:text-xl">
+          <span className={`rounded-lg px-2.5 py-0.5 ${r.osuma ? 'bg-black/10' : 'bg-white/15'}`}>{r.uids.map((u) => s[u] ?? '…').join(' + ')}</span>{i < polku.length - 1 && <span aria-hidden>›</span>}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -372,6 +397,7 @@ function Aalto({ c }: { c: C }) {
                 <>
                   <span className={`leading-tight font-extrabold ${monta ? 'text-2xl' : 'text-3xl @3xl:text-5xl'}`}>{r.sana}</span>
                   <span className="flex flex-wrap items-center justify-center gap-2 font-bold">Sama sana, yritys {r.osuma} <Laput uids={r.uids} c={c} pieni /></span>
+                  {reveal && <Sanapolku r={r} />}
                 </>
               ) : (
                 <div className="flex w-full flex-wrap items-stretch justify-center gap-x-6 gap-y-1">
@@ -381,6 +407,7 @@ function Aalto({ c }: { c: C }) {
                       <span className={`leading-tight font-extrabold break-words ${monta ? 'text-xl' : 'text-2xl @3xl:text-4xl'}`}>{viime?.[u] ?? '…'}</span>
                     </span>
                   ))}
+                  {reveal && <Sanapolku r={r} />}
                 </div>
               )}
             </div>
@@ -395,6 +422,14 @@ function Aalto({ c }: { c: C }) {
 
 // ---------- kolme kierrosta ----------
 
+/** Tässä osassa arvatut sanat kertyvät ruudulle: niitä voi muistella seuraavissa osissa. */
+const Loydetyt = ({ sanat, kaikki }: { sanat: string[]; kaikki: number }) => (
+  <div className="flex max-w-6xl flex-wrap items-center justify-center gap-2">
+    <span className="mr-1 text-xl font-extrabold tabular-nums @3xl:text-3xl">{sanat.length}/{kaikki}</span>
+    {sanat.map((x) => <motion.span key={x} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 16 }} className="kortti !rounded-xl px-3.5 py-1 text-lg font-extrabold @3xl:text-2xl">{x}</motion.span>)}
+  </div>
+);
+
 function Kolme({ c }: { c: C }) {
   const { v } = c;
   const osa = KOLME_OSAT[v.osa];
@@ -404,14 +439,16 @@ function Kolme({ c }: { c: C }) {
         <Pilleri>{osa.nimi}</Pilleri>
         <Kello c={c} iso />
         <Otsikko pieni>{osa.saanto}</Otsikko>
-        <Ohje><b className="text-accent">{c.g.players[v.uid]?.name}</b> selittää, kaikki muut arvaavat ääneen. Sanoja pakassa {v.jaljella}.</Ohje>
+        <Ohje><b className="text-accent">{c.g.players[v.uid]?.name}</b> selittää, kaikki muut arvaavat ääneen.</Ohje>
+        <Loydetyt sanat={[...v.loydetyt, ...kolmeArvatut(c.g.modeState, c.syotteet?.[v.uid]?.value)]} kaikki={v.sanoja} />
       </>
     );
   if (v.kind === 'l-kolme-reveal')
     return (
       <>
         <Otsikko pieni>{(v.saalis as number[]).every((n) => n === v.sanoja) ? `Kaikki sanat kolmesti, ${v.yhteensaVuoroja} vuorossa!` : `Arvasitte ${(v.saalis as number[]).reduce((a, b) => a + b, 0)}/${v.sanoja * 3} sanaa`}</Otsikko>
-        <div className="flex max-w-6xl flex-wrap justify-center gap-3">{(v.sanat as { text: string; pic: string }[]).map((x) => <Kuvakortti key={x.text} kuva={x.pic} nimi={x.text} koko="h-12 w-12 @3xl:h-16 @3xl:w-16" className="w-28 @3xl:w-44" />)}</div>
+        {v.vaikein && <Vastaus tiivis kuva={v.vaikein.pic} otsikko="Illan vaikein sana" lisa={v.vaikein.n === 1 ? 'Jäi kerran arvaamatta' : `Jäi ${v.vaikein.n} kertaa arvaamatta`}>{v.vaikein.text}</Vastaus>}
+        <div className="flex max-w-6xl flex-wrap justify-center gap-3">{(v.sanat as { text: string; pic: string }[]).filter((x) => x.text !== v.vaikein?.text).map((x) => <Kuvakortti key={x.text} kuva={x.pic} nimi={x.text} koko="h-12 w-12 @3xl:h-16 @3xl:w-16" className="w-28 @3xl:w-44" />)}</div>
       </>
     );
   return (
@@ -423,10 +460,9 @@ function Kolme({ c }: { c: C }) {
           </div>
         ))}
       </div>
-      <Otsikko><Laput uids={[v.uid]} c={c} /> selittää</Otsikko>
+      <Otsikko><Nimi>{c.g.players[v.uid]?.name}</Nimi> selittää</Otsikko>
       <Ohje>{osa.saanto} {v.uusi && v.osa > 0 ? 'Sanat ovat samat kuin äsken.' : ''}</Ohje>
-      {v.viime && <p className="varjo max-w-5xl text-center text-lg font-bold @3xl:text-2xl">Äsken arvattiin: {v.viime.sanat.join(', ') || 'ei yhtään'}</p>}
-      <Pilleri>Pakassa {v.jaljella}/{v.sanoja} sanaa</Pilleri>
+      {v.loydetyt.length > 0 ? <Loydetyt sanat={v.loydetyt} kaikki={v.sanoja} /> : <Pilleri>Pakassa {v.jaljella} sanaa</Pilleri>}
     </>
   );
 }
@@ -435,7 +471,7 @@ function Kolme({ c }: { c: C }) {
 
 function Saanto({ c }: { c: C }) {
   const { v } = c;
-  const arvaaja = <Laput uids={[v.arvaaja]} c={c} />;
+  const arvaaja = <Nimi>{c.g.players[v.arvaaja]?.name}</Nimi>;
   if (v.kind === 'l-saanto-read')
     return <Tehtava kuva="secret-book" otsikko={<>{arvaaja} arvaa</>}>Muut lukevat puhelimestaan salaisen säännön. Älkää sanoko sitä ääneen!</Tehtava>;
   if (v.kind === 'l-saanto-ask')
@@ -458,10 +494,9 @@ function Saanto({ c }: { c: C }) {
   }
   return (
     <>
-      <Kuvakortti kuva={v.pic} koko="h-24 w-24 @3xl:h-40 @3xl:w-40" className="!p-6" />
-      <Otsikko>{v.text}</Otsikko>
-      <Ohje>{v.esim}</Ohje>
-      <Ohje>{v.oikein ? 'Oikein, sääntö selvisi!' : v.arvaus ? `Arvaus oli: ${v.arvaus}` : 'Sääntö jäi salaisuudeksi.'}</Ohje>
+      <Vastaus kuva={v.pic} otsikko={v.oikein ? 'Oikein! Sääntö oli' : 'Sääntö oli'} lisa={v.esim}>{v.text}</Vastaus>
+      {!v.oikein && <Ohje>{v.arvaus ? `Arvaus oli: ${v.arvaus}` : 'Sääntö jäi salaisuudeksi.'}</Ohje>}
+      {v.paljasti && c.g.players[v.paljasti] && <span className="flex items-center gap-3 text-xl font-bold @3xl:text-3xl">Säännön paljasti vastauksellaan <Laput uids={[v.paljasti]} c={c} /></span>}
       <Pilleri>Sääntöjä selvitetty {v.yhteensa}/{v.index + 1}</Pilleri>
     </>
   );

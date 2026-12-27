@@ -1,6 +1,39 @@
 import { useEffect, useRef } from 'react';
+import { animaatiotOn } from '../lib/animaatiot.ts';
 import { sfx } from '../lib/sound.ts';
 import type { HostLike as HostController } from './controller.ts';
+
+/** Vaiheen ääni. Palauttaa false, jos pelillä ei ole tähän omaa ääntä. */
+function pelinAani(kind: string, v: Record<string, any>): boolean {
+  const tulos = (ok: boolean) => (ok ? sfx.ilo() : sfx.pettymys());
+  switch (kind) {
+    case 'l-pommi-purku': v.viime === 'oikein' ? sfx.oikein() : v.viime === 'vaarin' ? sfx.vaarin() : sfx.whoosh(); return true;
+    case 'l-pommi-reveal': v.purettu ? sfx.ilo() : sfx.rajahdys(); return true;
+    case 'l-samavihje-reveal':
+    case 'l-saanto-reveal': tulos(!!v.oikein); return true;
+    case 'l-huijari-reveal': tulos(!!v.kiinni); return true;
+    case 'l-peite-vihje':
+    case 'l-peite-arvaa':
+      if (!v.viime) return false;
+      v.viime.vari === v.viime.puoli ? sfx.oikein() : sfx.vaarin();
+      return true;
+    case 'l-peite-reveal': v.viime?.vari === 'musta' ? sfx.rajahdys() : sfx.ilo(); return true;
+    case 'l-valhe-reveal':
+      if (!animaatiotOn()) return false;
+      sfx.jannitys();
+      return true;
+    case 'l-lahin-reveal':
+      if (!animaatiotOn()) return false;
+      sfx.nousu();
+      return true;
+    case 'l-susi-yo': sfx.ulvonta(); return true;
+    case 'l-susi-aamu': sfx.aamu(); return true;
+    case 'l-koe': sfx.kummitus(); return true;
+    case 'l-harakka-ask': sfx.raakunta(); return true;
+    case 'l-puhelin-avaus': sfx.pop(); return true;
+    default: return false;
+  }
+}
 
 /** Äänet isolla näytöllä vaiheen vaihtuessa ja viimeisillä sekunneilla. */
 export function useHostSounds(ctrl: HostController) {
@@ -20,8 +53,9 @@ export function useHostSounds(ctrl: HostController) {
   useEffect(() => {
     if (!step || step === lastStep.current) return;
     lastStep.current = step;
+    if (pelinAani(kind, (ctrl.game?.phase?.view ?? {}) as Record<string, any>)) return;
     if (kind === 'podium') sfx.fanfare();
-    else if (kind === 'cellar' || kind === 'cellar-verdict' || kind === 'l-koe' || kind === 'l-susi-yo' || (kind === 'l-pommi-reveal' && !ctrl.game?.phase?.view.purettu)) sfx.doom();
+    else if (kind === 'cellar' || kind === 'cellar-verdict') sfx.doom();
     else if (kind.endsWith('reveal') || kind === 'l-susi-loppu' || kind === 'duel-result' || kind === 'scoreboard') sfx.reveal();
     else sfx.whoosh();
   }, [step, kind]);
@@ -30,7 +64,18 @@ export function useHostSounds(ctrl: HostController) {
     const id = setInterval(() => {
       const s = ctrl.state;
       if (!s || s.paused || !s.input || s.durationMs <= 0) return;
-      const secs = Math.ceil((s.deadline - ctrl.now()) / 1000);
+      const jaljella = s.deadline - ctrl.now();
+      // pommi tikittää koko ajan ja kiihtyy lopussa
+      if (ctrl.game?.phase?.view.kind === 'l-pommi-purku') {
+        const vali = jaljella < 10_000 ? 250 : jaljella < 30_000 ? 500 : 1000;
+        const n = Math.floor(jaljella / vali);
+        if (jaljella > 0 && n !== lastTick.current) {
+          lastTick.current = n;
+          sfx.tikitys(jaljella < 30_000);
+        }
+        return;
+      }
+      const secs = Math.ceil(jaljella / 1000);
       if (secs <= 5 && secs > 0 && secs !== lastTick.current) {
         lastTick.current = secs;
         sfx.tick();

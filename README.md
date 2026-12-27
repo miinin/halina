@@ -15,6 +15,9 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 
 **Lisäpisteet:** tehtävän yksin paras saa 50 lisää, ja se, joka on parhaiden joukossa monta kertaa peräkkäin, saa kasvavan putkilisän (+20, +40, enintään +80). Tietopelien, Saunamittarin, Lähimmäksen, Kuka meistä -pelin ja Heiton viimeinen tehtävä on tuplana. Huijarissa on lisäpisteet mutta ei tuplaa. Nopeus ei vaikuta. Säännöt: `packages/engine/src/modes/leiri/yhteiset.ts`.
 
+**Illan muistot:** lopputuloksissa jaetaan enintään neljä kunniamainintaa siitä, mitä pelissä oikeasti tapahtui (esimerkiksi Uskottavin satuilija tai Purkumestari). Ne eivät vaikuta pisteisiin. Laskenta: `packages/engine/src/muistot.ts`.
+**Animaatiot:** paljastukset kestävät noin sekunnin, ja oikea vastaus näkyy aina omassa vihreäreunaisessa kortissaan. Animaatiot saa pois aulasta, television ohjauspalkista tai vetäjän puhelimesta kesken pelinkin.
+
 **Esittelyt:** jokaisella pelillä on animaatio, joka kertoo idean, kuka näkee mitä, mitä tehdään, mitä vältetään ja mistä saa pisteitä. Se avataan pyynnöstä aulasta tai pelin alkuruudusta, ja vetäjä voi selata sitä puhelimestaan. Kohtaukset: `apps/web/src/esittely/kohtaukset.tsx`.
 **Vakoojan paikat:** vetäjä valitsee, mitkä paikat ovat mukana (paikalliset saa pois yhdellä napilla). Joka kierrokselle arvotaan niistä 20.
 **Oma paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/oma.ts`.
@@ -54,7 +57,8 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - Samalla laitteella voi pelata kaksi: nimi "Anni+Eetu" näkyy Kuka meistä? -pelissä kahtena henkilönä.
 - Joulutehtävät (`teema: 'joulu'`) ovat mukana vain, kun jouluteema valitaan aulassa.
 - Repo on julkinen: perheen nimiä tai tarinoita ei kirjoiteta siihen.
-- Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx`.
+- Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx`, ja pelien omat näyttämöt ovat tiedostossa `nayttamot.tsx`.
+- Suurennuslasin valokuvat ovat kansiossa `apps/web/src/assets/lahikuvat` (neliö, enintään 900 px, webp) ja niiden vaihtoehdot tiedostossa `packages/content/src/packs/lahikuvat.ts`. Vain CC0- tai public domain -kuvia; lähde kirjataan tiedostoon [LAHTEET.md](apps/web/src/assets/lahikuvat/LAHTEET.md). Testi tarkistaa, että kuva, rivi ja lähde löytyvät.
 - Vakoojan paikkojen ja vakoojan oman kortin kuvat laitetaan kansioon `apps/web/src/assets/paikat`. Alkuperäiset pienennetään komennolla `python apps/web/scripts/paikat.py`. Tiedostonimet ja ohje: [LUEMINUT.md](apps/web/src/assets/paikat/LUEMINUT.md). Puuttuvan kuvan tilalla näkyy siluetti.
 - Karttadata (`packages/content/src/maps.json`) on tehty Natural Earthin vapaasta aineistosta (world-atlas 2.0.2).
 - Kaikkia pelejä voi kokeilla yhdellä koneella osoitteessa /kokeile. Sama näkymä on myös erillisenä tiedostona: `npm run build:demo` → `apps/web/dist-demo/halina-demo.html`.

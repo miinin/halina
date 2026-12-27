@@ -84,6 +84,13 @@ describe('leiripelit', () => {
     expect(visa.filter((x) => x.teema === 'omaPaketti').length).toBeGreaterThanOrEqual(2);
   });
 
+  it('suurennuslasissa on aina myös oikeita valokuvia', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const items = peli([{ mode: 'suurennus', count: 4 }], seed).questions[0].items as { kuva?: string }[];
+      expect(items.filter((x) => x.kuva).length, `siemen ${seed}`).toBe(2);
+    }
+  });
+
   it('visassa loistovuoro kiertää tasaisesti kaikilla ikäryhmillä', () => {
     for (const seed of [1, 2, 3, 4]) {
       const q = peli([{ mode: 'tasovisa', count: 8 }], seed).questions[0].items as { kids: { star: string }; adults: { star: string } }[];
@@ -122,12 +129,40 @@ describe('pisteet ja säännöt', () => {
     expect(laita(g, (u) => (u.startsWith('lapset') ? oikea(g, u) : (oikea(g, u) + 1) % 4)).teamScores).toEqual({ lapset: 150 + YKSIN_PARAS, miehet: 0, naiset: 0 });
   });
 
-  it('harakka: harhat eivät ole olleet pöydällä', () => {
-    const g = asti(peli([{ mode: 'harakka', count: 2 }]), 'l-harakka-ask');
-    const t = (g.modeState as any).q[0];
-    const nimet = t.items.map((x: any) => x.n);
-    expect(t.options.filter((o: any) => nimet.includes(o.n))).toHaveLength(1);
-    expect(t.after).toHaveLength(t.items.length - 1);
+  it('harakka: temput vaihtelevat, ja vastaus selviää vertaamalla pöytiä', () => {
+    const nahty = new Set<string>();
+    for (let seed = 1; seed < 15; seed++) {
+      const q = (asti(peli([{ mode: 'harakka', count: 4 }], seed), 'l-harakka-ask').modeState as any).q as any[];
+      expect(q[0].laji).toBe('vie');
+      for (const t of q) {
+        nahty.add(t.laji);
+        const nimet = (xs: any[]) => xs.filter(Boolean).map((x) => x.n) as string[];
+        const [ennen, jalkeen] = [nimet(t.items), nimet(t.after)];
+        const katosi = ennen.filter((n) => !jalkeen.includes(n));
+        const oikea = t.options[t.missing].n;
+        expect(new Set(t.options.map((o: any) => o.n)).size).toBe(4);
+        if (t.laji === 'vie') {
+          expect(katosi).toEqual([oikea]);
+          expect(t.options.filter((o: any) => ennen.includes(o.n))).toHaveLength(1);
+        }
+        if (t.laji === 'kaksi') {
+          expect(katosi).toHaveLength(2);
+          for (const n of katosi) expect(oikea.toLowerCase()).toContain(n.toLowerCase());
+        }
+        if (t.laji === 'vaihto') {
+          expect(jalkeen.filter((n) => !ennen.includes(n))).toEqual([oikea]);
+          // muut pysyvät paikoillaan, ja harhat ovat yhä pöydällä
+          expect(t.after.filter((x: any, i: number) => x.n !== t.items[i].n)).toHaveLength(1);
+          for (const o of t.options) expect(jalkeen).toContain(o.n);
+        }
+        if (t.laji === 'siirto') {
+          expect(katosi).toEqual([]);
+          expect(t.after.flatMap((x: any, i: number) => (x && x.n !== t.items[i]?.n ? [x.n] : []))).toEqual([oikea]);
+          expect(t.after.filter((x: any) => !x)).toHaveLength(1);
+        }
+      }
+    }
+    expect([...nahty].sort()).toEqual(['kaksi', 'siirto', 'vaihto', 'vie']);
   });
 
   it('kartta: oikea paikka antaa täydet, ja lasten kolmesta alueesta yksi on oikea', () => {

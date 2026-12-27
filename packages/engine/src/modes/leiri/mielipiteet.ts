@@ -1,3 +1,4 @@
+import { teko } from '../../muistot.ts';
 import type { EnitenItem, GameMode, Kuva, MittariItem, RoundContext, RoundInit, Uid } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
@@ -56,6 +57,7 @@ export const eniten: GameMode<EnitenState> = {
       // yksittäiset äänet eivät ole vielä yhteinen mielipide
       s.valitut = max > 1 ? s.ketka.filter((h) => s.aanet[h.id]?.length === max).map((h) => h.id) : [];
       const notes: Record<string, string> = {};
+      for (const [u, i] of Object.entries(inputs)) if (s.valitut.includes(i.value as string)) teko(ctx, 'porukanaani', u);
       for (const t of mukana(ctx)) {
         const omat = laitteet(ctx, t.id);
         teamDeltas[t.id] = pisteet(omat.filter((u) => s.valitut.includes(arvo(inputs, u) as string)).length / omat.length);
@@ -184,6 +186,7 @@ export const mittari: GameMode<MittariState> = {
         // yksin ei voi olla samaa mieltä kenenkään kanssa
         s.osuma = s.arvaukset.length > 1 ? s.arvaukset.filter((m) => ero.get(m.uid) === pienin).map((m) => m.uid) : [];
         const notes: Record<string, string> = {};
+        for (const u of s.osuma) teko(ctx, 'saunavaisto', u);
         for (const t of mukana(ctx)) {
           teamDeltas[t.id] = s.osuma.length ? Math.round(keskiarvo(laitteet(ctx, t.id).map((u) => (ero.has(u) ? mittariPisteet(ero.get(u)!) : 0)))) : 0;
           if (s.osuma.some((u) => ctx.players[u]?.team === t.id)) notes[t.id] = 'lähin merkki';
@@ -200,6 +203,8 @@ export const mittari: GameMode<MittariState> = {
     if (phase.name === 'guess') {
       s.arvaukset = Object.entries(inputs).map(([uid, i]) => ({ uid, n: i.value as number }));
       const p = new Map(s.arvaukset.map((a) => [a.uid, mittariPisteet(Math.abs(a.n - q.kohta))]));
+      // kymmenen asteen sisällä on jo hyvä osuma
+      for (const a of s.arvaukset) if (Math.abs(a.n - q.kohta) <= 10) teko(ctx, 'saunavaisto', a.uid);
       // vihjeen antaja saa saman verran kuin arvaajat keskimäärin: hyvä vihje palkitaan
       const ka = p.size ? [...p.values()].reduce((a, b) => a + b, 0) / p.size : 0;
       for (const t of mukana(ctx)) {

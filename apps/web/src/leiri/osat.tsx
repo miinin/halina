@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { animate, motion, useReducedMotion } from 'motion/react';
-import { LEIRIT, pakkaa, pura, type Player, type Team, type Veto } from '@halina/engine';
+import { animate, motion } from 'motion/react';
+import { useAnimaatiot } from '../lib/animaatiot.ts';
+import { LEIRIT, type Player, type Team } from '@halina/engine';
 import maps from '@halina/content/maps.json';
 import ikonit from './ikonit.json';
 
@@ -87,6 +88,7 @@ interface KarttaData {
 }
 const MAPS = maps as Record<string, KarttaData>;
 
+export const karttaKoko = (map: string): [number, number] => [MAPS[map].w, MAPS[map].h];
 export function karttaPiste(map: string, [lon, lat]: [number, number]): [number, number] {
   const m = MAPS[map];
   return [(lon - m.lon0) * m.kx, (m.lat1 - lat) * m.ky];
@@ -113,23 +115,26 @@ export function Kartta({
   return (
     <svg
       ref={svg}
-      viewBox={`${x0} ${y0} ${w} ${h}`}
+      viewBox={`0 0 ${m.w} ${m.h}`}
       className={`rounded-2xl bg-[#1d5a72] shadow-2xl ${onPick ? 'cursor-crosshair touch-manipulation select-none' : ''} ${className}`}
       style={{ aspectRatio: `${m.w} / ${m.h}`, ...style }}
       onClick={(e) => {
         if (!onPick || !svg.current) return;
         const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current.getScreenCTM()!.inverse());
-        const lon = Math.max(-180, Math.min(180, m.lon0 + p.x / m.kx));
-        const lat = Math.max(-90, Math.min(90, m.lat1 - p.y / m.ky));
+        const lon = Math.max(-180, Math.min(180, m.lon0 + (p.x / zoom + x0) / m.kx));
+        const lat = Math.max(-90, Math.min(90, m.lat1 - (p.y / zoom + y0) / m.ky));
         onPick([Math.round(lon * 100) / 100, Math.round(lat * 100) / 100]);
       }}
       role="img"
       aria-label={map === 'suomi' ? 'Suomen kartta' : 'Maailmankartta'}
     >
+      {/* lähennys siirtää sisältöä, jotta liike on pehmeä */}
+      <g className="transition-transform duration-700 ease-in-out" style={{ transform: `scale(${zoom}) translate(${-x0}px, ${-y0}px)` }}>
       {m.paths.map((p, i) => (
         <path key={i} d={p.d} fill={map === 'suomi' ? (p.fi ? '#fff1d6' : '#3b7d8c') : p.fi ? '#ffb931' : '#f3dfbd'} stroke={map === 'suomi' ? '#1d5a72' : '#b98f63'} strokeWidth={(map === 'suomi' ? 1.2 : 0.7) / zoom} />
       ))}
       {children}
+      </g>
     </svg>
   );
 }
@@ -146,132 +151,6 @@ export function Nasta({ map, at, color, r = 11, label }: { map: string; at: [num
         </text>
       )}
     </g>
-  );
-}
-
-// ---------- piirtäminen ----------
-
-const VARIT = ['#1c1c1c', '#e0392f', '#f08a24', '#f2c71f', '#3a9d4c', '#2f78d0', '#8a4fc0', '#8a5a35'];
-const VARINIMET = ['musta', 'punainen', 'oranssi', 'keltainen', 'vihreä', 'sininen', 'violetti', 'ruskea'];
-
-const Vedot = ({ v }: { v: Veto[] }) => (
-  <>
-    {v.map((x, i) =>
-      x.p.length === 1 ? (
-        <circle key={i} cx={x.p[0][0]} cy={x.p[0][1]} r={3} fill={VARIT[x.c]} />
-      ) : (
-        <polyline key={i} points={x.p.map((p) => p.join(',')).join(' ')} fill="none" stroke={VARIT[x.c]} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-      ),
-    )}
-  </>
-);
-
-export function Piirros({ kuva, className = '', style, kehys = false }: { kuva: string; className?: string; style?: CSSProperties; kehys?: boolean }) {
-  return (
-    <svg viewBox="0 0 255 255" className={`bg-[#fffaf0] ${kehys ? 'rounded-lg border-[14px] border-[#a8743f] shadow-[0_16px_40px_rgba(0,0,0,.5),inset_0_0_0_3px_#6d4521]' : 'rounded-xl'} ${className}`} style={style} role="img" aria-label="Piirros">
-      <Vedot v={pura(kuva)} />
-    </svg>
-  );
-}
-
-/** Sormella piirrettävä alue: kahdeksan väriä, kumoa ja tyhjennä. */
-export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string) => void; disabled: boolean; sent: boolean }) {
-  const [vedot, setVedot] = useState<Veto[]>([]);
-  const [vari, setVari] = useState(0);
-  const svg = useRef<SVGSVGElement>(null);
-  const piirtaa = useRef(false);
-  // Hiirellä selain voi tulkita piirtämisen tekstin tai kuvan raahaamiseksi, mikä katkaisee viivan heti alkuun.
-  // Reactin omat kuuntelijat eivät riitä, koska osa selaimista päättää raahauksesta jo ennen niitä.
-  useEffect(() => {
-    const el = svg.current;
-    if (!el) return;
-    const esta = (e: Event) => {
-      e.preventDefault();
-      window.getSelection()?.removeAllRanges();
-    };
-    const tapahtumat = ['mousedown', 'dragstart', 'selectstart'] as const;
-    tapahtumat.forEach((t) => el.addEventListener(t, esta));
-    // Kosketus: osa selaimista (etenkin iPhone) ei noudata touch-action-tyyliä SVG:ssä, vaan aloittaa
-    // sivun vierityksen ja peruu piirtovedon, jolloin kuvaan jää vain pisteitä. Ei-passiivinen
-    // kuuntelija estää vierityksen ja zoomauksen varmasti, eikä pointer-tapahtumia peruta.
-    const kosketus = (e: TouchEvent) => {
-      if (e.cancelable) e.preventDefault();
-    };
-    el.addEventListener('touchstart', kosketus, { passive: false });
-    el.addEventListener('touchmove', kosketus, { passive: false });
-    return () => {
-      tapahtumat.forEach((t) => el.removeEventListener(t, esta));
-      el.removeEventListener('touchstart', kosketus);
-      el.removeEventListener('touchmove', kosketus);
-    };
-  }, []);
-  const at = (e: { clientX: number; clientY: number }): [number, number] => {
-    const b = svg.current!.getBoundingClientRect();
-    const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
-    return [f((e.clientX - b.left) / b.width), f((e.clientY - b.top) / b.height)];
-  };
-  const koko = pakkaa(vedot).length;
-  const taynna = koko > 11_500;
-  return (
-    <div className="flex flex-col gap-3 matala:gap-2">
-      {/* alusta on neliö, mutta matalassa ruudussa niin pieni, että värit ja napit mahtuvat sen alle */}
-      <svg
-        ref={svg}
-        viewBox="0 0 255 255"
-        className={`mx-auto aspect-square w-full max-w-[max(10rem,calc(100dvh-24rem))] cursor-crosshair touch-none overscroll-contain rounded-xl bg-[#fffaf0] shadow-xl select-none [-webkit-touch-callout:none] [-webkit-user-select:none] ${disabled ? 'opacity-60' : ''}`}
-        data-testid="piirtoalusta"
-        role="img"
-        aria-label="Piirtoalue"
-        onPointerDown={(e) => {
-          if (disabled || taynna || e.button !== 0) return;
-          e.preventDefault();
-          window.getSelection()?.removeAllRanges();
-          e.currentTarget.setPointerCapture(e.pointerId);
-          piirtaa.current = true;
-          const p = at(e);
-          setVedot((v) => [...v, { c: vari, p: [p] }]);
-        }}
-        onPointerMove={(e) => {
-          if (!piirtaa.current || taynna) return;
-          // nopeassa vedossa selain niputtaa liikkeitä: otetaan välipisteetkin, jotta viiva pysyy pyöreänä
-          const liikkeet = e.nativeEvent.getCoalescedEvents?.() ?? [];
-          const uudet = (liikkeet.length ? liikkeet : [e.nativeEvent]).map(at);
-          setVedot((v) => {
-            const last = v[v.length - 1];
-            if (!last) return v;
-            const p = [...last.p];
-            for (const x of uudet) {
-              const q = p[p.length - 1];
-              if (Math.hypot(x[0] - q[0], x[1] - q[1]) >= 3) p.push(x);
-            }
-            return p.length === last.p.length ? v : [...v.slice(0, -1), { ...last, p }];
-          });
-        }}
-        onLostPointerCapture={() => (piirtaa.current = false)}
-        onPointerUp={() => (piirtaa.current = false)}
-        onPointerCancel={() => (piirtaa.current = false)}
-      >
-        <Vedot v={vedot} />
-      </svg>
-      <div className="grid grid-cols-8 gap-1.5">
-        {VARIT.map((c, i) => (
-          <button
-            key={c}
-            type="button"
-            aria-label={VARINIMET[i]}
-            aria-pressed={vari === i}
-            onClick={() => setVari(i)}
-            className={`aspect-square w-full max-w-10 justify-self-center rounded-full border-4 ${vari === i ? 'border-white' : 'border-white/15'}`}
-            style={{ background: c }}
-          />
-        ))}
-      </div>
-      <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2">
-        <Nappi disabled={disabled || !vedot.length} onClick={() => setVedot((v) => v.slice(0, -1))} className="!px-1 !text-base">Kumoa</Nappi>
-        <Nappi disabled={disabled || !vedot.length} onClick={() => setVedot([])} className="!px-1 !text-base">Tyhjennä</Nappi>
-        <Nappi paa disabled={disabled || !vedot.length} onClick={() => onSend(pakkaa(vedot))} className="!px-1">{sent ? 'Uudelleen' : 'Valmis!'}</Nappi>
-      </div>
-    </div>
   );
 }
 
@@ -314,13 +193,18 @@ export const Nuoli = ({ ylos, className = 'h-8 w-8' }: { ylos: boolean; classNam
 // ---------- juhla ----------
 
 /** Luku nousee nollasta perille. Liikettä vähentävillä asetuksilla luku näkyy heti. */
-export function Nousu({ n, muoto = (x: number) => String(x), kesto = 0.9 }: { n: number; muoto?: (x: number) => string; kesto?: number }) {
-  const vahenna = useReducedMotion();
+export function Nousu({ n, muoto = (x: number) => String(x), kesto = 0.9, onMuutos }: { n: number; muoto?: (x: number) => string; kesto?: number; onMuutos?: (x: number) => void }) {
+  const vahenna = !useAnimaatiot();
   const [x, setX] = useState(vahenna ? n : 0);
   useEffect(() => {
-    if (vahenna) return setX(n);
-    const c = animate(0, n, { duration: kesto, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v) => setX(Math.round(v)) });
+    if (vahenna) {
+      setX(n);
+      onMuutos?.(n);
+      return;
+    }
+    const c = animate(0, n, { duration: kesto, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v) => { setX(Math.round(v)); onMuutos?.(Math.round(v)); } });
     return () => c.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n, kesto, vahenna]);
   return <>{muoto(x)}</>;
 }
@@ -336,7 +220,7 @@ const KIPINAT = 18;
 
 /** Ilotulitus voittajan väreissä. Ei estä napautuksia, eikä näy, jos laite pyytää vähentämään liikettä. */
 export function Ilotulitus({ varit, koko = 1 }: { varit: string[]; koko?: number }) {
-  const vahenna = useReducedMotion();
+  const vahenna = !useAnimaatiot();
   if (vahenna || !varit.length) return null;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-10 overflow-hidden">

@@ -1,17 +1,22 @@
-import type { GameMode, Rng, RoundContext, Uid } from '../../types.ts';
-import { bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, lapsena, vaihe } from './yhteiset.ts';
+import { teko } from '../../muistot.ts';
+import type { GameMode, Rng, RoundContext, TimedInput, Uid } from '../../types.ts';
+import { arvo, hylkaa, hyvaksy, kaikkiLaitteet, lapsena, vaihe } from './yhteiset.ts';
 
 /**
- * Pommi saunassa: purkaja näkee laitteen puhelimessaan, ja muiden puhelimissa on purkuohjeen sivut. Kaikki
- * voittavat tai häviävät yhdessä. Ohjeet arvotaan joka pommiin, joten niitä ei voi opetella ulkoa.
+ * Pommi saunassa: kuusi vaihetta, ja jokaisessa on kaikilla tekemistä yhtä aikaa. Joka toinen vaihe on koko porukan
+ * yhteinen tehtävä, jossa jokaisen puhelimessa on oma palansa. Joka toisessa pelaajat ovat pareittain omien
+ * laitteidensa kimpussa: toinen näkee laitteen, toisella on ohjeet, ja osat vaihtuvat. Kaikki voittavat tai häviävät
+ * yhdessä. Tehtävät ja ohjeet arvotaan joka pommiin, joten niitä ei voi opetella ulkoa.
  */
 
 export const POMMI_VIRHEITA = 3;
-export const POMMI_MODUULEJA = 5;
-const AIKA_MS = 300_000;
-/** lapsipurkaja saa lisäaikaa */
+export const POMMI_MODUULEJA = 6;
+const AIKA_MS = 360_000;
+/** lisäaika, kun mukana on lapsi */
 const LAPSILLE_LISAA_MS = 60_000;
 const VIRHE_MS = 15_000;
+/** kaikkien pitää painaa näin lyhyen ajan sisällä, kun painetaan yhtä aikaa */
+export const YHTA_AIKAA_MS = 2500;
 
 export const POMMI_VARIT = [
   { nimi: 'punainen', monikko: 'punaisia', alin: 'alin punainen', hex: '#e0392f' },
@@ -87,16 +92,44 @@ export function ratkaisu(m: Moduuli, sivut: Sivu[]): string {
 }
 const MUOTO: Record<Moduuli['laji'], RegExp> = { johdot: /^[0-3]$/, kuvat: /^[0-3]$/, taulukko: /^[1-4]$/, koodi: /^[0-3]{3}$/ };
 
+/** Koko porukan yhteiset tehtävät. Jokaisella on oma pala, eikä kukaan pärjää ilman muita. */
+export type YhteinenLaji = 'jarjestys' | 'vivut' | 'lamput' | 'parit' | 'yhdessa';
+/** Yhden puhelimen pala yhteisestä tehtävästä */
+export type Pala =
+  /** paina, kun on oman kuvan vuoro; vihje kertoo ensimmäisen kuvan tai kahden kuvan järjestyksen */
+  | { laji: 'jarjestys'; oma: Kuvake; ennen: Kuvake | null; jalkeen: Kuvake }
+  /** kerro toiselle, mihin väriin hänen vipunsa kuuluu */
+  | { laji: 'vivut'; uid: Uid; vari: number }
+  /** laskekaa yhteen kaikkien puhelimien lamput */
+  | { laji: 'lamput'; lamput: number[] }
+  /** etsi se, jolla on sama kuva */
+  | { laji: 'parit'; oma: Kuvake }
+  | { laji: 'yhdessa' };
+
+interface Ryhma {
+  jasenet: Uid[];
+  purkaja: Uid;
+  moduuli: Moduuli;
+  ok: boolean;
+}
 interface PommiState {
   n: number;
   i: number;
   stage: 'start' | 'valmis' | 'purku' | 'reveal';
-  purkaja: Uid;
   sivut: Sivu[];
-  /** laitteen sivut (indeksit) */
-  jako: Record<Uid, number[]>;
-  lajit: Moduuli['laji'][];
-  moduuli: Moduuli | null;
+  /** vaiheet järjestyksessä: yhteinen tehtävä tai laitteet pareittain */
+  vaiheet: (YhteinenLaji | 'laite')[];
+  laji: YhteinenLaji | 'laite';
+  /** pareittain purettavat laitteet */
+  ryhmat: Ryhma[];
+  /** yhteisen tehtävän palat ja oikeat vastaukset */
+  palat: Record<Uid, Pala>;
+  oikeat: Record<Uid, string[]>;
+  /** järjestystehtävän oikea järjestys */
+  jono: Uid[];
+  /** lamput: laskettava väri ja vaihtoehdot */
+  vari: number;
+  luvut: number[];
   k: number;
   /** aikaa jäljellä, ms */
   aika: number;
@@ -107,24 +140,110 @@ interface PommiState {
   purettuja: number;
 }
 
-/** Jokainen sivu on ainakin yhdellä, ja jokaisella on ainakin yksi sivu. */
-function jaaSivut(ctx: RoundContext, muut: Uid[]): Record<Uid, number[]> {
-  const jono = ctx.rng.shuffle(muut);
-  const out: Record<Uid, number[]> = {};
-  for (let k = 0; jono.length && k < Math.max(LAJIT.length, jono.length); k++) (out[jono[k % jono.length]] ??= []).push(k % LAJIT.length);
-  return out;
+/** Parit (parittomalla määrällä yksi kolmikko). Lapsi saa parikseen aikuisen, jos aikuisia riittää. */
+export function pommiRyhmat(ctx: RoundContext): Uid[][] {
+  const uids = ctx.rng.shuffle(kaikkiLaitteet(ctx));
+  const jono = [...uids.filter((u) => lapsena(ctx, u)), ...uids.filter((u) => !lapsena(ctx, u))];
+  const g = Math.max(1, Math.floor(jono.length / 2));
+  return Array.from({ length: g }, (_, i) => jono.filter((_, j) => j % g === i));
+}
+
+const YHTEISET: YhteinenLaji[] = ['jarjestys', 'vivut', 'lamput', 'parit', 'yhdessa'];
+/** Tehtävät, jotka toimivat tällä pelaajamäärällä. */
+const sopivat = (n: number) => YHTEISET.filter((x) => (x === 'parit' ? n >= 4 && n <= KUVAT.length * 2 : x === 'jarjestys' ? n <= KUVAT.length : true));
+
+/** Arpoo vaiheen k tehtävän. */
+function teeVaihe(s: PommiState, ctx: RoundContext) {
+  const uids = ctx.rng.shuffle(kaikkiLaitteet(ctx));
+  const kuvat = ctx.rng.shuffle(KUVAT);
+  s.laji = s.vaiheet[s.k];
+  s.palat = {};
+  s.oikeat = {};
+  s.jono = [];
+  if (s.laji === 'laite') {
+    const kerta = s.vaiheet.slice(0, s.k).filter((x) => x === 'laite').length;
+    const lajit = ctx.rng.shuffle(LAJIT);
+    // ryhmät pysyvät samoina, mutta purkaja vaihtuu
+    s.ryhmat = s.ryhmat.map((r, i) => {
+      const jasenet = r.jasenet.filter((u) => uids.includes(u));
+      return { jasenet, purkaja: jasenet[kerta % Math.max(1, jasenet.length)] ?? '', moduuli: teeModuuli(lajit[i % lajit.length], ctx.rng), ok: jasenet.length < 2 };
+    });
+    return;
+  }
+  uids.forEach((u, i) => {
+    const seuraava = uids[(i + 1) % uids.length];
+    switch (s.laji) {
+      case 'jarjestys':
+        // vihje ei koske omaa kuvaa, kun pelaajia on vähintään kolme: järjestys selviää vain puhumalla
+        s.palat[seuraava] = { laji: 'jarjestys', oma: kuvat[(i + 1) % uids.length], ennen: i ? kuvat[i - 1] : null, jalkeen: kuvat[i] };
+        s.oikeat[u] = ['1'];
+        s.jono.push(u);
+        break;
+      case 'vivut': {
+        const vari = ctx.rng.int(POMMI_VARIT.length);
+        s.palat[u] = { laji: 'vivut', uid: seuraava, vari };
+        s.oikeat[seuraava] = [String(vari)];
+        break;
+      }
+      case 'lamput':
+        s.palat[u] = { laji: 'lamput', lamput: Array.from({ length: 3 }, () => ctx.rng.int(POMMI_VARIT.length)) };
+        break;
+      case 'parit': {
+        const g = Math.floor(uids.length / 2);
+        s.palat[u] = { laji: 'parit', oma: kuvat[i % g] };
+        s.oikeat[u] = uids.filter((x, j) => x !== u && j % g === i % g);
+        break;
+      }
+      case 'yhdessa':
+        s.palat[u] = { laji: 'yhdessa' };
+        s.oikeat[u] = ['1'];
+    }
+  });
+  if (s.laji === 'lamput') {
+    const kaikki = Object.values(s.palat).flatMap((p) => (p.laji === 'lamput' ? p.lamput : []));
+    s.vari = ctx.rng.pick(kaikki);
+    const n = kaikki.filter((x) => x === s.vari).length;
+    const alku = Math.max(0, n - ctx.rng.int(6));
+    s.luvut = Array.from({ length: 6 }, (_, i) => alku + i);
+    for (const u of uids) s.oikeat[u] = [String(n)];
+  }
+}
+
+/** Menikö yhteinen tehtävä oikein. Lähtenyttä pelaajaa ei odoteta. */
+function onnistui(s: PommiState, inputs: Record<Uid, TimedInput>, uids: Uid[]): boolean {
+  if (!uids.every((u) => s.oikeat[u].includes(String(arvo(inputs, u))))) return false;
+  const ajat = uids.map((u) => inputs[u].ms);
+  if (s.laji === 'yhdessa') return Math.max(...ajat) - Math.min(...ajat) <= YHTA_AIKAA_MS;
+  if (s.laji !== 'jarjestys') return true;
+  const jono = s.jono.filter((u) => uids.includes(u)).map((u) => inputs[u].ms);
+  return jono.every((ms, i) => !i || jono[i - 1] <= ms);
 }
 
 export const pommi: GameMode<PommiState> = {
   id: 'pommi',
   minPlayers: 2,
-  init: (ctx) => ({ n: ctx.count, i: -1, stage: 'start', purkaja: '', sivut: [], jako: {}, lajit: [], moduuli: null, k: 0, aika: 0, virheet: 0, viime: null, loppu: null, purettuja: 0 }),
+  init: (ctx) => ({
+    n: ctx.count, i: -1, stage: 'start', sivut: [], vaiheet: [], laji: 'laite', ryhmat: [], palat: {}, oikeat: {}, jono: [], vari: 0, luvut: [], k: 0, aika: 0, virheet: 0, viime: null,
+    loppu: null, purettuja: 0,
+  }),
   nextPhase(s, ctx) {
-    const base = () => ({ index: s.i, total: s.n, purkaja: s.purkaja, k: s.k, maara: POMMI_MODUULEJA, virheet: s.virheet, virheita: POMMI_VIRHEITA });
-    const ohjeet = () => Object.fromEntries(Object.entries(s.jako).map(([u, x]) => [u, { sivut: x.map((j) => s.sivut[j]) }]));
+    const base = () => ({ index: s.i, total: s.n, k: s.k, maara: POMMI_MODUULEJA, virheet: s.virheet, virheita: POMMI_VIRHEITA });
     if ((s.stage === 'valmis' || s.stage === 'purku') && !s.loppu) {
       s.stage = 'purku';
-      return vaihe('purku', { kind: 'l-pommi-purku', ...base(), viime: s.viime }, { input: 'choice', audience: [s.purkaja], ms: Math.max(1000, Math.round(s.aika)), secrets: { ...ohjeet(), [s.purkaja]: { moduuli: s.moduuli } } });
+      const ms = Math.max(1000, Math.round(s.aika));
+      if (s.laji !== 'laite') {
+        const julki = s.laji === 'lamput' ? { vari: s.vari, luvut: s.luvut } : {};
+        return vaihe('purku', { kind: 'l-pommi-purku', ...base(), viime: s.viime, laji: s.laji, ...julki }, { input: 'choice', audience: Object.keys(s.palat), ms, secrets: Object.fromEntries(Object.entries(s.palat).map(([u, pala]) => [u, { pala }])) });
+      }
+      const secrets: Record<Uid, Record<string, unknown>> = {};
+      for (const r of s.ryhmat) {
+        if (r.ok) continue;
+        const muut = r.jasenet.filter((u) => u !== r.purkaja);
+        secrets[r.purkaja] = { moduuli: r.moduuli };
+        muut.forEach((u, i) => (secrets[u] = { purkaja: r.purkaja, sivut: s.sivut.filter((_, j) => j % muut.length === i) }));
+      }
+      const ryhmat = s.ryhmat.filter((r) => r.jasenet.length > 1).map(({ jasenet, purkaja, ok }) => ({ jasenet, purkaja, ok }));
+      return vaihe('purku', { kind: 'l-pommi-purku', ...base(), viime: s.viime, laji: s.laji, ryhmat }, { input: 'choice', audience: s.ryhmat.filter((r) => !r.ok).map((r) => r.purkaja), ms, secrets });
     }
     if (s.stage === 'purku') {
       s.stage = 'reveal';
@@ -133,52 +252,84 @@ export const pommi: GameMode<PommiState> = {
     const uids = kaikkiLaitteet(ctx);
     if (++s.i >= s.n || uids.length < 2) return 'round-end';
     s.stage = 'valmis';
-    s.purkaja = kierto(ctx, s.i);
     s.sivut = teeSivut(ctx.rng);
-    s.jako = jaaSivut(ctx, uids.filter((u) => u !== s.purkaja));
-    s.lajit = [...ctx.rng.shuffle(LAJIT), ctx.rng.pick(LAJIT)].slice(0, POMMI_MODUULEJA);
-    s.moduuli = teeModuuli(s.lajit[0], ctx.rng);
+    const yhteiset = ctx.rng.shuffle(sopivat(uids.length));
+    s.vaiheet = Array.from({ length: POMMI_MODUULEJA }, (_, i) => (i % 2 ? 'laite' : yhteiset[(i / 2) % yhteiset.length]));
+    s.ryhmat = pommiRyhmat(ctx).map((jasenet) => ({ jasenet, purkaja: jasenet[0], moduuli: { laji: 'johdot', johdot: [] }, ok: false }));
     s.k = 0;
     s.virheet = 0;
     s.viime = null;
     s.loppu = null;
-    s.aika = AIKA_MS + (lapsena(ctx, s.purkaja) ? LAPSILLE_LISAA_MS : 0);
-    return vaihe('valmis', { kind: 'l-pommi-valmis', ...base(), aika: s.aika / 1000 }, { input: 'ready', audience: uids, secrets: ohjeet() });
+    s.aika = AIKA_MS + (uids.some((u) => lapsena(ctx, u)) ? LAPSILLE_LISAA_MS : 0);
+    teeVaihe(s, ctx);
+    return vaihe('valmis', { kind: 'l-pommi-valmis', ...base(), aika: s.aika / 1000 }, { input: 'ready', audience: uids });
   },
-  validateInput(s, phase, raw) {
+  validateInput(s, phase, raw, p, ctx) {
     if (phase.input === 'ready') return raw === true ? hyvaksy(true) : hylkaa('invalid');
-    return phase.input === 'choice' && s.moduuli && typeof raw === 'string' && MUOTO[s.moduuli.laji].test(raw) ? hyvaksy(raw) : hylkaa('invalid');
+    if (phase.input !== 'choice' || typeof raw !== 'string') return hylkaa('invalid');
+    const r = s.ryhmat.find((x) => x.purkaja === p.uid);
+    const ok = {
+      laite: () => !!r && MUOTO[r.moduuli.laji].test(raw),
+      vivut: () => /^[0-3]$/.test(raw),
+      lamput: () => s.luvut.includes(Number(raw)),
+      parit: () => raw !== p.uid && !!ctx.players[raw],
+      jarjestys: () => raw === '1',
+      yhdessa: () => raw === '1',
+    }[s.laji]();
+    return ok ? hyvaksy(raw) : hylkaa('invalid');
   },
   resolve(s, phase, inputs, ctx) {
     if (phase.name !== 'purku') return { deltas: {} };
-    const v = inputs[s.purkaja];
-    if (!v) {
+    const uids = (phase.audience as Uid[]).filter((u) => ctx.players[u]?.connected);
+    if (uids.some((u) => !inputs[u])) {
       s.aika = 0;
       s.loppu = 'pamahti';
-    } else {
-      // vaiheen kesto voi olla nopeutettu testejä varten
-      s.aika = Math.max(0, s.aika * (1 - v.ms / Math.max(1, phase.durationMs)));
-      if (v.value === ratkaisu(s.moduuli!, s.sivut)) {
-        s.viime = 'oikein';
-        if (++s.k >= POMMI_MODUULEJA) s.loppu = 'purettu';
-        else s.moduuli = teeModuuli(s.lajit[s.k], ctx.rng);
-      } else {
-        // virheestä menee aikaa, ja sama kohta arvotaan uudelleen
-        s.viime = 'vaarin';
-        s.aika -= VIRHE_MS;
-        if (++s.virheet >= POMMI_VIRHEITA || s.aika <= 0) s.loppu = 'pamahti';
-        else s.moduuli = teeModuuli(s.lajit[s.k], ctx.rng);
-      }
+      return { deltas: {} };
     }
-    if (!s.loppu) return { deltas: {} };
-    s.aika = Math.max(0, s.aika);
+    // vaiheen kesto voi olla nopeutettu testejä varten
+    s.aika = Math.max(0, s.aika * (1 - Math.max(0, ...uids.map((u) => inputs[u].ms)) / Math.max(1, phase.durationMs)));
+    let ok = true;
+    if (s.laji === 'laite') {
+      for (const r of s.ryhmat) {
+        if (r.ok) continue;
+        // purkaja lähti kesken: muut jatkavat ilman tätä laitetta
+        r.ok = !uids.includes(r.purkaja) || arvo(inputs, r.purkaja) === ratkaisu(r.moduuli, s.sivut);
+        if (r.ok) teko(ctx, 'purkumestari', r.purkaja);
+        // väärin mennyt laite arvotaan uudelleen, valmiit pysyvät valmiina
+        else r.moduuli = teeModuuli(r.moduuli.laji, ctx.rng);
+        ok &&= r.ok;
+      }
+    } else ok = onnistui(s, inputs, uids);
+    s.viime = ok ? 'oikein' : 'vaarin';
+    if (ok) {
+      if (++s.k >= POMMI_MODUULEJA) s.loppu = 'purettu';
+      else teeVaihe(s, ctx);
+    } else {
+      // virheestä menee aikaa, ja sama tehtävä arvotaan uudelleen
+      s.aika = Math.max(0, s.aika - VIRHE_MS);
+      if (++s.virheet >= POMMI_VIRHEITA || s.aika <= 0) s.loppu = 'pamahti';
+      else if (s.laji !== 'laite') teeVaihe(s, ctx);
+    }
     if (s.loppu === 'purettu') s.purettuja++;
     return { deltas: {} };
   },
   yhteistulos: (s) => ({ n: s.purettuja, max: s.n }),
-  answerKey: bottiavain((s, p, _u, ctx) => {
-    if (p.input === 'ready') return true;
-    const oikea = ratkaisu(s.moduuli!, s.sivut);
-    return ctx.rng.next() < 0.85 ? oikea : s.moduuli!.laji === 'koodi' ? '000' : s.moduuli!.laji === 'taulukko' ? '1' : '0';
-  }),
+  /** Botit: `jono` = vastausten järjestys, `yhdessa` = botti painaa vasta, kun joku ihminen on painanut. */
+  answerKey(s, p, ctx) {
+    if (!p.input) return null;
+    const uids = p.audience === 'all' || p.audience === 'alive' ? Object.keys(ctx.players) : p.audience;
+    const vastaa = (u: Uid): unknown => {
+      if (p.input === 'ready') return true;
+      if (s.laji !== 'laite') return s.oikeat[u]?.[0];
+      const r = s.ryhmat.find((x) => x.purkaja === u);
+      if (!r) return null;
+      const m = r.moduuli;
+      return ctx.rng.next() < 0.92 ? ratkaisu(m, s.sivut) : m.laji === 'koodi' ? '000' : m.laji === 'taulukko' ? '1' : '0';
+    };
+    return {
+      bots: Object.fromEntries(uids.map((u) => [u, vastaa(u)])),
+      ...(p.name === 'purku' && s.laji === 'jarjestys' ? { jono: s.jono } : {}),
+      ...(p.name === 'purku' && s.laji === 'yhdessa' ? { yhdessa: true } : {}),
+    };
+  },
 };

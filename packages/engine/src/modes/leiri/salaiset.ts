@@ -1,3 +1,4 @@
+import { teko } from '../../muistot.ts';
 import type { GameMode, PaikkaItem, PhaseSpec, RoundContext, Uid } from '../../types.ts';
 import { laskeAanet } from './luovat.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, pisteet, TAYSI, vaihe } from './yhteiset.ts';
@@ -107,7 +108,11 @@ export const vakooja: GameMode<VakoojaState> = {
       s.aanet = laskeAanet(etsijat);
       s.kiinni = (s.aanet[s.vakooja]?.length ?? 0) * 2 > Object.keys(etsijat).length;
       s.pisteet = Object.fromEntries((s.aanet[s.vakooja] ?? []).map((u) => [u, TAYSI]));
-      if (!s.kiinni) s.pisteet[s.vakooja] = TAYSI;
+      for (const u of s.aanet[s.vakooja] ?? []) teko(ctx, 'salapoliisi', u);
+      if (!s.kiinni) {
+        s.pisteet[s.vakooja] = TAYSI;
+        teko(ctx, 'pokerinaama', s.vakooja);
+      }
     }
     if (phase.name === 'guess') {
       s.arvaus = (arvo(inputs, s.vakooja) as string | undefined) ?? null;
@@ -125,7 +130,15 @@ export const vakooja: GameMode<VakoojaState> = {
 
 // ---------- Mökin ihmissusi ----------
 
-export type Rooli = 'susi' | 'tietaja' | 'tonttu' | 'mokkilainen';
+/**
+ * Isossa porukassa on lisää rooleja: kaksoset tuntevat toisensa, narri yrittää päästä saunaan äänestyksellä, ja naapuri
+ * näkee, liikkuiko hänen vahtimansa pelaaja yöllä.
+ */
+export type Rooli = 'susi' | 'tietaja' | 'tonttu' | 'kaksonen' | 'narri' | 'naapuri' | 'mokkilainen';
+/** Pelaajamäärä, josta alkaen rooli on mukana */
+export const ROOLIN_RAJA = { kaksonen: 7, narri: 8, naapuri: 9 };
+/** Roolit, joilla on yöllä oikeaa tekemistä: heidät naapuri näkee liikkeellä. */
+const YOLLA_LIIKKEELLA: Rooli[] = ['susi', 'tietaja', 'tonttu'];
 /** Ihmissusien määrä pelaajamäärän mukaan */
 export const susia = (n: number) => (n >= 11 ? 3 : n >= 7 ? 2 : 1);
 /** Peli loppuu viimeistään tähän yöhön: silloin susi on onnistunut piiloutumaan. */
@@ -146,12 +159,40 @@ interface SusiState {
   pelastui: boolean;
   /** tietäjän viimeisin näky */
   naky: { uid: Uid; susi: boolean } | null;
+  /** naapurin viimeisin havainto */
+  vahti: { uid: Uid; liikkui: boolean } | null;
+  /** narri pääsi saunaan mökin äänillä */
+  narriVoitti: boolean;
   aanet: Record<Uid, Uid[]>;
   tuomittu: Uid | null;
   voitto: 'mokki' | 'sudet' | null;
   /** päivä-äänten osumat susiin: [osumat, äänet] */
   vainu: Record<Uid, [number, number]>;
 }
+
+/** Roolit tälle pelaajamäärälle, sudet ensin. */
+export function ihmissusiRoolit(n: number): Rooli[] {
+  const erikoiset: Rooli[] = ['tietaja', 'tonttu'];
+  if (n >= ROOLIN_RAJA.kaksonen) erikoiset.push('kaksonen', 'kaksonen');
+  if (n >= ROOLIN_RAJA.narri) erikoiset.push('narri');
+  if (n >= ROOLIN_RAJA.naapuri) erikoiset.push('naapuri');
+  const roolit = [...Array<Rooli>(susia(n)).fill('susi'), ...erikoiset].slice(0, n);
+  return [...roolit, ...Array<Rooli>(n - roolit.length).fill('mokkilainen')];
+}
+
+/** Kertojan repliikit: lyhyitä, ja joka yönä vähän erilaiset. */
+const KERTOJA = {
+  ekaYo: ['Aurinko laskee järven taakse, ja mökki hiljenee. Katsokaa nyt puhelimianne, eikä sanaakaan.', 'Tulee yö. Joku mökissä ei olekaan se, joksi häntä luullaan. Katsokaa puhelimianne aivan hiljaa.'],
+  yo: ['Yö laskeutuu taas. Lattia narisee jossakin. Katsokaa puhelimianne aivan hiljaa.', 'Valot sammuvat. Pihalta kuuluu askelia. Nyt kaikki hiljaa.', 'Kuu nousee metsän ylle. Silmät puhelimeen, eikä sanaakaan.'],
+  uhri: ['Aamu valkenee, ja yksi sänky on tyhjä.', 'Kahvi tuoksuu, mutta joku puuttuu pöydästä.', 'Ovi on raollaan, ja pihalla on suuria tassunjälkiä.'],
+  pelastui: ['Aamu valkenee. Ovessa on raapimisjälkiä, mutta saunatonttu oli vahdissa.', 'Joku yritti yöllä sisään, mutta saunatonttu piti oven kiinni.'],
+  rauha: ['Aamu valkenee. Kaikki ovat tallella, mutta joukossa on ihmissusi.', 'Yö oli epäilyttävän hiljainen. Ihmissusi istuu silti aamupalalla kanssanne.'],
+  paiva: ['Kuka on ihmissusi? Keskustelkaa ja äänestäkää.', 'Joku teistä valehtelee. Kuka? Keskustelkaa ja äänestäkää.'],
+  tasan: ['Mökki ei päässyt yksimielisyyteen. Kukaan ei lähde saunaan.', 'Äänet menivät ristiin, ja ihmissusi hymyilee. Kukaan ei lähde saunaan.'],
+  osui: 'Ja hän oli ihmissusi!',
+  narri: 'Ja hän oli narri, joka halusi juuri tätä!',
+  ohi: ['Mutta hän ei ollut ihmissusi.', 'Hän oli syytön. Ihmissusi on yhä joukossanne.'],
+};
 
 const eniten = (aanet: Record<Uid, Uid[]>): Uid[] => {
   const max = Math.max(0, ...Object.values(aanet).map((a) => a.length));
@@ -161,14 +202,16 @@ function tarkistaVoitto(s: SusiState) {
   const sudet = s.elossa.filter((u) => s.roolit[u] === 'susi').length;
   s.voitto = sudet === 0 ? 'mokki' : sudet * 2 >= s.elossa.length ? 'sudet' : null;
 }
-/** Oma rooli on puhelimessa koko pelin ajan. Sudet tuntevat toisensa. */
+/** Oma rooli on puhelimessa koko pelin ajan. */
 function roolikortit(s: SusiState, nakyNyt = false): PhaseSpec['secrets'] {
   return Object.fromEntries(
     s.jono.map((u) => [
       u,
       {
         rooli: s.roolit[u],
-        ...(s.roolit[u] === 'susi' ? { kaverit: s.jono.filter((x) => x !== u && s.roolit[x] === 'susi') } : {}),
+        // sudet tuntevat toisensa, ja niin tuntevat kaksosetkin
+        ...(s.roolit[u] === 'susi' || s.roolit[u] === 'kaksonen' ? { kaverit: s.jono.filter((x) => x !== u && s.roolit[x] === s.roolit[u]) } : {}),
+        ...(nakyNyt && s.roolit[u] === 'naapuri' && s.vahti && s.elossa.includes(u) ? { vahti: s.vahti } : {}),
         ...(nakyNyt && s.roolit[u] === 'tietaja' && s.naky && s.elossa.includes(u) ? { naky: s.naky } : {}),
       },
     ]),
@@ -179,7 +222,7 @@ export const ihmissusi: GameMode<SusiState> = {
   id: 'ihmissusi',
   minPlayers: 6,
   init: (ctx) => ({
-    n: ctx.count, i: -1, stage: 'start', roolit: {}, jono: [], elossa: [], yo: 0, uhri: null, pelastui: false, naky: null, aanet: {}, tuomittu: null, voitto: null, vainu: {},
+    n: ctx.count, i: -1, stage: 'start', roolit: {}, jono: [], elossa: [], yo: 0, uhri: null, pelastui: false, naky: null, vahti: null, narriVoitti: false, aanet: {}, tuomittu: null, voitto: null, vainu: {},
   }),
   nextPhase(s, ctx) {
     const nimi = (u: Uid | null) => (u ? (ctx.players[u]?.name ?? '') : '');
@@ -190,15 +233,16 @@ export const ihmissusi: GameMode<SusiState> = {
       s.uhri = null;
       s.pelastui = false;
       s.naky = null;
-      const say = s.yo === 1 ? 'Yö laskeutuu mökkiin. Kaikki katsovat nyt omaa puhelintaan, eikä kukaan puhu.' : 'Tulee taas yö. Katsokaa puhelimianne aivan hiljaa.';
+      s.vahti = null;
+      const say = ctx.rng.pick(s.yo === 1 ? KERTOJA.ekaYo : KERTOJA.yo);
       return vaihe('yo', { kind: 'l-susi-yo', ...base(), say }, { input: 'vote', audience: s.elossa, secrets: roolikortit(s) });
     };
     if (s.stage === 'roolit') return yohon();
     if (s.stage === 'yo') {
       s.stage = 'aamu';
       const say = s.uhri
-        ? `Aamu valkenee. Ihmissusi kävi yöllä, ja ${nimi(s.uhri)} pakeni saunaan.`
-        : s.pelastui ? 'Aamu valkenee. Ihmissusi yritti sisään, mutta saunatonttu oli vahdissa.' : 'Aamu valkenee. Kaikki ovat tallella, mutta joukossa on ihmissusi.';
+        ? `${ctx.rng.pick(KERTOJA.uhri)} ${nimi(s.uhri)} pakeni yöllä saunaan.`
+        : ctx.rng.pick(s.pelastui ? KERTOJA.pelastui : KERTOJA.rauha);
       return vaihe('aamu', { kind: 'l-susi-aamu', ...base(), uhri: s.uhri, rooli: s.uhri ? s.roolit[s.uhri] : null, pelastui: s.pelastui, say }, { secrets: roolikortit(s, true) });
     }
     if (s.stage === 'aamu' && !s.voitto) {
@@ -206,17 +250,18 @@ export const ihmissusi: GameMode<SusiState> = {
       s.aanet = {};
       s.tuomittu = null;
       // saunaan lähteneetkin veikkaavat: ääni ei vaikuta tulokseen, mutta osuma tuo pisteitä
-      return vaihe('paiva', { kind: 'l-susi-paiva', ...base(), say: 'Kuka on ihmissusi? Keskustelkaa ja äänestäkää.' }, { input: 'vote', audience: s.jono, secrets: roolikortit(s) });
+      return vaihe('paiva', { kind: 'l-susi-paiva', ...base(), say: ctx.rng.pick(KERTOJA.paiva) }, { input: 'vote', audience: s.jono, secrets: roolikortit(s) });
     }
     if (s.stage === 'paiva') {
       s.stage = 'tuomio';
-      const say = s.tuomittu ? `Mökki päätti: ${nimi(s.tuomittu)} lähtee saunaan.` : 'Mökki ei päässyt yksimielisyyteen. Kukaan ei lähde saunaan.';
-      return vaihe('tuomio', { kind: 'l-susi-tuomio', ...base(), tuomittu: s.tuomittu, rooli: s.tuomittu ? s.roolit[s.tuomittu] : null, aanet: s.aanet, say }, { secrets: roolikortit(s) });
+      const rooli = s.tuomittu ? s.roolit[s.tuomittu] : null;
+      const say = !rooli ? ctx.rng.pick(KERTOJA.tasan) : `Mökki on päättänyt. ${nimi(s.tuomittu)} lähtee saunaan. ${rooli === 'susi' ? KERTOJA.osui : rooli === 'narri' ? KERTOJA.narri : ctx.rng.pick(KERTOJA.ohi)}`;
+      return vaihe('tuomio', { kind: 'l-susi-tuomio', ...base(), tuomittu: s.tuomittu, rooli, aanet: s.aanet, say }, { secrets: roolikortit(s) });
     }
     if (s.stage === 'tuomio' && !s.voitto) return yohon();
     if (s.stage === 'aamu' || s.stage === 'tuomio') {
       s.stage = 'loppu';
-      return vaihe('loppu', { kind: 'l-susi-loppu', ...base(), voitto: s.voitto, roolit: s.roolit, say: s.voitto === 'mokki' ? 'Mökki on turvassa! Kaikki ihmissudet löytyivät.' : 'Ihmissudet voittivat!' });
+      return vaihe('loppu', { kind: 'l-susi-loppu', ...base(), voitto: s.voitto, roolit: s.roolit, narriVoitti: s.narriVoitti, say: s.voitto === 'mokki' ? 'Ulvonta on vaiennut. Kaikki ihmissudet löytyivät, ja mökki on turvassa!' : 'Kuu nousee, ja ulvonta kaikuu järven yli. Ihmissudet voittivat!' });
     }
     const uids = kaikkiLaitteet(ctx);
     if (++s.i >= s.n || uids.length < 4) return 'round-end';
@@ -226,10 +271,13 @@ export const ihmissusi: GameMode<SusiState> = {
     s.yo = 0;
     s.voitto = null;
     s.vainu = {};
+    s.narriVoitti = false;
     const jako = ctx.rng.shuffle(uids);
     const k = susia(uids.length);
-    s.roolit = Object.fromEntries(jako.map((u, i): [Uid, Rooli] => [u, i < k ? 'susi' : i === k ? 'tietaja' : i === k + 1 ? 'tonttu' : 'mokkilainen']));
-    return vaihe('roolit', { kind: 'l-susi-roolit', ...base(), susia: k }, { input: 'ready', audience: uids, secrets: roolikortit(s) });
+    const roolit = ihmissusiRoolit(uids.length);
+    s.roolit = Object.fromEntries(jako.map((u, i): [Uid, Rooli] => [u, roolit[i]]));
+    // mitä rooleja pelissä on, saa kertoa kaikille: kenellä ne ovat, ei
+    return vaihe('roolit', { kind: 'l-susi-roolit', ...base(), susia: k, mukana: [...new Set(roolit)] }, { input: 'ready', audience: uids, secrets: roolikortit(s) });
   },
   validateInput(s, phase, raw, p) {
     if (phase.input === 'ready') return raw === true ? hyvaksy(true) : hylkaa('invalid');
@@ -248,6 +296,11 @@ export const ihmissusi: GameMode<SusiState> = {
         const uid = arvo(inputs, tietaja) as Uid;
         s.naky = { uid, susi: s.roolit[uid] === 'susi' };
       }
+      const [naapuri] = tekija('naapuri');
+      if (naapuri) {
+        const uid = arvo(inputs, naapuri) as Uid;
+        s.vahti = { uid, liikkui: YOLLA_LIIKKEELLA.includes(s.roolit[uid]) };
+      }
       // ensimmäisenä yönä kukaan ei katoa, joten kaikki pääsevät keskustelemaan
       const kohteet = eniten(laskeAanet(Object.fromEntries(tekija('susi').map((u) => [u, inputs[u]]))));
       if (s.yo > 1 && kohteet.length) {
@@ -264,16 +317,20 @@ export const ihmissusi: GameMode<SusiState> = {
       for (const [u, i] of Object.entries(inputs)) {
         if (s.roolit[u] === 'susi') continue;
         const [osumat, n] = s.vainu[u] ?? [0, 0];
-        s.vainu[u] = [osumat + (s.roolit[i.value as Uid] === 'susi' ? 1 : 0), n + 1];
+        const osui = s.roolit[i.value as Uid] === 'susi';
+        s.vainu[u] = [osumat + (osui ? 1 : 0), n + 1];
+        if (osui) teko(ctx, 'salapoliisi', u);
       }
       s.aanet = laskeAanet(Object.fromEntries(Object.entries(inputs).filter(([u, i]) => s.elossa.includes(u) && i.value !== 'ohi')));
       const karki = eniten(s.aanet);
       // tasatilanteessa kukaan ei lähde
       s.tuomittu = karki.length === 1 ? karki[0] : null;
       if (s.tuomittu) s.elossa = s.elossa.filter((u) => u !== s.tuomittu);
+      if (s.tuomittu && s.roolit[s.tuomittu] === 'narri') s.narriVoitti = true;
       tarkistaVoitto(s);
       if (!s.voitto && s.yo >= YOT) s.voitto = 'sudet';
     }
+    if ((phase.name === 'aamu' || phase.name === 'tuomio') && s.voitto === 'sudet') for (const u of s.jono) if (s.roolit[u] === 'susi') teko(ctx, 'pokerinaama', u);
     // pisteet vasta, kun aamu tai tuomio on nähty: muuten puhelimen pistemäärä paljastaisi lopun
     if ((phase.name === 'aamu' || phase.name === 'tuomio') && s.voitto) {
       // sutena voittaminen on vaikeinta, joten siitä saa eniten
@@ -281,6 +338,8 @@ export const ihmissusi: GameMode<SusiState> = {
         deltas: Object.fromEntries(s.jono.map((u) => {
           const susi = s.roolit[u] === 'susi';
           const [osumat, n] = s.vainu[u] ?? [0, 1];
+          // narri pelaa omaan piikkiinsä: hän voittaa vain päästessään saunaan äänestyksellä
+          if (s.roolit[u] === 'narri') return [u, s.narriVoitti ? VOITTO : 0];
           return [u, (susi === (s.voitto === 'sudet') ? VOITTO + (susi ? TAYSI : 0) : 0) + pisteet(osumat / n, VAINU)];
         })),
       };

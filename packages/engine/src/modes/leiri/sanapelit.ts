@@ -1,3 +1,4 @@
+import { teko } from '../../muistot.ts';
 import type { Apu, GameMode, RoundContext, SanaItem, Team, Uid } from '../../types.ts';
 import { isInt, normalizeText } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
@@ -167,6 +168,7 @@ export const peitesanat: GameMode<PeiteState> = {
         k.auki = true;
         s.viime = { text: k.text, vari: k.vari, puoli: s.vuoro };
         s.jaljella = k.vari === s.vuoro ? s.jaljella - 1 : 0;
+        if (k.vari === s.vuoro) teko(ctx, 'vihjemestari', s.antaja);
         if (k.vari === 'musta') s.voittaja = toinen(s.vuoro);
         else for (const p of ['a', 'b'] as const) if (!jaljellaOlevat(s, p)) s.voittaja = p;
         if (s.voittaja) s.loppu = true;
@@ -268,6 +270,7 @@ export const samavihje: GameMode<SamaVihjeState> = {
     if (phase.name === 'clue') {
       const v = Object.entries(inputs).map(([uid, i]) => ({ uid, text: muotoile(i.value as string) }));
       s.vihjeet = ctx.rng.shuffle(v.map((x) => ({ ...x, pois: v.some((y) => y.uid !== x.uid && samaSana(x.text, y.text)) })));
+      for (const x of s.vihjeet) if (!x.pois) teko(ctx, 'omaperainen', x.uid);
       return { deltas: {} };
     }
     if (phase.name !== 'guess' && phase.name !== 'judge') return { deltas: {} };
@@ -375,6 +378,8 @@ export const aalto: GameMode<AaltoState> = {
       if (x && y && samaSana(x, y)) {
         r.osuma = s.yritys;
         r.sana = x;
+        // nopein yhteinen sana: kumpikin parista saa saman muiston
+        for (const u of r.uids) teko(ctx, 'ajatustenlukija', u, AALTO_YRITYKSIA + 1 - s.yritys);
       }
     }
     if (s.yritys < AALTO_YRITYKSIA && !s.parit.every((r) => r.osuma)) return { deltas: {} };
@@ -412,7 +417,29 @@ interface KolmeState {
   viime: { uid: Uid; sanat: string[] } | null;
   /** arvatut sanat osittain */
   saalis: [number, number, number];
+  /** tässä osassa arvatut sanat arvausjärjestyksessä: ne kertyvät televisioon */
+  loydetyt: string[];
+  /** montako kertaa sana tuli selittäjälle eteen mutta jäi arvaamatta, kaikki osat yhteensä */
+  ohitukset: number[];
 }
+
+/** Selittäjän viesti auki: arvatut ja nähdyt mutta arvaamatta jääneet, sanojen indekseinä. */
+function lueKasi(s: Pick<KolmeState, 'kasi'>, raw: unknown): { arvatut: number[]; ohi: number[] } {
+  const [a = '', o = ''] = typeof raw === 'string' ? raw.slice(1).split('-') : [];
+  const sanat = (x: string) => [...x].map((c) => s.kasi[c.charCodeAt(0) - 97]).filter((i) => i !== undefined);
+  return { arvatut: sanat(a), ohi: sanat(o) };
+}
+/** Tällä vuorolla jo arvatut sanat televisioon, vaikka vuoro on vielä kesken. */
+export function kolmeArvatut(modeState: unknown, raw: unknown): string[] {
+  const s = modeState as KolmeState;
+  return lueKasi(s, raw).arvatut.map((i) => s.sanat[i].text);
+}
+
+/** Botti arvauttaa n ensimmäistä sanaa ja jää jumiin seuraavaan. */
+const bottikasi = (kortteja: number, n: number) => {
+  const k = Array.from({ length: kortteja }, (_, i) => String.fromCharCode(97 + i));
+  return `1${k.slice(0, n).join('')}${k[n] ? `-${k[n]}` : ''}`;
+};
 
 export const kolme: GameMode<KolmeState> = {
   id: 'kolme',
@@ -421,10 +448,10 @@ export const kolme: GameMode<KolmeState> = {
   leiri: { pool: 'sanat', take: (n) => n },
   init: (ctx) => {
     const sanat = ((ctx.questions.items ?? []) as SanaItem[]).slice(0, ctx.count);
-    return { sanat, stage: 'start', osa: 0, pakka: sanat.map((_, i) => i), kasi: [], vuoro: -1, vuoroja: 0, uid: '', viime: null, saalis: [0, 0, 0] };
+    return { sanat, stage: 'start', osa: 0, pakka: sanat.map((_, i) => i), kasi: [], vuoro: -1, vuoroja: 0, uid: '', viime: null, saalis: [0, 0, 0], loydetyt: [], ohitukset: sanat.map(() => 0) };
   },
   nextPhase(s, ctx) {
-    const base = () => ({ osa: s.osa, uid: s.uid, jaljella: s.pakka.length, sanoja: s.sanat.length, saalis: s.saalis });
+    const base = () => ({ osa: s.osa, uid: s.uid, jaljella: s.pakka.length, sanoja: s.sanat.length, saalis: s.saalis, loydetyt: s.loydetyt });
     if (s.stage === 'reveal' || kaikkiLaitteet(ctx).length < 2) return 'round-end';
     if (s.stage === 'vuoro') {
       s.stage = 'selita';
@@ -440,10 +467,14 @@ export const kolme: GameMode<KolmeState> = {
     if (!s.pakka.length || s.vuoroja >= KOLME_VUOROJA) {
       if (s.osa === 2) {
         s.stage = 'reveal';
-        return vaihe('reveal', { kind: 'l-kolme-reveal', ...base(), sanat: s.sanat.map(({ text, pic }) => ({ text, pic })), viime: s.viime, yhteensaVuoroja: s.vuoro + 1 });
+        const eniten = Math.max(...s.ohitukset);
+        // vaikein sana jäi useimmin arvaamatta; tasatilanteessa ensimmäinen
+        const vaikein = eniten > 0 ? s.sanat[s.ohitukset.indexOf(eniten)] : null;
+        return vaihe('reveal', { kind: 'l-kolme-reveal', ...base(), vaikein: vaikein && { text: vaikein.text, pic: vaikein.pic, n: eniten }, sanat: s.sanat.map(({ text, pic }) => ({ text, pic })), viime: s.viime, yhteensaVuoroja: s.vuoro + 1 });
       }
       s.osa++;
       s.vuoroja = 0;
+      s.loydetyt = [];
       s.pakka = s.sanat.map((_, i) => i);
     }
     s.stage = 'vuoro';
@@ -453,23 +484,25 @@ export const kolme: GameMode<KolmeState> = {
     s.uid = uid;
     return vaihe('vuoro', { kind: 'l-kolme-vuoro', ...base(), viime: s.viime, uusi: s.vuoroja === 1 }, { input: 'ready', audience: [uid] });
   },
-  /** '1' tai '0' (vuoro ohi tai kesken) ja arvattujen sanojen kirjaimet käden järjestyksessä */
+  /** '1' tai '0' (vuoro ohi tai kesken), arvattujen sanojen kirjaimet käden järjestyksessä ja viivan jälkeen nähdyt mutta arvaamatta jääneet */
   validateInput(s, phase, raw) {
     if (phase.input === 'ready') return raw === true ? hyvaksy(true) : hylkaa('invalid');
-    if (phase.input !== 'choice' || typeof raw !== 'string' || !/^[01][a-z]{0,26}$/.test(raw)) return hylkaa('invalid');
-    const k = [...raw.slice(1)].map((c) => c.charCodeAt(0) - 97);
+    if (phase.input !== 'choice' || typeof raw !== 'string' || !/^[01][a-z]{0,26}(-[a-z]{0,26})?$/.test(raw)) return hylkaa('invalid');
+    const k = [...raw.slice(1).replace('-', '')].map((c) => c.charCodeAt(0) - 97);
     return new Set(k).size === k.length && k.every((i) => i < s.kasi.length) ? hyvaksy(raw) : hylkaa('invalid');
   },
   kesken: (_s, phase, value) => phase.name === 'selita' && typeof value === 'string' && value[0] === '0',
-  resolve(s, phase, inputs) {
+  resolve(s, phase, inputs, ctx) {
     if (phase.name !== 'selita') return { deltas: {} };
-    const v = (arvo(inputs, s.uid) as string | undefined) ?? '0';
-    const arvatut = [...v.slice(1)].map((c) => s.kasi[c.charCodeAt(0) - 97]);
+    const { arvatut, ohi } = lueKasi(s, arvo(inputs, s.uid));
+    for (const i of ohi) s.ohitukset[i]++;
+    teko(ctx, 'selittaja', s.uid, arvatut.length);
     s.pakka = s.pakka.filter((i) => !arvatut.includes(i));
     s.viime = { uid: s.uid, sanat: arvatut.map((i) => s.sanat[i].text) };
     s.saalis[s.osa] += arvatut.length;
+    s.loydetyt.push(...s.viime.sanat);
     return { deltas: {} };
   },
   yhteistulos: (s) => ({ n: s.saalis.reduce((a, b) => a + b, 0), max: s.sanat.length * 3 }),
-  answerKey: bottiavain((s, p, _u, ctx) => (p.input === 'ready' ? true : `1${s.kasi.slice(0, 1 + ctx.rng.int(4)).map((_, i) => String.fromCharCode(97 + i)).join('')}`)),
+  answerKey: bottiavain((s, p, _u, ctx) => (p.input === 'ready' ? true : bottikasi(s.kasi.length, 1 + ctx.rng.int(4)))),
 };

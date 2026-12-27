@@ -1,3 +1,4 @@
+import { teko } from '../../muistot.ts';
 import type { Apu, GameMode, HuijariItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
 import {
   arvo, bottiavain, hylkaa, hyvaksy, laitteet, muotoile, mukana, pisteet, PUOLIKAS, teksti, tehtavanTulos,
@@ -17,6 +18,8 @@ interface Aanestettava {
 export interface Vaihtoehto extends Aanestettava {
   text: string;
   truth?: boolean;
+  /** kirjoittaja: vain lopun muistoihin, ei näytetä */
+  uid?: Uid;
 }
 /** Jokaiselle laitteelle tieto oman leirin vaihtoehdoista. */
 export const omat = (ctx: RoundContext, o: Aanestettava[]) =>
@@ -83,7 +86,7 @@ export const sutkaus: GameMode<SutkausState> = {
     }
     if (s.stage === 'vote') {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-sutkaus-reveal', ...base(), options: s.options, aanet: s.aanet, taysosuma: s.taysosuma, tulos: s.tulos });
+      return vaihe('reveal', { kind: 'l-sutkaus-reveal', ...base(), options: s.options.map(({ uid: _, ...o }) => o), aanet: s.aanet, taysosuma: s.taysosuma, tulos: s.tulos });
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'write';
@@ -97,13 +100,14 @@ export const sutkaus: GameMode<SutkausState> = {
   },
   resolve(s, phase, inputs, ctx) {
     if (phase.name === 'write') {
-      const o = Object.entries(inputs).filter(([u]) => ctx.players[u]?.team).map(([u, i]) => ({ text: muotoile(i.value as string), teams: [ctx.players[u].team!] }));
+      const o = Object.entries(inputs).filter(([u]) => ctx.players[u]?.team).map(([u, i]) => ({ text: muotoile(i.value as string), teams: [ctx.players[u].team!], uid: u }));
       s.options = ctx.rng.shuffle(o).map((x, i) => ({ ...x, id: tunnus(i) }));
     }
     if (phase.name === 'vote') {
       s.aanet = laskeAanet(inputs);
       const r = aanipisteet(ctx, s.options, s.aanet);
       s.taysosuma = r.taysosuma;
+      for (const x of s.options) if (x.uid) teko(ctx, 'vitsiniekka', x.uid, s.aanet[x.id]?.length ?? 0, x.text);
       s.tulos = tehtavanTulos(ctx, 'sutkaus', s, r.deltas);
       return { deltas: {}, teamDeltas: r.deltas };
     }
@@ -171,6 +175,8 @@ export const huijari: GameMode<HuijariState> = {
       s.aanet = laskeAanet(etsijat);
       s.kiinni = (s.aanet[h]?.length ?? 0) * 2 > Object.keys(etsijat).length;
       const oma = ctx.players[h]?.team;
+      if (!s.kiinni) teko(ctx, 'pokerinaama', h);
+      for (const u of s.aanet[h] ?? []) teko(ctx, 'huijausvainu', u);
       for (const t of mukana(ctx)) {
         const etsii = laitteet(ctx, t.id).filter((u) => u !== h);
         const osui = etsii.filter((u) => arvo(inputs, u) === h).length;

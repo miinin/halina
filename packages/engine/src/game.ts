@@ -24,6 +24,7 @@ import {
   aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, PAIKKOJA_VAHINTAAN, peitesanat, pommi, potypuhe, puhelin, saanto, samavihje,
   suurennus, sutkaus, tasovisa, vakooja,
 } from './modes/leiri/index.ts';
+import { muistot, type Muisto } from './muistot.ts';
 import { onLapsi } from './modes/leiri/yhteiset.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
 
@@ -206,9 +207,13 @@ const sallittu = (teemat: Teemat) => (x: { teema?: string }) => !x.teema || !!te
 
 /** Teema päällä: joka toinen tehtävä on siitä, kunnes sen tehtävät loppuvat. Järjestys säilyy muuten. */
 export function painota<T extends { teema?: string }>(lista: T[], teemat: Teemat, teema: Teema = 'omaPaketti'): T[] {
-  if (!teemat[teema]) return lista;
-  const omat = lista.filter((x) => x.teema === teema);
-  const muut = lista.filter((x) => x.teema !== teema);
+  return teemat[teema] ? lomita(lista, (x) => x.teema === teema) : lista;
+}
+
+/** Joka toinen on ehdon täyttävä, niin kauan kuin niitä riittää. */
+function lomita<T>(lista: T[], ehto: (x: T) => boolean): T[] {
+  const omat = lista.filter(ehto);
+  const muut = lista.filter((x) => !ehto(x));
   const out: T[] = [];
   for (let i = 0; i < Math.max(omat.length, muut.length); i++) {
     if (i < omat.length) out.push(omat[i]);
@@ -227,7 +232,9 @@ export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnT
     if (!varasto.has(key)) {
       const all = (pack.leiri?.[key] ?? []) as { id?: string; teema?: string }[];
       const ika = (x: { id?: string }) => vanha.get(x.id ?? '') ?? -1;
-      const jono = rng.shuffle(all.filter(ok)).sort((x, y) => ika(x) - ika(y));
+      const arvottu = rng.shuffle(all.filter(ok));
+      // Suurennuslasi: joka toinen tehtävä on oikea valokuva
+      const jono = (key === 'suurennus' ? lomita(arvottu, (x) => 'kuva' in x) : arvottu).sort((x, y) => ika(x) - ika(y));
       // aikuisten tehtäviä painotetaan vain, kun ne ovat uusia: nähtyjä ei toisteta tavallisten uusien edellä
       const uusia = jono.filter((x) => ika(x) < 0).length;
       varasto.set(key, painota([...painota(jono.slice(0, uusia), teemat, 'aikuiset'), ...jono.slice(uusia)], teemat));
@@ -495,6 +502,11 @@ function nextPlayable(g: GameState, from: number): number {
   return -1;
 }
 
+function palkinnot(g: GameState): { muistot?: Muisto[] } {
+  const m = muistot(g.stats, g.players);
+  return m.length ? { muistot: m } : {};
+}
+
 function startRound(g: GameState, idx: number): PhaseSpec {
   if (idx < 0) {
     g.stage = 'podium';
@@ -504,7 +516,7 @@ function startRound(g: GameState, idx: number): PhaseSpec {
       durationMs: 0,
       input: null,
       audience: 'all',
-      view: { kind: 'podium', ranking: ranking(g), ...(g.yksin || vainLeirittomia(g.plan) ? leirittomatTulokset(g, g.plan.map((x) => x.mode), g.yhteiset ?? []) : { teams: teamRanking(g) }) },
+      view: { kind: 'podium', ranking: ranking(g), ...palkinnot(g), ...(g.yksin || vainLeirittomia(g.plan) ? leirittomatTulokset(g, g.plan.map((x) => x.mode), g.yhteiset ?? []) : { teams: teamRanking(g) }) },
     };
   }
   g.roundIndex = idx;

@@ -32,6 +32,7 @@ import { NIMI_MAX, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukku
 import { ehdota, ehdotusLuokka, luePlan, type Valinta } from '../lib/ohjelma.ts';
 import { AVATAR_IDS, julkinenVaihe, lobbyState, paths, pelaajiksi, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
 import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
+import { animaatiotOn, kuunteleAnimaatiot, setAnimaatiot } from '../lib/animaatiot.ts';
 import { setMuted } from '../lib/sound.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 
@@ -111,7 +112,7 @@ export interface HostLike {
   asetaVetaja?(uid: Uid): Promise<void>;
   /** vetäjän komennot, joita ohjain ei hoida itse (aulan asetukset, aloitus, lue uudelleen) */
   kuuntele?(fn: (k: Komento) => void): () => void;
-  julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet'>): void;
+  julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot'>): void;
 }
 
 /** Vanhempia komentoja ei suoriteta (esim. jono jäi talteen, kun iso näyttö oli kiinni). */
@@ -285,6 +286,7 @@ export class HostController implements HostLike {
     );
     // ääneen lukemisen tila näkyy vetäjälle
     this.unsubs.push(kuunteleePuhe(() => void update(ref(this.db, paths.aula(this.code)), { puhe: puheOn(), ohjeet: ohjeetOn() }).catch(() => {})));
+    this.unsubs.push(kuunteleAnimaatiot(() => void update(ref(this.db, paths.aula(this.code)), { animaatiot: animaatiotOn() }).catch(() => {})));
     this.timer = setInterval(() => this.tick(), 200);
   }
 
@@ -323,8 +325,8 @@ export class HostController implements HostLike {
     return () => void this.komentoKuuntelijat.delete(fn);
   }
 
-  julkaiseAula(a: Omit<AulaRow, 'puhe' | 'ohjeet'>) {
-    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn(), ...(this.esittely ? { esittely: this.esittely } : {}) };
+  julkaiseAula(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot'>) {
+    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn(), animaatiot: animaatiotOn(), ...(this.esittely ? { esittely: this.esittely } : {}) };
     const json = JSON.stringify(row);
     if (json === this.aulaJson) return;
     this.aulaJson = json;
@@ -385,6 +387,9 @@ export class HostController implements HostLike {
         return;
       case 'ohjeet':
         setOhjeet(k.arvo === '1');
+        return;
+      case 'animaatiot':
+        setAnimaatiot(k.arvo === '1');
         return;
       case 'leiri': {
         if (g) return;

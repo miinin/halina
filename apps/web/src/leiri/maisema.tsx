@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { LeiriModeId } from '@halina/engine';
+import { NAYTTAMOT } from './nayttamot.tsx';
 
 /**
  * Pelien maisemat: jokaisella pelillä on oma kerroksellinen iltamaisemansa. Kaikki piirretään koodilla
@@ -134,11 +135,15 @@ const KARPASET = pisteet(13, 16, 660, 430);
 const PISARAT = pisteet(29, 60, 720);
 
 /** Koko ruudun maisema. `aurinko={false}` jättää valon pois, kun tunnuskuva piirretään sen paikalle. */
-export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0 }: { id: MaisemaId; aurinko?: boolean; himmea?: number }) {
-  const t = TEEMAT[id];
+/** Ihmissuden päivä: sama kylä aamun valossa. */
+const PAIVA: Teema = { ...TEEMAT.ihmissusi, taivas: ['#3f7fa6', '#93c4d4', '#ffe2b0'], valo: '#fff6d8', x: 960, y: 210, tumma: '#1d3a3a', piirre: 'linnut' };
+
+export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false }: { id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
+  const t = paiva ? PAIVA : TEEMAT[id];
+  const lavaste = NAYTTAMOT[id as LeiriModeId];
   const p = polku(id);
   const k = (a: number) => sekoitus(sekoitus(t.taivas[2], t.taivas[1], 0.65), t.tumma, a);
-  const g = `m-${id}`;
+  const g = `m-${id}${paiva ? '-p' : ''}`;
   const yo = t.piirre === 'tahdet' || t.piirre === 'tulikarpaset' || t.piirre === 'revontulet';
   return (
     <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" className="maisema pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
@@ -158,6 +163,7 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0 }:
           <stop offset="1" stopColor={t.taivas[2]} stopOpacity=".28" />
         </linearGradient>
       </defs>
+      {lavaste?.sisa ? lavaste.piirra(t) : (<>
       <rect width={W} height="720" fill={`url(#${g}-t)`} />
       {yo && (
         <g fill="#fff">
@@ -218,7 +224,8 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0 }:
           ))}
         </g>
       )}
-      <path d={p.h4 + p.m4} fill={k(0.94)} />
+      <path d={lavaste ? p.h4 : p.h4 + p.m4} fill={k(0.94)} />
+      {lavaste?.piirra({ tumma: t.tumma, valo: t.valo, paiva })}
       {t.piirre === 'sade' && (
         <g stroke="#c9d6ee" strokeWidth="1.6" strokeLinecap="round" opacity=".35" className="sade">
           {PISARAT.map((s, i) => (
@@ -226,6 +233,7 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0 }:
           ))}
         </g>
       )}
+      </>)}
       {himmea > 0 && <rect width={W} height="720" fill={t.tumma} opacity={himmea} className="himmennys" />}
     </svg>
   );

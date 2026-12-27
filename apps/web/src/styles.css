@@ -95,13 +95,18 @@ h2 {
   outline-offset: 2px;
 }
 
+/* .aina: liike on osa tehtävää (esimerkiksi arkkujen vaihdot), joten se ei jää koskaan pois */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.aina),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+.ilman-animaatioita *:not(.aina) {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* ---------- leiripelit ---------- */
@@ -140,6 +145,9 @@ h2 {
 .lippu { transform-origin: left center; animation: lippu 2.8s ease-in-out infinite alternate; }
 .staattinen * { animation: none !important; }
 .himmennys { transition: opacity 0.6s; }
+/* Pommin viimeiset sekunnit */
+.halytys { background: radial-gradient(circle at 50% 45%, transparent 25%, rgb(255 30 20 / 0.6)); animation: halytys 0.9s ease-in-out infinite alternate; }
+@keyframes halytys { from { opacity: 0.35; } to { opacity: 1; } }
 /* Vakoojan kuvanauha: nauha on kahteen kertaan, joten puolivälissä alku näkyy samassa kohdassa ja liuku jatkuu saumatta */
 .kuvanauha { animation: kuvanauha 80s linear infinite; will-change: transform; }
 @keyframes kuvanauha { to { transform: translateX(-50%); } }

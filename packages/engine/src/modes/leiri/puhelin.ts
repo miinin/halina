@@ -1,3 +1,4 @@
+import { teko } from '../../muistot.ts';
 import type { GameMode, PiirraItem, RoundContext, Uid } from '../../types.ts';
 import { laskeAanet, siisti } from './luovat.ts';
 import { bottiPiirros, onPiirros } from './piirros.ts';
@@ -5,7 +6,7 @@ import { botinOmaAani, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, muotoile, om
 
 /**
  * Rikkinäinen puhelin: jokainen aloittaa ketjun lauseella, seuraava piirtää sen, seuraava kuvailee piirroksen
- * ja niin edelleen. Lopuksi ketjut näytetään telkkarissa, ja jokaisesta äänestetään paras kohta.
+ * ja niin edelleen. Lopuksi ketjut avataan telkkarissa kohta kerrallaan, ja jokaisesta äänestetään paras kohta.
  */
 
 /** ketjun pisin pituus */
@@ -22,7 +23,7 @@ interface PuhelinState {
   pool: PiirraItem[];
   i: number;
   n: number;
-  stage: 'start' | 'ketju' | 'esitys' | 'reveal';
+  stage: 'start' | 'ketju' | 'avaus' | 'esitys' | 'reveal';
   /** laitteet kiertojärjestyksessä: ketjun c vaiheen k tekee jono[(c + k) % n] */
   jono: Uid[];
   ketjut: Linkki[][];
@@ -30,6 +31,8 @@ interface PuhelinState {
   pituus: number;
   /** näytettävä ketju */
   e: number;
+  /** näytettävästä ketjusta avatut kohdat: vetäjä avaa seuraavan, kun edelliselle on naurettu */
+  auki: number;
   aanet: Record<string, Uid[]>;
 }
 
@@ -45,7 +48,7 @@ export const puhelin: GameMode<PuhelinState> = {
     const kaytetty = new Set(ctx.stats.kortit ?? []);
     return {
       pool: ((ctx.questions.items ?? []) as PiirraItem[]).filter((x) => !kaytetty.has(x.id)),
-      i: -1, n: ctx.count, stage: 'start', jono: [], ketjut: [], askel: 0, pituus: 0, e: 0, aanet: {},
+      i: -1, n: ctx.count, stage: 'start', jono: [], ketjut: [], askel: 0, pituus: 0, e: 0, auki: 0, aanet: {},
     };
   },
   nextPhase(s, ctx) {
@@ -65,15 +68,26 @@ export const puhelin: GameMode<PuhelinState> = {
       return vaihe(piirra ? 'draw' : 'write', { kind: piirra ? 'l-puhelin-piirra' : 'l-puhelin-kuvaile', askel: s.askel, pituus: s.pituus }, { input: piirra ? 'draw' : 'text', audience: s.jono, secrets });
     }
     if (s.stage === 'ketju') s.e = -1;
-    if (s.stage === 'ketju' || s.stage === 'reveal') {
-      if (++s.e < s.ketjut.length) {
+    if (s.stage === 'ketju' || s.stage === 'reveal' || s.stage === 'avaus') {
+      if (s.stage !== 'avaus') {
+        s.e++;
+        s.auki = 0;
+      }
+      if (s.e < s.ketjut.length) {
+        const ketju = s.ketjut[s.e];
+        // auki avattu lause luetaan ääneen, jotta lukutaidotonkin pysyy mukana
+        const viimeinen = ketju[s.auki++];
+        const say = viimeinen?.laji === 'lause' ? `${viimeinen.arvo}.` : '';
+        if (s.auki < ketju.length) {
+          s.stage = 'avaus';
+          return vaihe('avaus', { kind: 'l-puhelin-avaus', index: s.e, total: s.ketjut.length, ketju: ketju.slice(0, s.auki).map(({ laji, arvo }) => ({ laji, arvo })), pituus: ketju.length, say });
+        }
         s.stage = 'esitys';
         s.aanet = {};
-        const ketju = s.ketjut[s.e];
         const o = kohdat(ketju);
         // tekijät paljastuvat vasta äänestyksen jälkeen
         const audience = s.jono.filter((u) => ctx.players[u] && o.some((x) => !x.uids.includes(u)));
-        return vaihe('vote', { kind: 'l-puhelin-esitys', index: s.e, total: s.ketjut.length, ketju: ketju.map(({ laji, arvo }) => ({ laji, arvo })) }, { input: 'choice', audience, secrets: omatKohdat(ctx, o) });
+        return vaihe('vote', { kind: 'l-puhelin-esitys', index: s.e, total: s.ketjut.length, ketju: ketju.map(({ laji, arvo }) => ({ laji, arvo })), pituus: ketju.length, say }, { input: 'choice', audience, secrets: omatKohdat(ctx, o) });
       }
     }
     s.jono = ctx.rng.shuffle(kaikkiLaitteet(ctx));
@@ -103,7 +117,11 @@ export const puhelin: GameMode<PuhelinState> = {
       const deltas: Record<Uid, number> = {};
       for (const { id, uids: [u] } of kohdat(s.ketjut[s.e])) {
         const voisivat = kaikki.filter((x) => x !== u).length;
-        deltas[u] = voisivat ? pisteet((s.aanet[id]?.length ?? 0) / voisivat, KETJU_PISTEET) : 0;
+        const n = s.aanet[id]?.length ?? 0;
+        deltas[u] = voisivat ? pisteet(n / voisivat, KETJU_PISTEET) : 0;
+        const kohta = s.ketjut[s.e][Number(id)];
+        if (kohta.laji === 'kuva') teko(ctx, 'taiteilija', u, n);
+        else teko(ctx, 'sanaseppo', u, n, kohta.arvo);
       }
       return { deltas };
     }

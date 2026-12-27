@@ -7,9 +7,12 @@ import { Logo } from '../components/Logo.tsx';
 import { TimerBar } from '../components/ui.tsx';
 import { Laite, leiritOf } from '../leiri/osat.tsx';
 import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
+import { Kaytava } from '../leiri/kummitus.tsx';
+import { Muistot } from '../leiri/muistot.tsx';
 import { HenkiloTilanne, LeiriIntro, LeiriStage, LeiriTilanne, YhteisTilanne } from '../leiri/LeiriStage.tsx';
-import { onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
-import { ohjeetOn, speak } from '../lib/speech.ts';
+import { Rasti } from '../leiri/palikat.tsx';
+import { MustaKortti, onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
+import { ohjeetOn, speak, type Puhetapa } from '../lib/speech.ts';
 import type { HostLike as HostController } from './controller.ts';
 
 type V = Record<string, any>;
@@ -20,6 +23,9 @@ interface StageCtx {
   elapsed: number;
   ctrl: HostController;
 }
+
+/** Vaiheet, joiden näkymä jatkuu samana: [vaiheen alku, avain]. */
+const JATKUMOT = [['l-puhelin-avaus', 'ketju'], ['l-puhelin-esitys', 'ketju'], ['l-puhelin-reveal', 'ketju'], ['l-peite', 'peite'], ['l-pommi-purku', 'pommi']] as const;
 
 function useNow(ms = 100) {
   const [, f] = useState(0);
@@ -43,20 +49,27 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
 
   const step = s?.stepKey;
   useEffect(() => {
-    if (leiri) speak(sanottava(view));
+    if (leiri) speak(sanottava(view), false, puhetapa(view));
     // luetaan kerran vaihetta kohti
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, leiri]);
 
   const intro = view.kind === 'intro';
+  // samaan asiaan kuuluvat vaiheet pysyvät ruudussa: kortit kääntyvät, ketju kasvaa ja kello käy ilman uutta sisääntuloa
+  const jatkumo = JATKUMOT.find(([alku]) => String(view.kind).startsWith(alku));
+  const ruutu = jatkumo ? `${jatkumo[1]}-${g.roundIndex}-${view.index}` : s?.stepKey;
+  // näissä kello on ruudun pääasia, joten samaa aikaa ei näytetä palkkina toiseen kertaan
+  const isoKello = view.kind === 'l-pommi-purku' || view.kind === 'l-kolme-selita';
+  const loppuu = view.kind === 'l-pommi-purku' && !!s && !s.paused && remaining < 30_000;
   // koko ruudun kuvat: kaikki tieto yhteen palkkiin, ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
   const maisema: MaisemaId = mode && onLeiripeli(mode) && g.stage !== 'podium' && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
   return (
     <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
       {leiri && (
-        <div className="absolute inset-0 -z-10 overflow-hidden">
-          <Maisema key={maisema} id={maisema} aurinko={!(intro && maisema !== 'leiri')} himmea={intro || view.teams || view.henkilot || view.yhteiset ? 0.12 : 0.46} />
+        <div className="absolute inset-0 -z-10 overflow-hidden" data-loppuu={loppuu || undefined}>
+          <Maisema key={maisema} id={maisema} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.34 : 0.5} />
+          {loppuu && <div className="halytys absolute inset-0" />}
         </div>
       )}
       <main data-taysi={taysi || undefined} className={`relative flex flex-1 flex-col ${taysi ? 'min-h-0 gap-1.5 px-1.5 pt-1.5 pb-[3.75rem]' : 'gap-4 px-8 pt-5 pb-24'}`}>
@@ -87,22 +100,28 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
           <span className={`${g.plan.length > 1 && g.stage !== 'podium' ? '' : 'ml-auto'} rounded-full bg-black/35 px-4 py-1 font-display text-sm font-bold tracking-widest text-white @3xl:text-base`}>{ctrl.code}</span>
         </header>
         )}
-        {!taysi && s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
+        {!taysi && !isoKello && s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
         {s?.paused && (
           <div className="absolute inset-x-0 top-28 z-20 mx-auto w-fit rounded-2xl bg-accent px-8 py-3 text-xl font-black text-muste shadow-xl @3xl:text-3xl">
             <Icon.pause /> {t.common.paused}
           </div>
         )}
+        {view.kind === 'l-peite-reveal' && view.viime?.vari === 'musta' && <MustaKortti key={step} text={view.viime.text} pic={(view.lauta as { text: string; pic: string }[]).find((k) => k.text === view.viime.text)?.pic} />}
         <AnimatePresence mode="wait">
-          <motion.section key={taysi ? `taysi-${view.index}` : s?.stepKey} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.3 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
+          <motion.section key={taysi ? `taysi-${view.index}` : ruutu} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.22 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
             <View {...ctx} />
           </motion.section>
         </AnimatePresence>
+        {/* sama käytävä koko pelin ajan: hahmot kävelevät vaiheesta toiseen */}
+        {mode === 'kummitus' && view.pos && view.kind !== 'l-koe' && <Kaytava pos={view.pos} maali={view.maali} leirit={leiritOf(g.teams)} napatut={view.kokeessa ?? []} className="-mx-8" korkeus={`calc(var(--tvh, 1vh) * ${view.kind === 'l-pako-loppu' ? 34 : view.kind === 'l-askel' || view.kind === 'l-askel-reveal' ? 23 : 15})`} />}
         {!taysi && g.phase?.input && <Answered ctrl={ctrl} />}
       </main>
     </div>
   );
 }
+
+/** Ihmissutta kertoo hidas ja matala kertojan ääni. */
+export const puhetapa = (view: V): Puhetapa => (String(view.kind).startsWith('l-susi') ? 'kertoja' : 'tavallinen');
 
 /** Teksti, jonka iso näyttö lukee ääneen leiri-illassa: vain pelin ohje ja kysymykset, ei tuloksia eikä tilannetta. */
 export function sanottava(view: V): string {
@@ -145,11 +164,11 @@ function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boo
       {expected.map((uid) => (
         <motion.span
           key={uid}
-          animate={{ scale: done.has(uid) ? 1.15 : 1, opacity: done.has(uid) ? 1 : 0.35 }}
-          className="inline-flex"
+          animate={{ scale: done.has(uid) ? 1.1 : 1 }}
+          className={`inline-flex rounded-full ${done.has(uid) ? '' : 'saturate-50 brightness-[.62]'}`}
           title={g.players[uid]?.name}
         >
-          <Laite p={g.players[uid]} leirit={leirit} />
+          <Laite p={g.players[uid]} leirit={leirit}>{done.has(uid) && <Rasti className="h-4 w-4 @3xl:h-5 @3xl:w-5" />}</Laite>
         </motion.span>
       ))}
     </div>
@@ -160,14 +179,15 @@ function View(ctx: StageCtx) {
   const { view } = ctx;
   const s = ctx.ctrl.state;
   if (typeof view.kind === 'string' && view.kind.startsWith('l-'))
-    return <LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} />;
+    return <LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} syotteet={ctx.ctrl.inputs} />;
   if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} plan={ctx.ctrl.game!.plan} />;
   const kokoelma = kokoelmaOf(ctx.ctrl.game!.plan);
   // kokoelman tarina saa lopun lopputulosten yläpuolelle
   const loppusanat = view.kind === 'podium' && kokoelma ? <p className="varjo -mb-2 text-center text-2xl font-extrabold text-accent @3xl:text-3xl">{t.kokoelmat[kokoelma.id].nimi}: {t.kokoelmat[kokoelma.id].loppu}</p> : null;
   const tulos = { loppu: view.kind === 'podium', peli: t.modes[ctx.ctrl.game!.plan[view.round]?.mode]?.name, next: view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name };
-  if (view.henkilot) return <>{loppusanat}<HenkiloTilanne rows={view.henkilot} yhteiset={view.yhteiset} {...tulos} /></>;
-  if (view.yhteiset) return <>{loppusanat}<YhteisTilanne rows={view.yhteiset} {...tulos} /></>;
-  if (view.teams) return <>{loppusanat}<LeiriTilanne rows={view.teams} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} /></>;
+  const muistot = view.muistot ? <Muistot muistot={view.muistot} players={ctx.players} /> : undefined;
+  if (view.henkilot) return <>{loppusanat}<HenkiloTilanne rows={view.henkilot} yhteiset={view.yhteiset} {...tulos} muistot={muistot} /></>;
+  if (view.yhteiset) return <>{loppusanat}<YhteisTilanne rows={view.yhteiset} {...tulos} muistot={muistot} /></>;
+  if (view.teams) return <>{loppusanat}<LeiriTilanne rows={view.teams} muistot={muistot} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} /></>;
   return null;
 }

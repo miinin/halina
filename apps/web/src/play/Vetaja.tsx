@@ -170,6 +170,7 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
           {ruutu(aula.aani !== 'pois', (v) => laheta('aanet', v ? '1' : '0'), t.host.aanetPaalla)}
           {ruutu(aula.puhe, (v) => laheta('puhe', v ? '1' : '0'), t.host.puhe(aula.puhe), aula.aani === 'ei-suomea' ? t.host.eiSuomea : undefined)}
           {aula.puhe && ruutu(aula.ohjeet !== false, (v) => laheta('ohjeet', v ? '1' : '0'), t.host.ohjeetAaneen, t.host.ohjeetItse)}
+          {ruutu(aula.animaatiot !== false, (v) => laheta('animaatiot', v ? '1' : '0'), t.host.animaatiotPaalla, t.host.animaatiotInfo)}
         </Arkki>
       )}
       {muokattava && players[muokattava] && (

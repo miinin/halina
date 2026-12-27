@@ -9,6 +9,7 @@ import { AVATARS, parsePhase, type AulaRow, type OmatTiedot, type PlayerRow, typ
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
+import { OmaMuisto } from '../leiri/muistot.tsx';
 import { Avatar, Button, Delta, Pop, TimerBar } from '../components/ui.tsx';
 import { luePlan } from '../lib/ohjelma.ts';
 import { AulaPalkki, EsittelyPalkki, leirejaTarvitaan, VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
@@ -108,7 +109,8 @@ export function PlayerScreen({
   const peli = state.mode && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : null;
 
   // leirittömässä pelissä leiriä ei näytetä: oma väri ja omat pisteet, tai yhteispelissä ei pisteitä lainkaan
-  const henkilot = view.henkilot as HenkiloRow[] | undefined;
+  // (pelien omissa näkymissä sama kenttä tarkoittaa muuta, esim. Kuka meistä -pelin ehdokkaita)
+  const henkilot = String(view.kind).startsWith('l-') ? undefined : (view.henkilot as HenkiloRow[] | undefined);
   const yhdessa = !henkilot && (!!view.yhteiset || (!!peli && onYhteispeli(peli) && state.stage !== 'podium'));
   const yksin = !!henkilot || yhdessa || !!itse || (!!peli && onLeiriton(peli) && state.stage !== 'podium');
   // Peitesanoissa leiri kertoo oman puolen
@@ -162,6 +164,12 @@ export function PlayerScreen({
             <input type="checkbox" checked={iso} onChange={(e) => { asetaIsoTeksti(e.target.checked); setIso(e.target.checked); }} className="h-5 w-5" />
             {t.play.bigText}
           </label>
+          {vetaja && aula && !aulassa && (
+            <label className="flex min-h-11 items-center gap-3 rounded-xl bg-white/8 px-4 font-bold">
+              <input type="checkbox" checked={aula.animaatiot !== false} onChange={(e) => vetaja.laheta('animaatiot', e.target.checked ? '1' : '0')} className="h-5 w-5" />
+              {t.host.animaatiotPaalla}
+            </label>
+          )}
         </Arkki>
       )}
       {tiedot && muokkaaMinua && (
@@ -303,6 +311,7 @@ function PhaseBody(ctx: Ctx) {
             <Avatar id={me.avatar} name={me.name} size="xl" />
             <div className="text-4xl font-black">{me.name}: {oma.rank}.</div>
             <div className="text-5xl font-black tabular-nums">{oma.score.toLocaleString('fi-FI')}</div>
+            <OmaMuisto muistot={view.muistot} uid={ctx.uid} />
           </Big>
         );
       const yhteiset = view.yhteiset as Yhteistulos[] | undefined;
@@ -315,6 +324,7 @@ function PhaseBody(ctx: Ctx) {
                 <div className="font-display text-5xl font-black tabular-nums">{x.n}/{x.max}</div>
               </div>
             ))}
+            <OmaMuisto muistot={view.muistot} uid={ctx.uid} />
           </Big>
         );
       const leiri = (view.teams as { id: string; name: string; rank: number; delta: number; color: string }[] | undefined)?.find((r) => r.id === ctx.me.team);
@@ -326,6 +336,7 @@ function PhaseBody(ctx: Ctx) {
           <div className="text-4xl font-black">{leiri.name}: {leiri.rank}.</div>
           {view.kind === 'scoreboard' && <Delta n={leiri.delta} className="text-2xl" />}
           <div className="text-5xl font-black tabular-nums">{ctx.me.score.toLocaleString('fi-FI')}</div>
+          <OmaMuisto muistot={view.muistot} uid={ctx.uid} />
         </Big>
       );
     }

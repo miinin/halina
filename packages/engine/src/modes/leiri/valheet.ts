@@ -1,3 +1,4 @@
+import { teko } from '../../muistot.ts';
 import type { Apu, GameMode, PhaseSpec, PotyItem, RoundContext, Uid, Validation } from '../../types.ts';
 import { normalizeText } from '../../util.ts';
 import { laskeAanet, siisti, tunnus } from './luovat.ts';
@@ -96,6 +97,10 @@ function ratkaise(s: ValheState, phase: PhaseSpec, inputs: Record<Uid, { value: 
   if (phase.name === 'write') s.options = kokoa(ctx, s.q[s.i], Object.entries(inputs).map(([uid, i]) => ({ uid, text: i.value as string })));
   if (phase.name === 'vote') {
     s.aanet = laskeAanet(inputs);
+    for (const o of s.options) {
+      if (o.uids.length === 1) teko(ctx, 'satuilija', o.uids[0], s.aanet[o.id]?.length ?? 0, o.text);
+      if (o.truth) for (const u of s.aanet[o.id] ?? []) teko(ctx, 'huijausvainu', u);
+    }
     return { deltas: laske(ctx, s.options, s.aanet) };
   }
   return { deltas: {} };

@@ -21,8 +21,8 @@ async function vastaa(p: Page, n: number) {
     await p.mouse.move(b.x + 150, b.y + 120, { steps: 6 });
     await p.mouse.move(b.x + 60, b.y + 170, { steps: 6 });
     await p.mouse.up();
-    const pisteet = await p.locator('[data-testid=piirtoalusta] polyline').last().getAttribute('points', { timeout: 800 });
-    if ((pisteet ?? '').split(' ').length < 6) throw new Error('VIIVA KATKESI');
+    const pisteita = Number(await alusta.getAttribute('data-pisteita', { timeout: 800 }));
+    if (pisteita < 6) throw new Error('VIIVA KATKESI');
     await p.getByRole('button', { name: 'Valmis!' }).click({ timeout: 800 });
     return;
   }

@@ -128,7 +128,7 @@ export function TimerBar({
         />
       </div>
       <span className={`tabular-nums font-black ${big ? 'text-2xl w-14 @3xl:text-4xl @3xl:w-20' : 'text-xl w-12'} text-right ${urgent ? 'text-accent2' : ''}`}>
-        {paused ? <Icon.pause /> : secs}
+        {paused ? <Icon.pause /> : secs > 99 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : secs}
       </span>
     </div>
   );

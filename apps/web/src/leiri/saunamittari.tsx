@@ -144,7 +144,7 @@ export function Saunamittari({
             x={cx - 11} width="22" rx="11" fill={`url(#${id}n)`}
             initial={vedettava ? false : { y: POHJA, height: 24 }}
             animate={{ y: kohdalla(pinta), height: POHJA + 24 - kohdalla(pinta) }}
-            transition={vedettava ? { duration: 0 } : { duration: 1.6, delay: leve ? 0.7 : 0.1, ease: [0.3, 0.1, 0.2, 1] }}
+            transition={vedettava ? { duration: 0 } : { duration: 0.7, ease: [0.3, 0.1, 0.2, 1] }}
           />
         )}
         <path d={`M${cx - 12} ${Y0 + 4}V${POHJA - 6}`} stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".55" />
@@ -157,7 +157,7 @@ export function Saunamittari({
           const reuna = cx + s * 118;
           const leveys = (v.nimi?.length ?? 0) * 15.5 + 34;
           return (
-            <motion.g key={i} initial={{ opacity: 0, x: s * 60 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 * i, duration: 0.4 }}>
+            <motion.g key={i} initial={{ opacity: 0, x: s * 60 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.03 * i, duration: 0.3 }}>
               <path d={`M${reuna} ${v.y}L${cx + s * 62} ${kohdalla(v.n)}H${cx + s * 14}`} fill="none" stroke="#2a180c" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" opacity=".55" />
               <path d={`M${reuna} ${v.y}L${cx + s * 62} ${kohdalla(v.n)}H${cx + s * 14}`} fill="none" stroke={v.color} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
               <circle cx={cx + s * 14} cy={kohdalla(v.n)} r="9" fill={v.color} stroke="#2a180c" strokeWidth="3" />
@@ -172,7 +172,7 @@ export function Saunamittari({
         })}
 
         {kohta !== undefined && (
-          <motion.g data-testid="kohta" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: leve ? 2.1 : 0.5, type: 'spring', stiffness: 220, damping: 13 }} style={{ transformOrigin: `${cx}px ${kohdalla(kohta)}px` }}>
+          <motion.g data-testid="kohta" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.55, type: 'spring', stiffness: 320, damping: 15 }} style={{ transformOrigin: `${cx}px ${kohdalla(kohta)}px` }}>
             <circle className="syke" cx={cx} cy={kohdalla(kohta)} r="30" fill="#fff7d6" />
             <circle className="syke syke-2" cx={cx} cy={kohdalla(kohta)} r="30" fill="#ffd34d" />
             <circle cx={cx} cy={kohdalla(kohta)} r="25" fill="#ffd34d" stroke="#fff" strokeWidth="7" />

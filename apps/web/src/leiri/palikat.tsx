@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import type { GameState } from '@halina/engine';
+import { t } from '../i18n/fi.ts';
 import { Ikoni, type Leirit } from './osat.tsx';
 
 export type V = Record<string, any>;
@@ -10,6 +11,8 @@ export interface C {
   leirit: Leirit;
   /** ajastetun vaiheen kulunut aika ja kesto (Suurennuslasi) */
   aika?: { kulunut: number; kesto: number };
+  /** laitteiden tähän asti lähettämät vastaukset: vain niihin, jotka saavat näkyä kesken vaiheen */
+  syotteet?: Record<string, { value: unknown }>;
 }
 export const luku = (n: number) => n.toLocaleString('fi-FI');
 export const jaNimet = (ids: string[], l: Leirit) => ids.map((x) => l[x].name).join(' ja ');
@@ -30,6 +33,29 @@ export function Kuvakortti({ kuva, nimi, koko = 'h-20 w-20', className = '' }: {
       <Ikoni n={kuva} className={koko} />
       {nimi && <div className="text-center text-sm leading-tight font-bold @3xl:text-xl">{nimi}</div>}
     </div>
+  );
+}
+
+/** Pelaajan nimi otsikossa: yhtä iso kuin otsikon teksti. */
+export const Nimi = ({ children }: { children: ReactNode }) => <span className="inline-block rounded-full bg-paperi px-[.5em] py-[.04em] text-muste [text-shadow:none]">{children}</span>;
+
+export const Rasti = ({ className = 'h-6 w-6' }: { className?: string }) => (
+  <svg viewBox="0 0 32 32" aria-hidden className={`shrink-0 ${className}`}><path d="M5 17.5 12.5 25 27 8" fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+/** Oikea vastaus: ruudun isoin ja kirkkain asia, joka näkyy samanlaisena joka pelissä. */
+export function Vastaus({ children, kuva, lahikuva, otsikko = t.oikeaVastaus, lisa, tiivis = false }: { children: ReactNode; kuva?: string; /** kuvan tilalla näytettävä sisältö */ lahikuva?: ReactNode; otsikko?: ReactNode; lisa?: ReactNode; tiivis?: boolean }) {
+  return (
+    <motion.div data-testid="oikea-vastaus" initial={{ scale: 0.75, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 18 }} className="flex max-w-full flex-col items-center">
+      <span className={`z-10 flex items-center gap-2.5 rounded-full bg-good font-extrabold text-muste shadow-lg ${tiivis ? '-mb-3 px-4 py-0.5 text-lg @3xl:text-2xl' : '-mb-4 px-6 py-1 text-xl @3xl:-mb-5 @3xl:text-4xl'}`}><Rasti className={tiivis ? 'h-5 w-5 @3xl:h-6 @3xl:w-6' : 'h-6 w-6 @3xl:h-9 @3xl:w-9'} />{otsikko}</span>
+      <div className={`kortti flex max-w-full items-center justify-center outline-[6px] outline-good @3xl:outline-8 ${tiivis ? 'gap-4 px-6 pt-5 pb-3' : 'gap-5 px-8 pt-7 pb-5 @3xl:gap-8 @3xl:px-12 @3xl:pt-9 @3xl:pb-7'}`}>
+        {lahikuva || (kuva && <Ikoni n={kuva} className={tiivis ? 'h-14 w-14 @3xl:h-20 @3xl:w-20' : 'h-20 w-20 @3xl:h-36 @3xl:w-36'} />)}
+        <span className="min-w-0">
+          <span className={`block text-center leading-[1.05] font-extrabold text-balance ${tiivis ? 'text-2xl @3xl:text-5xl' : typeof children === 'string' && children.length > 16 ? 'text-3xl @3xl:text-6xl' : 'text-4xl @3xl:text-7xl'}`}>{children}</span>
+          {lisa && <span className="mt-2 block text-center text-lg leading-tight font-bold text-balance opacity-85 @3xl:text-3xl">{lisa}</span>}
+        </span>
+      </div>
+    </motion.div>
   );
 }
 

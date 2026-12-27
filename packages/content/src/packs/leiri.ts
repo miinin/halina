@@ -1,6 +1,7 @@
 import { PAIKAT } from '../paikat.ts';
 import * as A from './aikuiset.ts';
 import * as L from './leiri-lisaa.ts';
+import { LAHIKUVAT } from './lahikuvat.ts';
 import * as M from './oma.ts';
 import * as U from './uudet.ts';
 import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, PaikkaItem, PotyItem, SaantoItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
@@ -212,7 +213,7 @@ export const leiriPerus: LeiriContent = {
   eniten: [...LISAA.eniten, ...aikuisille(AIKUISET.eniten), ...OMA.eniten],
   mittari: [...LISAA.mittari, ...aikuisille(AIKUISET.mittari), ...OMA.mittari],
   visa: [...VISA, ...LISAA.visa, ...OMA.visa],
-  suurennus: [...SUURENNUS, ...LISAA.suurennus, ...OMA.suurennus],
+  suurennus: [...LAHIKUVAT, ...SUURENNUS, ...LISAA.suurennus, ...OMA.suurennus],
   esineet: [...ESINEET, ...kuvat(L.ESINEET_LISAA), ...omaPaketti(kuvat(M.ESINEET))],
   kartta: [...KARTTA, ...LISAA.kartta, ...OMA.kartta],
   lahin: [...LAHIN, ...LISAA.lahin, ...OMA.lahin],

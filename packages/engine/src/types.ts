@@ -95,6 +95,8 @@ export interface VisaItem extends Teemallinen {
   adults: LevelQuestion;
 }
 export interface SuurennusItem extends Teemallinen, Kuva {
+  /** oikean lähikuvan tunnus (web: assets/lahikuvat); ilman sitä suurennetaan piirroskuvaa */
+  kuva?: string;
   /** viisi samanväristä tai -muotoista harhautusta */
   harhat: Kuva[];
 }
@@ -271,6 +273,10 @@ export interface GameStats {
   roundStartScores: Record<Uid, number>;
   /** pelin aikana nostetut kortit, joita ei voi päätellä kysymyslistasta (piirrosaiheet, paikat) */
   kortit?: string[];
+  /** onnistumiset illan muistoihin: teko → laite → montako kertaa */
+  teot?: Record<string, Record<Uid, number>>;
+  /** hauskin teksti: teko → laite → eniten ääniä tai uhreja kerännyt vastaus */
+  sanat?: Record<string, Record<Uid, { n: number; teksti: string }>>;
 }
 
 export interface Rng {

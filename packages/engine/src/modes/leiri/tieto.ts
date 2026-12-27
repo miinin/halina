@@ -1,3 +1,4 @@
+import { teko } from '../../muistot.ts';
 import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import {
@@ -7,11 +8,50 @@ import {
 
 // ---------- Harakka vei! ----------
 
+/**
+ * Harakan temput: vie yhden, vie kaksi, vaihtaa yhden tavaran toiseen tai siirtää yhden tyhjään paikkaan.
+ * Vaihdossa ja siirrossa muut tavarat pysyvät paikoillaan, muuten pöytä sekoitetaan.
+ */
+export type HarakkaLaji = 'vie' | 'kaksi' | 'vaihto' | 'siirto';
 interface HarakkaPoyta {
-  items: Kuva[];
-  after: Kuva[];
+  laji: HarakkaLaji;
+  /** null = tyhjä paikka pöydällä */
+  items: (Kuva | null)[];
+  after: (Kuva | null)[];
   options: Kuva[];
   missing: number;
+}
+const HARAKKA_KYSYMYS: Record<HarakkaLaji, string> = {
+  vie: 'Mikä katosi?',
+  kaksi: 'Mitkä kaksi katosivat?',
+  vaihto: 'Mikä on uusi?',
+  siirto: 'Mikä vaihtoi paikkaa?',
+};
+/** Kaksi tavaraa yhtenä vaihtoehtona: molemmat kuvat vierekkäin. */
+const pari = (a: Kuva, b: Kuva): Kuva => ({ e: `${a.e} ${b.e}`, n: `${a.n} ja ${b.n.toLocaleLowerCase('fi')}` });
+
+function teePoyta(laji: HarakkaLaji, items: Kuva[], pool: Kuva[], rng: Rng): HarakkaPoyta {
+  const [a, b, ...muut] = rng.shuffle(items);
+  const valmis = (alku: (Kuva | null)[], after: (Kuva | null)[], oikea: Kuva, harhat: Kuva[]): HarakkaPoyta => {
+    const options = rng.shuffle([oikea, ...harhat]);
+    return { laji, items: alku, after, options, missing: options.indexOf(oikea) };
+  };
+  if (laji === 'kaksi') {
+    // harhoissa on toinen oikein ja toinen väärin: kumpikin pitää muistaa
+    const [x, y] = pool.splice(0, 2);
+    return valmis(items, rng.shuffle(items.filter((k) => k !== a && k !== b)), pari(a, b), [pari(a, x), pari(y, b), pari(x, y)]);
+  }
+  if (laji === 'vaihto') {
+    const uusi = pool.shift()!;
+    return valmis(items, items.map((k) => (k === a ? uusi : k)), uusi, [b, muut[0], muut[1]]);
+  }
+  if (laji === 'siirto') {
+    const alku: (Kuva | null)[] = [...items];
+    alku.splice(rng.int(items.length + 1), 0, null);
+    return valmis(alku, alku.map((k) => (k === a ? null : (k ?? a))), a, [b, muut[0], muut[1]]);
+  }
+  // harhat eivät olleet pöydällä, joten vastausta ei voi päätellä jäljellä olevista
+  return valmis(items, rng.shuffle(items.filter((k) => k !== a)), a, pool.splice(0, 3));
 }
 interface HarakkaState {
   q: HarakkaPoyta[];
@@ -32,12 +72,11 @@ export const harakka: GameMode<HarakkaState> = {
   init(ctx) {
     const pool = [...((ctx.questions.items ?? []) as Kuva[])];
     const q: HarakkaPoyta[] = [];
+    // ensin tuttu temppu, sitten muut vaihtelevassa järjestyksessä
+    const temput = ctx.rng.shuffle<HarakkaLaji>(['kaksi', 'vaihto', 'siirto']);
     for (let i = 0; i < ctx.count && pool.length >= 9; i++) {
       const items = pool.splice(0, Math.min(poytaKoko(i), pool.length - 3));
-      const missing = ctx.rng.pick(items);
-      // harhat eivät olleet pöydällä, joten vastausta ei voi päätellä jäljellä olevista
-      const options = ctx.rng.shuffle([missing, ...pool.splice(0, 3)]);
-      q.push({ items, after: ctx.rng.shuffle(items.filter((x) => x !== missing)), options, missing: options.indexOf(missing) });
+      q.push(teePoyta(i % 4 ? temput[(i % 4) - 1] : 'vie', items, pool, ctx.rng));
     }
     return { q, i: 0, stage: 'start', tulos: [] };
   },
@@ -45,23 +84,24 @@ export const harakka: GameMode<HarakkaState> = {
     if (s.stage === 'reveal') s.i++;
     if (s.i >= s.q.length) return 'round-end';
     const t = s.q[s.i];
-    const base = { index: s.i, total: s.q.length };
+    const base = { index: s.i, total: s.q.length, laji: t.laji };
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'look';
-      return vaihe('look', { kind: 'l-harakka-look', ...base, items: t.items }, { ms: harakanAika(t.items.length) });
+      return vaihe('look', { kind: 'l-harakka-look', ...base, items: t.items }, { ms: harakanAika(t.items.filter(Boolean).length) });
     }
     if (s.stage === 'look') {
       s.stage = 'ask';
-      return vaihe('ask', { kind: 'l-harakka-ask', ...base, items: t.after, options: t.options, say: 'Mikä katosi?' }, { input: 'mc' });
+      return vaihe('ask', { kind: 'l-harakka-ask', ...base, items: t.after, options: t.options, kysymys: HARAKKA_KYSYMYS[t.laji], say: HARAKKA_KYSYMYS[t.laji] }, { input: 'mc' });
     }
     s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-harakka-reveal', ...base, options: t.options, correct: t.missing, tulos: s.tulos });
+    return vaihe('reveal', { kind: 'l-harakka-reveal', ...base, options: t.options, correct: t.missing, kysymys: HARAKKA_KYSYMYS[t.laji], tulos: s.tulos });
   },
   validateInput: (s, phase, raw) => (phase.input === 'mc' ? valinta(raw, s.q[s.i].options.length) : hylkaa('no-input')),
   resolve(s, phase, inputs, ctx) {
     const teamDeltas: Record<string, number> = {};
     if (phase.name === 'ask') {
       for (const t of mukana(ctx)) teamDeltas[t.id] = pisteet(osuus(ctx, t.id, (u) => arvo(inputs, u) === s.q[s.i].missing));
+      for (const u of Object.keys(inputs)) if (arvo(inputs, u) === s.q[s.i].missing) teko(ctx, 'haukansilma', u);
       s.tulos = tehtavanTulos(ctx, 'harakka', s, teamDeltas);
     }
     return { deltas: {}, teamDeltas };
@@ -122,6 +162,7 @@ export const tasovisa: GameMode<VisaState> = {
       const q = s.q[s.i];
       const oikein = (u: Uid) => arvo(inputs, u) === omaKysymys(ctx, q, u).correct;
       const notes: Record<string, string> = {};
+      for (const u of Object.keys(inputs)) if (oikein(u)) teko(ctx, 'tietopankki', u);
       for (const t of mukana(ctx)) teamDeltas[t.id] = pisteet(osuus(ctx, t.id, oikein));
       const aikuiset = mukana(ctx).filter((t) => t.level === 'adults');
       if (aikuiset.length && aikuiset.every((t) => !teamDeltas[t.id])) {
@@ -154,7 +195,7 @@ export function suurennusPisteet(ms: number, kesto: number): number {
   return Math.max(loppu, Math.round((alku - (alku - loppu) * osuus) / 10) * 10);
 }
 interface SuurennusState {
-  q: { e: string; options: Kuva[]; correct: number; kohta: [number, number] }[];
+  q: { e: string; kuva?: string; options: Kuva[]; correct: number; kohta: [number, number] }[];
   i: number;
   stage: 'start' | 'look' | 'reveal';
   lukittu: Record<Uid, { n: number; pisteet: number }>;
@@ -169,7 +210,7 @@ export const suurennus: GameMode<SuurennusState> = {
     q: ((ctx.questions.items ?? []) as SuurennusItem[]).slice(0, ctx.count).map((x) => {
       const oikea = { e: x.e, n: x.n };
       const options = ctx.rng.shuffle([oikea, ...x.harhat]);
-      return { e: x.e, options, correct: options.indexOf(oikea), kohta: [38 + ctx.rng.int(25), 38 + ctx.rng.int(25)] as [number, number] };
+      return { e: x.e, ...(x.kuva ? { kuva: x.kuva } : {}), options, correct: options.indexOf(oikea), kohta: [38 + ctx.rng.int(25), 38 + ctx.rng.int(25)] as [number, number] };
     }),
     i: 0, stage: 'start', lukittu: {}, tulos: [],
   }),
@@ -177,7 +218,7 @@ export const suurennus: GameMode<SuurennusState> = {
     if (s.stage === 'reveal') s.i++;
     if (s.i >= s.q.length) return 'round-end';
     const q = s.q[s.i];
-    const base = { index: s.i, total: s.q.length, e: q.e, kohta: q.kohta, options: q.options };
+    const base = { index: s.i, total: s.q.length, e: q.e, ...(q.kuva ? { kuva: q.kuva } : {}), kohta: q.kohta, options: q.options };
     if (s.stage !== 'look') {
       s.lukittu = {};
       s.stage = 'look';
@@ -195,9 +236,12 @@ export const suurennus: GameMode<SuurennusState> = {
     return vaihe('reveal', { kind: 'l-suurennus-reveal', ...base, correct: q.correct, lukitukset: s.lukittu, tulos: s.tulos });
   },
   validateInput: (s, phase, raw) => (phase.input === 'mc' ? valinta(raw, s.q[s.i].options.length) : hylkaa('no-input')),
-  resolve(s, phase, inputs) {
+  resolve(s, phase, inputs, ctx) {
     if (phase.name === 'look') {
-      for (const [u, i] of Object.entries(inputs)) s.lukittu[u] = { n: i.value as number, pisteet: suurennusPisteet(i.ms, phase.durationMs) };
+      for (const [u, i] of Object.entries(inputs)) {
+        s.lukittu[u] = { n: i.value as number, pisteet: suurennusPisteet(i.ms, phase.durationMs) };
+        if (i.value === s.q[s.i].correct) teko(ctx, 'salamasilma', u);
+      }
     }
     // pisteet annetaan paljastuksen päätteeksi, jolloin ne on jo näytetty
     return { deltas: {}, teamDeltas: phase.name === 'reveal' ? Object.fromEntries(s.tulos.map((r) => [r.team, r.points])) : {} };
@@ -273,6 +317,9 @@ export const kartta: GameMode<KarttaState> = {
         .filter(([u]) => ctx.players[u]?.team)
         .map(([uid, i]) => ({ uid, team: ctx.players[uid].team!, at: i.value as [number, number], km: Math.round(etaisyysKm(i.value as [number, number], [q.lon, q.lat])) }));
       const notes: Record<string, string> = {};
+      // kierroksen lähin merkki
+      const lahinKm = Math.min(...s.merkit.map((m) => m.km));
+      for (const m of s.merkit) if (m.km === lahinKm) teko(ctx, 'karttamestari', m.uid);
       for (const t of mukana(ctx)) {
         const omat = s.merkit.filter((m) => m.team === t.id);
         const summa = omat.reduce((a, m) => a + Math.exp(-m.km / (KARTTA_KM[q.map] ?? 1000)), 0);
@@ -381,6 +428,7 @@ export const lahin: GameMode<LahinState> = {
         s.pisteet[t.id] = Math.round(summa / omat.length);
         notes[t.id] = 'arvauksesta';
       }
+      if (s.arvaukset.length > 1) for (const u of lahimmat(s)) teko(ctx, 'nappituntuma', u);
       // jos veikkausvaihetta ei tule, pisteet tulevat jo tästä
       if (s.arvaukset.length < 2) {
         Object.assign(teamDeltas, s.pisteet);
@@ -537,6 +585,7 @@ export const kummitus: GameMode<KummitusState> = {
   resolve(s, phase, inputs, ctx) {
     if (phase.name === 'question') {
       const q = s.q[s.i];
+      for (const u of Object.keys(inputs)) if (arvo(inputs, u) === omaKysymys(ctx, q, u).correct) teko(ctx, 'tietopankki', u);
       s.kokeessa = [];
       s.oikein = [];
       for (const t of mukana(ctx)) {

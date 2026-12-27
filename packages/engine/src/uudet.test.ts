@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
   rematch,
-  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, LEIRIPELIT, onLeiriton, onYhteispeli, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA, samaSana, susia, validateInput,
+  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, LEIRIPELIT, onLeiriton, onYhteispeli, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, YHTA_AIKAA_MS, muistot, teko, ihmissusiRoolit, kolmeArvatut, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA, samaSana, susia, validateInput,
   type GameState, type Level, type RoundContext,
 } from './index.ts';
 import { asti, laita, loppuun, pack, pelaajat, peli } from './testiapu.ts';
@@ -163,7 +163,11 @@ describe('Rikkinäinen puhelin', () => {
         expect(new Set(k.map((y) => y.uid)).size).toBe(k.length);
         k.forEach((y, i) => expect(y.laji).toBe(i % 2 ? 'kuva' : 'lause'));
       }
-      for (const x of nahty.filter((y) => y.phase!.view.kind === 'l-puhelin-esitys')) expect(julkinen(x)).not.toContain('"uid"');
+      const avaukset = nahty.filter((y) => ['l-puhelin-avaus', 'l-puhelin-esitys'].includes(y.phase!.view.kind));
+      for (const x of avaukset) expect(julkinen(x)).not.toContain('"uid"');
+      // ketju aukeaa kohta kerrallaan, ja äänestää pääsee vasta, kun kaikki on nähty
+      expect(avaukset.slice(0, Math.min(5, n)).map((x) => nakyma(x).ketju.length)).toEqual(Array.from({ length: Math.min(5, n) }, (_, i) => i + 1));
+      expect(avaukset.every((x) => !!x.phase!.input === (nakyma(x).ketju.length === nakyma(x).pituus))).toBe(true);
     }
   });
   it('puuttuva piirros ei katkaise ketjua', () => {
@@ -280,6 +284,40 @@ describe('Mökin ihmissusi', () => {
     expect(aamu.phase!.secrets![tietaja].naky).toEqual({ uid: susi, susi: true });
     expect(Object.entries(aamu.phase!.secrets!).filter(([, s]) => 'naky' in s)).toHaveLength(1);
   });
+  it('isossa porukassa on kaksoset, narri ja naapuri, mutta tavallisia mökkiläisiäkin', () => {
+    const montako = (n: number, r: string) => ihmissusiRoolit(n).filter((x) => x === r).length;
+    for (let n = 6; n <= 16; n++) {
+      expect(ihmissusiRoolit(n)).toHaveLength(n);
+      expect(montako(n, 'susi')).toBe(susia(n));
+      expect(montako(n, 'kaksonen')).toBe(n >= 7 ? 2 : 0);
+      expect(montako(n, 'narri')).toBe(n >= 8 ? 1 : 0);
+      expect(montako(n, 'naapuri')).toBe(n >= 9 ? 1 : 0);
+      expect(montako(n, 'mokkilainen')).toBeGreaterThan(0);
+    }
+    const g = alku(3, [3, 3, 4]);
+    const [a, b] = kuka(g, 'kaksonen');
+    expect(g.phase!.secrets![a]).toEqual({ rooli: 'kaksonen', kaverit: [b] });
+    const [naapuri] = kuka(g, 'naapuri');
+    const [tietaja] = kuka(g, 'tietaja');
+    const vahtii = (kohde: string) => laita(g, (u) => (u === naapuri ? kohde : u === kohde ? a : u === a ? b : a)).phase!.secrets![naapuri].vahti;
+    expect(vahtii(tietaja)).toEqual({ uid: tietaja, liikkui: true });
+    expect(vahtii(a)).toEqual({ uid: a, liikkui: false });
+  });
+  it('narri voittaa vain päästessään saunaan äänestyksellä', () => {
+    let g = laitaYo(alku(3, [3, 3, 2]));
+    const [narri] = kuka(g, 'narri');
+    g = laita(advance(g), (u) => (u === narri ? 'ohi' : narri));
+    expect(nakyma(g)).toMatchObject({ kind: 'l-susi-tuomio', tuomittu: narri, rooli: 'narri' });
+    const sudet = kuka(g, 'susi');
+    for (let i = 0; i < 30 && g.phase!.view.kind !== 'l-susi-loppu'; i++) {
+      const nyt = g;
+      const kohde = tila(nyt).elossa.find((u: string) => sudet.includes(u));
+      const muu = (u: string) => tila(nyt).elossa.find((x: string) => x !== u && !sudet.includes(x));
+      g = g.phase!.input ? laita(g, (u) => (g.phase!.name === 'paiva' ? (u === kohde ? 'ohi' : kohde) : muu(u))) : advance(g);
+    }
+    expect(nakyma(g)).toMatchObject({ voitto: 'mokki', narriVoitti: true });
+    expect(g.omat![narri]).toBe(200);
+  });
   it('mökki voittaa löytäessään suden, ja pisteet tulevat vasta tuomion jälkeen', () => {
     let g = laitaYo(alku());
     const [susi] = kuka(g, 'susi');
@@ -323,31 +361,53 @@ describe('Mökin ihmissusi', () => {
 
 describe('Pommi saunassa', () => {
   const alku = (seed = 1, l?: number[]) => asti(peli([{ mode: 'pommi', count: 1 }], seed, l), 'l-pommi-purku');
-  const oikea = (g: GameState) => ratkaisu(tila(g).moduuli, tila(g).sivut);
-  const anna = (g: GameState, v: string, ms = 10_000) => advance(g, { [tila(g).purkaja]: { value: v, ms } });
-  it('purkaja näkee laitteen, muut ohjeet, ja jokainen ohjesivu on jollakulla', () => {
-    for (const l of [[1, 1, 1], [2, 2, 2], [4, 3, 3]]) {
-      const g = alku(2, l);
-      const { purkaja } = tila(g);
-      expect(expectedResponders(g)).toEqual([purkaja]);
-      const s = g.phase!.secrets as Record<string, any>;
-      expect(Object.keys(s[purkaja])).toEqual(['moduuli']);
-      const muut = Object.entries(s).filter(([u]) => u !== purkaja);
-      expect(muut).toHaveLength(l.reduce((a, b) => a + b) - 1);
-      expect(new Set(muut.flatMap(([, x]) => x.sivut.map((y: any) => y.laji))).size).toBe(4);
-      expect(muut.every(([, x]) => x.sivut.length && !x.moduuli)).toBe(true);
-      expect(julkinen(g)).not.toMatch(/moduuli"|sivut/);
+  /** kaikkien oikeat vastaukset; järjestystehtävässä oikeassa järjestyksessä */
+  const oikeat = (g: GameState, ms = 10_000): Record<string, { value: unknown; ms: number }> => {
+    const s = tila(g);
+    if (s.laji === 'laite') return Object.fromEntries(s.ryhmat.filter((r: any) => !r.ok).map((r: any) => [r.purkaja, { value: ratkaisu(r.moduuli, s.sivut), ms }]));
+    return Object.fromEntries(Object.keys(s.palat).map((u) => [u, { value: s.oikeat[u][0], ms: s.laji === 'jarjestys' ? ms + 1 - s.jono.length + s.jono.indexOf(u) : ms }]));
+  };
+  const askel = (g: GameState) => advance(g, oikeat(g));
+  /** ensimmäinen vaihe, jossa on tämä tehtävä */
+  const etsi = (laji: string, l?: number[]) => {
+    for (let seed = 1; seed < 80; seed++) {
+      let g = alku(seed, l);
+      for (; nakyma(g).kind === 'l-pommi-purku'; g = askel(g)) if (nakyma(g).laji === laji) return g;
+    }
+    throw new Error(`ei löytynyt: ${laji}`);
+  };
+  it('jokaisessa vaiheessa jokaisella on jotain tehtävää, eikä televisio paljasta mitään', () => {
+    for (const l of [[1, 1, 0], [1, 1, 1], [2, 2, 2], [4, 3, 3]]) {
+      let g = alku(2, l);
+      const uids = Object.keys(g.players).sort();
+      const vuorot = new Set<string>();
+      for (let k = 0; k < POMMI_MODUULEJA; k++) {
+        expect(Object.keys(g.phase!.secrets!).sort()).toEqual(uids);
+        expect(julkinen(g)).not.toMatch(/moduuli"|sivut|"pala|oikeat|jono/);
+        if (nakyma(g).laji === 'laite') {
+          for (const r of nakyma(g).ryhmat) {
+            const muut = r.jasenet.filter((u: string) => u !== r.purkaja).map((u: string) => g.phase!.secrets![u] as any);
+            expect(Object.keys(g.phase!.secrets![r.purkaja])).toEqual(['moduuli']);
+            // parin ohjeissa on kaikki neljä sivua, kukin kerran
+            expect(muut.flatMap((x: any) => x.sivut.map((y: any) => y.laji)).sort()).toEqual(['johdot', 'kuvat', 'koodi', 'taulukko'].sort());
+            vuorot.add(r.purkaja);
+          }
+        } else expect(expectedResponders(g).sort()).toEqual(uids);
+        g = askel(g);
+      }
+      expect(nakyma(g)).toMatchObject({ kind: 'l-pommi-reveal', purettu: true });
+      // kolmen laitevaiheen aikana jokainen on ollut purkajana
+      expect([...vuorot].sort()).toEqual(uids);
     }
   });
-  it('kaikki kohdat oikein: pommi on purettu yhdessä, ja aika kuluu vaiheesta toiseen', () => {
+  it('kaikki oikein: pommi on purettu yhdessä, ja aika kuluu vaiheesta toiseen', () => {
     let g = alku();
     const aika = g.phase!.durationMs;
     for (let k = 0; k < POMMI_MODUULEJA; k++) {
       expect(nakyma(g).k).toBe(k);
       expect(Math.abs(g.phase!.durationMs - (aika - k * 10_000))).toBeLessThan(5);
-      g = anna(g, oikea(g));
+      g = askel(g);
     }
-    expect(nakyma(g)).toMatchObject({ kind: 'l-pommi-reveal', purettu: true });
     expect(nakyma(advance(g)).yhteiset).toEqual([{ mode: 'pommi', n: 1, max: 1 }]);
     expect(g.omat).toEqual({});
   });
@@ -355,21 +415,103 @@ describe('Pommi saunassa', () => {
     let g = alku();
     for (let k = 0; k < 3; k++) {
       expect(nakyma(g).virheet).toBe(k);
-      const m = tila(g).moduuli;
-      const vaara = (m.laji === 'koodi' ? ['000', '111'] : m.laji === 'taulukko' ? ['1', '2'] : ['0', '1']).find((x) => x !== oikea(g))!;
-      g = anna(g, vaara);
+      // yksikin väärä riittää virheeseen
+      const o = oikeat(g);
+      const [u] = Object.keys(o);
+      const s = tila(g);
+      const vaara = { vivut: ['0', '1'], lamput: s.luvut.map(String), parit: Object.keys(g.players).filter((x) => x !== u) }[s.laji as 'vivut'];
+      if (vaara) o[u].value = vaara.find((x: string) => !s.oikeat[u].includes(x));
+      else if (s.laji === 'jarjestys') o[s.jono[0]].ms = 20_000;
+      else o[u].ms = 1;
+      g = advance(g, o);
     }
-    expect(nakyma(g)).toMatchObject({ kind: 'l-pommi-reveal', purettu: false });
-    expect(nakyma(advance(anna(alku(), oikea(alku()))))).toMatchObject({ kind: 'l-pommi-reveal', purettu: false, k: 1 });
+    expect(nakyma(g)).toMatchObject({ kind: 'l-pommi-reveal', purettu: false, k: 0 });
+    expect(nakyma(advance(askel(alku())))).toMatchObject({ kind: 'l-pommi-reveal', purettu: false, k: 1 });
   });
-  it('ohjeesta löytyy aina kelvollinen vastaus', () => {
+  it('laitteet: valmis pari odottaa, ja vain väärin mennyt yrittää uudelleen', () => {
+    const g = etsi('laite', [2, 2, 2]);
+    const o = oikeat(g);
+    const [vaara, ...muut] = Object.keys(o);
+    const laji = tila(g).ryhmat.find((r: any) => r.purkaja === vaara).moduuli.laji;
+    o[vaara].value = (laji === 'koodi' ? ['000', '111'] : laji === 'taulukko' ? ['1', '2'] : ['0', '1']).find((x) => x !== o[vaara].value)!;
+    const uusi = advance(g, o);
+    expect(nakyma(uusi)).toMatchObject({ laji: 'laite', k: nakyma(g).k, virheet: 1 });
+    expect(expectedResponders(uusi)).toEqual([vaara]);
+    expect(nakyma(uusi).ryhmat.filter((r: any) => r.ok)).toHaveLength(muut.length);
+    expect(nakyma(askel(uusi)).k).toBe(nakyma(g).k + 1);
+  });
+  it('yhteiset tehtävät: vihjeet riittävät ratkaisuun', () => {
+    const jarj = etsi('jarjestys', [2, 2, 1]);
+    const palat = Object.entries(tila(jarj).palat) as [string, any][];
+    const kenella = (e: string) => palat.find(([, x]) => x.oma.e === e)![0];
+    let nyt = palat.find(([, x]) => !x.ennen)![1].jalkeen.e;
+    const jono = [kenella(nyt)];
+    for (let k = 1; k < palat.length; k++) jono.push(kenella((nyt = palat.find(([, x]) => x.ennen?.e === nyt)![1].jalkeen.e)));
+    expect(jono).toEqual(tila(jarj).jono);
+    for (const [, x] of palat) expect([x.ennen?.e, x.jalkeen.e]).not.toContain(x.oma.e);
+    const lamput = etsi('lamput', [3, 3, 4]);
+    const n = Object.values(tila(lamput).palat).flatMap((x: any) => x.lamput).filter((x) => x === nakyma(lamput).vari).length;
+    expect(Object.values(tila(lamput).oikeat)).toEqual(Array(10).fill([String(n)]));
+    expect(nakyma(lamput).luvut).toContain(n);
+    const parit = etsi('parit', [2, 2, 1]);
+    for (const [u, x] of Object.entries(tila(parit).palat) as [string, any][]) {
+      const samat = Object.keys(tila(parit).palat).filter((y) => y !== u && tila(parit).palat[y].oma.e === x.oma.e);
+      expect([...tila(parit).oikeat[u]].sort()).toEqual(samat.sort());
+      expect(samat.length).toBeGreaterThan(0);
+    }
+    const vivut = etsi('vivut');
+    for (const [u, x] of Object.entries(tila(vivut).palat) as [string, any][]) {
+      expect(x.uid).not.toBe(u);
+      expect(tila(vivut).oikeat[x.uid]).toEqual([String(x.vari)]);
+    }
+    const yhdessa = etsi('yhdessa');
+    const o = oikeat(yhdessa);
+    o[Object.keys(o)[0]].ms -= YHTA_AIKAA_MS;
+    expect(nakyma(advance(yhdessa, o)).viime).toBe('oikein');
+    o[Object.keys(o)[0]].ms -= 1;
+    expect(nakyma(advance(yhdessa, o)).viime).toBe('vaarin');
+  });
+  it('lapsi saa parikseen aikuisen, kun aikuisia riittää', () => {
+    for (let seed = 1; seed < 20; seed++)
+      for (const r of tila(alku(seed, [3, 2, 2])).ryhmat) expect(r.jasenet.some((u: string) => leirinOf(u) !== 'lapset')).toBe(true);
+  });
+  it('kaikki vastaukset kelpaavat, ja oikeat vievät aina loppuun asti', () => {
     fc.assert(fc.property(fc.integer(), (seed) => {
       let g = alku(seed);
       for (let k = 0; k < POMMI_MODUULEJA; k++) {
-        expect(validateInput(g, tila(g).purkaja, oikea(g)).ok).toBe(true);
-        g = anna(g, oikea(g));
+        for (const [u, x] of Object.entries(oikeat(g))) expect(validateInput(g, u, x.value).ok).toBe(true);
+        g = askel(g);
       }
+      expect(nakyma(g).purettu).toBe(true);
     }), { numRuns: 60 });
+  });
+});
+
+describe('illan muistot', () => {
+  const pelaajia = Object.fromEntries(['a', 'b', 'c', 'd'].map((uid) => [uid, { uid } as any]));
+  it('paras saa muiston, tasoissa olevia on enintään kaksi, ja muistoja riittää eri pelaajille', () => {
+    const stats = { roundStartScores: {} };
+    const ctx = { stats };
+    teko(ctx, 'vitsiniekka', 'a', 2, 'Norsu saunassa');
+    teko(ctx, 'vitsiniekka', 'a', 4, 'Kiuas karkasi');
+    teko(ctx, 'vitsiniekka', 'b', 3, 'Lokki');
+    teko(ctx, 'haukansilma', 'a', 5);
+    teko(ctx, 'tietopankki', 'c', 4);
+    for (const u of ['a', 'b', 'c']) teko(ctx, 'saunavaisto', u, 3);
+    teko(ctx, 'karttamestari', 'd');
+    expect(muistot(stats, pelaajia)).toEqual([
+      { id: 'vitsiniekka', uids: ['a'], n: 6, teksti: 'Kiuas karkasi' },
+      { id: 'tietopankki', uids: ['c'], n: 4 },
+      { id: 'haukansilma', uids: ['a'], n: 5 },
+    ]);
+  });
+  it('jokainen peli pääsee loppuun, ja muistot kuuluvat pelaajille', () => {
+    for (const mode of LEIRIPELIT) {
+      const { g } = loppuun(peli([{ mode, count: 3 }], 5));
+      const m = (nakyma(g).muistot ?? []) as { uids: string[]; n: number }[];
+      expect(m.length, mode).toBeLessThanOrEqual(4);
+      for (const x of m) for (const u of x.uids) expect(g.players[u], mode).toBeTruthy();
+    }
   });
 });
 
@@ -422,6 +564,7 @@ describe('Kolme kierrosta', () => {
     // aika loppui kesken: siihen mennessä arvatut lasketaan
     g = advance(g, { [uid]: { value: '0ab', ms: 1 } });
     expect(tila(g).saalis).toEqual([2, 0, 0]);
+    expect(nakyma(g).loydetyt).toEqual(tila(g).viime.sanat);
     expect(nakyma(g)).toMatchObject({ kind: 'l-kolme-vuoro', jaljella: 4, osa: 0 });
     const osat: Record<number, string[]> = { 0: [], 1: [], 2: [] };
     osat[0].push(...tila(g).viime.sanat);
@@ -434,6 +577,18 @@ describe('Kolme kierrosta', () => {
     const sanat = tila(g).sanat.map((x: any) => x.text).sort();
     for (const o of [0, 1, 2]) expect(osat[o].sort()).toEqual(sanat);
     expect(nakyma(advance(g)).yhteiset).toEqual([{ mode: 'kolme', n: 18, max: 18 }]);
+  });
+  it('televisio näkee arvatut kesken vuoron, ja lopussa on useimmin jumiin jäänyt sana', () => {
+    let g = asti(peli([{ mode: 'kolme', count: 3 }]), 'l-kolme-selita');
+    const kasi = () => tila(g).kasi.map((i: number) => tila(g).sanat[i].text) as string[];
+    expect(kolmeArvatut(g.modeState, undefined)).toEqual([]);
+    expect(kolmeArvatut(g.modeState, '0b-ac')).toEqual([kasi()[1]]);
+    expect(validateInput(g, tila(g).uid, '0b-ac').ok).toBe(true);
+    for (const x of ['0a-a', '0a-d', '0a-b-c']) expect(validateInput(g, tila(g).uid, x).ok).toBe(false);
+    const vaikein = kasi()[0];
+    g = advance(g, { [tila(g).uid]: { value: '1bc-a', ms: 1 } });
+    for (let i = 0; i < 20 && g.phase!.view.kind !== 'l-kolme-reveal'; i++) g = laita(g, () => (g.phase!.name === 'selita' ? `1${'abc'.slice(0, tila(g).kasi.length)}` : true));
+    expect(nakyma(g).vaikein).toMatchObject({ text: vaikein, n: 1 });
   });
 });
 
@@ -460,6 +615,12 @@ describe('Salainen sääntö', () => {
     expect(nakyma(laita(g, () => (tila(g).correct + 1) % nakyma(g).options.length))).toMatchObject({ oikein: false, yhteensa: 0 });
     expect(nakyma(advance(g))).toMatchObject({ oikein: false, arvaus: '' });
     expect(validateInput(g, tila(g).arvaaja, 99).ok).toBe(false);
+    // arvaaja voi samalla kertoa, kenen vastaus paljasti säännön
+    const { arvaaja, correct } = tila(g);
+    const [vastaaja] = Object.keys(g.players).filter((u) => u !== arvaaja);
+    expect(nakyma(laita(g, () => ({ n: correct, uid: vastaaja })))).toMatchObject({ oikein: true, paljasti: vastaaja });
+    expect(nakyma(laita(g, () => ({ n: (correct + 1) % 4, uid: vastaaja })))).toMatchObject({ oikein: false, paljasti: null });
+    for (const x of [{ n: 99, uid: vastaaja }, { n: 0, uid: arvaaja }, { n: 0, uid: 'x' }, { n: 0 }]) expect(validateInput(g, arvaaja, x).ok).toBe(false);
   });
 
   it('lapsi saa helpon säännön ja neljä vaihtoehtoa, aikuinen kahdeksan, joista osa on samaa lajia', () => {

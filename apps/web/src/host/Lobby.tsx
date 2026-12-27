@@ -14,6 +14,7 @@ import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
 import { TiimiValinta } from './Tiimit.tsx';
+import { setAnimaatiot, useAnimaatiokytkin } from '../lib/animaatiot.ts';
 import { setOhjeet, setPuhe, speak, useOhjeet, usePuhe, useSuomiAani } from '../lib/speech.ts';
 import { setMuted, sfx, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
@@ -94,6 +95,7 @@ export function Lobby({
   };
   const puhe = usePuhe();
   const ohjeet = useOhjeet();
+  const animaatiot = useAnimaatiokytkin();
   const mykistetty = useMykistetty();
   const estetty = useAanetEstetty();
   const suomi = useSuomiAani();
@@ -360,6 +362,10 @@ export function Lobby({
             <span>{t.host.ohjeetAaneen}<span className="block text-sm font-normal text-white/70">{t.host.ohjeetItse}</span></span>
           </label>
         )}
+        <label className="flex items-center gap-2 font-bold">
+          <input type="checkbox" checked={animaatiot} onChange={(e) => setAnimaatiot(e.target.checked)} className="h-5 w-5" />
+          <span>{t.host.animaatiotPaalla}<span className="block text-sm font-normal text-white/70">{t.host.animaatiotInfo}</span></span>
+        </label>
         {document.fullscreenEnabled && !koko && (
           <Button variant="ghost" onClick={vaihdaKokoNaytto} className="self-start">
             <Icon.fullscreen /> {t.host.fullscreen} (F)

@@ -184,7 +184,7 @@ function Vaihe(c: LeiriCtx) {
     case 'l-harakka-ask':
       return (
         <>
-          <Kehote>Mikä katosi pöydältä?</Kehote>
+          <Kehote>{c.view.kysymys}</Kehote>
           <Kuvanapit c={c} options={(v.options as Kuva[]).map((x) => x.n)} pics={(v.options as Kuva[]).map((x) => x.e)} />
         </>
       );

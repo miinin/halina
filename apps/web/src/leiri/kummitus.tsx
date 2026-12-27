@@ -9,35 +9,54 @@ export const Haamu = ({ className = '' }: { className?: string }) => (
   </span>
 );
 
-/** Kummitusmökin käytävä: leirien lyhdyt etenevät vasemmalta kohti ulko-ovea. */
-export function Kaytava({ pos, maali, leirit, napatut = [], iso = false }: { pos: Record<string, number>; maali: number; leirit: Leirit; napatut?: string[]; iso?: boolean }) {
+/** Yöpaitainen hiiviskelijä tiimin värissä, lyhty kädessä. */
+const Hiipija = ({ color, pelkaa }: { color: string; pelkaa: boolean }) => (
+  <svg viewBox="0 0 100 130" className="h-full w-auto overflow-visible" aria-hidden>
+    <circle cx="84" cy="80" r="34" fill="#ffd98a" opacity=".28" />
+    <path d="M30 122q0 8-10 8h20v-10zM64 122q0 8 14 8H56v-10z" fill="#f3cfa8" />
+    <path d="M26 66C18 92 14 110 14 122H78C78 108 74 90 66 66Z" fill={color} stroke="#12222e" strokeWidth="3" />
+    <path d="M18 108H77" stroke="#fff" strokeWidth="5" opacity=".6" />
+    <path d="M62 74 82 66" stroke={color} strokeWidth="11" strokeLinecap="round" /><circle cx="84" cy="65" r="6" fill="#f3cfa8" />
+    <path d="M84 66V74M77 74H91L94 94H74Z" fill="#ffe08a" stroke="#12222e" strokeWidth="3" />
+    <circle cx="46" cy="44" r="25" fill="#f3cfa8" stroke="#12222e" strokeWidth="3" />
+    <path d="M21 38C22 8 52 4 70 24L92 34 71 38Z" fill={color} stroke="#12222e" strokeWidth="3" strokeLinejoin="round" /><path d="M20 38H72" stroke="#fff" strokeWidth="7" strokeLinecap="round" /><circle cx="93" cy="34" r="7" fill="#fff" />
+    <circle cx="48" cy="48" r={pelkaa ? 7 : 5} fill="#fff" stroke="#12222e" strokeWidth="2" /><circle cx="63" cy="48" r={pelkaa ? 7 : 5} fill="#fff" stroke="#12222e" strokeWidth="2" /><circle cx={pelkaa ? 47 : 50} cy="48" r="2.6" fill="#12222e" /><circle cx={pelkaa ? 62 : 65} cy="48" r="2.6" fill="#12222e" />
+    {pelkaa ? <ellipse cx="56" cy="61" rx="5" ry="6" fill="#12222e" /> : <path d="M50 60h11" stroke="#12222e" strokeWidth="3" strokeLinecap="round" />}
+  </svg>
+);
+
+/**
+ * Kummitusmökin käytävä ruudun alalaidassa: tiimit hiipivät vasemmalta kohti ulko-ovea ja kummitus seuraa viimeistä.
+ * Sama käytävä pysyy ruudussa vaiheesta toiseen, joten hahmot todella kävelevät paikasta toiseen.
+ */
+export function Kaytava({ pos, maali, leirit, napatut = [], korkeus, className = '' }: { pos: Record<string, number>; maali: number; leirit: Leirit; napatut?: string[]; korkeus: string; className?: string }) {
   const n = maali + 1;
+  const tiimit = Object.keys(pos);
+  // lähtöruudussa tilaa jää myös takana leijuvalle kummitukselle
+  const kohta = (i: number) => ((i + (i ? 0.5 : 0.72)) / n) * 100;
+  const viimeinen = Math.min(...Object.values(pos));
+  // kummitus on napatun luona tai askeleen verran viimeisen takana
+  const haamu = napatut.length ? kohta(pos[napatut[0]] ?? 0) - 30 / n : Math.max(24 / n, kohta(viimeinen) - 95 / n);
   return (
-    <div className={`relative w-full max-w-6xl shrink-0 overflow-hidden rounded-2xl ${iso ? 'h-56' : 'h-24'}`} style={{ background: 'linear-gradient(180deg,#162a38 0%,#233746 62%,#4a2d33 62%,#2b1b1d 100%)' }}>
-      {/* seinälaudat ja lattian raot */}
-      <div className="absolute inset-x-0 top-0 h-[62%] opacity-40" style={{ backgroundImage: 'repeating-linear-gradient(90deg,transparent 0 46px,#0b171f 46px 49px)' }} />
-      <div className="absolute inset-x-0 bottom-0 h-[38%] opacity-50" style={{ backgroundImage: `repeating-linear-gradient(90deg,transparent 0 calc(${100 / n}% - 3px),#140c0d calc(${100 / n}% - 3px) ${100 / n}%)` }} />
-      <div className="absolute inset-y-0 right-0" style={{ width: `${100 / n}%`, background: 'linear-gradient(270deg,rgba(255,214,122,.55),rgba(255,214,122,0))' }} />
-      <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
-        {Array.from({ length: n }, (_, i) => (
-          <div key={i} className={`relative flex items-end pb-1.5 ${i === 0 ? 'justify-start pl-3' : i === maali ? 'justify-end pr-3' : 'justify-center'}`}>
-            {i === maali && <Ikoni n="wooden-door" className={`absolute bottom-[26%] text-[#ffd98a] ${iso ? 'h-36 w-36' : 'h-16 w-16'}`} />}
-            {i > 0 && i < maali && <span className="absolute top-1.5 text-xs font-bold text-white/35">{i}</span>}
-            <div className="relative flex items-end justify-center">
-              {Object.keys(pos).filter((t) => pos[t] === i).map((t) => (
-                <motion.span key={t} layoutId={`kaytava-${t}`} transition={{ duration: 0.9 }} className={`relative ${iso ? '-mx-1' : '-mx-2'}`}>
-                  <Ikoni n="old-lantern" className={iso ? 'h-24 w-24' : 'h-14 w-14'} style={{ color: leirit[t].color, filter: `drop-shadow(0 0 10px ${leirit[t].color})` }} />
-                  {napatut.includes(t) && (
-                    <motion.span initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.7, duration: 0.6 }} className="absolute -top-6 -left-2">
-                      <Haamu className={iso ? 'h-20 w-20' : 'h-12 w-12'} />
-                    </motion.span>
-                  )}
-                </motion.span>
-              ))}
-            </div>
-          </div>
-        ))}
+    <div data-testid="kaytava" className={`relative shrink-0 overflow-hidden transition-[height] duration-500 ${className}`} style={{ height: korkeus }}>
+      <div className="absolute inset-x-0 bottom-0 h-[34%] border-t-4 border-[#7a5648] bg-[#2b181c]/80">
+        <div className="grid h-full" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+          {Array.from({ length: n }, (_, i) => <span key={i} className={`grid place-items-end justify-center pb-0.5 text-sm leading-none font-extrabold @3xl:text-lg ${i ? 'border-l-2 border-white/15' : ''} ${i === maali ? 'bg-[#ffd98a]/35 text-white' : 'text-white/60'}`}>{i === 0 ? 'Lähtö' : i === maali ? 'Ulos' : i}</span>)}
+        </div>
       </div>
+      <div className="absolute right-0 bottom-0 h-full" style={{ width: `${100 / n}%`, background: 'linear-gradient(270deg,rgba(255,214,122,.6),rgba(255,214,122,0))' }} />
+      <Ikoni n="wooden-door" className="absolute right-3 bottom-[24%] h-[72%] w-auto text-[#ffd98a]" />
+      {tiimit.map((t) => {
+        // samalla laatalla olevat asettuvat vierekkäin
+        const samat = tiimit.filter((x) => pos[x] === pos[t]);
+        const siirto = samat.length > 1 ? (samat.indexOf(t) - (samat.length - 1) / 2) * Math.min(38 / n, 78 / n / samat.length) : 0;
+        return (
+          <motion.div key={t} initial={false} animate={{ left: `${kohta(pos[t]) + siirto}%` }} transition={{ duration: 0.9, ease: 'easeInOut' }} className="absolute bottom-[20%] h-[78%] -translate-x-1/2">
+            <motion.div key={pos[t]} initial={{ y: 0 }} animate={{ y: [0, -8, 0, -8, 0] }} transition={{ duration: 0.9 }} className="h-full"><Hiipija color={leirit[t]?.color ?? '#ffb931'} pelkaa={napatut.includes(t)} /></motion.div>
+          </motion.div>
+        );
+      })}
+      <motion.div initial={false} animate={{ left: `${haamu}%` }} transition={{ duration: 0.8, ease: 'easeInOut', delay: 0.15 }} className="absolute bottom-[34%] h-[66%] -translate-x-1/2"><Haamu className="aspect-square h-full" /></motion.div>
     </div>
   );
 }
@@ -78,9 +97,10 @@ export function Arkkukoe({ alku, vaihdot }: { alku: number; vaihdot: [number, nu
   return (
     <div className="relative h-80 w-[50rem]">
       {[0, 1, 2, 3].map((id) => (
-        <motion.div key={id} className="absolute top-24 w-40" animate={{ left: paikka[id] * 210 + 5 }} transition={{ duration: 0.55, ease: 'easeInOut' }} initial={false}>
+        // arkkujen liike on koko tehtävä: se näkyy, vaikka animaatiot olisivat pois
+        <div key={id} className="aina absolute top-24 w-40" style={{ left: paikka[id] * 210 + 5, transition: 'left 0.55s ease-in-out' }}>
           <Ikoni n={n < 2 && id === alku ? 'open-chest' : 'locked-chest'} className="h-40 w-40 text-[#e7b25a] drop-shadow-[0_10px_10px_rgba(0,0,0,.45)]" />
-        </motion.div>
+        </div>
       ))}
       {n < 2 && (
         <motion.div className="absolute w-40" style={{ left: alku * 210 + 5 }} initial={{ top: -30 }} animate={{ top: n === 0 ? -30 : 110, opacity: n === 0 ? 1 : [1, 1, 0], scale: n === 0 ? 1 : 0.5 }} transition={{ duration: 1.6 }}>

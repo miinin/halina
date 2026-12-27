@@ -1,22 +1,27 @@
 import type { Rng } from '../../types.ts';
 
 /**
- * Piirros merkkijonona: veto = värin numero (0–7) ja pisteparit, vedot erotetaan ";".
+ * Piirros merkkijonona: veto = väri ja pisteparit, vedot erotetaan ";". Värin merkki kertoo myös työkalun:
+ * 0–7 on ohut kynä, a–h paksu kynä ja A–H yhdestä pisteestä alkava täyttö.
  * Koordinaatit 0–255 kahtena heksamerkkinä, joten koko piirros mahtuu pieneen viestiin.
  */
 export interface Veto {
   c: number;
   p: [number, number][];
+  /** puuttuessa ohut kynä */
+  t?: 'paksu' | 'taytto';
 }
 export const PIIRROS_MAX = 12_000;
-const RE = /^[0-7](?:[0-9a-f]{4})+(?:;[0-7](?:[0-9a-f]{4})+)*$/;
+const VETO = '(?:[0-7a-h](?:[0-9a-f]{4})+|[A-H][0-9a-f]{4})';
+const RE = new RegExp(`^${VETO}(?:;${VETO})*$`);
+const merkki = (v: Veto) => (v.t ? String.fromCharCode((v.t === 'paksu' ? 97 : 65) + v.c) : String(v.c));
 
 const hex = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
 
 export function pakkaa(vedot: Veto[]): string {
   return vedot
     .filter((v) => v.p.length)
-    .map((v) => v.c + v.p.map(([x, y]) => hex(x) + hex(y)).join(''))
+    .map((v) => merkki(v) + (v.t === 'taytto' ? v.p.slice(0, 1) : v.p).map(([x, y]) => hex(x) + hex(y)).join(''))
     .join(';');
 }
 
@@ -24,7 +29,8 @@ export function pura(s: string): Veto[] {
   return s.split(';').filter(Boolean).map((v) => {
     const p: [number, number][] = [];
     for (let i = 1; i + 3 < v.length; i += 4) p.push([parseInt(v.slice(i, i + 2), 16), parseInt(v.slice(i + 2, i + 4), 16)]);
-    return { c: Number(v[0]), p };
+    const k = v.charCodeAt(0);
+    return k >= 97 ? { c: k - 97, p, t: 'paksu' as const } : k >= 65 ? { c: k - 65, p, t: 'taytto' as const } : { c: k - 48, p };
   });
 }
 

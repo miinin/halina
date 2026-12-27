@@ -2,6 +2,7 @@ import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
 import './styles.css';
+import './lib/animaatiot.ts';
 import { Home } from './Home.tsx';
 import { t } from './i18n/fi.ts';
 import { kuunteleVanhaaVersiota, tarkistaVersio } from './lib/versio.ts';

@@ -6,19 +6,26 @@ import { setMuted, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { setOhjeet, setPuhe, speak, stopSpeaking, useOhjeet, usePuhe } from '../lib/speech.ts';
+import { setAnimaatiot, useAnimaatiokytkin } from '../lib/animaatiot.ts';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
-import { sanottava } from './Stage.tsx';
+import { puhetapa, sanottava } from './Stage.tsx';
 import { onTaysi } from '../leiri/uudetStage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
 /** sekunnit palkintokorokkeella ennen paluuta pelin valintaan */
 const PALUU_S = 60;
 
+const lue = (ctrl: HostController) => {
+  const v = (ctrl.game?.phase?.view ?? {}) as Record<string, any>;
+  speak(sanottava(v), true, puhetapa(v));
+};
+
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const muted = useMykistetty();
   const estetty = useAanetEstetty();
   const puhe = usePuhe();
   const ohjeet = useOhjeet();
+  const animaatiot = useAnimaatiokytkin();
   const koko = useKokoNaytto();
   const [modOpen, setModOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -48,7 +55,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctrl, leiri, podium, s?.stepKey, ctrl.esittely]);
   // vetäjä voi pyytää lukemaan uudelleen puhelimesta
-  useEffect(() => ctrl.kuuntele?.((k) => k.tyyppi === 'lue' && !ctrl.esittely && speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)), [ctrl]);
+  useEffect(() => ctrl.kuuntele?.((k) => k.tyyppi === 'lue' && !ctrl.esittely && lue(ctrl)), [ctrl]);
   const isBluff = s?.input === 'text' || s?.phase === 'choose';
   // pelin päätyttyä palataan itsestään pelin valintaan, ellei joku halua jäädä katsomaan tuloksia
   const [paluu, setPaluu] = useState<number | null>(null);
@@ -112,7 +119,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
               </Button>
             )}
             {leiri && puhe && (
-              <Button variant="ghost" onClick={() => speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)}>
+              <Button variant="ghost" onClick={() => lue(ctrl)}>
                 <Icon.sound /> {t.host.readAgain}
               </Button>
             )}
@@ -163,6 +170,11 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
           {leiri && puhe && !podium && (
             <Button variant="ghost" aria-pressed={ohjeet} onClick={() => setOhjeet(!ohjeet)}>
               {t.host.saannot(ohjeet)}
+            </Button>
+          )}
+          {leiri && !podium && (
+            <Button variant="ghost" aria-pressed={animaatiot} onClick={() => setAnimaatiot(!animaatiot)}>
+              {t.host.animaatiot(animaatiot)}
             </Button>
           )}
           {document.fullscreenEnabled && (

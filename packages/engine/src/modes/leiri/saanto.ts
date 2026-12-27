@@ -1,3 +1,4 @@
+import { teko } from '../../muistot.ts';
 import type { GameMode, RoundContext, SaantoItem, Uid } from '../../types.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, lapsena, lomittain, vaihe, valinta } from './yhteiset.ts';
 
@@ -24,6 +25,8 @@ interface SaantoState {
   correct: number;
   arvaus: number | null;
   oikein: boolean;
+  /** vastaaja, jonka vastaus paljasti säännön arvaajalle */
+  paljasti: Uid | null;
   yhteensa: number;
 }
 
@@ -44,7 +47,7 @@ export const saanto: GameMode<SaantoState> = {
   leiri: { pool: 'saannot', take: () => 999 },
   init: (ctx) => ({
     pool: [...((ctx.questions.items ?? []) as SaantoItem[])], n: ctx.count, i: -1, stage: 'start', alku: ctx.rng.int(1000), arvaaja: '', saanto: null,
-    options: [], correct: -1, arvaus: null, oikein: false, yhteensa: 0,
+    options: [], correct: -1, arvaus: null, oikein: false, paljasti: null, yhteensa: 0,
   }),
   nextPhase(s, ctx) {
     const uids = kaikkiLaitteet(ctx);
@@ -62,7 +65,7 @@ export const saanto: GameMode<SaantoState> = {
     }
     if (s.stage === 'guess') {
       s.stage = 'reveal';
-      return vaihe('reveal', { kind: 'l-saanto-reveal', ...base(), text: s.saanto!.text, pic: s.saanto!.pic, esim: s.saanto!.esim, arvaus: s.arvaus === null ? '' : s.options[s.arvaus].text, oikein: s.oikein });
+      return vaihe('reveal', { kind: 'l-saanto-reveal', ...base(), text: s.saanto!.text, pic: s.saanto!.pic, esim: s.saanto!.esim, arvaus: s.arvaus === null ? '' : s.options[s.arvaus].text, oikein: s.oikein, paljasti: s.paljasti });
     }
     if (++s.i >= s.n || uids.length < 2 || !s.pool.length) return 'round-end';
     s.stage = 'read';
@@ -78,20 +81,31 @@ export const saanto: GameMode<SaantoState> = {
     s.correct = o.findIndex((x) => x.id === s.saanto!.id);
     s.arvaus = null;
     s.oikein = false;
+    s.paljasti = null;
     return vaihe('read', { kind: 'l-saanto-read', ...base() }, { input: 'ready', audience: vastaajat(), secrets: kortit() });
   },
-  validateInput(s, phase, raw) {
+  /** Arvaus on vaihtoehdon numero tai { n, uid }, jossa uid kertoo, kenen vastaus paljasti säännön. */
+  validateInput(s, phase, raw, p, ctx) {
     if (phase.input === 'ready') return raw === true ? hyvaksy(true) : hylkaa('invalid');
-    return phase.input === 'mc' ? valinta(raw, s.options.length) : hylkaa('no-input');
+    if (phase.input !== 'mc') return hylkaa('no-input');
+    if (!raw || typeof raw !== 'object') return valinta(raw, s.options.length);
+    const { n, uid } = raw as { n?: unknown; uid?: unknown };
+    if (typeof uid !== 'string' || uid === p.uid || !ctx.players[uid]?.team) return hylkaa('invalid');
+    return valinta(n, s.options.length).ok ? hyvaksy({ n, uid }) : hylkaa('invalid');
   },
-  resolve(s, phase, inputs) {
+  resolve(s, phase, inputs, ctx) {
     if (phase.name === 'guess') {
-      s.arvaus = (arvo(inputs, s.arvaaja) as number | undefined) ?? null;
+      const v = arvo(inputs, s.arvaaja) as number | { n: number; uid: Uid } | undefined;
+      s.arvaus = (typeof v === 'object' ? v.n : v) ?? null;
       s.oikein = s.arvaus === s.correct;
-      if (s.oikein) s.yhteensa++;
+      s.paljasti = s.oikein && typeof v === 'object' ? v.uid : null;
+      if (s.oikein) {
+        s.yhteensa++;
+        teko(ctx, 'salapoliisi', s.arvaaja);
+      }
     }
     return { deltas: {} };
   },
   yhteistulos: (s) => ({ n: s.yhteensa, max: s.n }),
-  answerKey: bottiavain((s, p, _u, ctx) => (p.input === 'ready' ? true : ctx.rng.next() < 0.6 ? s.correct : ctx.rng.int(s.options.length))),
+  answerKey: bottiavain((s, p, u, ctx) => (p.input === 'ready' ? true : ctx.rng.next() < 0.6 ? { n: s.correct, uid: ctx.rng.pick(kaikkiLaitteet(ctx).filter((x) => x !== u)) } : ctx.rng.int(s.options.length))),
 };

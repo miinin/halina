@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { BUILTIN_PACKS, leiriPerus } from './index.ts';
 
 describe('sisältö', () => {
@@ -29,6 +29,15 @@ describe('sisältö', () => {
       expect(new Set([q.truth, ...q.talon].map((x) => x.toLowerCase())).size, q.prompt).toBe(4);
       for (const x of [q.truth, ...q.talon]) expect(x.length, x).toBeLessThanOrEqual(45);
     }
+  });
+
+  it('Suurennuslasi: jokaisella lähikuvalla on tiedosto ja lähde, ja jokainen tiedosto on käytössä', () => {
+    const kansio = new URL('../../../apps/web/src/assets/lahikuvat/', import.meta.url);
+    const lahteet = readFileSync(new URL('LAHTEET.md', kansio), 'utf8');
+    const tunnukset = leiriPerus.suurennus.flatMap((x) => (x.kuva ? [x.kuva] : []));
+    expect(tunnukset.length).toBeGreaterThanOrEqual(40);
+    expect(readdirSync(kansio).filter((x) => x.endsWith('.webp')).sort()).toEqual(tunnukset.map((x) => `${x}.webp`).sort());
+    for (const x of tunnukset) expect(lahteet, x).toMatch(new RegExp(`\\| ${x}\\.webp \\| https://\\S+ \\|.*(CC0|Public domain)`));
   });
 
   it('Salainen sääntö: säännöt ja kuvat ovat eri, mahtuvat nappiin, ja joka lajia riittää', () => {

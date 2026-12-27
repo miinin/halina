@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
 import '../styles.css';
+import '../lib/animaatiot.ts';
 import { DemoApp } from './DemoApp.tsx';
 
 createRoot(document.getElementById('root')!).render(

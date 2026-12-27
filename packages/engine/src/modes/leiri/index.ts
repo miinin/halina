@@ -1,11 +1,11 @@
 export * from './yhteiset.ts';
 export * from './piirros.ts';
-export { harakka, tasovisa, suurennus, kartta, lahin, kummitus, etaisyysKm, KARTTA_KM, maali, SUURENNUS_MS, SUURENNUS_PISTEET, suurennusPisteet, lastenHaarukka, lahinPisteet, VEIKKAUS } from './tieto.ts';
+export { harakka, type HarakkaLaji, tasovisa, suurennus, kartta, lahin, kummitus, etaisyysKm, KARTTA_KM, maali, SUURENNUS_MS, SUURENNUS_PISTEET, suurennusPisteet, lastenHaarukka, lahinPisteet, VEIKKAUS } from './tieto.ts';
 export { eniten, mittari, mittariPisteet, mittarinKohdat, henkilot, type Henkilo } from './mielipiteet.ts';
 export { sutkaus, huijari } from './luovat.ts';
 export { potypuhe, liianLahella } from './valheet.ts';
 export { puhelin, PUHELIN_MAX, type Linkki } from './puhelin.ts';
-export { vakooja, ihmissusi, susia, PAIKKOJA, PAIKKOJA_VAHINTAAN, type Rooli } from './salaiset.ts';
-export { paljastaa, aaltoParit, peitesanat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
+export { vakooja, ihmissusi, ihmissusiRoolit, susia, ROOLIN_RAJA, PAIKKOJA, PAIKKOJA_VAHINTAAN, type Rooli } from './salaiset.ts';
+export { paljastaa, aaltoParit, peitesanat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, kolmeArvatut, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
 export { saanto, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA } from './saanto.ts';
-export { pommi, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, ratkaisu, type Moduuli, type Sivu } from './pommi.ts';
+export { pommi, pommiRyhmat, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, YHTA_AIKAA_MS, ratkaisu, type Moduuli, type Pala, type Sivu, type YhteinenLaji } from './pommi.ts';

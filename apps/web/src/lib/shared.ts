@@ -92,6 +92,8 @@ export interface AulaRow {
   puhe: boolean;
   /** koneääni lukee myös pelien ohjeet */
   ohjeet: boolean;
+  /** television animaatiot päällä (puuttuu vanhasta versiosta) */
+  animaatiot?: boolean;
   /** peli voidaan aloittaa */
   valmis: boolean;
   /** aloitusnapin teksti (kertoo myös, mitä puuttuu) */
@@ -105,7 +107,7 @@ export interface AulaRow {
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'pelaa';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'pelaa';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;
