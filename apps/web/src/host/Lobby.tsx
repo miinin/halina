@@ -24,6 +24,7 @@ import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, VARIT
 const MIN_TO_START = 2;
 /** Tällä laitteella muistettavat asetukset */
 const OMA_PAKETTI_AVAIN = 'halina.omaPaketti';
+const AIKUISET_AVAIN = 'halina.aikuiset';
 /** Aulaan palatessa valinta on tallessa: saman pelin voi aloittaa heti uudelleen. */
 let muistettu: { valinta: Valinta; joulu: boolean } = { valinta: ALKUVALINTA, joulu: false };
 /**
@@ -80,6 +81,12 @@ export function Lobby({
     localStorage.setItem(OMA_PAKETTI_AVAIN, m ? '1' : '0');
     setOmaPakettiTila(m);
   };
+  // aikuisten tehtävät ovat päällä, ellei niitä ole tällä laitteella otettu pois; lapsen mukanaolo ohittaa valinnan
+  const [aikuiset, setAikuisetTila] = useState(() => localStorage.getItem(AIKUISET_AVAIN) !== '0');
+  const setAikuiset = (a: boolean) => {
+    localStorage.setItem(AIKUISET_AVAIN, a ? '1' : '0');
+    setAikuisetTila(a);
+  };
   const [paikatPois, setPaikatTila] = useState(luePaikatPois);
   const setPaikatPois = (p: string[]) => {
     talletaPaikatPois(p);
@@ -97,6 +104,7 @@ export function Lobby({
   const url = joinUrl(ctrl.code);
   const players = Object.entries(ctrl.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const n = players.length;
+  const lapsia = players.some(([, p]) => p.lapsi);
   // tiimejä tarvitaan vain, kun pelataan tiimeinä: muuten niistä ei puhuta
   const yksin = ohjelmanTapa(plan, valinta.tapa) === 'yksin';
   const leireja = !yksin && plan.some((x) => tarvitseeLeirit(x.mode));
@@ -153,7 +161,7 @@ export function Lobby({
       lukitse();
       viimeksi = Object.fromEntries(players.filter(([, p]) => onVari(p.team)).map(([u, p]) => [u, p.team!]));
     }
-    void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, omaPaketti, paikatPois, yksin, teams: leirit, luokka: { tapa: valinta.tapa, kategoria: valinta.kategoria } });
+    void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, omaPaketti, aikuiset, paikatPois, yksin, teams: leirit, luokka: { tapa: valinta.tapa, kategoria: valinta.kategoria } });
   };
   // lopputuloksissa valittu peli alkaa heti, kun leirit on jaettu; jos se ei voi alkaa, se jää valituksi
   useEffect(() => {
@@ -173,10 +181,10 @@ export function Lobby({
   const tiimiAvain = JSON.stringify(tiimit);
   // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
   useEffect(() => {
-    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani });
-  }, [ctrl, valinta, plan, joulu, omaPaketti, paikatPois, tiimiAvain, voiko, nappi, puhe, aani]);
-  const tuoreet = useRef({ voiko, aloita, setOmaPaketti, setPaikatPois, jaaUudelleen, samatTiimit });
-  tuoreet.current = { voiko, aloita, setOmaPaketti, setPaikatPois, jaaUudelleen, samatTiimit };
+    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, aikuiset, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani });
+  }, [ctrl, valinta, plan, joulu, omaPaketti, aikuiset, paikatPois, tiimiAvain, voiko, nappi, puhe, aani]);
+  const tuoreet = useRef({ voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit });
+  tuoreet.current = { voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit };
   useEffect(
     () =>
       ctrl.kuuntele?.((k) => {
@@ -185,6 +193,7 @@ export function Lobby({
           if (v) setValinta(v);
         } else if (k.tyyppi === 'joulu') setJoulu(k.arvo === '1');
         else if (k.tyyppi === 'omaPaketti') tuoreet.current.setOmaPaketti(k.arvo === '1');
+        else if (k.tyyppi === 'aikuiset') tuoreet.current.setAikuiset(k.arvo === '1');
         else if (k.tyyppi === 'paikat') tuoreet.current.setPaikatPois(lueTunnukset(k.arvo));
         else if (k.tyyppi === 'leiri') jako.lukossa = true;
         else if (k.tyyppi === 'samat') tuoreet.current.samatTiimit();
@@ -323,6 +332,10 @@ export function Lobby({
         <label className="flex items-center gap-2 font-bold">
           <input type="checkbox" checked={omaPaketti} onChange={(e) => setOmaPaketti(e.target.checked)} className="h-5 w-5" data-testid="omaPaketti" />
           <span>{t.host.omaPaketti}<span className="block text-sm font-normal text-white/70">{t.host.omaPakettiInfo}</span></span>
+        </label>
+        <label className={`flex items-center gap-2 font-bold ${lapsia ? 'opacity-60' : ''}`}>
+          <input type="checkbox" checked={aikuiset && !lapsia} disabled={lapsia} onChange={(e) => setAikuiset(e.target.checked)} className="h-5 w-5" data-testid="aikuiset" />
+          <span>{t.host.aikuiset}<span className="block text-sm font-normal text-white/70">{lapsia ? t.host.aikuisetLapsia : t.host.aikuisetInfo}</span></span>
         </label>
         <label className="flex items-center gap-2 font-bold">
           <input type="checkbox" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} className="h-5 w-5" />

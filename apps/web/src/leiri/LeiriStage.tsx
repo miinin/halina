@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { kokoelmaOf, onLapsi, onLeiriton, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type PlanItem, type TeamRow, type Yhteistulos } from '@halina/engine';
+import { kokoelmaOf, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type PlanItem, type TeamRow, type Yhteistulos } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
@@ -51,7 +51,7 @@ function Saivat({ v, g }: C) {
 }
 
 function Tulokset({ v, leirit }: C) {
-  const rivit = v.tulos as { team: string; points: number; note?: string }[];
+  const rivit = v.tulos as { team: string; points: number; note?: string; lisa?: string }[];
   // kaikki leirit samalle riville; yli kolme leiriä tiiviimmin
   const monta = rivit.length > 3;
   return (
@@ -64,7 +64,7 @@ function Tulokset({ v, leirit }: C) {
               <div className="truncate text-sm leading-tight font-bold @3xl:text-xl" style={{ color: leirit[r.team].color }}>{leirit[r.team].name}</div>
               <div className="flex min-w-0 items-baseline gap-2">
                 <span className={`shrink-0 font-display text-lg font-extrabold @3xl:text-3xl ${r.points ? '' : 'text-white/45'}`}>+{r.points}</span>
-                {r.note && <span className="min-w-0 text-xs leading-tight text-white/85 @3xl:text-sm">{r.note}</span>}
+                {(r.note || r.lisa) && <span className="min-w-0 text-xs leading-tight text-white/85 @3xl:text-sm">{r.note}{r.note && r.lisa && ', '}{r.lisa && <b className="text-accent">{r.lisa}</b>}</span>}
               </div>
             </div>
           ) : (
@@ -72,6 +72,7 @@ function Tulokset({ v, leirit }: C) {
             <div className="min-w-0 flex-1">
               <div className="text-base font-bold @3xl:text-2xl" style={{ color: leirit[r.team].color }}>{leirit[r.team].name}</div>
               {r.note && <div className="text-sm leading-tight text-white/85 @3xl:text-base">{r.note}</div>}
+              {r.lisa && <div data-testid="lisa" className="text-sm leading-tight font-bold text-accent @3xl:text-lg">{r.lisa}</div>}
             </div>
             <span className={`font-display text-xl font-extrabold @3xl:text-4xl ${r.points ? '' : 'text-white/45'}`}>+{r.points}</span>
           </div>
@@ -469,15 +470,17 @@ function Nakyma(c: C) {
       const o = v.options as { id: string; text: string; teams?: string[] }[];
       // isot leirit: jokainen laite kirjoittaa, joten kortteja voi olla paljon
       const tiivis = o.length > 6;
+      // kaksi korttiriviä, pitkä kysymys ja pisterivi eivät mahdu isoina samaan ruutuun
+      const matala = !tiivis && o.length > 3;
       return (
         <>
-          <Otsikko pieni={tiivis}>{v.prompt}</Otsikko>
-          <div className={`grid w-full max-w-7xl items-stretch ${tiivis ? 'grid-cols-2 gap-3 @3xl:grid-cols-4' : 'gap-5 @3xl:grid-cols-3'}`}>
+          <Otsikko pieni={tiivis || matala}>{v.prompt}</Otsikko>
+          <div className={`grid w-full max-w-7xl items-stretch ${tiivis ? 'grid-cols-2 gap-3 @3xl:grid-cols-4' : matala ? 'gap-3 @3xl:grid-cols-3' : 'gap-5 @3xl:grid-cols-3'}`}>
             {o.map((o, i) => (
-              <motion.div key={o.id} initial={{ opacity: 0, y: 40, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: [-1.6, 1, -0.8][i % 3] }} transition={{ delay: i * (tiivis ? 0.12 : 0.25) }} className={`kortti flex flex-col items-center justify-center text-center ${tiivis ? 'min-h-24 gap-2 p-3' : 'min-h-44 gap-4 p-6'} ${reveal && v.taysosuma === o.id ? 'outline-8 outline-white' : ''}`}>
-                <div className={`my-auto leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : 'text-2xl @3xl:text-4xl'}`}>{o.text}</div>
+              <motion.div key={o.id} initial={{ opacity: 0, y: 40, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: [-1.6, 1, -0.8][i % 3] }} transition={{ delay: i * (tiivis ? 0.12 : 0.25) }} className={`kortti flex flex-col items-center justify-center text-center ${tiivis ? 'min-h-24 gap-2 p-3' : matala ? 'min-h-28 gap-2 p-4' : 'min-h-44 gap-4 p-6'} ${reveal && v.taysosuma === o.id ? 'outline-8 outline-white' : ''}`}>
+                <div className={`my-auto leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : matala ? 'text-xl @3xl:text-3xl' : 'text-2xl @3xl:text-4xl'}`}>{o.text}</div>
                 {reveal && (
-                  <div className={`flex flex-wrap items-center justify-center font-bold ${tiivis ? 'gap-2 text-sm @3xl:text-lg' : 'gap-3 text-lg @3xl:text-2xl'}`}>
+                  <div className={`flex flex-wrap items-center justify-center font-bold ${tiivis || matala ? 'gap-2 text-sm @3xl:text-lg' : 'gap-3 text-lg @3xl:text-2xl'}`}>
                     <span className="rounded-full px-4 py-1" style={{ background: leirit[o.teams![0]].color }}>{leirit[o.teams![0]].name}</span>
                     {(v.aanet[o.id] ?? []).length} ääntä{v.taysosuma === o.id ? ', täysosuma!' : ''}
                   </div>
@@ -547,6 +550,7 @@ export function LeiriIntro({ mode, round, total, plan }: { mode: LeiriModeId; ro
             </motion.li>
           ))}
         </ol>
+        {(TUPLAPELIT.includes(mode) || mode === 'huijari') && <p className="varjo text-base font-bold text-white/90 @3xl:text-xl">{TUPLAPELIT.includes(mode) ? t.lisapisteet.ohje : t.lisapisteet.ohjeHuijari}</p>}
       </div>
     </div>
   );

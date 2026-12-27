@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { lahinPisteet, mittariPisteet, type LeiriModeId } from '@halina/engine';
+import { lahinPisteet, mittariPisteet, PUTKI, TUPLAPELIT, YKSIN_PARAS, type LeiriModeId } from '@halina/engine';
 import { Haamu, Kaytava } from '../leiri/kummitus.tsx';
 import { Ikoni, Kartta, Nasta } from '../leiri/osat.tsx';
 import { PaikkaKuva } from '../leiri/paikat.tsx';
@@ -291,5 +291,19 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
     s(P, 'Pelaatte yhdessä: montako sääntöä saatte selville? Arvaaja vaihtuu joka kierroksella.', () => <Yhdessa kuva="secret-book" teksti="Sääntöjä selvitetty" n="2/3" />),
   ],
 };
+
+// Sama loppukohtaus peleihin, joissa lisäpisteet ovat käytössä
+for (const mode of [...TUPLAPELIT, 'huijari'] as LeiriModeId[]) {
+  const tupla = TUPLAPELIT.includes(mode);
+  ESITTELYT[mode].push(
+    s(P, `Tehtävän ainoa paras saa ${YKSIN_PARAS} lisää. Kun olet parhaiden joukossa monta kertaa peräkkäin, lisä kasvaa joka kerta.${tupla ? ' Viimeisestä tehtävästä saa tuplapisteet, joten peli on auki loppuun asti.' : ''}`, (k) => (
+      <Rivi vali="gap-10">
+        <Esiin><Laatta kuva="trophy" className="w-64"><span>Yksin paras</span><span className="font-display text-5xl">+{YKSIN_PARAS}</span></Laatta></Esiin>
+        {k > 0.3 && <Esiin><Laatta kuva="campfire" className="w-64"><span>Putki</span><span className="font-display text-4xl">+{PUTKI}, +{PUTKI * 2}…</span></Laatta></Esiin>}
+        {tupla && k > 0.6 && <Esiin><Laatta kuva="checkered-flag" className="w-64"><span>Viimeinen tehtävä</span><span className="font-display text-5xl">× 2</span></Laatta></Esiin>}
+      </Rivi>
+    )),
+  );
+}
 
 export type { PelaajaTiedot };

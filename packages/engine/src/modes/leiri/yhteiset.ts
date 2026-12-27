@@ -58,10 +58,64 @@ export interface LeiriTulos {
   team: string;
   points: number;
   note?: string;
+  /** mistä lisäpisteet tulivat, esim. "yksin paras +50" (sisältyvät pisteisiin) */
+  lisa?: string;
 }
 
 export function tulosrivit(ctx: RoundContext, deltas: Record<string, number>, notes: Record<string, string> = {}): LeiriTulos[] {
   return mukana(ctx).map((t) => ({ team: t.id, points: deltas[t.id] ?? 0, ...(notes[t.id] ? { note: notes[t.id] } : {}) }));
+}
+
+/** Lisäpisteet: tehtävän ainoa paras, ja putki eli peräkkäiset kerrat parhaiden joukossa (20, 40, 60, enintään 80). */
+export const YKSIN_PARAS = 50;
+export const PUTKI = 20;
+const PUTKI_KATTO = 80;
+/** Pelit, joiden viimeisestä tehtävästä saa tuplapisteet. Huijari ei ole mukana: siinä viimeinen vuoro olisi yhden tiimin onnenpotku. */
+export const TUPLAPELIT: readonly string[] = ['harakka', 'tasovisa', 'suurennus', 'kartta', 'lahin', 'sutkaus', 'eniten', 'mittari'];
+export const onTupla = (mode: string | undefined, index: unknown, total: unknown): boolean =>
+  !!mode && TUPLAPELIT.includes(mode) && isInt(index) && isInt(total) && total > 1 && index === total - 1;
+
+/**
+ * Tehtävän lopulliset pisteet: eloa ja eroja tiimien välille ilman, että nopeus ratkaisee.
+ * Ainoa paras saa lisää, putki kasvaa, ja pelin viimeinen tehtävä on tuplana. Jos kaikki saivat yhtä paljon,
+ * kukaan ei erottunut: putket säilyvät, mutta lisiä ei tule. Muuttaa `deltas`-pisteet paikallaan.
+ */
+export function tehtavanTulos(
+  ctx: RoundContext,
+  mode: string,
+  s: { i: number; q: readonly unknown[]; putki?: Record<string, number> },
+  deltas: Record<string, number>,
+  notes: Record<string, string> = {},
+): LeiriTulos[] {
+  const teams = mukana(ctx).map((t) => t.id);
+  const saatu = teams.map((t) => deltas[t] ?? 0);
+  const paras = Math.max(0, ...saatu);
+  const karki = teams.filter((t) => (deltas[t] ?? 0) === paras);
+  const putki = (s.putki ??= {});
+  const tupla = onTupla(mode, s.i, s.q.length);
+  const eroja = paras > 0 && karki.length < teams.length;
+  const lisat: Record<string, string[]> = {};
+  if (paras === 0) for (const t of teams) putki[t] = 0;
+  for (const t of teams) {
+    const l: string[] = (lisat[t] = []);
+    if (eroja) {
+      putki[t] = karki.includes(t) ? (putki[t] ?? 0) + 1 : 0;
+      if (karki.length === 1 && karki[0] === t) {
+        deltas[t] += YKSIN_PARAS;
+        l.push(`yksin paras +${YKSIN_PARAS}`);
+      }
+      if (putki[t] > 1) {
+        const n = Math.min(PUTKI_KATTO, PUTKI * (putki[t] - 1));
+        deltas[t] += n;
+        l.push(`${putki[t]}. putkeen +${n}`);
+      }
+    }
+    if (tupla && deltas[t]) {
+      deltas[t] *= 2;
+      l.push('tuplana');
+    }
+  }
+  return tulosrivit(ctx, deltas, notes).map((r) => (lisat[r.team]?.length ? { ...r, lisa: lisat[r.team].join(', ') } : r));
 }
 
 /**

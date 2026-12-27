@@ -1,4 +1,5 @@
 import { PAIKAT } from '../paikat.ts';
+import * as A from './aikuiset.ts';
 import * as L from './leiri-lisaa.ts';
 import * as M from './oma.ts';
 import * as U from './uudet.ts';
@@ -15,6 +16,7 @@ import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuest
  * - Lasten kysymyksissä on kuvat aina, kun se on mahdollista.
  * - Joulupukki on totta. Mikään teksti ei vihjaa lapsille muuta.
  * - Repo on julkinen: perheen nimiä tai yksityisiä asioita ei kirjoiteta tähän.
+ * - Rivit, jotka eivät sovi lapsille, ovat tiedostossa aikuiset.ts ja mukana vain ilman lapsia.
  * - oman paketin (oma.ts) sisältö on mukana vain, kun paketti on päällä.
  */
 
@@ -151,17 +153,20 @@ const TAHDET: Record<string, string> = { P: PIENET, S: ISOT, V: VANHEMMAT, I: IS
 const lista = (s: string) => s.trim().split(/[;\n]/).map((x) => x.trim()).filter(Boolean);
 
 /** Saman muotoiset sisällöt tehdään samoista riveistä; oman paketin rivit merkitään teemalla. */
-const sisalto = (L: typeof import('./leiri-lisaa.ts') | typeof M, e: string) => ({
-  visa: rivit(`${e}v`, L.VISA_RIVIT, ([topic, p, kp, ko, kuvatK, a, ap, ao], id): VisaItem => ({ id, topic, kids: q(TAHDET[p], kp, ko.split(';'), kuvatK ? kuvatK.split(';') : undefined), adults: q(TAHDET[a], ap, ao.split(';')) })),
-  suurennus: rivit(`${e}z`, L.SUURENNUS_RIVIT, ([r], id): SuurennusItem => { const [oikea, ...harhat] = r.split(';'); return suur(id, oikea, ...harhat); }),
+const pelirivit = (L: Record<'PIIRRA_RIVIT' | 'SUTKAUS_RIVIT' | 'HUIJARI_RIVIT' | 'ENITEN_RIVIT' | 'MITTARI_RIVIT', string>, e: string) => ({
   piirra: rivit(`${e}p`, L.PIIRRA_RIVIT, ([pic, title], id) => ({ id, pic, title })),
   sutkaus: rivit(`${e}u`, L.SUTKAUS_RIVIT, ([prompt], id) => ({ id, prompt })),
-  kartta: rivit(`${e}k`, L.KARTTA_RIVIT, ([map, pic, name, lat, lon, hint], id): KarttaItem => paikka(id, map, pic, name, Number(lat), Number(lon), hint)),
-  lahin: rivit(`${e}l`, L.LAHIN_RIVIT, ([prompt, unit, answer, max], id): LahinItem => luku(id, prompt, unit, Number(answer), Number(max))),
   huijari: rivit(`${e}h`, L.HUIJARI_RIVIT, ([tapa, pic, task], id): HuijariItem => ({ id, tapa: tapa as HuijariItem['tapa'], pic, task })),
   eniten: rivit(`${e}e`, L.ENITEN_RIVIT, ([prompt], id) => ({ id, prompt })),
   // kolmas kenttä "-": asteikko ei sovi tavaroille
   mittari: rivit(`${e}m`, L.MITTARI_RIVIT, ([ala, yla, t], id) => ({ id, ala, yla, ...(t === '-' ? { tavaroille: false as const } : {}) })),
+});
+const sisalto = (L: typeof import('./leiri-lisaa.ts') | typeof M, e: string) => ({
+  visa: rivit(`${e}v`, L.VISA_RIVIT, ([topic, p, kp, ko, kuvatK, a, ap, ao], id): VisaItem => ({ id, topic, kids: q(TAHDET[p], kp, ko.split(';'), kuvatK ? kuvatK.split(';') : undefined), adults: q(TAHDET[a], ap, ao.split(';')) })),
+  suurennus: rivit(`${e}z`, L.SUURENNUS_RIVIT, ([r], id): SuurennusItem => { const [oikea, ...harhat] = r.split(';'); return suur(id, oikea, ...harhat); }),
+  kartta: rivit(`${e}k`, L.KARTTA_RIVIT, ([map, pic, name, lat, lon, hint], id): KarttaItem => paikka(id, map, pic, name, Number(lat), Number(lon), hint)),
+  ...pelirivit(L, e),
+  lahin: rivit(`${e}l`, L.LAHIN_RIVIT, ([prompt, unit, answer, max], id): LahinItem => luku(id, prompt, unit, Number(answer), Number(max))),
 });
 const LISAA = sisalto(L, '');
 const omaPaketti = <T extends object>(xs: T[]): (T & { teema: 'omaPaketti' })[] => xs.map((x) => ({ ...x, teema: 'omaPaketti' as const }));
@@ -195,13 +200,17 @@ const SANAT: SanaItem[] = eriSanat([
   ...kuvat(M.ESINEET).map(sana).map((x) => ({ ...x, teema: 'omaPaketti' as const })),
 ]);
 
+/** Vain aikuisille (aikuiset.ts): mukana, kun pelissä ei ole lapsia */
+const aikuisille = <T extends object>(xs: T[]): (T & { teema: 'aikuiset' })[] => xs.map((x) => ({ ...x, teema: 'aikuiset' as const }));
+const AIKUISET = pelirivit(A, 'ai');
+
 export const leiriPerus: LeiriContent = {
   sanat: SANAT,
   paikat: PAIKAT,
-  poty: [...potyt('q', U.POTY_RIVIT), ...omaPaketti(potyt('miq', U.POTY_OMA))],
-  saannot: [...saannot('o', U.SAANNOT_RIVIT), ...omaPaketti(saannot('mio', U.SAANNOT_OMA))],
-  eniten: [...LISAA.eniten, ...OMA.eniten],
-  mittari: [...LISAA.mittari, ...OMA.mittari],
+  poty: [...potyt('q', U.POTY_RIVIT), ...aikuisille(potyt('aiq', A.POTY_RIVIT)), ...omaPaketti(potyt('miq', U.POTY_OMA))],
+  saannot: [...saannot('o', U.SAANNOT_RIVIT), ...aikuisille(saannot('aio', A.SAANNOT_RIVIT)), ...omaPaketti(saannot('mio', U.SAANNOT_OMA))],
+  eniten: [...LISAA.eniten, ...aikuisille(AIKUISET.eniten), ...OMA.eniten],
+  mittari: [...LISAA.mittari, ...aikuisille(AIKUISET.mittari), ...OMA.mittari],
   visa: [...VISA, ...LISAA.visa, ...OMA.visa],
   suurennus: [...SUURENNUS, ...LISAA.suurennus, ...OMA.suurennus],
   esineet: [...ESINEET, ...kuvat(L.ESINEET_LISAA), ...omaPaketti(kuvat(M.ESINEET))],
@@ -210,6 +219,7 @@ export const leiriPerus: LeiriContent = {
   teemaApu: { omaPaketti: { palat: lista(M.PALAT) } },
   piirra: [
     ...LISAA.piirra,
+    ...aikuisille(AIKUISET.piirra),
     ...OMA.piirra,
     { id: 'p1', pic: 'horse-head elevator', title: 'Hevonen hississä' },
     { id: 'p2', pic: 'snowman palm-tree', title: 'Lumiukko rannalla' },
@@ -228,6 +238,7 @@ export const leiriPerus: LeiriContent = {
   ],
   sutkaus: [
     ...LISAA.sutkaus,
+    ...aikuisille(AIKUISET.sutkaus),
     ...OMA.sutkaus,
     { id: 'u1', prompt: 'Minne pesukoneen syömät sukat oikeasti menevät?' },
     { id: 'u2', prompt: 'Huonoin mahdollinen nimi koiralle' },
@@ -244,6 +255,7 @@ export const leiriPerus: LeiriContent = {
   ],
   huijari: [
     ...LISAA.huijari,
+    ...aikuisille(AIKUISET.huijari),
     ...OMA.huijari,
     { id: 'h1', tapa: 'kasi', pic: 'snowing', task: 'Nosta käsi, jos olet joskus syönyt lunta' },
     { id: 'h2', tapa: 'kasi', pic: 'chocolate-bar', task: 'Nosta käsi, jos olet syönyt herkkua salaa' },
@@ -259,7 +271,7 @@ export const leiriPerus: LeiriContent = {
   ],
   palat: [
     ...lista(L.PALAT_LISAA),
-    'Vihainen lokki', 'Isän vanhat sukat', 'Räjähtävä puuro', 'Sata kiloa nakkeja', 'Jättiläisvauva', 'Kakku, jolla on silmät', 'Pieru purkissa',
-    'Laulava vessaharja', 'Salainen tunneli mummolaan', 'Kolme lehmää ja yksi pyörä', 'Limainen peruna', 'Karvainen banaani', 'Tanssiva makkara', 'Ninja pyjamassa', 'Liikaa ketsuppia',
+    'Vihainen lokki', 'Isän vanhat sukat', 'Räjähtävä puuro', 'Sata kiloa nakkeja', 'Jättiläisvauva', 'Kakku, jolla on silmät', 'Naapurin vihainen lappu',
+    'Laulava moottorisaha', 'Salainen tunneli mummolaan', 'Kolme lehmää ja yksi pyörä', 'Limainen peruna', 'Karvainen banaani', 'Tanssiva makkara', 'Ninja pyjamassa', 'Liikaa ketsuppia',
   ],
 };

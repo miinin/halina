@@ -85,6 +85,13 @@ export const fi = {
     saanto: 'Sääntöjä selvitetty',
   },
 
+  /** Lisäpisteet: samat säännöt kaikissa tehtävä kerrallaan etenevissä peleissä */
+  lisapisteet: {
+    tupla: 'Tuplapisteet!',
+    ohje: 'Yksin paras saa 50 lisää, putki kasvattaa pisteitä, ja viimeinen tehtävä on tuplana.',
+    ohjeHuijari: 'Yksin paras saa 50 lisää, ja putki kasvattaa pisteitä.',
+  },
+
   /** Pelin alkuruutu: kolme vaihetta kuvina. Luetaan ääneen. */
   ohjeet: {
     harakka: [['eye-target', 'Pöydällä on tavaroita. Painakaa ne mieleen.'], ['raven', 'Harakka vie yhden tavaran.'], ['pointing', 'Valitkaa puhelimesta, mikä katosi.']],
@@ -274,6 +281,9 @@ export const fi = {
     christmas: 'Jouluteema: mukana myös joulutehtäviä',
     omaPaketti: 'oma paketti',
     omaPakettiInfo: 'Joka toinen tehtävä tulee paketista.',
+    aikuiset: 'Aikuisten tehtävät',
+    aikuisetInfo: 'Mukana on rajumpia tehtäviä. Ne jäävät pois heti, kun joku liittyy lapsena.',
+    aikuisetLapsia: 'Pois päältä, koska mukana on lapsi.',
     aanetEstetty: 'Äänet ovat vielä pois. Napauta tätä näyttöä kerran, niin ne kuuluvat.',
     aanetNappi: 'Napauta, niin äänet kuuluvat',
     aanetMykistetty: 'Äänet on mykistetty tällä laitteella.',
@@ -306,6 +316,7 @@ export const fi = {
     ohje: 'Valitse peli. Näet rinnakkain television ja yhden puhelimen, ja botit pelaavat muiden laitteiden puolesta. Laitetta voi vaihtaa kesken pelin.',
     pituus: 'Pituus',
     joulu: 'Jouluteema',
+    aikuiset: 'Aikuisten tehtävät, ei lapsia',
     koko: (nimi: string, n: number) => `Kokeile kokoelmaa ${nimi}, ${n} peliä`,
     oma: 'Kokoelmat',
     omaOhje: 'Valitse valmis kokoelma, arvo pelit tai kokoa omasi.',

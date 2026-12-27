@@ -48,6 +48,20 @@ describe('sisältö', () => {
     expect(saannot.filter((x) => x.helppo && !x.teema).length).toBeGreaterThanOrEqual(20);
   });
 
+  it('vain aikuisille: rivejä on tarpeeksi, ja lapsille jää silti runsaasti', () => {
+    for (const k of ['eniten', 'mittari', 'sutkaus', 'huijari', 'piirra', 'poty', 'saannot'] as const) {
+      expect(leiriPerus[k].filter((x) => x.teema === 'aikuiset').length, k).toBeGreaterThanOrEqual(12);
+    }
+    for (const k of ['eniten', 'mittari', 'sutkaus', 'huijari', 'piirra'] as const) expect(leiriPerus[k].filter((x) => !x.teema).length, k).toBeGreaterThanOrEqual(250);
+  });
+
+  it('sisällön sävy: ei kuolemaa, vakavia sairauksia eikä vessahuumoria', () => {
+    // Vompatin kuutiot ovat ainoa sallittu poikkeus
+    const kielletty = /(?<![a-zäö])(kuoli(?![a-zäö])|kuollu|kuolema|kuollessa|hautaj|syöpä|itsemurh|murha|piere|pieru|kakka|kakal|pissa|paska|räkä|uloste|oksen)/i;
+    const rivit = Object.values(leiriPerus).flatMap((v) => (Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : []));
+    expect(rivit.filter((x) => kielletty.test(x) && !/Vompatti|Kuollutmeri/.test(x))).toEqual([]);
+  });
+
   it('tunnukset ovat yksilöllisiä jokaisessa sisällössä', () => {
     for (const [k, v] of Object.entries(leiriPerus)) {
       if (!Array.isArray(v) || typeof v[0] !== 'object' || !('id' in v[0])) continue;

@@ -332,7 +332,7 @@ export class DemoController implements HostLike {
 
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     this.pack = pack;
-    this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti };
+    this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti, aikuiset: !!opts.aikuiset };
     this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }

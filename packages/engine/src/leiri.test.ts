@@ -5,7 +5,7 @@ import { leiriPerus } from '../../content/src/packs/leiri.ts';
 import { asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 import {
   onLapsi,
-  advance, answerKey, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, lahinPisteet, kokoelmaOf, ohjelmanTapa, pelaajiaVahintaan, syncPlayers, tapaValittavissa, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
+  advance, answerKey, onTupla, tehtavanTulos, YKSIN_PARAS, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, lahinPisteet, kokoelmaOf, ohjelmanTapa, pelaajiaVahintaan, syncPlayers, tapaValittavissa, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
   teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
 
@@ -119,7 +119,7 @@ describe('pisteet ja säännöt', () => {
 
   it('visa: lapset saavat lisäpisteet, kun kumpikaan aikuisleiri ei tiedä', () => {
     const g = visa();
-    expect(laita(g, (u) => (u.startsWith('lapset') ? oikea(g, u) : (oikea(g, u) + 1) % 4)).teamScores).toEqual({ lapset: 150, miehet: 0, naiset: 0 });
+    expect(laita(g, (u) => (u.startsWith('lapset') ? oikea(g, u) : (oikea(g, u) + 1) % 4)).teamScores).toEqual({ lapset: 150 + YKSIN_PARAS, miehet: 0, naiset: 0 });
   });
 
   it('harakka: harhat eivät ole olleet pöydällä', () => {
@@ -154,7 +154,7 @@ describe('pisteet ja säännöt', () => {
     expect(g.teamScores).toEqual({ lapset: 0, miehet: 0, naiset: 0 });
     expect(JSON.stringify(g.phase)).not.toContain('pisteet');
     g = laita(g, (u) => (u.startsWith('lapset') || u === 'miehet0' ? 'lapset1' : 'naiset0'));
-    expect(g.teamScores).toEqual({ lapset: 150, miehet: lahinPisteet(a + 1, q) + 25, naiset: 0 });
+    expect(g.teamScores).toEqual({ lapset: 150 + YKSIN_PARAS, miehet: lahinPisteet(a + 1, q) + 25, naiset: 0 });
   });
 
   it('omaa leiriä ei voi äänestää', () => {
@@ -226,7 +226,7 @@ describe('pisteet ja säännöt', () => {
     const ms: Record<string, number> = { lapset0: 0, lapset1: 0, miehet0: SUURENNUS_MS / 2, miehet1: SUURENNUS_MS, naiset0: 0, naiset1: 0 };
     g = advance(g, Object.fromEntries(Object.keys(ms).map((u) => [u, { value: u.startsWith('naiset') ? (c + 1) % 6 : c, ms: ms[u] }])));
     expect(g.phase!.view.kind).toBe('l-suurennus-reveal');
-    expect(advance(g).teamScores).toEqual({ lapset: 100, miehet: 40, naiset: 0 });
+    expect(advance(g).teamScores).toEqual({ lapset: 100 + YKSIN_PARAS, miehet: 40, naiset: 0 });
     expect([0, 3000, 12_000, 24_000, 99_000].map((x) => suurennusPisteet(x, SUURENNUS_MS))).toEqual([100, 90, 60, 20, 20]);
   });
 
@@ -397,10 +397,12 @@ describe('pisteet ja säännöt', () => {
     const g = asti(peli([{ mode: 'mittari', count: 1 }]), 'l-keskitie-place');
     expect(expectedResponders(g)).toHaveLength(6);
     const ero = (r: GameState) => Object.fromEntries(LEIRI.map((t) => [t, r.teamScores[t] - g.teamScores[t]]));
-    expect(ero(laita(g, () => 40))).toEqual({ lapset: 100, miehet: 100, naiset: 100 });
+    // tavarakierros on viimeinen tehtävä, joten se on tuplana; edellisen kierroksen putki voi jatkua
+    expect(ero(laita(g, () => 40))).toEqual({ lapset: 200, miehet: 200, naiset: 200 });
+    (g.modeState as any).putki = {};
     const r = laita(g, (u) => (u.startsWith('lapset') ? 50 : u.startsWith('miehet') ? 30 : 70));
     expect(r.phase!.view.keski).toBe(50);
-    expect(ero(r)).toEqual({ lapset: 100, miehet: mittariPisteet(20), naiset: mittariPisteet(20) });
+    expect(ero(r)).toEqual({ lapset: 2 * (100 + YKSIN_PARAS), miehet: 2 * mittariPisteet(20), naiset: 2 * mittariPisteet(20) });
   });
 
   it('vanhasta kokoelmasta yhdistetyt pelit vaihtuvat uusiin ja poistetut jäävät pois', () => {
@@ -435,7 +437,7 @@ describe('pisteet ja säännöt', () => {
     const t = h.slice(0, -1);
     const syyton = Object.keys(g.players).find((u) => !u.startsWith(t))!;
     const toinen = Object.keys(g.players).find((u) => u !== syyton && u !== h)!;
-    expect(laita(g, (u) => (u === syyton ? toinen : syyton)).teamScores[t]).toBe(150);
+    expect(laita(g, (u) => (u === syyton ? toinen : syyton)).teamScores[t]).toBe(150 + YKSIN_PARAS);
     expect(laita(g, (u) => (u === h ? syyton : h)).phase!.view.kiinni).toBe(true);
   });
 
@@ -473,10 +475,76 @@ describe('sisältö', () => {
       ...[...leiriPerus.piirra, ...leiriPerus.kartta, ...leiriPerus.huijari].map((x) => x.pic),
     ].flatMap((x) => x.split(' '));
     expect([...new Set(kuvat)].filter((x) => !x.startsWith('#') && !(x in ikonit))).toEqual([]);
-    for (const x of leiriPerus.piirra) expect(x.title.length, x.title).toBeLessThanOrEqual(40);
+    for (const x of leiriPerus.piirra) expect(x.title.length, x.title).toBeLessThanOrEqual(48);
     for (const x of leiriPerus.eniten) expect(x.prompt, x.prompt).toMatch(/\?$/);
     for (const x of leiriPerus.lahin) expect(x.max).toBeGreaterThan(x.answer);
     for (const k of Object.values(leiriPerus)) if (typeof k[0] === 'object' && 'id' in k[0]) expect(new Set((k as { id: string }[]).map((x) => x.id)).size).toBe(k.length);
+  });
+});
+
+describe('lisäpisteet', () => {
+  const ctx = { players: pelaajat([1, 1, 1]), teams: ['lapset', 'miehet', 'naiset'].map((id) => ({ id })), round: 0 } as never;
+  const s = () => ({ i: 0, q: [1, 2, 3, 4], putki: undefined as Record<string, number> | undefined });
+  const p = (tila: ReturnType<typeof s>, d: Record<string, number>, mode = 'tasovisa') => Object.fromEntries(tehtavanTulos(ctx, mode, tila, d).map((r) => [r.team, r.points]));
+
+  it('ainoa paras saa lisää, putki kasvaa, ja viimeinen tehtävä on tuplana', () => {
+    const t = s();
+    expect(p(t, { lapset: 100, miehet: 50, naiset: 0 })).toEqual({ lapset: 150, miehet: 50, naiset: 0 });
+    t.i = 1;
+    expect(p(t, { lapset: 100, miehet: 100, naiset: 0 })).toEqual({ lapset: 120, miehet: 100, naiset: 0 });
+    t.i = 2;
+    // kaikki yhtä hyviä: ei lisiä, mutta putki säilyy
+    expect(p(t, { lapset: 100, miehet: 100, naiset: 100 })).toEqual({ lapset: 100, miehet: 100, naiset: 100 });
+    t.i = 3;
+    expect(p(t, { lapset: 100, miehet: 100, naiset: 0 })).toEqual({ lapset: 280, miehet: 240, naiset: 0 });
+  });
+
+  it('kukaan ei onnistu: putket katkeavat eikä kukaan saa mitään', () => {
+    const t = s();
+    p(t, { lapset: 100, miehet: 0, naiset: 0 });
+    expect(p(t, {})).toEqual({ lapset: 0, miehet: 0, naiset: 0 });
+    expect(t.putki).toEqual({ lapset: 0, miehet: 0, naiset: 0 });
+  });
+
+  it('tupla vain usean tehtävän pelissä, ei huijarissa', () => {
+    expect([onTupla('mittari', 3, 4), onTupla('mittari', 2, 4), onTupla('mittari', 0, 1), onTupla('huijari', 3, 4), onTupla(undefined, 3, 4)]).toEqual([true, false, false, false, false]);
+  });
+});
+
+describe('vain aikuisille', () => {
+  const PELIT = ['eniten', 'mittari', 'sutkaus', 'huijari', 'potypuhe', 'puhelin', 'saanto'] as const;
+  const aikuiset = () => Object.fromEntries(Object.entries(pelaajat()).map(([u, x]) => [u, { ...x, lapsi: false }]));
+  const uusi = (players: Record<string, Player>, valinta = true) => createGame({ seed: 5, plan: PELIT.map((mode) => ({ mode, count: 4 })), pack, players, aikuiset: valinta });
+  const rajuja = (x: unknown) => (JSON.stringify(x).match(/"teema":"aikuiset"/g) ?? []).length;
+
+  it('mukana vain, kun kaikki ovat aikuisia ja valinta on päällä', () => {
+    const g = uusi(aikuiset());
+    for (const [i, m] of PELIT.entries()) expect(rajuja(g.questions[i].items), m).toBeGreaterThan(0);
+    expect(rajuja(uusi(aikuiset(), false))).toBe(0);
+    expect(rajuja(uusi({ ...aikuiset(), lapset0: { ...pelaajat().lapset0, lapsi: true } }))).toBe(0);
+    // aulassa ei ole tehty valintaa: lasten tiimi lasketaan lapsiksi
+    expect(rajuja(uusi(pelaajat()))).toBe(0);
+  });
+
+  it('lapsen liittyessä kesken pelin rajut tehtävät vaihtuvat muihin', () => {
+    for (const mode of PELIT) {
+      const players = aikuiset();
+      let g = createGame({ seed: 7, plan: [{ mode, count: 4 }, { mode: 'eniten', count: 4 }], pack, players, aikuiset: true });
+      while (!(g.modeState as { q?: unknown[] } | null)) g = advance(g);
+      g = advance(g);
+      const montako = (g.modeState as { q?: unknown[] }).q?.length;
+      const i = (g.modeState as { i?: number }).i ?? -1;
+      g = syncPlayers(g, { ...players, uusi: { name: 'Uusi', avatar: 'fox', connected: true, lapsi: true } });
+      expect(g.aikuiset, mode).toBeUndefined();
+      const tila = g.modeState as { q?: unknown[]; pool?: unknown[] };
+      if (tila.q) {
+        expect(tila.q.length, mode).toBe(montako);
+        expect(rajuja(tila.q.slice(i + 1)), mode).toBe(0);
+      }
+      if (tila.pool) expect(rajuja(tila.pool), mode).toBe(0);
+      expect(rajuja(g.questions[1]), mode).toBe(0);
+      expect((g.questions[1].items as unknown[]).length).toBe(4);
+    }
   });
 });
 

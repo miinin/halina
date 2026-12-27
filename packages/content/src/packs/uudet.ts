@@ -190,9 +190,7 @@ Mikä planeetta kelluisi vedessä, jos löytyisi tarpeeksi iso kylpyamme?|Saturn
 Millä mantereella on maailman suurin aavikko?|Etelämantereella|Afrikassa;Aasiassa;Australiassa
 Mitä mansikan pinnan pienet pisteet oikeasti ovat?|Hedelmiä|Karvoja;Silmuja;Ilmareikiä
 Mitä jääkiekkofanit heittävät jäälle Detroitissa?|Mustekaloja|Kumiankkoja;Pizzaa;Lapasia
-Millä muinaiset roomalaiset pesivät vaatteitaan?|Pissalla|Viinillä;Hunajalla;Hiekalla
 Millaisella tyynyllä muinaiset egyptiläiset nukkuivat?|Kivisellä|Kissankarvaisella;Hiekkaisella;Leivotulla
-Mitä muinaiset egyptiläiset ajelivat pois, kun perheen kissa kuoli?|Kulmakarvat|Säärikarvat;Parran;Koiran hännän
 Mikä oli ensimmäinen eläin avaruudessa?|Banaanikärpänen|Koira;Apina;Hiiri
 Mikä porolla vaihtaa väriä talveksi turkin lisäksi?|Silmät|Kieli;Sarvet;Hampaat
 Minkä mukaan Islannin puhelinluettelo on aakkosissa?|Etunimen|Kotikadun;Ammatin;Lemmikin nimen
@@ -205,7 +203,6 @@ Mitä Japanin Naran peurat tekevät, kun ne haluavat keksin?|Kumartavat|Tanssiva
 Mikä eläin voi elää viikon ilman päätä?|Torakka|Käärme;Kilpikonna;Hamsteri
 Mistä tulivat signaalit, joita australialaiset tähtitieteilijät ihmettelivät vuosia?|Mikroaaltouunista|Lampaan kellosta;Vakoojasatelliitista;Naapurin radiosta
 Missä tiikerillä on raitoja turkin lisäksi?|Ihossa|Kielessä;Hampaissa;Kynsissä
-Kuinka usein laiskiainen käy kakalla?|Kerran viikossa|Kerran tunnissa;Kerran kuussa;Kerran vuodessa
 Kuka synnyttää merihevosen poikaset?|Isä|Isoäiti;Kuningatar;Naapuri
 Mitä jotkin pingviinit antavat lahjaksi rakkaalleen?|Kiven|Kalan;Sulan;Lumipallon
 Mitä maailman ensimmäinen nettikamera kuvasi?|Kahvinkeitintä|Kissaa;Ovikelloa;Liikenneruuhkaa
@@ -220,6 +217,40 @@ Montako silmää mehiläisellä on?|Viisi|Kaksi;Kahdeksan;Sata
 *Mitä Ukrainassa ripustetaan kuuseen tuomaan onnea?|Hämähäkinseittejä|Perunoita;Villasukkia;Sieniä
 *Millä Venezuelan Caracasissa mennään jouluaamuna kirkkoon?|Rullaluistimilla|Aasilla;Köysiradalla;Takaperin
 *Mitä Norjassa piilotetaan jouluaattona noidilta?|Luudat|Kattilat;Sukset;Villasukat
+Mistä syystä oravat istuttavat vahingossa tuhansia puita vuodessa?|Ne unohtavat kätkönsä|Ne riitelevät;Ne pelkäävät pimeää;Ne kompastelevat
+Millä amerikkalainen Joey Chestnut on voittanut maailmanmestaruuksia?|Hodarien syömisellä|Leuanvedolla;Kuorsaamisella;Kananmunien heitolla
+Mitä norjalainen Rjukan rakensi vuorelle, koska talvella kaupunkiin ei paista aurinko?|Jättipeilejä|Taivashissin;Lasikaton;Tekokuun
+Mitä eräs tanskalainen tähtitieteilijä Tyko Brahe menetti kaksintaistelussa?|Nenänsä|Hattunsa;Peruukkinsa;Kaukoputkensa
+Mitä Tyko Brahen hirven kerrotaan tehneen illallisilla?|Juoneen liikaa olutta|Nukahtaneen soppaan;Purreen kuningasta;Tanssineen pöydällä
+Kuka valittiin Islannissa Reykjavikin pormestariksi vuonna 2010?|Koomikko|Kalastaja;Lammas;Jalkapallotuomari
+Mitä Ruotsissa pystytetään Gävlen torille joka joulu, ja mitä sille usein käy?|Olkipukki, joka poltetaan|Lumiukko, joka sulaa;Kuusi, joka kaatuu;Juusto, joka syödään
+Mitä koirat tekevät useammin, kun ihminen katsoo?|Liikuttavat kulmiaan|Räpyttävät korviaan;Nuolevat nenäänsä;Istuvat suorassa
+Mistä korppi tunnistaa vielä vuosien päästä ihmisen, joka kiusasi sitä?|Kasvoistasi|Äänestäsi;Kengistäsi;Autostasi
+Mitä jotkin mustekalat tekevät kaloille välillä ihan ilman näkyvää syytä?|Lyövät niitä|Kutittavat niitä;Vinkkaavat niille;Varastavat niiden suomuja
+Mitä simpanssit laittoivat Sambiassa korvaansa, ja pian muutkin matkivat?|Ruohonkorren|Banaaninkuoren;Kiven;Kukan
+Minkä nimen ruotsalaisvanhemmat yrittivät antaa lapselleen vastalauseeksi vuonna 1996?|43 merkin sekamelskan|Pelkän pisteen;Kuninkaan puhelinnumeron;Nimen Älä
+Mitä kaupunki Hollannissa rakensi oraville tien yli?|Oman sillan|Suojatien;Köysiradan;Liikennevalot
+Kuka hoiti vaihteita Etelä-Afrikan rautateillä 1880-luvulla ja sai palkaksi muun muassa olutta?|Paviaani|Papukaija;Kameli;Kummitus
+Mitä melkein kaikki alaskalaisen Whittierin kaupungin asukkaat tekevät?|Asuvat samassa talossa|Ovat samannimisiä;Nukkuvat veneissä;Soittavat torvea
+Mikä ahdisteli naista Saksassa vuonna 2015 niin, että poliisi otti sen kiinni?|Orava|Joutsen;Robotti-imuri;Puhuva papukaija
+Mitä 1904 olympiamaratonin ensimmäisenä maaliin tullut oli tehnyt matkalla?|Ajanut autolla|Lainannut hevosta;Nukkunut kolme tuntia;Vaihtanut veljeensä
+Mikä keskeytti olympiamaratonin neljänneksi tulleen kuubalaisen matkan vuonna 1904?|Omenat ja päiväunet|Karhu ja joki;Häät ja kakku;Sade ja sateenvarjo
+Miksi Lontoon Big Benin kello myöhästyi vuonna 1949?|Kottaraiset istuivat viisarilla|Kellonsoittaja nukahti;Sumu painoi viisareita;Rotta söi vaijerin
+Miten Big Benin kelloa säädetään nopeammaksi?|Lisäämällä kolikko|Kaatamalla öljyä;Puhaltamalla;Kiristämällä köyttä
+Mitä unohtui Westerosiin Game of Thrones -jaksossa vuonna 2019?|Kahvimuki|Puhelin;Polkupyörä;Aurinkolasit
+Mitä Van Halen -yhtye vaati konserttisopimuksessa poistamaan karkkikulhosta?|Ruskeat karkit|Punaiset karkit;Kaikki karkit;Paperit
+Mitä NASA oli tehnyt ensimmäisen kuukävelyn alkuperäisille videonauhoille?|Nauhoittanut päälle|Myynyt ne Venäjälle;Unohtanut ne Kuuhun;Unohtanut ne junaan
+Mihin NASAn 125 miljoonan dollarin Mars-luotain kompastui vuonna 1999?|Tuumiin ja metreihin|Hiekkamyrskyyn;Puuttuvaan paristoon;Väärään planeettaan
+Mitä Kanada ja Tanska jättivät vuorotellen kiistellylle saarelle vuosikymmeniä?|Pullon viinaa|Vihaisen kirjeen;Lumiukon;Hylkeen kuvan
+Mitä belgialainen maanviljelijä muutti vahingossa, kun hän siirsi kiven traktorinsa tieltä?|Ranskan rajaa|Joen suuntaa;Kirkon paikkaa;Aikavyöhykettä
+Mikä voitti brittiläisen tutkimusaluksen nimiäänestyksen vuonna 2016?|Boaty McBoatface|Uppoava Kuningatar;Kelluva Teekuppi;Sir Splash
+Mitä Lontoon vanhalle sillalle tapahtui, kun amerikkalainen osti sen vuonna 1968?|Se siirrettiin Arizonaan|Se katosi mereen;Siitä tuli hotelli;Se myytiin takaisin
+Mitä Victor Lustig myi 1925 romukauppiaalle, vaikka ei omistanut sitä?|Eiffel-tornin|Kuun;Louvren;Ranskan armeijan
+Mitä rouvat kantoivat selässään Weinsbergin linnasta, kun saivat viedä tärkeimmän omaisuutensa?|Miehensä|Kattilansa;Kultansa;Lehmänsä
+*Mitä Islannissa kerrotaan joulukissan tekevän niille, jotka eivät saa uusia vaatteita?|Syövän heidät|Raapivan ovet;Vievän lahjat;Nukkuvan heidän päällään
+*Montako joulupukkia Islannissa perinteisesti on?|Kolmetoista|Kaksi;Seitsemän;Sata
+Mikä eläinlauma hyökkäsi Napoleonin kimppuun hänen omassa metsästysjuhlassaan, kertoo vanha tarina?|Kanit|Hanhet;Vuohet;Siilit
+Minkä lintujen täytyy tarun mukaan pysyä Lontoon Towerissa, ettei valtakunta kaadu?|Korppien|Joutsenten;Pulujen;Riikinkukkojen
 `;
 
 /**
@@ -285,7 +316,7 @@ logiikka|full-pizza|Vastauksessasi on aina jotain pyöreää|Pallo, pitsa, renga
 maailma|old-lantern|Vastaa kuin eläisit sata vuotta sitten|Ei puhelimia eikä autoja, mutta hevonen on.
 maailma|vintage-robot|Vastaa kuin eläisit sadan vuoden päästä|Robotti hoitaa sen, ja lomalla käydään kuussa.
 maailma|kid-slide|Vastaa kuin olisit viisivuotias|Mitä viisivuotias tekisi, osaisi tai haluaisi?
-maailma|cuckoo-clock|Vastaa kuin olisit satavuotias|Olet nähnyt kaiken ja tehnyt kaiken jo ennen sotia.
+maailma|cuckoo-clock|Vastaa kuin olisit satavuotias|Olet nähnyt kaiken, ja ennen kaikki oli paremmin.
 maailma|sunset|Vastaa kuin nyt olisi keskikesä|On lämmin, uidaan ja syödään mansikoita.|*
 maailma|astronaut-helmet|Vastaa kuin olisit avaruudessa|Kaikki leijuu, ja maa näkyy ikkunasta.|*
 maailma|money-stack|Vastaa kuin olisit upporikas|Hinta ei ole sinulle koskaan ongelma.

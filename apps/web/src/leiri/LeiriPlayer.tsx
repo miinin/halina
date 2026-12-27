@@ -128,7 +128,7 @@ function Keskitie({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   return (
     <div className="flex flex-1 flex-col justify-center gap-3 matala:gap-2">
       <div className="kortti flex items-center justify-center gap-4 p-2.5 text-2xl font-extrabold matala:p-2.5 matala:text-xl"><Ikoni n={v.esine.e} className="h-14 w-14 matala:h-10 matala:w-10" />{v.esine.n}</div>
-      {lapsi && <Kuuntele text={`${v.esine.n}. Onko se enemmän ${v.ala} vai ${v.yla}?`} />}
+      {lapsi && <Kuuntele text={`${v.esine.n}. Kumpi sopii paremmin: ${v.ala}, vai ${v.yla}?`} />}
       <p className="text-center font-semibold text-white/85">Osu sinne, minne muutkin.</p>
       <Saunamittari ala={v.ala} yla={v.yla} arvo={n} onMuuta={c.canAnswer ? setN : undefined} className={MITTARIN_KORKEUS} />
       <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(n)}>Lukitse kohta</Nappi>
@@ -169,12 +169,13 @@ function Vaihe(c: LeiriCtx) {
   const odota = <Iso><Merkki n="hourglass" />{v.star && v.star !== me.team ? `Vuorossa: ${leirit[v.star]?.name}` : 'Nyt on toisen laitteen vuoro'}</Iso>;
 
   if (v.tulos) {
-    const r = (v.tulos as { team: string; points: number; note?: string }[]).find((x) => x.team === me.team);
+    const r = (v.tulos as { team: string; points: number; note?: string; lisa?: string }[]).find((x) => x.team === me.team);
     return (
       <Iso>
         <div className={`font-display text-7xl font-black tabular-nums ${r?.points ? 'text-good' : 'text-white/50'}`}>+<Nousu n={r?.points ?? 0} /></div>
         <div>{oma?.name}</div>
         {r?.note && <div className="text-lg font-normal text-white/80">{r.note}</div>}
+        {r?.lisa && <div className="text-lg font-bold text-accent">{r.lisa}</div>}
       </Iso>
     );
   }
@@ -308,7 +309,7 @@ function Vaihe(c: LeiriCtx) {
       if (!c.minun || !secret) return <Iso><Merkki n="think" />{players[v.uid]?.name} keksii vihjettä</Iso>;
       return (
         <>
-          <Kehote>Mikä asia on juuri näin {v.yla.toLocaleLowerCase('fi')} tai {v.ala.toLocaleLowerCase('fi')}?</Kehote>
+          <Kehote>Mikä asia osuu juuri tähän kohtaan?</Kehote>
           <p className="-mt-2 text-center font-semibold text-white/85">Vain sinä näet sykkivän merkin. Keksi vihje, jolla muut löytävät sen.</p>
           <Saunamittari ala={v.ala} yla={v.yla} kohta={secret.kohta} className="h-[clamp(16rem,calc(100dvh-29rem),28rem)]" />
           {lapsi && <Kuuntele text={`Toinen pää on ${v.ala}. Toinen pää on ${v.yla}. Mikä asia sopii sykkivän merkin kohdalle?`} />}

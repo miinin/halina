@@ -55,6 +55,8 @@ export interface StartOptions {
   joulu?: boolean;
   /** Oma paketti */
   omaPaketti?: boolean;
+  /** aikuisten tehtävät, jos kukaan ei pelaa lapsena */
+  aikuiset?: boolean;
   /** Vakoojan pois jätetyt paikat */
   paikatPois?: string[];
   /** tiimit nimineen ja tasoineen; vain tiimit, joissa on pelaajia */
@@ -630,7 +632,7 @@ export class HostController implements HostLike {
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     const players = pelaajiksi(this.roster);
     this.pack = pack;
-    this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti };
+    this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti, aikuiset: !!opts.aikuiset };
     if (opts.luokka) this.luokka = opts.luokka;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
     this.game = createGame({ seed, plan, pack, players, speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });

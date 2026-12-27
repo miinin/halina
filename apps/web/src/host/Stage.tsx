@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { expectedResponders, kokoelmaOf, onLeiripeli, onValmis, tarvitseeLeirit, type LeiriModeId, type Player } from '@halina/engine';
+import { expectedResponders, kokoelmaOf, onLeiripeli, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
@@ -74,6 +74,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
             <span>
               <span className="text-white">{t.modes[mode].name}</span>
               {typeof view.index === 'number' && <span className="ml-3 text-white/70">{view.index + 1}/{view.total}</span>}
+              {onTupla(mode, view.index, view.total) && <span data-testid="tupla" className="ml-3 inline-block rounded-full bg-accent px-3 text-muste">{t.lisapisteet.tupla}</span>}
             </span>
           )}
           {g.plan.length > 1 && g.stage !== 'podium' && (

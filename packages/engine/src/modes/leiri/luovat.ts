@@ -1,6 +1,6 @@
 import type { Apu, GameMode, HuijariItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, laitteet, muotoile, mukana, pisteet, PUOLIKAS, teksti, tulosrivit,
+  arvo, bottiavain, hylkaa, hyvaksy, laitteet, muotoile, mukana, pisteet, PUOLIKAS, teksti, tehtavanTulos,
   vaihe, type LeiriTulos,
 } from './yhteiset.ts';
 
@@ -67,6 +67,7 @@ interface SutkausState {
   options: Vaihtoehto[];
   aanet: Record<string, Uid[]>;
   taysosuma: string | null;
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 export const sutkaus: GameMode<SutkausState> = {
@@ -103,7 +104,7 @@ export const sutkaus: GameMode<SutkausState> = {
       s.aanet = laskeAanet(inputs);
       const r = aanipisteet(ctx, s.options, s.aanet);
       s.taysosuma = r.taysosuma;
-      s.tulos = tulosrivit(ctx, r.deltas);
+      s.tulos = tehtavanTulos(ctx, 'sutkaus', s, r.deltas);
       return { deltas: {}, teamDeltas: r.deltas };
     }
     return { deltas: {} };
@@ -119,6 +120,7 @@ interface HuijariState {
   stage: 'start' | 'read' | 'act' | 'vote' | 'reveal';
   aanet: Record<Uid, Uid[]>;
   kiinni: boolean;
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 export const huijari: GameMode<HuijariState> = {
@@ -174,7 +176,7 @@ export const huijari: GameMode<HuijariState> = {
         const osui = etsii.filter((u) => arvo(inputs, u) === h).length;
         teamDeltas[t.id] = (etsii.length ? pisteet(osui / etsii.length) : 0) + (t.id === oma && !s.kiinni ? 150 : 0);
       }
-      s.tulos = tulosrivit(ctx, teamDeltas);
+      s.tulos = tehtavanTulos(ctx, 'huijari', s, teamDeltas);
     }
     return { deltas: {}, teamDeltas };
   },

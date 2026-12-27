@@ -2,7 +2,7 @@ import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundIn
 import { isInt } from '../../util.ts';
 import {
   arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, lapsena, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
-  tulosrivit, vaihe, valinta, type LeiriTulos,
+  tehtavanTulos, tulosrivit, vaihe, valinta, type LeiriTulos,
 } from './yhteiset.ts';
 
 // ---------- Harakka vei! ----------
@@ -17,6 +17,7 @@ interface HarakkaState {
   q: HarakkaPoyta[];
   i: number;
   stage: 'start' | 'look' | 'ask' | 'reveal';
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 /** Katseluaika: 6 tavaraa 10 s, 8 tavaraa 12 s, ja sekunti lisää jokaista tavaraa kohti. */
@@ -61,7 +62,7 @@ export const harakka: GameMode<HarakkaState> = {
     const teamDeltas: Record<string, number> = {};
     if (phase.name === 'ask') {
       for (const t of mukana(ctx)) teamDeltas[t.id] = pisteet(osuus(ctx, t.id, (u) => arvo(inputs, u) === s.q[s.i].missing));
-      s.tulos = tulosrivit(ctx, teamDeltas);
+      s.tulos = tehtavanTulos(ctx, 'harakka', s, teamDeltas);
     }
     return { deltas: {}, teamDeltas };
   },
@@ -94,6 +95,7 @@ interface VisaState {
   q: Tasokysymys[];
   i: number;
   stage: 'question' | 'reveal';
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 export const tasovisa: GameMode<VisaState> = {
@@ -130,7 +132,7 @@ export const tasovisa: GameMode<VisaState> = {
           }
         }
       }
-      s.tulos = tulosrivit(ctx, teamDeltas, notes);
+      s.tulos = tehtavanTulos(ctx, 'tasovisa', s, teamDeltas, notes);
     }
     return { deltas: {}, teamDeltas };
   },
@@ -156,6 +158,7 @@ interface SuurennusState {
   i: number;
   stage: 'start' | 'look' | 'reveal';
   lukittu: Record<Uid, { n: number; pisteet: number }>;
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 export const suurennus: GameMode<SuurennusState> = {
@@ -188,7 +191,7 @@ export const suurennus: GameMode<SuurennusState> = {
       const summa = omat.reduce((a, u) => a + (s.lukittu[u]?.n === q.correct ? s.lukittu[u].pisteet : 0), 0);
       deltas[t.id] = pisteet(summa / omat.length / TAYSI);
     }
-    s.tulos = tulosrivit(ctx, deltas);
+    s.tulos = tehtavanTulos(ctx, 'suurennus', s, deltas);
     return vaihe('reveal', { kind: 'l-suurennus-reveal', ...base, correct: q.correct, lukitukset: s.lukittu, tulos: s.tulos });
   },
   validateInput: (s, phase, raw) => (phase.input === 'mc' ? valinta(raw, s.q[s.i].options.length) : hylkaa('no-input')),
@@ -218,6 +221,7 @@ interface KarttaState {
   i: number;
   stage: 'question' | 'reveal';
   merkit: { uid: Uid; team: string; at: [number, number]; km: number }[];
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 export const kartta: GameMode<KarttaState> = {
@@ -275,7 +279,7 @@ export const kartta: GameMode<KarttaState> = {
         teamDeltas[t.id] = Math.round((TAYSI * summa) / Math.max(omat.length, laitteet(ctx, t.id).length));
         if (omat.length) notes[t.id] = `lähin ${Math.min(...omat.map((m) => m.km)).toLocaleString('fi-FI')} km`;
       }
-      s.tulos = tulosrivit(ctx, teamDeltas, notes);
+      s.tulos = tehtavanTulos(ctx, 'kartta', s, teamDeltas, notes);
     }
     return { deltas: {}, teamDeltas };
   },
@@ -297,6 +301,7 @@ interface LahinState {
   vedot: Record<Uid, Uid>;
   /** tiimeittäin pisteet arvauksista; annetaan vasta veikkauksen jälkeen, etteivät ne paljasta lukua */
   pisteet: Record<string, number>;
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 
@@ -379,7 +384,7 @@ export const lahin: GameMode<LahinState> = {
       // jos veikkausvaihetta ei tule, pisteet tulevat jo tästä
       if (s.arvaukset.length < 2) {
         Object.assign(teamDeltas, s.pisteet);
-        s.tulos = tulosrivit(ctx, teamDeltas, notes);
+        s.tulos = tehtavanTulos(ctx, 'lahin', s, teamDeltas, notes);
       }
     }
     if (phase.name === 'bet') {
@@ -391,7 +396,7 @@ export const lahin: GameMode<LahinState> = {
         teamDeltas[t.id] = (s.pisteet[t.id] ?? 0) + veto;
         notes[t.id] = veto ? `arvaus ${s.pisteet[t.id] ?? 0} + veikkaus ${veto}` : `arvaus ${s.pisteet[t.id] ?? 0}`;
       }
-      s.tulos = tulosrivit(ctx, teamDeltas, notes);
+      s.tulos = tehtavanTulos(ctx, 'lahin', s, teamDeltas, notes);
     }
     return { deltas: {}, teamDeltas };
   },

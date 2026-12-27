@@ -1,7 +1,7 @@
 import type { EnitenItem, GameMode, Kuva, MittariItem, RoundContext, RoundInit, Uid } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, laitteet, mukana, muotoile, pisteet, PUOLIKAS, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, laitteet, mukana, muotoile, pisteet, PUOLIKAS, tehtavanTulos, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
 
 // ---------- Kuka meistä? ----------
 
@@ -27,6 +27,7 @@ interface EnitenState {
   ketka: Henkilo[];
   aanet: Record<string, Uid[]>;
   valitut: string[];
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 export const eniten: GameMode<EnitenState> = {
@@ -64,7 +65,7 @@ export const eniten: GameMode<EnitenState> = {
           notes[t.id] = `${oma.map((h) => h.name).join(' ja ')} sai kunnian`;
         }
       }
-      s.tulos = tulosrivit(ctx, teamDeltas, notes);
+      s.tulos = tehtavanTulos(ctx, 'eniten', s, teamDeltas, notes);
     }
     return { deltas: {}, teamDeltas };
   },
@@ -95,6 +96,7 @@ interface MittariState {
   /** tavarakierros: kaikkien keskiarvo ja sitä lähimmät */
   keski: number;
   osuma: Uid[];
+  putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
 const keskiarvo = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
@@ -142,7 +144,7 @@ export const mittari: GameMode<MittariState> = {
       s.arvaukset = [];
       s.osuma = [];
       s.tulos = tulosrivit(ctx, {});
-      return vaihe('place', { kind: 'l-keskitie-place', ...base, say: `${q.esine.n}. Enemmän ${q.ala.toLowerCase()} vai ${q.yla.toLowerCase()}?` }, { input: 'number', audience: kaikki });
+      return vaihe('place', { kind: 'l-keskitie-place', ...base, say: `${q.esine.n}. ${q.ala}, vai ${q.yla.toLowerCase()}?` }, { input: 'number', audience: kaikki });
     }
     const base = { index: s.i, total: s.q.length, ala: q.ala, yla: q.yla, star: q.star, uid: q.uid };
     if (s.stage !== 'clue' && s.stage !== 'guess') {
@@ -153,7 +155,7 @@ export const mittari: GameMode<MittariState> = {
       s.tulos = tulosrivit(ctx, {});
       return vaihe(
         'clue',
-        { kind: 'l-mittari-clue', ...base, say: `${q.ala} vai ${q.yla.toLowerCase()}?` },
+        { kind: 'l-mittari-clue', ...base, say: `${q.ala}, vai ${q.yla.toLowerCase()}?` },
         { input: 'text', audience: ctx.players[q.uid]?.connected ? [q.uid] : [], secrets: { [q.uid]: { kohta: q.kohta } } },
       );
     }
@@ -186,7 +188,7 @@ export const mittari: GameMode<MittariState> = {
           teamDeltas[t.id] = s.osuma.length ? Math.round(keskiarvo(laitteet(ctx, t.id).map((u) => (ero.has(u) ? mittariPisteet(ero.get(u)!) : 0)))) : 0;
           if (s.osuma.some((u) => ctx.players[u]?.team === t.id)) notes[t.id] = 'lähin merkki';
         }
-        s.tulos = tulosrivit(ctx, teamDeltas, notes);
+        s.tulos = tehtavanTulos(ctx, 'mittari', s, teamDeltas, notes);
       }
       return { deltas: {}, teamDeltas };
     }
@@ -204,7 +206,7 @@ export const mittari: GameMode<MittariState> = {
         const omat = laitteet(ctx, t.id);
         teamDeltas[t.id] = Math.round(keskiarvo(omat.map((u) => (u === q.uid ? ka : (p.get(u) ?? 0)))));
       }
-      s.tulos = tulosrivit(ctx, teamDeltas, { [q.star]: 'antoi vihjeen' });
+      s.tulos = tehtavanTulos(ctx, 'mittari', s, teamDeltas, { [q.star]: 'antoi vihjeen' });
     }
     return { deltas: {}, teamDeltas };
   },

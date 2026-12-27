@@ -77,8 +77,11 @@ export interface LevelQuestion {
   correct: number;
 }
 
-/** Teemasisältö on mukana vain, kun teema on päällä. Oma paketti myös painottuu, kun se on päällä. */
-export type Teema = 'joulu' | 'omaPaketti';
+/**
+ * Teemasisältö on mukana vain, kun teema on päällä. Oma paketti ja aikuisten tehtävät myös painottuvat.
+ * `aikuiset` = rajummat tehtävät, joita ei näytetä, jos yksikin pelaaja on lapsi.
+ */
+export type Teema = 'joulu' | 'omaPaketti' | 'aikuiset';
 export type Teemat = Partial<Record<Teema, boolean>>;
 
 interface Teemallinen {
@@ -190,6 +193,8 @@ export type Apu = Pick<LeiriContent, 'palat' | 'esineet'>;
 export interface QuestionSet {
   /** leiripelin sisältö tälle kierrokselle */
   items?: unknown[];
+  /** kaikille sopivat tehtävät aikuisten tehtävien tilalle, jos lapsi liittyy kesken pelin */
+  vara?: unknown[];
 }
 
 // ---------- Kierrokset ----------

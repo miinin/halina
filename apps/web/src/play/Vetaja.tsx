@@ -80,9 +80,10 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
   const jarjestys = Object.entries(players).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const leireja = leirejaTarvitaan(aula);
   const leirit = leireja ? pelaavat(joukkueet, Object.values(players)) : [];
-  const ruutu = (tila: boolean, muuta: (v: boolean) => void, teksti: string, ohje?: string) => (
+  const lapsia = jarjestys.some(([, p]) => p.lapsi);
+  const ruutu = (tila: boolean, muuta: (v: boolean) => void, teksti: string, ohje?: string, lukossa = false) => (
     <label className="flex min-h-11 items-center gap-3 font-bold">
-      <input type="checkbox" checked={tila} onChange={(e) => muuta(e.target.checked)} className="h-5 w-5 shrink-0" />
+      <input type="checkbox" checked={tila} disabled={lukossa} onChange={(e) => muuta(e.target.checked)} className="h-5 w-5 shrink-0" />
       <span>{teksti}{ohje && <span className="block text-sm font-normal text-white/70">{ohje}</span>}</span>
     </label>
   );
@@ -164,6 +165,7 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
       {auki === 'asetukset' && aula && (
         <Arkki otsikko={t.vetaja.asetukset} sulje={() => setAuki(null)}>
           {ruutu(!!aula.omaPaketti, (v) => laheta('omaPaketti', v ? '1' : '0'), t.host.omaPaketti, t.host.omaPakettiInfo)}
+          {ruutu(aula.aikuiset !== false && !lapsia, (v) => laheta('aikuiset', v ? '1' : '0'), t.host.aikuiset, lapsia ? t.host.aikuisetLapsia : t.host.aikuisetInfo, lapsia)}
           {ruutu(aula.joulu, (v) => laheta('joulu', v ? '1' : '0'), t.host.christmas)}
           {ruutu(aula.aani !== 'pois', (v) => laheta('aanet', v ? '1' : '0'), t.host.aanetPaalla)}
           {ruutu(aula.puhe, (v) => laheta('puhe', v ? '1' : '0'), t.host.puhe(aula.puhe), aula.aani === 'ei-suomea' ? t.host.eiSuomea : undefined)}

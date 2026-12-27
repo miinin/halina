@@ -2,6 +2,9 @@
  * Leiripelien laaja sisältö riveinä: yksi rivi = yksi tehtävä. Uusia rivejä voi lisätä vapaasti.
  * Tunnus lasketaan tekstistä, joten rivien järjestyksellä ei ole väliä.
  *
+ * Sävy: särmää saa olla, mutta naurun kohteena ovat teot ja tavat, eivät ulkonäkö, raha tai suku. Ei kuolemaa,
+ * vakavia sairauksia, seksiä eikä vessahuumoria. Vain aikuisille sopivat rivit ovat tiedostossa aikuiset.ts.
+ *
  * Säännöt: oikea vastaus ensin, kuvat game-icons-nimiä (tai #väri), ei perheen yksityisiä asioita,
  * Joulupukki on totta. Rivin alussa "*" = jouluteema.
  */
@@ -10,8 +13,6 @@
 export const VISA_RIVIT = `
 Linnut|P|Mikä näistä linnuista ei osaa lentää?|Pingviini;Joutsen;Varis;Pöllö|penguin;swan;raven;owl|V|Mikä on Suomen kansallislintu?|Laulujoutsen;Kurki;Merikotka;Talitiainen
 Metsä|P|Missä puussa on neulaset?|Kuusessa;Koivussa;Tammessa;Vaahterassa||I|Mikä on Suomen yleisin puulaji?|Mänty;Koivu;Haapa;Kuusi
-Kello|S|Pieni viisari on kolmosessa ja iso viisari kahdessatoista. Paljonko kello on?|Kolme;Kaksitoista;Puoli kolme;Vartin yli kaksitoista||I|Minä vuonna kesäaika otettiin Suomessa pysyvästi käyttöön?|1981;1965;1990;1973
-Kuukaudet|S|Missä kuussa on juhannus?|Kesäkuussa;Heinäkuussa;Toukokuussa;Elokuussa||V|Minä päivänä senaatti antoi itsenäisyysjulistuksen eduskunnalle?|4. joulukuuta 1917;6. joulukuuta 1917;31. joulukuuta 1917;6. joulukuuta 1918
 Värit|P|Minkä värin saat, kun sekoitat punaista ja keltaista?|Oranssin;Vihreän;Violetin;Ruskean|#f08a24;#43a860;#8e44ad;#80532f|V|Mitkä värit ovat Ranskan lipussa?|Sininen, valkoinen ja punainen;Vihreä, valkoinen ja punainen;Musta, punainen ja keltainen;Sininen, keltainen ja punainen
 Maatila|P|Mistä eläimestä saadaan villaa?|Lampaasta;Lehmästä;Possusta;Hevosesta|sheep;cow;pig;horse-head|I|Mikä aitta on?|Ruoan ja tavaroiden säilytysrakennus;Eläinsuoja;Pesutupa;Paja
 Taivas|S|Mikä taivaankappale kiertää Maata?|Kuu;Aurinko;Mars;Venus||V|Montako planeettaa aurinkokunnassa nykyään on?|8;9;7;10
@@ -47,7 +48,6 @@ Lastenohjelmat|P|Kuka Muumilaaksossa soittaa huuliharppua?|Nuuskamuikkunen;Muumi
 Autot|P|Mikä auto tulee, kun talo palaa?|Paloauto;Ambulanssi;Poliisiauto;Roska-auto||V|Mistä maasta Škoda on kotoisin?|Tšekistä;Puolasta;Unkarista;Romaniasta
 Kulkuneuvot|P|Mikä näistä kulkee veden alla?|Sukellusvene;Purjevene;Lautta;Kanootti||I|Missä kaupungissa Saab-autoja koottiin Suomessa?|Uudessakaupungissa;Raumalla;Salossa;Hangossa
 Lentäminen|S|Mikä näistä lentää ilman moottoria?|Purjelentokone;Helikopteri;Suihkukone;Raketti||I|Ketkä lensivät ensimmäisen moottorilennon vuonna 1903?|Wrightin veljekset;Montgolfier'n veljekset;Lumièren veljekset;Grimmin veljekset
-Laivat|P|Mikä pitää laivan paikallaan?|Ankkuri;Purje;Potkuri;Peräsin||I|Minä vuonna Suomenlinnan rakentaminen aloitettiin?|1748;1648;1848;1918
 Sää|P|Mitä tulee, kun sataa ja aurinko paistaa yhtä aikaa?|Sateenkaari;Revontulet;Sumu;Ukkonen||V|Mitä mitataan Richterin asteikolla?|Maanjäristyksiä;Tuulta;Sademäärää;Melua
 Luonto|S|Mikä ötökkä muuttuu perhoseksi?|Toukka;Muurahainen;Hämähäkki;Leppäkerttu||I|Mikä on Suomen kansalliskukka?|Kielo;Sinivuokko;Ruiskaunokki;Kanerva
 Marjat|P|Mikä marja on punainen ja kasvaa metsässä?|Puolukka;Mustikka;Karviainen;Mustaherukka||I|Mitä marjaa sanotaan Lapin kullaksi?|Lakkaa;Puolukkaa;Karpaloa;Variksenmarjaa
@@ -69,7 +69,6 @@ Maalaaminen|P|Mitä tulee, kun sekoittaa punaista ja valkoista?|Vaaleanpunaista;
 Patsaat|P|Millaisesta lumesta lumiukko onnistuu parhaiten?|Kosteasta lumesta;Kuivasta pakkaslumesta;Jäästä;Kuurasta||I|Kuka teki Paavo Nurmen patsaan?|Wäinö Aaltonen;Ville Vallgren;Emil Wikström;Eila Hiltunen
 Rakentaminen|P|Millä puulauta sahataan poikki?|Sahalla;Vasaralla;Ruuvimeisselillä;Jakoavaimella|hand-saw;claw-hammer;screwdriver;monkey-wrench|V|Kuka suunnitteli Finlandia-talon?|Alvar Aalto;Eliel Saarinen;Reima Pietilä;Erik Bryggman
 Mitalit|S|Minkä mitalin saa kolmanneksi tullut?|Pronssisen;Hopeisen;Kultaisen;Ei mitalia||V|Minkä värinen on olympialipun pohja?|Valkoinen;Sininen;Musta;Keltainen
-Jääkiekko|S|Montako maalivahtia joukkueella on yleensä jäällä?|1;2;3;0||V|Minä vuonna Suomi voitti ensimmäisen jääkiekon maailmanmestaruutensa?|1995;1988;1998;2001
 Jalkapallo|P|Mitä kenttäpelaaja ei saa käyttää jalkapallossa?|Käsiä;Jalkoja;Päätä;Polvia||V|Kuka jalkapalloilija tunnetaan nimellä Litti?|Jari Litmanen;Sami Hyypiä;Teemu Pukki;Mikael Forssell
 Moottoriurheilu|P|Minkä lipun heiluttaminen tarkoittaa, että kilpa on ohi?|Ruutulipun;Keltaisen lipun;Punaisen lipun;Sinisen lipun||V|Kuka voitti Formula 1 -mestaruudet 1998 ja 1999?|Mika Häkkinen;Keke Rosberg;Kimi Räikkönen;Mika Salo
 Juoksu|P|Kuka näistä juoksee nopeimmin?|Hevonen;Possu;Lammas;Kana|horse-head;pig;sheep;chicken|I|Mikä oli Paavo Nurmen lempinimi?|Lentävä suomalainen;Turun tuuli;Rautajalka;Suomen nuoli
@@ -123,7 +122,6 @@ Sateenkaari|S|Mitä sateenkaari tarvitsee auringon lisäksi?|Sadepisaroita;Tuult
 Ukkonen|S|Kumpi huomataan ensin, kun ukkonen on kaukana?|Salama;Jyrinä||V|Miten ukkosen etäisyyttä voi arvioida?|Laskemalla sekunnit salamasta jyrinään;Katsomalla pilven väriä;Mittaamalla tuulta;Kuuntelemalla lintuja
 Lumi|P|Minkä muotoinen lumihiutale on?|Kuusisakarainen tähti;Pyöreä pallo;Neliö;Kolmio||V|Mistä aineesta lumi on?|Jäätyneestä vedestä;Jäätyneestä ilmasta;Suolasta;Pölystä
 Tulipalo|P|Mitä tehdään, kun palovaroitin piippaa?|Mennään ulos ja kerrotaan aikuiselle;Piiloudutaan sängyn alle;Jäädään odottamaan;Laitetaan korvat kiinni||V|Mikä oli Suomen yleinen hätänumero ennen 112:ta?|000;999;911;110
-Ammatit|P|Kuka korjaa vuotavan vesihanan?|Putkimies;Sähkömies;Kokki;Postinkantaja||I|Mitä lukkari teki?|Johti laulua kirkossa;Korjasi lukkoja;Vartioi vankilaa;Kantoi postia
 Poliisi|P|Minkä värinen valo vilkkuu poliisiauton katolla?|Sininen;Vihreä;Keltainen;Valkoinen|#2f6fd0;#43a860;#f2c230;#f7f3ea|I|Kuka kirjoitti kirjat komisario Palmusta?|Mika Waltari;Väinö Linna;Veijo Meri;Kalle Päätalo
 Salapoliisit|P|Millä salapoliisi tutkii pieniä jälkiä?|Suurennuslasilla;Kiikarilla;Kaukoputkella;Silmälaseilla||I|Kuka on Agatha Christien belgialainen etsivä?|Hercule Poirot;Sherlock Holmes;Neiti Marple;Isä Brown
 Posti|P|Minkä värinen postilaatikko kadulla on?|Oranssi;Sininen;Punainen;Vihreä|#f08a24;#2f6fd0;#e2483d;#43a860|I|Miksi kutsutaan postimerkkien keräilijää?|Filatelisti;Numismaatikko;Ornitologi;Bibliofiili
@@ -139,7 +137,6 @@ Orkesteri|S|Kuka johtaa orkesteria?|Kapellimestari;Konserttimestari;Solisti;Säv
 Taikakoulu|P|Millä noita lentää saduissa?|Luudalla;Lentävällä matolla;Sateenvarjolla;Lohikäärmeellä||V|Mikä on Harry Potterin koulun nimi?|Tylypahka;Viistokuja;Azkaban;Tylyaho
 Kotimaiset elokuvat|S|Keitä ovat Heinähattu ja Vilttitossu?|Kaksi siskosta;Kaksi koiraa;Kaksi tonttua;Kaksi robottia||I|Kuka ohjasi Tuntemattoman sotilaan vuonna 1955?|Edvin Laine;Rauni Mollberg;Aku Louhimies;Matti Kassila
 Vitsit|S|Mikä on vitsissä tärkein kohta?|Loppu;Alku;Otsikko;Nimi||I|Mikä oli Spede Pasasen oikea etunimi?|Pertti;Pentti;Paavo;Pekka
-Muumit|P|Minkä värinen Muumipeikko on?|Valkoinen;Vihreä;Harmaa;Sininen|#f7f3ea;#43a860;#9a9a9a;#2f6fd0|I|Minä vuonna ensimmäinen Muumi-kirja ilmestyi?|1945;1965;1925;1955
 Koiramäki|P|Mitä eläimiä Koiramäen perhe on?|Koiria;Kissoja;Kanoja;Hiiriä||V|Mikä Mauri Kunnaksen kirja mukailee Aleksis Kiven romaania?|Seitsemän koiraveljestä;Koiramäen talossa;Hui kauhistus;Viikingit
 Lastenkirjat|S|Mistä Tatu ja Patu ovat kotoisin?|Outolasta;Muumilaaksosta;Ankkalinnasta;Huvikummusta||V|Kuka on kirjoittanut Ella-kirjat?|Timo Parvela;Mauri Kunnas;Jukka Parkkinen;Markus Majaluoma
 Ritarit|P|Millä ritari ratsastaa?|Hevosella;Lohikäärmeellä;Aasilla;Kamelilla||V|Mikä oli kuningas Arthurin miekan nimi?|Excalibur;Durendal;Merlin;Camelot
@@ -147,9 +144,7 @@ Merirosvot|P|Mitä merirosvolla on usein toisen silmän päällä?|Silmälappu;S
 Prinsessat|P|Kuka kadotti lasikenkänsä?|Tuhkimo;Lumikki;Punahilkka;Ruusunen||I|Kuka kirjoitti sadun Pieni merenneito?|H. C. Andersen;Grimmin veljekset;Zachris Topelius;Anni Swan
 Satueläimet|P|Kuka puhalsi pikku porsaan talon nurin?|Susi;Karhu;Kettu;Leijona|wolf-head;bear-head;fox;lion|I|Kenen saduista ovat Tuhkimo ja Saapasjalkakissa?|Charles Perrault'n;H. C. Andersenin;Zachris Topeliuksen;Astrid Lindgrenin
 Lohikäärmeet|P|Kuka Shrek-elokuvassa rakastuu lohikäärmeeseen?|Aasi;Saapasjalkakissa;Piparkakkuukko;Shrek||V|Minkä maan lipussa on punainen lohikäärme?|Walesin;Skotlannin;Islannin;Maltan
-Linnat|S|Mikä linnan ympärillä suojasi vihollisilta?|Vallihauta;Puutarha;Tori;Kaivo||V|Minä vuonna Olavinlinna perustettiin?|1475;1675;1275;1875
 Viikingit|S|Millä viikingit matkustivat meren yli?|Pitkillä laivoilla;Lautoilla;Kanooteilla;Uimalla||V|Minkä saaren viikingit asuttivat 800-luvulla?|Islannin;Maltan;Kyproksen;Kreetan
-Egypti|S|Mitä faaraoille rakennettiin haudoiksi?|Pyramideja;Linnoja;Kirkkoja;Torneja||V|Mikä on Egyptin pääkaupunki?|Kairo;Aleksandria;Luxor;Giza
 Antiikin Rooma|S|Mikä luku on roomalainen numero V?|5;10;1;50||V|Minkä keisarin aikana Rooma paloi vuonna 64?|Neron;Augustuksen;Caligulan;Hadrianuksen
 Kivikausi|S|Mistä kivikauden ihmiset tekivät kirveen?|Kivestä;Raudasta;Muovista;Kullasta||V|Mikä ajanjakso tuli kivikauden jälkeen?|Pronssikausi;Rautakausi;Keskiaika;Jääkausi
 Vanhat ajat|S|Millä mummolan talo ennen lämmitettiin?|Puilla;Sähköllä;Kaasulla;Aurinkopaneeleilla||I|Mitä pula-aikana tarvittiin ruokaostoksiin rahan lisäksi?|Ostokortti;Passi;Ajokortti;Todistus
@@ -157,9 +152,7 @@ Mummola|P|Millä villasukka neulotaan?|Puikoilla;Virkkuukoukulla;Neulalla;Saksil
 Käsityöt|S|Mitä neulomiseen tarvitaan?|Puikot ja lankaa;Neula ja kangas;Koukku ja lanka;Sakset ja paperi||I|Mikä käsityö tehdään yhdellä koukulla?|Virkkaus;Neulonta;Kudonta;Ristipistot
 Pihaleikit|P|Mikä leikki leikitään silmät sidottuina?|Sokkoleikki;Hippa;Polttopallo;Kirkonrotta||I|Mikä jääpallo on englanniksi?|Bandy;Curling;Ringette;Polo
 Pihapelit|S|Montako pistettä mölkyssä tarvitaan voittoon?|50;20;100;30||I|Millä heitetään kyykkäpelissä?|Kartulla;Pallolla;Kiekolla;Renkaalla
-Huvipuisto|P|Mikä laite pyörii ympäri puuhevosten kanssa?|Karuselli;Vuoristorata;Maailmanpyörä;Kummitusjuna||V|Minä vuonna Linnanmäki avattiin?|1950;1930;1970;1990
 Lelut|P|Mikä lelu pyörii kärkensä varassa?|Hyrrä;Jojo;Leija;Pallo||V|Mistä maasta Legot tulevat?|Tanskasta;Ruotsista;Saksasta;Hollannista
-Nuket|S|Mistä maasta maatuskanuket tulevat?|Venäjältä;Japanista;Ruotsista;Italiasta||V|Minä vuonna Barbie tuli markkinoille?|1959;1979;1939;1989
 Pallot|P|Mikä pallo heitetään korkealla olevaan koriin?|Koripallo;Jalkapallo;Lentopallo;Käsipallo||V|Kuka suomalainen koripalloilija on pelannut Chicagossa ja Utahissa?|Lauri Markkanen;Petteri Koponen;Sasu Salin;Mikael Jantunen
 Pesäpallo|S|Montako pesää pesäpallossa on kotipesän lisäksi?|Kolme;Neljä;Kaksi;Viisi||I|Kuka kehitti pesäpallon?|Lauri Pihkala;Hannes Kolehmainen;Ville Ritola;Paavo Nurmi
 Yleisurheilu|S|Mikä näistä on yleisurheilulaji?|Seiväshyppy;Uinti;Hiihto;Keilailu||V|Kuka voitti keihäänheiton maailmanmestaruuden vuonna 2007?|Tero Pitkämäki;Aki Parviainen;Seppo Räty;Antti Ruuskanen
@@ -175,17 +168,14 @@ Pizza|S|Pizzassa on 8 palaa, ja syöt niistä 2. Montako jää?|6;4;5;7||V|Mist�
 Jäätelö|P|Mikä jäätelömaku on ruskea?|Suklaa;Mansikka;Vanilja;Pistaasi|#80532f;#f59ab5;#f7f3ea;#9bc26b|V|Mitä sorbetissa ei ole, toisin kuin tavallisessa jäätelössä?|Maitoa tai kermaa;Sokeria;Hedelmää;Vettä
 Karkit|S|Jaat 10 karkkia tasan kaverin kanssa. Montako saat?|5;10;4;6||V|Mikä aine antaa salmiakille sen maun?|Ammoniumkloridi;Natriumkloridi;Sitruunahappo;Kofeiini
 Leipä|P|Mistä viljasta tumma ruisleipä tehdään?|Rukiista;Vehnästä;Riisistä;Maissista||I|Mikä on Oululaisen tunnetuin ruisleipä?|Reissumies;Jälkiuunileipä;Ruispala;Hapankorppu
-Maito|S|Mitä näistä tehdään maidosta?|Juustoa;Majoneesia;Margariinia;Tofua||I|Minä vuonna Valio perustettiin?|1905;1925;1945;1885
 Perunat|P|Missä peruna kasvaa?|Maan alla;Puussa;Pensaassa;Vedessä||I|Mistä maanosasta peruna on alun perin kotoisin?|Etelä-Amerikasta;Euroopasta;Aasiasta;Afrikasta
 Maut|P|Mikä näistä maistuu tuliselta?|Chili;Kurkku;Tomaatti;Paprika|chili-pepper;pickle;tomato;bell-pepper|V|Mikä mauste on muskottipähkinän punainen kuori?|Muskottikukka;Kaneli;Neilikka;Kardemumma
 Murteet|S|Mitä tarkoittaa murresana mie?|Minä;Sinä;Mies;Mikä||I|Mikä kontti on?|Tuohinen selkäreppu;Kenkä;Kattila;Hattu
 Presidentit|S|Missä presidentti pitää itsenäisyyspäivän vastaanoton?|Presidentinlinnassa;Eduskuntatalossa;Finlandia-talossa;Kultarannassa||I|Kuka oli Suomen ensimmäinen presidentti?|K. J. Ståhlberg;P. E. Svinhufvud;C. G. E. Mannerheim;Lauri Kristian Relander
 Vaalit|S|Kuka saa äänestää eduskuntavaaleissa?|18 vuotta täyttäneet;Kaikki koululaiset;Vain kansanedustajat;Vain presidentti||V|Minä vuonna suomalaiset naiset saivat äänioikeuden?|1906;1917;1920;1945
-Saaret|S|Mikä on Suomen suurin saari?|Ahvenanmaan pääsaari;Hailuoto;Kemiönsaari;Soisalo||V|Mikä on Raippaluodon ruotsinkielinen nimi?|Replot;Vallgrund;Björkö;Bergö
 Järvet ja joet|P|Mikä näistä kelluu vedessä?|Puunpala;Kivi;Avain;Kolikko||I|Mikä on Suomen pisin joki?|Kemijoki;Vuoksi;Kokemäenjoki;Oulujoki
 Lappi|P|Mikä Lapin lintu muuttuu talveksi valkoiseksi?|Riekko;Korppi;Kuukkeli;Varis||V|Mikä on Suomen pohjoisin kunta?|Utsjoki;Inari;Enontekiö;Sodankylä
 Revontulet|S|Minkä värisiä revontulet useimmiten ovat?|Vihreitä;Sinisiä;Keltaisia;Oransseja|#43a860;#2f6fd0;#f2c230;#f08a24|I|Minkä eläimen mukaan revontulet ovat saaneet nimensä?|Ketun;Poron;Karhun;Suden
-Naapurimaat|S|Mikä maa ei ole Suomen naapuri?|Tanska;Ruotsi;Norja;Venäjä||V|Mikä on Norjan toiseksi suurin kaupunki?|Bergen;Trondheim;Stavanger;Tromssa
 Viro|S|Mikä kieli on lähintä sukua suomelle?|Viro;Ruotsi;Venäjä;Norja||V|Mitä viron sana hommik tarkoittaa?|Aamua;Työtä;Iltaa;Kahvia
 Englanti|S|Mitä tarkoittaa englannin thank you?|Kiitos;Hei;Anteeksi;Hyvää yötä||V|Mikä on Englannin kansalliskukka?|Ruusu;Ohdake;Narsissi;Apila
 Italia|S|Mikä ruoka on kotoisin Italiasta?|Lasagne;Sushi;Tacot;Paella||V|Mikä on Venetsian suurin kanava?|Canal Grande;Rialto;San Marco;Murano
@@ -193,9 +183,7 @@ Amerikka|S|Missä talossa Yhdysvaltain presidentti asuu?|Valkoisessa talossa;Kul
 Japani|P|Millä japanilaiset usein syövät?|Puikoilla;Haarukalla;Lusikalla;Käsillä||V|Mikä on Japanin luotijunan nimi?|Shinkansen;Maglev;TGV;Eurostar
 Vuoret|S|Mikä on Suomen korkein tunturi?|Halti;Saana;Koli;Ylläs||V|Kuka nousi ensimmäisenä Mount Everestin huipulle Tenzing Norgayn kanssa?|Edmund Hillary;Reinhold Messner;George Mallory;Roald Amundsen
 Aavikko|P|Kenellä on kyttyrä selässä?|Kamelilla;Laamalla;Hevosella;Aasilla||V|Montako kyttyrää on dromedaarilla?|Yksi;Kaksi;Kolme;Ei yhtään
-Tulivuoret|S|Missä Pohjolan maassa on paljon tulivuoria?|Islannissa;Suomessa;Ruotsissa;Tanskassa||V|Mikä kaupunki hautautui Vesuviuksen tuhkaan vuonna 79?|Pompeji;Rooma;Ateena;Troija
 Etelänapa|P|Kuka näistä asuu etelänavan lähellä?|Pingviini;Jääkarhu;Mursu;Poro|penguin;polar-bear;walrus-head;deer|I|Kuka johti ensimmäisen retkikunnan etelänavalle?|Roald Amundsen;Robert Scott;Fridtjof Nansen;Ernest Shackleton
-Löytöretket|S|Mikä väline näyttää, missä on pohjoinen?|Kompassi;Kello;Lämpömittari;Kiikari||V|Minä vuonna Kolumbus saapui Amerikkaan?|1492;1592;1392;1692
 Tiede|S|Millä nähdään hyvin pieniä asioita?|Mikroskoopilla;Kiikarilla;Kaukoputkella;Peilillä||V|Kuka sai ensimmäisenä naisena Nobel-palkinnon?|Marie Curie;Rosalind Franklin;Ada Lovelace;Lise Meitner
 Sähkö|S|Mikä on vaarallista sähkölaitteen kanssa?|Märät kädet;Kumisaappaat;Kuivat kädet;Muovihanskat||V|Mitä mitataan volteilla?|Jännitettä;Virtaa;Tehoa;Vastusta
 Vesi ja jää|S|Missä lämpötilassa vesi jäätyy?|Nollassa asteessa;Kymmenessä asteessa;Sadassa asteessa;Viidessä asteessa||V|Missä lämpötilassa vesi on tiheimmillään?|+4 asteessa;0 asteessa;−4 asteessa;+10 asteessa
@@ -206,13 +194,11 @@ Korut|S|Minkä värinen safiiri yleensä on?|Sininen;Punainen;Vihreä;Violetti|#
 Häät|P|Minkä värinen morsiuspuku useimmiten on?|Valkoinen;Punainen;Sininen;Keltainen|#f7f3ea;#e2483d;#2f6fd0;#f2c230|I|Mitkä häät vietetään 60 avioliittovuoden jälkeen?|Timanttihäät;Kultahäät;Rautahäät;Platinahäät
 Kengät|P|Mikä kenkä on hyvä sateella?|Kumisaapas;Tohveli;Sandaali;Tanssikenkä||I|Mistä virsut tehtiin?|Tuohesta;Nahasta;Kumista;Huovasta
 Hatut|P|Kenellä on työssä korkea valkoinen hattu?|Kokilla;Palomiehellä;Poliisilla;Lentäjällä||I|Kuka näytteli Pekka Puupäätä?|Esa Pakarinen;Masa Niemi;Reino Helismaa;Tapio Rautavaara
-Merkkipäivät|P|Missä kuussa on äitienpäivä?|Toukokuussa;Joulukuussa;Heinäkuussa;Lokakuussa||I|Minä vuonna isänpäivästä tuli Suomessa virallinen liputuspäivä?|1987;1957;1937;2007
 Ystävänpäivä|P|Minkä muotoinen ystävänpäivän kortti usein on?|Sydämen;Tähden;Kuun;Pallon||V|Kenen pyhimyksen päivästä ystävänpäivä on peräisin?|Pyhän Valentinuksen;Pyhän Nikolauksen;Pyhän Patrickin;Pyhän Henrikin
 Laskiainen|P|Mitä laskiaisena tehdään?|Lasketaan mäkeä;Uidaan järvessä;Poimitaan marjoja;Haravoidaan||I|Mitä laskiaismäessä huudettiin?|Pitkiä pellavia;Suuria silakoita;Makeita marjoja;Lihavia lampaita
 Runebergin päivä|S|Mitä Runebergintortun päällä on?|Hilloa ja sokerikuorrutetta;Kermavaahtoa;Suklaata;Mansikoita||I|Mikä laulu on Runebergin sanoittama?|Maamme;Finlandia;Suvivirsi;Karjalan kunnailla
 Itsenäisyyspäivä|S|Montako kynttilää ikkunalla on tapana polttaa itsenäisyyspäivänä?|2;1;3;4||V|Montako kertaa Urho Kekkonen valittiin presidentiksi?|Neljä;Kaksi;Kolme;Viisi
 Uusivuosi|P|Mitä taivaalla näkyy uudenvuoden yönä?|Ilotulitteita;Revontulia;Tähdenlentoja;Kuumailmapalloja||I|Mitä rosoinen uudenvuodentina perinteisesti ennustaa?|Rahaa;Matkaa;Muuttoa;Riitaa
-Junat|P|Missä juna ottaa matkustajat kyytiin?|Asemalla;Satamassa;Lentokentällä;Taksitolpalla||I|Minkä kaupunkien välille Suomen ensimmäinen rautatie avattiin 1862?|Helsingin ja Hämeenlinnan;Turun ja Tampereen;Helsingin ja Pietarin;Oulun ja Kemin
 Polkupyörät|P|Montako pyörää on kolmipyöräisessä?|3;2;4;1||I|Mikä on tuttu suomalainen polkupyörämerkki?|Tunturi;Rosenlew;Upo;Strömberg
 Kodinkoneet|P|Missä ruoka pysyy kylmänä?|Jääkaapissa;Uunissa;Pesukoneessa;Mikrossa||I|Mitä mankelilla tehtiin?|Silitettiin liinavaatteita;Pestiin pyykkiä;Kuivattiin pyykkiä;Ommeltiin
 Nokia|S|Mitä puhelin tarvitsee, kun akku on tyhjä?|Laturin;Uuden SIM-kortin;Kuulokkeet;Suojakuoren||V|Mistä Nokia tunnettiin jo ennen puhelimia?|Kumisaappaista;Huonekaluista;Kelloista;Leluista
@@ -268,7 +254,6 @@ Valtameret|S|Minkä makuista merivesi on?|Suolaista;Makeaa;Hapanta;Kitkerää||V
 Joet|S|Mikä joki virtaa Helsingin läpi?|Vantaanjoki;Aurajoki;Kemijoki;Vuoksi||V|Mikä joki virtaa Lontoon halki?|Thames;Seine;Tonava;Rein
 Ranska|S|Miten ranskalaiset tervehtivät?|Bonjour;Hola;Hello;Ciao||V|Mikä joki virtaa Pariisin halki?|Seine;Loire;Rein;Rhône
 Lontoo|S|Kuka asuu Buckinghamin palatsissa?|Britannian kuningas;Ruotsin kuningas;Paavi;Norjan kuningas||V|Mikä on Lontoon kuuluisan kellotornin suuren kellon nimi?|Big Ben;Tower Bell;London Eye;Westminster
-Saksa|S|Mikä ruoka tunnetaan Saksasta?|Makkarat ja hapankaali;Sushi;Tacot;Paella||V|Minä vuonna Berliinin muuri murtui?|1989;1979;1991;1985
 Espanja|S|Mitä tarkoittaa espanjan hola?|Hei;Kiitos;Hyvää yötä;Anteeksi||V|Mikä tanssi on kotoisin Espanjasta?|Flamenco;Tango;Samba;Polkka
 Kreikka|S|Missä maassa olympialaiset järjestettiin jo muinoin?|Kreikassa;Italiassa;Egyptissä;Turkissa||V|Mikä on Ateenan kuuluisa kukkulalle rakennettu temppelialue?|Akropolis;Olympos;Delfoi;Knossos
 Norja|S|Minkä maan lipussa on punainen pohja ja valkoreunainen sininen risti?|Norjan;Ruotsin;Tanskan;Islannin||V|Mikä laivareitti kulkee Norjan rannikkoa vuonojen ohi?|Hurtigruten;Viking Line;Silja Line;Tallink
@@ -295,21 +280,16 @@ Mansikat|P|Minkä värinen kypsä mansikka on?|Punainen;Sininen;Valkoinen;Musta|
 Sitrushedelmät|S|Mikä pieni oranssi hedelmä kuuluu jouluun?|Mandariini;Persikka;Aprikoosi;Kumkvatti||V|Missä maassa kasvatetaan eniten appelsiineja?|Brasiliassa;Espanjassa;Italiassa;Kreikassa
 Kaalit|S|Mikä vihannes näyttää pieneltä puulta?|Parsakaali;Kurkku;Tomaatti;Peruna||I|Mistä kaalista hapankaali perinteisesti tehdään?|Valkokaalista;Kukkakaalista;Ruusukaalista;Lehtikaalista
 Juustot|S|Missä juustossa on isoja reikiä?|Emmentalissa;Fetassa;Mozzarellassa;Briessä||V|Mistä maasta parmesaani on kotoisin?|Italiasta;Ranskasta;Kreikasta;Sveitsistä
-Suklaa|P|Mistä suklaa tehdään?|Kaakaopavuista;Kahvipavuista;Pähkinöistä;Sokerijuurikkaasta||V|Minä vuonna Fazerin Sininen tuli kauppoihin?|1922;1952;1902;1972
 Kahvi|S|Mistä kahvi keitetään?|Kahvipavuista;Kaakaopavuista;Teelehdistä;Vaniljatangoista||V|Mikä maa tuottaa eniten kahvia?|Brasilia;Kolumbia;Etiopia;Vietnam
 Tee|P|Mikä juoma tehdään kuivatuista lehdistä?|Tee;Mehu;Maito;Limsa||V|Mistä maasta vihreä matcha-tee tunnetaan?|Japanista;Intiasta;Kiinasta;Sri Lankasta
 Ravintolat|P|Kuka tuo ruoan pöytään ravintolassa?|Tarjoilija;Lentäjä;Postinkantaja;Kapteeni||V|Mikä opas jakaa ravintoloille kuuluisia tähtiä?|Michelin;Nobel;Oscar;Grammy
 Leipurit|S|Milloin leipuri leipoo usein?|Aikaisin aamulla;Keskellä iltapäivää;Vain sunnuntaisin;Ei koskaan||I|Mihin taikinatiinua käytettiin?|Leipätaikinan hapattamiseen;Pyykinpesuun;Kalojen säilytykseen;Kukkien kasvatukseen
 Kokkaus|S|Missä pannukakku paistetaan?|Uunissa;Mikrossa;Leivänpaahtimessa;Grillissä||V|Mitä ruokaohjeen al dente tarkoittaa?|Että pastaan jää purutuntumaa;Että ruoka on ylikypsää;Että ruoka on raakaa;Että ruoka uppopaistetaan
-Juhlat|P|Mitä synttäreillä usein lauletaan?|Paljon onnea vaan;Maamme;Joulupuu on rakennettu;Suvivirsi||V|Minkä ikäisenä Suomessa saa äänestää kuntavaaleissa?|18;16;20;17
 Penaali|P|Millä lyijykynän jälki pyyhitään pois?|Pyyhekumilla;Teroittimella;Viivaimella;Liimalla||I|Montako luokkaa kansakoulussa yleensä käytiin?|Kuusi;Yhdeksän;Kolme;Kaksitoista
 Laskut|S|Paljonko on 6 kertaa 3?|18;15;21;12||V|Mikä on seuraava alkuluku seitsemän jälkeen?|11;9;8;13
 Kuviot|P|Montako kulmaa on neliöllä?|4;3;5;6||V|Montako astetta on kolmion kulmien summa?|180;90;360;270
-Vuosituhannet|S|Montako sekuntia on minuutissa?|60;100;30;10||V|Minä vuonna kolmas vuosituhat virallisesti alkoi?|2001;2000;1999;2010
 Kalenteri|S|Mikä päivä tulee maanantain jälkeen?|Tiistai;Sunnuntai;Keskiviikko;Torstai||V|Mikä näistä vuosista ei ollut karkausvuosi?|1900;2000;2024;1996
 Nimipäivät|S|Mitä nimipäivänä juhlitaan?|Omaa nimeä;Syntymää;Koulun alkua;Kesän tuloa||I|Kenen mukaan juhannus on saanut nimensä?|Johannes Kastajan;Pyhän Henrikin;Mikkelin;Pyhän Annan
-Kirjoittaminen|S|Mitä kirjeen loppuun kirjoitetaan usein?|Terveisin;Tervetuloa;Aloitetaan;Hyvää huomenta||V|Mikä on suomen kielen yleisin kirjain?|A;E;I;N
-Aakkoset|P|Mikä kirjain on aakkosten ensimmäinen?|A;Ö;M;K||V|Montako kirjainta suomen aakkosissa on?|29;26;28;31
 Kansalliskirjailijat|P|Kuka sadun tyttö kulki metsän läpi mummon luo?|Punahilkka;Tuhkimo;Lumikki;Ruusunen||I|Kuka kirjoitti romaanin Rautatie?|Juhani Aho;Aleksis Kivi;Väinö Linna;Joel Lehtonen
 Näytelmät|S|Mikä eläin on Mauri Kunnaksen Herra Hakkarainen?|Pukki;Koira;Kissa;Lammas||V|Kuka kirjoitti näytelmän Työmiehen vaimo?|Minna Canth;Maria Jotuni;Hella Wuolijoki;Aino Kallas
 Sarjakuvat|S|Kenellä on sininen merimiespaita?|Aku Ankalla;Mikki Hiirellä;Hessu Hopolla;Roope Ankalla||V|Kuka on Asterixin vahva ystävä?|Obelix;Idefix;Getafix;Majestix
@@ -330,15 +310,12 @@ Ruotsin sanat|S|Mikä on kiitos ruotsiksi?|Tack;Hej;Ja;Snälla||I|Mitä ruotsin 
 Saksan sanat|S|Mikä luku on saksaksi eins?|1;2;3;10||V|Mitä saksan Gift tarkoittaa?|Myrkkyä;Lahjaa;Kultaa;Juhlaa
 Japanin sanat|S|Mikä ruoka on kotoisin Japanista?|Sushi;Pizza;Karjalanpiirakka;Hodari||V|Mitä japanin arigatō tarkoittaa?|Kiitos;Hei;Anteeksi;Hyvää yötä
 Merenkulku|S|Mitä majakka näyttää laivoille?|Valoa;Lippuja;Karttoja;Numeroita||V|Mitä merimiesten sana styyrpuuri tarkoittaa?|Oikeaa puolta;Vasenta puolta;Peräpäätä;Keulaa
-Lentokoneet|P|Kuka ohjaa lentokonetta?|Lentäjä;Lentoemäntä;Matkustaja;Lennonjohtaja||V|Minä vuonna Finnairin edeltäjä Aero Oy perustettiin?|1923;1953;1983;1903
 Raitiovaunut|S|Mikä ratikka on?|Raitiovaunu;Polkupyörä;Laiva;Lentokone||V|Mikä kaupunki sai raitiotien vuonna 2021?|Tampere;Turku;Oulu;Espoo
 Liikennesäännöt|S|Minkä värinen liikennevalo tarkoittaa, että pitää odottaa?|Punainen;Vihreä;Sininen;Valkoinen|#e2483d;#43a860;#2f6fd0;#f7f3ea|V|Mikä on moottoritien suurin sallittu nopeus Suomessa kesällä?|120 km/h;100 km/h;130 km/h;110 km/h
-Ajokortti|S|Minkä ikäisenä Suomessa saa ajaa mopolla?|15;12;18;10||V|Minkä ikäisenä B-ajokortin voi saada poikkeusluvalla?|17;16;15;14
 Linja-autot|P|Mitä bussissa painetaan, kun haluaa jäädä pois?|Pysähdysnappia;Torvea;Ovea;Kelloa||I|Mikä oli linja-auton työntekijä, joka myi liput matkustajille?|Rahastaja;Lukkari;Renki;Talonmies
 Polttoaine|S|Mistä sähköauto ladataan?|Latauspistokkeesta;Bensapumpusta;Vesiletkusta;Kaasupullosta||V|Kenen mukaan dieselmoottori on nimetty?|Rudolf Dieselin;Karl Benzin;Gottlieb Daimlerin;Henry Fordin
 Talot|P|Mikä on lumesta tehty talo?|Iglu;Mökki;Linna;Teltta|igloo;wood-cabin;castle;camping-tent|V|Mikä on maailman korkein rakennus?|Burj Khalifa;Empire State Building;Eiffel-torni;Shanghai Tower
 Sillat|S|Mikä silta nostetaan auki laivojen tieltä?|Läppäsilta;Riippusilta;Kaarisilta;Holvisilta||V|Minkä värinen Golden Gate -silta on?|Punaoranssi;Valkoinen;Harmaa;Sininen
-Kirkonkellot|S|Missä kirkonkellot ovat?|Kellotapulissa;Kellarissa;Alttarilla;Sakastissa||V|Minä vuonna Notre-Damen katedraali paloi?|2019;2009;2015;2021
 Museot|S|Missä museossa voi nähdä dinosauruksen luurangon?|Luonnontieteellisessä museossa;Taidemuseossa;Automuseossa;Postimuseossa||V|Missä museossa Mona Lisa on?|Louvressa;Ermitaasissa;Pradossa;British Museumissa
 Maalarit|S|Mihin taiteilija sekoittaa värit?|Palettiin;Ämpäriin;Kuppiin;Kehykseen||V|Kuka maalasi Huudon?|Edvard Munch;Vincent van Gogh;Salvador Dalí;Gustav Klimt
 Suomalainen taide|S|Mikä Ateneum on?|Taidemuseo;Uimahalli;Kirjasto;Eläintarha||I|Kuka maalasi Haavoittuneen enkelin?|Hugo Simberg;Akseli Gallen-Kallela;Albert Edelfelt;Helene Schjerfbeck
@@ -352,16 +329,12 @@ Rantavaatteet|S|Mitä iholle laitetaan auringolta suojaksi?|Aurinkorasvaa;Kosteu
 Materiaalit|S|Mistä lasi tehdään?|Hiekasta;Jäästä;Muovista;Suolasta||V|Mikä eläin tuottaa silkkiä?|Silkkiperhosen toukka;Hämähäkki;Lammas;Kameli
 Metsätyöt|S|Mikä kone kaataa ja karsii puita metsässä?|Harvesteri;Kaivinkone;Puskutraktori;Leikkuupuimuri||I|Millä tukkilainen ohjasi tukkeja vedessä?|Keksillä;Kangella;Kuokalla;Kirveellä
 Mökkeily|P|Mitä mökillä tehdään usein kesällä?|Uidaan ja saunotaan;Hiihdetään;Lasketaan pulkalla;Luistellaan||V|Montako kesämökkiä Suomessa suunnilleen on?|Puoli miljoonaa;50 000;5 miljoonaa;5 000
-Saunakulttuuri|S|Mitä kesällä tehdään usein saunan jälkeen?|Uidaan järvessä;Lasketaan mäkeä;Hiihdetään;Luistellaan||V|Minä vuonna suomalainen sauna pääsi Unescon kulttuuriperintöluetteloon?|2020;2010;2000;2015
 Kesäpäivät|P|Mitä syödään kesällä viilentäväksi herkuksi?|Jäätelöä;Kuumaa keittoa;Glögiä;Puuroa||V|Kuinka pitkään yötön yö kestää Utsjoella?|Yli kaksi kuukautta;Viikon;Kaksi päivää;Puoli vuotta
 Syksy|S|Miksi lehdet putoavat syksyllä?|Puut valmistautuvat talveen;Linnut syövät ne;Ne sulavat;Tuuli on liian kova||V|Mitkä aineet antavat syksyn lehdille keltaisen värin?|Karotenoidit;Lehtivihreä;Hemoglobiini;Melaniini
 Kevät|S|Mikä keltainen kukka nousee keväällä ensimmäisten joukossa?|Leskenlehti;Voikukka;Kielo;Päivänkakkara||I|Missä kuussa on kevätpäiväntasaus?|Maaliskuussa;Huhtikuussa;Toukokuussa;Helmikuussa
 Talviurheilu|P|Mikä talviurheilulaji tehdään jäällä?|Luistelu;Hiihto;Mäkihyppy;Laskettelu||V|Missä kaupungissa pidettiin talviolympialaiset 1952?|Oslossa;Helsingissä;Tukholmassa;Lahdessa
 Lumiukot|P|Mikä lumiukolle laitetaan usein nenäksi?|Porkkana;Banaani;Peruna;Lusikka|carrot;banana;potato;spoon|V|Kuka kirjoitti sadun Lumikuningatar?|H. C. Andersen;Grimmin veljekset;Charles Perrault;Astrid Lindgren
 Pakkanen|S|Mikä paleltuu pakkasella helpoimmin?|Nenä ja korvat;Vatsa;Selkä;Polvet||V|Mikä on pakkasen ja tuulen yhteisvaikutuksen nimi?|Tuulen hyytävyys;Pakkaskerroin;Kylmäindeksi;Viima-aste
-Leijonat|S|Mikä on Suomen jääkiekkomaajoukkueen lempinimi?|Leijonat;Karhut;Sudet;Ilvekset||V|Minä vuonna Suomen miehet voittivat jääkiekon ensimmäisen olympiakultansa?|2022;2014;2006;1998
-Huuhkajat|S|Mikä on miesten jalkapallomaajoukkueen lempinimi?|Huuhkajat;Leijonat;Pöllöt;Kotkat||V|Minä vuonna Suomen miehet pelasivat ensimmäistä kertaa jalkapallon EM-kisoissa?|2021;2016;2008;1996
-Kimi|S|Mitä varikolla tehdään formulakisan aikana?|Vaihdetaan renkaat;Tankataan aina täyteen;Pestään auto;Vaihdetaan kuljettaja||V|Minä vuonna Kimi Räikkönen voitti F1-maailmanmestaruuden?|2007;2003;2012;1999
 Hiihtolajit|S|Kumpi on vanhempi hiihtotapa?|Perinteinen;Vapaa||V|Kuka voitti miesten 15 km perinteisen hiihdon olympiakultaa 2022?|Iivo Niskanen;Ristomatti Hakola;Joni Mäki;Perttu Hyvärinen
 Nyrkkeily|S|Missä nyrkkeillään?|Kehässä;Kaukalossa;Altaassa;Radalla||I|Kuka sanoi: Leijailen kuin perhonen, pistän kuin mehiläinen?|Muhammad Ali;Mike Tyson;George Foreman;Joe Frazier
 Tennis|S|Minkä värinen tennispallo yleensä on?|Keltainen;Valkoinen;Punainen;Sininen|#f2c230;#f7f3ea;#e2483d;#2f6fd0|V|Mikä on maailman vanhin tennisturnaus?|Wimbledon;US Open;Roland Garros;Australian Open
@@ -370,26 +343,20 @@ Kuntoilu|S|Missä liikkeessä vedetään itsensä tangolle?|Leuanveto;Kyykky;Vat
 Ratsastus|S|Mikä laitetaan hevosen selkään ratsastusta varten?|Satula;Loimi;Riimu;Kuolaimet||V|Missä ratsastuksen olympialajissa hevonen tekee tarkkoja liikesarjoja?|Kouluratsastuksessa;Esteratsastuksessa;Kenttäratsastuksessa;Raviurheilussa
 Ravit|S|Mitä ravihevonen vetää perässään?|Sulkyä;Rekeä;Vaunuja;Auraa||I|Mitä ravikielessä tarkoittaa laukka?|Askellajin rikkomista;Voittoa;Lähtöä;Maalia
 Purjehdus|S|Mikä vie purjevenettä eteenpäin?|Tuuli;Moottori;Airot;Virta||V|Mikä kuuluisa purjehduskilpailu kantaa pokaalin nimeä?|America's Cup;Stanley Cup;Davis Cup;Ryder Cup
-Kylpylät|P|Missä kylpylässä on lämpimintä?|Saunassa;Uima-altaassa;Suihkussa;Kahvilassa||V|Missä kaupungissa Flamingo-kylpylä on?|Vantaalla;Turussa;Tampereella;Oulussa
 Piilosta|P|Mitä etsijä huutaa piilosilla laskettuaan?|Valmis tai en, täältä tullaan;Hyvää yötä;Kaikki kotiin;Seis||I|Mitä kirkonrotassa tehdään?|Piiloudutaan ja juostaan pesälle;Hypitään narua;Heitetään palloa;Lauletaan piirissä
 Pehmolelut|P|Mistä nalle on tehty?|Kankaasta ja täytteestä;Puusta;Muovista;Metallista||V|Kenen mukaan teddykarhu sai nimensä?|Yhdysvaltain presidentin;Englannin kuninkaan;Kirjailijan;Lelutehtailijan
 Robotit|S|Mikä robotti siivoaa lattioita?|Robotti-imuri;Robottiruohonleikkuri;Tehdasrobotti;Leikkirobotti||V|Mistä kielestä sana robotti on peräisin?|Tšekistä;Venäjästä;Japanista;Englannista
 Keksijät|S|Kuka tunnetaan hehkulampun kehittäjänä?|Thomas Edison;Albert Einstein;Isaac Newton;Leonardo da Vinci||V|Kuka kehitti World Wide Webin?|Tim Berners-Lee;Bill Gates;Steve Jobs;Linus Torvalds
 Internet|S|Mikä näistä on nettiselain?|Chrome;Excel;WhatsApp;Minecraft||V|Mitä tarkoittaa USB-lyhenteen U?|Universal;United;Ultra;User
-Kännykät|S|Mitä puhelimella ei voi tehdä?|Lämmittää ruokaa;Ottaa kuvia;Soittaa;Kuunnella musiikkia||V|Minä vuonna Applen ensimmäinen iPhone esiteltiin?|2007;2001;2010;1998
 Tv-ohjelmat|S|Missä ohjelmassa kerrotaan huomisen sää?|Uutisissa;Piirretyissä;Mainoksissa;Elokuvissa||I|Mikä oli Suomen ensimmäinen televisiokanava vuonna 1957?|Tesvisio;MTV3;Yle TV2;Nelonen
-Radio|S|Mikä on Ylen nuorille suunnattu radiokanava?|YleX;Yle Puhe;Radio Suomi;Yle Klassinen||I|Minä vuonna Yleisradio aloitti?|1926;1946;1906;1966
-Sanomalehdet|S|Mihin aikaan sanomalehti yleensä jaetaan?|Aamuyöllä;Iltapäivällä;Illalla;Keskipäivällä||V|Minä vuonna Päivälehti sai nimen Helsingin Sanomat?|1904;1924;1884;1944
 Kolikot|S|Montako senttiä on yhdessä eurossa?|100;10;50;1000||V|Mihin asti markoilla sai maksaa kaupassa?|Helmikuun 2002 loppuun;Vuoden 2001 loppuun;Kesään 2002;Vuoden 2003 loppuun
 Pankki|S|Paljonko on 50 euroa ja 20 euroa yhteensä?|70 euroa;60 euroa;80 euroa;75 euroa||V|Mitä korkoa korolle tarkoittaa?|Korkoa maksetaan myös aiemmille koroille;Korko kaksinkertaistuu;Laina maksetaan heti;Korkoa ei makseta
 Kaupat|P|Mistä kaupasta ostetaan tuoretta leipää?|Leipomosta;Apteekista;Kukkakaupasta;Kenkäkaupasta||I|Mitä maitokaupasta haettiin omaan kannuun?|Maitoa irtotavarana;Kahvia;Jauhoja;Siirappia
 Torit|S|Mitä torilta ostetaan kesällä?|Mansikoita ja herneitä;Joulukuusia;Suksia;Pipareita||V|Mikä vanha halli on Helsingin Kauppatorin laidalla?|Vanha kauppahalli;Hakaniemen halli;Kaapelitehdas;Kampin keskus
 Työt|S|Kuka hoitaa sairaita eläimiä?|Eläinlääkäri;Lääkäri;Hammaslääkäri;Sairaanhoitaja||V|Mitä sommelier tekee?|Suosittelee viinejä;Leipoo kakkuja;Korjaa autoja;Opettaa uintia
-Lääkärit|P|Mitä lääkäri katsoo pienellä lampulla?|Korvia ja kurkkua;Varpaita;Hiuksia;Kynsiä||V|Kuka löysi penisilliinin?|Alexander Fleming;Louis Pasteur;Marie Curie;Robert Koch
 Sairaalat|S|Mikä auto vie sairaan sairaalaan?|Ambulanssi;Taksi;Paloauto;Poliisiauto||V|Kuka perusti Punaisen Ristin?|Henri Dunant;Florence Nightingale;Alfred Nobel;Louis Pasteur
 Kuninkaat|S|Mikä Suomen naapurimaa on kuningaskunta?|Ruotsi;Viro;Venäjä;Latvia||V|Kuka on Ruotsin kuningas?|Kaarle XVI Kustaa;Kustaa V;Kaarle XII;Olavi V
 Itsenäisyys|S|Minkä ikäinen Suomi täytti vuonna 2017?|100;50;200;75||I|Kuka johti senaattia, joka antoi itsenäisyysjulistuksen 1917?|P. E. Svinhufvud;K. J. Ståhlberg;C. G. E. Mannerheim;J. K. Paasikivi
-Talvisota|S|Minkä värinen vaate auttaa piiloutumaan lumeen?|Valkoinen;Punainen;Musta;Oranssi||I|Mikä rauhansopimus päätti talvisodan?|Moskovan rauha;Tarton rauha;Pariisin rauha;Turun rauha
 Raketit|P|Mistä raketti lähtee avaruuteen?|Laukaisualustalta;Lentokentältä;Satamasta;Rautatieasemalta||V|Mikä on Euroopan avaruusjärjestön lyhenne?|ESA;NASA;EAS;EUA
 Kemia|S|Mitä vedelle tapahtuu, kun se kiehuu?|Se muuttuu höyryksi;Se jäätyy;Se muuttuu suolaksi;Se värjäytyy||V|Mikä on kullan kemiallinen merkki?|Au;Ag;Go;Kl
 Fysiikka|S|Kumpi putoaa ilmassa nopeammin, höyhen vai kivi?|Kivi;Höyhen;Yhtä nopeasti||V|Mikä on putoamiskiihtyvyys maan pinnalla suunnilleen?|9,8 m/s²;1 m/s²;98 m/s²;0,5 m/s²
@@ -397,7 +364,6 @@ Kasvit|S|Mitä kasvit tuottavat ilmaan?|Happea;Hiilidioksidia;Typpeä;Savua||V|M
 Luut|S|Mikä suojaa aivoja?|Kallo;Polvi;Kylkiluut;Selkäranka||V|Mikä on ihmisen pisin luu?|Reisiluu;Sääriluu;Olkaluu;Solisluu
 Aistit|P|Millä kissa tunnustelee pimeässä?|Viiksillä;Hännällä;Tassuilla;Korvilla||V|Mikä elin vastaa tasapainosta?|Sisäkorva;Silmä;Iho;Kieli
 Vitamiinit|S|Mistä saa paljon C-vitamiinia?|Appelsiineista;Leivästä;Riisistä;Juustosta||V|Minkä vitamiinin puute aiheutti merimiehille keripukkia?|C-vitamiinin;A-vitamiinin;D-vitamiinin;K-vitamiinin
-Ensiapu|S|Mitä tehdään, jos sormi palaa kuumassa?|Laitetaan kylmän veden alle;Puhalletaan tuleen;Laitetaan voita;Ei mitään||V|Mikä on aikuisen elvytyksen rytmi?|30 painallusta ja 2 puhallusta;15 painallusta ja 1 puhallus;10 ja 10;50 ja 5
 Heijastimet|P|Missä heijastin kannattaa pitää?|Polven korkeudella;Hatun päällä;Repun sisällä;Taskussa||V|Kuinka kaukaa auton lähivaloissa heijastimen näkee?|Noin 125 metrin päästä;Noin 10 metrin päästä;Noin kilometrin päästä;Noin 30 metrin päästä
 Kodit|P|Missä huoneessa on liesi?|Keittiössä;Olohuoneessa;Makuuhuoneessa;Kylpyhuoneessa||I|Mikä porstua oli?|Eteinen;Ullakko;Kellari;Aitta
 Huonekalut|P|Missä istuu monta ihmistä vierekkäin?|Sohvalla;Jakkaralla;Nojatuolissa;Keinutuolissa||V|Kuka perusti Ikean?|Ingvar Kamprad;Ingmar Bergman;Björn Borg;Benny Andersson
@@ -415,7 +381,6 @@ Karaoke|S|Mistä maasta karaoke on kotoisin?|Japanista;Suomesta;Amerikasta;Itali
 Lastenlaulut|P|Mikä laulu kertoo hämähäkistä, joka kiipesi ylös?|Hämä-hämähäkki;Ukko Nooa;Jänis istui maassa;Lennä, lennä leppäkerttu||I|Mistä maasta Ukko Nooan sävelmä on alun perin kotoisin?|Ranskasta;Suomesta;Saksasta;Venäjältä
 Kotityöt|P|Mitä pölynimuri imee?|Pölyä ja roskia;Vettä;Lumia;Tuulta||I|Mihin karstoja käytettiin?|Villan karstaamiseen;Leivän leikkaamiseen;Kalastukseen;Kirjoittamiseen
 Tiskaus|S|Mitä tiskiaine tekee?|Irrottaa rasvaa;Värjää astiat;Jäähdyttää;Kuivattaa||V|Mikä aine tekee vedestä kovaa ja kalkkista?|Kalsium;Natrium;Kalium;Rauta
-Arkeologia|S|Millä arkeologi kaivaa varovasti?|Pensselillä ja lastalla;Kaivinkoneella;Räjähteillä;Lapiolla nopeasti||V|Kenen faaraon hauta löydettiin aarteineen vuonna 1922?|Tutankhamonin;Ramses II:n;Kleopatran;Kheopsin
 Koirien temput|P|Mitä koira tekee, kun se on iloinen?|Heiluttaa häntää;Murisee;Pörhistää karvansa;Piiloutuu||V|Mikä koira lensi avaruuteen vuonna 1957?|Laika;Belka;Strelka;Lassie
 Leppäkertut|P|Montako pistettä seitsenpistepirkolla on?|7;3;10;12||V|Mitä leppäkertut syövät mielellään?|Kirvoja;Lehtiä;Hunajaa;Hyttysiä
 Hyttyset|S|Milloin hyttysiä on eniten?|Kesäiltaisin;Talviaamuina;Syksyllä;Keväällä||V|Kumpi hyttynen pistää?|Naaras;Koiras
@@ -423,7 +388,6 @@ Pilkki|S|Mikä kala nappaa pilkkiin useimmin?|Ahven;Silakka;Lohi;Ankerias||I|Mik
 Veneily|S|Millä soutuvenettä liikutetaan?|Airoilla;Purjeilla;Potkurilla;Melalla||V|Mitä merellä tarkoittaa nopeusyksikkö solmu?|Meripeninkulmaa tunnissa;Kilometriä tunnissa;Metriä sekunnissa;Mailia minuutissa
 Kirjeystävät|S|Mitä kirjekuoreen liimataan ennen postitusta?|Postimerkki;Leima;Tarra;Kuitti||I|Mikä oli sähkösanoman eli sähkeen tunnetuin piirre?|Lyhyet viestit, maksu sanoittain;Värikuvat;Tuoksuvat kirjeet;Äänitallenteet
 Hymyt|P|Mikä saa useimmat nauramaan?|Kutittaminen;Nukkuminen;Syöminen;Lukeminen||V|Kuka piirsi keltaisen hymynaaman vuonna 1963?|Harvey Ball;Walt Disney;Andy Warhol;Charles Schulz
-Valot|S|Mikä valo palaa autossa jarrutettaessa?|Punainen jarruvalo;Sininen vilkku;Vihreä merkkivalo;Keltainen kattovalo||V|Mitä mitataan luumeneina?|Valon määrää;Äänen voimakkuutta;Painoa;Lämpöä
 Kastelu|P|Milloin huonekasvia kastellaan?|Kun multa on kuivaa;Joka tunti;Ei koskaan;Vain talvella||V|Kuinka suuri osa Maan pinnasta on veden peitossa?|Noin 71 %;Noin 50 %;Noin 30 %;Noin 90 %
 Kaivot|S|Mikä kaivo on?|Maahan kaivettu vesireikä;Lampi;Joki;Uima-allas||I|Mikä oli kaivovintti?|Pitkä vipu kaivoveden nostamiseen;Kaivon kansi;Vesiputki;Kaivon kattila
 Maitohampaat|P|Montako maitohammasta lapsella on?|20;10;32;50||V|Mikä on hampaan kovin aine?|Kiille;Hammasluu;Juurisementti;Ien
@@ -432,7 +396,6 @@ Tikkarit|P|Mikä karkki on musta?|Lakritsi;Mansikkakarkki;Sitruunakarkki;Valkosu
 Pullat|S|Mikä mauste on tavallisessa pullataikinassa?|Kardemumma;Inkivääri;Kurkuma;Oregano||V|Mitä laskiaispullan täytteenä oli alun perin?|Mantelimassaa;Hilloa;Suklaata;Vaniljakreemiä
 Munkit|P|Minkä muotoinen rinkelimunkki on?|Rengas;Neliö;Kolmio;Tähti||V|Mitä vappuna syödään munkkien lisäksi?|Tippaleipiä;Pipareita;Mämmiä;Runebergintorttuja
 Kalaruoat|S|Mikä kala on punainen ja syödään usein sushissa?|Lohi;Hauki;Ahven;Kampela||I|Mistä kalasta lipeäkala perinteisesti tehdään?|Turskasta;Silakasta;Hauesta;Lohesta
-Sienestys|S|Mikä sieni on keltainen ja herkullinen?|Kantarelli;Kärpässieni;Valkokärpässieni;Kangasrousku||V|Mikä tappavan myrkyllinen sieni muistuttaa herkkusieniä?|Valkokärpässieni;Kantarelli;Herkkutatti;Suppilovahvero
 Retkiruoka|P|Mitä vaahtokarkille tapahtuu nuotiolla?|Se pehmenee ja ruskistuu;Se jäätyy;Se kutistuu kiveksi;Se muuttuu siniseksi||V|Mikä on nuotiolla tehty herkku vaahtokarkista, keksistä ja suklaasta?|S'mores;Brownie;Cookie;Muffinssi
 Lumilinnat|S|Missä kaupungissa rakennetaan joka talvi lumilinna meren rannalle?|Kemissä;Turussa;Porissa;Lahdessa||V|Mikä maa tunnetaan Jäähotellistaan Jukkasjärvellä?|Ruotsi;Norja;Kanada;Islanti
 *Joulupukin posti|P|Kuka auttaa Joulupukkia paketoinnissa?|Tontut;Peikot;Keijut;Menninkäiset||V|Mikä on Joulupukin postitoimisto Rovaniemellä?|Joulupukin Pääposti;Pohjoisnavan posti;Tonttuposti;Lapin posti
@@ -491,14 +454,12 @@ Sanakirjat|S|Mistä kirjasta etsitään sanojen merkityksiä?|Sanakirjasta;Keitt
 Ahvenanmaa|S|Mikä on Ahvenanmaan pääkaupunki?|Maarianhamina;Turku;Tukholma;Hanko||V|Mikä erityisasema Ahvenanmaalla on?|Itsehallinto ja demilitarisointi;Oma raha;Oma kuningas;Oma presidentti
 Saamelaiset|S|Mikä on saamelaisten perinteinen asumus?|Kota;Teltta;Mökki;Iglu||V|Milloin vietetään saamelaisten kansallispäivää?|6. helmikuuta;6. joulukuuta;24. kesäkuuta;1. toukokuuta
 Euroopan pääkaupungit|S|Mikä on Viron pääkaupunki?|Tallinna;Riika;Tarto;Vilna||V|Mikä on Unkarin pääkaupunki?|Budapest;Bukarest;Praha;Wien
-Maailman pääkaupungit|S|Mikä on Ranskan pääkaupunki?|Pariisi;Lontoo;Rooma;Berliini||V|Mikä on Argentiinan pääkaupunki?|Buenos Aires;Santiago;Lima;Montevideo
 Alpit|S|Missä maissa Alpit ovat?|Sveitsissä ja Itävallassa;Suomessa ja Ruotsissa;Espanjassa ja Portugalissa;Norjassa ja Islannissa||V|Mikä on Alppien korkein vuori?|Mont Blanc;Matterhorn;Zugspitze;Eiger
 Keitaat|S|Mitä keitaalla kasvaa usein?|Taatelipalmuja;Kuusia;Koivuja;Mäntyjä||V|Mikä on maailman suurin kuuma autiomaa?|Sahara;Gobi;Kalahari;Atacama
 Grönlanti|S|Mikä on maailman suurin saari?|Grönlanti;Islanti;Ahvenanmaa;Kreeta||V|Minkä maan alueeseen Grönlanti kuuluu?|Tanskan;Norjan;Kanadan;Islannin
 Kotiapteekki|S|Mikä on ihmisen normaali ruumiinlämpö?|Noin 37 astetta;Noin 30 astetta;Noin 42 astetta;Noin 20 astetta||V|Mistä kasvista aspiriinin esikuva salisyylihappo alun perin löydettiin?|Pajusta;Kuusesta;Koivusta;Unikosta
 Shakkinappulat|S|Mikä nappula liikkuu shakissa vinottain?|Lähetti;Torni;Ratsu;Sotilas||V|Mikä shakkisiirto vaihtaa kuninkaan ja tornin paikkaa?|Linnoittautuminen;Ohestalyönti;Korotus;Matti
 Mäkihyppääjät|S|Missä asennossa mäkihyppääjä pitää suksiaan ilmassa?|V-asennossa;Ristissä;Rinnakkain;Pystyssä||I|Kuka oli Suomen ensimmäinen mäkihypyn olympiavoittaja?|Antti Hyvärinen;Veikko Kankkonen;Matti Nykänen;Janne Ahonen
-Lumilautailu|S|Montako lautaa lumilautailijalla on jaloissa?|1;2;3;4||V|Minä vuonna lumilautailu tuli olympialajiksi?|1998;1988;2006;1976
 Tähtien sota|S|Kuka on Tähtien sodan karvainen iso soturi?|Chewbacca;Yoda;R2-D2;Darth Vader||V|Kuka on Luke Skywalkerin isä?|Darth Vader;Obi-Wan Kenobi;Han Solo;Yoda
 Lepakot|S|Miten lepakko nukkuu?|Pää alaspäin roikkuen;Selällään;Seisten;Kerällä maassa||V|Mikä on ainoa nisäkäs, joka osaa oikeasti lentää?|Lepakko;Liito-orava;Lentokala;Kolibri
 Avaruus|S|Mikä planeetta on lähimpänä Aurinkoa?|Merkurius;Venus;Mars;Maa||I|Kuka oli Suomen presidentti, kun ihminen käveli ensimmäisen kerran Kuussa?|Urho Kekkonen;J. K. Paasikivi;Mauno Koivisto;Risto Ryti
@@ -521,54 +482,117 @@ Keittiö|P|Millä kerma vatkataan?|Vispilällä;Kauhalla;Kaulimella;Lastalla||I|
 Koirat|P|Montako jalkaa on kahdella koiralla yhteensä?|8;4;6;10||V|Mikä on Suomen kansalliskoira?|Suomenpystykorva;Lapinporokoira;Suomenajokoira;Karjalankarhukoira
 *Joulu|P|Missä tunturissa Joulupukki asuu?|Korvatunturilla;Saanalla;Haltilla;Pallaksella||V|Missä kaupungissa joulurauha julistetaan aattona kello 12?|Turussa;Porvoossa;Helsingissä;Rovaniemellä
 *Jouluperinteet|S|On 18. joulukuuta. Montako yötä on jouluaattoon?|6;4;7;8||I|Minkä päivän jälkeen joulu on perinteen mukaan ohi?|Nuutinpäivän;Tapaninpäivän;Loppiaisen;Kynttilänpäivän
-Markat|P|Minkä eläimen muotoinen on tavallinen säästölipas?|Possun;Lampaan;Lehmän;Koiran|pig;sheep;cow;sitting-dog|I|Kenen kuva oli viimeisessä tuhannen markan setelissä?|Anders Chydenius;Elias Lönnrot;Paavo Nurmi;Jean Sibelius
-Tanssilavat|P|Mitä näistä soittimista soitetaan puhaltamalla?|Huilua;Rumpua;Kitaraa;Viulua|flute;drum;guitar;violin|I|Mistä maasta tango on alun perin kotoisin?|Argentiinasta;Espanjasta;Italiasta;Brasiliasta
-Heinänteko|P|Mikä näistä on maatilan kone?|Traktori;Lentokone;Purjevene;Juna|farm-tractor;airplane;sailboat;steam-locomotive|I|Mihin kuivattu heinä perinteisesti varastoitiin talveksi?|Latoon;Riiheen;Aittaan;Kellariin
-Kansakoulu|P|Mikä näistä kuuluu penaaliin?|Kynä;Lusikka;Kampa;Avain|pencil;spoon;comb;key|I|Montako vuotta tavallinen kansakoulu kesti ennen jatkoluokkia?|Kuusi;Neljä;Yhdeksän;Kahdeksan
-Navetta|P|Mikä näistä eläimistä munii munia?|Kana;Lehmä;Possu;Lammas|chicken;cow;pig;sheep|I|Millä laitteella kerma erotettiin maidosta?|Separaattorilla;Kirnulla;Siivilällä;Mankelilla
-Riihi|P|Mikä näistä kasvaa pellolla tähkässä?|Ruis;Peruna;Porkkana;Mansikka||I|Mitä riihessä tehtiin?|Kuivattiin ja puitiin viljaa;Savustettiin kalaa;Säilytettiin perunoita;Kehrättiin lankaa
-Savotta|P|Millä isot puut kaadetaan?|Moottorisahalla;Vasaralla;Ruuvimeisselillä;Saksilla|chainsaw;claw-hammer;screwdriver;scissors|I|Mitä tarkoitti uitto?|Tukkien kuljettamista vesitse;Puiden kaatamista talvella;Tukkien kuorimista;Hirsitalon salvamista
-Suomifilmit|P|Millä elokuvaa kuvataan?|Videokameralla;Kiikareilla;Mikroskoopilla;Kaukoputkella|video-camera;binoculars;microscope;spyglass|I|Kuka näytteli Pekka Puupäätä elokuvissa?|Esa Pakarinen;Spede Pasanen;Masa Niemi;Tapio Rautavaara
-Hevosajot|P|Mitä hevonen vetää talvella lumessa?|Rekeä;Venettä;Polkupyörää;Rattaita||I|Mikä on luokki?|Valjaiden kaari hevosen kaulalla;Reen jalas;Hevosen ruokakaukalo;Ajomiehen piiska
-Pyykkipäivä|P|Millä pyykit kiinnitetään narulle?|Pyykkipojilla;Paperiliittimillä;Hakaneuloilla;Neuloilla|clothespin;paper-clip;safety-pin;sewing-needle|I|Mitä mankelilla tehtiin?|Silitettiin liinavaatteita telojen välissä;Pestiin villavaatteita;Värjättiin lankaa;Kehrättiin villaa
 Topelius|P|Mitä kuningatar pitää päässään?|Kruunua;Silinterihattua;Pipoa;Sombreroa|queen-crown;top-hat;winter-hat;sombrero|I|Mikä Sakari Topeliuksen kirja oli vuosikymmeniä koulujen lukukirja?|Maamme-kirja;Lukemisia lapsille;Välskärin kertomuksia;Talvi-iltain tarinoita
 Helsinki|P|Mikä näistä rakennuksista on kirkko?|Kirkko;Linna;Majakka;Tuulimylly|church;castle;lighthouse;windmill|I|Mikä Helsingin tori on Tuomiokirkon edessä?|Senaatintori;Kauppatori;Hakaniemen tori;Narinkkatori
-Helsingin olympialaiset|P|Minkä mitalin voittaja saa?|Kultamitalin;Hopeamitalin;Pronssimitalin;Rautamitalin||I|Kuka sytytti olympiatulen stadionilla Helsingin kisoissa 1952?|Paavo Nurmi;Lasse Virén;Urho Kekkonen;Ville Ritola
-Lumityöt|P|Millä lunta luodaan?|Lapiolla;Haravalla;Luudalla;Kauhalla|trench-spade;rake;broom;ladle|I|Millä maanteitä aurattiin ennen moottoriajoneuvoja?|Hevosen vetämällä puuauralla;Höyryjyrällä;Lapioilla käsin;Lumilingolla
-Puhelinkeskus|P|Mikä näistä on puhelin?|Puhelin;Radio;Televisio;Laskin|rotary-phone;pocket-radio;tv;calculator|I|Mitä puhelinkeskuksen sentraalisantra teki?|Yhdisti puhelut käsin;Korjasi puhelinlinjoja;Kirjoitti sähkösanomia;Jakoi puhelinluetteloita
-Fazer|P|Mikä näistä herkuista on suklaata?|Suklaalevy;Keksi;Munkki;Croissant|chocolate-bar;cookie;donut;croissant|I|Minä vuonna Fazerin Sininen tuli kauppoihin?|1922;1952;1902;1972
-Vanhat huonekalut|P|Missä nukutaan yöllä?|Sängyssä;Kaapissa;Kirjahyllyssä;Tuolilla|bed;lockers;bookshelf;wooden-chair|I|Mikä on piironki?|Lipasto;Ruokapöytä;Kaappikello;Kiikkutuoli
-Kontit ja kassit|P|Mikä näistä kannetaan selässä?|Reppu;Matkalaukku;Käsilaukku;Ostoskassi|backpack;suitcase;hand-bag;shopping-bag|I|Mikä oli kontti?|Tuohinen selkäreppu;Puinen sanko;Leipäkori;Kalanpyydys
-Martat|P|Millä keittoa annostellaan lautaselle?|Kauhalla;Vispilällä;Teelusikalla;Pizzaleikkurilla|ladle;whisk;spoon;pizza-cutter|I|Kuka perusti Martta-yhdistyksen vuonna 1899?|Lucina Hagman;Minna Canth;Fredrika Runeberg;Aino Ackté
-Seurakunta|P|Mikä soi kirkon tornissa?|Kello;Rumpu;Piano;Kitara|ringing-bell;drum;grand-piano;guitar|I|Mikä on kanttori?|Seurakunnan muusikko;Kirkon vahtimestari;Seurakunnan kirjanpitäjä;Hautausmaan hoitaja
 Ompelu|P|Millä nappi ommellaan kiinni?|Neulalla;Hakaneulalla;Paperiliittimellä;Saksilla|sewing-needle;safety-pin;paper-clip;scissors|I|Mitä tarkoittaa harsiminen?|Väliaikaista ompelemista pitkin pistoin;Sauman silittämistä auki;Kankaan leikkaamista vinoon;Vanhan sauman purkamista
-Avaruus|S|Mikä planeetta on lähimpänä Aurinkoa?|Merkurius;Venus;Mars;Maa||V|Kuka käveli ensimmäisenä Kuun pinnalla?|Neil Armstrong;Buzz Aldrin;Juri Gagarin;Michael Collins
-Eläinten talvi|P|Mikä näistä eläimistä nukkuu talviunta?|Karhu;Orava;Jänis;Kettu|bear-face;squirrel;rabbit;fox|I|Mikä näistä linnuista jää Suomeen talveksi?|Talitiainen;Pääskynen;Kurki;Käki
-Kalastus|S|Mikä kala on Suomen kansalliskala?|Ahven;Hauki;Lohi;Muikku||I|Mikä on katiska?|Kalanpyydys, johon kala ui sisään;Kalastusvene;Perkausveitsi;Uistin
-Pakkanen|P|Mitä taivaalta sataa talvella?|Lunta;Hiekkaa;Lehtiä;Kiviä||V|Mikä on Suomen kylmin koskaan mitattu lämpötila?|−51,5 °C;−45,2 °C;−58,1 °C;−39,8 °C
-Soittimet|S|Montako kieltä viulussa on?|Neljä;Kolme;Kuusi;Viisi||V|Minkä yhtyeen kappale on Hard Rock Hallelujah?|Lordi;Nightwish;HIM;The Rasmus
-Jääkiekko|P|Mitä tarvitaan jääkiekossa?|Luistimet;Sukset;Räpylät;Polkupyörä|ice-skate;skis;swimfins;dutch-bike|I|Kuka voitti Suomelle viisi kultamitalia Pariisin olympialaisissa 1924?|Paavo Nurmi;Ville Ritola;Hannes Kolehmainen;Lasse Virén
 Muumilaakso|S|Kuka on Muumipeikon paras ystävä, joka lähtee syksyllä etelään?|Nuuskamuikkunen;Haisuli;Hemuli;Mörkö||V|Missä kaupungissa on Muumimuseo?|Tampereella;Naantalissa;Helsingissä;Turussa
-Leipominen|P|Mitä pullataikinaan laitetaan, jotta se kohoaa?|Hiivaa;Suolaa;Sokeria;Voita||I|Mitä ruisleivän taikinaan perinteisesti lisättiin, jotta se happanee?|Edellisen leivän taikinaa;Hiivaa;Leivinjauhetta;Sitruunamehua
-Liikenne|P|Minkä värinen valo tarkoittaa, että saa mennä?|Vihreä;Punainen;Keltainen;Sininen||V|Mikä on taajamassa yleinen nopeusrajoitus, jos muuta ei ole merkitty?|50 km/h;40 km/h;60 km/h;30 km/h
-Metsän puut|S|Mikä näistä on havupuu?|Kuusi;Koivu;Vaahtera;Tammi||I|Mikä on Suomen kansalliskukka?|Kielo;Ruusu;Päivänkakkara;Sinivuokko
-Eurot|S|Montako senttiä yhdessä eurossa on?|Sata;Kymmenen;Tuhat;Viisikymmentä||V|Mikä oli Suomen raha ennen euroa?|Markka;Kruunu;Taaleri;Rupla
-Talvirieha|P|Mistä lumiukon nenä tehdään perinteisesti?|Porkkanasta;Banaanista;Kurkusta;Omenasta|carrot;banana;pickle;shiny-apple|I|Mikä on potkukelkka?|Kelkka, jota työnnetään seisten;Hevosen vetämä reki;Lasten liukurikelkka;Moottorikelkka
-Kaupunki|S|Mitä bussissa tehdään, kun haluaa jäädä pois seuraavalla pysäkillä?|Painetaan nappia;Huudetaan kovaa;Hypätään ikkunasta;Mennään nukkumaan||V|Suomen ensimmäinen ____ avattiin Helsingissä vuonna 1982.|metro;pizzeria;liukuporras;hampurilaisravintola
 Ruotsi|S|Mitä kieltä Ruotsissa puhutaan?|Ruotsia;Ranskaa;Japania;Espanjaa||V|Ruotsin sana smultron tarkoittaa suomeksi ____.|metsämansikkaa;mustikkaa;voileipää;pientä kahvikuppia
-Australian eläimet|P|Mikä eläin hyppii Australiassa?|Kenguru;Karhu;Lehmä;Hirvi|kangaroo;bear-face;cow;deer|V|Wombatin uloste on muodoltaan ____.|kuutio;spiraali;tähti;sydän
-Skotlanti|S|Mikä soitin on Skotlannissa kuuluisa?|Säkkipilli;Kantele;Banjo;Sitar||V|Skotlannin kansalliseläin on ____.|yksisarvinen;saukko;punahirvi;ylämaankarja
-Hedelmät|P|Minkä värinen kypsä banaani on?|Keltainen;Sininen;Punainen;Musta|#f2c230;#2f6fd0;#e2483d;#222222|V|Kasvitieteellisesti banaani on ____.|marja;palkokasvi;sitrushedelmä;pähkinä
-Eiffel-torni|S|Miksi kesällä on lämpimämpää kuin talvella?|Aurinko paistaa pidempään ja korkeammalta;Lumi sulaa;Linnut palaavat;Lomat alkavat||V|Eiffel-torni voi olla kesällä jopa noin ____ senttimetriä korkeampi kuin talvella.|15;2;40;70
-Ankeriaat|S|Mikä kala on pitkä ja liukas kuin käärme?|Ankerias;Ahven;Kampela;Lohi||I|Euroopan ankeriaat lisääntyvät ____.|Sargassomerellä;Itämerellä;Välimerellä;Mustallamerellä
-Eläinten historia|P|Mikä eläin sanoo kot kot?|Kana;Lehmä;Koira;Kissa|chicken;cow;sitting-dog;cat|I|Ranskan Falaisessa vietiin vuonna 1386 oikeuteen ja tuomittiin julkisesti ____.|sika;kissa;kukko;papukaija
-Norja|S|Mitä sotilaat tekevät paraatissa?|Marssivat;Uivat;Nukkuvat;Leipovat||V|Norjan kuninkaallinen kaarti on ylentänyt useaan kertaan kunniajäsenensä, joka on ____ nimeltä Sir Nils Olav.|pingviini;hirvi;poro;bernhardinkoira
-Kiinan muuri|P|Mistä muuri rakennetaan?|Kivistä;Vaahtokarkeista;Paperista;Jäätelöstä||V|Toisin kuin usein väitetään, Kiinan muuria ei erota paljaalla silmällä ____.|Kuusta;lentokoneesta;kuumailmapallosta;naapurikylästä
 Puhelimet|S|Millä lähetetään tekstiviesti?|Puhelimella;Kynällä;Postikortilla;Radiolla||V|Maailman ensimmäinen tekstiviesti lähetettiin vuonna 1992, ja se kuului: ____.|Merry Christmas;Hello world;Testi testi;Can you hear me
-Hunaja|P|Kuka tekee hunajaa?|Mehiläinen;Lehmä;Kana;Kala||I|Hunaja säilyy lähes ikuisesti: arkeologit ovat löytäneet yhä syömäkelpoista hunajaa ____.|egyptiläisistä haudoista;viikinkilaivan hylystä;Pompeijin raunioista;jäätikön sisältä
-Lehmät|P|Mitä lehmästä saadaan?|Maitoa;Munia;Villaa;Hunajaa||V|Tutkimusten mukaan lehmillä on usein ____, joista erossa ne stressaantuvat.|parhaat ystävät;lempilaulut;omat vakiopaikat;lempivärit
-Jääkarhut|S|Missä jääkarhu asuu?|Pohjoisen jäillä;Aavikolla;Viidakossa;Kaupungissa||V|Minkä värinen jääkarhun iho on turkin alla?|Musta;Vaaleanpunainen;Sininen;Läpinäkyvä
-Kahvi|P|Mitä kuningas pitää päässään?|Kruunua;Kypärää;Pipoa;Lippalakkia||I|Ruotsissa kahvi oli 1700-luvulla useaan otteeseen ____.|kielletty;verotonta;myynnissä vain apteekeissa;vain kuninkaan juoma
+Outoja lemmikkejä|P|Mikä näistä ei sovi kerrostaloon?|Norsu;Kissa;Kultakala;Hamsteri|elephant;cat;clownfish;mouse|V|Mitä eläintä taiteilija Salvador Dalí ulkoilutti Pariisissa?|Muurahaiskarhua;Krokotiilia;Kenguruja;Riikinkukkoa
+Oudot lait|S|Mitä kirjastossa ei saa tehdä?|Huutaa;Lukea;Istua;Kuiskata||V|Mitä Singaporessa kiellettiin myymästä vuonna 1992?|Purukumia;Sateenvarjoja;Ilmapalloja;Aurinkolaseja
+Varkaat|P|Kuka varastaa jäätelön kädestä torilla?|Lokki;Etana;Lehmä;Siili|seagull;snail;cow;hedgehog|V|Mikä maalaus varastettiin Louvresta vuonna 1911 yksinkertaisesti takin alla?|Mona Lisa;Huuto;Yövartio;Auringonkukat
+Kuka voittaisi?|S|Kumpi voittaisi juoksukisan: norsu vai aikuinen ihminen?|Norsu;Ihminen;Aina tasapeli;Kumpikaan ei osaa juosta||V|Mikä on Afrikan vaarallisimpia suuria eläimiä ihmiselle, vaikka se syö ruohoa?|Virtahepo;Kirahvi;Seepra;Gnu
+Naamiot|P|Kenellä on luonnostaan rosvon naamio?|Pesukarhulla;Possulla;Lehmällä;Kanilla||V|Mitä ruttolääkärien nokkanaamion nokassa pidettiin?|Yrttejä;Kolikoita;Vettä;Kynttilää
+Epäonnistujat|S|Kuka sanoi, ettei keisarilla ole vaatteita?|Lapsi;Koira;Kuningatar;Räätäli||V|Mikä oli Post-it-lapun liiman alkuperäinen ongelma?|Se ei tarttunut kunnolla;Se haisi;Se syttyi;Se värjäsi sormet
+Vahinkokeksinnöt|S|Mistä pillimehupurkkiin kuuluu juoda?|Pillillä;Haarukalla;Lapiolla;Korvalla||V|Mikä suli tutkijan taskussa, kun mikroaaltouuni keksittiin?|Suklaapatukka;Kynä;Kello;Purukumi
+Karkumatkat|P|Kuka karkasi sadussa uunista?|Piparkakkupoika;Porkkana;Leijona;Lumiukko||V|Mikä vankila tunnetaan vuoden 1962 paosta, jossa käytettiin paperimassapäitä?|Alcatraz;Sing Sing;Robbeninsaari;Bastilji
+Kummat kisat|S|Missä suomalaisessa kisassa vaimoa kannetaan?|Eukonkannossa;Saappaanheitossa;Hiihdossa;Sulkapallossa||V|Mikä palkinto eukonkannon voittajalle annetaan perinteisesti?|Vaimon painon verran olutta;Hevonen;Mökkiviikko;Kultainen saapas
+Kummat kisat 2|S|Mitä suolla pelataan Hyrynsalmella?|Jalkapalloa;Shakkia;Keilausta;Tennistä||I|Mitä Suomessa on heitetty kilpaa jo ennen kännyköitä?|Saapasta;Hellaa;Radiota;Porkkanaa
+Kuninkaan oikut|P|Kuka kulki sadussa ilman vaatteita, vaikka luuli olevansa hieno?|Keisari;Poliisi;Opettaja;Kokki||V|Mitä Ranskan kuningas Kaarle VI luuli olevansa tehty?|Lasista;Kullasta;Puusta;Juustosta
+Merirosvojen salat|S|Mitä merirosvon olkapäällä istuu tarinoissa?|Papukaija;Kana;Pöllö;Hamsteri|parrot-head;chicken;owl;mouse|V|Miksi merirosvo ehkä piti silmälappua, vaikka silmä oli terve?|Pimeänäön takia;Auringon takia;Flunssan takia;Se oli kruunu
+Viikinkihuhut|S|Mitä viikingeillä ei oikeasti ollut kypärässä?|Sarvia;Rautaa;Nahkaa;Nenäsuojaa||V|Mitä viikinki Harald Sinihammas antoi nykyajalle?|Nimen Bluetoothille;Hammastahnan;Legot;Lakritsin
+Rooman kummat|S|Mitä gladiaattorit tekivät?|Taistelivat areenalla;Leipoivat;Soittivat rumpuja;Rakensivat laivoja||V|Mille eläimelle Rooman keisari Caligulan kerrotaan suunnitelleen konsulin virkaa?|Hevoselleen;Kissalleen;Kotkalleen;Leijonalleen
+Kissojen valta|P|Mitä kissa tekee pöydällä olevalle lasille?|Pudottaa sen;Pesee sen;Täyttää sen;Piilottaa sen||V|Mitä muinaisessa Egyptissä palvottiin kissan hahmossa?|Bastetia;Anubista;Zeusta;Horusta
+Virallinen kissa|P|Mikä sanoo miau?|Kissa;Koira;Lehmä;Kana|cat;sitting-dog;cow;chicken|V|Mikä on Larry-kissan virallinen työ Britannian pääministerin talossa?|Päähiirestäjä;Ovimies;Tiedottaja;Puutarhuri
+Koiran elämää|S|Millä koira kertoo olevansa iloinen?|Hännällä;Kynsillä;Puhelimella;Nenäliinalla||V|Mitä koirat eivät erota yhtä hyvin kuin ihmiset?|Punaista ja vihreää;Hajuja;Ääniä;Kylmää ja kuumaa
+Rohkeat ruoat|S|Mitä näistä oikeasti syödään jossain päin maailmaa?|Sirkkoja;Lasia;Kiviä;Paperia||V|Mikä ruotsalainen herkku avataan mieluiten ulkona hajun takia?|Hapansilakka;Kaviaari;Mesijuusto;Kebabpizza
+Haisevat herkut|P|Mikä näistä haisee pahimmalta?|Vanhat sukat;Ruusu;Pulla;Mansikka|socks;rose;croissant;strawberry|V|Mikä hedelmä on kielletty monissa Aasian hotelleissa hajun takia?|Durian;Mango;Papaija;Ananas
+Islannin pöytä|S|Missä maassa on geysirejä?|Islannissa;Tanskassa;Virossa;Suomessa||V|Mikä käynytetty islantilainen erikoisuus haisee ammoniakille?|Hain liha;Lohi;Lampaanvilla;Leipä
+Väärin nimetty 2|S|Onko kultakala kultaa?|Ei, se on tavallinen kala;On, ihan kokonaan;Vain häntä;Vain silmät||V|Mistä maasta marsut ovat alun perin?|Etelä-Amerikasta;Marsista;Guineasta;Kiinasta
+Mustekalan temput|S|Mitä mustekala ruiskuttaa pakoon lähtiessään?|Mustetta;Ketsuppia;Maitoa;Vettä||V|Mikä Uudessa-Seelannissa akvaariosta viemäriä pitkin karannut Inky oli?|Mustekala;Krokotiili;Pingviini;Hylje
+Eläinten uni|S|Kuka nukkuu seisaaltaan?|Hevonen;Kissa;Etana;Karhu||V|Miten delfiini nukkuu?|Puolet aivoista kerrallaan;Pää alaspäin;Ei koskaan;Rannalla
+Hidas elämä|P|Kuka on hitain?|Etana;Gepardi;Hevonen;Koira|snail;tiger-head;horse-head;sitting-dog|V|Mitä laiskiaisen turkissa kasvaa?|Levää;Karpaloita;Kukkia;Purukumia
+Pelottavat ötökät|S|Mitä hyttynen haluaa sinusta?|Verta;Kynsiä;Hiuksia;Kyyneliä||V|Mikä naaras syö joskus puolisonsa päivälliseksi?|Rukoilijasirkka;Leppäkerttu;Perhonen;Muurahainen
+Kasvit iskevät takaisin|S|Mikä kasvi polttaa, jos siihen koskee?|Nokkonen;Voikukka;Apila;Ruoho||V|Mikä kasvi napsauttaa lehtensä kiinni kärpäsen ympärille?|Kärpäsloukku;Orkidea;Palmu;Nokkonen
+Avaruuden arki|S|Mitä lusikalle tapahtuu avaruusasemalla, jos sen päästää irti?|Se jää leijumaan;Se putoaa;Se sulaa;Se katoaa||V|Mitä ruokaa ei viedä avaruusasemalle murujen takia?|Tavallista leipää;Tortilloja;Keittoa;Pähkinöitä
+Avaruuden pyykit|S|Kuka on ollut avaruudessa?|Koira;Lehmä;Kirahvi;Virtahepo||V|Mitä avaruusaseman likaisille vaatteille tehdään?|Ne palavat ilmakehässä;Ne pestään suihkussa;Ne lähetetään Marsiin;Ne syödään
+Kuun roskat|S|Mitä ihmisiltä on yhä Kuussa?|Jalanjälkiä;Kaupunki;Uimahalli;Lehmä||V|Montako golfpalloa Alan Shepard löi Kuussa vuonna 1971?|Kaksi;Kymmenen;Viisikymmentä;Sata
+Planeettojen kamaluudet|S|Millä planeetalla sinä asut?|Maalla;Marsissa;Venuksella;Jupiterissa||V|Millä planeetalla vuorokausi on pidempi kuin vuosi?|Venuksella;Marsilla;Saturnuksella;Neptunuksella
+Ihmiskehon oudot|S|Miksi iho menee kananlihalle?|Kylmästä tai pelosta;Kanan syömisestä;Liiasta unesta;Laulamisesta||V|Mikä kehon osa ei saa verta vaan hapen suoraan ilmasta?|Sarveiskalvo;Korvalehti;Kieli;Nenänpää
+Kielen koukerot|S|Mikä suomen sana on sama takaperin?|Saippuakauppias;Lauantaipulla;Jääkaappi;Polkupyörä||V|Mitä ruotsin sana semester tarkoittaa?|Lomaa;Lukukautta;Viikkoa;Koetta
+Kielen ansat|S|Mitä tarkoittaa, kun joku nukkuu kuin tukki?|Hän nukkuu sikeästi;Hän on metsässä;Hän on märkä;Hän kelluu||V|Mitä viron sana hallitus tarkoittaa?|Hometta;Hallia;Kuningasta;Valtaa
+Sanonnat maailmalta|S|Mitä sanonnan mukaan sataa Englannissa?|Kissoja ja koiria;Lehmiä ja sikoja;Kenkiä;Kaloja||V|Mitä ruotsalaisen sanonnan mukaan ei ole jäällä, kun kaikki on kunnossa?|Lehmää;Poroa;Pappia;Autoa
+Eläinsanonnat|S|Mitä kissa vei, kun joku ei saa sanaa suustaan?|Kielen;Kengän;Kynän;Hatun||V|Mitä eläintä puolalainen käyttää sanonnassa: ei minun sirkukseni, eivät minun…?|Apinani;Karhuni;Kissani;Norsuni
+Nimien nolot|S|Mikä on Aku Ankan etunimi suomeksi?|Aku;Roope;Mikki;Hessu||V|Mikä oli Googlen ensimmäinen nimi?|BackRub;FindIt;Big Search;WebDog
+Hassut paikannimet|S|Mikä on oikea kunta Suomessa?|Ii;Oo;Uu;Yy||V|Mikä maailman lyhyistä paikannimistä on kylä Norjassa ja Ruotsissa?|Å;X;Q;Ö-Ö
+Huijarit 2|S|Mitä taikuri oikeasti käyttää?|Nopeita sormia ja harhautusta;Robottia;Avaruusvoimia;Peikkoja||V|Millä 1700-luvun shakkikone Turkki oikeasti toimi?|Sisällä oli ihminen;Höyryllä;Sähköllä;Kellokoneistolla
+Lyhyimmät sodat|S|Mitä tarkoittaa valkoinen lippu?|Antautumista;Maalia;Lounasta;Kilpailun alkua||V|Mitä lintuja vastaan Australia lähetti konekivääreitä 1932?|Emuja;Strutseja;Papukaijoja;Haikaroita
+Yllättäjät|S|Kumpi on sukua dinosauruksille?|Kana;Kissa;Hevonen;Lehmä|chicken;cat;horse-head;cow|V|Kumpi eli lähempänä meidän aikaamme kuin pyramidien rakentamista?|Kleopatra;Kheops;Tutankhamon;Nefertiti
+Aikajanan yllätykset|S|Kumpi keksittiin ensin?|Pyörä;Puhelin;Televisio;Auto||V|Kumpi on vanhempi: Oxfordin yliopisto vai atsteekkien valtakunta?|Oxfordin yliopisto;Atsteekkien valtakunta;Samana vuonna;Kumpaakaan ei ollut
+Vanha kauneus|S|Millä prinsessa huomaa, onko hän kaunis?|Peilillä;Lusikalla ämpärissä;Kivellä;Kaalilla||V|Mitä myrkyllistä käytettiin 1700-luvun valkoisessa kasvopuuterissa?|Lyijyä;Kuparia;Hiekkaa;Sokeria
+Vanhat vaatteet|S|Mitä haarniskan alla oli?|Ritari;Lohikäärme;Toinen linna;Peruna||V|Mitä korkokenkiä 1600-luvun hovissa käyttivät ylpeimmin?|Miehet;Lapset;Hevoset;Palvelijat
+Taiteen temput|S|Mitä puuttuu Mona Lisalta?|Kulmakarvat;Nenä;Suu;Kädet||V|Mitä Banksyn maalaukselle tapahtui heti, kun se oli myyty huutokaupassa 2018?|Se silppuuntui;Se katosi;Se syttyi;Se vaihtoi väriä
+Taidetta vai roskaa|S|Millä maalaaja maalaa?|Siveltimellä;Haarukalla;Imurilla;Hammastahnalla|paint-brush;fork-knife-spoon;vacuum-cleaner;toothbrush|V|Mikä teipattiin seinään ja myytiin taiteena 120 000 dollarilla 2019?|Banaani;Kenkä;Makkara;Kala
+Pelien roistot|S|Kuka vie prinsessan Super Mariossa?|Bowser;Luigi;Yoshi;Toad||V|Mikä oli Mario ennen kuin hän sai nimensä?|Jumpman;Pipeboy;Plumber Joe;Redhat
+Riitaisat pelit|S|Mitä Musta Maija -pelin häviäjälle jää käteen?|Musta Maija;Kruunu;Kakku;Avain||V|Mikä oli Monopoli-pelin edeltäjän alkuperäinen tarkoitus?|Näyttää monopolien haitat;Myydä taloja;Opettaa laskemaan;Mainostaa junia
+Suomalaisten tavat|S|Miksi suomalainen kurkistaa ovisilmästä ennen kuin lähtee?|Ettei naapuri ole käytävässä;Nähdäkseen sään;Laskeakseen portaat;Hyvästelläkseen oven||V|Montako metriä suomalainen jättää vitsin mukaan väliä bussipysäkillä?|Pari metriä;Kymmenen senttiä;Ei yhtään;Sata metriä
+Suomi maailman kärjessä|S|Mitä suomalaiset juovat ihan hirveästi?|Kahvia;Merivettä;Oliiviöljyä;Mustetta|coffee-cup;waves;olive;quill-ink|V|Missä lajissa Suomi järjestää MM-kisat, joissa ei ole soitinta?|Ilmakitarassa;Karaokessa;Joikaamisessa;Oopperassa
+Sauna-asiaa|S|Kuka suomalaisen tarinan mukaan asuu saunassa?|Saunatonttu;Hai;Zombi;Ritari||I|Mitä saunassa ei vanhan kansan mukaan saanut tehdä?|Riidellä tai mekastaa;Istua ylälauteella;Heittää löylyä;Olla hiljaa
+Vanhan kansan uskomukset|S|Mikä eläin ei saa juosta tien yli edestäsi uskomuksen mukaan?|Musta kissa;Valkoinen kana;Ruskea koira;Lammas||I|Mitä tapahtuu uskomuksen mukaan, jos rikkoo peilin?|Seitsemän vuoden epäonni;Tulee sade;Saa lahjan;Vieraita tulee
+Vanhan kansan uskomukset 2|S|Mitä neliapila tuo?|Onnea;Sadetta;Läksyjä;Etanoita||I|Mitä tarkoittaa, kun haarukka putoaa lattialle?|Vieraita tulee;Tulee riita naapurin kanssa;Lehmä karkaa;Kahvi loppuu
+Taiat|S|Mitä taikasauvalla tehdään?|Loihditaan;Sekoitetaan puuroa;Pestään hampaat;Mitataan kuume||I|Mistä kurkistettiin juhannusyönä, että näkisi tulevan puolison?|Kaivosta;Uunista;Avaimenreiästä;Saappaasta
+Ruokasodat|S|Mikä jakaa ihmiset kahtia pizzalla?|Ananas;Juusto;Tomaatti;Taikina|pineapple;cheese-wedge;tomato;bread-slice|V|Missä maassa Hawaii-pizza keksittiin?|Kanadassa;Hawaijilla;Italiassa;Saksassa
+Limsat|S|Mistä kuplat limsassa tulevat?|Hiilihaposta;Kaloista;Saippuasta;Tuulesta||V|Mitä juomaa keksittiin Saksassa sodan aikana, kun Coca-Colan siirappi loppui?|Fantaa;Pepsiä;Spriteä;Jaffaa
+Kahvin kiellot|S|Kuka ei saa vielä juoda kahvia?|Vauva;Mummo;Vaari;Naapuri|baby-face;rocking-chair;beard;house|V|Mitä kuningas Kustaa III:n kerrotaan yrittäneen todistaa vangeilla?|Että kahvi on vaarallista;Että suklaa on terveellistä;Että peruna on myrkkyä;Että tee parantaa
+Perunan maine|S|Mitä perunasta ei saa?|Maitoa;Muusia;Lastuja;Ranskalaisia||V|Miten Ranskan kansa kerrotaan huijatun pitämään perunasta?|Pelto vartioitiin kuin aarre;Perunat maalattiin;Kuningas maksoi syömisestä;Ne nimettiin omenoiksi
+Suklaan salat|S|Mitä suklaalle tapahtuu taskussa kesällä?|Se sulaa;Se kasvaa;Se jäätyy;Se katoaa muistista||V|Mitä atsteekit käyttivät rahana?|Kaakaopapuja;Papukaijoja;Tomaatteja;Suolaa
+Rahan kummat|S|Mitä säästöpossun sisällä on?|Kolikoita;Kinkkua;Maitoa;Leluja||V|Mitä Yapin saarella käytettiin rahana?|Valtavia kivikiekkoja;Kookospähkinöitä;Vuohia;Hain hampaita
+Kalliita kämmejä|S|Mikä näistä on kallein?|Lentokone;Polkupyörä;Kello;Auto|airplane;dutch-bike;watch;race-car|V|Minkä bändin Decca-levy-yhtiö torjui vuonna 1962?|The Beatlesin;ABBAn;Queenin;The Doorsin
+Hylätyt nerot|S|Mitä opettaja sanoo, kun vastaus on väärin?|Yritä uudelleen;Hurraa;Hyvää yötä;Mjäy||V|Kenen fantasiakirjan monta kustantajaa hylkäsi ennen maailmanmenestystä?|J. K. Rowlingin;Tove Janssonin;Mauri Kunnaksen;Astrid Lindgrenin
+Tekniikan kämmit|S|Mitä tehdään ensin, kun laite ei toimi?|Sammutetaan ja käynnistetään;Halataan;Kastellaan;Lauletaan||V|Mikä eläin löytyi tietokoneen sisältä vuonna 1947 ja päätyi lokikirjaan?|Yöperhonen;Hiiri;Hämähäkki;Lisko
+Netin alku|S|Mitä videoita netistä löytyy eniten nauramiseen?|Kissavideoita;Kivivideoita;Veroilmoituksia;Sääkarttoja||V|Missä ensimmäinen YouTube-video kuvattiin?|Eläintarhassa;Rannalla;Autotallissa;Koulussa
+Ensimmäiset|S|Mikä oli ensin, uni vai herätyskello?|Uni;Herätyskello;Molemmat maanantaina;Kahvi||V|Mitä myytiin eBayn edeltäjän ensimmäisessä kaupassa?|Rikkinäinen laserosoitin;Kissan juoma-astia;Vanha auto;Kahvikuppi
+Turhat ennätykset|S|Kuka on koulun hitain juoksija, jos kilpailijoina ovat etana ja gepardi?|Etana;Gepardi;Opettaja;Tasapeli||V|Mikä juomayhtiö alkoi julkaista Guinnessin ennätysten kirjaa?|Olutpanimo;Limsatehdas;Maitobaari;Teehuone
+Olympiamokat|S|Mitä voittaja tekee palkintopallilla?|Hymyilee;Nukkuu;Pesee ikkunat;Piiloutuu||V|Mikä oli kerran olympialaji?|Köydenveto;Piilonen;Tikanheitto;Kinkunsyönti
+Olympiamokat 2|S|Montako jalkaa on hevosella, joka hyppää esteen yli?|4;2;6;8||V|Mistä vuosina 1912–1948 sai olympiamitalin urheilun lisäksi?|Taiteesta;Kokkaamisesta;Shakista;Laulamisesta puussa
+Jalkapallon draamat|S|Mitä maalivahti saa käyttää, mutta muut eivät?|Käsiään;Mailaa;Autoa;Verkkoa||V|Kenen jumalan käsi teki maalin vuoden 1986 MM-kisoissa?|Diego Maradonan;Pelén;Zinedine Zidanen;Gary Linekerin
+Jääkiekon draamat|S|Mihin jääkiekkoilija istutetaan, kun hän tekee tuhmuuksia?|Jäähyaitioon;Vaihtopenkin alle;Bussiin;Kattoon||V|Minkä syöttötempun Mikael Granlund teki maaliksi MM-kisoissa 2011?|Ilmaveivin;Voltin;Kuperkeikan;Läpsyn
+Pahat sadut|S|Mistä noidan talo oli tehty Hannun ja Kertun sadussa?|Piparkakusta;Tiilestä;Jäästä;Juustosta|gingerbread-man;brick-wall;ice-cube;cheese-wedge|V|Mitä Tuhkimon sisarpuolet leikkaavat Grimmin versiossa, jotta kenkä mahtuisi?|Jalkaansa;Kengän kärjen;Hiuksensa;Helmansa
+Pahat sadut 2|S|Kuka oli mummon vaatteissa Punahilkassa?|Susi;Karhu;Metsästäjä;Kettu|wolf-head;bear-head;bow-arrow;fox|V|Kuka herätti Prinsessa Ruususen tutuimmassa sadussa?|Prinssi;Herätyskello;Kukko;Äitipuoli
+Muumien pimeä puoli|S|Kuka jäädyttää maan, jolla istuu?|Mörkö;Nipsu;Niiskuneiti;Muumimamma||V|Mitkä muumihahmot kerääntyvät ukonilmalla ja saavat sähköiskuja kosketettaessa?|Hattivatit;Hemulit;Vilijonkat;Mymmelit
+Zombitietoa|S|Miten zombi kävelee elokuvissa?|Kädet ojossa ja hitaasti;Pyörällä;Kuperkeikkaa;Hiihtäen||V|Mikä saa muurahaisen käyttäytymään kuin zombi?|Loissieni;Täysikuu;Kahvi;Magneetti
+Vampyyritietoa|S|Mitä vampyyri inhoaa?|Valkosipulia;Tomaattia;Kurkkua;Riisiä|garlic;tomato;pickle;bowl-of-rice|V|Missä maassa Transilvania on?|Romaniassa;Unkarissa;Itävallassa;Bulgariassa
+Hirviöitä|S|Missä järvessä Nessie-hirviö muka asuu?|Loch Nessissä;Saimaassa;Päijänteessä;Kylpyammeessa||V|Mitä kuuluisin kuva Nessiestä vuodelta 1934 oikeasti esitti?|Leikkisukellusvenettä;Norsua;Joutsenta;Tukkia
+Avaruusolennot|S|Mitä avaruusolento sanoo elokuvassa: E.T. soittaa…?|Kotiin;Kouluun;Pizzeriaan;Mummolle||V|Mitä Roswellista löytynyt lentävä lautanen armeijan mukaan oli?|Tarkkailupallo;Lentokone;Satelliitti;Piirakkavuoka
+Salaisuudet|S|Mitä sanotaan, kun salaisuus lipsahtaa?|Hups;Hurraa;Hyvää huomenta;Kiitos||V|Minkä juoman resepti on lukittu Atlantassa holviin?|Coca-Colan;Guinnessin;Red Bullin;Jaffan
+Vakoojan työkalut|S|Mihin vakooja piiloutuu näytelmässä?|Verhon taakse;Kakkuun;Kattilaan;Televisioon||V|Mitä CIA yritti 1960-luvulla kouluttaa vakoilijaksi mikrofonin kanssa?|Kissaa;Lehmää;Papukaijaa;Kultakalaa
+Eläimet töissä|S|Mikä eläin auttaa poliisia?|Koira;Kana;Etana;Kultakala|sitting-dog;chicken;snail;clownfish|V|Mitä isot pussirotat on koulutettu haistamaan Kambodžassa?|Miinoja;Tryffeleitä;Timantteja;Vesivuotoja
+Eläimet töissä 2|S|Kuka vahti ennen pihaa kovalla äänellä?|Koira;Kissa;Kani;Etana||V|Mitkä linnut tarun mukaan pelastivat Rooman kaakatuksellaan?|Hanhet;Kotkat;Varikset;Kanat
+Eläimet oikeudessa|S|Kuka päättää oikeudessa?|Tuomari;Kokki;Klovni;Kapteeni||V|Mitä keskiajalla saatettiin haastaa oikeuteen ihmisten lisäksi?|Eläimiä;Pilviä;Taloja;Tähtiä
+Uudenvuoden tavat|S|Mitä luvataan uutenavuotena ja unohdetaan tammikuussa?|Uudenvuodenlupaus;Läksyt;Nimi;Osoite||V|Montako viinirypälettä espanjalaiset syövät keskiyöllä uutenavuotena?|Kaksitoista;Kolme;Sata;Yhden
+Uudenvuoden tavat 2|S|Mihin aikaan uusivuosi alkaa?|Keskiyöllä;Aamupalalla;Koulun jälkeen;Kahvitauolla||V|Mitä tanskalaiset rikkovat ystäviensä ovia vasten uutenavuotena?|Lautasia;Ikkunoita;Kananmunia;Tuoleja
+Kuka keksi tämänkin?|S|Mitä pyörätuolilla, rullaluistimilla ja autolla on yhteistä?|Pyörät;Moottori;Siivet;Hattu||V|Mikä keksittiin yli 40 vuotta purkin jälkeen, vaikka sitä olisi tarvittu heti?|Purkinavaaja;Kansi;Etiketti;Hylly
+Kuka keksi tämänkin 2|S|Mitä tarvitset, jos sataa?|Sateenvarjon;Aurinkolasit;Sukset;Uimapatjan|umbrella;sunglasses;skis;air-balloon|V|Mitä tulitikkuja aikaisemmin keksittiin?|Sytytin;Jääkaappi;Hehkulamppu;Leivänpaahdin
+Tahattomat nerot|S|Kuka huusi: keksin sen! kylvyssä?|Arkhimedes;Batman;Mozart;Nalle Puh||V|Mikä syntyi, kun poika unohti limsansa ja tikun pakkaseen vuonna 1905?|Mehujää;Tikkari;Jäätelötuutti;Jäähile
+Numerot huijaavat|S|Kumpi on enemmän: tusina munia vai kymmenen munaa?|Tusina;Kymmenen;Yhtä paljon;Riippuu kanasta||V|Montako ihmistä huoneessa pitää olla, että kahdella on todennäköisesti sama syntymäpäivä?|23;183;366;100
+Hain maine|S|Kumpaa ihmisen kannattaa varoa kotona enemmän?|Liukasta kylpyhuonetta;Haita;Lohikäärmettä;Leijonaa||V|Montako luuta hailla on?|Ei yhtään;206;52;1000
+Eläinten supervoimat|S|Kuka pystyy kävelemään katossa?|Kärpänen;Kana;Koira;Siili||V|Mikä mikroskooppinen eläin selviää jopa avaruuden tyhjiössä?|Karhukainen;Torakka;Rotta;Etana
+Huijarit|S|Kenen nenä kasvaa, kun hän valehtelee?|Pinokkion;Peter Panin;Punahilkan;Nalle Puhin||V|Millä huijari Ponzin nimi on jäänyt kieleen?|Pyramidihuijauksesta;Korttitempusta;Pizzasta;Peruukista
+Tekosyyt|S|Kuka söi läksyt vanhassa tekosyyssä?|Koira;Opettaja;Mummo;Hai|sitting-dog;teacher;rocking-chair;shark-jaws|V|Kuka nukkui pommiin kesken legendaarisen kilpailun, kun kilpikonna voitti?|Jänis;Kettu;Hiiri;Karhu
+Suurin ja kaunein|S|Mikä näistä on oikeasti suurin?|Sinivalas;Norsu;Hirvi;T. rex|sperm-whale;elephant;deer;dinosaur-rex|V|Minkä kokoinen sinivalaan sydän on suunnilleen?|Golfauton;Jalkapallon;Bussin;Kahvikupin
+Kadonneet|S|Mikä katoaa aina pyykkikoneeseen?|Toinen sukka;Koko kone;Naapuri;Ovi||V|Mitä Lontoon metron löytötavaroista on oikeasti löytynyt?|Tekohampaita;Elävä norsu;Kokonainen talo;Kuninkaan kruunu
+Nimien nolot 2|S|Mikä näistä on oikea paikannimi Suomessa?|Äteritsiputeritsipuolilautatsijänkä;Pikku-Marsinkylä;Nakkivuori-Jokilaakso;Voivoivoila||V|Minkä nimiseen norjalaiseen kylään turistit matkustavat ottamaan kuvan asemakyltistä?|Hell;Ice;Oops;Troll
+Leffamokat|S|Kuka jäi vahingossa jouluna yksin kotiin elokuvassa?|Kevin;Shrek;Nalle Puh;Harry Potter||V|Millä pieni poika houkuttelee E.T.:n esiin elokuvassa?|Karkeilla;Juustolla;Porkkanalla;Radiolla
+Hovin elämää|S|Kuka nauratti kuningasta?|Narri;Kokki;Seppä;Vartija||V|Mikä hovin muoti alkoi, kun kuninkaan tukka harveni 1600-luvulla?|Peruukit;Silinterit;Huivit;Kypärät
+Ämpärisota ja muut|S|Mitä tarvitaan lumisotaan?|Lumipalloja;Kananmunia;Tomaatteja;Haarniska||V|Mikä kapine jäi muistoksi kahden italialaisen kaupungin sodasta vuonna 1325?|Ämpäri;Lusikka;Hattu;Luuta
+Sanat, jotka pettävät|S|Mitä keittiössä vatkain vatkaa?|Kermaa;Lattiaa;Kissaa;Uutisia||V|Mitä espanjan sana embarazada tarkoittaa, vaikka se kuulostaa nololta?|Raskaana;Nolostunut;Hukassa;Myöhässä
+Turhat vempaimet|S|Mitä sateenvarjolla tehdään?|Pysytään kuivana;Keitetään puuroa;Soitetaan mummolle;Kalastetaan||V|Mitä lemmikkiä yhdysvaltalaiset ostivat yli miljoona kappaletta vuonna 1975?|Kiveä laatikossa;Muovista kanaa;Paristokissaa;Kuivattua kalaa
+Kuuluisat viimeiset|S|Kuka jää piilosessa viimeiseksi?|Paras piiloutuja;Etsijä;Kukaan ei koskaan;Se, joka huutaa||V|Mikä kisa jäi kesken 54 vuodeksi, kunnes japanilainen palasi juoksemaan sen loppuun?|Olympiamaraton;Tour de France;Vasaloppet;Finlandia-hiihto
+Hitaat ennätykset|S|Kumpi on hitaampi, etana vai kilpikonna?|Etana;Kilpikonna;Täsmälleen yhtä hitaat;Kumpikin lentää||V|Mitä australialaisessa kokeessa on odotettu tippuvaksi vuodesta 1927?|Pikeä;Hunajaa;Lyijyä;Karamellia
+Varo, puree|S|Kumpi puree, jos sitä kiusaa?|Käärme;Tyyny;Omena;Sateenkaari|snake;bed;shiny-apple;rainbow-star|V|Mikä maa kieltää marsun pitämisen yksin, koska se käy yksinäiseksi?|Sveitsi;Ruotsi;Peru;Kanada
+Kotitaikoja|S|Mitä tapahtuu, jos jätät jään lämpimään?|Se sulaa;Se kasvaa;Se lentää;Se muuttuu maidoksi||V|Miksi sipuli itkettää?|Siitä vapautuu ärsyttävää kaasua;Se on liian kylmä;Se on surullinen;Siinä on pippuria
+Rohkeat temput|S|Mitä nuorallatanssija kävelee pitkin?|Köyttä;Kaidetta;Jokea;Kattilaa||V|Minkä kahden tornin välissä Philippe Petit käveli köydellä vuonna 1974?|World Trade Centerin;Petronas-tornien;Tower Bridgen;Kölnin tuomiokirkon
+Pilailijat|S|Mitä huudetaan aprillipäivänä huijatulle?|Aprillia, syö silliä;Hyvää joulua;Pulla uunissa;Kiitos ja anteeksi||V|Mitä BBC väitti aprillipilassaan 1957 kasvavan puissa?|Spagettia;Juustoa;Setelirahaa;Sardiineja
 `;
 
 /** kuva Nimi; viisi harhaa */
@@ -775,413 +799,388 @@ bow-tie Rusetti;butterfly Perhonen;tie Solmio;spiral-lollipop Karkki;sunglasses 
 
 /** kuvat | aihe */
 export const PIIRRA_RIVIT = `
-lion comb|Leijona kampaa harjaansa
-penguin hot-surface|Pingviini saunassa
-snake socks|Käärme ostaa sukkia
-octopus drum|Mustekala soittaa rumpuja
-cow rocket|Lehmä lentää Kuuhun
-owl sunglasses|Pöllö rannalla
-hedgehog balloons|Siili ilmapallokaupassa
-turtle checkered-flag|Kilpikonna kilpa-ajossa
-dragon-head candle-light|Lohikäärme puhaltaa kynttilät
-monkey steering-wheel|Apina ajaa bussia
-elephant teapot|Norsu teekutsuilla
-shark-jaws toothbrush|Hai pesee hampaita
-vintage-robot flower-pot|Robotti kastelee kukkia
-ghost bathtub|Kummitus kylvyssä
-pig crown|Possu kuninkaana
-horse-head piano-keys|Hevonen soittaa pianoa
-frog umbrella|Sammakko sateessa
-bear-head ice-cream-cone|Karhu jäätelöjonossa
-rabbit boxing-glove|Jänis nyrkkeilee
-chicken photo-camera|Kana ottaa selfien
-snail scooter|Etana skootterilla
-wolf-head socks|Susi neuloo villasukkaa
-camel skis|Kameli hiihtää
-potato bed|Peruna nukkuu päiväunia
-banana run|Banaani lenkillä
-spider-alt balloons|Hämähäkin syntymäpäivät
-sperm-whale bathtub|Valas liian pienessä ammeessa
-duck sunglasses|Ankka elokuvatähtenä
-raven key|Korppi hukkasi avaimet
-squirrel shopping-cart|Orava kaupassa
-goat stairs-cake|Vuohi syö hääkakun
-pizza-slice surf-board|Pizza surffaa
-carrot boxing-glove|Vihainen porkkana
-snowman sun|Lumiukko ja liian kuuma päivä
-pencil run|Kynä karkaa koulusta
-moon sleepy|Kuu ei saa unta
-sun sunglasses|Aurinko lomalla
-cactus balloons|Kaktus ilmapallokaupassa
-tooth key|Hammas lukitsi itsensä ulos
-dinosaur-rex skateboard|Dinosaurus skeittaa
-double-fish umbrella|Kala pelkää vettä
-tiger-head socks|Tiikeri raitasukissa
-panda cooking-pot|Panda kokkaa
-mouse weight-lifting-up|Hiiri nostaa painoja
 elevator cow|Lehmä jumissa hississä
 clown sleepy|Väsynyt klovni
 baby-face steering-wheel|Vauva ajaa rekkaa
-bee broom|Mehiläinen siivoaa
 sheep comb|Lammas kampaajalla
 donut flashlight|Donitsi pimeässä
 vintage-robot heart-organ|Rakastunut robotti
 ant weight|Muurahainen kantaa pianoa
-swan ice-skate|Joutsen luistelee
 kangaroo backpack|Kengurulla on liikaa tavaraa
 crab scissors|Rapu parturina
-*deer rocket|Poro raketin kyydissä
-*snowman present|Lumiukko avaa lahjan
 *penguin santa-hat|Pingviini joulupukin apulaisena
 *pine-tree run|Karannut joulukuusi
-cat microphone|Kissa laulaa karaokea
-penguin ice-cream-cone|Pingviini myy jäätelöä
-bear-head camping-tent|Karhu retkeilee teltassa
 elephant ballerina-shoes|Norsu balettitunnilla
-frog crown|Sammakkoprinssi
 shark-jaws sunglasses|Hai lomamatkalla
-pig pool-dive|Possu hyppää uima-altaaseen
-sheep jumping-rope|Lammas hyppää narua
 hedgehog pillow|Siili etsii tyynyä
-horse-head dutch-bike|Hevonen polkee pyörää
 octopus boots|Mustekala kenkäkaupassa
-monkey phone|Apina puhuu puhelimessa
 lion socks|Leijona ja kutittavat sukat
 snail rocket|Etana avaruusraketissa
-owl alarm-clock|Pöllö nukkui pommiin
 mouse cheese-wedge|Hiiri asuu juustossa
 fox chicken|Kettu ja kana parhaina kavereina
-duck drum|Ankka rumpalina
-tiger-head broom|Tiikeri lakaisee lattiaa
 crab soccer-ball|Rapu maalivahtina
-dinosaur-rex teapot|Dinosaurus juo teetä
 dragon-head ice-cube|Lohikäärme palelee
 croc-jaws tooth|Krokotiilin irtohammas
-kangaroo soccer-ball|Kenguru pelaa jalkapalloa
 swan mirror-mirror|Joutsen ihailee itseään peilistä
 turtle parachute|Kilpikonna hyppää laskuvarjolla
-goat mountaintop|Vuohi vuoren huipulla
-camel ice-cream-cone|Kameli syö jäätelöä
-panda tv|Panda katsoo televisiota
 gorilla baby-face|Gorilla hoitaa vauvaa
 bat flashlight|Lepakko pelkää pimeää
-bee coffee-cup|Mehiläinen kahvilla
-ant elephant|Muurahainen ja norsu kaveruksina
 spider-alt socks|Hämähäkki pukee sukkia
-flamingo boots|Flamingon kumisaappaat
 rooster alarm-clock|Kukko unohti herättää
-sperm-whale umbrella|Valas sateenvarjon alla
 rabbit magic-hat|Jänis ei mahdu taikahattuun
 wolf-head sheep|Susi lampaan puvussa
 cow violin|Lehmä soittaa viulua
 snake winter-hat|Käärmeellä on pipo
-vintage-robot umbrella|Robotti sateessa
-ghost mirror-mirror|Kummitus peilin edessä
 clown dutch-bike|Klovni pienellä pyörällä
-moon night-sleep|Kuu menee nukkumaan
 sun snowing|Aurinko palelee
-cactus hand|Kaktus haluaa halata
-carrot skis|Porkkana hiihtää
 banana monkey|Banaani pakenee apinaa
-strawberry crown|Mansikka kuninkaallisena
-broccoli weight-lifting-up|Parsakaali kuntosalilla
 tomato race-car|Tomaatti kilpa-ajajana
 cookie bathtub|Keksi ui maidossa
 donut car-wheel|Auton renkaina donitsit
 cheese-wedge moon|Kuu on tehty juustosta
 potato sofa|Peruna makaa sohvalla
-mushroom umbrella|Sieni sateessa
-pencil sleepy|Väsynyt kynä koulussa
 socks feathered-wing|Lentävä sukka
-boots run|Karkaavat saappaat
 tv popcorn|Televisio syö popcornia
-house feathered-wing|Lentävä talo
 bus swimfins|Bussi uimassa
 farm-tractor bathtub|Traktori kylvyssä
-steam-locomotive sleepy|Väsynyt juna
-castle sand-castle|Linna hiekkalaatikolla
 volcano ice-cream-cone|Tulivuori purkaa jäätelöä
 rocket banana|Banaaniraketti
-baby-face weight|Maailman vahvin vauva
-guitar run|Karkaava kitara
 tooth toothbrush|Hammas harjaa itseään
-alarm-clock sleepy|Herätyskello nukkuu
 mouse elephant|Hiiri kantaa norsua
-unicorn surf-board|Yksisarvinen surffaa
-sheep t-shirt|Lammas villapaidassa
-*santa-hat scooter|Joulupukki skootterilla
 *cookie run|Karannut piparkakku
 *deer sunglasses|Poro etelänmatkalla
 *snowman sofa|Lumiukko mummon sohvalla
-cow moon|Lehmä hyppää kuun yli
-cat piano-keys|Kissa soittaa pianoa
 sitting-dog bathtub|Koira ei halua kylpyyn
-fox sunglasses|Viileä kettu
-owl book-pile|Pöllö kirjastossa
-pig skis|Possu laskettelee
-horse-head sofa|Hevonen sohvalla
 duck umbrella|Ankka ei halua kastua
 deer bandana|Kirahvin pitkä kaulahuivi
 elephant mouse|Norsu pelkää hiirtä
-bear-head honey-jar|Karhu löysi hunajan
-rabbit carrot|Jäniksen valtava porkkana
-squirrel acorn|Orava piilottaa pähkinän
-penguin surf-board|Pingviini surffaa
-frog crown|Sammakko kuninkaana
-snail race-car|Etana kilpa-autossa
 octopus juggler|Mustekala jongleeraa
-crab trumpet|Rapu soittaa trumpettia
-shark-jaws stairs-cake|Hain syntymäpäivät
-sperm-whale bathtub|Valas kylpyammeessa
-dolphin beach-ball|Delfiini pomputtaa palloa
-bee sunflower|Mehiläinen kukkakaupassa
-ladybug umbrella|Leppäkerttu sateessa
-spider-alt guitar|Hämähäkki soittaa kitaraa
-butterfly balloons|Perhonen ilmapallojen kanssa
-dragon-head stairs-cake|Lohikäärme sytyttää kynttilät
-unicorn rainbow-star|Yksisarvinen sateenkaarella
-ghost broom|Kummitus siivoaa
-vintage-robot sitting-dog|Robottikoira
-alien-stare ufo|Avaruusolento eksyi
 rocket pizza-slice|Pizzalähetti avaruudessa
-moon sunglasses|Kuu aurinkolaseissa
-sun umbrella|Aurinko pitää sadetta
-fluffy-cloud bathtub|Pilvi ottaa suihkun
 snowman hot-surface|Lumiukko saunassa
 pine-tree sunglasses|Kuusi lomalla
-cactus balloons|Kaktus ja ilmapallot
-mushroom house|Sienitalo
 shiny-apple earth-worm|Omenassa asuu mato
 banana canoe|Banaanivene
-carrot rocket|Porkkanaraketti
-potato crown|Perunakuningas
-big-egg wooden-chair|Muna istuu tuolilla
-cheese-wedge mouse|Juustotalo hiirelle
-pizza-slice surf-board|Pizza aallokossa
-donut car-wheel|Donitsiauto
 ice-cream-cone run|Juokseva jäätelö
-cupcake crown|Kuppikakku kruunupäinen
 hamburger stairs-cake|Liian korkea hampurilainen
-teapot sailboat|Teepannulaiva
-bed rocket|Lentävä sänky
 sofa canoe|Sohva soutuveneenä
-umbrella flower-hat|Sateenvarjohattu
-socks puppet|Sukkanukke
-running-shoe house|Kenkätalo
-boots sunflower|Kumisaappaat kukkaruukkuna
-open-book feathered-wing|Lentävä kirja
-pencil quill-ink|Kynämiekka
-desk-lamp djinn|Henki pullosta
-key castle|Linnan iso avain
 alarm-clock run|Kello juoksee
-tv dinosaur-rex|Dinosaurus televisiossa
 phone banana|Banaanipuhelin
 unicycle elephant|Norsu yksipyöräisellä
-farm-tractor rainbow-star|Sateenkaaritraktori
 steam-locomotive stairs-cake|Kakkujuna
 bus sheep|Lammasbussi
 helicopter cow|Lehmä helikopterissa
 submarine double-fish|Sukellusvene kalakoulussa
-castle fluffy-cloud|Pilvilinna
 lighthouse cat|Kissa majakanvartijana
-igloo penguin|Pingviinin iglu
-camping-tent bear-head|Karhu telttaretkellä
-campfire marshmallows|Vaahtokarkkinuotio
 snowboard sitting-dog|Koira lumilaudalla
-kite sperm-whale|Valasleija
-balloons house|Ilmapallotalo
 vintage-robot chef-toque|Robottikokki
 beard skateboard|Vaari skeittaa
 baby-face crown|Vauvakuningas
-pirate-hat parrot-head|Merirosvon papukaija
 witch-flight vacuum-cleaner|Noita imurin kyydissä
 mounted-knight snail|Ritari etanan selässä
 ninja-head banana|Banaaniniinja
-mummy-head tied-scroll|Muumio vessapaperista
 viking-head canoe|Viikinki kanootissa
 clown bathtub|Klovni kylvyssä
-space-suit flag-objective|Lippu Kuussa
-cowboy-boot horse-head|Lännenratsastaja
 mermaid surf-board|Merenneito surffaa
-fairy toothbrush|Keiju pesee hampaita
-giant mouse|Jättiläinen ja hiiri
-king sandwich|Kuninkaan eväät
-queen-crown unicycle|Kuningatar pyöräilee
 teacher dinosaur-rex|Dinosaurus opettajana
 doctor-face bear-face|Nalle lääkärissä
 chef-toque noodles|Spagettivuori
-ladder cat|Kissa puussa
 police-car duck|Ankkapoliisi
-farmer chicken|Kanatila
-watering-can carrot|Jättiporkkana kasvimaalla
-palette rainbow-star|Taiteilija maalaa sateenkaarta
-microphone microphone|Laulava pöllö
-drum octopus|Mustekalarumpali
 ballerina-shoes pig|Tanssiva virtahepo
-scuba-mask open-treasure-chest|Sukeltaja löytää aarteen
-mountain-climbing snowman|Lumiukko kiipeää vuorelle
 skier penguin|Pingviini hyppää mäkeä
 pool-dive duck|Ankka uimakoulussa
 soccer-ball elephant|Norsu maalivahtina
-tennis-racket cat|Kissa pelaa tennistä
-golf-flag mole|Myyrä golfreiässä
-bowling-pin sheep|Lammaskeilailu
-boxing-glove kangaroo|Kenguru ja nyrkkeilysäkki
 jumping-rope earth-worm|Mato hyppää narua
 bouncing-spring elephant|Norsu trampoliinilla
 kid-slide deer|Kirahvi liukumäessä
-tree-swing monkey|Apina keinuu
-sand-castle crab|Rapu hiekkalaatikolla
-snow-bottle village|Lumisadepallo
-umbrella sun|Rantapäivä
-beach-ball walrus-head|Hylje ja pallo
 sunglasses shark-jaws|Hai aurinkorasvalla
-ice-cube penguin|Pingviini jääpalojen keskellä
 hot-surface deer|Hirvi saunassa
-waves swan|Joutsenlampi
-forest owl|Yöllinen metsä
-night-sky moon|Kuu nukkuu
-polar-star falling-star|Tähdenlento
-comet-spark sitting-dog|Komeettakoira
-ringed-planet ring|Planeetan rengas
-rocket cat|Kissa raketissa
 alien-stare cow|Avaruusolento lypsää lehmää
-volcano marshmallows|Tulivuori paahtaa vaahtokarkin
-dinosaur-egg big-egg|Dinosauruksen muna kuoriutuu
-fossil sitting-dog|Koira kaivaa luun
-treasure-map pirate-hat|Aarrekartta
-island palm-tree|Autio saari
-ship-wreck octopus|Mustekala hylyssä
-submarine submarine|Keltainen sukellusvene
-steam-locomotive mountains|Juna vuoren läpi
 bridge troll|Peikko sillan alla
-castle dragon-head|Lohikäärme vartioi linnaa
 tiara frog|Prinsessa suutelee sammakkoa
 wolf-head flower-hat|Susi mummon yöpaidassa
-pig brick-wall|Tiilitalo
-bear-face bear-head|Kolme puurokulhoa
-djinn djinn|Taikalampun henki
-broom witch-flight|Noita lentää kuun ohi
 pumpkin pumpkin|Kurpitsavaunut
-*deer skis|Porot ja reki
 *gingerbread-man gas-stove|Piparkakkuukko karkaa uunista
-*present mountains|Lahjavuori kuusen alla
-*pointy-hat claw-hammer|Tonttu pajassa
-bear-face bathtub|Karhu kylpyammeessa
-snail rocket|Etana avaruudessa
-elephant umbrella|Norsu sateenvarjon alla
-penguin ice-cream-cone|Pingviini syö jäätelöä
-owl open-book|Pöllö lukee kirjaa
-sitting-dog skateboard|Koira rullalaudalla
-fox guitar|Kettu soittaa kitaraa
-cow surf-board|Lehmä surffaa
-monkey dutch-bike|Apina polkupyörällä
-duck umbrella|Ankka sateessa
-lion stairs-cake|Leijonan synttärit
-rabbit magic-hat|Jänis taikurin hatussa
-turtle race-car|Kilpikonna kilpa-autossa
-octopus cooking-pot|Mustekala kokkaa
-deer bandana|Poro kaulahuivissa
-croc-jaws toothbrush|Krokotiili pesee hampaita
-hedgehog balloons|Siili ja ilmapallot
-sperm-whale submarine|Valas ja sukellusvene
-dinosaur-rex stairs-cake|Dinosauruksen syntymäpäivä
-snowman sunglasses|Lumiukko aurinkolaseissa
-ghost sleeping-bag|Kummitus makuupussissa
-pirate-hat parrot-head|Merirosvo ja papukaija
-witch-flight broom|Noita lentää luudalla
-king sandwich|Kuningas syö voileipää
-mermaid island|Merenneito saarella
-space-suit moon|Astronautti Kuussa
-*santa-hat deer|Tonttu ja poro
-viking-head sailboat|Viikinki purjehtii
-ufo cow|Ufo vie lehmän
-alien-stare hamburger|Avaruusolento syö hampurilaista
-unicorn rainbow-star|Yksisarvinen ja sateenkaari
-treehouse ladder|Puumaja
-sand-castle crab|Rapu hiekkalinnassa
-snowman campfire|Lumiukko nuotiolla
-igloo penguin|Pingviini iglussa
-volcano hot-dog|Makkaranpaisto tulivuorella
-beard rocking-chair|Pappa keinutuolissa
-camping-tent raining|Teltta sateessa
-fishing-pole boots|Kalastaja saa saappaan
-kite tree-branch|Leija jäi puuhun
-bee honey-jar|Mehiläinen ja hunajapurkki
-spider-alt bathtub|Hämähäkki kylpyammeessa
-mouse cheese-wedge|Hiiri löytää juuston
-squirrel acorn|Orava piilottaa tammenterhon
 cat yarn|Kissa ja lankakerä
-elephant skateboard|Norsu skeittaa
-snail race-car|Etana ajaa kilpa-autoa
-bear-face honey-jar|Karhu löytää hunajapurkin
-frog crown|Sammakko kruunataan kuninkaaksi
-owl spectacles|Pöllö lukee silmälasit päässä
-dinosaur-rex cake-slice|Dinosauruksen syntymäpäivät
-octopus umbrella|Mustekala ja neljä sateenvarjoa
-pig bathtub|Possu kylpyammeessa
+volcano hot-dog|Makkaranpaisto tulivuorella
+fishing-pole boots|Kalastaja saa saappaan
 monkey banana-peel|Apina liukastuu banaaninkuoreen
-ghost vacuum-cleaner|Kummitus imuroi
-rabbit magic-hat|Jänis hyppää hatusta
-dragon-head hot-dog|Lohikäärme paistaa makkaraa
-polar-bear ice-skate|Jääkarhu luistelee
-horse-head roller-skate|Hevonen rullaluistimilla
-shark-jaws full-pizza|Hai syö pizzaa
-vintage-robot broom|Robotti lakaisee lattiaa
-alien-stare farm-tractor|Avaruusolento ajaa traktoria
-sheep yarn|Lammas neuloo villasukkia
-tiger-head skis|Tiikeri hiihtää
+ufo cow|Ufo vie lehmän
 turtle rocket|Kilpikonna rakettireppu selässä
-kangaroo backpack|Kenguru kantaa reppua
-mouse cheese-wedge|Hiiri jättimäisen juuston päällä
-bee guitar|Mehiläinen soittaa kitaraa
-crab scissors|Rapu leikkaa hiuksia
-penguin snowboard|Pingviini lumilautailee
-owl night-sky|Pöllö katsoo tähtiä
-sitting-dog mailbox|Koira odottaa postia
-giant teapot|Jättiläinen juo teetä
-witch-flight vacuum-cleaner|Noita lentää imurilla
-mounted-knight dutch-bike|Ritari polkupyörällä
-*cat santa-hat|Kissa tonttulakissa
-*gingerbread-man skis|Piparkakkuukko hiihtää
+treasure-map pirate-hat|Aarrekartta
+island palm-tree|Autio saari
+ladder cat|Kissa puussa
+djinn djinn|Taikalampun henki
+kite tree-branch|Leija jäi puuhun
+cow surf-board|Lehmä surffaa
+camel skis|Kameli hiihtää
+pizza-slice surf-board|Pizza surffaa
+carrot boxing-glove|Vihainen porkkana
+snowman sun|Lumiukko ja liian kuuma päivä
+pencil run|Kynä karkaa koulusta
+moon sleepy|Kuu ei saa unta
+tooth key|Hammas lukitsi itsensä ulos
+double-fish umbrella|Kala pelkää vettä
+potato bed|Peruna nukkuu päiväunia
+sperm-whale bathtub|Valas liian pienessä ammeessa
+raven key|Korppi hukkasi avaimet
+goat stairs-cake|Vuohi syö hääkakun
+money-stack|Mummo ryöstää pankin rollaattorilla
+cat|Kissa erottaa isännän töistä
+shark-jaws|Hai myöhästyy bussista
+vampire-dracula|Vampyyri hammaslääkärissä
+dragon-head|Lohikäärme polttaa vahingossa kakun
+horse-head|Hevonen ratsastaa ihmisellä
+duck|Ankka pidättää poliisin
+seagull|Lokki ryöstää jäätelökioskin
+cow|Lehmät äänestävät maanviljelijän ulos
+sheep|Lammas leikkaa kampaajan hiukset
+goat|Vuohi söi morsiamen hunnun
+bear-head|Karhu varasti teltan ja nukkuu siinä
+hedgehog|Siili ilmapallotehtaan johtajana
+elephant|Norsu piiloutuu lampun taakse
+snail|Etana saa ylinopeussakon
+octopus|Mustekala häviää kivi, paperi, sakset
+sitting-dog|Koira vie isäntää remmissä
+penguin|Pingviini tilaa kylmää keittoa
+pig|Possu syö ravintolassa kasvisruokaa
+wolf-head|Susi pyytää mummolta anteeksi
+ghost|Kummitus pelästyy omaa pyykkiään
+mummy-head|Muumio jäi kiinni oveen ja purkautuu
+skeleton|Luuranko odottaa jonossa liian kauan
+werewolf|Ihmissusi kampaamossa täysikuun aikaan
+witch-flight|Noita saa parkkisakon luudasta
+wizard-face|Velho muutti itsensä nakiksi
+djinn|Lampunhenki soittaa asiakaspalveluun
+giant|Jättiläinen istuu vahingossa kylän päälle
+queen-crown|Kuningatar voittaa mutapainin
+mounted-knight|Ritari taistelee pesukonetta vastaan
+viking-head|Viikinki aurinkorasvassa hotellilla
+pirate-hat|Merirosvo joutuu toimistotöihin
+ninja-head|Ninja kompastuu omaan jalkaansa
+astronaut-helmet|Astronautti unohti avaimet Kuuhun
+alien-stare|Avaruusolennot kaappaavat väärän mummon
+ufo|Ufo saa parkkisakon torilla
+vintage-robot|Robotti itkee sipulia pilkkoessaan
+clown|Klovni kiusaantuu omista kengistään
+teacher|Opettaja jää kiinni lunttaamisesta
+doctor-face|Lääkäri pelkää piikkejä
+police-badge|Poliisi juoksee donitsin perässä
+fire-extinguisher|Palomies sytyttää kakun liekinheittimellä
+chef-toque|Kokki piiloutuu nälkäisiltä asiakkailta
+baby-face|Vauva johtaa kokousta
+baby-face|Vauva laittaa isän jäähylle
+beard|Vaari jäi jumiin liukumäkeen
+beard|Vaari voittaa breikkikisan
+rocking-chair|Mummo ajaa moottorikelkkaa korkokengissä
+mirror-mirror|Peilikuva kieltäytyy yhteistyöstä
+toaster|Leivänpaahdin hyökkää aamiaisella
+washing-machine|Pesukone syö isän housut jalasta
+vacuum-cleaner|Imuri karkasi matto suussa
+fridge|Jääkaappi vartioi viimeistä kakkupalaa
+sofa|Sohva nieli serkun
+alarm-clock|Herätyskello juoksee vihaista miestä karkuun
+elevator|Neljä painijaa ja viulisti hississä
+bathtub|Kylpyamme lähtee merelle isä kyydissä
+toothbrush|Hammasharja näkee painajaista
+socks|Sukkapari riitelee kuivaustelineellä
+umbrella|Sateenvarjo nostaa tädin ilmaan
+smartphone|Mies kävelee järveen puhelinta katsoen
+tv|Televisio katsoo perhettä ja nauraa
+full-pizza|Pizza jakaa itsensä epäreilusti
+banana|Banaani liukastuu ihmiseen
+carrot|Porkkana ottaa lumiukolta nenän takaisin
+potato|Peruna salilla ennen ranskalaisia
+broccoli|Parsakaali jahtaa lapsia
+fried-eggs|Muna pelästyy paistinpannua
+hot-dog|Nakkisämpylä pakenee koiraa
+ice-cream-cone|Jäätelö rantalomalla, huono idea
+cheese-wedge|Hiiret kantavat juustoa kultatuolissa
+garlic|Valkosipuli yrittää saada ystäviä
+cake-slice|Kakusta hyppää väärä ihminen
+bee|Mehiläinen on allerginen kukille
+spider-alt|Hämähäkki kiljuu nähdessään ihmisen
+ant|Muurahaiset varastavat piknikin ja mummon
+snake|Käärme solmussa jumppatunnilla
+deer|Kirahvi matalassa saunassa
+crab|Rapu yrittää kävellä suoraan
+turtle|Kilpikonna myöhästyy omilta synttäreiltään
+sloth|Laiskiainen palotarkastajana
+flamingo|Flamingo horjahtaa ryhmäkuvassa
+ostrich|Strutsi pää väärässä reiässä
+rooster|Kukko nukkui pommiin, koko kylä myöhässä
+owl|Pöllö saa sakon metelöinnistä
+bat|Lepakko nukkuu hotellissa oikein päin
+rabbit|Kani vetää taikurin hatusta
+squirrel|Orava unohti, mihin piilotti auton
+mole|Myyrä nousee golfkentälle väärään aikaan
+beaver|Majava söi laiturin sinun altasi
+walrus-head|Mursu partaveitsen kanssa
+polar-bear|Jääkarhu osti villapaidan alennuksesta
+gorilla|Gorilla balettikengissä, kukaan ei naura
+lion|Leijona on kasvissyöjä mutta ei kerro
+tiger-head|Tiikeri piiloutuu seeprojen sekaan
+wolf-howl|Susi ulvoo karaokessa
+bull|Härkä posliinikaupan kassalla
+donkey|Aasi kieltäytyy, ja koko kylä odottaa
+parrot-head|Papukaija paljastaa salaisuuden vieraille
+vulture|Korppikotka odottaa pizzalähettiä
+chicken|Kana munii neliskanttisen munan
+swan|Joutsen tappelee polkuveneen kanssa
+double-fish|Kala onkii ihmistä
+fishing-pole|Kalastaja sai saaliiksi vaimonsa hatun
+sperm-whale|Valas jäi jumiin uimahallin putkeen
+mermaid|Merenneito ostaa kenkiä
+submarine|Sukellusveneessä on auki ikkuna
+sinking-ship|Kapteeni unohti laivan laituriin
+airplane|Lentäjä kysyy matkustajilta tietä
+helicopter|Helikopteri kampaa kaikkien tukat pystyyn
+bus|Bussikuski jäi itse pysäkille
+steam-locomotive|Juna väistää mummoa eikä toisinpäin
+farm-tractor|Traktori drive-in-kaistalla
+race-car|Kilpa-ajaja jumissa liikennevaloissa
+tow-truck|Hinausauto hinaa hinausautoa
+hand-truck|Kolme miestä ja piano portaissa
+ladder|Mies maalasi itsensä kattoon
+hand-saw|Mies sahaa oksaa, jolla istuu
+claw-hammer|Vasara osui peukaloon, koko talo hyppää
+paint-roller|Koira maalattiin vahingossa siniseksi
+screwdriver|Tuoli koottiin väärin ja nyt se kävelee
+treehouse|Puumajassa asuu nyt pomo
+camping-tent|Teltta pystytettiin karhun päälle
+campfire|Nuotio, johon satoi vain yhden pilven verran
+canoe|Kanootti, jossa kumpikin meloo eri suuntaan
+igloo|Iglussa liian kova sauna
+snowman|Lumiukko kilpajuoksussa kevättä vastaan
+snowing|Mummo voittaa lumisodan yksin
+skis|Hiihtäjä halaa puuta vauhdissa
+sun|Aurinko polttaa itse itsensä
+moon|Kuu pyytää hiljaisuutta kello kaksi
+fluffy-cloud|Pilvi sataa vain yhden miehen päälle
+lightning-arc|Salama osuu uuteen kampaukseen
+tornado|Tornado siivosi lastenhuoneen
+volcano|Tulivuori yskäisee pahimmalla hetkellä
+desert|Mies ryömii aavikolla jäätelöauton perässä
+island|Autiolla saarella on jono
+treasure-map|Aarrekartta vie omalle takapihalle
+open-treasure-chest|Aarrearkussa on lappu: olin täällä ensin
+castle|Linnan vallihaudassa vesijumppa
+throne-king|Valtaistuimella istuu kana
+crown|Kruunu jäi korviin kiinni
+catapult|Katapultti lähettää postia
+cannon|Ihmistykki tähtäsi väärään telttaan
+magic-hat|Taikuri kadotti oman vatsansa
+drama-masks|Näytelmässä puu unohti vuorosanansa
+microphone|Rokkitähti kiittää väärää kaupunkia
+violin|Viulisti sahaa viulun kahtia
+grand-piano|Piano putoaa, soittaja soittaa yhä
+drum-kit|Rumpali kirjaston hiljaisessa salissa
+ballerina-shoes|Balettitanssija ja banaaninkuori
+boxing-glove|Nyrkkeilijät halaavat liian pitkään
+soccer-ball|Maalivahti nukahti riippumattoon maalissa
+goal-keeper|Maalissa on norsu, eikä kukaan valita
+weight-lifting-up|Painonnostaja ei saa hillopurkkia auki
+golf-flag|Golfpallo putosi vaarin kahviin
+podium-winner|Voittaja jäi ainoana maaliin saamatta mitalia
+juggler|Jonglööri heitti liian monta kissaa
+unicycle|Yksipyöräinen kuljettaa muuttokuormaa
+parachute|Laskuvarjohyppääjä laskeutuu häihin
+ring|Sulhanen pudottaa sormuksen kakkuun
+stairs-cake|Hääkakku kaatuu hidastettuna
+photo-camera|Ryhmäkuva, jossa kaikki räpäyttivät
+envelope|Postinkantaja ja kolme vihaista hanhea
+sherlock-holmes|Etsivä etsii suurennuslasiaan
+handcuffs|Varas jäi kiinni omaan ansaansa
+prisoner|Vanki kaivoi tunnelin vartijan olohuoneeseen
+spy|Vakooja valepartoineen lastenjuhlissa
+hidden|Mies piiloutui verhon taakse, kengät näkyvät
+time-bomb|Pommiryhmä purkaa munakelloa
+unlit-bomb|Roisto painoi väärää nappia
+bunker|Salainen tukikohta, jossa on ovikello
+matryoshka-dolls|Isoäidin sisällä on pienempi isoäiti
+dinosaur-rex|T. rex yrittää taputtaa käsiään
+dinosaur-rex|Dinosaurus löytää väärän vuosisadan
+triceratops-head|Dinosaurus parturissa sarvien kanssa
+dinosaur-egg|Muna kuoriutui, ja sisällä oli setä
+moai|Kivipatsas saa hihityskohtauksen
+stone-bust|Patsas karkaa jalustaltaan kahville
+stone-sphere|Mies pakenee jättimäistä lihapullaa
+egyptian-pyramids|Pyramidi rakennettiin väärinpäin
+greek-temple|Temppelin pylväs lähti lounaalle
+factory|Tehdas, joka valmistaa pelkkiä vasempia kenkiä
+cactus|Kaktus haluaa halata, kukaan ei halua
+flower-pot|Kukka kastelee mummoa
+sunflower|Auringonkukka kääntyi väärän miehen puoleen
+tree-branch|Puu halaa halaajaa liian lujaa
+pumpkin|Kurpitsa pukeutui ihmiseksi
+mushroom|Sieni juoksee sienestäjää karkuun
+well|Kaivosta kuuluu: varattu
+exit-door|Mies vetää ovea, jossa lukee TYÖNNÄ
+elevator|Hissi vie aina naapurin olohuoneeseen
+bed|Sängyn alla hirviö pyytää hiljaisuutta
+haunting|Kummitustalo myydään, kummitus esittelee
+sleepy|Uneliain vartija ikinä
+sleeping-bag|Makuupussikisa ylämäkeen
+bathtub|Kolme lehmää samassa kylpyammeessa
+scales|Hiiri ja norsu keinulaudalla
+tree-swing|Pomo jäi vauvakeinuun jumiin
+kid-slide|Koko hallitus liukumäessä
+carousel|Karusellihevonen karkasi kesken kyydin
+popcorn|Popcornkone täytti koko elokuvateatterin
+film-projector|Hirviö itkee rakkauselokuvassa
+gingerbread-man|Piparkakku-ukko söi leipurin
+marshmallows|Vaahtokarkit pakenevat nuotiota
+honey-jar|Karhu jäi pää edellä hunajapurkkiin
+milk-carton|Lehmä juo kahvinsa mustana
+coffee-cup|Kahvikuppi, joka huutaa: herätys
+teapot|Teekutsut, joista tuli ruokasota
+ketchup|Ketsuppipullo räjähti hääpukuun
+noodles|Spagetti solmi syöjän kengät yhteen
+chili-pepper|Mies söi chilin ja syöksyy avaruuteen
+pineapple|Ananas eksyi pizzan päälle ja häpeää
+backpack|Koululainen repun sisällä, reppu selässä
+book-pile|Kirjastonhoitaja huutaa: hiljaa
+calculator|Laskin ei suostu laskemaan enää
+pencil|Kynä piirtää viikset johtajalle
+world|Maapallo vei itse itsensä lomalle
+rocket|Raketti lähti ilman ketään
+satellite|Satelliitti kuvaa vain yhtä kissaa
+space-suit|Astronautti yrittää niistää nenänsä kypärässä
+comet-spark|Komeetta myöhästyi maailmanlopusta
+*santa-hat|Joulupukki jäi jumiin savupiippuun
+*deer|Poro ajaa rekeä, Pukki vetää
+*pine-tree|Joulukuusi pakenee perhettä
+*present|Paketti avaa lapsen
+*pointy-hat|Tonttu lahjoo toista tonttua piparilla
+*gingerbread-man|Piparkakkutalo saa homeongelman
+monkey|Apina leikkii lääkäriä ja lääkäri pelkää
+troll|Peikko perii tietullia liian isolta autolta
+baby-face|Vauva kiipeää pilvenpiirtäjään
+watermelon|Vesimeloni pyörii alamäkeen torin läpi
+deer|Kirahvi kurkistaa ylimmän kerroksen ikkunasta
+*snowman|Lumiukko joutui joulusaunaan
+*santa-hat|Joulupukki väärässä talossa keskellä kesää
 `;
 
 export const SUTKAUS_RIVIT = `
 Mitä dinosaurus sanoisi hammaslääkärille?
 Huonoin aihe synttärijuhlille
-Mitä löytyy robotin eväsrasiasta?
-Uusi koulun oppiaine, jota kukaan ei halua
 Mitä karhu ajattelee, kun se herää talviunilta?
 Huonoin paikka piilosille
-Mitä jääkaappi sanoisi, jos se osaisi puhua?
 Hassuin syy myöhästyä koulusta tai töistä
 Mikä oikeasti asuu sängyn alla?
-Outo maku, jota jäätelökioskilla ei vielä ole
 Mitä avaruusolento kysyisi ensimmäisenä?
 Huonoin neuvo, jonka voi antaa
-Mitä kuuluu lohikäärmeen aamurutiineihin?
-Nimi kirjalle, jota kukaan ei osta
 Mitä hevonen tekisi kännykällä?
 Maailman surkein supervoima
-Mitä vessapaperi ajattelee elämästään?
-Uusi tapa tervehtiä naapuria
-Mitä kuninkaan taskusta löytyy?
 Huonoin lause aloittaa puhe häissä
-Mitä peruna haluaa isona olla?
 Asia, jota ei koskaan pitäisi heittää mummolan ikkunasta
 Miksi kana oikeasti ylitti tien?
 Mitä hyttynen kirjoittaisi päiväkirjaansa?
-Uusi sääntö, jonka lapset keksisivät eduskuntaan
-Mitä löysit sohvatyynyjen välistä?
-Huonoin mahdollinen pizzatäyte
 Mitä koira kertoo muille koirille meistä?
 Salasana, jolla pääsee salaseuraan
-Mitä patsas tekee yöllä, kun kukaan ei katso?
 Maailman turhin museo
 Mitä taikuri sanoo, kun temppu menee pieleen?
 Mitä et halua kuulla lentokoneen kapteenilta?
-Nimi uudelle planeetalle
-Mitä viemärissä asuva krokotiili syö aamiaiseksi?
 Huonoin mainoslause kahvilalle
 Miksi lehmät oikeasti tuijottavat?
 Mitä löytyy merirosvon pesukoneesta?
@@ -1189,357 +1188,333 @@ Outo harrastus, josta tulee ensi vuoden villitys
 Mitä hammaskeiju tekee kaikilla hampailla?
 Huonoin hetki alkaa laulaa
 Mitä kummitus kirjoittaisi mökin vieraskirjaan?
-Uusi nimi maanantaille
 Mitä pingviini pyytää hotellin vastaanotosta?
 Asia, jonka vaari väittää keksineensä
 Mitä lumiukko tekee kesällä?
 Huonoin elokuvan nimi ikinä
-Mitä tapahtuu, jos painat punaista nappia?
 *Mitä tontut tekevät tammikuussa?
 *Huonoin joululaulun nimi
 *Mitä porot juttelevat matkalla?
 *Mitä löytyy joulukalenterin 25. luukusta?
-Mitä kummitus tekee vapaapäivänään?
-Huonoin nimi ravintolalle
-Mitä sanoisi puhuva vessanpönttö?
-Uusi karkkimaku, jota kukaan ei uskalla maistaa
-Mihin jättiläinen käyttää meidän autoa?
 Miksi opettaja kutsuttiin rehtorin puhutteluun?
-Mitä kana kirjoittaisi lomakorttiin?
 Huonoin aika soittaa trumpettia
-Mitä merirosvo toivoo syntymäpäivälahjaksi?
 Uusi liikennemerkki: mistä se varoittaa?
-Mitä tapahtuu suljetun jääkaapin sisällä?
 Huonoin syy herättää koko perhe
-Mitä apina tekisi ensimmäisenä työpäivänään?
 Maailman lyhin kauhutarina
-Mitä hammasharja sanoisi illan päätteeksi?
 Miltä maailman oudoin hajuvesi tuoksuu?
 Mitä etana huutaa, kun sillä on kiire?
 Asia, jota ei saa sanoa kampaajalle
-Mitä salaseura tekee meidän kellarissa?
-Huonoin paikka torkahtaa
-Mitä siili toivoo tähdenlennolta?
 Uusi ominaisuus, joka puhelimesta vielä puuttuu
-Mitä vaari tekisi, jos hänestä tulisi supersankari?
-Huonoin asia, jonka voi unohtaa kotiin
-Mitä lohikäärmeen hammaslääkäri sanoo?
 Vuoden turhin uutinen
 Mitä tyyny kuulee joka yö?
 Huonoin mahdollinen opas viidakkoretkelle
 Mitä mummi vastaisi, jos avaruusolento soittaisi ovikelloa?
-Uusi ennätys, jonka meidän perhe voisi tehdä
 Mitä sanoisit karhulle, joka istuu sohvallasi?
 Hissin kolmas nappi: mihin se vie?
-Mitä leijona pyytää kampaajalta?
 Huonoin harrastus kerrostalossa
 Mitä koulun ruokajonossa ei koskaan kuulla?
-Maailman laiskimman supersankarin nimi
-Mitä löytyi vanhasta aarrearkusta?
 Uusi sana, joka tarkoittaa makaronin putoamista lattialle
 Mitä pesukone laulaa, kun kukaan ei kuule?
 Huonoin paikka avata sateenvarjo
-Mitä dinosaurukset sanoivat viimeiseksi?
 Outo löytö mummon käsilaukusta
-Mitä robotti tekee, kun sillä on tylsää?
 Huonoin mahdollinen joukkueen nimi
-Miksi sammakko nauroi?
 Mitä et halua löytää keitostasi?
 Lause, joka pelastaa tylsät juhlat
-Mitä kultakala muistaa eilisestä?
 Huonoin idea kesämökillä
-Mitä pilvet juttelevat keskenään?
-Asia, jota naapurin koira osaa paremmin kuin me
 Uusi huvipuistolaite, johon kukaan ei jonota
-Mitä tapahtuu, jos syöt kymmenen pullaa peräkkäin?
 Huonoin viesti pullopostissa
-Mitä peikko tekee hammastahnalla?
-Maailman hankalin tapa tehdä voileipä
 Mitä kello ajattelee maanantaiaamuna?
-Nimi elokuvalle, jonka pääosassa on peruna
 Mitä hiiri kertoo kissasta kavereilleen?
-Uusi sääntö, joka tekisi jalkapallosta hauskempaa
-Mitä kummaa löytyi koulun katolta?
 Huonoin mahdollinen salainen agentti
-Mitä puu ajattelee, kun sitä halataan?
 Miten saat torakan lähtemään kohteliaasti?
-*Mitä kuusi sanoo, kun se tuodaan sisälle?
 *Huonoin paikka piilottaa joululahja
 *Mitä Joulupukki tekee juhannuksena?
-*Uusi joululaatikko, jota kukaan ei syö
 Mitä kissa kirjoittaisi ruokapalautteeseen?
 Huonoin mahdollinen nimi veneelle
 Mitä jäätelö pelkää eniten?
-Mikä on robotin lempiruoka?
-Mitä tapahtuu, jos sanot taikasanan väärin?
-Hassuin asia, jonka voi löytää uima-altaasta
-Mitä tonttu tekee kesälomalla?
 Uusi olympialaji mummoille
-Mitä peikko pakkaa matkalaukkuunsa?
 Huonoin asia sanoa ensimmäisenä päivänä uudessa työssä
-Mitä tuuli kuiskaa puille?
-Mitä hai syö syntymäpäivänään?
 Huonoin hetki aivastaa
-Mitä kummitus ostaa kaupasta?
 Uusi sana kutiaville sukille
 Mitä kaukosäädin tekee, kun se katoaa?
-Maailman tylsin supersankari
-*Mitä lumiukko toivoo joululahjaksi?
-Mitä tapahtui, kun leijona meni kouluun?
-Huonoin mahdollinen piilopaikka aarteelle
-Mitä kenkä sanoo sukalle?
-Uusi tapa sanoa hyvää huomenta
 Mitä papukaija oppi mummolta?
-Mitä löytyy kuun takapuolelta?
 Huonoin mahdollinen synttärilahja opettajalle
-Mitä pingviini haluaisi kokeilla kerran elämässään?
 Mitä vaarin taskusta löytyy aina?
-Maailman huonoin ruokaresepti
-Mitä lehmät tekevät yöllä?
 Mitä sanotaan, kun hissi pysähtyy kerrosten väliin?
 Uusi peli, jota pelataan sukilla
-Mitä tapahtuu, jos maistat sadun taikaomenaa?
-Huonoin mahdollinen kotieläin kerrostaloon
-Mitä haamut tekevät saunassa?
 Mitä naapurin kissa ajattelee meistä?
-Mitä tekisit, jos olisit päivän ajan pyykkikone?
 Huonoin lause, jolla aloittaa satu
-Mitä etana sanoo, kun se ohittaa kilpikonnan?
-Mitä keksii robotti, joka on keksijä?
-Uusi lempinimi Kuulle
-Mitä tapahtuu, kun painat hissin kaikkia nappeja?
-Huonoin vaate hiihtoretkelle
-Mitä pöllö kysyy aina?
-Mitä merenneito tekisi, jos saisi jalat päiväksi?
 Mitä juusto sanoo valokuvassa?
-Uusi tapa matkustaa kouluun
-Mitä kuu ajattelee, kun aurinko nousee?
-Mitä dinosaurus tekisi supermarketissa?
 Huonoin paikka pitää kesäjuhlat
-Mitä hampurilainen pelkää?
-Mitä lohikäärme laittaa leivän päälle?
-Keksi laji, jossa tarvitaan pallo, kolme kanaa ja trampoliini
 Mitä vauva oikeasti sanoo itkiessään?
-Huonoin mahdollinen nimi pizzeriaksi
-Mitä maanantai tekee viikonloppuna?
 Mitä postinkantaja ei uskalla jakaa?
-Mitä tapahtuu, jos joku keksii kuplivan maidon?
 Huonoin ennustus horoskoopissa
-Mitä supersankari tekee, kun ei tarvitse pelastaa ketään?
 Mitä tapahtui sukalle, joka katosi pesukoneeseen?
 Uusi sääntö kotiin, jonka keksisi lemmikki
-Mitä kirahvi sanoo hississä?
-Mitä tapahtuu, kun lumiukko muuttaa Afrikkaan?
 *Huonoin mahdollinen lahja Joulupukille
 Mitä merirosvo sanoo, kun hän eksyy kauppakeskukseen?
-Mitä kuuluu muurahaisen aamuun?
 Maailman hassuin käyntikortti
-Mitä nalle tekee, kun lapset ovat koulussa?
-Mitä hevonen pyytää kampaajalta?
-Uusi laulu, jota kukaan ei halua kuulla
-Mitä jääkarhu tekee helteellä?
 Huonoin syy olla tulematta juhliin
 Mitä kärpänen ajattelee ikkunasta?
-Mitä vuoristorata kirjoittaa päiväkirjaansa?
 Mitä sinä myisit kioskissa Kuussa?
-Uusi nimi kurahousuille
-Mitä tapahtui, kun avasit vanhan kirjan?
 Huonoin harrastus kirjastossa
-Mitä lammas laskee, kun ei saa unta?
-Mitä löytyy ninjan reppusta?
-Mitä vessanpönttö toivoo syntymäpäivälahjaksi?
-Uusi juhlapäivä, jota kaikki odottavat
-Mitä mustekala tekee kahdeksalla kädellään?
-Huonoin paikka avata jäätelökioski
-Mitä peruna sanoo uunissa?
-Mitä kissa tekee, kun omistajat lähtevät lomalle?
 Huonoin neuvo uudelle pyöräilijälle
-Mitä on maailman pienimmässä museossa?
-Uusi ammatti, jota ei vielä ole
 Mitä avaruusolento luulee saunasta?
-Mitä kuuluu, kun televisio puhuu itsekseen?
-Huonoin ruoka hääpäivänä
 Mitä kana sanoo, kun se löytää kultamunan?
-Mitä pyykkipoika tekee vapaa-ajallaan?
-Maailman pisin jono: mitä siellä jonotetaan?
-Mitä possu toivoo saunaan?
-Uusi nimi pullalle
-Mitä tapahtuu, kun koira oppii puhumaan?
-Huonoin asia, jonka voi pudottaa järveen
-Mitä hämähäkki kutoo verkkoonsa?
-Mitä keittiön vaaka ajattelee jouluna?
 Mitä lempilelusi sanoisi sinulle?
-Huonoin mahdollinen talon väri
-Mitä kotka näkee ylhäältä?
-Mitä tapahtuu, jos kaikki puhuvat vain laulaen?
 Uusi keksintö laiskoille
-Mitä nukkumatti tekee aamulla?
-Mitä löytyy lohikäärmeen tavaravarastosta?
-Huonoin nimi hevoselle
-Mitä uuni sanoo pullalle?
-Mitä ankka sanoo, kun se oppii hiihtämään?
-Mitä vaari keksi nuorena?
 Maailman lyhin uutinen
-Mitä kana näkee unessa?
-Huonoin mahdollinen joululaulu
-Mitä tapahtuu metsässä, kun kaikki nukkuvat?
-Uusi nimi auringolle
-Mitä karhu kirjoittaa kauppalistaan?
-Mitä kummitus sanoo, kun se pelästyy?
 Huonoin asu häihin
-Mitä löytyy mummon kellarista?
-Mitä kuuluu jänikselle, kun se myöhästyy?
-Uusi urheilulaji saunassa
-Mitä kenguru pitää taskussaan?
-*Mitä porot puuhaavat joulun jälkeen?
-*Mitä tontut syövät aamupalaksi?
 *Huonoin paikka piilottaa joulukinkku
 *Mitä joulukuusi ajattelee tammikuussa?
-Mitä tapahtuu, kun kaikki lelut heräävät yöllä?
-Huonoin mahdollinen nimi kissalle
 Mitä vaari sanoo tietokoneelle?
-Mitä löytyy lumiukon taskusta?
 Keksi nimi sammakon ravintolalle
-Mistä hiekkalaatikon ämpäri haaveilee?
-Mitä tapahtuu, kun koira saa puhelimen?
-Huonoin mahdollinen nimi ravintolalle Kuussa
-Mitä vaari tekisi, jos hän olisi robotti?
-Mitä löytyy maailman sotkuisimmasta laatikosta?
-Mitä lohikäärme ostaa apteekista?
-Uusi nimi suklaalevylle, jota ei kukaan halua
-Mitä kummitus pyytää joululahjaksi?
-Mitä kaukosäädin näkee sohvan alla?
-Mitä tapahtuu, jos pingviini lähtee lomalle Afrikkaan?
-Huonoin mahdollinen jäätelön nimi
-Mitä peikot leikkivät?
-Mitä possu kirjoittaa päiväkirjaansa?
-Mitä hiiri sanoo, kun se löytää juustovuoren?
-Uusi taito, jonka haluaisit robotille opettaa
-Mitä tapahtuu, jos kaikki kengät katoavat yhtä aikaa?
 Mitä sinä myisit kirpputorilla avaruusolennoille?
-Huonoin nimi koululle
-Mitä jänis näkee unessaan?
-Mitä kirahvi syö aamupalaksi?
-Mitä lumiukko kertoo lapsilleen?
-Mitä tapahtuu, jos kissa saa supervoiman?
-Uusi sääntö jalkapalloon
 Mitä mummo tekee, kun kukaan ei katso?
 Mitä löytyy merirosvon jääkaapista?
-Mitä kenguru pakkaa pussiinsa lomalle?
-Mitä tapahtuu, kun kana munii kultamunan kaupassa?
 Huonoin hetki soittaa ovikelloa
-Mitä vuohi tekee kirjastossa?
-Mitä jättiläinen kirjoittaa ostoslistaan?
-Uusi juoma, jota myydään vain sateella
 Mitä tapahtuu, jos puhut lehmälle englantia?
-Mitä tonttu tekee, kun se eksyy?
-Mitä löytyy maailman suurimmasta sukasta?
-Mitä etana tekee lomalla?
-Mitä hevonen ajattelee, kun se katsoo televisiota?
-Huonoin mahdollinen koriste kakkuun
-Mitä tapahtuu, kun pöllö menee aamuvuoroon?
-Uusi nimi metsälle
-Mitä hammasharja haaveilee?
-Mitä tapahtuu, kun lattia muuttuu laavaksi?
-Mitä lohikäärme laulaa suihkussa?
 Huonoin mahdollinen kotitehtävä
 Mitä ankka sanoo lääkärissä?
 Mitä vaarin vanha auto kertoisi, jos osaisi puhua?
-Uusi keksintö, joka ratkaisee sotkuisen huoneen
-Mitä tapahtuu, jos kaikki sanat vaihtuvat lauluksi?
-Mitä nalle tekee yöllä?
-Mitä susi sanoo, kun se on kohtelias?
-Huonoin paikka säilyttää jäätelöä
-Mitä robotti haluaa olla isona?
-Mitä löytyy kuun kellarista?
-Mitä tapahtuu, jos puut alkavat kävellä?
-Uusi nimi juhannukselle
-Mitä mustekala tekee kahdeksalla sukalla?
 Mitä kissa sanoisi omistajalleen, jos se saisi sanoa yhden lauseen?
 Huonoin asia sanoa hääpuheessa
-Mitä lammas laulaa?
-Mitä tapahtuu, jos sataa karkkia?
-Mitä pyykkikori ajattelee?
-Mitä prinsessa tekee arkipäivänä?
-*Mitä Joulupukin porot tekevät kesällä?
-*Mitä tonttu laittaa omaan joulusukkaansa?
-*Mitä pingviini toivoisi joululahjaksi?
 Uusi talviolympialaji, jota kukaan ei vielä harrasta
-Mitä hiiri kirjoittaa päiväkirjaansa?
 Mitä lehmät juttelevat keskenään laitumella?
 Mitä sanoisit, jos tapaisit dinosauruksen bussipysäkillä?
-Uusi jäätelömaku, jota kukaan ei osta
-Mitä kirahvi pelkää?
-Huonoin asia, jonka voi pakata retkelle
 Maailman tylsin supervoima
-Mitä merirosvo pitää taskussaan?
 Huonoin paikka nukkua yönsä
-Uusi sääntö kouluun, jota kaikki rakastaisivat
-Huonoin lahja opettajalle
-Mitä lohikäärme syö aamupalaksi?
-Nimi uudelle karkille
 Huonoin asia sanoa uimahallissa
 Uusi laji, jota kesämökillä kilpaillaan
-Mitä mummon kissa tekee, kun kukaan ei katso?
-Mitä hevonen tilaa kahvilasta?
 Huonoin asia, jonka voi löytää taskustaan
 Mitä vanha sohva kertoisi, jos osaisi puhua?
 Mitä sanoisit, jos lehmä tulisi koulun ovelle?
-Mitä apina tekee kirjastossa?
-Mitä peikko pitää aarteenaan?
-Nimi uudelle tanssille
 Mitä vauva ajattelisi aikuisista, jos osaisi puhua?
 Huonoin asia tuoda näytä ja kerro -tunnille
-*Mitä tonttu tekee, kun pakkasta on 30 astetta?
-Huonoin syy myöhästyä koulusta
-Mitä sanoisit, jos koirasi alkaisi puhua?
 Huonoin kakku synttäreille
-Huonoin asia keksiä keskellä yötä
 Mitä ankka sanoo, kun se on vihainen?
-Uusi lelu, jota kukaan ei tarvitse
-Mitä sanoisit, jos kuu putoaisi takapihalle?
-Mitä karhu ostaisi kaupasta?
-Mitä löytyy jättiläisen taskusta?
-Mitä varpunen kertoo muille varpusille?
 Huonoin asia laulaa häissä
-Mitä kirjahylly ajattelee kirjoista?
-Mitä noita tekee, kun luuta hajoaa?
 Huonoin idea perheen yhteiseksi harrastukseksi
-Mitä siili sanoo, kun se halaa?
-Uusi vuodenaika neljän muun lisäksi
 Huonoin mahdollinen lahja isovanhemmalle
-Mitä tonttu tekee, kun kukaan ei katso?
-Mitä pingviini pakkaa lomalle?
 Huonoin mahdollinen nimi saunalle
-Mitä robotti toivoo lahjaksi?
-Uusi urheilulaji talviolympialaisiin
 Mitä hirvi sanoo, kun se näkee auton?
 Mitä kaupan kassakone sanoisi, jos se osaisi puhua?
-Mitä mummolan jääkaapista löytyy aina?
 Uusi sana, jonka pitäisi olla suomen kielessä
-Mitä koira kirjoittaisi päiväkirjaansa?
-Huonoin neuvo uudelle koululaiselle
 Mitä avaruusolento ihmettelisi Suomessa eniten?
-Mitä kuusi ajattelee, kun se kannetaan sisälle?
-Uusi nimi karjalanpiirakalle
 Mitä kala sanoo, kun se näkee madon koukussa?
-Mitä tapahtuu, jos kiuas alkaa laulaa?
 Mitä sukka sanoo, kun sen pari katoaa?
-Uusi supersankari, joka asuu Suomessa
 Mökin ainoa sääntö
-Huonoin mahdollinen nimi kaupungille
 Mitä aivastus sanoisi, jos se osaisi puhua?
-Mitä kahvinkeitin tekee, kun kaikki nukkuvat?
-Mitä muurahainen sanoisi norsulle?
 Uusi syy myöhästyä koulusta
 Oikea syy siihen, että kissa pudottaa tavaroita pöydältä
 Mitä Kuussa myydään matkamuistoksi?
-Uusi lautapeli, jota kukaan ei ymmärrä
-Mitä lumi sanoo, kun se sulaa?
-Mitä kurkku haaveilee?
 Uusi juhlapäivä, jota vietetään vain meidän suvussa
-Mitä peruna tekee viikonloppuna?
 *Mitä joulukinkku ajattelee aattoaamuna?
+Mitä et halua kuulla lentokapteenin kuulutuksessa kesken lennon?
+Mitä et halua kuulla kampaajalta kesken leikkauksen?
+Mitä et halua kuulla hammaslääkäriltä, kun suusi on auki?
+Mitä et halua kuulla vuoristoradan käyttäjältä?
+Mitä et halua kuulla oppaalta keskellä viidakkoa?
+Mitä et halua kuulla kokilta, kun olet jo syönyt?
+Mitä et halua kuulla taikurilta, kun olet laatikossa?
+Mitä et halua lukea naapurin lapusta?
+Mitä et halua löytää hotellihuoneen kaapista?
+Mitä et halua nähdä oman kotisi ikkunassa, kun tulet kotiin?
+Huonoin lause heti sen jälkeen, kun joku sanoo ”minä rakastan sinua”
+Huonoin tapa aloittaa anteeksipyyntö
+Huonoin selitys, kun jäät kiinni jääkaapilta kolmelta yöllä
+Huonoin selitys, kun naamassasi on suklaata ja suklaa on kadonnut
+Huonoin selitys poliisille, miksi autossa on kolmetoista hanhea
+Huonoin selitys, miksi kylvit pyykkikoneessa
+Jäit kiinni naapurin omenapuusta. Mitä sanot?
+Herätys! Olet yön aikana vaihtunut koiraksi. Mitä teet ensin?
+Kissa jätti sinusta yhden tähden arvostelun. Mitä siinä lukee?
+Koira jätti sinusta viiden tähden arvostelun. Mitä siinä lukee?
+Jääkaappi antaa sinulle potkut. Mikä on syy?
+Robotti-imuri otti lopputilin. Mitä erokirjeessä luki?
+Navigaattori suuttui. Mitä se sanoo?
+Hissin ääni kyllästyi työhönsä. Mitä se sanoo ovien sulkeutuessa?
+Zombi soittaa ovikelloa ja on kohtelias. Mitä se pyytää?
+Lohikäärme sai parkkisakon. Mitä se kirjoittaa valitukseen?
+Vampyyri käy verenluovutuksessa. Mitä hoitaja sanoo?
+Kummitustalon omistaja saa valituksen. Mikä kummituksessa ärsyttää?
+Ryöstit pankin, mutta säkissä olikin…
+Pankkiryöstäjien porukkaan etsitään uutta jäsentä. Mitä ilmoituksessa vaaditaan?
+Maailman säälittävin ryöstösaalis
+Maailman huonoin naamio ryöstäjälle
+Roiston pahin suunnitelma, joka on oikeastaan aika mukava
+Rikos, josta ei rangaista mutta pitäisi
+Asia, josta pitäisi saada välitön porttikielto kauppaan
+Asia, jonka pitäisi olla laitonta aamuisin
+Uusi laki, jonka säätäisit pelkästä ärtymyksestä
+Naapuri rakensi pihalleen jotain kauheaa. Mitä?
+Mitä naapuri huutaa aidan yli kello kuudelta aamulla?
+Vihainen lappu rapussa. Mitä siinä lukee?
+Taloyhtiön kummallisin sääntö
+Mökin vieraskirjasta revittiin sivu. Mitä siinä luki?
+Mökkivieras viipyi kolme viikkoa. Mistä hän viimein ymmärsi lähteä?
+Miten häädät vieraan, joka ei ymmärrä lähteä?
+Hienovarainen tapa kertoa, että ruoka oli kamalaa
+Kohtelias tapa sanoa, että paita on hirveä
+Törkein mahdollinen kiitoskortti
+Lahjakortti, jota kukaan ei uskalla käyttää
+Lahja, josta tietää heti, ettei antaja pidä sinusta
+Mitä sanot, kun saat lahjaksi saman villapaidan kolmatta kertaa?
+Hääkuvassa takana tapahtuu jotain. Mitä?
+Häät keskeytyivät. Kuka tuli ovesta?
+Sukujuhlissa kukaan ei saa mainita sanaa…
+Sukukokouksen virallinen riidanaihe
+Suvun vaakunassa pitäisi rehellisesti olla…
+Meidän perheen motto, jos oltaisiin rehellisiä
+Mitä meistä kerrotaan naapurin kahvipöydässä?
+Dokumentti meidän perheestä. Mikä on sen nimi?
+Meidän perheen vankilapako epäonnistui, koska…
+Meidän perhe pääsi uutisiin. Mikä oli otsikko?
+Maailman huonoin iskulause leirikoululle
+Maailman huonoin iskulause lentoyhtiölle
+Maailman huonoin iskulause hammastahnalle
+Maailman huonoin iskulause kampaamolle
+Maailman huonoin iskulause sushiravintolalle
+Maailman huonoin iskulause Suomelle
+Turisti kysyy, miksi suomalaiset istuvat saunassa. Paras väärä vastaus?
+Turistioppaan rehellisin kuvaus Suomesta
+Uusi teksti Tervetuloa Suomeen -kylttiin
+Mitä avaruusolento kirjoittaa raporttiinsa meistä?
+Avaruusolennot veivät naapurin ja palauttivat hänet tunnin päästä. Miksi?
+Lampunhenki väsyi toiveisiin. Mitä se sanoo?
+Lampunhenki toteutti toiveesi väärin. Mitä kävi?
+Taikuri sahasi avustajansa kahtia. Mitä avustaja sanoi?
+Taikurin kani lopetti työt. Mitä se tekee nyt?
+Supersankari, jonka voimasta on vain haittaa. Mikä voima?
+Supersankarin apuri, jota kukaan ei halua mukaan
+Supersankarin asu jäi pesukoneeseen. Missä hän lähtee töihin?
+Punahilkka teki lastensuojeluilmoituksen. Kenestä?
+Kolme porsasta kirjoitti vakuutusyhtiölle. Mitä kirjeessä lukee?
+Mitä susi sanoo puolustuksekseen oikeudessa?
+Tuhkimon sisarpuoli kertoo oman puolensa. Mitä hän sanoo?
+Prinssi suuteli sammakkoa, ja sammakko sanoi…
+Lumikin seitsemän kääpiötä sai kahdeksannen. Mikä sen nimi on?
+Peikko antaa haastattelun sillan alta. Mikä sitä suututtaa?
+Hammaskeiju lopetti. Mikä meni liian pitkälle?
+Nukkumatti myöhästyi töistä. Mikä on selitys?
+Mitä sängyn alla asuva hirviö pelkää?
+Sängynalushirviö kirjoitti valituksen. Mitä siinä lukee?
+Mitä hai sanoo, kun ihminen huutaa: hai?
+Lokki varasti jäätelösi. Mitä se huusi mennessään?
+Lokin vaalilupaus
+Hyttysen puolustuspuhe
+Muurahaiset menivät lakkoon. Mitä ne vaativat?
+Lehmät kapinoivat. Mikä on niiden vaatimus?
+Etana sai ylinopeussakon. Missä se tapahtui?
+Kultakala muisti yhtäkkiä kaiken. Mitä se sanoi?
+Hanhi pääsi pomoksi. Mikä on ensimmäinen muutos?
+Papukaija paljasti perheen salaisuuden. Mitä se sanoi vieraille?
+Kissa perusti yrityksen. Mitä se myy?
+Koira pitää kokouksen muille koirille. Mikä on ainoa aihe?
+Mitä kissa oikeasti tekee, kun se lähtee yöllä ulos?
+Eläin, joka selvästi suunnittelee jotain. Mitä se suunnittelee?
+Sinut valittiin kuninkaaksi vahingossa. Ensimmäinen käskysi?
+Huonoin syy julistaa sota
+Huonoin syy soittaa hätänumeroon
+Huonoin hetki nauraa ääneen
+Huonoin hetki huomata, että mikrofoni on päällä
+Huonoin hetki kysyä: mikä tämä nappi on?
+Huonoin hetki alkaa etsiä housuja
+Huonoin paikka tavata opettajansa
+Huonoin paikka kuulla takaa: hups
+Huonoin asia, jonka voi vahingossa lähettää koko luokan viestiryhmään
+Huonoin mahdollinen soittoääni kirjastossa
+Huonoin nimi vauvauintiryhmälle
+Huonoin nimi kampaamolle
+Huonoin nimi laskuvarjokoululle
+Huonoin nimi autokoululle
+Huonoin nimi hienolle hajuvedelle
+Huonoin nimi kissalle, joka pitää kutsua ovelta kovaan ääneen
+Huonoin tatuointi, jonka mummo voi ottaa
+Huonoin idea, joka alkaa sanoilla ”katso mitä mä osaan”
+Huonoin vinkki matkailijalle Suomessa
+Huonoin neuvo ensimmäiseen työpäivään
+Huonoin neuvo karhun kohtaamiseen
+Huonoin neuvo hiljaisuuden rikkomiseen
+Huonoin elämänohje, joka kuulostaa viisaalta
+Viisas sananlasku, jonka keksit juuri nyt
+Vanha sananlasku loppuu väärin: ei oppi ojaan kaada, mutta…
+Vanha sananlasku loppuu väärin: aikainen lintu…
+Vanha sananlasku loppuu väärin: joka kuuseen kurkottaa…
+Kuka muita lapioon käskee, se…
+Horoskooppisi huomiselle, mutta liian tarkka
+Onnenkeksissä luki jotain pelottavaa. Mitä?
+Ennustaja katsoo palloon ja alkaa nauraa. Mitä hän näki?
+Aikamatkustaja tulee vuodesta 2090 ja kysyy ensimmäisenä…
+Aikamatkustaja varoittaa sinua yhdestä asiasta. Mistä?
+Palasit dinosaurusten aikaan. Mikä oli ensimmäinen virheesi?
+Autiolla saarella on yksi kyltti. Mitä siinä lukee?
+Pullopostissa oli vain kolme sanaa. Mitkä?
+Merirosvo joutuu toimistotöihin. Mitä hän sanoo ensimmäisessä palaverissa?
+Viikinki käy ensimmäistä kertaa kylpylässä. Mitä hän kysyy?
+Ritari jäi jumiin haarniskaansa. Mitä sieltä kuuluu?
+Vauvan ensimmäinen sana järkytti kaikkia. Mikä se oli?
+Vauva kirjoittaa vanhemmilleen palautetta. Mitä siinä lukee?
+Mitä isä sanoo, kun hän ei tiedä vastausta?
+Mitä äiti tarkoittaa, kun hän sanoo: tee niin kuin haluat?
+Mitä mummo oikeasti ajattelee tuomastasi lahjasta?
+Mitä vaari tekee autotallissa neljä tuntia?
+Teini kuvailee päiväänsä kolmella sanalla. Mitkä?
+Miten tunnistaa aikuisen, joka ei tiedä, mitä tekee?
+Asia, jonka jokainen aikuinen vain esittää osaavansa
+Asia, jonka lapset osaavat paremmin mutta eivät kehtaa sanoa
+Valhe, jonka jokainen vanhempi on kertonut
+Valhe, jonka jokainen lapsi on kertonut
+Todistukseesi lisättiin yksi rivi. Mitä siinä lukee?
+Opettaja luki lappusi ääneen. Mitä siinä luki?
+Rehtori puhuu väärään mikrofoniin. Mitä koko koulu kuulee?
+Uusi oppiaine, josta olisi oikeasti hyötyä
+Mikä puuttuu jokaisesta käyttöohjeesta?
+Ikean uusi tuote. Mikä sen nimi on, ja mitä se tekee väärin?
+Hyllyn kokoamisesta jäi yli yksi osa. Mikä se oli?
+Pakettiauto toi väärän paketin. Mitä siinä oli?
+Tekoäly alkoi vastata liian rehellisesti. Mitä se sanoi sinulle?
+Puhelimesi puhuu sinusta selkäsi takana. Mitä se kertoo?
+Robotit ottivat vallan. Mikä on niiden ensimmäinen sääntö?
+Miksi robotit eivät huoli sinua töihin?
+Kaupan kassa kieltäytyi myymästä sinulle. Mitä yritit ostaa?
+Mistä kylän kahvilassa vielä puhutaan sata vuotta?
+Patsaasi paljastettiin torilla. Mitä laatassa lukee?
+Sinusta tehdään leluhahmo. Mitä se sanoo, kun nappia painaa?
+Sinusta tehdään Muumi-hahmo. Mikä sinussa on vikana?
+Elämäsi näytelmänä. Mikä kohtaus leikataan pois?
+Maailman huonoin tietokilpailun palkinto
+Maailman surullisin sirkusnumero
+Maailman lyhin rakkausruno
+Maailman turhin ennätys, jonka voisit tehdä jo tänään
+Maailman vaarallisin mummo tunnetaan nimellä…
+Maailman rauhallisin rockbändi. Mikä on heidän hittinsä?
+Uusi emoji, jota kaikki tarvitsevat mutta kukaan ei myönnä
+Uusi saunasääntö, joka syntyi pahasta tapauksesta
+Uusi urheilulaji, jossa suomalaiset ovat epäreilun hyviä
+Olympialaji, jossa voittaisit jopa ammattilaisen
+Juhlat loppuivat, kun joku toi…
+Synttäriklovni sai porttikiellon. Miksi?
+Ravintolan arvostelu: yksi tähti. Mitä tapahtui?
+Ravintolassa on tänään vain yksi annos. Mikä?
+Ruokalistan rehellisin annoksen kuvaus
+Kakkuun kirjoitettiin väärä teksti. Mitä siinä lukee?
+Keitossa on jotain. Tarjoilijan paras selitys?
+Lääkärisi kirjoitti reseptin, mutta se on outo. Mitä siinä määrätään?
+Ensimmäinen asia, jonka teet, kun kaikki muut lähtevät kotoa
+Mitä teet, kun olet yksin hississä?
+Asia, jota jokainen on tehnyt mutta kukaan ei tunnusta
+Asia, jota ei voi sanoa kuulostamatta epäilyttävältä
+Kolme sanaa, joilla saa huoneen hiljaiseksi
+Kolme sanaa, joilla riita loppuu heti
+Tämän pelin häviäjän pitäisi…
+Tämän illan otsikko huomisen lehdessä
+*Tontut menivät lakkoon. Mitä kyltissä lukee?
+*Poro antaa Joulupukille palautetta. Mitä se sanoo?
+*Tuhmien lista vuoti julki. Mikä oli sen yllättävin rikos?
+*Jouluaaton hätäkeskus, mikä on hätänne?
+*Joulukuusi kaatui. Kissan virallinen lausunto?
+*Joulupöydässä kuultiin lause, joka hiljensi kaikki. Mikä?
 `;
 /** kartta | kuva | nimi | leveysaste | pituusaste | vihje */
 export const KARTTA_RIVIT = `
@@ -1775,109 +1750,47 @@ maailma|snowing|Nuuk|64.18|-51.72|Grönlannin vasemmalla rannikolla.
 export const LAHIN_RIVIT = `
 Montako kilometriä Kuuhun on keskimäärin?|km|384400|1000000
 Montako kilometriä pitkä Suomi on etelästä pohjoiseen?|km|1157|4000
-Montako kilometriä pitkä on Kemijoki?|km|550|2000
 Montako metriä pitkä oli Titanic?|m|269|1000
 Montako metriä korkea on Lontoon Big Benin torni?|m|96|400
 Montako metriä korkea on Vapaudenpatsas jalustoineen?|m|93|400
-Montako palaa on tavallisessa dominopelissä?|palaa|28|100
-Montako senttiä leveä on jalkapallomaali?|cm|732|2000
-Montako senttiä leveä on jääkiekkomaali?|cm|183|600
 Montako grammaa painaa miesten keihäs?|g|800|3000
-Montako ruutua on Monopoly-laudan reunalla?|ruutua|40|120
-Montako vuotta kesti satavuotinen sota?|vuotta|116|300
-Minkä ikäisenä Mozart kuoli?|vuotiaana|35|100
-Montako kieltä on suuressa konserttiharpussa?|kieltä|47|150
-Montako itsenäistä valtiota on Afrikassa?|valtiota|54|150
 Montako metriä korkea on Tampereen Näsinneula?|m|168|600
 Montako metriä korkea on Pisan kalteva torni?|m|56|200
 Montako kerrosta on New Yorkin Empire State Buildingissa?|kerrosta|102|300
-Montako metriä pitkä on San Franciscon Golden Gate -silta?|m|2737|8000
-Montako metriä pitkä on Raippaluodon silta Vaasan lähellä?|m|1045|4000
-Montako kilometriä pitkä on Tonava?|km|2850|8000
 Montako kilometriä pitkä on Niili?|km|6650|15000
-Montako metriä syvä on Suomen syvin järvi Päijänne?|m|95|400
 Montako astetta kuuma Auringon pinta suunnilleen on?|astetta|5500|20000
 Montako päivää kana hautoo muniaan ennen kuin tiput kuoriutuvat?|päivää|21|90
-Montako säettä on Kalevalassa?|säettä|22795|60000
-Montako minuuttia Titanicilla kesti upota?|minuuttia|160|600
-Minkä ikäinen Elvis Presley oli kuollessaan?|vuotta|42|100
-Minkä ikäiseksi eli maailman vanhin ihminen, jonka ikä on varmistettu?|vuotta|122|200
-Montako grammaa painaa miesten kuula kuulantyönnössä?|g|7260|20000
-Montako senttiä on miesten korkeushypyn maailmanennätys?|cm|245|600
-Montako senttiä on miesten pituushypyn maailmanennätys?|cm|895|2500
-Montako metriä pitkä on jääkiekkokaukalo?|m|60|200
-Montako metriä pitkä on koripallokenttä?|m|28|100
 Montako grammaa painoi puhelin Nokia 3310?|g|133|500
-Montako metriä korkea on Japanin Fuji-vuori?|m|3776|10000
-Montako Maan vuorokautta kestää vuosi Marsissa?|vuorokautta|687|2000
-Montako korttia on Uno-pakassa?|korttia|108|300
-Montako mustaa kosketinta pianossa on?|kosketinta|36|100
 Montako kilometriä on Maan läpimitta?|km|12742|40000
-Montako luuta on yhdessä kädessä ranne mukaan lukien?|luuta|27|80
 Montako päivää kissa suunnilleen odottaa poikasiaan?|päivää|65|200
 Montako kilometriä on Helsingistä Tallinnaan linnuntietä suunnilleen?|km|80|300
-Montako kilometriä pitkä on Suomen ja Venäjän raja suunnilleen?|km|1340|4000
 Montako saarta Suomessa virallisesti on?|saarta|178947|600000
-Montako itsenäistä valtiota Etelä-Amerikassa on?|valtiota|12|50
-Montako aikavyöhykettä Venäjällä on?|aikavyöhykettä|11|40
 Montako metriä syvä on Itämeri syvimmillään?|m|459|2000
 Montako huonetta on Buckinghamin palatsissa?|huonetta|775|3000
-Minkä ikäisenä Jean Sibelius kuoli?|vuotiaana|91|150
-Minkä ikäisenä Tove Jansson kuoli?|vuotiaana|86|150
-Minkä ikäisenä Aleksis Kivi kuoli?|vuotiaana|38|100
-Minkä ikäisenä Albert Einstein kuoli?|vuotiaana|76|150
-Minkä ikäisenä kuningatar Elisabet II kuoli?|vuotiaana|96|150
-Minkä ikäinen Neil Armstrong oli kävellessään Kuussa?|vuotta|38|100
-Montako vuotta Halleyn komeetan käyntien välillä suunnilleen on?|vuotta|76|200
 Montako minuuttia avaruusasemalla kestää kiertää Maa suunnilleen?|minuuttia|90|300
 Montako kirjainta on sanassa lentokone­suihku­turbiini­moottori­apu­mekaanikko­ali­upseeri­oppilas?|kirjainta|61|200
-Montako kantonia Sveitsissä on?|kantonia|26|80
-Montako asukasta Ahvenanmaalla on suunnilleen?|asukasta|30000|100000
-Montako kilometriä on Finlandia-hiihdon perinteinen matka?|km|62|200
-Montako vuotta Mauno Koivisto oli presidenttinä?|vuotta|12|50
 Montako munaa kana munii vuodessa suunnilleen?|munaa|300|1000
 Montako metriä pitkäksi sinivalas voi kasvaa suunnilleen?|m|30|100
 Montako hiusta ihmisen päässä on suunnilleen?|hiusta|100000|500000
-Montako kuntaa Ahvenanmaalla on?|kuntaa|16|60
-Montako senttiä on naisten pituushypyn maailmanennätys?|cm|752|2000
-Montako täyttä metriä on miesten keihäänheiton maailmanennätys?|m|98|300
-Montako kilometriä Tour de Francessa ajetaan suunnilleen?|km|3500|10000
-Montako kilometriä on Ruotsin Vasaloppet-hiihto?|km|90|300
 Montako asukasta Islannissa on suunnilleen?|asukasta|390000|1000000
-Montako asukasta Lapissa on suunnilleen?|asukasta|177000|500000
 Montako asukasta Helsingissä on suunnilleen?|asukasta|680000|2000000
 Montako kilometriä on linnuntietä Helsingistä Pariisiin suunnilleen?|km|1900|6000
-Montako astetta on Suomen lämpimin mitattu lämpötila?|astetta|37|80
-Montako päivää kaamos kestää Utsjoella suunnilleen?|päivää|50|200
 Montako kiloa kahvia suomalainen juo vuodessa suunnilleen?|kg|10|50
 Montako kilometriä tunnissa Pendolino ajaa Suomessa enimmillään?|km/h|220|600
-Montako minuuttia elokuva Titanic kestää?|minuuttia|195|500
-Montako jaksoa 1990-luvun Muumi-animaatiosarjassa on?|jaksoa|104|300
-Montako ottelua on jalkapallon MM-kisoissa 2026?|ottelua|104|300
-Montako kilometriä on Suomen ja Ruotsin raja suunnilleen?|km|600|2000
-Montako kilometriä on Suomen ja Norjan raja suunnilleen?|km|730|2000
-Montako asukasta on Utsjoen kunnassa suunnilleen?|asukasta|1200|5000
-Montako metriä korkea on Pariisin Eiffel-torni antenneineen?|m|330|1000
 Montako metriä korkea on Dubain Burj Khalifa?|m|828|2500
 Montako metriä korkea on Suomen korkein tunturi Halti Suomen puolella?|m|1324|4000
 Montako miljoonaa kilometriä on Maasta Aurinkoon keskimäärin?|miljoonaa km|150|500
 Montako kertaa aikuisen sydän lyö minuutissa levossa suunnilleen?|kertaa|70|200
 Montako kiloa aikuinen afrikannorsu-uros painaa suunnilleen?|kg|6000|20000
 Montako kilometriä tunnissa gepardi juoksee enimmillään suunnilleen?|km/h|110|300
-Montako päivää norsu on tiineenä suunnilleen?|päivää|650|2000
 Montako silmää mehiläisellä on?|silmää|5|20
 Montako hammasta aikuisella koiralla on?|hammasta|42|120
 Montako tuntia koala nukkuu vuorokaudessa suunnilleen?|tuntia|20|24
 Montako poroa Suomessa on suunnilleen?|poroa|200000|600000
-Montako vuotta Urho Kekkonen oli presidenttinä suunnilleen?|vuotta|26|100
 Montako astetta pakkasta on Suomen kylmin mitattu lämpötila?|astetta|51|100
 Montako senttiä on Suomen lumensyvyysennätys?|cm|190|600
 Montako tuntia aurinko on taivaalla Helsingissä juhannuksena suunnilleen?|tuntia|19|24
 Montako asukasta Tampereella on suunnilleen?|asukasta|260000|800000
-Montako asukasta Oulussa on suunnilleen?|asukasta|215000|700000
-Montako asukasta Ruotsissa on suunnilleen?|asukasta|10500000|30000000
-Montako asukasta Virossa on suunnilleen?|asukasta|1370000|5000000
-Montako asukasta Norjassa on suunnilleen?|asukasta|5500000|20000000
 Montako kilometriä on Helsingistä Rovaniemelle maanteitse suunnilleen?|km|830|3000
 Montako kilometriä on Helsingistä Turkuun maanteitse suunnilleen?|km|165|600
 Montako kilometriä on Helsingistä Tukholmaan linnuntietä suunnilleen?|km|400|1500
@@ -1890,67 +1803,40 @@ Montako Maapalloa pitäisi laittaa rinnakkain, jotta ne yltäisivät Auringon l�
 Montako astetta kuuma Venuksen pinta on suunnilleen?|astetta|465|1500
 Montako tuntia vuorokausi kestää Jupiterissa suunnilleen?|tuntia|10|40
 Montako kilokaloria yhdessä banaanissa on suunnilleen?|kcal|100|400
-Montako kilokaloria on sadassa grammassa maitosuklaata suunnilleen?|kcal|530|1500
 Montako astetta pakkasta pakastimessa tavallisesti on?|astetta|18|60
-Montako katsojaa mahtuu Helsingin Olympiastadionille urheilukilpailuun suunnilleen?|katsojaa|36000|100000
-Montako maalia Teemu Selänne teki NHL-urallaan?|maalia|684|2000
-Montako maalia Teemu Selänne teki ensimmäisellä NHL-kaudellaan?|maalia|76|200
-Montako olympiamitalia Paavo Nurmi voitti?|mitalia|12|40
-Montako olympiakultaa Lasse Virén voitti?|kultaa|4|20
-Montako F1-osakilpailua Kimi Räikkönen voitti urallaan?|voittoa|21|80
-Montako maailmancupin osakilpailua Matti Nykänen voitti?|voittoa|46|150
-Montako kilometriä Ironman-triathlonissa pyöräillään?|km|180|600
-Montako kertaa Tuntematon sotilas on filmattu elokuvaksi?|kertaa|3|10
 Montako kiloa aikuinen hirvisonni painaa suunnilleen?|kg|500|1500
 Montako vuotta kotikissa elää suunnilleen?|vuotta|15|50
 Montako litraa maitoa suomalainen lehmä lypsää päivässä suunnilleen?|litraa|30|100
 Montako litraa maitoa tarvitaan yhteen kiloon juustoa suunnilleen?|litraa|10|40
-Montako metriä korkea on Pariisin Riemukaari?|m|50|200
 Montako metriä korkea on Rio de Janeiron Kristus-patsas ilman jalustaa?|m|30|100
-Montako metriä korkea on Gizan suuri pyramidi nykyään?|m|139|500
 Montako vuotta vanha Gizan suuri pyramidi on suunnilleen?|vuotta|4500|10000
 Montako kilometriä pitkä on Englannin kanaalin alittava junatunneli?|km|50|200
-Montako metriä korkea on Lontoon pilvenpiirtäjä The Shard?|m|310|1000
-Montako metriä korkea on Tokion Skytree-torni?|m|634|2000
-Montako metriä pitkä on jalkapallokenttä kansainvälisissä otteluissa?|m|105|300
-Montako senttiä korkealla on miesten lentopalloverkko?|cm|243|600
 Montako grammaa jalkapallo painaa suunnilleen?|g|430|1500
 Montako grammaa jääkiekko painaa suunnilleen?|g|165|500
-Montako grammaa golfpallo painaa suunnilleen?|g|46|200
 Montako grammaa painaa yksi tavallinen A4-paperiarkki?|g|5|30
-Montako paperiarkkia on yhdessä tavallisessa kopiopaperipaketissa?|arkkia|500|2000
 Montako metriä pitkä on aikuisen ohutsuoli suunnilleen?|m|6|20
 Montako senttiä hius kasvaa kuukaudessa suunnilleen?|cm|1|10
 Montako grammaa aikuisen aivot painavat suunnilleen?|g|1400|5000
 Montako prosenttia ihmisen kehosta on vettä suunnilleen?|%|60|100
 Montako prosenttia Maan pinnasta on vettä suunnilleen?|%|71|100
 Montako prosenttia Suomen pinta-alasta on metsää suunnilleen?|%|75|100
-Montako prosenttia Suomen pinta-alasta on järviä ja jokia suunnilleen?|%|10|100
-Montako neliökilometriä on Suomen pinta-ala suunnilleen?|km²|338000|1000000
-Montako asukasta Suomessa asuu neliökilometriä kohden suunnilleen?|asukasta|18|100
 *Montako kilometriä on Rovaniemen keskustasta napapiirille suunnilleen?|km|8|50
 Montako senttiä pitkä on tavallinen vastasyntynyt vauva suunnilleen?|cm|50|150
 Montako grammaa tavallinen vastasyntynyt vauva painaa suunnilleen?|g|3500|10000
 Montako metriä sekunnissa nopein ihminen juoksee suunnilleen?|m/s|12|50
-Montako millimetriä pitkä A4-paperin pitkä sivu on?|mm|297|1000
 Montako grammaa tavallinen kananmuna painaa suunnilleen?|g|60|300
 Montako tuntia vastasyntynyt vauva nukkuu vuorokaudessa suunnilleen?|tuntia|16|24
 Montako kuukautta norsun tiineys kestää suunnilleen?|kuukautta|22|60
-Montako kilometriä Helsingistä on Tampereelle maanteitse suunnilleen?|km|175|1000
 Montako kiloa painaa tavallinen henkilöauto suunnilleen?|kg|1500|5000
 Montako litraa vettä mahtuu tavalliseen kylpyammeeseen suunnilleen?|litraa|200|1000
 Montako litraa vettä kuluu kymmenen minuutin suihkussa suunnilleen?|litraa|120|500
 Montako senttiä korkea on kerrostalon yksi kerros suunnilleen?|cm|300|1000
-Montako senttiä pitkä on tavallinen banaani suunnilleen?|cm|20|100
-Montako grammaa painaa tavallinen omena suunnilleen?|g|150|1000
 Montako kiloa painaa aikuinen jääkarhu-uros suunnilleen?|kg|500|2000
 Montako kiloa painaa aikuinen karhu-uros Suomessa suunnilleen?|kg|200|1000
 Montako kertaa aikuisen sydän lyö vuorokaudessa suunnilleen?|kertaa|100000|500000
 Montako litraa ilmaa aikuinen hengittää vuorokaudessa suunnilleen?|litraa|11000|50000
 Montako metriä pitkä on tavallinen kaupunkibussi suunnilleen?|m|12|50
 Montako matkustajaa mahtuu Airbus A380 -lentokoneeseen enimmillään?|matkustajaa|853|2000
-Montako matkustajaa mahtuu Silja Serenade -laivaan?|matkustajaa|2852|10000
-Montako metriä pitkä on Silja Serenade -laiva?|m|203|600
 Montako kiloa painaa sinivalaan sydän suunnilleen?|kg|180|1000
 Montako metriä korkea on maailman korkein elävä puu?|m|116|300
 Montako kiloa painaa aikuinen strutsi suunnilleen?|kg|120|500
@@ -1962,7 +1848,6 @@ Montako metriä kenguru voi loikata yhdellä hypyllä enimmillään?|m|9|30
 Montako senttiä korkealle kirppu voi hypätä suunnilleen?|cm|20|100
 Montako litraa on tavallisen henkilöauton polttoainetankki suunnilleen?|litraa|50|200
 Montako kilometriä tavallinen sähköauto kulkee yhdellä latauksella suunnilleen?|km|400|1500
-Montako senttiä pitkä on uusi teroittamaton lyijykynä?|cm|19|100
 Montako grammaa painaa tavallinen kännykkä suunnilleen?|g|200|1000
 Montako askelta aikuinen ottaa kilometrin matkalla suunnilleen?|askelta|1300|5000
 Montako kertaa ihminen räpäyttää silmiään minuutissa suunnilleen?|kertaa|15|100
@@ -1972,1334 +1857,1338 @@ Montako porrasta on Eiffel-tornin huipulle?|porrasta|1665|5000
 Montako ikkunaa on New Yorkin Empire State Buildingissa?|ikkunaa|6514|20000
 Montako litraa vettä on olympiauima-altaassa suunnilleen?|litraa|2500000|10000000
 Montako tonnia painaa Eiffel-torni suunnilleen?|tonnia|10000|50000
-Montako tonnia painaa Vapaudenpatsas suunnilleen?|tonnia|225|1000
 Montako litraa jäätelöä suomalainen syö vuodessa suunnilleen?|litraa|12|50
 Montako kiloa painaa aikuinen kotikissa suunnilleen?|kg|4|20
 Montako minuuttia muna keitetään kovaksi suunnilleen?|minuuttia|9|30
+Montako kiloa painaa vastasyntynyt norsuvauva suunnilleen?|kg|100|400
+Montako kiloa painaa sinivalaan kieli suunnilleen?|kg|2700|10000
+Montako metriä pitkä on sinivalaan vastasyntynyt vauva suunnilleen?|m|7|40
+Montako senttiä pitkä on kirahvin kieli suunnilleen?|cm|45|200
+Montako senttiä pitkä kirahvi on heti synnyttyään suunnilleen?|cm|180|600
+Montako grammaa painaa vastasyntynyt panda suunnilleen?|g|100|1500
+Montako grammaa painaa vastasyntynyt karhunpentu suunnilleen?|g|350|4000
+Montako senttiä pitkä on vastasyntynyt kenguru suunnilleen?|cm|2|40
+Montako kiloa painaa vastasyntynyt hevosenvarsa suunnilleen?|kg|50|200
+Montako grammaa painaa yksi strutsinmuna suunnilleen?|g|1400|6000
+Montako minuuttia strutsinmunaa pitää keittää, että se on kova?|minuuttia|90|300
+Montako kilometriä tunnissa karhu juoksee perässäsi enimmillään suunnilleen?|km/h|50|150
+Montako kilometriä tunnissa virtahepo juoksee maalla suunnilleen?|km/h|30|120
+Montako kilometriä tunnissa strutsi juoksee enimmillään suunnilleen?|km/h|70|200
+Kuinka monen kilometrin päähän leijonan karjunta kuuluu enimmillään suunnilleen?|km|8|50
+Montako litraa vettä norsu juo päivässä suunnilleen?|litraa|150|800
+Montako kiloa ruokaa norsu syö päivässä suunnilleen?|kg|150|800
+Montako litraa vettä lehmä juo päivässä suunnilleen?|litraa|100|500
+Montako astetta pöllö pystyy kääntämään päätään?|astetta|270|360
+Montako piikkiä siilillä on suunnilleen?|piikkiä|6000|30000
+Montako mehiläistä yhdessä pesässä asuu kesällä suunnilleen?|mehiläistä|50000|200000
+Montako mehiläistä tekee koko elämänsä työtä yhden hunajateelusikallisen eteen suunnilleen?|mehiläistä|12|200
+Montako kertaa sekunnissa kolibri räpyttää siipiään suunnilleen?|kertaa|70|300
+Montako kertaa minuutissa lentävän kolibrin sydän voi lyödä enimmillään suunnilleen?|kertaa|1200|5000
+Montako imukuppia on isolla tyynenmerenmustekalalla suunnilleen?|imukuppia|2000|10000
+Montako senttiä leveä on jättiläiskalmarin silmä suunnilleen?|cm|27|120
+Montako senttiä pitkäksi sarvivalaan syöksyhammas kasvaa enimmillään suunnilleen?|cm|300|1000
+Montako metriä pitkä on valashai suunnilleen?|m|12|60
+Montako metriä pitkä on maailman pisin majavan rakentama pato suunnilleen?|m|850|3000
+Montako kiloa painoi maailman painavin linnunpesä suunnilleen?|kg|2700|10000
+Montako senttiä pitkä oli maailman pisin kissa kuonosta hännänpäähän?|cm|123|400
+Montako senttiä korkea oli maailman korkein koira selästä mitattuna?|cm|112|300
+Minkä ikäiseksi eli maailman vanhin kissa?|vuotta|38|100
+Montako tennispalloa ennätyskoira mahdutti kerralla suuhunsa?|palloa|6|40
+Montako senttiä pitkä oli suurin vankeudessa elänyt krokotiili?|cm|617|2000
+Montako kiloa painaa Suomen suurin virallinen ennätyshauki suunnilleen?|kg|19|100
+Montako senttiä pitkä on tavallinen kyykäärme suunnilleen?|cm|65|300
+Montako sekuntia kesti kanan pisin mitattu lento?|sekuntia|13|120
+Montako kiloa painaa tavallinen kesän poutapilvi suunnilleen?|kg|500000|2000000
+Montako senttiä leveä oli maailman suurin mitattu rae suunnilleen?|cm|20|100
+Montako senttiä leveä oli maailman suurin lumihiutale, jos vanhaan ennätykseen on uskominen?|cm|38|200
+Montako metriä korkea oli maailman korkein lumiukko suunnilleen?|m|37|200
+Montako metriä korkea oli maailman korkein hiekkalinna suunnilleen?|m|21|100
+Montako metriä korkea oli maailman korkein Lego-palikoista tehty torni suunnilleen?|m|35|200
+Montako kiloa painoi maailman raskain kurpitsa suunnilleen?|kg|1250|5000
+Montako senttiä pitkä oli kaikkien aikojen pisin ihminen?|cm|272|500
+Montako senttiä pitkät olivat maailman pisimmät viikset?|cm|429|1500
+Montako senttiä pitkät olivat maailman pisimmät mitatut hiukset suunnilleen?|cm|560|2000
+Montako senttiä pitkät olivat ennätysnaisen kaikki kymmenen kynttä yhteensä suunnilleen?|cm|1300|5000
+Montako vuotta kesti maailman pisin hikka?|vuotta|68|100
+Montako vuorokautta pisimpään valvonut koululainen oli hereillä?|vuorokautta|11|50
+Montako T-paitaa maailmanennätysmies puki päällekkäin?|paitaa|260|1000
+Montako lusikkaa ennätysmies sai pysymään ihollaan yhtä aikaa suunnilleen?|lusikkaa|88|400
+Montako hodaria maailmanmestari söi kymmenessä minuutissa ennätyskisassaan vuonna 2021?|hodaria|76|200
+Montako kertaa paperin on saanut taitettua puoliksi ennätysyrityksessä?|kertaa|12|100
+Montako vuorokautta kesti maailman pisin Monopoli-peli?|vuorokautta|70|365
+Montako tuntia kesti maailman pisin tennisottelu, joka pelattiin Wimbledonissa?|tuntia|11|60
+Montako sekuntia Rubikin kuution ratkaisuun kuluu maailman nopeimmalta suunnilleen?|sekuntia|3|90
+Montako piin desimaalia muistiennätyksen tekijä osasi ulkoa?|desimaalia|70000|250000
+Montako minuuttia maailman kestävin mies pysyi lankutusasennossa?|minuuttia|578|1500
+Montako metriä kännykkä on lentänyt kännykänheiton ennätyksessä suunnilleen?|m|110|300
+Montako metriä saapas on lentänyt saappaanheiton ennätyksessä suunnilleen?|m|68|200
+Montako metriä kirsikankivi on lentänyt sylkemisen ennätyksessä suunnilleen?|m|28|150
+Montako metriä pitkä on eukonkannon MM-kisojen rata Sonkajärvellä suunnilleen?|m|253|1000
+Montako metriä pitkän mäen englantilaiset juoksevat alas juuston perässä suunnilleen?|m|180|1000
+Montako minuuttia kesti maailman lyhin sota suunnilleen?|minuuttia|38|300
+Montako kiloa tomaatteja heitellään Espanjan tomaattisodassa suunnilleen?|kg|150000|500000
+Montako kiloa maalia Eiffel-torniin kuluu yhdellä maalauskerralla suunnilleen?|kg|60000|200000
+Montako senttiä korkea on Mona Lisa -maalaus?|cm|77|400
+Montako senttiä korkea on Kööpenhaminan Pieni merenneito -patsas?|cm|125|600
+Montako senttiä pitkä on Vapaudenpatsaan etusormi suunnilleen?|cm|244|1000
+Montako senttiä pitkä on Vapaudenpatsaan nenä suunnilleen?|cm|137|800
+Montako senttiä pitkä on Big Benin kellotaulun minuuttiviisari suunnilleen?|cm|420|1500
+Montako metriä sivussa Pisan tornin huippu on suorasta tornista suunnilleen?|m|4|40
+Montako kiloa painaa yksi Kheopsin pyramidin kivi keskimäärin?|kg|2500|20000
+Montako senttiä korkea on Oscar-patsas suunnilleen?|cm|34|150
+Montako senttiä korkea on jääkiekon Stanley Cup -pokaali?|cm|89|300
+Montako kiloa painoi ritarin täysi haarniska suunnilleen?|kg|25|150
+Montako senttiä pitkä Napoleon oli suunnilleen?|cm|168|250
+Montako corgi-koiraa kuningatar Elisabet omisti elämänsä aikana suunnilleen?|koiraa|30|200
+Montako metriä Ruotsin ylpeys Vaasa-laiva ehti purjehtia ennen kuin upposi suunnilleen?|m|1300|10000
+Montako ihmistä on kävellyt Kuussa?|ihmistä|12|100
+Montako kiloa kiviä Kuusta on tuotu ihmisten matkoilla Maahan suunnilleen?|kg|382|3000
+Montako kiloa painaa Maassa avaruuskävelypuku suunnilleen?|kg|127|500
+Montako kiloa painoi vuoden 1982 autopuhelin Mobira Senator suunnilleen?|kg|10|60
+Montako grammaa painoi maailman ensimmäinen kaupan kännykkä suunnilleen?|g|800|5000
+Montako dollaria maksoi maailman ensimmäinen kaupan kännykkä vuonna 1983 suunnilleen?|dollaria|4000|20000
+Montako kiloa painoi ensimmäinen kovalevy, johon mahtui yhden valokuvan verran tietoa, suunnilleen?|kg|900|5000
+Montako kiloa painoi ensimmäinen myyty mikroaaltouuni suunnilleen?|kg|340|1500
+Montako kiloa painoi 1940-luvun tietokone ENIAC suunnilleen?|kg|27000|100000
+Montako kiloa painaa miljoona euroa viidenkymmenen euron seteleinä suunnilleen?|kg|18|200
+Montako senttiä korkea on miljoonan euron pino sadan euron seteleitä suunnilleen?|cm|110|1000
+Montako kiloa painaa elokuvista tuttu iso kultaharkko suunnilleen?|kg|12|60
+Montako Lego-palikkaa voi pinota päällekkäin ennen kuin alin murtuu suunnilleen?|palikkaa|375000|1500000
+Montako kiloa painaa täyteen lastattu jumbojetti lähtiessään suunnilleen?|kg|400000|1500000
+Montako sekuntia Formula 1 -tallilta kuluu neljän renkaan vaihtoon suunnilleen?|sekuntia|2|60
+Montako kiloa Formula 1 -kuljettaja voi laihtua yhden kisan aikana suunnilleen?|kg|3|25
+Montako kilometriä tunnissa kiekko lentää jääkiekon kovimmassa laukauksessa suunnilleen?|km/h|175|500
+Montako kilometriä tunnissa pallo lentää tenniksen kovimmassa syötössä suunnilleen?|km/h|263|700
+Montako metriä pitkä on lentomäen virallinen maailmanennätys suunnilleen?|m|254|600
+Montako kiloa painaa huippusumopainija suunnilleen?|kg|160|500
+Montako vuotta ihminen nukkuu koko elämänsä aikana suunnilleen?|vuotta|26|80
+Montako hiusta irtoaa päästäsi päivässä suunnilleen?|hiusta|75|500
+Montako millimetriä sormenkynsi kasvaa vuodessa suunnilleen?|mm|42|300
+Montako kiloa painaa aikuisen pää suunnilleen?|kg|5|40
+Montako saunaa Suomessa on suunnilleen?|saunaa|3000000|10000000
+Montako asukasta on Sottungassa, Suomen pienimmässä kunnassa, suunnilleen?|asukasta|100|2000
+*Montako metriä korkea on New Yorkin Rockefeller Centerin kuuluisa joulukuusi suunnilleen?|m|23|120
+*Montako kiloa painaa tavallinen joulukinkku suunnilleen?|kg|7|40
 `;
 
 /** kasi | sormet | osoita | ilme  — kuva — tehtävä */
 export const HUIJARI_RIVIT = `
-kasi|bathtub|Nosta käsi, jos olet laulanut suihkussa
 kasi|night-sleep|Nosta käsi, jos olet nukahtanut elokuvan aikana
-kasi|boots|Nosta käsi, jos olet laittanut kengät vääriin jalkoihin
-kasi|ice-cream-cone|Nosta käsi, jos olet pudottanut jäätelön
-kasi|skis|Nosta käsi, jos olet kaatunut hiihtäessä
-kasi|fishing|Nosta käsi, jos olet saanut kalan
-kasi|ghost|Nosta käsi, jos pelkäät pimeää edes vähän
-kasi|carrot|Nosta käsi, jos tykkäät raa'asta porkkanasta
 kasi|key|Nosta käsi, jos olet hukannut avaimen
-kasi|horse-head|Nosta käsi, jos olet ratsastanut hevosella
 kasi|present|Nosta käsi, jos olet saanut saman lahjan kahdesti
 kasi|mirror-mirror|Nosta käsi, jos puhut joskus itseksesi
-kasi|bee|Nosta käsi, jos ampiainen on pistänyt sinua
 kasi|pizza-slice|Nosta käsi, jos söisit pizzaa aamiaiseksi
-sormet|cookie|Näytä sormilla, montako keksiä söisit kerralla
-sormet|bed|Näytä sormilla, montako tyynyä haluat sänkyyn
-sormet|pizza-slice|Näytä sormilla, montako palaa pizzaa jaksat
-sormet|sun|Näytä sormilla, kuinka hyvä päivä tänään on ollut
-sormet|muscle-up|Näytä sormilla, kuinka vahva olet
-sormet|alarm-clock|Näytä sormilla, moneltako heräisit lomalla
-sormet|spoon|Näytä sormilla, montako lusikallista sokeria laittaisit teehen
-sormet|balloons|Näytä sormilla, montako lasta olisi sopiva määrä synttäreille
-osoita|clown|Osoita sitä, joka keksii hassuimmat jutut
-osoita|cooking-pot|Osoita sitä, joka tekee parasta ruokaa
-osoita|magnifying-glass|Osoita sitä, joka löytää aina kadonneet tavarat
-osoita|run|Osoita sitä, joka voittaisi juoksukilpailun
 osoita|spider-alt|Osoita sitä, joka uskaltaisi ottaa hämähäkin käteen
-osoita|crown|Osoita sitä, joka olisi hyvä kuningas tai kuningatar
 osoita|alarm-clock|Osoita sitä, joka heräsi tänään ensimmäisenä
-osoita|drama-masks|Osoita sitä, joka olisi paras näyttelijä
-ilme|spider-alt|Tee ilme, kun näet ison hämähäkin
-ilme|trophy|Tee ilme, kun voitat miljoonan
-ilme|ice-cube|Tee ilme, kun hyppäät jääkylmään veteen
 ilme|soccer-ball|Tee ilme, kun oma joukkue häviää
-ilme|night-sleep|Tee ilme, kun herätyskello soi liian aikaisin
 ilme|broccoli|Tee ilme, kun maistat pahinta ruokaa
-ilme|ghost|Tee ilme, kun kuulet kummituksen
-ilme|baby-face|Tee ilme, kun näet suloisen vauvan
 *ilme|socks|Tee ilme, kun saat lahjaksi sukat
-*sormet|cookie|Näytä sormilla, montako piparia söit tänään
-kasi|dutch-bike|Nosta käsi, jos olet kaatunut pyörällä
-kasi|sand-castle|Nosta käsi, jos olet peittänyt jonkun hiekkaan rannalla
 kasi|soap|Nosta käsi, jos olet syönyt vahingossa saippuaa
 kasi|window|Nosta käsi, jos olet rikkonut ikkunan tai lasin
 kasi|elevator|Nosta käsi, jos olet jäänyt jumiin hissiin tai vessaan
-kasi|mushroom|Nosta käsi, jos tykkäät sienistä
 kasi|microphone|Nosta käsi, jos olet laulanut karaokea
 kasi|canoe|Nosta käsi, jos olet pudonnut veteen vaatteet päällä
-kasi|tooth|Nosta käsi, jos hammaslääkäri jännittää sinua
 kasi|run|Nosta käsi, jos olet juossut karkuun lintua
 kasi|alarm-clock|Nosta käsi, jos olet nukkunut pommiin
 kasi|pencil|Nosta käsi, jos olet piirtänyt seinään
 kasi|scissors|Nosta käsi, jos olet leikannut itse omia hiuksiasi
-kasi|cheese-wedge|Nosta käsi, jos tykkäät haisevasta juustosta
 kasi|tv|Nosta käsi, jos olet itkenyt elokuvan takia
-kasi|wolf-howl|Nosta käsi, jos olet joskus nukkunut teltassa
 kasi|retro-controller|Nosta käsi, jos olet suuttunut hävitystä pelistä
-kasi|socks|Nosta käsi, jos sinulla on juuri nyt sukat jalassa
 kasi|cookie|Nosta käsi, jos olet syönyt lattialle pudonnutta ruokaa
 kasi|shopping-cart|Nosta käsi, jos olet eksynyt kaupassa
-sormet|coffee-cup|Näytä sormilla, montako lasillista vettä juot päivässä
-sormet|book-pile|Näytä sormilla, montako kirjaa luit viime kesänä
-sormet|balloons|Näytä sormilla, montako tuntia jaksaisit olla juhlissa
-sormet|fork-knife-spoon|Näytä sormilla, montako lihapullaa laitat lautaselle
-sormet|snake|Näytä sormilla, kuinka paljon pelkäät käärmeitä
-sormet|microphone|Näytä sormilla, kuinka hyvin osaat laulaa
-sormet|light-bulb|Näytä sormilla, montako päivää selviäisit ilman sähköä
-sormet|smartphone|Näytä sormilla, montako kertaa päivässä etsit jotain kadonnutta
 sormet|chocolate-bar|Näytä sormilla, montako karkkia ottaisit, jos kukaan ei näe
-sormet|snowing|Näytä sormilla, kuinka paljon tykkäät talvesta
-sormet|shiny-apple|Näytä sormilla, montako hedelmää syöt viikossa
-osoita|guitar|Osoita sitä, josta tulisi rokkitähti
-osoita|ice-cream-cone|Osoita sitä, joka söisi jäätelöä vaikka aamupalaksi
 osoita|sleepy|Osoita sitä, jota on vaikein saada hereille
-osoita|paint-brush|Osoita sitä, joka piirtää hienoimmin
-osoita|rocket|Osoita sitä, joka lähtisi ensimmäisenä avaruuteen
 osoita|phone|Osoita sitä, joka puhuu pisimpiä puheluita
-osoita|campfire|Osoita sitä, joka saisi nuotion syttymään sateella
 osoita|dice-six-faces-five|Osoita sitä, joka voittaa useimmiten lautapeleissä
 osoita|magic-hat|Osoita sitä, joka osaisi pitää salaisuuden
-osoita|horse-head|Osoita sitä, joka pärjäisi parhaiten maatilalla
-ilme|pizza-slice|Tee ilme, kun pizza putoaa lattialle
 ilme|snake|Tee ilme, kun sängyssä on käärme
 ilme|chocolate-bar|Tee ilme, kun syöt maailman parasta suklaata
 ilme|clown|Tee ilme, kun yrität olla nauramatta
 ilme|cheese-wedge|Tee ilme, kun haistat pahaa hajua
 ilme|photo-camera|Tee ilme, jolla olet passikuvassa
-ilme|rocket|Tee ilme, kun raketti lähtee lentoon
-ilme|magic-hat|Tee ilme, kun taikuri katoaa
-ilme|dice-six-faces-five|Tee ilme, kun sinulla on salaisuus
-ilme|coffee-cup|Tee ilme, kun juot vahingossa kylmää kahvia tai kaakaota
 *kasi|present|Nosta käsi, jos olet ravistellut lahjaa etukäteen
 *ilme|santa-hat|Tee ilme, kun Joulupukki koputtaa oveen
 kasi|bed|Nosta käsi, jos olet joskus nukkunut lattialla
-kasi|tree-branch|Nosta käsi, jos olet kiivennyt puuhun
-kasi|snowing|Nosta käsi, jos olet tehnyt lumienkelin
-kasi|airplane|Nosta käsi, jos olet lentänyt lentokoneella
-kasi|sailboat|Nosta käsi, jos olet ollut purjeveneessä
-kasi|horse-head|Nosta käsi, jos olet syöttänyt hevosta
-kasi|fishing-pole|Nosta käsi, jos olet onkinut
-kasi|mushroom|Nosta käsi, jos olet poiminut sieniä
-kasi|strawberry|Nosta käsi, jos olet poiminut mansikoita
-kasi|campfire|Nosta käsi, jos olet paistanut makkaraa nuotiolla
-kasi|ice-skate|Nosta käsi, jos osaat luistella takaperin
-kasi|skis|Nosta käsi, jos olet hiihtänyt jäällä
-kasi|soccer-ball|Nosta käsi, jos olet tehnyt maalin
-kasi|microphone|Nosta käsi, jos olet esiintynyt lavalla
-kasi|book-pile|Nosta käsi, jos olet lukenut kirjan yhdessä päivässä
 kasi|tooth|Nosta käsi, jos sinulta puuttuu nyt hammas
-kasi|night-sleep|Nosta käsi, jos olet nähnyt pelottavaa unta
-kasi|cookie|Nosta käsi, jos olet leiponut pipareita
-kasi|present|Nosta käsi, jos olet antanut itse tehdyn lahjan
 kasi|cat|Nosta käsi, jos sinua on raapinut kissa
-kasi|sitting-dog|Nosta käsi, jos olet ulkoiluttanut koiraa
-kasi|snake|Nosta käsi, jos olet nähnyt käärmeen luonnossa
-kasi|frog|Nosta käsi, jos olet pitänyt sammakkoa kädessä
-kasi|sun|Nosta käsi, jos olet polttanut nenäsi auringossa
-kasi|ice-cream-cone|Nosta käsi, jos olet syönyt kaksi jäätelöä peräkkäin
 kasi|tv|Nosta käsi, jos olet katsonut saman elokuvan yli viisi kertaa
-kasi|alarm-clock|Nosta käsi, jos heräsit tänään ennen seitsemää
-kasi|pencil|Nosta käsi, jos olet kirjoittanut kirjeen
 kasi|phone|Nosta käsi, jos olet soittanut väärään numeroon
 kasi|key|Nosta käsi, jos olet lukinnut itsesi ulos
 kasi|socks|Nosta käsi, jos sinulla on nyt eriparisukat
-kasi|ghost|Nosta käsi, jos olet pukeutunut kummitukseksi
-kasi|crown|Nosta käsi, jos olet ollut prinssi tai prinsessa naamiaisissa
-kasi|guitar|Nosta käsi, jos osaat soittaa jotain soitinta
-kasi|dutch-bike|Nosta käsi, jos osaat ajaa pyörällä ilman käsiä
 kasi|cake-slice|Nosta käsi, jos olet syönyt kakkua aamupalaksi
-kasi|broom|Nosta käsi, jos siivosit tänään
-kasi|ice-cube|Nosta käsi, jos olet uinut avannossa
-kasi|rocket|Nosta käsi, jos haluaisit lähteä avaruuteen
-kasi|vintage-robot|Nosta käsi, jos olet rakentanut jotain legoista tänä vuonna
-sormet|bed|Näytä sormilla, montako tuntia nukuit viime yönä
-sormet|book-pile|Näytä sormilla, montako kirjaa sinulla on kesken
-sormet|ice-cream-cone|Näytä sormilla, montako jäätelöpalloa haluaisit
-sormet|coffee-cup|Näytä sormilla, montako kuppia juot päivässä
-sormet|tooth|Näytä sormilla, montako kertaa päivässä peset hampaat
-sormet|shopping-cart|Näytä sormilla, kuinka paljon pidät kaupassa käymisestä
-sormet|ghost|Näytä sormilla, kuinka rohkea olet pimeässä
-sormet|snowing|Näytä sormilla, kuinka monta lumiukkoa teit viime talvena
-sormet|cat|Näytä sormilla, kuinka paljon pidät kissoista
-sormet|sitting-dog|Näytä sormilla, kuinka paljon pidät koirista
-sormet|sun|Näytä sormilla, kuinka monta kesälomaviikkoa haluaisit
-sormet|alarm-clock|Näytä sormilla, monelta menisit nukkumaan lomalla
-sormet|microphone|Näytä sormilla, kuinka mielelläsi esiinnyt
-sormet|cookie|Näytä sormilla, montako pullaa jaksaisit syödä
-sormet|dutch-bike|Näytä sormilla, kuinka monta kilometriä jaksaisit pyöräillä
-sormet|rocket|Näytä sormilla, kuinka monta päivää viipyisit Kuussa
-sormet|pizza-slice|Näytä sormilla, kuinka nälkäinen olet nyt
-sormet|tv|Näytä sormilla, kuinka monta jaksoa katsoisit putkeen
-sormet|spider-alt|Näytä sormilla, kuinka paljon pidät hämähäkeistä
-sormet|soccer-ball|Näytä sormilla, kuinka hyvä olet pallopeleissä
-sormet|guitar|Näytä sormilla, kuinka paljon pidät musiikista
-sormet|smartphone|Näytä sormilla, montako tuntia päivässä katsot ruutua
-sormet|present|Näytä sormilla, montako lahjaa toivoisit synttäreille
-sormet|chocolate-bar|Näytä sormilla, kuinka paljon pidät suklaasta
-sormet|campfire|Näytä sormilla, montako makkaraa söisit nuotiolla
-osoita|ghost|Osoita sitä, joka pelkäisi eniten kummitustaloa
-osoita|book-pile|Osoita sitä, joka lukee eniten
-osoita|microphone|Osoita sitä, joka laulaa kauneimmin
 osoita|dice-six-faces-five|Osoita sitä, joka ei kestä hävitä
-osoita|broom|Osoita sitä, joka siivoaa mieluiten
-osoita|cookie|Osoita sitä, joka leipoo parhaat leivonnaiset
 osoita|rocket|Osoita sitä, joka keksii hulluimmat ideat
-osoita|sun|Osoita sitä, joka on aina hyvällä tuulella
 osoita|treasure-map|Osoita sitä, joka eksyisi helpoimmin
-osoita|hand|Osoita sitä, joka halaa eniten
 osoita|tooth|Osoita sitä, jolla on hauskin hymy
-osoita|cat|Osoita sitä, joka on kuin kissa
-osoita|sitting-dog|Osoita sitä, joka on kuin koira
 osoita|crown|Osoita sitä, joka päättää kaikesta
-osoita|soccer-ball|Osoita sitä, joka on paras urheilussa
-osoita|phone|Osoita sitä, joka vastaa aina puhelimeen
 osoita|clown|Osoita sitä, joka saa kaikki nauramaan
-osoita|campfire|Osoita sitä, joka pärjäisi metsässä
-osoita|ice-cream-cone|Osoita sitä, joka jaksaisi kävellä pisimmälle
-ilme|ghost|Tee ilme, kun kuulet oudon äänen yöllä
-ilme|present|Tee ilme, kun avaat ihanan lahjan
-ilme|lemon|Tee ilme, kun juot liian hapanta mehua
-ilme|ice-cube|Tee ilme, kun jäätelö jäädyttää aivot
-ilme|snake|Tee ilme, kun näet käärmeen polulla
-ilme|trophy|Tee ilme, kun voitat pelin
-ilme|dice-six-faces-five|Tee ilme, kun häviät pelin
-ilme|sleepy|Tee ilme, kun olet tosi väsynyt
-ilme|cake-slice|Tee ilme, kun näet herkullisen kakun
-ilme|alarm-clock|Tee ilme, kun huomaat myöhästyväsi
-ilme|baby-face|Tee ilme, kun haistat vauvan vaipan
 ilme|clown|Tee ilme, kun kuulet huonon vitsin
-ilme|rocket|Tee ilme, kun lennät avaruuteen
-ilme|soap|Tee ilme, kun saat saippuaa silmään
-ilme|microphone|Tee ilme, kun laulat tunteella
-ilme|sun|Tee ilme, kun aurinko paistaa silmiin
 ilme|crown|Tee ilme, kun sinut kruunataan
 ilme|broccoli|Tee ilme, kun lautaselle tulee lisää kasviksia
 *kasi|santa-hat|Nosta käsi, jos olet nähnyt tontun ikkunan takana
-*sormet|pine-tree|Näytä sormilla, kuinka paljon odotat joulua
-kasi|mountains|Nosta käsi, jos olet käynyt tunturin huipulla
-kasi|canoe|Nosta käsi, jos olet melonut kanootilla
-kasi|book-pile|Nosta käsi, jos luet nyt jotain kirjaa
-kasi|ice-cream-cone|Nosta käsi, jos söit tänään jotain makeaa
-kasi|alarm-clock|Nosta käsi, jos nukahdit eilen ennen kymmentä
-kasi|guitar|Nosta käsi, jos olet tanssinut tänään
-kasi|horse-head|Nosta käsi, jos olet pelännyt isoa eläintä
-kasi|steam-locomotive|Nosta käsi, jos olet matkustanut yöjunalla
-kasi|rocket|Nosta käsi, jos olet nähnyt tähdenlennon
-kasi|snowman|Nosta käsi, jos olet tehnyt lumilyhdyn
-kasi|cookie|Nosta käsi, jos olet syönyt keksin keskeltä ensin
 kasi|phone|Nosta käsi, jos olet nauranut niin, että vatsaan sattui
 kasi|present|Nosta käsi, jos olet unohtanut jonkun syntymäpäivän
-kasi|sun|Nosta käsi, jos olet nähnyt auringonnousun tänä vuonna
-kasi|fishing-pole|Nosta käsi, jos olet pilkkinyt
 kasi|ghost|Nosta käsi, jos olet säikähtänyt omaa peilikuvaasi
-kasi|tooth|Nosta käsi, jos olet käynyt hammaslääkärissä tänä vuonna
-kasi|dutch-bike|Nosta käsi, jos olet kaatunut potkulaudalla tai pyörällä tänä vuonna
-sormet|book-pile|Näytä sormilla, montako satua osaat ulkoa
-sormet|pizza-slice|Näytä sormilla, kuinka paljon pidät pizzasta
-sormet|snowing|Näytä sormilla, kuinka paljon pidät lumesta
-sormet|sun|Näytä sormilla, kuinka paljon pidät helteestä
-sormet|ghost|Näytä sormilla, kuinka paljon pidät kauhutarinoista
-sormet|microphone|Näytä sormilla, kuinka monta laulua osaat ulkoa
-sormet|horse-head|Näytä sormilla, montako eläintä haluaisit kotiin
-sormet|cooking-pot|Näytä sormilla, kuinka hyvä kokki olet
-sormet|dice-six-faces-five|Näytä sormilla, kuinka paljon pidät lautapeleistä
-sormet|alarm-clock|Näytä sormilla, monelta heräsit tänään
-osoita|guitar|Osoita sitä, joka tanssii parhaiten
-osoita|book-pile|Osoita sitä, joka tietää eniten
-osoita|sitting-dog|Osoita sitä, joka saisi koiran tottelemaan
-osoita|cookie|Osoita sitä, joka syö eniten karkkia
-osoita|rocket|Osoita sitä, josta tulee kuuluisa
-osoita|snowman|Osoita sitä, joka tykkää talvesta eniten
-osoita|sun|Osoita sitä, joka tykkää kesästä eniten
-ilme|chocolate-bar|Tee ilme, kun huomaat, että suklaa on loppu
-ilme|snowing|Tee ilme, kun lumipallo osuu niskaan
-ilme|tv|Tee ilme, kun elokuvan jännittävin kohta alkaa
-ilme|present|Tee ilme, kun saat lahjaksi jotain outoa
-ilme|dice-six-faces-five|Tee ilme, kun heität kuutosen
-kasi|snowman|Nosta käsi, jos olet tehnyt lumiukon tänä talvena
-kasi|canoe|Nosta käsi, jos olet meloen kaatunut veteen
-kasi|whistle|Nosta käsi, jos osaat viheltää sormilla
 kasi|cat|Nosta käsi, jos olet joskus puhunut eläimelle kuin ihmiselle
-kasi|cupcake|Nosta käsi, jos olet leiponut jotain ihan itse
-kasi|roller-skate|Nosta käsi, jos olet kokeillut rullaluistimia
-kasi|airplane|Nosta käsi, jos olet nukkunut lentokoneessa
-kasi|guitar|Nosta käsi, jos olet soittanut jotain soitinta yleisölle
-kasi|raspberry|Nosta käsi, jos olet syönyt marjoja suoraan pensaasta
-kasi|bubbles|Nosta käsi, jos osaat tehdä purukumista kuplan
-kasi|slippers|Nosta käsi, jos sinulla on nyt villasukat tai tossut jalassa
-kasi|pool-dive|Nosta käsi, jos uskallat hypätä ponnistuslaudalta
-kasi|kick-scooter|Nosta käsi, jos olet ajanut potkulaudalla
-sormet|snowflake-1|Näytä sormilla, montako astetta pakkasta on sinusta mukava sää
-sormet|book-pile|Näytä sormilla, montako kirjaa olet lukenut tänä vuonna
-sormet|shower|Näytä sormilla, montako minuuttia käyt suihkussa
-sormet|sun|Näytä sormilla, montako kertaa kävit uimassa viime kesänä
-sormet|night-sleep|Näytä sormilla, montako tuntia haluaisit nukkua yöllä
-sormet|cookie|Näytä sormilla, montako piparia voisit syödä kerralla
-sormet|backpack|Näytä sormilla, kuinka paljon pidät retkeilystä
-sormet|full-pizza|Näytä sormilla, montako täytettä pizzassa pitää olla
-sormet|stopwatch|Näytä sormilla, montako minuuttia jaksat odottaa jonossa
-osoita|alarm-clock|Osoita sitä, joka herää aamulla ensimmäisenä
-osoita|chef-toque|Osoita sitä, jonka kanssa haluaisit leipoa
-osoita|treasure-map|Osoita sitä, jonka kanssa lähtisit aarteenetsintään
-osoita|microphone|Osoita sitä, joka laulaa suihkussa kovimmin
-osoita|compass|Osoita sitä, joka löytää aina perille
-osoita|joystick|Osoita sitä, joka voittaisi videopelissä
-osoita|idea|Osoita sitä, jolla on aina hyviä ideoita
-osoita|hearts|Osoita sitä, joka antaa parhaat halaukset
-osoita|crown|Osoita sitä, josta tulisi hyvä kuningas tai kuningatar
 osoita|ghost|Osoita sitä, joka säikähtää helpoimmin
-ilme|lemon|Tee ilme, kun haukkaat sitruunaa
 ilme|present|Tee ilme, kun avaat lahjan, josta et pidä
-ilme|ice-pop|Tee ilme, kun jäätelö putoaa maahan
 ilme|trophy|Tee ilme, kun tulet toiseksi
-ilme|chili-pepper|Tee ilme, kun syöt liian tulista ruokaa
-ilme|raining|Tee ilme, kun huomaat, että sateenvarjo jäi kotiin
 ilme|cake-slice|Tee ilme, kun joku ottaa viimeisen kakkupalan
-ilme|alarm-clock|Tee ilme, kun herätyskello soi lomapäivänä
-ilme|magic-hat|Tee ilme, kun taikuri vetää hatusta kanin
-ilme|spider-alt|Tee ilme, kun hämähäkki laskeutuu eteesi
 ilme|mirror-mirror|Tee ilme, kun herätessä hiukset ovat pystyssä
-kasi|cookie|Nosta käsi, jos olet syönyt keksejä salaa
-kasi|dutch-bike|Nosta käsi, jos olet pyöräillyt ilman käsiä
-kasi|swimfins|Nosta käsi, jos osaat uida selällään
-kasi|hot-surface|Nosta käsi, jos olet hypännyt saunasta lumeen
 kasi|tooth|Nosta käsi, jos olet jännittänyt hammaslääkäriä
 kasi|pizza-slice|Nosta käsi, jos tykkäät ananaksesta pizzassa
-kasi|night-sky|Nosta käsi, jos olet nähnyt revontulet
-kasi|fishing-pole|Nosta käsi, jos olet pilkkinyt jäällä
-sormet|hot-surface|Näytä sormilla, montako kertaa kävisit saunassa viikossa
-sormet|stairs-cake|Näytä sormilla, montako kerrosta tekisit kakkuun
-sormet|sitting-dog|Näytä sormilla, montako koiraa haluaisit
-sormet|soccer-ball|Näytä sormilla, kuinka hyvin osaat pelata jalkapalloa
-sormet|candle-light|Näytä sormilla, montako kynttilää sytyttäisit pöydälle
-osoita|chef-toque|Osoita sitä, joka tekee parhaat ruoat
-osoita|drama-masks|Osoita sitä, joka nauraa kovimmin
-osoita|chocolate-bar|Osoita sitä, joka pitää eniten suklaasta
-osoita|skis|Osoita sitä, joka hiihtää kovimmin
-osoita|idea|Osoita sitä, jolla on hauskimmat ideat
-osoita|open-book|Osoita sitä, joka kertoo parhaat tarinat
-ilme|present|Tee ilme, kun saat juuri toivomasi lahjan
-ilme|ghost|Tee ilme, kun kuulet ullakolta kolinaa
-ilme|trophy|Tee ilme, kun voitat kilpailun
-ilme|cat|Tee ilme, kun kissa tulee syliin
-ilme|waves|Tee ilme, kun hyppäät kylmään järveen
+kasi|cookie|Nosta käsi, jos olet syönyt toisen herkun ja antanut syyttömän kärsiä
+kasi|chocolate-bar|Nosta käsi, jos sinulla on juuri nyt karkkikätkö
+kasi|book-pile|Nosta käsi, jos olet kehunut kirjaa, jota et ole lukenut
+kasi|present|Nosta käsi, jos olet antanut eteenpäin lahjan, jonka sait itse
+kasi|present|Nosta käsi, jos olet valehdellut pitäväsi lahjasta
+kasi|smartphone|Nosta käsi, jos olet esittänyt puhuvasi puhelimessa
+kasi|smartphone|Nosta käsi, jos olet pudottanut puhelimen naamallesi
+kasi|smartphone|Nosta käsi, jos olet lähettänyt viestin väärälle ihmiselle
+kasi|smartphone|Nosta käsi, jos olet jättänyt viestiin vastaamatta tahallasi
+kasi|wooden-door|Nosta käsi, jos olet piiloutunut, kun ovikello soi
+kasi|wooden-door|Nosta käsi, jos olet työntänyt ovea, jossa lukee VEDÄ
+kasi|window|Nosta käsi, jos olet kävellyt päin lasiovea
+kasi|dice-six-faces-five|Nosta käsi, jos olet huijannut lautapelissä
+kasi|dice-six-faces-five|Nosta käsi, jos olet huijannut tänään
+kasi|dice-six-faces-five|Nosta käsi, jos olet hävinnyt lapselle ja ollut oikeasti vihainen
+kasi|broom|Nosta käsi, jos olet työntänyt sotkun kaappiin ennen vieraita
+kasi|broom|Nosta käsi, jos olet lakaissut roskat maton alle
+kasi|key|Nosta käsi, jos olet etsinyt avaimia, jotka olivat kädessäsi
+kasi|spectacles|Nosta käsi, jos olet etsinyt laseja omasta päästäsi
+kasi|cake-slice|Nosta käsi, jos olet syönyt kakusta vain koristeet
+kasi|cake-slice|Nosta käsi, jos olet väittänyt, ettet tiedä, kuka söi kakun
+kasi|sitting-dog|Nosta käsi, jos olet syyttänyt koiraa omasta teostasi
+kasi|cat|Nosta käsi, jos olet pyytänyt eläimeltä anteeksi
+kasi|cat|Nosta käsi, jos eläin on voittanut sinut väittelyssä
+kasi|shopping-cart|Nosta käsi, jos olet piiloutunut tutulta kaupassa
+kasi|shopping-cart|Nosta käsi, jos olet halannut kaupassa väärää ihmistä
+kasi|shopping-cart|Nosta käsi, jos olet syönyt jotain jo ennen kassaa
+kasi|bus|Nosta käsi, jos olet ajanut pysäkin ohi, koska et kehdannut painaa nappia
+kasi|bus|Nosta käsi, jos olet noussut väärään bussiin
+kasi|car-wheel|Nosta käsi, jos olet yrittänyt mennä väärään autoon
+kasi|car-key|Nosta käsi, jos olet kadottanut auton parkkipaikalle
+kasi|speed-boat|Nosta käsi, jos olet väittänyt osaavasi jotain, mitä et osannut
+kasi|think|Nosta käsi, jos olet unohtanut jonkun nimen kesken esittelyn
+kasi|think|Nosta käsi, jos et muista jonkun täällä syntymäpäivää
+kasi|conversation|Nosta käsi, jos olet nauranut vitsille, jota et ymmärtänyt
+kasi|conversation|Nosta käsi, jos olet nyökytellyt, vaikka et kuunnellut yhtään
+kasi|conversation|Nosta käsi, jos olet kertonut tänään eteenpäin juorun
+kasi|conversation|Nosta käsi, jos olet paljastanut toisen salaisuuden
+kasi|conversation|Nosta käsi, jos tiedät täältä jonkun salaisuuden
+kasi|hidden|Nosta käsi, jos sinulla on salaisuus, jota kukaan täällä ei tiedä
+kasi|hidden|Nosta käsi, jos olet salakuunnellut oven takana
+kasi|open-book|Nosta käsi, jos olet lukenut jonkun päiväkirjaa tai viestejä
+kasi|teacher|Nosta käsi, jos olet kutsunut opettajaa vahingossa äidiksi
+kasi|teacher|Nosta käsi, jos olet joutunut rehtorin puheille
+kasi|pencil|Nosta käsi, jos olet lunttannut kokeessa
+kasi|medical-thermometer|Nosta käsi, jos olet esittänyt kipeää päästäksesi pois koulusta tai töistä
+kasi|alarm-clock|Nosta käsi, jos olet väittänyt olevasi matkalla, vaikka olit vielä kotona
+kasi|alarm-clock|Nosta käsi, jos myöhästyit johonkin tällä viikolla
+kasi|bed|Nosta käsi, jos olet esittänyt nukkuvaa
+kasi|sleepy|Nosta käsi, jos olet nukahtanut kesken jonkun puheen
+kasi|cooking-pot|Nosta käsi, jos olet kehunut kamalaa ruokaa
+kasi|cooking-pot|Nosta käsi, jos olet saanut palohälyttimen soimaan ruoanlaitolla
+kasi|full-pizza|Nosta käsi, jos olet ottanut viimeisen palan ja esittänyt, ettet huomannut
+kasi|milk-carton|Nosta käsi, jos olet juonut suoraan maitopurkista
+kasi|fridge|Nosta käsi, jos olet syönyt kaapilla seisten keskellä yötä
+kasi|scissors|Nosta käsi, jos olet leikannut hiuksesi itse ja katunut heti
+kasi|mirror-mirror|Nosta käsi, jos olet harjoitellut riitaa peilin edessä
+kasi|shower|Nosta käsi, jos olet keksinyt suihkussa loistavan vastauksen liian myöhään
+kasi|microphone|Nosta käsi, jos olet laulanut vuosia väärät sanat johonkin lauluun
+kasi|tv|Nosta käsi, jos olet itkenyt piirretyn takia
+kasi|tv|Nosta käsi, jos olet katsonut yhteistä sarjaa salaa edelle
+kasi|photo-camera|Nosta käsi, jos olet ottanut tänään kuvan itsestäsi
+kasi|photo-camera|Nosta käsi, jos olet poistanut kuvan, jossa näytät perunalta
+kasi|spider-alt|Nosta käsi, jos olet kiljunut ötökän takia tänä vuonna
+kasi|snail|Nosta käsi, jos olet astunut paljain jaloin etanan päälle
+kasi|snowing|Nosta käsi, jos olet nuollut metallia pakkasella
+kasi|canoe|Nosta käsi, jos olet työntänyt jonkun veteen
+kasi|umbrella|Nosta käsi, jos olet vienyt vahingossa toisen sateenvarjon tai takin
+kasi|spoon|Nosta käsi, jos kotonasi on jotain, mikä on oikeasti jonkun toisen
+kasi|hand|Nosta käsi, jos olet moikannut ihmistä, joka ei moikannut sinua
+kasi|run|Nosta käsi, jos olet juossut bussiin ja esittänyt sitten lenkkeilijää
+kasi|megaphone|Nosta käsi, jos olet huutanut väärälle joukkueelle hurraa
+kasi|megaphone|Nosta käsi, jos olet riidellyt tällä viikolla
+kasi|megaphone|Nosta käsi, jos olet riidellyt koneen tai laitteen kanssa
+kasi|crown|Nosta käsi, jos olet mielestäsi porukan paras autonkuljettaja, nyt tai isona
+kasi|crown|Nosta käsi, jos uskot olevasi fiksumpi kuin vieressäsi istuva
+kasi|trophy|Nosta käsi, jos aiot voittaa tämän pelin hinnalla millä hyvänsä
+kasi|spy|Nosta käsi, jos olet joskus seurannut jotakuta salaa leikilläsi
+kasi|house|Nosta käsi, jos olisit juuri nyt mieluummin omassa sängyssä
+kasi|ghost|Nosta käsi, jos olet juossut valokatkaisijalta sänkyyn, ettei mikään nappaa
+kasi|balloons|Nosta käsi, jos olet lähtenyt juhlista hyvästelemättä
+kasi|scales|Nosta käsi, jos olet syyttänyt sisarusta tai kaveria jostain, minkä teit itse
+kasi|socks|Nosta käsi, jos sinulla on juuri nyt reikä sukassa
+kasi|t-shirt|Nosta käsi, jos olet pitänyt samaa paitaa kolme päivää putkeen
+kasi|t-shirt|Nosta käsi, jos olet kulkenut koko päivän paita väärin päin
+kasi|toothbrush|Nosta käsi, jos olet väittänyt pesseesi hampaat, vaikka et pessyt
+kasi|toothbrush|Nosta käsi, jos olet käyttänyt vahingossa toisen hammasharjaa
+kasi|bone-gnawer|Nosta käsi, jos olet maistanut koiran tai kissan ruokaa
+kasi|bubbles|Nosta käsi, jos olet nielaissut purukumin
+kasi|money-stack|Nosta käsi, jos olet ”unohtanut” olevasi velkaa
+kasi|wallet|Nosta käsi, jos ostit viimeksi jotain, mitä et tarvinnut
+kasi|vote|Nosta käsi, jos olet joskus äänestänyt itseäsi
+sormet|chocolate-bar|Näytä sormilla, montako karkkia olet syönyt tänään oikeasti
+sormet|socks|Näytä sormilla, montako päivää samat sukat vielä menisivät
+sormet|alarm-clock|Näytä sormilla, montako kertaa torkutat herätyskelloa
+sormet|smartphone|Näytä sormilla, montako tuntia kestäisit ilman puhelinta tai tablettia
+sormet|hidden|Näytä sormilla, montako valhetta olet kertonut tällä viikolla
+sormet|megaphone|Näytä sormilla, kuinka helposti suutut
+sormet|megaphone|Näytä sormilla, kuinka rasittava osaat olla
+sormet|megaphone|Näytä sormilla, kuinka kovaa kuorsaat, jos olet rehellinen
+sormet|dice-six-faces-five|Näytä sormilla, kuinka huono häviäjä olet
+sormet|crown|Näytä sormilla, kuinka usein olet oikeassa
+sormet|crown|Näytä sormilla, kuinka monta päivää selviäisit maan johtajana
+sormet|campfire|Näytä sormilla, montako päivää selviäisit yksin metsässä
+sormet|castle|Näytä sormilla, montako päivää selviäisit keskiajalla
+sormet|werewolf|Näytä sormilla, montako zombia kaataisit ennen kuin väsyisit
+sormet|prisoner|Näytä sormilla, montako tuntia pysyisit kuulustelussa hiljaa
+sormet|money-stack|Näytä sormilla, montako tuhatta pyytäisit siitä, että söisit madon
+sormet|money-stack|Näytä sormilla, montako tuhatta pyytäisit, että pitäisit kasvomaalausta viikon
+sormet|earth-worm|Näytä sormilla, montako matoa söisit miljoonasta eurosta
+sormet|scissors|Näytä sormilla, kuinka paljon luotat vieressäsi istuvaan kampaajana
+sormet|race-car|Näytä sormilla, kuinka paljon pelottaisi vieressäsi istuvan kyydissä
+sormet|secret-book|Näytä sormilla, kuinka hyvin pidät salaisuuden
+sormet|broom|Näytä sormilla, kuinka sotkuinen huoneesi on juuri nyt
+sormet|microphone|Näytä sormilla, kuinka kamalasti laulat
+sormet|think|Näytä sormilla, montako kertaa olet unohtanut jotain tänään
+sormet|sleepy|Näytä sormilla, kuinka mielelläsi menisit nyt nukkumaan
+sormet|sofa|Näytä sormilla, montako tuntia pystyt makaamaan sohvalla liikkumatta
+sormet|shopping-bag|Näytä sormilla, montako turhaa tavaraa ostit tänä vuonna
+sormet|full-pizza|Näytä sormilla, montako pizzapalaa söisit, jos kukaan ei laskisi
+sormet|snake|Näytä sormilla, kuinka lähelle käärmettä menisit, metreinä
+sormet|clown|Näytä sormilla, kuinka hauska olet omasta mielestäsi
+sormet|mirror-mirror|Näytä sormilla, montako kertaa katsoit tänään peiliin
+sormet|bathtub|Näytä sormilla, montako päivää pärjäisit ilman suihkua
+sormet|conversation|Näytä sormilla, montako minuuttia pystyt olemaan hiljaa
+sormet|exit-door|Näytä sormilla, montako tuntia vieraat jaksavat olla kivoja
+sormet|cat|Näytä sormilla, montako kissaa on jo liikaa
+sormet|spider-alt|Näytä sormilla, montako hämähäkkiä saa asua kotonasi
+sormet|raining|Näytä sormilla, kuinka paljon ärsyttää, kun joku syö äänekkäästi
+sormet|tv|Näytä sormilla, montako jaksoa on ”ihan vain yksi jakso”
+sormet|pointing|Näytä sormilla, kuinka monta riitaa oli viimeksi sinun syytäsi kymmenestä
+sormet|trophy|Näytä sormilla, kuinka varma olet, että voitat tämän pelin
+osoita|microphone|Osoita sitä, jonka laulua kuuntelisit vain maksusta
+osoita|dice-six-faces-five|Osoita sitä, joka huijaa peleissä
+osoita|dice-six-faces-five|Osoita sitä, joka suuttuu, jos häviää tänään
+osoita|chocolate-bar|Osoita sitä, jolle et uskaltaisi jättää karkkipussia vartioitavaksi
+osoita|run|Osoita sitä, joka juoksisi ensimmäisenä karkuun
+osoita|werewolf|Osoita sitä, joka jäisi ensimmäisenä zombien kiinni
+osoita|shield|Osoita sitä, jonka taakse menisit piiloon
+osoita|prisoner|Osoita sitä, joka joutuisi ensimmäisenä vankilaan
+osoita|prisoner|Osoita sitä, joka auttaisi sinut pakoon vankilasta
+osoita|money-stack|Osoita sitä, jolle et lainaisi rahaa
+osoita|money-stack|Osoita sitä, joka hassaisi lottovoiton viikossa
+osoita|secret-book|Osoita sitä, jolle et kerro salaisuuksia
+osoita|secret-book|Osoita sitä, joka tietää sinusta liikaa
+osoita|megaphone|Osoita sitä, joka puhuu eniten
+osoita|megaphone|Osoita sitä, jonka ääni kuuluu naapuriin
+osoita|boxing-glove|Osoita sitä, jota vastaan et ikinä väittelisi
+osoita|boxing-glove|Osoita sitä, jonka voittaisit painissa
+osoita|sleepy|Osoita sitä, joka kuorsaa
+osoita|alarm-clock|Osoita sitä, joka on aina myöhässä
+osoita|car-wheel|Osoita sitä, jonka kyytiin et uskaltaisi
+osoita|scissors|Osoita sitä, jonka et antaisi leikata hiuksiasi
+osoita|cooking-pot|Osoita sitä, joka polttaisi veden pohjaan
+osoita|treasure-map|Osoita sitä, joka eksyisi omalla pihallaan
+osoita|treasure-map|Osoita sitä, joka löytäisi aarteen ja pitäisi sen itse
+osoita|smartphone|Osoita sitä, joka näpyttää puhelinta eniten
+osoita|clown|Osoita sitä, jonka vitsit ovat huonoimpia
+osoita|clown|Osoita sitä, joka nauraa omille jutuilleen
+osoita|drama-masks|Osoita sitä, joka liioittelee eniten
+osoita|drama-masks|Osoita sitä, joka valehtelee parhaiten
+osoita|drama-masks|Osoita sitä, jonka valheen huomaa heti
+osoita|crown|Osoita sitä, joka luulee olevansa pomo
+osoita|crown|Osoita sitä, joka oikeasti on pomo
+osoita|island|Osoita sitä, jonka kanssa et haluaisi autiolle saarelle
+osoita|island|Osoita sitä, joka söisi autiolla saarella kaikki eväät
+osoita|broom|Osoita sitä, joka katoaa aina, kun pitää siivota
+osoita|spy|Osoita sitä, joka olisi surkein vakooja
+osoita|spy|Osoita sitä, jota epäilet huijariksi jo valmiiksi
+osoita|ghost|Osoita sitä, joka kiljuisi kovimmin kummitustalossa
+osoita|baby-face|Osoita sitä, joka on eniten lapsi
+osoita|cat|Osoita sitä, joka on muuttumassa kissaksi
+osoita|laurels-trophy|Osoita sitä, joka muistuttaa voitostaan vielä ensi vuonna
+osoita|fridge|Osoita sitä, joka söi viimeisen herkun
+osoita|vintage-robot|Osoita sitä, joka voisi oikeasti olla robotti
+osoita|ufo|Osoita sitä, jonka avaruusolennot palauttaisivat takaisin
+osoita|banging-gavel|Osoita sitä, joka on aina muka oikeassa
+osoita|conversation|Osoita sitä, joka keskeyttää muut
+osoita|full-pizza|Osoita sitä, joka vie viimeisen palan
+osoita|cactus|Osoita sitä, jolle ei kannata puhua aamulla
+osoita|run|Osoita sitä, jonka vuoksi olet joskus odottanut
+ilme|cooking-pot|Tee ilme, kun ruoka on kamalaa, mutta kokki katsoo sinua
+ilme|present|Tee ilme, kun saat hirveän lahjan ja antaja katsoo
+ilme|chocolate-bar|Tee ilme, kun jäät kiinni suu täynnä karkkia
+ilme|clown|Tee ilme, kun kukaan ei nauranut vitsillesi
+ilme|clown|Tee ilme, kun joku selittää vitsin, jonka jo ymmärsit
+ilme|smartphone|Tee ilme, kun lähetit viestin väärälle ihmiselle
+ilme|smartphone|Tee ilme, kun äiti löysi puhelimesi
+ilme|spider-alt|Tee ilme, kun hämähäkki oli seinällä eikä ole siinä enää
+ilme|hidden|Tee ilme, kun tiedät, kuka sen teki, mutta et kerro
+ilme|hidden|Tee ilme, kun sinua epäillään ja olet syyllinen
+ilme|hidden|Tee ilme, kun sinua epäillään ja olet syytön
+ilme|dice-six-faces-five|Tee ilme, kun häviät mutta esität iloista
+ilme|trophy|Tee ilme, kun voitat mutta esität vaatimatonta
+ilme|teacher|Tee ilme, kun opettaja kysyy sinulta etkä kuunnellut
+ilme|mirror-mirror|Tee ilme, kun olet mielestäsi todella hyvännäköinen
+ilme|photo-camera|Tee ilme, kun valokuvaaja sanoo: ole ihan luonnollinen
+ilme|microphone|Tee ilme, kun joku laulaa vieressäsi ihan pieleen
+ilme|socks|Tee ilme, kun astut sukalla märkään
+ilme|clay-brick|Tee ilme, kun astut legon päälle ja vauva nukkuu
+ilme|elevator|Tee ilme, kun hissi pysähtyy ja vieruskaveri alkaa laulaa
+ilme|car-wheel|Tee ilme, kun kuski sanoo: tästä pääsee oikaisemaan
+ilme|shopping-cart|Tee ilme, kun jono ei liiku ja kassalla kaivetaan kolikoita
+ilme|fork-knife-spoon|Tee ilme, kun naapuri syö suu auki
+ilme|cat|Tee ilme, jolla kissa katsoo sinua maanantaina
+ilme|sitting-dog|Tee ilme, jolla koira katsoo makkaraa
+ilme|horse-head|Tee ilme, jolla hevonen katsoo veroilmoitusta
+ilme|cow|Tee ilme, jolla lehmä katsoo ohi ajavaa junaa
+ilme|vampire-dracula|Tee ilme, kun vampyyri puree vahingossa valkosipulia
+ilme|crown|Tee ilme, kun kuningas huomaa olevansa pyjamassa
+ilme|pool-dive|Tee ilme, kun olet jo ilmassa ja vesi näyttääkin jääkylmältä
+ilme|chili-pepper|Tee ilme, kun sanoit, ettei chili ole tulista, ja nyt se on
+ilme|bed|Tee ilme, kun joku avaa verhot kello seitsemän lauantaina
+ilme|toothbrush|Tee ilme, kun huomaat käyttäneesi väärää hammasharjaa
+ilme|gorilla|Tee ilme, kun gorilla ottaa sinua kädestä
+ilme|exit-door|Tee ilme, kun vieraat sanovat jäävänsä vielä yöksi
+ilme|phone|Tee ilme, kun puhelinmyyjä kysyy, onko nyt hyvä hetki
+ilme|calendar|Tee ilme, kun muistat, että huomenna on maanantai
+ilme|haunting|Tee ilme, jolla pelästyttäisit kummituksen
+ilme|cake-slice|Tee ilme, kun joku puhaltaa sinun kynttiläsi
+*kasi|present|Nosta käsi, jos olet kurkistanut lahjapakettiin etukäteen
+*kasi|present|Nosta käsi, jos olet ostanut lahjoja vasta aattona
+*osoita|santa-hat|Osoita sitä, joka on tänä vuonna tuhmien listalla
+*osoita|present|Osoita sitä, joka ravistelee paketteja salaa
+*sormet|santa-hat|Näytä sormilla, kuinka kiltti olet ollut tänä vuonna
+*ilme|present|Tee ilme, kun paketista tulee taas sukkia
 `;
 
 /** Kuka meistä… Vain kilttejä väitteitä: kenenkään ulkonäköä, rahoja tai virheitä ei kommentoida. */
 export const ENITEN_RIVIT = `
-nukahtaisi ensimmäisenä elokuvaan?
 söisi viimeisen pullan kysymättä?
-pärjäisi parhaiten autiolla saarella?
-eksyisi varmimmin metsään?
-keksisi parhaan vitsin?
+puhuisi avaruusolennon ympäri?
+lukisi ohjeet viimeiseksi?
+kertoisi salaisuuden vahingossa?
 nauraisi ensimmäisenä, kun pitäisi olla hiljaa?
 voittaisi tuijotuskilpailun?
-uskaltaisi koskea käärmeeseen?
-puhuisi avaruusolennon ympäri?
-olisi paras salainen agentti?
-unohtaisi, mihin laittoi puhelimen?
-heräisi lomallakin aikaisin?
-tanssisi ensimmäisenä juhlissa?
-rakentaisi hienoimman lumilinnan?
-pelästyisi kummitusta eniten?
-ystävystyisi lohikäärmeen kanssa?
-söisi eniten jäätelöä?
-laulaisi suihkussa kovimmin?
-olisi paras kapteeni merirosvolaivalle?
-lukisi ohjeet viimeiseksi?
-voittaisi piilosilla?
-saisi kissan tottelemaan?
-pitäisi salaisuuden parhaiten?
-kertoisi salaisuuden vahingossa?
-selviäisi viikon ilman puhelinta?
 puhuisi unissaan?
-pukeutuisi hassuimpaan naamiaisasuun?
-keksisi uuden eläinlajin nimen?
-joutuisi nauramaan väärässä paikassa?
-löytäisi kadonneet avaimet?
-olisi paras opettaja?
-jaksaisi kävellä pisimpään?
-ottaisi päiväunet missä vain?
 söisi oudoimman voileivän?
-voittaisi tietokilpailun yksin?
-itkisi surullisessa elokuvassa?
-pakkaisi matkalle liikaa tavaraa?
 myöhästyisi omilta synttäreiltään?
 adoptoisi kymmenen koiraa?
-keksisi robotin, joka siivoaa?
-lähtisi ensimmäisenä avaruuteen?
-huijaisi lautapelissä?
-antaisi parhaan halauksen?
-pelastaisi siilin tien yli?
-saisi kukat kasvamaan?
-kuulisi oudon äänen yöllä?
 väittäisi, ettei ole väsynyt?
-löytäisi eniten mustikoita?
-tekisi parhaat letut?
 kaatuisi luistinradalla tyylikkäimmin?
-puhuisi eniten eläimille?
-olisi hyvä presidentti?
-pelaisi vielä yhden erän?
-söisi aamupalaksi kakkua?
-saisi vauvan nauramaan?
-muistaisi kaikkien syntymäpäivät?
-uisi kylmimmässä vedessä?
-piirtäisi parhaan hevosen?
-sanoisi ”vielä viisi minuuttia”?
-löytäisi aarteen?
-voittaisi kädenväännön?
 huomaisi, jos joku vaihtaisi kampausta?
-keksisi parhaan piilopaikan karkeille?
-pärjäisi keskiajalla?
-soittaisi ilmakitaraa hienoimmin?
-lähtisi yöretkelle metsään?
-pitäisi pisimmän puheen?
 nauraisi omalle vitsilleen?
-ryhtyisi kuuluisaksi laulajaksi?
-voittaisi syömiskilpailun?
-*kuulisi kulkuset ensimmäisenä?
-*söisi eniten pipareita?
-*paketoisi lahjat kauneimmin?
-*heräisi jouluaamuna ensimmäisenä?
 jäisi suustaan kiinni naapurin kanssa?
-osaisi kesyttää villihevosen?
 kompastuisi omiin kengännauhoihinsa?
 söisi jälkiruoan ennen ruokaa?
 keksisi parhaan tekosyyn?
-lähtisi ensimmäisenä uimaan?
-saisi nuotion syttymään sateessa?
 huomaisi, jos taulu olisi vinossa?
 jättäisi sukat lattialle?
-rakentaisi majan olohuoneeseen?
-osaisi reitin ilman karttaa?
-nauraisi niin, että kaikki muutkin nauravat?
-puhuisi robotin kanssa tuntikausia?
 valitsisi ravintolassa saman annoksen joka kerta?
-maistaisi tuntematonta ruokaa ensimmäisenä?
-pärjäisi parhaiten sirkuksessa?
-pelastaisi muut zombeilta?
 hukkaisi lapasensa?
 osaisi nukkua seisaaltaan?
-voittaisi tanssikilpailun?
-tekisi maailman isoimman voileivän?
-lukisi kirjan yhdessä päivässä?
-kertoisi parhaan iltasadun?
 säikähtäisi omaa varjoaan?
-auttaisi ensimmäisenä eksynyttä turistia?
-saisi naapurin koiran parhaaksi kaverikseen?
-muistaisi, missä kaikki on?
-ostaisi jotain, mitä ei tarvitse?
-olisi paras salapoliisi?
-olisi paras yllätysjuhlien järjestäjä?
 paljastaisi yllätysjuhlat vahingossa?
 laittaisi ketsuppia kaikkeen?
-kävisi juttelemaan kenelle tahansa?
-ehtisi bussiin viime sekunnilla?
 pukisi paidan väärin päin?
-osaisi korjata rikkinäisen pyörän?
-pudottaisi leivän voipuoli alaspäin?
 puhuisi hassuimmalla äänellä?
-jäisi katsomaan vielä yhden jakson?
-voittaisi kivi, paperi, sakset -turnauksen?
-kiipeäisi korkeimmalle puuhun?
-viihtyisi mökillä pisimpään?
-keksisi parhaan nimen lemmikille?
-tunnistaisi laulun ensimmäisestä sävelestä?
-söisi sitruunan irvistämättä?
 järjestäisi sukat värin mukaan?
-halaisi puuta?
-juttelisi huonekasveille?
-pitäisi valoja päällä koko yön?
-olisi hyvä eläintenhoitaja?
-jäisi koukkuun palapeliin?
-saisi mykänkin nauramaan?
-kirjoittaisi oman kirjan?
 pyytäisi anteeksi tuolilta, johon törmäsi?
-olisi paras radiojuontaja?
-rakentaisi aikakoneen?
 hiipisi yöllä jääkaapille?
-pysyisi rauhallisena, vaikka talossa olisi lohikäärme?
-osaisi hassuimman irvistyksen?
-ehdottaisi vielä yhtä retkeä?
-vetäisi kaikki mukaan letkajenkkaan?
-tekisi parhaan lumienkelin?
 jättäisi puhelimen jääkaappiin?
-lähtisi maailmanympärysmatkalle huomenna?
-tuntisi eniten lintuja nimeltä?
-paistaisi täydelliset makkarat?
 hyppäisi vesilätäkköön aikuisenakin?
-näkisi yöllä hassuimmat unet?
-osaisi viheltää kovimmin?
-olisi tarkin hiekkalinnan rakentaja?
-jaksaisi selittää säännöt kaikille?
-kuuntelisi parhaiten, kun jollain on murhe?
-keksisi sateisellekin päivälle tekemistä?
-ilahtuisi eniten yllätysvieraista?
-saisi kaikki syömään parsakaalia?
-*laulaisi joululauluja jo lokakuussa?
-*arvaisi paketin sisällön ravistamalla?
-*olisi ahkerin tonttu pajalla?
-saisi kaikki nauramaan tylsässä jonossa?
-osaisi rakentaa majan metsään?
-pärjäisi parhaiten jäätelötehtaan johtajana?
-osaisi lukea karttaa ilman puhelinta?
 jäisi kiinni karkkikaapilta?
-tietäisi kaikkien lempiruoat?
-voittaisi kilpajuoksun hiekkarannalla?
-voittaisi lumisodan?
-pärjäisi parhaiten sirkuksen akrobaattina?
-olisi hyvä sääennustaja?
-tekisi parhaan hiekkalinnan?
-tanssisi keittiössä yksin?
-hukkaisi pipon ensimmäisenä?
-laskisi rohkeimmin pulkkamäkeä?
-kertoisi kummitustarinan pelottavimmin?
-tietäisi kaikki laulujen sanat?
-osaisi puhua eläimille?
-lukisi koko illan?
-tekisi kaikista paperilennokeista pisimmälle lentävät?
-uskaltaisi laulaa yksin lavalla?
-syöttäisi sorsia rannalla?
-olisi paras kapteeni avaruusalukselle?
-voittaisi rauhallisuuskilpailun?
-löytäisi neljäapilan?
-keksisi parhaan nimen bändille?
-kokoaisi palapelin nopeimmin?
-jäisi lumeen leikkimään viimeiseksi?
-rakastaisi asua majakassa?
-tekisi suurimman kakun?
-muistaisi pakata hammasharjan?
-nauraisi omille vitseilleen eniten?
-olisi paras kummitusjahdissa?
-syöttäisi lemmikille herkkuja salaa?
-voittaisi vesisotakisan?
-istuisi pisimpään saunassa?
-osaisi tehdä taikatempun?
-kävisi kalassa aamuviideltä?
-lähtisi vaeltamaan Lappiin?
-nukahtaisi automatkalla ensimmäisenä?
-olisi paras museo-oppaana?
-tietäisi eniten dinosauruksista?
-keksisi uuden jäätelömaun?
-olisi aina valmis seikkailuun?
-voittaisi muistipelin?
-olisi hyvä ritari?
-tekisi parhaat voileivät?
-pukeutuisi aina värikkäimmin?
-jättäisi viimeisen palan muille?
-rakastaisi hevosia eniten?
-puhuisi kasveille?
-pitäisi parhaan juhlapuheen?
-juoksisi maratonin?
 ottaisi kuvan kaikesta?
-olisi paras kokki autiolla saarella?
-osaisi soittaa jotain soitinta?
-tulisi kuuluisaksi?
-pitäisi parhaan huolen kotieläimistä?
-olisi rohkein ottamaan sammakon käteen?
-jaksaisi rakentaa legoja pisimpään?
-säikähtäisi pimeässä huoneessa?
-keksisi parhaan tarinan nukkumaanmenoon?
-ostaisi kaikki kaupan suklaat?
-lähtisi ensimmäisenä uimaan avantoon?
-löytäisi tiensä labyrintista?
-olisi paras kuvaaja?
-sanoisi ensimmäisenä hyvää huomenta?
-voittaisi piirustuskilpailun?
-pärjäisi ilman sähköä viikon?
-ystävystyisi kaikkien kanssa?
-osaisi tehdä kärrynpyörän?
-rakentaisi lumiukon katolle?
-olisi hyvä Kuun ensimmäisenä asukkaana?
-suuttuisi lautapelissä?
-nauraisi kutitettaessa eniten?
-hymyilisi valokuvissa aina?
-osaisi selittää vaikean asian helposti?
-pitäisi kiinni säännöistä?
-olisi hauskin tv-juontaja?
-lähtisi mukaan mihin tahansa?
-söisi eniten jäätelöä talvella?
-tietäisi parhaiten, mitä tehdä hädässä?
-voittaisi tietovisan Suomesta?
-tunnistaisi eniten tähtikuvioita?
-osaisi parhaiten ottaa rennosti?
-istuttaisi eniten kukkia?
-olisi paras keksijä?
-keräisi eniten kiviä rannalta?
 kuuntelisi samaa laulua kymmenen kertaa?
-laittaisi kaikkeen kanelia?
-hyppäisi korkeimmalta laiturilta?
-olisi paras puhumaan puhelimessa?
-jäisi juttelemaan kaupan kassalle?
-keksisi parhaan vitsin dinosauruksesta?
-osaisi viheltää laulun?
-rakentaisi linnunpöntön?
-pärjäisi viidakossa?
-syöttäisi hevoselle porkkanan?
-tekisi pisimmän lumitunnelin?
-osaisi taittaa paperilinnun?
-ottaisi päiväunet keskellä päivää?
-istuisi junassa ikkunapaikalla?
-heittäisi kiven pisimmälle veteen?
-löytäisi kadonneen kaukosäätimen?
-tietäisi kellonajan katsomatta?
-voittaisi tanssikilpailun ilman musiikkia?
-olisi hyvä kuningas tai kuningatar?
-kertoisi parhaat kuulumiset?
-lähtisi ensimmäisenä tanssimaan häissä?
-ymmärtäisi kissan ajatukset?
-selviäisi parhaiten lumimyrskystä?
-osaisi kesyttää lohikäärmeen?
-söisi eniten pullaa kahvipöydässä?
-osaisi laskea päässään nopeimmin?
-olisi paras eläinlääkäri?
-huomaisi ensimmäisenä sateenkaaren?
-löytäisi parhaat sienipaikat?
-ryntäisi ensimmäisenä ulos lumisateeseen?
-pitäisi pisimmät yöunet?
-voittaisi hiihtokilpailun?
-osaisi parhaiten piiloutua?
-tekisi oudoimman pizzan?
-kirjoittaisi kauneimman kortin?
-olisi hyvä uutistenlukija?
-osaisi tehdä parhaan ilmeen?
-sanoisi aina kyllä seikkailulle?
-voittaisi pallonheittokisan?
-kertoisi salaisuuden ensimmäisenä isovanhemmille?
-viettäisi päivän mieluiten pihalla?
-löytäisi tiensä kotiin pimeässä?
-pakkaisi eväät retkelle?
-olisi paras kummitus?
-osaisi jonglöörata?
-saisi kaikki laulamaan mukana?
-tekisi kauneimman jäälyhdyn?
-olisi hyvä maanviljelijä?
-ehtisi joka paikkaan ajoissa?
-osaisi parhaiten lohduttaa?
-tietäisi eniten avaruudesta?
-nauraisi vielä huomennakin tämän päivän jutuille?
-olisi paras isäntä tai emäntä juhlissa?
-*tekisi kauneimman piparkakkutalon?
-*laulaisi joululauluja koko joulukuun?
-*kirjoittaisi pisimmän joulutoivelistan?
-olisi paras kirjailija?
-saisi oravan syömään kädestä?
-tekisi pisimmän paperiketjun?
-olisi parhaiten pukeutunut juhlissa?
-muistaisi parhaiten vanhat jutut?
-lähtisi kuumailmapallolentoon?
-osaisi ennustaa sään pilvistä?
-löytäisi aina parhaan istumapaikan?
-saisi vauvan nukahtamaan?
-nauraisi kovimmin elokuvateatterissa?
-kantaisi eniten kauppakasseja kerralla?
-rakentaisi korkeimman korttitalon?
-olisi paras aarteenetsijä?
-kertoisi parhaan tarinan omasta lapsuudestaan?
-olisi hyvä opettaja dinosauruksille?
-saisi pandan nauramaan?
-osaisi parhaiten matkia eläimiä?
-lähtisi ensimmäisenä seikkailuun aarrekartan perässä?
-osaisi sytyttää saunan parhaiten?
-olisi paras kartanpiirtäjä?
-istuisi pisimpään pilkillä?
-syöttäisi kaikki naapurin linnut?
-pukeutuisi juhliin verkkareissa?
-tietäisi kaikki tähtikuviot?
-olisi paras kertomaan kummitusjuttuja?
-saisi kaikki tanssimaan?
-keksisi parhaan salakielen?
-olisi paras vahtimaan vauvaa?
-osaisi vaihtaa rengasta?
-löytäisi aina tien mummolaan?
-keksisi uuden lautapelin?
-ottaisi kotiin löytökissan?
-pitäisi kiinni aikataulusta?
-ottaisi aina toisen annoksen?
-lukisi ääneen hassuimmalla äänellä?
-olisi paras ajamaan bussia?
-osaisi laittaa letit?
-istuisi ensimmäisenä aamupalapöydässä?
-oppisi uuden kielen nopeimmin?
-voittaisi minigolfissa?
-olisi hyvä uutisten sääennustaja?
-juoksisi kesällä paljain jaloin?
-keräisi kaikki kävyt metsästä?
-löytäisi taskustaan jotain yllättävää?
-huomaisi ensimmäisenä, jos kakku puuttuu?
-jaksaisi kuunnella pisimpään?
+eksyisi ostoskeskuksessa?
 päättäisi aina, mitä syödään?
-saisi kissan tulemaan syliin?
-tekisi parhaat kesäjuomat?
-olisi hyvä metsänvartija?
-heittäisi parhaan lumipallon?
-olisi paras lohikäärmeen kouluttaja?
-uskaltaisi koskea mustekalaan?
-olisi tarkin palapelin kokoaja?
-löytäisi neljäapilan ensimmäisenä?
-puhuisi aamulla eniten?
-puhuisi illalla eniten?
-olisi rauhallisin hätätilanteessa?
-osaisi neuloa sukan?
-osaisi rakentaa kanakopin?
-olisi paras karaokessa?
-nauraisi kovimmin sarjakuville?
-ottaisi mieluiten päiväunet sohvalla?
-olisi hyvä kapteeni purjeveneelle?
-pelastaisi kaikki ötökät ikkunasta ulos?
-tekisi suurimman lumipallon?
-olisi hyvä maatilan isäntä tai emäntä?
-saisi kaikki syömään pinaattia?
 pystyisi olemaan hiljaa minuutin?
 kertoisi saman vitsin kolmesti?
-voittaisi pullan syöntikilpailun?
-istuttaisi suurimman kasvimaan?
-selviäisi parhaiten keskiaikaisessa linnassa?
-osaisi lypsää lehmän?
-pitäisi parhaan puheen synttäreillä?
-ottaisi hauskimman selfien?
-löytäisi kaupasta aina parhaat tarjoukset?
-saisi aina parhaan paikan jonossa?
-muistaisi kaikkien lempivärit?
 hymyilisi kuvassa silmät kiinni?
-nukkuisi teltassa mieluiten?
-olisi paras robottien rakentaja?
-olisi hyvä kirjastonhoitaja?
-löytäisi kadonneen sukan?
-osaisi pelata shakkia parhaiten?
-lähtisi mukaan kuumailmapalloon?
-arvaisi elokuvan lopun etukäteen?
-näyttäisi kuvissa aina yllättyneeltä?
-hyppäisi ensimmäisenä trampoliinille?
-olisi paras eläinten nimeäjä?
-laulaisi kovimmin onnittelulaulun?
+pukeutuisi juhliin verkkareissa?
 pitäisi taskussaan aina karkkia?
-olisi paras parturi?
-osaisi kertoa, mitä pilvissä näkyy?
-keksisi parhaan juhlateeman?
-olisi hyvä avaruusaseman komentaja?
-tietäisi parhaiten, mikä on totta ja mikä tarua?
-keksisi lautapeliin omat säännöt?
-eksyisi ostoskeskuksessa?
-tekisi pisimmän lumiukon?
-olisi paras pitkän matkan uimari?
-viettäisi päivän mieluiten kirjastossa?
-olisi hauskin sarjakuvahahmo?
-tunnistaisi linnut laulusta?
-tietäisi eniten autoista?
-tietäisi eniten eläimistä?
-pärjäisi parhaiten viikinkiretkellä?
-ratsastaisi kamelilla?
-voittaisi kärrynpyöräkilpailun?
-asuisi mielellään puumajassa?
 nukahtaisi saunan lauteille?
-*arvaisi kaikki joululahjansa etukäteen?
+kantaisi eniten kauppakasseja kerralla?
+puhuisi aamulla eniten?
+saisi mykänkin nauramaan?
+olisi paras kummitus?
+juttelisi huonekasveille?
+osaisi hassuimman irvistyksen?
+vetäisi kaikki mukaan letkajenkkaan?
+kertoisi kummitustarinan pelottavimmin?
+*söisi eniten pipareita?
+*heräisi jouluaamuna ensimmäisenä?
+*laulaisi joululauluja jo lokakuussa?
+*arvaisi paketin sisällön ravistamalla?
 *laittaisi eniten jouluvaloja?
-osaisi rakentaa parhaan lumilinnan?
-keksisi hauskimman nimen koiralle?
-jaksaisi leikkiä pisimpään?
-osaisi parhaiten opettaa uuden leikin?
-pärjäisi parhaiten avaruusmatkalla?
-keksisi parhaan iltasadun?
-*olisi paras tonttu joulupukin pajassa?
-osaisi parhaiten rauhoittaa itkevän vauvan?
-löytäisi ensimmäisenä piilotetun suklaan?
-olisi paras eläintenhoitaja?
-olisi paras tanssija häissä?
-olisi paras retkikumppani metsässä?
-osaisi parhaiten pakata auton?
-olisi paras uutistenlukija?
-keksisi parhaan joukkueen nimen?
-olisi paras jalkapallomaalivahti?
-pärjäisi parhaiten tietovisassa?
-osaisi parhaiten rakentaa legoista?
-*tekisi parhaan piparkakkutalon?
-olisi paras taikuri?
-osaisi parhaiten tehdä lumienkelin?
-lauleskelisi eniten päivän aikana?
-olisi paras sirkustaiteilija?
-olisi paras karaokelaulaja?
-olisi paras kalastaja?
-osaisi parhaiten tehdä paperilennokin?
-olisi paras ohjaaja elokuvalle?
-voittaisi ratsastuskilpailun?
-olisi paras puutarhuri?
-löytäisi parhaan piilopaikan?
-olisi paras kokki leirinuotiolla?
-tekisi hienoimman hiekkalinnan?
-osaisi parhaiten keksiä uuden pelin?
-olisi paras talonmies satulinnassa?
-jaksaisi kävellä pisimmälle?
-osaisi parhaiten piirtää hevosen?
-olisi paras kirjastonhoitaja?
-keksisi hauskimman tanssiliikkeen?
-olisi rohkein vuoristoradassa?
-voittaisi syömäpuikkokilpailun?
-olisi paras uintiopettaja?
-huomaisi ensimmäisenä revontulet?
-olisi paras tähtitieteilijä?
+söisi toisen eväät ja auttaisi vielä etsimään syyllistä?
+myisi meidät muut, jos hinta olisi kohdallaan?
+häviäisi riidan leivänpaahtimelle?
+katoaisi kauhuelokuvassa ensimmäisenä, koska meni katsomaan, mikä kolisi?
+on väärässä useimmin mutta kovimmalla äänellä?
+jäisi kiinni jo ennen kuin ehtisi tehdä mitään?
+soittaisi hätänumeroon, koska netti ei toimi?
+unohtaisi jonkun meistä huoltoasemalle?
+huomaisi unohtaneensa jonkun vasta kotona?
+väittäisi tuntevansa jonkun kuuluisan, vaikka näki hänet kerran bussissa?
+antaisi neuvoja asiassa, josta ei tiedä mitään?
+lukitsisi avaimet autoon ja syyttäisi autoa?
+eksyisi navigaattorin kanssa?
+riitelisi navigaattorin kanssa ääneen?
+paljastaisi ryöstösuunnitelman poliisille ihan vahingossa?
+olisi ryöstöporukan johtaja?
+ajaisi pakoautoa, ja pysähtyisi silti keltaisiin valoihin?
+kertoisi poliisille kaiken jo ennen kuin kysytään?
+kestäisi kuulustelussa pisimpään?
+keksisi alibin, joka kaatuu ensimmäiseen kysymykseen?
+päätyisi iltapäivälehden etusivulle, ja mistä syystä?
+voittaisi miljoonan ja hukkaisi kupongin?
+voittaisi lotossa eikä kertoisi meille?
+käyttäisi lottovoiton viikossa?
+sanoisi ”minähän sanoin” kesken maailmanlopun?
+sanoisi ”en minä suutu” ja suuttuisi heti?
+mököttäisi pisimpään lautapelin takia?
+muuttaisi sääntöjä juuri silloin, kun on häviämässä?
+kaataisi pelilaudan vahingossa, juuri kun häviää?
+laskisi muidenkin pisteet, ihan vain varmuuden vuoksi?
+muistaa vielä riidan, jonka kaikki muut ovat unohtaneet?
+sanoisi ”viisi minuuttia” ja tarkoittaisi tuntia?
+myöhästyisi, vaikka juhlat olisivat hänen omassa kodissaan?
+on aina valmis ensimmäisenä ja huokailee eteisessä?
+olisi jo autossa ja tööttäisi?
+väittäisi olevansa jo matkalla, vaikka on vielä suihkussa?
+sammuttaisi herätyskellon ja uskottelisi, ettei se soinut?
+nukkuisi maanjäristyksen yli?
+heräisi viideltä ja kolistelisi, jotta muutkin heräävät?
+kiistäisi kuorsaavansa, vaikka siitä olisi nauhoite?
+varaisi parhaan sängyn mökillä jo pihalta huutaen?
+veisi koko peiton ja väittäisi, että se vain lähti?
+jättäisi maitopurkkiin yhden tipan ja panisi purkin takaisin?
+panisi tyhjän karkkipussin takaisin kaappiin?
+söisi kakusta koristeet ja jättäisi pohjan muille?
+leikkaisi itselleen ”ihan pienen palan” kuusi kertaa?
+tilaisi ravintolassa vain salaatin ja söisi sitten muiden ranskalaiset?
+haukkuisi ruoan ja ottaisi silti lisää?
+kehuisi ruokaa ja antaisi sen salaa koiralle?
+polttaisi veden pohjaan?
+saisi palohälyttimen soimaan paahtoleivällä?
+väittäisi, että sen kuuluukin olla mustaa?
+seuraisi reseptiä muuten, mutta vaihtaisi kaikki ainekset?
+kokkaisi neljälle hengelle niin, että ruokaa riittää viikoksi?
+söisi vanhentunutta jogurttia ja sanoisi, että hyvää se vielä on?
+tunnistaisi kaupan karkkihyllyn silmät kiinni?
+ostaisi mainoksesta porakoneen, vaikka kotona on jo kolme?
+menisi ostamaan maitoa ja palaisi grillin kanssa?
+kokoaisi hyllyn ilman ohjeita, ja kolme ruuvia jäisi yli?
+korjaisi vesihanan niin hyvin, että putkimies pitäisi kutsua kahdesti?
+korjaisi kaiken ilmastointiteipillä?
+sanoisi ”ei siihen putkimiestä tarvita” juuri ennen tulvaa?
+lukisi käyttöohjeen vasta, kun laite savuaa?
+painaisi punaista nappia, jossa lukee ÄLÄ PAINA?
+kysyisi viidennen kerran, mikä wifin salasana on?
+käyttäisi salasanana omaa nimeään ja numeroa yksi?
+lähettäisi viestin väärälle ihmiselle, ja juuri siitä ihmisestä?
+vastaisi viestiin kolmen viikon päästä kuin mitään ei olisi tapahtunut?
+soittaisi puhelun, jonka olisi voinut hoitaa yhdellä viestillä?
+puhuisi puhelimessa niin kovaa, ettei puhelinta tarvittaisi?
+jättäisi mikrofonin päälle juuri väärällä hetkellä?
+unohtaisi kameran päälle ja menisi hakemaan voileivän?
+ottaisi ryhmäkuvasta kuusi versiota ja kelpuuttaisi sen, jossa itse näyttää hyvältä?
+pilaisi ryhmäkuvan ilmeellään?
+kuvaisi videon, jossa näkyy vain oma peukalo?
+saisi miljoona katselua videolla, jossa kaatuu?
+katsoisi seuraavan jakson salaa ja esittäisi yllättynyttä?
+paljastaisi elokuvan lopun kesken alkutekstien?
+kysyisi koko elokuvan ajan, kuka tuo on?
+nukahtaisi elokuvaan, jonka on itse valinnut?
+väittäisi, että kirja oli parempi, vaikka ei ole lukenut sitä?
+vaihtaisi kanavaa kesken jännittävimmän kohdan?
+vahtisi kaukosäädintä kuin kruununjalokiveä?
+puhuisi televisiolle kuin se kuulisi?
+huutaisi tuomarille kotisohvalta?
+tietäisi paremmin kuin valmentaja, tuomari ja pelaajat yhteensä?
+harmistuisi, jos hävisi viisivuotiaalle Mustassa Maijassa?
+voittaisi viisivuotiaan armotta ja tuulettaisi päälle?
+antaisi lapsen voittaa, mutta mainitsisi siitä kaikille?
+huijaisi piilosilla kurkkimalla sormien välistä?
+piiloutuisi niin hyvin, että kaikki lähtisivät jo kotiin?
+jäisi jumiin leikkipuiston liukumäkeen?
+pudottaisi puhelimensa järveen laiturilta?
+kaatuisi kanootilla jo laiturissa?
+soutaisi ympyrää puoli tuntia ja kehuisi maisemia?
+saisi virvelin koukun kiinni omaan lakkiinsa?
+kertoisi kalasta, joka kasvaa joka kerta vähän isommaksi?
+juoksisi karkuun ampiaista ja kaataisi samalla pöydän?
+kiljuisi hämähäkille niin, että hämähäkkikin pelästyisi?
+nimeäisi hämähäkin ja antaisi sen jäädä asumaan?
+yrittäisi silittää jotain, mitä ei pitäisi silittää?
+neuvottelisi karhun kanssa?
+juoksisi karhua karkuun niin, että muut jäävät taakse?
+työntäisi muut edeltä pimeään kellariin?
+sanoisi ”siellä ei ole mitään” ja lähtisi itse juoksemaan?
+saisi rotan pelästymään?
+selviäisi zombeista vain siksi, että zombit kyllästyisivät kuuntelemaan?
+liittyisi zombeihin vapaaehtoisesti, koska niillä on paremmat eväät?
+unohtaisi oven auki, kun zombit tulevat?
+yrittäisi järjestää zombeille aikataulun?
+söisi autiolla saarella koko ruokavaraston ensimmäisenä iltana?
+nimittäisi itsensä autiosaaren päälliköksi?
+alkaisi puhua kookospähkinälle jo toisena päivänä?
+ei huomaisi, että laiva uppoaa, koska bufetti on auki?
+neuvoisi kapteenia ohjaamaan laivaa?
+painaisi hissin nappia kymmenen kertaa, jotta se tulisi nopeammin?
+aloittaisi hississä keskustelun, josta kukaan ei pääse pois?
+juttelisi kassalla niin pitkään, että jono kääntyisi kapinaan?
+valitsisi kaupassa aina sen hitaimman jonon?
+kiilaisi jonossa ja esittäisi, ettei huomannut?
+antaisi muiden kiilata ja kiehuisi hiljaa koko illan?
+tinkisi hinnasta tavallisessa ruokakaupassa?
+pyytäisi kaupassa nähdä johtajan?
+kirjoittaisi naapurille vihaisen lapun?
+kirjoittaisi vihaisen lapun ja signeeraisi sen ”eräs asukas”?
+kyttäisi naapureita verhon raosta?
+tietää kaikki kylän juorut, mutta ei tietenkään juorua?
+aloittaisi lauseen ”en halua puhua pahaa, mutta”?
+lupaisi olla kertomatta ja kertoisi vain kolmelle?
+keksisi juorun ja uskoisi siihen lopulta itsekin?
+kertoisi saman tarinan kolmatta kertaa, ja joka kerralla eri lopulla?
+keskeyttäisi tarinan kertoakseen paremman?
+korjaisi muiden kielioppia kesken tunteikkaan puheen?
+nauraisi vitsille kohteliaasti ja kysyisi, mikä siinä oli hauskaa?
+ymmärtäisi vitsin vasta seuraavana aamuna?
+kertoisi vitsin ja unohtaisi lopun?
+selittäisi vitsin puhki?
+loukkaantuisi vitsistä, joka ei edes koskenut häntä?
+pyytäisi anteeksi niin, että toinen joutuu lohduttamaan?
+sanoisi ”anteeksi, mutta sinä kyllä aloitit”?
+häviäisi väittelyn ja keksisi parhaan vastauksen vasta suihkussa?
+väittelisi asiasta, josta kaikki ovat samaa mieltä?
+jatkaisi väittelyä vielä sen jälkeen, kun on tarkistettu, kuka oli oikeassa?
+tarkistaisi netistä kesken riidan ja hiljenisi?
+sanoisi ”tuo on fakta” ja olisi juuri keksinyt sen?
+uskoisi mainosta, joka lupaa vatsalihakset viikossa?
+ostaisi kuntolaitteen ja kuivattaisi sillä pyykkiä?
+maksaisi kuntosalista vuoden ja kävisi kaksi kertaa?
+aloittaisi uuden elämän joka maanantai?
+sanoisi ”enää yksi keksi” kahdeksan kertaa?
+juoksisi vain, jos joku jahtaisi?
+voittaisi laiskuuskilpailun mutta ei viitsisi hakea palkintoa?
+lykkäisi hommaa niin pitkään, että joku muu tekisi sen?
+esittäisi osaamatonta, jotta ei tarvitsisi tiskata?
+tyhjentäisi tiskikoneen vain, jos joku katsoo?
+järjestäisi tiskikoneen uudelleen toisen jäljiltä?
+piilottaisi sotkun kaappiin, kun ovikello soi?
+siivoaisi ennen kuin siivooja tulee?
+löytäisi oman huoneensa lattialta kolme vuotta kadoksissa olleen esineen?
+säästäisi rikkinäisen laitteen, koska siitä voi saada vielä osia?
+heittäisi toisen tavaran pois ja esittäisi tietämätöntä?
+omistaa eniten tavaraa, jota ei ole koskaan käyttänyt?
+lainaisi jotain ja väittäisi vuoden päästä, että se on hänen?
+muistaa tasan, kuka on hänelle kaksi euroa velkaa?
+unohtaisi lompakon aina, kun lasku tulee?
+taistelisi siitä, kuka saa maksaa laskun?
+laskisi ravintolalaskun sentin tarkkuudella jokaiselle erikseen?
+jättäisi tippiä yhden pastillin?
+ottaisi hotellista mukaan kaiken, mikä ei ole ruuvattu kiinni?
+varaisi rantatuolin pyyhkeellä kello kuudelta aamulla?
+ottaisi hotelliaamiaiselta eväät koko päiväksi?
+palaisi etelästä punaisena kuin rapu ja sanoisi, ettei polttanut?
+pakkaisi viikonlopuksi kuudet kengät?
+pakkaisi viikoksi pelkän hammasharjan, ja sekin unohtuisi?
+olisi lentokentällä neljä tuntia etuajassa?
+juoksisi lentokoneeseen viimeisenä, ja vielä väärään?
+taputtaisi lentokoneen laskeutuessa?
+veisi molemmat käsinojat lentokoneessa?
+pyytäisi viisi kertaa pysähtymään vessaan, eikä vielä ole päästy pihasta?
+kysyisi ”ollaanko jo perillä” aikuisenakin?
+valitsisi autossa musiikin, jota kukaan muu ei kestä?
+laulaisi autossa väärät sanat täydellä varmuudella?
+ajaisi harhaan mieluummin kuin kysyisi neuvoa?
+parkkeeraisi kahden ruudun päälle ja sanoisi, että hyvin meni?
+neuvoisi kuskia takapenkiltä?
+painaisi kuvitteellista jarrua pelkääjän paikalla?
+saisi parkkisakon paikasta, jossa ei edes voi pysäköidä?
+kilpailisi salaa vieraan kanssa kadulla kävellessään?
+moikkaisi takaisin, vaikka moikkaus oli takana tulevalle?
+törmäisi lasioveen ja katsoisi heti, näkikö kukaan?
+kompastuisi tasaisella ja katsoisi maahan syyttävästi?
+työntäisi ovea, jossa lukee VEDÄ?
+halaisi väärää ihmistä kaupassa takaapäin?
+menisi vieraan auton kyytiin luullen sitä omaksi?
+unohtaisi nimen kesken esittelyn?
+esittäisi tuntevansa ihmisen, jota ei muista ollenkaan?
+kutsuisi opettajaa tai pomoa vahingossa äidiksi?
+sanoisi tarjoilijalle ”kiitos samoin”, kun toivotetaan hyvää ruokahalua?
+katsoisi kelloa juuri, kun joku pitää liikuttavaa puhetta?
+saisi hihityskohtauksen kesken virallisen tilaisuuden?
+pitäisi juhlapuheen, joka loppuisi vasta, kun sähköt katkaistaan?
+itkisi puheen aikana, vaikka ei tunne juhlittavaa?
+tulisi juhliin väärällä päivällä ja jäisi silti kahville?
+tulisi naamiaisiin ainoana ilman asua, tai ainoana asussa?
+lähtisi juhlista sanomatta kenellekään mitään?
+sanoisi ”nyt pitää lähteä” ja lähtisi kahden tunnin päästä?
+jäisi juhliin viimeisenä ja alkaisi etsiä lisää syötävää?
+sulkisi musiikin kello kymmenen ja sanoisi, että nyt nukkumaan?
+veisi karaokemikrofonin eikä antaisi takaisin?
+laulaisi karaokessa niin, että ravintola tyhjenisi?
+uskoisi voittavansa laulukilpailun, vaikka kukaan muu ei uskoisi?
+tanssisi niin, että siitä tehtäisiin varoitusvideo?
+keksisi oman tanssiliikkeen ja satuttaisi selkänsä?
+antaisi lahjaksi jotain, minkä haluaa itse?
+antaisi lahjan, jonka on itse saanut sinulta?
+sanoisi ”ihana lahja” ja vaihtaisi sen seuraavana päivänä?
+unohtaisi lahjan kotiin, joka ikinen kerta?
+unohtaisi omat synttärinsä?
+muistuttaisi omista synttäreistään kuukausia etukäteen?
+valehtelisi ikänsä, ja kumpaan suuntaan?
+kestäisi yllätysjuhlat ilman sydämentykytyksiä?
+pettyisi, ellei yllätysjuhlia tulisikaan?
+hurmaisi kaikki ja unohtaisi, miksi tuli?
+saisi mummon paljastamaan salaisen reseptin?
+myisi jäätä jääkarhulle ja saisi vielä hyvät arvostelut?
+perustaisi salaseuran ja kertoisi siitä heti kaikille?
+perustaisi yrityksen, jonka ideaa kukaan ei ymmärrä?
+johtaisi maata viikon ajan ilman, että mikään palaa?
+saisi maan sekaisin jo ensimmäisenä päivänä presidenttinä?
+kieltäisi kuninkaana maanantait?
+määräisi kuninkaana kaikki nukkumaan yhdeksältä?
+rakennuttaisi itsestään patsaan?
+nimeäisi planeetan itsensä mukaan?
+painaisi avaruusaluksessa nappia nähdäkseen, mitä se tekee?
+jäisi avaruusolentojen luo, koska siellä on parempi palvelu?
+pyytäisi avaruusolentoa ottamaan kengät pois eteisessä?
+tarjoaisi avaruusolennolle kahvia ennen kuin kysyisi mitään?
+aloittaisi sodan avaruusolentojen kanssa väärällä eleellä?
+suututtaisi noidan ja muuttuisi sammakoksi?
+viihtyisi sammakkona ihan hyvin?
+myisi taikalampun kirpputorilla kahdella eurolla?
+käyttäisi lampunhengen kolme toivetta ruokaan?
+toivoisi lampunhengeltä lisää toiveita?
+nukkuisi sadan vuoden unen ja pyytäisi vielä viisi minuuttia?
+söisi noidan piparkakkutalon eikä jättäisi muille?
+päästäisi suden sisään, koska se kysyi kohteliaasti?
+kesyttäisi lohikäärmeen pullalla?
+palkattaisiin kummitustaloon ilman maskia?
+kummittelisi mieluiten jääkaapilla?
+käyttäisi näkymättömyyttä vain karkkien varastamiseen?
+käyttäisi aikakonetta vain korjatakseen yhden nolon jutun?
+palaisi ajassa taaksepäin sanomaan yhden riidan viimeisen sanan?
+paljastaisi tulevansa tulevaisuudesta heti ensimmäisessä lauseessa?
+pärjäisi keskiajalla noin kymmenen minuuttia?
+olisi keskiajalla hovinarri?
+häviäisi miekkailun omalle viitalleen?
+hukkaisi aarrekartan aarresaarella?
+hautaisi aarteen ja unohtaisi paikan?
+löytäisi aarteen ja veisi sen löytötavaroihin?
+löytäisi aarteen eikä kertoisi meille?
+lahjottaisiin yhdellä suklaalevyllä?
+lahjoisi tuomarin mustikkapiirakalla?
+olisi roisto, joka paljastaa suunnitelmansa liian aikaisin?
+olisi supersankari, jonka voima toimii vain sunnuntaisin?
+saisi supersankarin viittansa kiinni auton oveen?
+pelastaisi maailman ja mainitsisi siitä joka päivä?
+adoptoisi pesukarhun ja katuisi samana iltana?
+puhuisi koiralle kauniimmin kuin meille?
+saisi viestejä vain, koska hänellä on koira?
+väittäisi, ettei kissa ole lihava vaan tukevakarvainen?
+antaisi periksi koiran katseelle joka kerta?
+ottaisi ”vain viikoksi” hoitoon eläimen, joka on siellä vieläkin?
+opettaisi papukaijalle ruman sanan ja syyttäisi muita?
+häviäisi tuijotuskilpailun kultakalalle?
+juttelisi robotti-imurille ja kehuisi sitä?
+antaisi robotti-imurille nimen ja puolustaisi sitä?
+kiittäisi tekoälyä varmuuden vuoksi, jos robotit joskus ottavat vallan?
+yhtyisi robottien puolelle ensimmäisenä?
+saisi robotinkin menettämään hermonsa?
+suuttuisi, jos joku istuisi hänen paikalleen?
+tietää täsmälleen, kuka söi viimeisen jäätelön, ja vaikenee?
+piilottaisi hyvät karkit pakastepussiin, jossa lukee parsakaali?
+nuolisi kakkukapulan ennen kuin muut ehtivät edes kysyä?
+sekoittaisi sokerin ja suolan ja tarjoilisi silti?
+haistaisi maidon ja pyytäisi muitakin haistamaan?
+maistaisi jotain tietämättä, mitä se on?
+söisi jotain, mikä olikin koiran?
+hörppisi keittoa niin, että naapuripöytä kääntyisi?
+puhuisi suu täynnä juuri tärkeimmän asian?
+raapisi lattian ja syyttäisi tuolia?
+rikkoisi maljakon ja liimaisi sen kasaan väärinpäin?
+kaataisi maalipurkin ja keksisi, että se on taidetta?
+maalaisi itsensä nurkkaan?
+sahaisi oksaa, jolla itse istuu?
+kiipeäisi puuhun hakemaan kissaa, ja molemmat pitäisi hakea alas?
+soittaisi palokunnan hakemaan itseään?
+jäisi kiinni pulkkamäessä lapsen pulkan varastamisesta?
+lähtisi pulkkamäkeen aikuisena ilman lasta tekosyyksi?
+laskisi mäen niin, että lakki tulisi perille ennen häntä?
+nuolisi metallia pakkasella, vaikka kaikki varoittivat?
+heittäisi lumipallon ja menisi toisen taakse piiloon?
+osuisi lumipallolla ikkunaan ja alkaisi viheltää?
+sytyttäisi grillin niin, että kulmakarvat lähtisivät?
+grillaisi lumisateessa, koska niin oli suunniteltu?
+heittäisi löylyä niin, että muut pakenisivat?
+lähtisi saunasta ensimmäisenä ja väittäisi, että vain käy juomassa?
+uskottelisi, ettei vesi ole yhtään kylmää?
+seisoisi laiturilla puoli tuntia ja kastaisi varpaan?
+työntäisi jonkun laiturilta järveen?
+eksyisi omalla mökkitiellä?
+kuulisi yöllä mökillä karhun, joka on siili?
+nukkuisi teltassa keskellä muurahaispolkua?
+pystyttäisi teltan väärinpäin ja nukkuisi siinä silti?
+söisi kaikki retkieväät jo parkkipaikalla?
+sanoisi ”oikotie” ja oltaisiin perillä pimeällä?
+juoksisi maratonin, jos maalissa olisi pullaa?
+liioittelisi, montako kilometriä käveli?
+sairastaisi nuhaa kuin viimeistä näytöstä?
+pyytäisi laastarin haavaan, jota ei näy?
+puhuisi flunssastaan pidempään kuin flunssa kesti?
+tuijottaisi peiliin jokaisen näyteikkunan kohdalla?
+leikkaisi oman otsatukkansa ja pitäisi viikon pipoa?
+värjäisi vahingossa koko koneellisen vaaleanpunaiseksi?
+pitäisi samaa paitaa, kunnes se kävelisi itse pesuun?
+omistaisi villapaidan, joka on kieltolistalla?
+puhuisi itsestään kolmannessa persoonassa?
+tilaisi itselleen fanipaitoja, joissa on oma kuva?
+kävisi nimikirjoituksen kimppuun vaikka väärältä julkkikselta?
+soittaisi suoraan radioon ja päätyisi lähetykseen?
+kirjoittaisi mielipidekirjoituksen lokeista?
+antaisi yhden tähden arvostelun auringonlaskulle?
+antaisi luonnolle palautetta liian kovasta linnunlaulusta?
+väittäisi nähneensä Loch Nessin hirviön Saimaalla?
+uskoisi ihan mitä tahansa, jos sen sanoo tarpeeksi vakavasti?
+keksisi sanan ja väittäisi, että se löytyy sanakirjasta?
+puhuisi englantia vain kovemmalla suomella?
+tilaisi ulkomailla vahingossa jotain, millä on silmät?
+menisi väärään häihin ja pääsisi kuviin?
+ottaisi kunnian ryhmätyöstä, jota ei tehnyt?
+tekisi koko ryhmätyön yksin ja muistuttaisi siitä ikuisesti?
+katoaisi aina juuri, kun pitää kantaa jotain painavaa?
+kantaisi kaikki kassit kerralla, vaikka sormet irtoaisivat?
+johtaisi muuttoa sohvalta käsin?
+unohtaisi, miksi tuli tähän huoneeseen?
+etsisi silmälaseja, jotka ovat hänen päässään?
+etsisi puhelinta puhelimen taskulampulla?
+menisi takaisin tarkistamaan, jäikö hella päälle, kolme kertaa?
+äänestäisi tässäkin kysymyksessä itseään?
+suuttuu, jos tähän kysymykseen äänestetään häntä?
+on juuri nyt sitä mieltä, että voittaa tämän pelin?
+yrittää parhaillaan nähdä, mitä muut äänestävät?
+on valittanut tänään eniten?
+on tänään ollut oikeassa useimmin, ainakin omasta mielestään?
+syö tänään vielä jotain, mitä lupasi olla syömättä?
+*lahjoisi tontun kertomaan, mitä paketeissa on?
+*avaisi paketin salaa ja teippaisi sen takaisin?
+*söisi joulukalenterin tyhjäksi ensimmäisenä päivänä?
+*ostaisi kaikki lahjat aattona huoltoasemalta?
+*paketoisi lahjan niin, että siihen menee koko teippirulla?
+*riitelisi kuusen suoruudesta puoli tuntia?
+*kaataisi joulukuusen kissaa syyttäen?
+*joutuisi tuhmien listalle, ja miksi?
+*löytäisi riisipuurosta mantelin ja nielaisisi sen vahingossa?
+*vetäisi joululaulussa korkeimman kohdan täysillä ohi?
 `;
 
 /** alapää | yläpää */
 export const MITTARI_RIVIT = `
-Kylmä|Kuuma
-Hiljainen|Äänekäs
-Hidas|Nopea
-Pehmeä|Kova
-Pieni|Suuri
 Tylsä|Jännittävä
-Helppo|Vaikea
-Halpa|Kallis
-Paha haju|Hyvä haju
-Surullinen|Iloinen
 Kiltti eläin|Pelottava eläin|-
-Arki|Juhla
-Kevyt|Painava
-Vanha|Uusi
-Kuiva|Märkä
-Epäterveellinen|Terveellinen
-Tarpeeton|Välttämätön
-Ruma|Kaunis
-Lapsellinen|Aikuismainen
+Kaunis|Ruma
 Turvallinen|Vaarallinen
-Mauton|Voimakas maku
-Rauhallinen paikka|Vilkas paikka
 Huono lemmikki|Hyvä lemmikki
 Huono supervoima|Hyvä supervoima|-
-Huono lahja|Hyvä lahja
-Likainen|Puhdas
-Lyhyt|Pitkä
 Tavallinen|Outo
 Hyödytön taito|Hyödyllinen taito|-
 Huono pizzatäyte|Hyvä pizzatäyte
-Aamun juttu|Illan juttu
-Talven juttu|Kesän juttu
-Sisällä|Ulkona
-Suolainen|Makea
-Pehmoinen|Piikikäs
-Harvinainen|Yleinen
 Ei pelota yhtään|Pelottaa kovasti
-Huono eväs|Hyvä eväs
-Helppo piirtää|Vaikea piirtää
 Laiska|Ahkera
-Matala|Korkea
 Huono tekosyy|Hyvä tekosyy|-
-Ei sovi saunaan|Sopii saunaan
-Väsyttää|Piristää
 Tyhmä idea|Nerokas idea
-Huono ääni|Ihana ääni
-Pimeä|Valoisa
-Sopii yhdelle|Sopii isolle porukalle
-Unohtuu helposti|Muistaa aina
 Hyvä asu kouluun|Hyvä asu naamiaisiin
 Ei naurata|Naurattaa vedet silmiin
-Maan alla|Taivaalla
 Huono nimi koiralle|Hyvä nimi koiralle
-Vauvan ruoka|Aikuisten ruoka
-Sileä|Karhea
-Kestää hetken|Kestää ikuisesti
 Nolo|Tyylikäs
 Huono kulkuneuvo|Hyvä kulkuneuvo
-Luonnossa|Kaupungissa
-Ei ehdi ikinä|Aina aikaa|-
-*Ei jouluinen|Hyvin jouluinen
-*Huono joululahja|Täydellinen joululahja
-Hapan|Makea
-Rento|Juhlallinen
 Huono piilopaikka|Hyvä piilopaikka
-Helppo unohtaa kotiin|Aina mukana
-Heikko|Vahva
-Tyhjä|Täynnä
-Ohut|Paksu
-Huono retkikohde|Hyvä retkikohde
-Tuoksuu metsältä|Tuoksuu pullalta
-Vettä hylkivä|Imee vettä
-Huono herätysääni|Hyvä herätysääni
-Pyöreä|Kulmikas
 Ei saa koskea|Saa halata
-Menee helposti rikki|Ei mene ikinä rikki
-Huono aarre|Hyvä aarre
 Sopii arkeen|Sopii linnan juhliin
-Huono välipala|Hyvä välipala
-Lapset rakastavat|Aikuiset rakastavat
-Vanhanaikainen|Tulevaisuuden juttu
-Huono harrastus sisälle|Hyvä harrastus sisälle
-Tarvitsee hiljaisuutta|Tarvitsee kovaa meteliä
-Liukas|Tahmea
-Joustava|Jäykkä
-Väritön|Värikäs
-Helppo opetella|Vaatii vuosien harjoittelun
-Huono nimi kissalle|Hyvä nimi kissalle
-Jokapäiväinen|Kerran elämässä
-Ei mahdu taskuun mitenkään|Mahtuu hyvin taskuun
-Hyvä yksin|Parempi yhdessä
-Tavallinen ammatti|Ihmeellinen ammatti|-
-Huono työkalu|Hyvä työkalu
-Hidas eläin|Nopea eläin|-
-Pieni eläin|Valtava eläin|-
+Kerran elämässä|Jokapäiväinen
 Harmiton|Vaatii kypärän
-Huono tuoksukynttilä|Hyvä tuoksukynttilä
-Ei kuulu jääkaappiin|Kuuluu jääkaappiin
 Ilmainen|Maksaa omaisuuden
-Huono aihe tarinaan|Hyvä aihe tarinaan
-Ei kaivata takaisin|Kaivataan takaisin
 Ei sotke yhtään|Sotkee koko keittiön
-Heti valmis|Kestää ikuisuuden
-Rapea|Mössö
-Huono leivän päällä|Hyvä leivän päällä
-Lähellä|Kaukana|-
-Vähän|Paljon
-Järkevä|Hassu
-Huono paikka torkuille|Hyvä paikka torkuille
-Tosi vakava|Tosi hauska
-Tuttu kaikille|Melkein kukaan ei tunne
-Tehty käsin|Tehty koneella
-Ei saa hikeä pintaan|Hiki virtaa
-Huono uutinen|Hyvä uutinen|-
-Haalea|Räikeä
-Kuuluu kaappiin|Kuuluu seinälle
-Huono vene|Hyvä vene
 Ei ärsytä|Ärsyttää kovasti
-Huono lumiukon nenä|Hyvä lumiukon nenä
-Ihmisen tekemä|Luonnon tekemä
-Huono lohduttaja|Hyvä lohduttaja
-Ei kannata kerätä|Kannattaa kerätä
 Menee ohi hetkessä|Jää päähän soimaan
-Huono ensivaikutelma|Hyvä ensivaikutelma
 Ei naapuriin kuulu|Koko kylä kuulee
+*Huono joululahja|Täydellinen joululahja
 *Huono kuusenkoriste|Hyvä kuusenkoriste
-*Ei sovi joulupöytään|Sopii joulupöytään
-Kylmä ruoka|Kuuma ruoka
-Hiljainen leikki|Meluisa leikki
-Lapsille tylsä|Lapsille hauska
-Aikuisille tylsä|Aikuisille hauska
-Helppo kantaa|Mahdoton kantaa
-Huono tyyny|Hyvä tyyny
-Huono hattu|Hyvä hattu
-Ruma ääni|Kaunis ääni
-Huono kotiin|Hyvä kotiin
-Huono retkeen|Hyvä retkeen
+*Joulupukin reessä|Ei Joulupukin reessä
 Huono lahja mummolle|Hyvä lahja mummolle
-Huono lahja vaarille|Hyvä lahja vaarille
-Huono museoesine|Hyvä museoesine
 Kesyä|Villiä
-Pehmeä halata|Kova halata
-Sopii juhannukseen|Sopii pääsiäiseen
-Kuuluu keittiöön|Kuuluu autotalliin
-Kuuluu kylpyhuoneeseen|Kuuluu makuuhuoneeseen
-Kuuluu metsään|Kuuluu kaupunkiin
-Kuuluu menneisyyteen|Kuuluu tulevaisuuteen
-Ruoka|Ei ruokaa
-Vaarallinen syödä|Turvallinen syödä
-Kevyt nostaa|Painava nostaa
-Mahtuu taskuun|Ei mahdu taloon
-Elävä|Eloton
-Pyöreä|Litteä
-Kesäkuuma|Talvikylmä
-Koristeellinen|Käytännöllinen
-Tuoksuton|Voimakkaan tuoksuinen
-Ystävällinen|Pelottava
-Rauhoittava|Kiihdyttävä
-Arkinen|Juhlava
-Lasten juttu|Aikuisten juttu
-Huono soitin|Hyvä soitin
-Huono kypärä|Hyvä kypärä
-Ei kellu|Kelluu
-Ei sovi kouluun|Sopii kouluun
-Sopii junamatkalle|Ei sovi junamatkalle
-Huono paikka tanssia|Hyvä paikka tanssia
-Kiusallinen|Ihana
-Tylsä esine|Hauska esine
-Pitkäikäinen|Lyhytikäinen
-Kuuluu lattialle|Kuuluu kattoon
-Märkänä huono|Märkänä hyvä
-Hyvä pienenä|Hyvä isona
 Suloinen|Karmiva
-Herkkä|Kestävä
-Kotimainen|Ulkomainen
-Tuttu|Vieras
 Kuiskaus|Huuto
-Laiskottaa|Innostaa
-Ei kastu|Kastuu heti
-Pehmoinen|Kovakuorinen
-Halpa joululahja|Kallis joululahja
-Sopii vauvalle|Sopii vaarille
 Sopii merirosvolle|Sopii prinsessalle
-Sopii ritarille|Sopii robotille
-Sopii mökille|Sopii kaupunkiin
-Sopii joulupöytään|Sopii grillijuhliin
-Huono maskotti|Hyvä maskotti
-Huono lumiukon hattu|Hyvä lumiukon hattu
-Huono lahja opettajalle|Hyvä lahja opettajalle
 Huono asia pudota|Hyvä asia pudota
-Hyvä haistaa|Paha haistaa
-Hyvä kuulla|Paha kuulla
-Hauska sana|Tylsä sana
-Muistuttaa kesää|Muistuttaa talvea
-Muistuttaa lapsuutta|Muistuttaa nykyaikaa
-Aamupäivä|Iltapäivä
-Kevät|Syksy
-Joka koti|Ei kukaan kotona
-Sopii yksin|Sopii yhdessä
-Helppo selittää|Vaikea selittää
-Helppo näytellä|Vaikea näytellä
-Tylsää odottaa|Kiva odottaa
-Huono sohvalla|Hyvä sohvalla
-Matala ääni|Korkea ääni
-Raskas|Leijuva
-Vanhanaikainen|Moderni
-Ihmisille|Eläimille
-Tylsä tuoksu|Herkullinen tuoksu
-Pysyy paikallaan|Liikkuu koko ajan
-Kaupassa|Kotona
 Tavallinen|Taianomainen
-Huono pukeutua|Hyvä pukeutua
-Ei sovi kuuhun|Sopii kuuhun
-Ei sovi sirkukseen|Sopii sirkukseen
-Ei sovi ritarin linnaan|Sopii ritarin linnaan
-Ei hymyilytä|Hymyilyttää
-Viilentää|Lämmittää
 Huono tanssipari|Hyvä tanssipari
-Hyvä yöllä|Hyvä päivällä
-Huono naamiaisasu|Hyvä naamiaisasu
-Hiljentää|Kovaäänistää
-Väriltään tylsä|Väriltään iloinen
-Vähän ääntä|Kova meteli
-Muistuttaa merta|Muistuttaa metsää
-Vesillä|Maalla
-Hyvä lahja vauvalle|Huono lahja vauvalle
-Ei mahdu autoon|Mahtuu autoon
-Huono matkamuisto|Hyvä matkamuisto
-Huono sadepäivän juttu|Hyvä sadepäivän juttu
-Hyvä tuoksu talossa|Paha tuoksu talossa
-Pikkuruinen|Jättimäinen
-Yksinkertainen|Monimutkainen
-Huono ensimmäinen sana|Hyvä ensimmäinen sana
-Sopii kesämökille|Ei sovi kesämökille
-Rentouttava|Stressaava
-Kirkas|Himmeä
-Pieni ilo|Suuri ilo
-Ei herätä tunteita|Herättää paljon tunteita
-*Joulun alla|Juhannuksena
-*Tontun juttu|Joulupukin juttu
-Hyvä tyynynä|Huono tyynynä
-Herättää ihailua|Herättää naurua
-Hyvä uima-altaassa|Huono uima-altaassa
-Hyvä lumessa|Huono lumessa
-Sopii kirjastoon|Sopii diskoon
-Arvokas|Arvoton
-Kaipaa huoltoa|Ei tarvitse huoltoa
-Vanha keksintö|Uusi keksintö
-Kotoisa|Kolkko
-Sopii mummolaan|Sopii avaruusasemalle
-Hyvä naamio|Huono naamio
-Herättää muistoja|Ei herätä muistoja
-Vaatii kärsivällisyyttä|Hoituu hetkessä
 Kuuluu satuihin|Kuuluu uutisiin
-Kotimaan matkalle|Ulkomaanmatkalle
-Hyvä ystävä|Huono ystävä
-Huono elokuva|Hyvä elokuva|-
-Huono laulu|Hyvä laulu|-
-Huono kirja|Hyvä kirja|-
-Huono lautapeli|Hyvä lautapeli|-
-Tylsä urheilulaji|Hauska urheilulaji|-
-Helppo urheilulaji|Vaikea urheilulaji|-
-Huono ammatti|Unelma-ammatti|-
-Huono lomakohde|Unelmien lomakohde|-
-Huono paikka asua|Hyvä paikka asua|-
-Ruma väri|Kaunis väri|-
 Huono jäätelömaku|Paras jäätelömaku|-
-Huono karkki|Paras karkki|-
-Huono aamupala|Paras aamupala|-
 Huono synttäriohjelma|Paras synttäriohjelma|-
-Huono piirretty|Paras piirretty|-
-Huono satuhahmo|Paras satuhahmo|-
 Pahis|Hyvis|-
-Pelottava hahmo|Suloinen hahmo|-
-Heikko supersankari|Vahva supersankari|-
-Huono lauantai-ilta|Täydellinen lauantai-ilta|-
-Huono kesäpäivä|Täydellinen kesäpäivä|-
-Huono talvipäivä|Täydellinen talvipäivä|-
 Huono nimi lohikäärmeelle|Hyvä nimi lohikäärmeelle|-
-Huono nimi robotille|Hyvä nimi robotille|-
-Huono nimi hevoselle|Hyvä nimi hevoselle|-
 Huono nimi laivalle|Hyvä nimi laivalle|-
 Huono bändin nimi|Hyvä bändin nimi|-
-Tylsä sana sanoa|Hauska sana sanoa|-
-Huono neuvo|Hyvä neuvo|-
-Huono vitsi|Hyvä vitsi|-
-Huono tapa herätä|Ihana tapa herätä|-
-Huono syy myöhästyä|Hyvä syy myöhästyä|-
 Huono hetki nauraa|Hyvä hetki nauraa|-
-Tylsä juhlapäivä|Paras juhlapäivä|-
 Ärsyttävä tapa|Suloinen tapa|-
-Pieni murhe|Iso murhe|-
-Pieni kommellus|Iso kommellus|-
-Fiksu eläin|Hölmö eläin|-
-Huono uimari|Hyvä uimari|-
-Tylsä harrastus|Hauska harrastus|-
-Helppo harrastus|Vaikea harrastus|-
-Halpa harrastus|Kallis harrastus|-
-Vanhanaikainen nimi|Moderni nimi|-
-Lyhyt sana|Pitkä sana|-
-Helppo sana|Vaikea sana|-
-Kaunis sana|Ruma sana|-
-Hauska eläin|Vakava eläin|-
-Pieni ongelma|Iso ongelma|-
-Vaatii rohkeutta|Ei vaadi rohkeutta|-
-Satua|Totta|-
-Myytti|Fakta|-
-Huono kahvileipä|Paras kahvileipä|-
-Lähellä Suomea|Kaukana Suomesta|-
-Kylmä maa|Lämmin maa|-
-Iso kaupunki|Pieni kylä|-
-Nopea tehdä|Hidas tehdä|-
-Helppo resepti|Vaikea resepti|-
-Arkiruoka|Juhlaruoka|-
-Lasten herkku|Aikuisten herkku|-
-Kesäruoka|Talviruoka|-
-Rauhallinen eläin|Villi eläin|-
-Helppo laulaa|Vaikea laulaa|-
-Helppo lausua|Vaikea lausua|-
-Huono taito hätätilanteessa|Hyvä taito hätätilanteessa|-
-Tylsä tehtävä|Mieluisa tehtävä|-
-Huono pelinimi|Hyvä pelinimi|-
-Huono tv-ohjelma|Hyvä tv-ohjelma|-
-Huono vuodenaika|Paras vuodenaika|-
-Huono viikonpäivä|Paras viikonpäivä|-
-Huono kellonaika|Paras kellonaika|-
-Huono kotityö|Paras kotityö|-
-Tylsä kouluaine|Paras kouluaine|-
-Helppo kouluaine|Vaikea kouluaine|-
-Huono tapa matkustaa|Paras tapa matkustaa|-
-Huono pihaleikki|Paras pihaleikki|-
-Huono lempinimi|Ihana lempinimi|-
-Huono tervehdys|Hyvä tervehdys|-
-Huono taikasana|Hyvä taikasana|-
 Huono salasana|Hyvä salasana|-
+Huono taikasana|Hyvä taikasana|-
 Huono uusivuosilupaus|Hyvä uusivuosilupaus|-
-Huono iltasatu|Paras iltasatu|-
-Huono nukkumaanmenoaika|Hyvä nukkumaanmenoaika|-
-Ei kiinnosta ketään|Kiinnostaa kaikkia|-
 Pikkulapsen pelko|Aikuisen pelko|-
-Pieni ilo|Valtava ilo|-
-Huono yllätys|Ihana yllätys|-
-Tylsä tarina|Jännittävä tarina|-
 Ei naurata|Hysteerisen hauska|-
-Ei koskaan muodissa|Aina muodissa
 Yliarvostettu|Aliarvostettu
-Nolo lahja|Siisti lahja
-Nykyään harvinainen|Nykyään kaikilla
-Toimii ilman sähköä|Vaatii sähköä
-Kuka tahansa osaa|Vaatii taitoa
-Kerran vuodessa|Joka päivä
 Huono naapuri|Hyvä naapuri
-Huono vartija|Hyvä vartija
-Helppo valokuvata|Vaikea valokuvata
-Huono heittää|Hyvä heittää
-Huono potkaista|Hyvä potkaista
-Huono istua|Hyvä istua
-Mahdoton pinota|Helppo pinota
-Helppo jakaa|Vaikea jakaa
-Tuoksuu kesältä|Tuoksuu talvelta
-Huono pelinappula|Hyvä pelinappula
-Huono palkinto|Upea palkinto
-Huono rumpu|Hyvä rumpu
-Huono lelu|Paras lelu
-Kuuluu Lappiin|Kuuluu Helsinkiin
-Kuuluu 1980-luvulle|Kuuluu 2020-luvulle
 Ei kuulu mummon käsilaukkuun|Kuuluu mummon käsilaukkuun
-Ei kuulu taikurin hattuun|Kuuluu taikurin hattuun
-Kuuluu sairaalaan|Kuuluu sirkukseen
-Kuuluu satamaan|Kuuluu lentokentälle
-Kuuluu maatilalle|Kuuluu kerrostaloon
-Kuuluu kirkkoon|Kuuluu kauppakeskukseen
-Kuuluu leikkipuistoon|Kuuluu toimistoon
-Kuuluu uimarannalle|Kuuluu laskettelurinteeseen
-Kuuluu aamupalaan|Kuuluu iltapalaan
-Kuuluu teatteriin|Kuuluu stadionille
-Kuuluu rockkonserttiin|Kuuluu oopperaan
-Kuuluu vaellukselle|Kuuluu kylpylään
-Kuuluu eläintarhaan|Kuuluu olohuoneeseen
 Kuuluu dinosaurusten aikaan|Kuuluu robottien aikaan
-Kuuluu satuun|Kuuluu tieteeseen
-Kuuluu viidakkoon|Kuuluu napapiirille
-Kuuluu mereen|Kuuluu aavikolle
-Pieni ja söpö|Iso ja pelottava
-Pitkä ja kapea|Lyhyt ja leveä
-Liikkuu itse|Pitää liikuttaa
-Kasvaa|Ei kasva
-Parempi lämpimänä|Parempi kylmänä
-Paranee vanhetessaan|Huononee vanhetessaan
-Helppo korjata|Mahdoton korjata
-Helppo löytää|Helppo hukata
-Helppo piilottaa|Vaikea piilottaa
-Helppo tunnistaa|Vaikea tunnistaa
-Lempeä|Ankara
 Rehellinen|Ovela
-Ahne|Antelias
-Tarkka|Huoleton
-Kärsivällinen|Kärsimätön
 Kiltti|Tuhma
 Viisas|Hupsu
-Ylpeä|Vaatimaton
-Utelias|Välinpitämätön
-Ujo|Rohkea
-Nuorekas|Vanhahtava
-Romanttinen|Käytännöllinen
 Luotettava|Arvaamaton
-Tosi suomalainen|Ei yhtään suomalainen
-Ruotsalainen juttu|Italialainen juttu
-Pääsiäisen juttu|Halloweenin juttu
-Vapun juttu|Uudenvuoden juttu
-Kesälomalle|Talvilomalle
-Sopii kahvin kanssa|Ei sovi kahvin kanssa
-Sopii puuroon|Ei todellakaan sovi puuroon
-Pilaantuu nopeasti|Säilyy vuosia
-Huono lahja pikkusisarukselle|Hyvä lahja pikkusisarukselle
-Laiskan valinta|Ahkeran valinta
-Ei koskaan mummolassa|Aina mummolassa
 Ei meidän juttu|Tosi meidän juttu
 Mummojen juttu|Teinien juttu
-Vauvojen juttu|Vaarien juttu
-Huono runon aihe|Hyvä runon aihe
-Huono ystävänpäivälahja|Hyvä ystävänpäivälahja
-Huono valokuvan kohde|Hyvä valokuvan kohde
-Huono koriste|Hieno koriste
-Sopii kerrostaloon|Ei sovi kerrostaloon
-Tavallinen kotona|Outo kotona
-Huono vaihtokauppa|Hyvä vaihtokauppa
-Huono asia lainata|Hyvä asia lainata
-Huono kantaa kotiin|Hyvä kantaa kotiin
-Harvoin käytössä|Jatkuvasti käytössä
 Helppo käyttää|Tarvitsee ohjekirjan
-Hiljainen käyttää|Meluisa käyttää
-Ei pala|Palaa hyvin
-Ei uppoa|Uppoaa heti
-Huono heittää veteen|Hyvä heittää veteen
 Turvallinen lapselle|Ei lasten käsiin
-Kestää koiran|Koira syö sen heti
 Kissa rakastaa|Kissa vihaa
-Sopii vaarin taskuun|Ei mahdu vaarin taskuun
-Sopii kesäteatteriin|Sopii avaruuselokuvaan
-Sopii ritarin kilpeen|Ei sovi ritarin kilpeen
-Sopii lippuun|Ei sovi lippuun
 Sopii hääkakun päälle|Ei sovi hääkakun päälle
-Sopii postimerkkiin|Ei sovi postimerkkiin
-Sopii taikurin temppuun|Ei sovi taikurin temppuun
-Sopii merirosvon arkkuun|Ei sovi merirosvon arkkuun
-Sopii maalaukseen|Ei sovi maalaukseen
-Sopii lauluun|Ei sovi lauluun
-Sopii pilkille|Ei sovi pilkille
-Sopii junaan|Ei sovi junaan
-Hyvä joululahja vaarille|Huono joululahja vaarille
-Hyvä mummolle|Hyvä teinille
-Söpö|Karu
-Kalliin näköinen|Halvan näköinen
-Ihana kosketus|Inhottava kosketus
-Kutittaa|Ei kutita
-Pöllyää|Ei pölyä
-Haisee hyvältä märkänä|Haisee pahalta märkänä
-Tuoksuu mummolalta|Ei tuoksu mummolalta
-Kuulostaa kesältä|Kuulostaa syksyltä
-Muistuttaa lomaa|Muistuttaa maanantaita
-Muistuttaa koulua|Muistuttaa kesälomaa
-Rauhallinen ääni|Hermostuttava ääni
-Kiiltää|Ei kiillä
-Painava taskussa|Kevyt taskussa
-Huono pyykkikoneessa|Kestää pyykkikoneen
-Mahtuu postilaatikkoon|Ei mahdu postilaatikkoon
-Kantaa yksin|Tarvitaan neljä kantajaa
 Halvempi kuin pulla|Kalliimpi kuin auto
 Vanhempi kuin vaari|Uudempi kuin puhelin
-Jokaisessa kodissa|Melkein missään kodissa
-Lapsi osaa käyttää|Vain aikuinen osaa
-Ei saa viedä kouluun|Pitää viedä kouluun
-Ei saa koskea|Pitää koskea
-Sopii lumisotaan|Ei sovi lumisotaan
-Sopii suihkuun|Ei sovi suihkuun
-Sopii sänkyyn|Ei sovi sänkyyn
-Sopii hissiin|Ei sovi hissiin
-Sopii veneeseen|Ei sovi veneeseen
-Sopii laskiaismäkeen|Ei sovi laskiaismäkeen
-Sopii syntymäpäivälle|Ei sovi syntymäpäivälle
 Sopii kuninkaalle|Sopii kerjäläiselle
 Sopii supersankarille|Sopii roistolle
-Sopii dinosaurukselle|Sopii hiirelle
-Sopii jättiläiselle|Sopii tontulle
-Sopii hiirelle|Sopii norsulle
-Sopii etanalle|Sopii gepardille
-Sopii pingviinille|Sopii kamelille
-Sopii avaruusolennolle|Sopii mummolle
-Huono naamiaisasuksi|Täydellinen naamiaisasu
-Huono koru|Hieno koru
-Huono hattu sateella|Hyvä hattu sateella
-Huono lahja talolle|Hyvä lahja talolle
-Huono veneen nimi|Hyvä veneen nimi
-Tylsä katsella|Lumoava katsella
-Paljon erilaisia|Vain yksi laatuaan
-Hyvä pihalle|Huono pihalle
-Helppo piirtää muistista|Vaikea piirtää muistista
-Helppo näytellä ilman sanoja|Mahdoton näytellä
-Helppo selittää lapselle|Vaikea selittää lapselle
 Selviää ilman|Ei voi elää ilman
 Turha|Korvaamaton
-Vanha juttu|Uutuus
-Kaikkien kotona|Museossa
-Vihreä|Punainen
-Sininen|Keltainen
-Musta|Valkoinen
-Pyöreäkulmainen|Teräväkulmainen
-Hento|Jykevä
-Hidas lämpenemään|Nopea lämpenemään
-Helppo puhdistaa|Vaikea puhdistaa
-*Sopii joulukuuseen|Ei sovi joulukuuseen
-*Tonttu tykkää|Tonttu ei tykkää
-*Joulupukin reessä|Ei Joulupukin reessä
-Kuuluu aamuun|Kuuluu iltaan
-Sopii taskuun|Ei mahdu taskuun
-Kevyt kantaa|Raskas kantaa
-Pelottaa lapsia|Ei pelota ketään
-Tylsä lahja|Ihana lahja
-Löytyy mummolasta|Ei löydy mummolasta
-Kuuluu kesään|Kuuluu talveen
-Kuuluu kaupunkiin|Kuuluu maalle
-Tavallinen|Harvinainen
-Hyvä haju|Paha haju
-Sopii saunaan|Ei sovi saunaan
-Hyvä sängyssä|Huono sängyssä
-Turvallinen lapselle|Vaarallinen lapselle
-Kuuluu keittiöön|Ei kuulu keittiöön
-Sopii häihin|Ei sovi häihin
-Kestää vuosia|Hajoaa heti
-Märkä|Kuiva
-Helppo kuvailla|Vaikea kuvailla
-Tylsä ammatti|Jännittävä ammatti|-
-Huono tapa|Hyvä tapa|-
-Huono iltasatu|Hyvä iltasatu|-
-Helppo oppia|Vaikea oppia|-
-Pieni harmi|Iso harmi|-
-Tylsä leikki|Hauska leikki|-
-Huono kesäloma|Täydellinen kesäloma|-
-Helppo voittaa|Vaikea voittaa|-
 Mukava muisto|Nolo muisto|-
-Kuuluu satuun|Kuuluu tosielämään
-Pieni ihme|Suuri ihme|-
-Pitkäveteinen|Jännittävä|-
-Sopii aamupalaksi|Ei sovi aamupalaksi
-Kuuluu lomaan|Kuuluu arkeen
-Kuuluu syntymäpäiville|Ei kuulu syntymäpäiville
-Sopii pipoon|Ei sovi pipoon
-Huono herätys|Ihana herätys|-
-Kuuluu Suomeen|Ei kuulu Suomeen
-Luonnollinen|Keinotekoinen
-Pikkuinen|Valtava
-Kuuluu mökille|Kuuluu kaupunkiin
-Hellyttävä|Pelottava
-Rauhoittava|Jännittävä|-
-Huono idea|Loistava idea|-
-Kuuluu pihalle|Kuuluu sisälle
+Pieni harmi|Iso harmi|-
+Muistuttaa lomaa|Muistuttaa maanantaita
+Kylmä|Kuuma
+Hiljainen|Äänekäs
+Hidas|Nopea
+Paha haju|Hyvä haju
+Lapsellinen|Aikuismainen
+Vanha|Uusi
+Mössö|Rapea
+Liukas|Tahmea
+Huono lohduttaja|Hyvä lohduttaja
+Kutittaa|Ei kutita
+Satua|Totta|-
+Kuuluu viidakkoon|Kuuluu napapiirille
+Kuuluu rockkonserttiin|Kuuluu oopperaan
+Kuuluu kirkkoon|Kuuluu kauppakeskukseen
+Sopii pingviinille|Sopii kamelille
+Sopii avaruusolennolle|Sopii mummolle
+Tosi suomalainen|Ei yhtään suomalainen
+Ruotsalainen juttu|Italialainen juttu
+Romanttinen|Käytännöllinen
+Paranee vanhetessaan|Huononee vanhetessaan
+Vauvojen juttu|Vaarien juttu
+Ujo|Rohkea
+Ahne|Antelias
+Lempeä|Ankara
+Huono matkamuisto|Hyvä matkamuisto
+Huono naamio|Hyvä naamio
+Huono vartija|Hyvä vartija
+Helppo piilottaa|Vaikea piilottaa
+Sopii kirjastoon|Sopii diskoon
+Kuuluu 1980-luvulle|Kuuluu 2020-luvulle
+Huono lahja opettajalle|Hyvä lahja opettajalle
+Herättää ihailua|Herättää naurua
+Kylmä paikka|Kuuma paikka|-
+Hyvä naurunaihe|Tälle ei saa nauraa|-
+Pikkumoka|Muistutetaan vielä eläkkeellä|-
+Ihan normaalia|Soittakaa joku apua|-
+Saa anteeksi heti|Ei saa anteeksi koskaan|-
+Kehtaan tehdä julkisesti|Kiellän tehneeni|-
+Lievä haju|Talo pitää polttaa
+Laskee puolustukseksi oikeudessa|Tuomari nauraa ääneen|-
+Kerrotaan äidille|Ei ikinä kerrota äidille|-
+Kohtelias valhe|Törkeä valhe|-
+Kukaan ei huomaa|Naapuri soittaa lehteen|-
+Sopiva puheenaihe pöydässä|Pöytäseurue hiljenee|-
+Hyvä syy myöhästyä|Tuosta saa potkut|-
+Selviän ilman|Itken, jos tämä otetaan pois
+Laillista|Tästä joutuu vankilaan|-
+Vähän rasittava|Karkotetaan maasta|-
+Hyvä idea selvin päin|Hyvä vain kello kolme yöllä|-
+Pärjää viisivuotiaskin|Ammattilainenkin itkee|-
+Ei zombeja vastaan mistään hyötyä|Zombit juoksevat karkuun
+Ryöstöön turha|Näillä ryöstetään pankki
+Vaaraton vauvan kädessä|Vauva valtaa tällä maan
+Vieraat eivät huomaa|Vieraat lähtevät heti
+Saa jättää esille|Piiloon ennen vieraita
+Tuomari ei välitä|Todiste numero yksi
+Mummo hyväksyy|Mummo ristii kätensä
+Poliisi ajaa ohi|Poliisi haluaa jutella
+Tullissa ei kysytä mitään|Tullissa menee koko päivä
+Tällä ei pääse uutisiin|Pääuutinen kello puoli yhdeksän
+En maksaisi senttiäkään|Ostan heti kaksi
+Lahjana loukkaus|Lahjana itkettää onnesta
+Eteisen lattialla ihan ok|Eteisen lattialla katastrofi
+Hississä huomaamaton|Hississä kiusallinen
+Hylätään autiolle saarelle|Ainoa asia, jonka otan mukaan
+Koira ohittaa|Koira syö ja katuu
+Kissa ei välitä|Kissa pudottaa tämän pöydältä
+Tästä ei tapella|Tästä sisarukset tappelevat
+Kirpparilla 20 senttiä|Kirpparilla syntyy käsirysy
+Myydään heti|Peritään lapsenlapsille
+Karhu kävelee ohi|Karhu haluaa tämän
+Avaruusolento ymmärtää heti|Avaruusolento luulee aseeksi
+Tuo onnea|Tämä on kirottu
+Tavallinen näky saunassa|Saunassa hätätilanne
+Saunan jälkeen paras|Saunan jälkeen järkytys
+Sopii ensitreffeille|Treffit päättyvät tähän
+Tätä lainaan vaikka vieraalle|Tähän ei koske kukaan
+Heitän pois kylmästi|Säilytän, vaikka on rikki
+Ei kaipaa vartijaa|Vaatii laserit ja vartijat
+Tällä ei tee vaikutusta kehenkään|Tällä pääsee kuninkaan pöytään
+Osuma varpaisiin ei tunnu|Osuma varpaisiin kuuluu Ruotsiin
+Hyvä tyyny|Niska jumissa viikon
+Unohdan bussiin|Käännytän bussin tämän takia
+Opettaja ei huomaa|Opettaja takavarikoi
+Tylsin pokaali ikinä|Tästä kilpailisin tosissani
+Huono päähine|Tästä tulee ensi kevään muotia
+Ei mahdu housuihin|On jo housuissani
+Löytyy joka laatikosta|Miksi sinulla on tuollainen?
+Hiljainen varas|Herättää koko talon
+Tällä ei pelota ketään|Tämän kanssa kukaan ei väittele
+Huono ase tyynysotaan|Kielletty tyynysodassa
+Tekee juhlista tylsät|Tekee juhlista legendaariset
+Tästä en puhu treffeillä|Tästä puhun tunnin putkeen
+Uppoaa ämpäriin|Upottaa laivan
+Tästä en maksaisi euroa|Ryöstöhintakin käy
+Kestää junan alla|Hajoaa pahasta katseesta
+Käy nenäliinasta|Ei missään nimessä nenään
+Hyvä hammastikku|Hammaslääkäri rikastuu
+Selittyy itsestään|Vaatii pitkän selityksen
+Sopii presidentille|Sopii pellelle
+Sopii kuninkaan kruunajaisiin|Sopii roskalavan reunalle
+Rauhoittaa mielen|Nostaa verenpaineen
+Kerää pölyä|Käytän tätä nukkuessanikin
+Katoaa omia aikojaan|Tästä ei pääse eroon
+Voi antaa apinalle|Ei ikinä apinalle
+Ei lennä|Lentää naapurin ikkunasta sisään
+Vaarilla on näitä viisi|Vaari ei tiedä, mikä tämä on
+Aikuinen saa pitää|Lapsi pärjää tällä paremmin
+Tutkijat eivät kiinnostu|Nobel-palkinto
+Syön, jos on pakko|Syön, vaikka kielletään
+Kukaan ei varasta|Varastettu jo kahdesti
+Löytäjä saa pitää|Kadonneesta tehdään etsintäkuulutus
+Hyvä kaveri autiolla saarella|Riita ensimmäisenä päivänä
+Menee kaupaksi mainoksella|Ei mene kaupaksi edes ilmaiseksi
+Tämän yli voi hypätä|Tätä pitää kiertää kaukaa
+Tästä ei tehdä elokuvaa|Tästä tulee kauhuelokuva
+Lasten elokuva|Lapset nukkuvat viikon valot päällä|-
+Turha varoitustarra|Miksei tässä ole varoitustarraa?
+Käytän päivittäin|Ostin alennuksesta enkä tiedä miksi
+Kiva löytö taskusta|Hirveä löytö taskusta
+Kiva löytö sängystä|Hirveä löytö sängystä
+Kiva löytö keitosta|Hirveä löytö keitosta
+Hyvä lisä pannukakkuun|Pannukakku soittaa poliisit
+Sopii pizzan päälle|Italia katkaisee välit
+Toimii kahvikuppina|Kahvi on nyt lattialla
+Sopii hattuhyllylle|Hattuhylly antaa periksi
+Paras yöllinen heräte|Pahin yöllinen heräte
+Voi pestä koneessa|Kone ei enää käynnisty
+Tätä osaan käyttää|Tätä vain esitän osaavani
+Halvempi kuin kahvikuppi|Pitää myydä munuainen
+Tästä saa kehuja|Tästä saa huolestuneita katseita
+Kantaisin tätä ylpeänä kaupungilla|Kantaisin tätä kassissa piilossa
+Tätä voi antaa kiitokseksi|Tällä alkaa sukuriita
+Lapsikin osaa korjata|Huoltomies pyörittää päätään
+Sopii mummon matolle|Mummo ajaa ulos luudalla
+Tästä syntyy ystävyys|Tästä syntyy vihollinen
+Mukava askel paljain jaloin|Pahempi kuin lego jalan alla
+Keskikokoinen ongelma|Koko kylän ongelma|-
+Pieni tylsistyminen|Aivot sulavat korvista|-
+Tylsempi kuin kuivuva maali|Jännempi kuin arvonta|-
+Reilu voitto|Huijaus, ja kaikki näkivät|-
+Hyvä häviäjä|Laudan kaataja|-
+Rohkeaa|Typerää|-
+Hyvä neuvo|Neuvo, jonka seuraaja löytyy puusta|-
+Tykkään salaa|Kerron kaikille|-
+Tästä valitan hiljaa|Tästä kirjoitan lehteen|-
+Kestän tunnin|Kestän kolme sekuntia|-
+Vähän noloa|Muutan toiseen kaupunkiin|-
+Nolompaa isälle|Nolompaa lapselle|-
+Hyvä tapa|Tapa, josta ei puhuta|-
+Kaikki tekevät tätä|Vain minä teen tätä|-
+Teen, kun joku katsoo|Teen, kun kukaan ei katso|-
+Lupa pitää kysyä|Parempi pyytää anteeksi|-
+Hyvä salaisuus|Salaisuus, joka räjähtää|-
+Pieni liioittelu|Kalamiehen totuus|-
+Hyvä puolustus|Teki tilanteesta pahemman|-
+Hauska yhden kerran|Hauska vielä sadannen kerran|-
+Isän vitsi|Oikeasti hauska|-
+Hiljainen kiukku|Ovet paukkuvat|-
+Tästä suutun|Tästä muut suuttuvat minulle|-
+Järkevä pelko|Pelkään silti|-
+Pelottaa päivällä|Pelottaa vain yöllä|-
+Lievästi ärsyttävää|Räjähdän|-
+Ärsyttää, kun muut tekevät|Teen itsekin koko ajan|-
+Ihan ok junassa|Koko vaunu vaihtaa paikkaa|-
+Ihan ok hississä|Hissi tyhjenee|-
+Ihan ok hotellissa|Musta lista koko ketjussa|-
+Ihan ok häissä|Morsian heittää kakulla|-
+Ihan ok kirjastossa|Kirjastonhoitaja soittaa apua|-
+Ihan ok työpaikalla|Tästä tehdään uusi sääntö|-
+Ihan ok koulussa|Rehtori soittaa kotiin|-
+Kuiskaan tämän|Huudan tämän katolta|-
+Hyvä lause aloittaa päivä|Pahin lause aamulla|-
+Hyvä lause lentokoneessa|Pahin lause lentokoneessa|-
+Hyvä lause hammaslääkäriltä|Pahin lause hammaslääkäriltä|-
+Hyvä lause kampaajalta|Pahin lause kampaajalta|-
+Hyvä lause kokilta|Pahin lause kokilta|-
+Hyvä lause naapurilta|Pahin lause naapurilta|-
+Hyvä lause taikurilta|Pahin lause taikurilta|-
+Hyvä sana rauhoittamaan|Sana, joka räjäyttää riidan|-
+Hyvä nimi hamsterille|Hyvä nimi hirmuhallitsijalle|-
+Hyvä nimi kahvilalle|Hyvä nimi vankilalle|-
+Hyvä nimi vauvalle|Hyvä nimi vain koiralle|-
+Hyvä nimi merirosvolle|Hyvä nimi kirjanpitäjälle|-
+Hyvä yllätys|Yllätys, jolle soitetaan palokunta|-
+Hyvä vieras|Vieras, joka jää kolmeksi viikoksi|-
+Hyvä matkaseura|Jätän huoltoasemalle|-
+Hyvä pomo|Vaihdan alaa|-
+Hyvä kämppäkaveri|Nukun mieluummin ulkona|-
+Hyvä opettaja oikeasti|Hyvä opettaja vain elokuvissa|-
+Hyvä autonkuljettaja|Kävelen mieluummin|-
+Hyvä vankikarkuri|Eksyy vankilan pihalle|-
+Hyvä roisto|Surkein roisto ikinä|-
+Hyvä vakooja|Paljastuu ensimmäisenä päivänä|-
+Hyvä supersankarin voima|Häpeän tätä voimaa|-
+Pärjää viidakossa|Pärjää vain ostoskeskuksessa|-
+Pärjäisi karhua vastaan|Häviäisi hanhelle|-
+Pärjäisi keskiajalla|Viisi minuuttia keskiajalla|-
+Pärjäisi presidenttinä|Sota viikon päästä|-
+Kuuluisin syystä|Kuuluisa vahingossa|-
+Ansaitsee patsaan|Ansaitsee parkkisakon|-
+Ansaitsee mitalin|Ansaitsee jäähyn|-
+Ansaitsee oman lipputangon|Ansaitsee nurkassa istumisen|-
+Yliarvostettua hölynpölyä|Maailman paras asia|-
+Maailma pärjäisi ilman|Maailma loppuisi ilman
+Turhin keksintö|Pelasti ihmiskunnan
+Tätä ei pitäisi olla olemassa|Tätä pitäisi olla joka kadulla
+Pitäisi kieltää lailla|Pitäisi olla pakollinen
+Vanhoille kävyille|Liian villiä nuorillekin|-
+Hyvä sunnuntaina|Pilaa koko sunnuntain|-
+Parempi yksin salaa|Parempi yhdessä kovaan ääneen|-
+Hyvä heti|Hyvä vasta kymmenennellä yrityksellä|-
+Kannattaa aina|Ei kannata ikinä|-
+Oppii kerrasta|En opi ikinä|-
+Unohdan viidessä minuutissa|Muistan tämän aina|-
+Lomalla ihanaa|Lomallakin kamalaa|-
+Mökillä luksusta|Mökillä painajainen|-
+Mökin säännöissä sallittu|Mökin säännöissä kielletty
+Autossa mukavaa|Auto käännetään ympäri|-
+Hyvä ruoka laivalla|Hyvä ruoka vain maissa|-
+Söisin joka päivä|Söisin vain vedonlyönnistä|-
+Kokki on ylpeä|Kokki pakenee takaovesta|-
+Lapset hakevat lisää|Lapset piilottavat lautasliinaan|-
+Tuoksuu pyhäpäivältä|Tuoksuu jumppakassilta
+Hajuvedeksi kelpaa|Tästä tyhjennetään rakennus
+Kuulostaa enkelikuorolta|Kuulostaa kissan ja imurin riidalta
+Tuutulaulu|Vie yöunet
+Herätyskellon korvike|Tähän ei herää karhukaan
+Hidas kuin etana tervassa|Sakko ylinopeudesta
+Laiskin laji|Hikoilen jo ajatuksesta|-
+Olympialaji heti|Olympialaji, jos kukaan ei katso|-
+Suomi voittaisi kultaa|Suomi jäisi alkueriin|-
+Harrastus, josta ylpeillään|Harrastus, joka salataan|-
+Hyvä työ|Hyvä työ vain perjantaisin|-
+Pakenisin tätä juosten|Halaisin tätä|-
+Ottaisin selfien|Ottaisin jalat alleni|-
+Söpö pienenä ja isona|Söpö vain kuvissa|-
+Söpö hirviö|Hirviö, ihan oikeasti|-
+Asuu mielellään meillä|Valtaa koko talon
+Paikka, jossa kuiskataan|Paikka, jossa huudetaan|-
+Paikka, johon eksyn mielelläni|Paikka, josta pakenen ikkunasta|-
+Paikka, jossa viihdyn tunnin|Paikka, johon muuttaisin|-
+Vain hullu menisi sinne|Vain hullu jättäisi väliin|-
+Ostan heti|Karkaan myyjää
+Vakuutus korvaa|Vakuutusyhtiö nauraa
+Hyvä alibi|Epäilyttävin mahdollinen alibi|-
+Hyvä aarre merirosvolle|Merirosvokin heittää mereen
+Noidan padassa parasta|Noitakin nyrpistää nenäänsä
+Lohikäärme vartioi tätä|Lohikäärme niistää tähän
+Kummitus tykkää|Kummitus pelästyy
+Vampyyrille arkea|Vampyyrin pahin painajainen
+Peikko syö tämän|Peikko antaa tämän kosiessaan
+Robotti pärjää tällä|Robotti savuaa
+Prinsessa hyväksyy|Prinsessa muuttaa pois linnasta
+Avaruusaseman tärkein esine|Tästä tulee hätälasku
+Dinosaurus söisi tämän|Tämä söisi dinosauruksen
+Pomppii sängyllä huomaamatta|Sänky ja lattia menevät
+Hyvä naamiaisasu|Kukaan ei tunnista miksikään
+Tästä ei synny jonoa|Ihmiset telttailevat jonossa
+Kannattaa lahjoa tällä|Tällä lahjomalla joutuu vankilaan
+Tämän kun rikkoo, ei haittaa|Tämän kun rikkoo, muutetaan
+Hyvä mela|Näin jäädään järvelle
+Hyvä vasara|Itku ja laastari
+Hyvä astia keitolle|Keitto on sylissäsi
+Näyttää kalliilta|Näyttää varastetulta
+Lapsi pyytää tätä vuoden|Lapsi antaa tämän sinulle
+Museossa tuhannen vuoden päästä|Hajoaa ennen iltaruokaa
+Seuraavan sadan vuoden muotia|Oli noloa jo silloin
+Omistaja on hurmaava|Omistajaa kannattaa varoa
+Omistaja asuu kerrostalossa|Omistaja asuu luolassa
+Omistaja on viisivuotias|Omistaja on viisisataavuotias
+Tämä kaapissa on tavallista|Tämä kaapissa vaatii lakimiehen
+Tähän kompastutaan kerran|Tähän kompastutaan joka aamu
+Voisin syntyä uudelleen tänä|Kamala kohtalo olla tämä
+Olisin tästä kiitollinen|Kiittäisin hampaat irvessä
+Lapsuuden paras muisto|Lapsuuden trauma|-
+Hyvä palkkio|Hyvä rangaistus|-
+Rangaistus aikuiselle|Rangaistus lapselle|-
+Riittää viesti|Pitää kertoa kasvokkain|-
+Tämän teen kännykällä|Tähän tarvitaan traktori|-
+Kiinnostaa minua|Kiinnostaa vain sitä, joka kertoo|-
+Kuivakka juttu|Haluan kuulla lisää heti|-
+Pieni ihme|Todistakaa tai en usko|-
+Totta varmasti|Joku on keksinyt tämän juuri|-
+Uskon heti|Uskon, kun näen|-
+Valkoinen valhe|Tästä jää kiinni varmasti|-
+Teen tämän kympistä|En tee tätä edes miljoonasta|-
+Tekisin tämän huvikseni|Tekisin vain hävityn vedon takia|-
+Lyhyt jono|Jonotan tätä pakkasessakin|-
+Aamulla kamalaa|Illalla kamalaa|-
+Maanantaimeininki|Perjantaimeininki|-
+Ajattelen kerran vuodessa|Ajattelen tätä kesken muiden jutun|-
+Suomalainen kestää tämän hiljaa|Suomalainenkin alkaa puhua|-
+Hyvä keskustelunavaus bussissa|Bussi pysähtyy ja jäät pois|-
+Ruotsalainen tekisi paremmin|Suomalainen tekisi paremmin|-
+Turisti maksaa tästä maltaita|Turisti pakenee lentokentälle
+Osaan silmät kiinni|Osaan vain ohjevideon kanssa|-
+Hyvä tapa tuhlata tunti|Hyvä tapa tuhlata elämä|-
+Lapsen mielestä paha|Aikuisen mielestä paha|-
+Annan viimeisen palan pois|Taistelen viimeisestä palasta|-
+Jaan muille|Syön kaapissa salaa|-
+Kohtelias tapa lähteä juhlista|Törkein tapa lähteä juhlista|-
+Hyvä lahja viholliselle|Hyvä lahja parhaalle ystävälle
+Käy rahasta|Kauppias soittaa vartijan
+Selviää sateesta|Sateella katastrofi
+Sopii taideteokseksi|Siivooja vei roskiin
+Kuuluu hienoon museoon|Kuuluu maailman turhimpaan museoon
+Pidän tästä kiinni myrskyssä|Lentäköön
+*Tontutkin haluavat tämän|Tontut palauttavat tämän
+*Kuusen latvaan|Kuusi kaatuu tästä
+*Lahjana kiltille|Lahjana tuhmalle
+*Joulurauha säilyy|Joulurauha päättyy tähän
+*Hyvä lause joulupöydässä|Pahin lause joulupöydässä|-
+*Mahtuu savupiipusta|Savupiippu halkeaa
+Lintu tekisi tästä pesän|Lintu muuttaisi etelään heti
+Apina käyttäisi oikein|Apina käyttäisi paremmin kuin minä
+Lehmä kiinnostuu|Lehmä lähtee laitumelta
+Hiirelle kattokruunu|Norsulle hammastikku
+Kestää teinin|Kestää korkeintaan aamuun
+Kestää taaperon|Taapero ehti jo
+Taapero nukahtaa|Taapero ei nuku enää ikinä
+Äiti antaa luvan|Äiti saa kohtauksen
+Isä osaa korjata|Isä sanoo osaavansa korjata
+Isä sanoo, että kysy äidiltä|Äiti sanoo, että kysy isältä|-
+Mummon mielestä hieno|Mummo sanoo: onpa erikoinen
+Vaari kertoo tästä tarinan|Vaari kertoo tästä kolme tuntia
+Serkku lainaa ja palauttaa|Serkku lainaa ikuisesti
+Naapuri kadehtii|Naapuri myy talonsa
+Tällä voittaa ystäviä|Tällä jää yksin
+Opettaja ylpeä|Opettaja jää virkavapaalle|-
+Hammaslääkäri iloitsee|Hammaslääkäri pyörtyy
+Palomies hymyilee|Palomies vetää henkeä
+Kapteeni sallii laivalle|Heitetään yli laidan
+Matkalaukussa ihan ok|Matkalaukku pysäytetään
+Kerrossängyn alla sopivasti|Kerrossängyn alla hirviö
+Tylsä aarre kellarista|Kellarin ovi naulataan kiinni
+Löytyy sohvan alta|Asuu sohvan alla
+Tuttu ja turvallinen|Katsoo minua oudosti
+Hiljainen vieressä istuja|Pahin vieressä istuja
+Kaverina puolustaisi|Kaverina juoksisi karkuun
+Voittaisi minut painissa|Häviäisi minulle painissa
+Kertoisi salaisuuteni|Veisi salaisuuteni mukanaan
+Fiksumpi kuin minä|Tyhmempi kuin saapas
+Sopii rokkitähdelle|Sopii kirjanpitäjälle
+Sopii ninjalle|Paljastaa ninjan heti
+Sopii ritarille turnajaisiin|Ritaria hävettää
+Sopii sirkuksen tirehtöörille|Leijonatkin lähtevät
+Ei kelpaa edes variksenpelättimelle|Mallinuken unelma
+Tällä kuningas kukistetaan|Tällä kuningas nukahtaa
+Vaihtaisin tähän repun|Vaihtaisin tähän veljen
+Tästä tehdään laulu|Tästä tehdään valitus
+Hyvä nimi rokkibändille|Hyvä nimi tilitoimistolle|-
+Hyvä nimi avaruusalukselle|Hyvä nimi pesuaineelle|-
+Hyvä nimi roistolle|Hyvä nimi pehmolelulle|-
+Hyvä nimi ravintolalle|Hyvä nimi sateenvarjoliikkeelle|-
+Hyvä kirosana lapsille|Tästä soitetaan vanhemmille|-
+Hyvä tapa herätä|Näin herää vain painajaisessa|-
+Hyvä tapa voittaa riita|Näin riita kestää viikon|-
+Hyvä tapa pyytää anteeksi|Tämän jälkeen pitää pyytää uudelleen|-
+Hyvä tapa tervehtiä|Tästä tulee porttikielto|-
+Hyvä tapa mennä nukkumaan|Tämän jälkeen ei nukuta|-
+Hyvä tapa piristää surkeaa päivää|Tästä päivä vain huononee|-
+Hyvä tapa esitellä itsensä|Hyvä tapa jäädä yksin|-
+Paikka treffeille|Paikka, jossa treffit loppuvat|-
+Paikka synttäreille|Paikka, johon lapset jäävät jumiin|-
+Paikka, johon unohtaisin serkun|Paikka, josta serkku pitää hakea|-
+Hyvä syy kiljua|Turha kiljua|-
+Hyvä syy juosta|Kävely riittää|-
+Hyvä syy herättää kaikki|Anna muiden nukkua|-
+Hyvä syy pysäyttää juna|Tämän takia ei pysähdytä|-
+Hyvä syy itkeä kakkukahveilla|Hyvä syy nauraa kakkukahveilla|-
+Pikkuasia lapselle|Lapselle maailmanloppu|-
+Aikuiselle ongelma, lapselle ei|Lapselle ongelma, aikuiselle ei|-
+Asia, joka paranee huutamalla|Asia, joka pahenee huutamalla|-
+Asia, jonka oppii isoäidiltä|Asia, jota ei kerrota isoäidille|-
+Kukaan ei usko, että tein tämän|Kaikki arvaavat heti, kuka sen teki|-
+Tyypillinen perjantai|Tätä ei ole tapahtunut ikinä|-
+Tästä on jo tehty elokuva|Tästä olisi pakko tehdä elokuva|-
+Menisi läpi koulun näytelmässä|Yleisö heittää tomaatteja|-
+Tyytyväinen hymy|Pakotettu passikuvahymy|-
+Kaveri naureskelee|Kaveri vaihtaa puhelinnumeroa|-
+Hyvin suunniteltu|Kaikki meni pieleen heti|-
+Hallinnassa|Täysi kaaos|-
+Vähän liikaa|Aivan liian vähän|-
+Tekisin selvästi paremmin|Nostan hattua|-
+Arvaan heti|En arvaisi sadassa vuodessa|-
+Näkyy avaruuteen asti|Mahtuu muurahaisen reppuun
+Tämä voittaa kivi, paperi, sakset|Häviää kaikille kolmelle
+Kävisi rahasta merirosvolle|Merirosvo antaa takaisin
+Mahtuu suuhun|Pitää syödä haarukalla
+Tästä jää muisto|Tästä jää tahra
+Tahra lähtee vedellä|Tahra muuttaa meille asumaan
+Löytyy jokaisesta mökistä|Tästä mökki myydään
+Lainaisin naapurille|En lainaisi edes äidille
+Kestää lapset|Hajoaa jo katseesta
+Mummo hyväksyy|Mummo soittaa kaikille
+Kannattaa ostaa kirpputorilta|Kannattaa jättää kirpputorille
+Tästä ei tarvitse kertoa|Tästä puhutaan vielä 20 vuotta
+Sopii ensitapaamiseen|Säilytä kymmenenteen
+Ansaitsee kiitoskortin|Ansaitsee valituksen
+Selviää ohjeitta|Ohjekirjassa 400 sivua
+Kissa ei välitä|Kissa suunnittelee kostoa
+Unohtuu jo ovella|Kummittelee vielä yöllä
+Hyvä tekosyy|Kukaan ei usko tätä
+Kelpaa lahjaksi viholliselle|Kelpaa lahjaksi itselle
+Tekisin tämän ilmaiseksi|En tekisi tätä miljoonasta
+Saa koko suvun paikalle|Saa koko suvun lähtemään|-
+Rauhoittaa automatkalla|Aiheuttaa kapinan takapenkillä
+Vaatii taitoa|Vaatii vain huonon idean
+Voi tehdä silmät kiinni|Pitäisi tehdä kypärä päässä|-
+Lentää hyvin|Putoaa kuin kivi
+Hyvä ase tyynysotaan|Surkea ase tyynysotaan
+Hyvä salasana|Kaikki arvaavat heti
+Kelpaa kuninkaalle|Ei kelpaa edes lokille
+Paranee vanhetessaan|Pilaantuu jo kotimatkalla
+Turha varoittaa|Pitäisi olla varoitustarra
+Kuiskataan korvaan|Huudetaan torilla
+Tätä kadehditaan|Tätä säälitään
+Vaari korjaisi teipillä|Edes teippi ei auta
+Selittyy järjellä|Vain avaruusolennot selittävät
+Hyvä keskustelunaihe hississä|Hississä tulee hiljaista
 `;
 
 export const ESINEET_LISAA = `
@@ -3465,15 +3354,15 @@ water-drop Vesipisara
 
 export const PALAT_LISAA = `
 Kolme lokkia ja lompakko;Mummon moottorisaha;Sammakko hatussa;Väärä vessa;Tonni lihapullia;Kissa, joka osaa ajaa;Salainen nappi;Puhuva puuro;Liian pieni uimapuku;Naapurin vuohi
-Kuminen kana;Hiihtävä mummo;Sata vuotta vanha juusto;Näkymätön hevonen;Kakka kengässä;Viisi vihaista hanhea;Karkuun juokseva pizza;Taikasauva, joka ei toimi;Vaarin hammasproteesi;Kuukausi pelkkää kaalia
-Laulava lohi;Maailman isoin räkä;Ilmapallo täynnä hernekeittoa;Vauva, jolla on parta;Villasukka takkatulessa;Dinosauruksen kakka;Rikkinäinen lentokone;Opettaja pyjamassa;Suklaakastike;Hyppivä hammaslääkäri
-Kutittava kaktus;Lumiukko sohvalla;Robotti, joka itkee;Krokotiili vessassa;Litra ketsuppia;Haiseva aarrearkku;Pieru hississä;Kolmetoista kissanpentua;Nukkuva poliisi;Likainen kalsari
-Siili tyynyn alla;Kaikki maailman nakit;Ninjojen ompelukerho;Avaruusolennon villapaita;Iso ja karvainen yllätys;Puoli kiloa hiekkaa;Laiska supersankari;Pesukone, joka syö ihmisiä
-Laulava lehmä;Kaksi vasenta kenkää;Vaarin vanhat kalsarit;Ikuinen hikka;Kuplamuovi;Lentävä puuro;Sukat korvissa;Kissan karvat keitossa;Pöllö pyjamassa;Kumipallo
+Kuminen kana;Hiihtävä mummo;Sata vuotta vanha juusto;Näkymätön hevonen;Sinappi kengässä;Viisi vihaista hanhea;Karkuun juokseva pizza;Taikasauva, joka ei toimi;Vaarin hammasproteesi;Kuukausi pelkkää kaalia
+Laulava lohi;Maailman isoin tekosyy;Ilmapallo täynnä hernekeittoa;Vauva, jolla on parta;Villasukka takkatulessa;Dinosauruksen parkkisakko;Rikkinäinen lentokone;Opettaja pyjamassa;Suklaakastike;Hyppivä hammaslääkäri
+Kutittava kaktus;Lumiukko sohvalla;Robotti, joka itkee;Krokotiili vessassa;Litra ketsuppia;Haiseva aarrearkku;Karhu hississä;Kolmetoista kissanpentua;Nukkuva poliisi;Pomon salainen peruukki
+Siili tyynyn alla;Kaikki maailman nakit;Ninjojen ompelukerho;Avaruusolennon villapaita;Yllätys, joka murisee;Puoli kiloa hiekkaa;Laiska supersankari;Pesukone, joka syö ihmisiä
+Laulava lehmä;Kaksi vasenta kenkää;Vaarin vanhat kalsarit;Ikuinen hikka;Kuplamuovi;Lentävä puuro;Sukat korvissa;Kissan karvat keitossa;Pöllö pyjamassa;Kostonhimoinen kumipallo
 Liian pitkä nenä;Pullaa paperipussissa;Possu prinsessana;Maailman pisin makkara;Sukka keitossa;Peruna kypärässä;Ankka avaruudessa;Kana kampaajalla;Vesipyssy;Lumiukko saunassa
-Kolme kiukkuista kissaa;Pyörivä mummo;Kakka kukkaruukussa;Hampaaton hai;Ilmapallo nenässä;Liian iso hattu;Tanssiva peruna;Vaarin parta;Kalakeitto kengässä;Lohikäärmeen aivastus
-Pierutyyny;Hyppivä juusto;Piilossa oleva vauva;Robotin vaippa;Laulava kala;Jäätelöä joka paikassa;Väärä pää;Nukkuva norsu;Haiseva sukka;Kummituksen kalsarit
-Kutittava sulka;Ketsuppisade;Mummon hammasproteesi;Pupun porkkanavarasto;Kakku katossa;Banaaninkuori lattialla;Superpossu;Jättimäinen räkäpallo;Taikurin kani;Peikon pyjama
-Pullon henki;Sammakko taskussa;Vihainen ankka;Kuplakylpy;Kolme sukkaa;Robottikoira;Pikkuveljen lelu;Lumipallosota;Tiskiharja
+Kolme kiukkuista kissaa;Pyörivä mummo;Käärme kukkaruukussa;Hampaaton hai;Ilmapallo nenässä;Liian iso hattu;Tanssiva peruna;Vaarin salainen Tiktok-tili;Kalakeitto kengässä;Lohikäärmeen aivastus
+Naapurin viulunsoitto;Hyppivä juusto;Piilossa oleva vauva;Robotin kiukkukohtaus;Laulava kala;Jäätelöä joka paikassa;Väärä pää;Nukkuva norsu;Vaimon kadonnut kärsivällisyys;Kummituksen kalsarit
+Kutittava sulka;Ketsuppisade;Mummon hammasproteesi;Pupun porkkanavarasto;Kakku katossa;Banaaninkuori lattialla;Superpossu;Jättimäinen kiitoskortti;Taikurin kani;Peikon pyjama
+Pullon henki;Sammakko taskussa;Vihainen ankka;Kuplakylpy;Kolme väärää vastausta;Robottikoira;Pikkuveljen kiristyskirje;Lumipallosota;Kirottu tiskiharja
 Märkä koira sohvalla;Tanssiva tiskikone;Muki täynnä matoja;Siivekäs possu;Puhuva kaktus;Pöllö kypärässä
 `;

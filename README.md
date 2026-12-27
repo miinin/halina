@@ -13,9 +13,13 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 
 Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä saa sitä enemmän, mitä lähempänä vastaus on.
 
+**Lisäpisteet:** tehtävän yksin paras saa 50 lisää, ja se, joka on parhaiden joukossa monta kertaa peräkkäin, saa kasvavan putkilisän (+20, +40, enintään +80). Tietopelien, Saunamittarin, Lähimmäksen, Kuka meistä -pelin ja Heiton viimeinen tehtävä on tuplana. Huijarissa on lisäpisteet mutta ei tuplaa. Nopeus ei vaikuta. Säännöt: `packages/engine/src/modes/leiri/yhteiset.ts`.
+
 **Esittelyt:** jokaisella pelillä on animaatio, joka kertoo idean, kuka näkee mitä, mitä tehdään, mitä vältetään ja mistä saa pisteitä. Se avataan pyynnöstä aulasta tai pelin alkuruudusta, ja vetäjä voi selata sitä puhelimestaan. Kohtaukset: `apps/web/src/esittely/kohtaukset.tsx`.
 **Vakoojan paikat:** vetäjä valitsee, mitkä paikat ovat mukana (paikalliset saa pois yhdellä napilla). Joka kierrokselle arvotaan niistä 20.
 **Oma paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/oma.ts`.
+
+**Vain aikuisille:** aulan valinnalla päälle tai pois. Rajummat tehtävät tulevat mukaan vain, jos yhdelläkään laitteella ei pelaa lapsi. Jos lapsi liittyy kesken pelin, ne poistuvat tulevista tehtävistä. Sisältö: `packages/content/src/packs/aikuiset.ts`. Sisällön linja: ei seksiä, kuolemaa, vakavia sairauksia eikä avioeroja, eikä vessahuumoria. Kiusoittelu kohdistuu tekoihin ja tapoihin, ei ulkonäköön tai rahaan.
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
 **Ääneen lukeminen:** koneääni lukee kysymykset ja halutessa pelien säännöt. Kytkimet ovat aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.

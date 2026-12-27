@@ -47,6 +47,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [peli, setPeli] = useState<{ ctrl: DemoController; id: string } | null>(null);
   const [pituus, setPituus] = useState(0);
   const [omaPaketti, setOmaPaketti] = useState(() => localStorage.getItem(OMA_PAKETTI_AVAIN) === '1');
+  const [aikuiset, setAikuiset] = useState(haku.has('aikuiset'));
   const [joulu, setJoulu] = useState(false);
   const [paikatPois, setPaikatPois] = useState(luePaikatPois);
   const [esittely, setEsittely] = useState<LeiriModeId | null>(null);
@@ -54,11 +55,11 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
 
   const aloita = (id: string, plan: PlanItem[], tapa: Tapa) => {
     const ctrl = new DemoController({ bots: 0, code: 'YKSIN', muistaa: false });
-    ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, lapsi: LEIRIT.find((l) => l.id === x.team)?.level === 'kids', avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
+    ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, lapsi: !aikuiset && LEIRIT.find((l) => l.id === x.team)?.level === 'kids', avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
     ctrl.joukkueet = JOUKKUEET;
     setPeli({ ctrl, id });
     const yksin = ohjelmanTapa(plan, tapa) === 'yksin';
-    void ctrl.start(plan, BUILTIN_PACKS[0], 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, paikatPois });
+    void ctrl.start(plan, BUILTIN_PACKS[0], 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, aikuiset, paikatPois });
     window.scrollTo(0, 0);
   };
   const yksi = (m: ModeId, tapa: Tapa, n = PITUUDET[m][pituus]) => aloita(m, [{ mode: m, count: n }], tapa);
@@ -103,6 +104,10 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
             <label className={valinta}>
               <input type="checkbox" className="h-5 w-5" checked={omaPaketti} onChange={(e) => setOmaPaketti(e.target.checked)} />
               {t.host.omaPaketti}
+            </label>
+            <label className={valinta}>
+              <input type="checkbox" className="h-5 w-5" checked={aikuiset} onChange={(e) => setAikuiset(e.target.checked)} />
+              {t.kokeile.aikuiset}
             </label>
             <label className={valinta}>
               <input type="checkbox" className="h-5 w-5" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} />

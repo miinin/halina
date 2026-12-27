@@ -84,6 +84,8 @@ export interface AulaRow {
   joulu: boolean;
   /** Oma paketti päällä */
   omaPaketti: boolean;
+  /** aikuisten tehtävät sallittu (mukana vain, jos kukaan ei pelaa lapsena) */
+  aikuiset?: boolean;
   /** Vakoojan pois jätetyt paikat, tunnukset JSON-merkkijonona */
   paikatPois: string;
   tiimit: TiimiAsetus;
@@ -103,7 +105,7 @@ export interface AulaRow {
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'pelaa';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'pelaa';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;
