@@ -212,7 +212,7 @@ Kenen kodin takia tietyömaa on Islannissa pysäytetty?|Haltijoiden|Lohikäärme
 Montako kertaa salama iski puistonvartija Roy Sullivaniin?|Seitsemän|Kaksi;Kolme;Kaksitoista
 Mitä pientä eläintä norsut väistävät?|Mehiläistä|Perhosta;Kanaa;Etanaa
 Mitä vauvalla on enemmän kuin aikuisella?|Luita|Varpaita;Hampaita;Lihaksia
-Montako silmää mehiläisellä on?|Viisi|Kaksi;Kahdeksan;Sata
+Mitä tutkijat opettivat kimalaisille sokeripalkkiolla vuonna 2017?|Vierittämään palloa maaliin|Soittamaan kelloa;Väistämään autoja;Laskemaan sataan
 *Mitä japanilaiset syövät perinteisesti jouluna?|Paistettua kanaa|Sushia;Riisipuuroa;Kalakeittoa
 *Mitä Ukrainassa ripustetaan kuuseen tuomaan onnea?|Hämähäkinseittejä|Perunoita;Villasukkia;Sieniä
 *Millä Venezuelan Caracasissa mennään jouluaamuna kirkkoon?|Rullaluistimilla|Aasilla;Köysiradalla;Takaperin
@@ -225,7 +225,7 @@ Mitä Tyko Brahen hirven kerrotaan tehneen illallisilla?|Juoneen liikaa olutta|N
 Kuka valittiin Islannissa Reykjavikin pormestariksi vuonna 2010?|Koomikko|Kalastaja;Lammas;Jalkapallotuomari
 Mitä Ruotsissa pystytetään Gävlen torille joka joulu, ja mitä sille usein käy?|Olkipukki, joka poltetaan|Lumiukko, joka sulaa;Kuusi, joka kaatuu;Juusto, joka syödään
 Mitä koirat tekevät useammin, kun ihminen katsoo?|Liikuttavat kulmiaan|Räpyttävät korviaan;Nuolevat nenäänsä;Istuvat suorassa
-Mistä korppi tunnistaa vielä vuosien päästä ihmisen, joka kiusasi sitä?|Kasvoistasi|Äänestäsi;Kengistäsi;Autostasi
+Mistä varis tunnistaa vielä vuosien päästä ihmisen, joka kiusasi sitä?|Kasvoista|Äänestä;Kengistä;Autosta
 Mitä jotkin mustekalat tekevät kaloille välillä ihan ilman näkyvää syytä?|Lyövät niitä|Kutittavat niitä;Vinkkaavat niille;Varastavat niiden suomuja
 Mitä simpanssit laittoivat Sambiassa korvaansa, ja pian muutkin matkivat?|Ruohonkorren|Banaaninkuoren;Kiven;Kukan
 Minkä nimen ruotsalaisvanhemmat yrittivät antaa lapselleen vastalauseeksi vuonna 1996?|43 merkin sekamelskan|Pelkän pisteen;Kuninkaan puhelinnumeron;Nimen Älä
