@@ -1,11 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { t } from './i18n/fi.ts';
 import { normalizeCode } from './lib/room.ts';
 import { Button } from './components/ui.tsx';
 import { Maisema } from './leiri/maisema.tsx';
 import { Logo } from './components/Logo.tsx';
 
-export function Home() {
+const esilataa = () => void import('./host/HostApp.tsx').catch(() => {});
+
+export function Home({ avaa }: { avaa: (osoite: string) => void }) {
+  // isolla näytöllä seuraava askel on isännöinti: sen koodi haetaan valmiiksi, kun etusivu on näkyvissä
+  useEffect(() => {
+    if (window.innerWidth < 900) return;
+    const id = setTimeout(esilataa, 300);
+    return () => clearTimeout(id);
+  }, []);
+  // sivu vaihtuu lataamatta kaikkea alusta
+  const siirry = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    avaa(e.currentTarget.pathname);
+  };
   const [code, setCode] = useState('');
   return (
     <main className="relative isolate mx-auto flex min-h-full max-w-md flex-col justify-center gap-8 px-4 py-10">
@@ -39,11 +53,11 @@ export function Home() {
         </Button>
       </form>
       <div className="text-center">
-        <a href="/host" className="font-bold text-accent underline underline-offset-4">
+        <a href="/host" onClick={siirry} onPointerEnter={esilataa} onTouchStart={esilataa} onFocus={esilataa} className="font-bold text-accent underline underline-offset-4">
           {t.home.host}
         </a>
         <p className="varjo mt-1 text-sm text-white/85">{t.home.hostHint}</p>
-        <a href="/kokeile" className="mt-5 inline-block font-bold text-accent underline underline-offset-4">
+        <a href="/kokeile" onClick={siirry} className="mt-5 inline-block font-bold text-accent underline underline-offset-4">
           {t.home.kokeile}
         </a>
         <p className="varjo mt-1 text-sm text-white/85">{t.home.kokeileHint}</p>

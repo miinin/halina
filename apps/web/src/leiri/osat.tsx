@@ -3,7 +3,7 @@ import { animate, motion } from 'motion/react';
 import { useAnimaatiot } from '../lib/animaatiot.ts';
 import { LEIRIT, type Player, type Team } from '@halina/engine';
 import maps from '@halina/content/maps.json';
-import ikonit from './ikonit.json';
+import { useIkonit } from './kuvavarasto.ts';
 
 // ---------- leirit ----------
 
@@ -12,18 +12,18 @@ export const leiritOf = (teams: Team[] | undefined): Leirit => Object.fromEntrie
 
 // ---------- kuvat ----------
 
-const IKONIT = ikonit as Record<string, string>;
 /**
  * Siluettikuva nimen perusteella. Välilyönnillä erotetut nimet piirretään vierekkäin, '#rrggbb' on värilaikku.
  * Kuvat: game-icons.net, CC BY 3.0.
  */
 export function Ikoni({ n, className = 'h-10 w-10', style }: { n: string; className?: string; style?: CSSProperties }) {
+  const kuvat = useIkonit();
   const nimet = n.split(' ');
   const kuva = (x: string, i: number, c: string) =>
     x.startsWith('#') ? (
       <span key={i} className={`inline-block shrink-0 rounded-full border-4 border-white/80 ${c}`} style={{ background: x, ...style }} />
     ) : (
-      <svg key={i} viewBox="0 0 512 512" aria-hidden fill="currentColor" className={`shrink-0 ${c}`} style={style} dangerouslySetInnerHTML={{ __html: IKONIT[x] ?? '' }} />
+      <svg key={i} viewBox="0 0 512 512" aria-hidden fill="currentColor" className={`shrink-0 ${c}`} style={style} dangerouslySetInnerHTML={{ __html: kuvat[x] ?? '' }} />
     );
   if (nimet.length === 1) return kuva(n, 0, className);
   // useampi kuva mahtuu samaan tilaan kuin yksi

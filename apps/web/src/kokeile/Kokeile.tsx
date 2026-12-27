@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, ohjelmanTapa, PITUUDET, PLAN_TEMPLATES, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
-import { BUILTIN_PACKS } from '@halina/content';
+import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
 import { parsePhase } from '../lib/shared.ts';
@@ -52,14 +52,14 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [paikatPois, setPaikatPois] = useState(luePaikatPois);
   const [esittely, setEsittely] = useState<LeiriModeId | null>(null);
   useEffect(() => () => peli?.ctrl.dispose(), [peli]);
+  useEffect(() => void sisalto().catch(() => {}), []);
 
   const aloita = (id: string, plan: PlanItem[], tapa: Tapa) => {
     const ctrl = new DemoController({ bots: 0, code: 'YKSIN', muistaa: false });
     ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, lapsi: !aikuiset && LEIRIT.find((l) => l.id === x.team)?.level === 'kids', avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
     ctrl.joukkueet = JOUKKUEET;
-    setPeli({ ctrl, id });
     const yksin = ohjelmanTapa(plan, tapa) === 'yksin';
-    void ctrl.start(plan, BUILTIN_PACKS[0], 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, aikuiset, paikatPois });
+    void sisalto().then((pack) => ctrl.start(plan, pack, 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, aikuiset, paikatPois })).then(() => setPeli({ ctrl, id }));
     window.scrollTo(0, 0);
   };
   const yksi = (m: ModeId, tapa: Tapa, n = PITUUDET[m][pituus]) => aloita(m, [{ mode: m, count: n }], tapa);

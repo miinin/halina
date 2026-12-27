@@ -11,7 +11,9 @@ import { Controls } from './Controls.tsx';
 import { useHostSounds } from './sounds.ts';
 import { puheSallittu } from '../lib/speech.ts';
 import { sfx, useAanetEstetty } from '../lib/sound.ts';
+import { Avautuu } from '../components/Avautuu.tsx';
 import { AaniIlmoitus } from './Aanet.tsx';
+import { ROOM_TTL_MS } from '../lib/room.ts';
 import { useHereilla, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 
 interface SavedRoom {
@@ -36,11 +38,14 @@ export default function HostApp() {
       try {
         const id = await signIn(fb);
         setUid(id);
-        const rooms = await HostController.cleanup(fb.db, id, store.get<SavedRoom[]>('rooms') ?? []);
+        const kaikki = store.get<SavedRoom[]>('rooms') ?? [];
+        const rooms = kaikki.filter((r) => Date.now() - r.createdAt < ROOM_TTL_MS);
         store.set('rooms', rooms);
         const last = store.get<SavedRoom>('current');
         if (last && rooms.some((r) => r.code === last.code)) setResumable(last);
         else await create(id);
+        // vanhat huoneet siivotaan vasta, kun uusi on pystyssä: niiden poisto ei hidasta avaamista
+        void HostController.cleanup(fb.db, id, kaikki);
       } catch (e) {
         setError(String(e));
       }
@@ -115,7 +120,7 @@ export default function HostApp() {
         </div>
       </div>
     );
-  if (!ctrl) return <div className="grid h-full place-items-center text-2xl text-white/70">{t.host.creating}</div>;
+  if (!ctrl) return <Avautuu />;
   return <HostRoom ctrl={ctrl} />;
 }
 

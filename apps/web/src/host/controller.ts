@@ -26,7 +26,7 @@ import {
   type Team,
   type Uid,
 } from '@halina/engine';
-import { BUILTIN_PACKS } from '@halina/content';
+import { sisalto } from '../lib/sisalto.ts';
 import { serverClock } from '../lib/hooks.ts';
 import { NIMI_MAX, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { ehdota, ehdotusLuokka, luePlan, type Valinta } from '../lib/ohjelma.ts';
@@ -168,12 +168,13 @@ export class HostController implements HostLike {
   // ---------- luonti ja palautus ----------
 
   static async create(db: Database, uid: string): Promise<HostController> {
-    const code = await reserveCode(db, uid);
-    await set(ref(db, paths.room(code)), {
-      meta: { hostUid: uid, status: 'lobby', createdAt: serverTimestamp(), hostConnected: true },
-      state: lobbyState(),
-    });
-    await set(ref(db, paths.hostOnly(code)), { createdAt: serverTimestamp() });
+    const code = await reserveCode(db, uid, (koodi) => [
+      set(ref(db, paths.room(koodi)), {
+        meta: { hostUid: uid, status: 'lobby', createdAt: serverTimestamp(), hostConnected: true },
+        state: lobbyState(),
+      }),
+      set(ref(db, paths.hostOnly(koodi)), { createdAt: serverTimestamp() }),
+    ]);
     const c = new HostController(db, uid, code);
     c.attach();
     return c;
@@ -190,7 +191,7 @@ export class HostController implements HostLike {
     if (json) {
       c.game = JSON.parse(json);
       // paketti on jo tällä sivulla: sitä (yli 600 kt) ei kierrätetä verkon kautta, koska se hidastaisi joka aloitusta
-      c.pack = BUILTIN_PACKS[0];
+      c.pack = await sisalto();
     }
     c.state = state.val();
     c.attach();
@@ -214,12 +215,8 @@ export class HostController implements HostLike {
   /** Siivous: hostin omat yli 24 h vanhat huoneet */
   static async cleanup(db: Database, uid: string, codes: { code: string; createdAt: number }[]) {
     const now = Date.now();
-    const keep: typeof codes = [];
     for (const c of codes) {
-      if (now - c.createdAt < ROOM_TTL_MS) {
-        keep.push(c);
-        continue;
-      }
+      if (now - c.createdAt < ROOM_TTL_MS) continue;
       try {
         const owner = await get(ref(db, `${paths.code(c.code)}/hostUid`));
         if (owner.val() === uid) {
@@ -230,7 +227,6 @@ export class HostController implements HostLike {
         /* jo poistettu tai varattu muille */
       }
     }
-    return keep;
   }
 
   private attach() {

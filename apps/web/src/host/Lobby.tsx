@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
 import { isSuspicious, kokoelmaOf, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeirit } from '@halina/engine';
-import { BUILTIN_PACKS } from '@halina/content';
+import { sisalto } from '../lib/sisalto.ts';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
@@ -163,8 +163,10 @@ export function Lobby({
       lukitse();
       viimeksi = Object.fromEntries(players.filter(([, p]) => onVari(p.team)).map(([u, p]) => [u, p.team!]));
     }
-    void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, omaPaketti, aikuiset, paikatPois, yksin, teams: leirit, luokka: { tapa: valinta.tapa, kategoria: valinta.kategoria } });
+    void sisalto().then((pack) => ctrl.start(plan, pack, speed, { joulu, omaPaketti, aikuiset, paikatPois, yksin, teams: leirit, luokka: { tapa: valinta.tapa, kategoria: valinta.kategoria } }));
   };
+  // tehtävät ladataan aulan aikana, joten peli alkaa odottamatta
+  useEffect(() => void sisalto().catch(() => {}), []);
   // lopputuloksissa valittu peli alkaa heti, kun leirit on jaettu; jos se ei voi alkaa, se jää valituksi
   useEffect(() => {
     if (!ctrl.odottava || jaossa) return;

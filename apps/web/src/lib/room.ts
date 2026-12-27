@@ -28,12 +28,15 @@ export const paths = {
   joukkue: (c: string, id: string) => `rooms/${c}/joukkueet/${id}`,
 };
 
-/** Varaa vapaan (tai yli 24 h vanhan) koodin. Säännöt estävät törmäyksen toisen hostin kanssa. */
-export async function reserveCode(db: Database, uid: string): Promise<string> {
+/**
+ * Varaa vapaan (tai yli 24 h vanhan) koodin. Säännöt estävät törmäyksen toisen hostin kanssa. Huone (tayta) lähetetään
+ * samaan aikaan kuin varaus: palvelin käsittelee kirjoitukset järjestyksessä, joten yksi edestakainen matka riittää.
+ */
+export async function reserveCode(db: Database, uid: string, tayta: (code: string) => Promise<unknown>[]): Promise<string> {
   for (let attempt = 0; attempt < 25; attempt++) {
     const code = randomCode();
     try {
-      await set(ref(db, paths.code(code)), { hostUid: uid, createdAt: serverTimestamp() });
+      await Promise.all([set(ref(db, paths.code(code)), { hostUid: uid, createdAt: serverTimestamp() }), ...tayta(code)]);
       return code;
     } catch {
       /* varattu – kokeillaan toista */
