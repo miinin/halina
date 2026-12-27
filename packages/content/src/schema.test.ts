@@ -35,7 +35,7 @@ describe('sisältö', () => {
     const kansio = new URL('../../../apps/web/src/assets/lahikuvat/', import.meta.url);
     const lahteet = readFileSync(new URL('LAHTEET.md', kansio), 'utf8');
     const tunnukset = leiriPerus.suurennus.flatMap((x) => (x.kuva ? [x.kuva] : []));
-    expect(tunnukset.length).toBeGreaterThanOrEqual(40);
+    expect(tunnukset.length).toBeGreaterThanOrEqual(130);
     expect(readdirSync(kansio).filter((x) => x.endsWith('.webp')).sort()).toEqual(tunnukset.map((x) => `${x}.webp`).sort());
     for (const x of tunnukset) expect(lahteet, x).toMatch(new RegExp(`\\| ${x}\\.webp \\| https://\\S+ \\|.*(CC0|Public domain)`));
   });

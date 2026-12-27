@@ -1,10 +1,20 @@
-import { defineConfig } from 'vite';
+import { readdirSync } from 'node:fs';
+import { basename } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+/** Tiedosto ei saa paisua: Suurennuslasin valokuvista mukaan tulee joka neljäs, ja muiden tilalla on siluetti. */
+const lahikuvat = readdirSync(new URL('./src/assets/lahikuvat/', import.meta.url)).filter((x) => x.endsWith('.webp')).sort();
+const osaLahikuvista: Plugin = {
+  name: 'osa-lahikuvista',
+  enforce: 'pre',
+  load: (id) => (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 4 ? "export default ''" : null),
+};
+
 /** Selaindemo: yksi itsenäinen HTML-tiedosto ilman Firebasea (scripts/build-demo.mjs inlinettaa). */
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [osaLahikuvista, react(), tailwindcss()],
   define: { __LAN_ORIGIN__: '""' },
   build: {
     outDir: 'dist-demo',
