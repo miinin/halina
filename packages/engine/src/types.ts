@@ -141,14 +141,21 @@ export interface SanaItem extends Teemallinen {
 }
 /** Vakooja mökissä: paikka. Valokuva haetaan tunnuksella, `pic` on varakuva. */
 export interface PaikkaItem extends Teemallinen {
+  /** paikka pelaajien omilta seuduilta: ne saa valinnassa pois kerralla */
+  paikallinen?: boolean;
   nimi: string;
   pic: string;
 }
-/** Salainen sääntö: ohje vastaajille. Laji: ele, ääni, sana tai vastauksen sisältö. */
+/** Salainen sääntö: ohje vastaajille siitä, mitä vastataan. */
 export interface SaantoItem extends Teemallinen {
-  laji: 'liike' | 'aani' | 'sana' | 'sisalto';
+  /** kenen suulla puhutaan, kuinka totta puhutaan, mihin vastataan tai missä tilanteessa ollaan */
+  laji: 'kenen' | 'totuus' | 'logiikka' | 'maailma';
   text: string;
   pic: string;
+  /** vastaajan apu: miten sääntöä noudatetaan */
+  esim: string;
+  /** lapsikin voi arvata tämän */
+  helppo?: boolean;
 }
 /** Pötypuhetta: outo mutta tosi kysymys, oikea vastaus ja talon omat valheet */
 export interface PotyItem extends Teemallinen {
@@ -300,6 +307,8 @@ export interface GameMode<S = any> {
   resolve(s: S, phase: PhaseSpec, inputs: Record<Uid, TimedInput>, ctx: RoundContext): Resolution;
   /** vastaus kelpaa, mutta pelaaja jatkaa vielä: vaihe ei pääty siihen (esim. selittäjän kesken oleva vuoro) */
   kesken?(s: S, phase: PhaseSpec, value: unknown): boolean;
+  /** tämä vastaus päättää vaiheen heti, vaikka muut eivät ole vastanneet (vakoojan arvaus kesken pelin) */
+  ratkaisee?(s: S, phase: PhaseSpec, value: unknown): boolean;
   /** kierroksen lopun bonukset (esim. selviytymisbonus) */
   finish?(s: S, ctx: RoundContext): Resolution;
   /** yhteispelin tulos kierroksen lopussa: kaikki voittavat tai häviävät yhdessä, eikä kukaan saa pisteitä */

@@ -101,7 +101,7 @@ const NAUHAKUVA = 'h-[calc(50cqh-3px)] rounded-lg';
 
 /**
  * Kuvat liukuvat hitaasti ohi kahtena rivinä. Nauha on noin kahden ruudun levyinen, joten kuvat ovat kokonaisia ja
- * isoja, ja jokainen paikka tulee näkyviin noin puolessa minuutissa. Koko luettelo on myös puhelimissa.
+ * isoja, ja jokainen paikka tulee näkyviin noin puolessa minuutissa. Koko luettelo on aina myös puhelimissa.
  * Jos koneen animaatiot on kytketty pois, kaikki paikat näkyvät yhtä aikaa pienempinä.
  */
 function Vakooja({ c }: { c: C }) {
@@ -153,10 +153,10 @@ export function VakoojaOtsikko({ c }: { c: C }) {
     'l-vakooja-ask': <>{nimi(v.aloittaa)} aloittaa: kysy joltakulta paikasta!</>,
     'l-vakooja-vote': 'Kuka on vakooja?',
     'l-vakooja-guess': <>{nimi(v.vakooja)} on vakooja{v.kiinni ? ' ja jäi kiinni' : ' ja pääsi pakoon'}! Missä muut ovat?</>,
-    'l-vakooja-reveal': <>Vakooja {g.players[v.vakooja]?.name} {v.arvaus === v.paikka ? 'arvasi paikan oikein!' : v.arvaus ? 'arvasi paikan väärin' : 'ei arvannut paikkaa'}</>,
+    'l-vakooja-reveal': <>Vakooja {g.players[v.vakooja]?.name} {v.kesken ? 'keskeytti pelin ja ' : ''}{v.arvaus === v.paikka ? 'arvasi paikan oikein!' : v.arvaus ? 'arvasi paikan väärin' : 'ei arvannut paikkaa'}</>,
   };
   const ohje: Record<string, string> = {
-    'l-vakooja-read': 'Yksi teistä on vakooja, joka ei tiedä paikkaa.',
+    'l-vakooja-read': 'Yksi teistä on vakooja, joka ei tiedä paikkaa. Vakooja saa arvata sen milloin vain.',
     'l-vakooja-ask': 'Vastannut kysyy seuraavaksi. Vastatkaa niin, että muut uskovat teitä mutta vakooja ei arvaa paikkaa.',
     'l-vakooja-vote': 'Äänestäkää puhelimesta. Vakoojakin äänestää, ettei paljastu.',
     'l-vakooja-guess': 'Vakooja valitsee paikan puhelimestaan. Älkää paljastako sitä!',
@@ -439,7 +439,7 @@ function Saanto({ c }: { c: C }) {
   if (v.kind === 'l-saanto-read')
     return <Tehtava kuva="secret-book" otsikko={<>{arvaaja} arvaa</>}>Muut lukevat puhelimestaan salaisen säännön. Älkää sanoko sitä ääneen!</Tehtava>;
   if (v.kind === 'l-saanto-ask')
-    return <Tehtava kuva="conversation" otsikko={<>{arvaaja} kysyy mitä vain</>}>Muut vastaavat vuorollaan salaisen säännön mukaan. Mitä outoa vastauksissa on?</Tehtava>;
+    return <Tehtava kuva="conversation" otsikko={<>{arvaaja} kysyy mitä vain</>}>Muut vastaavat salaisen säännön mukaan. Verratkaa vastauksia: kenen suulla puhutaan, puhutaanko totta ja vastataanko siihen, mitä kysyttiin?</Tehtava>;
   if (v.kind === 'l-saanto-guess') {
     const o = v.options as { text: string; pic: string }[];
     return (
@@ -460,6 +460,7 @@ function Saanto({ c }: { c: C }) {
     <>
       <Kuvakortti kuva={v.pic} koko="h-24 w-24 @3xl:h-40 @3xl:w-40" className="!p-6" />
       <Otsikko>{v.text}</Otsikko>
+      <Ohje>{v.esim}</Ohje>
       <Ohje>{v.oikein ? 'Oikein, sääntö selvisi!' : v.arvaus ? `Arvaus oli: ${v.arvaus}` : 'Sääntö jäi salaisuudeksi.'}</Ohje>
       <Pilleri>Sääntöjä selvitetty {v.yhteensa}/{v.index + 1}</Pilleri>
     </>

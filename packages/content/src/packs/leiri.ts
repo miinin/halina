@@ -1,3 +1,4 @@
+import { PAIKAT } from '../paikat.ts';
 import * as L from './leiri-lisaa.ts';
 import * as M from './oma.ts';
 import * as U from './uudet.ts';
@@ -173,7 +174,7 @@ const OMA = (() => {
 
 const potyt = (etu: string, r: string) => rivit(etu, r, ([prompt, truth, talon], id): PotyItem => ({ id, prompt, truth, talon: talon.split(';') }));
 
-const saannot = (etu: string, r: string) => rivit(etu, r, ([laji, pic, text], id): SaantoItem => ({ id, laji: laji as SaantoItem['laji'], pic, text }));
+const saannot = (etu: string, r: string) => rivit(etu, r, ([laji, pic, text, esim, helppo], id): SaantoItem => ({ id, laji: laji as SaantoItem['laji'], pic, text, esim, ...(helppo === '*' ? { helppo: true } : {}) }));
 
 /** Sanapelien sanat: omat rivit, tavarat ja Suurennuslasin kuvat. Jokainen sana ja kuva on listassa kerran. */
 const sana = ({ e, n }: Kuva): SanaItem => ({ id: tunnus('s', n), text: n, pic: e });
@@ -193,7 +194,6 @@ const SANAT: SanaItem[] = eriSanat([
   ...[...SUURENNUS, ...LISAA.suurennus].filter((x) => !x.teema).map(sana),
   ...kuvat(M.ESINEET).map(sana).map((x) => ({ ...x, teema: 'omaPaketti' as const })),
 ]);
-const PAIKAT: PaikkaItem[] = U.PAIKAT_RIVIT.trim().split('\n').map((r) => { const [id, pic, nimi] = r.split('|'); return { id: `paikka-${id}`, nimi, pic }; });
 
 export const leiriPerus: LeiriContent = {
   sanat: SANAT,

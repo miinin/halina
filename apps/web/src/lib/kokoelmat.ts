@@ -1,10 +1,12 @@
-import { korjaaOhjelma, type PlanItem } from '@halina/engine';
+import { korjaaOhjelma, type PlanItem, type Tapa } from '@halina/engine';
 
 /** Omat kokoelmat talletetaan tämän selaimen muistiin. */
 const KEY = 'halina.kokoelmat';
 export interface OmaKokoelma {
   nimi: string;
   plan: PlanItem[];
+  /** puuttuu ennen luokkia talletetuista: ne pelattiin aina tiimeinä */
+  tapa?: Tapa;
 }
 
 export function lueKokoelmat(): OmaKokoelma[] {
@@ -26,8 +28,8 @@ function kirjoita(k: OmaKokoelma[]) {
 }
 
 /** Saman niminen korvataan. */
-export function tallennaKokoelma(nimi: string, plan: PlanItem[]): OmaKokoelma[] {
-  const k = [...lueKokoelmat().filter((x) => x.nimi !== nimi), { nimi, plan }];
+export function tallennaKokoelma(nimi: string, plan: PlanItem[], tapa: Tapa): OmaKokoelma[] {
+  const k = [...lueKokoelmat().filter((x) => x.nimi !== nimi), { nimi, plan, tapa }];
   kirjoita(k);
   return k;
 }

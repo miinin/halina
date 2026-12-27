@@ -60,15 +60,44 @@ function Kuvaruutu({ p, onClose, children }: { p?: Paikka; onClose: () => void; 
   );
 }
 
-/** Kaikki paikat: sivulle selattavana nauhana tai allekkain. Napautus avaa kuvan isona. */
-function Paikat({ paikat, nauha = false, valittu, onValitse }: { paikat: Paikka[]; nauha?: boolean; valittu?: unknown; onValitse: (p: Paikka) => void }) {
+/** Kuvina vai listana: valinta pysyy samana koko pelin ajan. */
+let paikatListana = false;
+
+/** Kaikki paikat kuvina tai listana. Napautus avaa paikan isona. */
+function Paikat({ paikat, valittu, onValitse }: { paikat: Paikka[]; valittu?: unknown; onValitse: (p: Paikka) => void }) {
+  const [lista, setLista] = useState(paikatListana);
+  const vaihda = (x: boolean) => {
+    paikatListana = x;
+    setLista(x);
+  };
   return (
-    <div className={nauha ? '-mx-4 flex snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto px-4 pb-1' : 'grid grid-cols-2 gap-2'}>
-      {paikat.map((p) => (
-        <button key={p.id} type="button" aria-label={p.nimi} aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`rounded-xl ${nauha ? 'w-[44%] shrink-0 snap-start' : ''} ${valittu === p.id ? 'outline-4 outline-accent' : ''}`}>
-          <PaikkaKuva p={p} laiska className="w-full rounded-xl" />
-        </button>
-      ))}
+    <div className="flex flex-col gap-3">
+      <div role="tablist" aria-label="Näytä paikat" className="grid grid-cols-2 gap-1 rounded-xl bg-black/35 p-1">
+        {[false, true].map((x) => (
+          <button key={String(x)} type="button" role="tab" aria-selected={lista === x} onClick={() => vaihda(x)} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg font-bold ${lista === x ? 'bg-paperi text-muste' : 'text-white/85'}`}>
+            <Ikoni n={x ? 'abacus' : 'photo-camera'} className="h-6 w-6" />{x ? 'Listana' : 'Kuvina'}
+          </button>
+        ))}
+      </div>
+      {lista ? (
+        <ul className="flex flex-col gap-1.5">
+          {paikat.map((p) => (
+            <li key={p.id}>
+              <button type="button" aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`flex min-h-12 w-full items-center gap-3 rounded-xl bg-black/35 px-3 text-left text-lg leading-tight font-bold ${valittu === p.id ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
+                <Ikoni n={p.pic} className="h-8 w-8 shrink-0" />{p.nimi}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
+          {paikat.map((p) => (
+            <button key={p.id} type="button" aria-label={p.nimi} aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`rounded-xl ${valittu === p.id ? 'outline-4 outline-accent' : ''}`}>
+              <PaikkaKuva p={p} laiska className="w-full rounded-xl" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -77,77 +106,111 @@ function Vakooja({ c }: { c: LeiriCtx }) {
   const { view: v, secret } = c;
   const paikat = v.paikat as Paikka[];
   const oma = paikat.find((p) => p.id === secret?.paikka);
+  const vakooja = !!secret?.vakooja;
   /** isona näkyvä kuva; 'oma' = salainen kortti */
   const [auki, setAuki] = useState<Paikka | 'oma' | null>(null);
+  const [luettelo, setLuettelo] = useState(false);
   // oma kuva haetaan jo valmiiksi, jotta se näkyy heti, kun kortin avaa
   useEffect(() => {
-    if (secret?.vakooja) haeKuva(VAKOOJAN_KUVA.id);
+    if (vakooja) haeKuva(VAKOOJAN_KUVA.id);
     else if (secret?.paikka) haeKuva(String(secret.paikka));
-  }, [secret?.paikka, secret?.vakooja]);
+  }, [secret?.paikka, vakooja]);
   const sulje = () => setAuki(null);
   // jokaisella laitteella on eri kysymykset, ja ne pysyvät samoina koko kierroksen
   const siemen = [...c.uid].reduce((a, x) => a + x.charCodeAt(0), v.index * 5);
+  // vakooja voi arvata milloin vain, muut vain katsovat paikkoja
+  const arvaus = v.kind === 'l-vakooja-guess' ? c.minun : vakooja && v.kind !== 'l-vakooja-reveal';
+  const kesken = v.kind !== 'l-vakooja-guess';
+  const isona = auki && auki !== 'oma' && (
+    <Kuvaruutu p={auki} onClose={sulje}>
+      {arvaus ? (
+        <div className="flex w-full flex-col gap-2 px-3" onClick={(e) => e.stopPropagation()}>
+          {kesken && <p className="varjo text-center leading-tight font-bold">Arvaus keskeyttää kierroksen: oikeasta saat 200 pistettä, väärästä muut saavat 100.</p>}
+          <div className="grid grid-cols-2 gap-2">
+            <Nappi onClick={sulje}>Takaisin</Nappi>
+            <Nappi paa disabled={!c.canAnswer} onClick={() => { c.send(kesken ? { arvaus: auki.id } : auki.id); sulje(); setLuettelo(false); }}>Arvaa tämä</Nappi>
+          </div>
+        </div>
+      ) : <p className="varjo px-4 text-center text-lg font-extrabold">{auki.nimi} <span className="font-semibold text-white/85">Sulje napauttamalla.</span></p>}
+    </Kuvaruutu>
+  );
   if (v.kind === 'l-vakooja-guess') {
     if (!c.minun) return <Iso><Merkki n="spy" />{c.players[v.vakooja]?.name} arvaa paikkaa<Pieni>Älkää paljastako sitä!</Pieni></Iso>;
     return (
       <>
         <Kehote>Missä muut ovat?</Kehote>
-        <Vihje>Avaa kuva isoksi napauttamalla ja arvaa sitten.</Vihje>
+        <Vihje>Avaa paikka napauttamalla ja arvaa sitten.</Vihje>
         <Paikat paikat={paikat} valittu={c.sent} onValitse={setAuki} />
-        {auki && auki !== 'oma' && (
-          <Kuvaruutu p={auki} onClose={sulje}>
-            <div className="grid w-full grid-cols-2 gap-2 px-3" onClick={(e) => e.stopPropagation()}>
-              <Nappi onClick={sulje}>Takaisin</Nappi>
-              <Nappi paa disabled={!c.canAnswer} onClick={() => { c.send(auki.id); sulje(); }}>Arvaa tämä</Nappi>
-            </div>
-          </Kuvaruutu>
-        )}
+        {isona}
       </>
     );
   }
   if (v.kind === 'l-vakooja-reveal') {
     const paikka = paikat.find((p) => p.id === v.paikka);
-    const sain = (v.saivat as Record<string, number>)[c.uid] ?? 0;
+    const sain = (v.saivat as Record<string, number> | undefined)?.[c.uid] ?? 0;
     return (
       <>
         <Kehote>{v.vakooja === c.uid ? 'Sinä olit vakooja' : `Vakooja oli ${c.players[v.vakooja]?.name}`}. {sain ? `Sait ${sain} pistettä!` : 'Et saanut pisteitä.'}</Kehote>
         {paikka && <button type="button" aria-label={`Avaa isona: ${paikka.nimi}`} onClick={() => setAuki(paikka)}><PaikkaKuva p={paikka} className="w-full rounded-2xl shadow-2xl" /></button>}
-        {auki && auki !== 'oma' && <Kuvaruutu p={auki} onClose={sulje} />}
+        {isona}
       </>
     );
   }
-  if (v.kind === 'l-vakooja-vote') return (<><Kehote>Kuka on vakooja?</Kehote><Pelaajat c={c} uids={Object.keys(c.players).filter((u) => c.players[u].team)} /></>);
+  const luku = v.kind === 'l-vakooja-read';
   // suljettu kortti on kaikilla samanlainen, ja avattu täyttää aina koko ruudun
   const kortti = (
-    <button type="button" onClick={() => setAuki('oma')} className={`kortti flex w-full items-center justify-center gap-3 p-4 text-center ${v.kind === 'l-vakooja-read' ? 'min-h-60 flex-1 flex-col matala:min-h-44' : 'min-h-16'}`}>
-      <Ikoni n="padlock" className={v.kind === 'l-vakooja-read' ? 'h-16 w-16' : 'h-8 w-8'} />
-      <span className="text-xl font-extrabold">Näytä kortti</span>
-      {v.kind === 'l-vakooja-read' && <span className="text-sm font-semibold opacity-70">Varmista, ettei kukaan muu näe</span>}
+    <button type="button" onClick={() => setAuki('oma')} className={`kortti flex w-full items-center justify-center gap-2.5 p-3 text-center ${luku ? 'min-h-60 flex-1 flex-col matala:min-h-44' : 'min-h-16'}`}>
+      <Ikoni n="padlock" className={luku ? 'h-16 w-16' : 'h-8 w-8 shrink-0'} />
+      <span className={luku ? 'text-xl font-extrabold' : 'text-lg leading-tight font-extrabold'}>Näytä kortti</span>
+      {luku && <span className="text-sm font-semibold opacity-70">Varmista, ettei kukaan muu näe</span>}
     </button>
   );
-  const ruutu = auki === 'oma' ? (
-    <Kuvaruutu p={secret?.vakooja ? VAKOOJAN_KUVA : oma} onClose={sulje}>
-      <p className="varjo px-4 text-center text-lg leading-tight font-extrabold">{secret?.vakooja ? 'Sinä olet vakooja! Päättele, missä muut ovat.' : 'Älä sano paikkaa ääneen.'} <span className="font-semibold text-white/85">Piilota napauttamalla.</span></p>
-    </Kuvaruutu>
-  ) : auki ? <Kuvaruutu p={auki} onClose={sulje} /> : null;
+  const kaikki = (
+    <button type="button" onClick={() => setLuettelo(true)} className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-[1.25rem] bg-black/40 p-3 text-lg leading-tight font-extrabold ring-2 ring-white/25">
+      <Ikoni n="treasure-map" className="h-8 w-8 shrink-0" />Kaikki paikat
+    </button>
+  );
+  const ruudut = (
+    <>
+      {luettelo && (
+        <div role="dialog" aria-modal="true" aria-label="Kaikki paikat" className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-[#0b171f]">
+          <div className="flex items-center gap-3 px-4 py-2.5">
+            <h2 className="flex-1 font-display text-xl font-extrabold">Kaikki paikat ({paikat.length})</h2>
+            <Nappi onClick={() => setLuettelo(false)} className="!min-h-11">Sulje</Nappi>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"><Paikat paikat={paikat} onValitse={setAuki} /></div>
+        </div>
+      )}
+      {auki === 'oma' ? (
+        <Kuvaruutu p={vakooja ? VAKOOJAN_KUVA : oma} onClose={sulje}>
+          <p className="varjo px-4 text-center text-lg leading-tight font-extrabold">{vakooja ? 'Sinä olet vakooja! Kun keksit, missä muut ovat, avaa Kaikki paikat ja arvaa. Se käy milloin vain.' : 'Älä sano paikkaa ääneen.'} <span className="font-semibold text-white/85">Piilota napauttamalla.</span></p>
+        </Kuvaruutu>
+      ) : isona}
+    </>
+  );
+  if (v.kind === 'l-vakooja-vote')
+    return (
+      <>
+        <Kehote>Kuka on vakooja?</Kehote>
+        <Pelaajat c={c} uids={Object.keys(c.players).filter((u) => c.players[u].team)} />
+        <div className="grid grid-cols-2 gap-2.5">{kortti}{kaikki}</div>
+        {ruudut}
+      </>
+    );
   if (v.kind === 'l-vakooja-ask')
     return (
       <>
         <Kehote>{v.aloittaa === c.uid ? 'Sinä aloitat: kysy joltakulta!' : 'Kysykää vuorotellen toisiltanne'}</Kehote>
-        {kortti}
-        <section aria-label="Kaikki paikat" className="flex flex-col gap-1.5">
-          <span className="text-sm font-bold text-white/80">Mahdolliset paikat ({paikat.length}), selaa sivulle</span>
-          <Paikat nauha paikat={paikat} onValitse={setAuki} />
-        </section>
-        <div className="flex flex-col gap-1.5 rounded-2xl bg-black/30 p-3">
+        <div className="grid grid-cols-2 gap-2.5">{kortti}{kaikki}</div>
+        <div className="flex flex-1 flex-col justify-center gap-3 rounded-2xl bg-black/30 p-4">
           <span className="text-sm font-bold text-white/75">Kysy esimerkiksi</span>
-          {[0, 6].map((k) => <span key={k} className="text-lg leading-tight font-semibold">{KYSYMYKSIA[(siemen + k) % KYSYMYKSIA.length]}</span>)}
+          {[0, 4, 8].map((k) => <span key={k} className="text-xl leading-tight font-semibold">{KYSYMYKSIA[(siemen + k) % KYSYMYKSIA.length]}</span>)}
         </div>
         <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Valmis äänestämään</Nappi>
-        {ruutu}
+        {ruudut}
       </>
     );
-  return (<><Kehote>Missä olette?</Kehote>{kortti}<Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Katsoin, valmis</Nappi>{ruutu}</>);
+  return (<><Kehote>Missä olette?</Kehote>{kortti}{kaikki}<Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Katsoin, valmis</Nappi>{ruudut}</>);
 }
 
 // ---------- ihmissusi ----------
@@ -513,10 +576,15 @@ function Kolme({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
 
 // ---------- salainen sääntö ----------
 
-const KYSY_MITA_VAIN = [
-  'Mitä söit aamulla?', 'Mikä on lempivärisi?', 'Mitä teit eilen?', 'Minne haluaisit matkustaa?', 'Mitä pelkäät?', 'Mikä on paras herkku?',
-  'Mitä tekisit miljoonalla eurolla?', 'Kuka täällä on hauskin?', 'Mikä eläin olisit?', 'Mitä teet huomenna?', 'Millainen sää tänään on?', 'Mitä toivot lahjaksi?',
-];
+/**
+ * Kolme erilaista kysymystä kerrallaan: kyllä tai ei, mielipide ja tosiasia. Eri lajin säännöt paljastuvat erilaisista
+ * kysymyksistä, joten arvaajan kannattaa vaihdella niitä.
+ */
+const KYSY = {
+  kylla: ['Pidätkö kahvista?', 'Osaatko uida?', 'Oletko nyt väsynyt?', 'Asutko täällä?', 'Pelkäätkö hämähäkkejä?', 'Käytkö usein saunassa?', 'Onko sinulla nälkä?', 'Lähtisitkö tänään lenkille?'],
+  mieli: ['Mikä on paras ruoka?', 'Kumpi on parempi, kesä vai talvi?', 'Mikä on sinusta tylsintä?', 'Kuka täällä on hauskin?', 'Millainen on hyvä loma?', 'Mitä toivot lahjaksi?', 'Mikä eläin on hienoin?', 'Mitä tekisit miljoonalla eurolla?'],
+  tieto: ['Mitä söit aamulla?', 'Kuinka vanha olet?', 'Mitä teit eilen illalla?', 'Millä tulit tänne?', 'Missä asut?', 'Mihin aikaan heräsit?', 'Mitä teet huomenna?', 'Kuka vieressäsi istuu?'],
+};
 
 function Saanto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const { view: v, secret } = c;
@@ -525,16 +593,17 @@ function Saanto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
     if (v.kind === 'l-saanto-read') return <Iso><Merkki n="think" />Sinä arvaat!<Pieni>Muut lukevat nyt salaisen sääntönsä. Älä katso heidän puhelimiaan.</Pieni></Iso>;
     if (v.kind === 'l-saanto-ask') {
       const siemen = [...c.uid].reduce((a, x) => a + x.charCodeAt(0), v.index * 3);
-      const kysymykset = [0, 4, 8].map((k) => KYSY_MITA_VAIN[(siemen + k) % KYSY_MITA_VAIN.length]);
+      const kysymykset = Object.values(KYSY).map((k, i) => k[(siemen + i * 3) % k.length]);
       return (
         <>
-          <Kehote>Kysy muilta mitä vain ja tarkkaile, miten he vastaavat</Kehote>
-          <div className="flex flex-1 flex-col justify-center gap-2 rounded-2xl bg-black/30 p-4 matala:p-3">
+          <Kehote>Kysy muilta mitä vain ja vertaa vastauksia</Kehote>
+          <div className="flex flex-1 flex-col justify-center gap-3 rounded-2xl bg-black/30 p-4 matala:gap-2 matala:p-3">
             <span className="text-sm font-bold text-white/75">Kysy esimerkiksi</span>
             {kysymykset.map((k) => <span key={k} className="text-xl leading-tight font-semibold matala:text-lg">{k}</span>)}
           </div>
           {lapsi && <Kuuntele text={`Kysy muilta esimerkiksi näin. ${kysymykset.join(' ')}`} />}
-          <Vihje>Kysy ainakin kolmelta. Kaikilla on sama sääntö.</Vihje>
+          <Vihje>Kaikki noudattavat samaa sääntöä. Kenen suulla he puhuvat? Puhuvatko he totta? Vastaavatko he siihen, mitä kysyit?</Vihje>
+          <Vihje><b>Kysy sama asia kahdelta:</b> silloin sääntö paljastuu nopeimmin.</Vihje>
           <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Haluan arvata</Nappi>
         </>
       );
@@ -561,8 +630,9 @@ function Saanto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
       <Piilokortti nimi="sääntö">
         <Ikoni n={secret.pic} className="h-24 w-24 matala:h-16 matala:w-16" />
         <span className="text-2xl leading-tight font-extrabold text-balance">{secret.text}</span>
+        <span className="text-lg leading-snug font-semibold text-balance">{secret.esim}</span>
       </Piilokortti>
-      <Vihje>{luku ? 'Kaikilla muilla on sama sääntö. Älkää sanoko sitä ääneen.' : 'Noudata sääntöä luontevasti: ei liian selvästi, mutta joka kerta.'}</Vihje>
+      <Vihje>{luku ? 'Kaikilla muilla vastaajilla on sama sääntö. Älkää sanoko sitä ääneen.' : 'Vastaa tavallisella äänellä ja kokonaisella lauseella, niin kuin vastaus olisi ihan normaali. Noudata sääntöä joka kerta.'}</Vihje>
       {luku && lapsi && <Vihje>Jos et osaa vielä lukea, pyydä jotakuta kuiskaamaan. {arvaaja} ei saa kuulla!</Vihje>}
       {luku && <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Luin, valmis</Nappi>}
     </>

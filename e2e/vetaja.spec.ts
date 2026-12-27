@@ -10,7 +10,7 @@ async function ruudulla(p: Page, nimi: RegExp) {
   expect(b.y + b.height).toBeLessThanOrEqual(h);
 }
 
-test('leiritön peli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browser }) => {
+test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browser }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   const { host, code, tila } = await avaaHost(browser, errors);
@@ -22,15 +22,37 @@ test('leiritön peli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ b
   // aloitusnappi näkyy pienessäkin puhelimessa sivun ylä- ja alalaidassa
   await expect(veera.getByRole('button', { name: 'Valitse peli' })).toBeDisabled();
   await ruudulla(veera, /^Valitse peli$/);
+  await veera.getByRole('tab', { name: 'Yksinpelit' }).click();
+  // ihmissusi tarvitsee kuusi pelaajaa: kortti on himmeä ja kertoo, montako puuttuu
+  const susi = veera.locator('[data-kortti=ihmissusi]');
+  await expect(susi).toHaveAttribute('data-himmea', 'true');
+  await expect(susi).toContainText('Tarvitaan 6 pelaajaa, nyt 3');
   await veera.getByRole('button', { name: /^Vakooja mökissä/ }).click({ timeout: 10_000 });
   await expect(veera.getByRole('button', { name: 'Aloita: Vakooja mökissä' })).toBeEnabled();
   await ruudulla(veera, /^Aloita/);
   await veera.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await ruudulla(veera, /^Aloita/);
 
-  // leireistä ei puhuta missään
-  for (const p of [veera, aino, pekka]) await expect(p.getByText(/leiri/i).filter({ visible: true }).filter({ hasNotText: /Leirien kisat|leiripiste/ })).toHaveCount(0);
-  await expect(host.getByLabel(/^Leiri:/)).toHaveCount(0);
+  // tiimeistä ei puhuta missään
+  for (const p of [aino, pekka]) await expect(p.getByText(/tiimi|leiri/i).filter({ visible: true })).toHaveCount(0);
+  await expect(host.getByLabel(/^Tiimi:/)).toHaveCount(0);
+
+  // vetäjä valitsee Vakoojan paikat puhelimestaan, ja valinta näkyy televisiossa
+  await veera.evaluate(() => scrollTo(0, 0));
+  await veera.getByRole('button', { name: /^Vakoojan paikat/ }).click();
+  const paikat = veera.getByRole('dialog', { name: 'Vakoojan paikat' });
+  await paikat.getByRole('button', { name: 'Paikalliset pois' }).click();
+  await paikat.getByRole('button', { name: /^Eläintarha/ }).click();
+  await paikat.getByRole('button', { name: 'Valmis' }).click();
+  await expect(host.getByRole('button', { name: /^Vakoojan paikat.*28\/34/ })).toBeVisible();
+
+  // esittely televisioon puhelimesta
+  await veera.getByRole('button', { name: 'Katso esittely televisiosta' }).click();
+  await expect(host.getByTestId('esittelyruutu')).toBeVisible();
+  await veera.getByRole('button', { name: 'Seuraava kohta' }).click();
+  await expect(host.getByText('Muut näkevät puhelimestaan kuvan')).toBeVisible();
+  await veera.getByRole('button', { name: 'Sulje esittely' }).click();
+  await expect(host.getByTestId('esittelyruutu')).toHaveCount(0);
   await expect(pekka.getByText('Vakooja mökissä')).toBeVisible();
 
   // oman nimen vaihto, ja vetäjä korjaa toisen nimen
@@ -51,6 +73,12 @@ test('leiritön peli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ b
 
   await veera.getByRole('button', { name: /^Aloita/ }).click();
   await expect.poll(async () => (await tila()).mode).toBe('vakooja');
+  // pois jätetyt eivät tule peliin, ja kierrokselle arvotaan 20 paikkaa
+  const pois = await host.evaluate(() => (window as any).__halinaHost.game.paikatPois as string[]);
+  expect(pois).toHaveLength(6);
+  const ruudukko = () => host.evaluate(() => (((window as any).__halinaHost.game.phase?.view.paikat ?? []) as { id: string }[]).map((p) => p.id));
+  await expect.poll(async () => { if (!(await ruudukko()).length) await host.evaluate(() => (window as any).__halinaHost.next()); return (await ruudukko()).length; }).toBe(20);
+  expect((await ruudukko()).filter((id) => pois.includes(id))).toEqual([]);
   const roster = Object.values((await tila()).roster);
   expect(roster.map((r) => [r.name, !!r.lapsi, r.team ?? null]).sort()).toEqual([['Aino', true, null], ['Pekka-setä', false, null], ['Veera', false, null]]);
   // nimen voi vaihtaa myös kesken pelin, helpotuksia ei
@@ -62,7 +90,7 @@ test('leiritön peli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ b
   expect(errors).toEqual([]);
 });
 
-test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa leirit', async ({ browser }) => {
+test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa tiimit', async ({ browser }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   const { host, code, tila } = await avaaHost(browser, errors);
@@ -76,7 +104,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa leirit', async (
   await expect(host.getByText(/Veera on vetäjä ja ohjaa peliä puhelimestaan/)).toBeVisible();
 
   // yksi peli ja sen kierrosmäärä
-  await veera.getByRole('tab', { name: 'Leirien kisat' }).click({ timeout: 10_000 });
+  await veera.getByRole('tab', { name: 'Tiimipelit' }).click({ timeout: 10_000 });
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
   await expect(veera.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
   await veera.getByRole('button', { name: 'Enemmän kierroksia' }).click({ timeout: 10_000 });
@@ -84,34 +112,38 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa leirit', async (
   await expect(host.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
 
   // leirit syntyvät itsestään: lapsi omaansa, aikuiset muihin
-  await expect(veera.getByText('Jaettu 2 leiriin')).toBeVisible();
+  await expect(veera.getByText('2 tiimiä valmiina')).toBeVisible();
   await expect(veera.getByRole('button', { name: 'Aloita: Saunamittari' })).toBeEnabled();
   expect((await leirit()).Veera).toBe((await leirit()).Pekka);
   expect((await leirit()).Aino).not.toBe((await leirit()).Veera);
 
   // vetäjä siirtää Pekan omaan leiriinsä, ja siirto pysyy
-  await veera.getByRole('button', { name: /Katso leirit/ }).click();
-  await veera.getByLabel('Leiri: Pekka').selectOption('vihrea');
+  await veera.getByRole('button', { name: /2 tiimiä valmiina/ }).click();
+  await veera.getByLabel('Tiimi: Pekka').selectOption('vihrea');
   await expect.poll(async () => (await leirit()).Pekka).toBe('vihrea');
   // vanhan leirin kortti häipyy, ja jäljelle jää yksi
-  await expect(host.getByLabel('Leiri: Pekka')).toHaveCount(1);
-  await expect(host.getByLabel('Leiri: Pekka')).toHaveValue('vihrea');
+  await expect(host.getByLabel('Tiimi: Pekka')).toHaveCount(1);
+  await expect(host.getByLabel('Tiimi: Pekka')).toHaveValue('vihrea');
   await veera.waitForTimeout(500);
   expect((await leirit()).Pekka).toBe('vihrea');
   await veera.getByRole('button', { name: 'Sulje' }).click();
-  // myöhässä tullut lapsi menee lasten leiriin
+  // oman tiimin voi vaihtaa myös omasta puhelimesta
+  await pekka.getByRole('button', { name: 'Vaihda tiimiä' }).click();
+  await pekka.getByRole('button', { name: /^Uusi tiimi/ }).click();
+  await expect.poll(async () => (await leirit()).Pekka).not.toBe('vihrea');
+  // myöhässä tullut lapsi menee lasten tiimiin
   const eetu = await liity(browser, errors, code, 'Eetu', { lapsi: true });
   await expect.poll(async () => (await leirit()).Eetu).toBe((await leirit()).Aino);
   // leiri nimeää itsensä
-  await pekka.getByLabel(/Leirin nimi/).fill('Porot');
-  await pekka.getByLabel(/Leirin nimi/).press('Enter');
+  await pekka.getByLabel('Tiimin nimi').fill('Porot');
+  await pekka.getByLabel('Tiimin nimi').press('Enter');
   await expect(host.locator('span', { hasText: /^Porot$/ })).toBeVisible();
-  await expect(eetu.getByText('Leirissä myös: Aino')).toBeVisible();
+  await expect(eetu.getByText(/myös: Aino/)).toBeVisible();
 
   // kokoelma ja ääneen lukeminen vaihtuvat isolla näytöllä
   await veera.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
-  await veera.getByRole('button', { name: /^Lyhyt leiri-ilta/ }).click({ timeout: 10_000 });
-  await expect(host.getByRole('button', { name: /^Lyhyt leiri-ilta/ })).toHaveAttribute('aria-pressed', 'true');
+  await veera.getByRole('button', { name: /^Tietäjien ilta/ }).click({ timeout: 10_000 });
+  await expect(host.getByRole('button', { name: /^Tietäjien ilta/ })).toHaveAttribute('aria-pressed', 'true');
   await veera.getByRole('button', { name: 'Asetukset' }).click();
   await veera.getByLabel(/Ääneen lukeminen/).click({ timeout: 10_000 });
   await expect(host.getByText('Ääneen lukeminen: Off')).toBeVisible();
@@ -119,7 +151,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa leirit', async (
   await veera.getByRole('button', { name: 'Sulje' }).click();
 
   // aloitus ja eteneminen puhelimesta
-  await veera.getByRole('button', { name: /^Aloita: \d peliä/ }).click({ timeout: 10_000 });
+  await veera.getByRole('button', { name: /^Aloita: Tietäjien ilta/ }).click({ timeout: 10_000 });
   await expect.poll(async () => (await tila()).stage).toBe('intro');
   const ennen = (await tila()).step;
   const jatka = veera.getByRole('navigation').getByRole('button', { name: 'Jatka', exact: true });

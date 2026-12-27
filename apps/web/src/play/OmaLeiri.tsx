@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Team } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Teltta } from '../leiri/osat.tsx';
-import { NIMI_MAX } from '../lib/joukkueet.ts';
+import { joukkue, NIMI_MAX, VARIT, type Joukkueet } from '../lib/joukkueet.ts';
 import type { PlayerRow } from '../lib/shared.ts';
 
 /** Leirin nimi, jonka voi kirjoittaa uudelleen. Muiden tekemä muutos näkyy, kun omaa muokkausta ei ole kesken. */
@@ -42,14 +42,35 @@ export function LeirinNimi({ leiri, tallenna }: { leiri: Team; tallenna: (nimi: 
   );
 }
 
-/** Aulassa ennen leirien kisaa: oma leiri, sen nimi ja leiriläiset. Jaon tekee peli, ja vetäjä voi muuttaa sitä. */
-export function OmaLeiri({ leiri, uid, players, nimea }: { leiri: Team; uid: string; players: Record<string, PlayerRow>; nimea: (nimi: string) => void }) {
+/** Aulassa ennen tiimipeliä: oma tiimi, sen nimi ja jäsenet. Tiimiä voi vaihtaa itse. */
+export function OmaLeiri({ leiri, uid, players, nimea, joukkueet, vaihda }: { leiri: Team; uid: string; players: Record<string, PlayerRow>; nimea: (nimi: string) => void; joukkueet?: Joukkueet | null; vaihda?: (id: string) => void }) {
+  const [auki, setAuki] = useState(false);
+  const koko = (id: string) => Object.values(players).filter((p) => p.team === id).length;
+  // tiimit, joissa on pelaajia, ja yksi uusi
+  const tyhja = VARIT.find((v) => !koko(v.id));
+  const muut = VARIT.filter((v) => v.id !== leiri.id && (koko(v.id) || v === tyhja));
   const kaverit = Object.entries(players).filter(([u, p]) => p.team === leiri.id && u !== uid).map(([, p]) => p.name);
   return (
     <section aria-label={t.play.omaLeiri} className="flex w-full flex-col gap-2 rounded-2xl bg-black/35 p-3 text-left text-base font-normal" style={{ boxShadow: `inset 0 0 0 3px ${leiri.color}` }}>
       <div className="text-sm font-semibold text-white/75">{t.play.omaLeiri}</div>
       <LeirinNimi leiri={leiri} tallenna={nimea} />
       {kaverit.length > 0 && <p className="text-sm text-white/80">{t.play.leirissa(kaverit.join(', '))}</p>}
+      {vaihda && (
+        <button type="button" aria-expanded={auki} onClick={() => setAuki(!auki)} className="min-h-11 self-start rounded-xl bg-white/12 px-3 font-bold">{t.play.vaihdaLeiri}</button>
+      )}
+      {vaihda && auki && (
+        <ul className="flex flex-col gap-1.5">
+          {muut.map((v) => (
+            <li key={v.id}>
+              <button type="button" onClick={() => { vaihda(v.id); setAuki(false); }} className="flex min-h-12 w-full items-center gap-2.5 rounded-xl bg-white/10 px-3 text-left font-bold">
+                <Teltta color={v.color} size={28} />
+                <span className="min-w-0 flex-1 truncate" style={{ color: v.color }}>{koko(v.id) ? joukkue(v.id, joukkueet).name : `${t.play.uusiTiimi}: ${v.nimi}`}</span>
+                {koko(v.id) > 0 && <span className="truncate text-sm font-normal text-white/75">{Object.values(players).filter((p) => p.team === v.id).map((p) => p.name).join(', ')}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

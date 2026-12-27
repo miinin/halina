@@ -152,3 +152,22 @@ h2 {
 @keyframes sade { to { transform: translate(-200px, 720px); } }
 @keyframes haamu { 50% { transform: translateY(-9%) rotate(3deg); } }
 @keyframes lippu { to { transform: skewY(-4deg) scaleX(0.95); } }
+
+/* ---------- saunamittari ---------- */
+/* oikea kohta ja vetokahva: aaltoileva rengas, jonka huomaa huoneen toiselta puolelta */
+.syke { transform-box: fill-box; transform-origin: center; animation: syke 1.7s ease-out infinite; }
+.syke-2 { animation-delay: 0.85s; }
+.nyokkaa { animation: nyokkaa 1.1s ease-in-out infinite alternate; }
+.nyokkaa-pysty { animation: nyokkaa-pysty 0.9s ease-in-out infinite alternate; }
+@keyframes syke { from { transform: scale(0.8); opacity: 0.85; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes nyokkaa { from { transform: translateX(0); } to { transform: translateX(-9px); } }
+@keyframes nyokkaa-pysty { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+/* pelien esittelyt */
+.hehku { animation: hehku 1.4s ease-in-out infinite alternate; }
+.suu { transform-box: fill-box; transform-origin: center; animation: suu 0.28s ease-in-out infinite alternate; }
+.kursori { animation: kursori 0.8s steps(2) infinite; }
+@keyframes hehku { from { box-shadow: 0 0 0 0 rgb(255 211 77 / 0.2); } to { box-shadow: 0 0 0 0.45em rgb(255 211 77 / 0.55); } }
+@keyframes suu { from { transform: scaleY(0.45); } to { transform: scaleY(1.15); } }
+@keyframes kursori { 50% { opacity: 0; } }
+/* selaimen oma vieritys (näppäimistöllä liikkuminen, ruudunlukija) jättää kohteen ylä- ja alapalkin väliin */
+html { scroll-padding: 4.5rem 0 calc(var(--alapalkki, 0px) + 0.75rem); }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { LEIRIPELIT, PELIRYHMAT, PITUUDET, PLAN_TEMPLATES, SARJAT, type Level, type ModeId, type PlanItem, type Team } from '@halina/engine';
+import { KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, ohjelmanTapa, PITUUDET, PLAN_TEMPLATES, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
@@ -15,13 +15,17 @@ import { inAudience, PlayerScreen } from '../play/PlayerScreen.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
 import { Maisema, TEEMAT } from '../leiri/maisema.tsx';
 import { DemoController } from '../demo/DemoController.ts';
+import { luePaikatPois } from '../lib/muisti.ts';
+import { PaikkaNappi } from '../host/Paikat.tsx';
+import type { Valinta } from '../lib/ohjelma.ts';
+import { Esittely } from '../esittely/Esittely.tsx';
 
 /**
  * Kokeile yksin: koko peli pyörii tässä selaimessa ilman huonetta. Näkyvissä ovat televisio ja yksi puhelin,
  * ja botit pelaavat muiden laitteiden puolesta. Ohjattavaa laitetta voi vaihtaa kesken pelin.
  */
 
-/** Esimerkkileirit: lapset ja kaksi aikuisleiriä. ?leireja=5 lisää kaksi. */
+/** Esimerkkitiimit: lapset ja kaksi aikuistiimiä. ?leireja=5 lisää kaksi. ?tapa=yksin pelaa ilman tiimejä. */
 const ESIMERKIT: { id: string; nimi: string; taso: Level; laitteet: string[] }[] = [
   { id: 'keltainen', nimi: 'Tontut', taso: 'kids', laitteet: ['Aino+Eetu', 'Siiri+Onni'] },
   { id: 'turkoosi', nimi: 'Porot', taso: 'adults', laitteet: ['Mikko', 'Pentti+Juha'] },
@@ -35,24 +39,29 @@ const JOUKKUEET: Joukkueet = Object.fromEntries(MUKANA.map((x) => [x.id, { nimi:
 const LEIRIT: Team[] = MUKANA.map((x) => joukkue(x.id, JOUKKUEET));
 const LAITTEET = MUKANA.flatMap((l) => l.laitteet.map((name, n) => ({ uid: `bot-${l.id}-${n + 1}`, name, team: l.id })));
 const OMA_PAKETTI_AVAIN = 'halina.omaPaketti';
-const LEIRI_ILTA = PLAN_TEMPLATES.find((x) => x.id === 'leirit')!.plan;
+const ESIMERKKI = PLAN_TEMPLATES[0];
+/** Millä tavalla luokan pelit kokeillaan */
+const KATEGORIAN_TAPA: Record<Kategoria, Tapa> = { tiimi: 'tiimi', yksin: 'yksin', yhteistyo: 'yksin', lapset: 'tiimi' };
 
 export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [peli, setPeli] = useState<{ ctrl: DemoController; id: string } | null>(null);
   const [pituus, setPituus] = useState(0);
   const [omaPaketti, setOmaPaketti] = useState(() => localStorage.getItem(OMA_PAKETTI_AVAIN) === '1');
   const [joulu, setJoulu] = useState(false);
+  const [paikatPois, setPaikatPois] = useState(luePaikatPois);
+  const [esittely, setEsittely] = useState<LeiriModeId | null>(null);
   useEffect(() => () => peli?.ctrl.dispose(), [peli]);
 
-  const aloita = (id: string, plan: PlanItem[]) => {
+  const aloita = (id: string, plan: PlanItem[], tapa: Tapa) => {
     const ctrl = new DemoController({ bots: 0, code: 'YKSIN', muistaa: false });
-    ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
+    ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, lapsi: LEIRIT.find((l) => l.id === x.team)?.level === 'kids', avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
     ctrl.joukkueet = JOUKKUEET;
     setPeli({ ctrl, id });
-    void ctrl.start(plan, BUILTIN_PACKS[0], 1, { teams: LEIRIT, omaPaketti, joulu });
+    const yksin = ohjelmanTapa(plan, tapa) === 'yksin';
+    void ctrl.start(plan, BUILTIN_PACKS[0], 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, paikatPois });
     window.scrollTo(0, 0);
   };
-  const yksi = (m: ModeId, n = PITUUDET[m][pituus]) => aloita(m, [{ mode: m, count: n }]);
+  const yksi = (m: ModeId, tapa: Tapa, n = PITUUDET[m][pituus]) => aloita(m, [{ mode: m, count: n }], tapa);
 
   // ?peli=harakka&kierroksia=2 aloittaa heti (pelin valinnan "Kokeile yksin" -nappi)
   const alussa = useRef(false);
@@ -60,7 +69,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
     if (alussa.current) return;
     alussa.current = true;
     const m = haku.get('peli') as ModeId | null;
-    if (m && (LEIRIPELIT as string[]).includes(m)) yksi(m, Math.max(1, Math.min(12, Number(haku.get('kierroksia')) || PITUUDET[m][0])));
+    if (m && (LEIRIPELIT as string[]).includes(m)) yksi(m, haku.get('tapa') === 'yksin' ? 'yksin' : 'tiimi', Math.max(1, Math.min(12, Number(haku.get('kierroksia')) || PITUUDET[m][0])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -99,39 +108,38 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
               <input type="checkbox" className="h-5 w-5" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} />
               {t.kokeile.joulu}
             </label>
+            <PaikkaNappi pois={paikatPois} aseta={setPaikatPois} />
           </div>
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => aloita('ilta', LEIRI_ILTA)} className="nappi rounded-2xl bg-accent px-6 py-4 text-lg font-extrabold text-muste">
-              {t.kokeile.koko(LEIRI_ILTA.length)}
+            <button type="button" onClick={() => aloita('ilta', ESIMERKKI.plan, ESIMERKKI.tapa)} className="nappi rounded-2xl bg-accent px-6 py-4 text-lg font-extrabold text-muste">
+              {t.kokeile.koko(t.kokoelmat[ESIMERKKI.id].nimi, ESIMERKKI.plan.length)}
             </button>
           </div>
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4 py-8 md:px-8">
-        {SARJAT.map((s) => (
-        <section key={s} id={s} aria-label={t.sarjat[s].nimi} className={`mb-10 rounded-3xl p-4 md:p-6 ${s === 'uudet' ? 'bg-accent/10 ring-2 ring-accent' : 'bg-white/5'}`}>
-        <h2 className={`font-display text-3xl font-extrabold md:text-4xl ${s === 'uudet' ? 'text-accent' : ''}`}>{t.sarjat[s].nimi}</h2>
-        <p className="mt-1 mb-6 text-lg text-white/85">{t.sarjat[s].kuvaus}</p>
-        {PELIRYHMAT.filter((r) => r.sarja === s).map((r) => (
-        <section key={r.id} aria-label={t.ryhmat[r.id]} className="mt-6">
-        <h3 className="mb-3 text-xl font-extrabold">{t.ryhmat[r.id]}</h3>
-        <div className={`grid gap-4 sm:grid-cols-2 ${r.pelit.length % 4 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
-          {r.pelit.map((m) => (
-            <button key={m} type="button" data-peli={m} onClick={() => yksi(m)} className="peli group relative isolate flex min-h-60 flex-col justify-end overflow-hidden rounded-3xl p-5 text-left shadow-xl">
-              <span className="staattinen absolute inset-0 -z-10 transition-transform duration-500 group-hover:scale-105"><Maisema id={m} aurinko={false} /></span>
-              <span className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-black/80 to-transparent" />
-              <span className="absolute top-5 right-5 grid h-24 w-24 place-items-center rounded-full" style={{ background: TEEMAT[m].valo, color: TEEMAT[m].tumma }}><Ikoni n={TEEMAT[m].merkki} className="h-16 w-16" /></span>
-              <span className="varjo font-display text-xl leading-tight font-extrabold">{t.modes[m].name}</span>
-              <span className="mt-1.5 text-[0.95rem] leading-snug text-white/90">{t.kuvaukset[m]}</span>
-              <span className="mt-2 text-sm font-bold text-accent">{maaranNimi(m)}: {PITUUDET[m][pituus]}</span>
-            </button>
-          ))}
-        </div>
-        </section>
+        {KATEGORIAT.map((k) => (
+          <section key={k} id={k} aria-label={t.kategoriat[k].nimi} className="mb-12">
+            <h2 className="flex items-center gap-3 font-display text-3xl font-extrabold md:text-4xl"><Ikoni n={t.kategoriat[k].merkki} className="h-11 w-11 text-accent" />{t.kategoriat[k].nimi}</h2>
+            <p className="mt-1 mb-5 text-lg text-white/85">{t.kategoriat[k].kuvaus}</p>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {KATEGORIAN_PELIT[k].map((m) => (
+                <div key={m} className="peli group relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl text-left shadow-xl">
+                  <span className="staattinen absolute inset-0 -z-10 transition-transform duration-500 group-hover:scale-105"><Maisema id={m} aurinko={false} /></span>
+                  <span className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-black/85 to-transparent" />
+                  <button type="button" data-peli={m} onClick={() => yksi(m, KATEGORIAN_TAPA[k])} className="flex flex-1 flex-col justify-end p-5 pb-2 text-left">
+                    <span className="absolute top-5 right-5 grid h-22 w-22 place-items-center rounded-full" style={{ background: TEEMAT[m].valo, color: TEEMAT[m].tumma }}><Ikoni n={TEEMAT[m].merkki} className="h-15 w-15" /></span>
+                    <span className="varjo font-display text-xl leading-tight font-extrabold">{t.modes[m].name}</span>
+                    <span className="mt-1.5 text-[0.95rem] leading-snug text-white/90">{t.kuvaukset[m]}</span>
+                    <span className="mt-2 text-sm font-bold text-accent">{maaranNimi(m)}: {PITUUDET[m][pituus]}</span>
+                  </button>
+                  <button type="button" data-esittely={m} onClick={() => setEsittely(m)} className="flex min-h-11 items-center gap-2 px-5 pb-3 text-left text-sm font-bold underline-offset-4 hover:underline"><Ikoni n="film-projector" className="h-5 w-5" />{t.host.katsoEsittely}</button>
+                </div>
+              ))}
+            </div>
+          </section>
         ))}
-        </section>
-        ))}
-        <OmaIlta onStart={(p) => aloita('oma', p)} />
+        <OmaIlta onStart={(v) => aloita('oma', v.plan, v.tapa)} />
         <p className="mt-8 text-white/70">
           {t.kokeile.vihje}
           {onMuut && <> <button type="button" onClick={onMuut} className="underline">{t.kokeile.muut}</button></>}
@@ -140,21 +148,22 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           Siluettikuvat: <a className="underline" href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite ja muut), CC BY 3.0.
         </p>
       </div>
+      {esittely && <Esittely mode={esittely} sulje={() => setEsittely(null)} />}
     </main>
   );
 }
 
 /** Kokoelman rakentaja: sama kuin oikean pelin aulassa. */
-function OmaIlta({ onStart }: { onStart: (p: PlanItem[]) => void }) {
-  const [plan, setPlan] = useState<PlanItem[]>(() => PLAN_TEMPLATES[0].plan.map((x) => ({ ...x })));
+function OmaIlta({ onStart }: { onStart: (v: Valinta) => void }) {
+  const [valinta, setValinta] = useState<Valinta>(() => ({ plan: ESIMERKKI.plan.map((x) => ({ ...x })), tapa: ESIMERKKI.tapa, kategoria: 'kokoelma' }));
   return (
     <section className="lasi mt-8 flex flex-col gap-4 p-5 md:p-6" aria-label={t.kokeile.oma}>
       <div>
         <h2 className="font-display text-2xl font-extrabold">{t.kokeile.oma}</h2>
         <p className="text-white/80">{t.kokeile.omaOhje}</p>
       </div>
-      <Kokoelma plan={plan} setPlan={setPlan} />
-      <div><Button disabled={!plan.length} onClick={() => onStart(plan)}>{t.kokeile.pelaa}</Button></div>
+      <Kokoelma vainKokoelmat valinta={valinta} aseta={setValinta} />
+      <div><Button disabled={!valinta.plan.length} onClick={() => onStart(valinta)}>{t.kokeile.pelaa}</Button></div>
     </section>
   );
 }

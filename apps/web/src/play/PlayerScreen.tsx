@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { onLeiripeli, onLeiriton, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
+import { kokoelmaOf, onLeiripeli, onLeiriton, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { Ikoni, Ilotulitus, Teltta } from '../leiri/osat.tsx';
@@ -11,7 +11,7 @@ import { Icon } from '../components/icons.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
 import { Avatar, Button, Delta, Pop, TimerBar } from '../components/ui.tsx';
 import { luePlan } from '../lib/ohjelma.ts';
-import { AulaPalkki, leirejaTarvitaan, VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
+import { AulaPalkki, EsittelyPalkki, leirejaTarvitaan, VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
 import { Arkki } from './Arkki.tsx';
 import { TiedotArkki } from './Tiedot.tsx';
 import { OmaLeiri } from './OmaLeiri.tsx';
@@ -29,8 +29,8 @@ export function inAudience(a: Audience, uid: string, alive: boolean) {
 export function PlayerScreen({
   uid,
   code,
-  me,
-  players,
+  me: minaAulassa,
+  players: huoneessa,
   state,
   sent,
   error,
@@ -46,7 +46,10 @@ export function PlayerScreen({
   muokkaaMinua,
   joukkueet,
   muokkaaLeiria,
+  valitseLeiri,
 }: {
+  /** oman tiimin vaihto aulassa */
+  valitseLeiri?: (id: string) => void;
   /** leirien nimet (aulassa) */
   joukkueet?: Joukkueet | null;
   /** aulan valinnat: mikä peli on tulossa */
@@ -82,14 +85,17 @@ export function PlayerScreen({
     return () => clearInterval(id);
   }, [clock]);
   const step = state.stepKey;
-  const { view, audience, teams } = parsePhase(state);
+  const { view, audience, teams, yksin: itse } = parsePhase(state);
+  // yksin pelattaessa jokaisen tiiminä on hän itse; huoneessa valitut tiimit odottavat seuraavaa tiimipeliä
+  const players = useMemo(() => (itse ? Object.fromEntries(Object.entries(huoneessa).map(([u, p]) => [u, { ...p, team: u }])) : huoneessa), [itse, huoneessa]);
+  const me = players[uid] ?? minaAulassa;
   const aulassa = view.kind === 'lobby';
-  // pelissä leiri tulee pelin tilasta; aulassa leiri näkyy vain, jos valittu peli tarvitsee leirejä
+  // pelissä tiimi tulee pelin tilasta; aulassa se näkyy vain, jos valittu ohjelma pelataan tiimeinä
   const oma = teams?.find((x) => x.id === me.team) ?? (aulassa && onVari(me.team) && leirejaTarvitaan(aula) ? joukkue(me.team, joukkueet) : undefined);
   const remaining = state.paused ? state.remainingMs : Math.max(0, state.deadline - now);
   const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
-  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, omaLeiri: oma, aula, muokkaaLeiria };
+  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, omaLeiri: oma, aula, muokkaaLeiria, joukkueet, valitseLeiri };
   // vastattuaan näkee, keitä vielä odotetaan
   const odotettavat = vastanneet && state.input && !KESKEN.includes(String(view.kind)) && sent !== undefined && sent !== null
     ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience)
@@ -104,9 +110,10 @@ export function PlayerScreen({
   // leirittömässä pelissä leiriä ei näytetä: oma väri ja omat pisteet, tai yhteispelissä ei pisteitä lainkaan
   const henkilot = view.henkilot as HenkiloRow[] | undefined;
   const yhdessa = !henkilot && (!!view.yhteiset || (!!peli && onYhteispeli(peli) && state.stage !== 'podium'));
-  const yksin = !!henkilot || yhdessa || (!!peli && onLeiriton(peli) && state.stage !== 'podium');
+  const yksin = !!henkilot || yhdessa || !!itse || (!!peli && onLeiriton(peli) && state.stage !== 'podium');
   // Peitesanoissa leiri kertoo oman puolen
-  const puoli = yksin && !henkilot && !!peli && tarvitseeLeirit(peli);
+  const puoli = yksin && !itse && !henkilot && !!peli && tarvitseeLeirit(peli);
+  const esittely = aula?.esittely && onLeiripeli(aula.esittely as ModeId) ? (aula.esittely as LeiriModeId) : null;
   const pisteet = yksin ? (henkilot?.find((x) => x.uid === uid)?.score ?? (view.pisteet as Record<string, number> | undefined)?.[uid] ?? 0) : me.score;
 
   // näyttö pysyy päällä koko pelin ajan
@@ -211,8 +218,10 @@ export function PlayerScreen({
           </p>
         )}
       </main>
-      {palkki && aulassa && <AulaPalkki ohjaus={vetaja!} uid={uid} players={players} joukkueet={joukkueet} />}
-      {palkki && !aulassa && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} />}
+      {esittely && !palkki && <p role="status" className="sticky bottom-0 z-10 flex items-center justify-center gap-2 bg-accent px-4 py-3 text-center font-extrabold text-muste"><Ikoni n="tv" className="h-6 w-6 shrink-0" />{t.play.esittely(t.modes[esittely].name)}</p>}
+      {palkki && esittely && <EsittelyPalkki ohjaus={vetaja!} mode={esittely} />}
+      {palkki && !esittely && aulassa && <AulaPalkki ohjaus={vetaja!} uid={uid} players={players} joukkueet={joukkueet} />}
+      {palkki && !esittely && !aulassa && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} />}
     </div>
   );
 }
@@ -233,6 +242,8 @@ interface Ctx {
   omaLeiri?: Team;
   aula?: AulaRow | null;
   muokkaaLeiria?: (row: JoukkueRow) => void;
+  joukkueet?: Joukkueet | null;
+  valitseLeiri?: (id: string) => void;
 }
 
 function Big({ children }: { children: ReactNode }) {
@@ -252,11 +263,11 @@ function PhaseBody(ctx: Ctx) {
           <div className="text-3xl font-black">{t.play.joined}</div>
           <div className="text-lg font-normal text-white/70">{ctx.vetajaNimi ? t.vetaja.joku(ctx.vetajaNimi) : t.play.waitStart}</div>
           {plan.length > 0 && (
-            <div className="text-lg font-normal">{t.play.tulossa} <b>{plan.length === 1 ? t.modes[plan[0].mode].name : t.host.pelia(plan.length)}</b></div>
+            <div className="text-lg font-normal">{t.play.tulossa} <b>{plan.length === 1 ? t.modes[plan[0].mode].name : kokoelmaOf(plan) ? t.kokoelmat[kokoelmaOf(plan)!.id].nimi : t.host.pelia(plan.length)}</b></div>
           )}
           {ctx.omaLeiri && ctx.muokkaaLeiria && (
             <div className="mt-2 w-full">
-              <OmaLeiri leiri={ctx.omaLeiri} uid={ctx.uid} players={ctx.players} nimea={(nimi) => ctx.muokkaaLeiria!({ nimi })} />
+              <OmaLeiri leiri={ctx.omaLeiri} uid={ctx.uid} players={ctx.players} nimea={(nimi) => ctx.muokkaaLeiria!({ nimi })} joukkueet={ctx.joukkueet} vaihda={ctx.valitseLeiri} />
             </div>
           )}
         </Big>

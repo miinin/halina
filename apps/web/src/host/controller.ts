@@ -14,12 +14,14 @@ import {
   removePlayer,
   syncPlayers,
   stepKey,
-  tarvitseeLeirit,
+  LEIRIPELIT,
+  type LeiriModeId,
   validateInput,
   type GameState,
   type ModeId,
   type PlanItem,
   type QuestionPack,
+  type Teemat,
   type TimedInput,
   type Team,
   type Uid,
@@ -27,8 +29,8 @@ import {
 import { BUILTIN_PACKS } from '@halina/content';
 import { serverClock } from '../lib/hooks.ts';
 import { NIMI_MAX, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
-import { ehdota, luePlan } from '../lib/ohjelma.ts';
-import { AVATAR_IDS, lobbyState, paths, pelaajiksi, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
+import { ehdota, ehdotusLuokka, luePlan, type Valinta } from '../lib/ohjelma.ts';
+import { AVATAR_IDS, julkinenVaihe, lobbyState, paths, pelaajiksi, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
 import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
 import { setMuted } from '../lib/sound.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
@@ -53,9 +55,17 @@ export interface StartOptions {
   joulu?: boolean;
   /** Oma paketti */
   omaPaketti?: boolean;
-  /** leirit nimineen ja tasoineen; vain leirit, joissa on pelaajia */
+  /** Vakoojan pois jätetyt paikat */
+  paikatPois?: string[];
+  /** tiimit nimineen ja tasoineen; vain tiimit, joissa on pelaajia */
   teams?: Team[];
+  /** jokainen pelaa itse */
+  yksin?: boolean;
+  /** mistä valikosta peli valittiin: seuraavaksi ehdotetaan samanlaisia */
+  luokka?: Luokka;
 }
+
+export type Luokka = Pick<Valinta, 'tapa' | 'kategoria'>;
 
 /** Mitä ison näytön näkymät tarvitsevat: toteutuu sekä Firebase-hostilla että demolla. */
 export interface HostLike {
@@ -76,7 +86,10 @@ export interface HostLike {
   ehdotukset?: PlanItem[];
   pelaa?(plan: PlanItem[]): Promise<void>;
   /** aula aloittaa tämän heti, kun se on mahdollista */
-  odottava?: PlanItem[] | null;
+  odottava?: Valinta | null;
+  /** peli, jonka esittely on auki televisiossa. Pelin kello pysähtyy siksi aikaa. */
+  esittely: LeiriModeId | null;
+  asetaEsittely(m: LeiriModeId | null): void;
   toLobby(): Promise<void>;
   kick(uid: Uid): Promise<void>;
   start(plan: PlanItem[], pack: QuestionPack, speed?: number, opts?: StartOptions): Promise<void>;
@@ -119,7 +132,8 @@ export class HostController implements HostLike {
   vetaja: Uid | null = null;
   joukkueet: Joukkueet = {};
   ehdotukset: PlanItem[] = [];
-  odottava: PlanItem[] | null = null;
+  odottava: Valinta | null = null;
+  esittely: LeiriModeId | null = null;
 
   /** tässä istunnossa pelatut pelit, viimeisin lopussa */
   private pelatut: ModeId[] = [];
@@ -135,8 +149,10 @@ export class HostController implements HostLike {
   private feedbackSent: Record<Uid, string> = {};
   private answeredSent = '';
   private clock;
-  private joulu = false;
-  private omaPaketti = false;
+  private teemat: Teemat = {};
+  private luokka: Luokka = { tapa: 'tiimi', kategoria: 'tiimi' };
+  /** esittely pysäytti kellon: se jatkuu, kun esittely suljetaan */
+  private esittelyTauko = false;
 
   private constructor(
     readonly db: Database,
@@ -181,6 +197,8 @@ export class HostController implements HostLike {
       return c;
     }
     if (c.game) {
+      const tapa = c.game.yksin ? 'yksin' : 'tiimi';
+      c.luokka = { tapa, kategoria: c.game.plan.length > 1 ? 'kokoelma' : tapa };
       c.pelatut = c.game.plan.map((x) => x.mode);
       if (c.game.stage === 'podium') c.ehdotukset = luePlan((await get(ref(db, `${paths.aula(code)}/ehdotukset`))).val() as string) ?? [];
     }
@@ -304,11 +322,26 @@ export class HostController implements HostLike {
   }
 
   julkaiseAula(a: Omit<AulaRow, 'puhe' | 'ohjeet'>) {
-    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn() };
+    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn(), ...(this.esittely ? { esittely: this.esittely } : {}) };
     const json = JSON.stringify(row);
     if (json === this.aulaJson) return;
     this.aulaJson = json;
     void set(ref(this.db, paths.aula(this.code)), row).catch((e) => this.fail(e));
+  }
+
+  asetaEsittely(m: LeiriModeId | null) {
+    if (m === this.esittely) return;
+    this.esittely = m;
+    this.aulaJson = '';
+    void update(ref(this.db, paths.aula(this.code)), { esittely: m }).catch((e) => this.fail(e));
+    if (m && this.game && this.state && !this.state.paused && this.state.durationMs > 0) {
+      this.esittelyTauko = true;
+      void this.pause();
+    } else if (!m && this.esittelyTauko) {
+      this.esittelyTauko = false;
+      void this.resume();
+    }
+    this.emit();
   }
 
   private suorita(k: Komento) {
@@ -324,6 +357,9 @@ export class HostController implements HostLike {
         return;
       case 'jatkaTauko':
         void this.resume();
+        return;
+      case 'esittely':
+        this.asetaEsittely((LEIRIPELIT as string[]).includes(k.arvo ?? '') ? (k.arvo as LeiriModeId) : null);
         return;
       case 'lopeta':
         if (g) void this.toLobby();
@@ -480,7 +516,7 @@ export class HostController implements HostLike {
   private tick() {
     const g = this.game;
     const s = this.state;
-    if (!g || !s || this.busy || s.paused || g.stage === 'podium') return;
+    if (!g || !s || this.busy || s.paused || this.esittely || g.stage === 'podium') return;
     if (s.stepKey !== stepKey(g)) return;
     const now = this.now();
     if (s.durationMs > 0 && now >= s.deadline) {
@@ -511,6 +547,8 @@ export class HostController implements HostLike {
   async next() {
     if (!this.game || this.busy) return;
     this.busy = true;
+    this.esittelyTauko = false;
+    this.asetaEsittely(null);
     try {
       const g = advance(this.game, this.timedInputs());
       await this.write(g);
@@ -536,7 +574,7 @@ export class HostController implements HostLike {
       durationMs: phase.durationMs,
       paused: false,
       remainingMs: 0,
-      data: JSON.stringify({ view: phase.view, audience: phase.audience, ...(g.teams?.length ? { teams: g.teams } : {}) }),
+      data: julkinenVaihe(g),
     };
     const c = this.code;
     const updates: Record<string, unknown> = {
@@ -551,13 +589,12 @@ export class HostController implements HostLike {
       [`${paths.hostOnly(c)}/gameJson`]: JSON.stringify(g),
       [`${paths.hostOnly(c)}/answerKey`]: { stepKey: state.stepKey, value: JSON.stringify(answerKey(g)) },
     };
-    // leirittömän pelin sisäinen jako ei muuta pelaajien leirejä
-    const leireja = g.plan.some((x) => tarvitseeLeirit(x.mode));
     for (const p of Object.values(g.players)) {
       if (!this.roster[p.uid]) continue;
       updates[`${paths.player(c, p.uid)}/score`] = p.score;
       updates[`${paths.player(c, p.uid)}/alive`] = p.alive;
-      if (leireja && p.team && onVari(p.team)) updates[`${paths.player(c, p.uid)}/team`] = p.team;
+      // yksin pelattaessa tiimi on pelaajan oma tunnus: valitut tiimit jäävät talteen seuraavaa tiimipeliä varten
+      if (!g.yksin && onVari(p.team)) updates[`${paths.player(c, p.uid)}/team`] = p.team;
     }
     const mode = g.plan[g.roundIndex]?.mode;
     if (mode && mode !== this.pelatut[this.pelatut.length - 1]) this.pelatut.push(mode);
@@ -593,10 +630,10 @@ export class HostController implements HostLike {
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     const players = pelaajiksi(this.roster);
     this.pack = pack;
+    this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti };
+    if (opts.luokka) this.luokka = opts.luokka;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
-    this.game = createGame({ seed, plan, pack, players, speed, joulu: opts.joulu, omaPaketti: opts.omaPaketti, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
-    this.joulu = !!opts.joulu;
-    this.omaPaketti = !!opts.omaPaketti;
+    this.game = createGame({ seed, plan, pack, players, speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 
@@ -631,7 +668,7 @@ export class HostController implements HostLike {
     this.game = g;
     const updates: Record<string, unknown> = { [`${paths.hostOnly(this.code)}/gameJson`]: JSON.stringify(g) };
     if (this.state && g.phase) {
-      updates[`${paths.state(this.code)}/data`] = JSON.stringify({ view: g.phase.view, audience: g.phase.audience, ...(g.teams?.length ? { teams: g.teams } : {}) });
+      updates[`${paths.state(this.code)}/data`] = julkinenVaihe(g);
     }
     await update(ref(this.db), updates);
     this.emit();
@@ -640,23 +677,26 @@ export class HostController implements HostLike {
   async rematch() {
     if (!this.game || !this.pack) return;
     const players = pelaajiksi(this.roster);
-    const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, { joulu: this.joulu, omaPaketti: this.omaPaketti }, lueNahdyt());
+    const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, this.teemat, lueNahdyt());
     this.game = fresh;
     await this.next();
   }
 
   private uudetEhdotukset(g: GameState): PlanItem[] {
-    return ehdota(this.pelatut, Object.values(this.roster).filter((p) => p.connected !== false).length, g.seed);
+    const { kategoria, tapa } = this.luokka;
+    return ehdota(this.pelatut, Object.keys(this.roster).length, g.seed, ehdotusLuokka(kategoria, this.pelatut.at(-1), tapa), tapa);
   }
 
-  /** Lopputuloksista suoraan seuraavaan peliin: aula jakaa tarvittaessa leirit ja aloittaa. */
+  /** Lopputuloksista suoraan seuraavaan peliin: aula jakaa tarvittaessa tiimit ja aloittaa. */
   async pelaa(plan: PlanItem[]) {
-    this.odottava = plan;
+    this.odottava = { ...this.luokka, plan };
     await this.toLobby();
   }
 
   async toLobby() {
     this.game = null;
+    this.esittelyTauko = false;
+    this.asetaEsittely(null);
     const updates: Record<string, unknown> = {
       [paths.state(this.code)]: lobbyState(),
       [paths.progress(this.code)]: null,

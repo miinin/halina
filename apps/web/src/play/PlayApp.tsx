@@ -260,6 +260,9 @@ function PlayerGame({ db, uid, code, onLeave, onMe }: { db: Database; uid: strin
       aula={aula}
       muokkaaMinua={(tiedot) => void update(ref(db, paths.player(code, uid)), tiedot).catch(() => {})}
       joukkueet={joukkueet}
+      valitseLeiri={(id) => {
+        if (onVari(id)) void update(ref(db, paths.player(code, uid)), { team: id }).catch(() => {});
+      }}
       muokkaaLeiria={(row: JoukkueRow) => {
         if (onVari(me.team)) void update(ref(db, paths.joukkue(code, me.team)), row).catch(() => {});
       }}

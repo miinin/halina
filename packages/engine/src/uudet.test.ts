@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
-  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, onYhteispeli, sarjanPelit, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA, samaSana, susia, validateInput,
+  rematch,
+  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, LEIRIPELIT, onLeiriton, onYhteispeli, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA, samaSana, susia, validateInput,
   type GameState, type Level, type RoundContext,
 } from './index.ts';
 import { asti, laita, loppuun, pack, pelaajat, peli } from './testiapu.ts';
@@ -35,6 +36,31 @@ describe('Vakooja mökissä', () => {
       }
     }
   });
+  it('joka kierrokselle arvotaan 20 paikkaa niistä, jotka vetäjä on valinnut', () => {
+    const kaikki = pack.leiri!.paikat;
+    const paikalliset = kaikki.filter((x) => x.paikallinen).map((x) => x.id);
+    expect(paikalliset).toHaveLength(5);
+    const nahdyt = (paikatPois: string[]) => {
+      const nahty = new Set<string>();
+      const koot = new Set<number>();
+      for (let seed = 1; seed <= 12; seed++) {
+        let g = asti(createGame({ seed, plan: [{ mode: 'vakooja', count: 1 }], pack, players: pelaajat(), paikatPois }), 'l-vakooja-read');
+        if (seed === 1) g = asti(rematch(g, pack), 'l-vakooja-read');
+        const p = nakyma(g).paikat.map((x: any) => x.id);
+        koot.add(new Set(p).size);
+        for (const x of p) nahty.add(x);
+      }
+      return { nahty, koot: [...koot] };
+    };
+    expect(nahdyt([]).koot).toEqual([20]);
+    expect(paikalliset.every((x) => nahdyt([]).nahty.has(x))).toBe(true);
+    expect(nahdyt(paikalliset).koot).toEqual([20]);
+    expect(paikalliset.some((x) => nahdyt(paikalliset).nahty.has(x))).toBe(false);
+    // alle 20 valittua: kaikki valitut ovat mukana; liian pientä valintaa ei noudateta
+    const kahdeksan = kaikki.slice(0, 8).map((x) => x.id);
+    expect([...nahdyt(kaikki.slice(8).map((x) => x.id)).nahty].sort()).toEqual([...kahdeksan].sort());
+    expect(nahdyt(kaikki.slice(2).map((x) => x.id)).koot).toEqual([20]);
+  });
   it('kiinni jäänyt vakooja saa pisteitä vain paikan arvaamisesta', () => {
     const g = asti(peli([{ mode: 'vakooja', count: 1 }]), 'l-vakooja-vote');
     const v = tila(g).vakooja as string;
@@ -53,6 +79,30 @@ describe('Vakooja mökissä', () => {
     const vaara = nakyma(pako).paikat.find((p: any) => p.id !== oikea).id;
     // yksi osui oikeaan, ja pakoon päässyt vakooja saa omat pisteensä
     expect(laita(pako, () => vaara).omat).toEqual({ [muu]: 100, [v]: 100 });
+  });
+  it('vakooja voi keskeyttää ja arvata paikan joka vaiheessa, eikä kukaan muu voi', () => {
+    for (const vaihe of ['read', 'ask', 'vote']) {
+      const g = asti(peli([{ mode: 'vakooja', count: 2 }]), `l-vakooja-${vaihe}`);
+      const v = tila(g).vakooja as string;
+      const muut = Object.keys(g.players).filter((u) => u !== v);
+      const oikea = tila(g).paikka.id as string;
+      const vaara = nakyma(g).paikat.find((p: any) => p.id !== oikea).id as string;
+      expect(validateInput(g, muut[0], { arvaus: oikea }).ok).toBe(false);
+      expect(validateInput(g, v, { arvaus: 'ei-ole' }).ok).toBe(false);
+      // tavallinen vastaus ei päätä vaihetta, mutta vakoojan arvaus päättää sen heti
+      expect(isPhaseComplete(g, { [v]: vaihe === 'vote' ? muut[0] : true })).toBe(false);
+      expect(isPhaseComplete(g, { [muut[0]]: { arvaus: oikea } })).toBe(false);
+      expect(isPhaseComplete(g, { [v]: { arvaus: oikea } })).toBe(true);
+      const osui = advance(g, { [v]: { value: { arvaus: oikea }, ms: 0 } });
+      expect(nakyma(osui)).toMatchObject({ kind: 'l-vakooja-reveal', kesken: true, arvaus: oikea, paikka: oikea });
+      expect(osui.omat).toEqual({ [v]: 200 });
+      const ohi = advance(g, { [v]: { value: { arvaus: vaara }, ms: 0 } });
+      expect(ohi.omat).toEqual(Object.fromEntries(muut.map((u) => [u, 100])));
+      // seuraava kierros alkaa puhtaalta pöydältä
+      const uusi = advance(ohi);
+      expect(nakyma(uusi).kind).toBe('l-vakooja-read');
+      expect(tila(uusi)).toMatchObject({ kesken: false, arvaus: null, pisteet: {} });
+    }
   });
   it('on yksinpeli: leirejä ei tarvita, ja lopussa on pelaajien tulokset', () => {
     const { g } = loppuun(peli([{ mode: 'vakooja', count: 2 }], 3, [4]));
@@ -395,7 +445,7 @@ describe('Salainen sääntö', () => {
     for (const kind of ['read', 'ask', 'guess']) {
       expect(nakyma(g).kind).toBe(`l-saanto-${kind}`);
       expect(Object.keys(g.phase!.secrets!).sort()).toEqual(Object.keys(g.players).filter((u) => u !== arvaaja).sort());
-      for (const x of Object.values(g.phase!.secrets!)) expect(x.text).toBe(saanto.text);
+      for (const x of Object.values(g.phase!.secrets!)) expect(x).toEqual({ text: saanto.text, pic: saanto.pic, esim: saanto.esim });
       if (kind !== 'guess') expect(julkinen(g)).not.toContain(saanto.text);
       else expect(nakyma(g)).not.toHaveProperty('text');
       expect(expectedResponders(g).includes(arvaaja)).toBe(kind !== 'read');
@@ -412,7 +462,7 @@ describe('Salainen sääntö', () => {
     expect(validateInput(g, tila(g).arvaaja, 99).ok).toBe(false);
   });
 
-  it('lapsi saa helpon säännön ja neljä eri lajin vaihtoehtoa, aikuinen kahdeksan', () => {
+  it('lapsi saa helpon säännön ja neljä vaihtoehtoa, aikuinen kahdeksan, joista osa on samaa lajia', () => {
     const nahty = new Set<string>();
     for (let seed = 1; seed < 25; seed++) {
       const g = alku(seed);
@@ -422,7 +472,10 @@ describe('Salainen sääntö', () => {
       expect(options).toHaveLength(lapsi ? SAANTO_LAPSELLE : SAANTO_VAIHTOEHTOJA);
       expect(new Set(options.map((x: any) => x.text)).size).toBe(options.length);
       expect(options[correct].text).toBe(saanto.text);
-      if (lapsi) expect(['liike', 'aani']).toContain(saanto.laji);
+      expect(new Set(options.map((x: any) => x.pic)).size).toBe(options.length);
+      const laji = (t: string) => pack.leiri!.saannot.find((x) => x.text === t)!;
+      if (lapsi) expect(options.every((x: any) => laji(x.text).helppo)).toBe(true);
+      else expect(options.filter((x: any) => laji(x.text).laji === saanto.laji)).toHaveLength(4);
     }
     // aloittava arvaaja arvotaan
     expect(nahty.size).toBeGreaterThan(3);
@@ -437,7 +490,7 @@ describe('Salainen sääntö', () => {
 });
 
 it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paitsi Peitesanoissa)', () => {
-  for (const mode of sarjanPelit('uudet')) {
+  for (const mode of LEIRIPELIT.filter(onLeiriton)) {
     const { g } = loppuun(peli([{ mode, count: 1 }]));
     expect(g.teamScores, mode).toEqual({ lapset: 0, miehet: 0, naiset: 0 });
     expect(JSON.stringify(g.phase!.view), mode).not.toContain('teams');

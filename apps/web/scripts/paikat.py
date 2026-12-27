@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageOps
 
 JUURI = Path(__file__).resolve().parents[3]
 ULOS = JUURI / 'apps/web/src/assets/paikat'
-RIVIT = (JUURI / 'packages/content/src/packs/uudet.ts').read_text(encoding='utf-8').split('PAIKAT_RIVIT = `')[1].split('`;')[0]
+RIVIT = (JUURI / 'packages/content/src/paikat.ts').read_text(encoding='utf-8').split('PAIKAT_RIVIT = `')[1].split('`;')[0]
 TUNNUKSET = [r.split('|')[0] for r in RIVIT.strip().splitlines()]
 # vakoojan oma kortti ei ole paikka, mutta kuva tehdään samalla tavalla
 TUNNUKSET.append('vakooja')

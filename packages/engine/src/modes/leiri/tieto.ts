@@ -1,7 +1,7 @@
 import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, lapsena, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
+  arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, lapsena, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
   tulosrivit, vaihe, valinta, type LeiriTulos,
 } from './yhteiset.ts';
 
@@ -272,7 +272,7 @@ export const kartta: GameMode<KarttaState> = {
       for (const t of mukana(ctx)) {
         const omat = s.merkit.filter((m) => m.team === t.id);
         const summa = omat.reduce((a, m) => a + Math.exp(-m.km / (KARTTA_KM[q.map] ?? 1000)), 0);
-        teamDeltas[t.id] = pisteet(summa / Math.max(omat.length, laitteet(ctx, t.id).length));
+        teamDeltas[t.id] = Math.round((TAYSI * summa) / Math.max(omat.length, laitteet(ctx, t.id).length));
         if (omat.length) notes[t.id] = `lähin ${Math.min(...omat.map((m) => m.km)).toLocaleString('fi-FI')} km`;
       }
       s.tulos = tulosrivit(ctx, teamDeltas, notes);
@@ -295,6 +295,8 @@ interface LahinState {
   stage: 'guess' | 'bet' | 'reveal';
   arvaukset: { uid: Uid; n: number }[];
   vedot: Record<Uid, Uid>;
+  /** tiimeittäin pisteet arvauksista; annetaan vasta veikkauksen jälkeen, etteivät ne paljasta lukua */
+  pisteet: Record<string, number>;
   tulos: LeiriTulos[];
 }
 
@@ -315,6 +317,10 @@ export function lastenHaarukka(answer: number, max: number, rng: Rng): [number, 
   }
   return [ala, yla];
 }
+/** Lukuarvauksen pisteet: ero suhteessa oikeaan lukuun, joten isot ja pienet luvut ovat yhtä vaikeita. Pienille luvuille on oma alaraja. */
+export const lahinPisteet = (n: number, q: Pick<LahinItem, 'answer' | 'max'>): number => lahipisteet(n - q.answer, Math.max(q.answer, q.max / 4, 1));
+/** Oikea veikkaus lähimmästä arvaajasta */
+export const VEIKKAUS = 50;
 function lahimmat(s: LahinState): Uid[] {
   const a = s.q[s.i].answer;
   const min = Math.min(...s.arvaukset.map((x) => Math.abs(x.n - a)));
@@ -324,7 +330,7 @@ export const lahin: GameMode<LahinState> = {
   id: 'lahin',
   minPlayers: 2,
   leiri: { pool: 'lahin', take: (n) => n },
-  init: (ctx) => ({ q: ((ctx.questions.items ?? []) as LahinItem[]).slice(0, ctx.count), i: -1, stage: 'reveal', arvaukset: [], vedot: {}, tulos: [] }),
+  init: (ctx) => ({ q: ((ctx.questions.items ?? []) as LahinItem[]).slice(0, ctx.count), i: -1, stage: 'reveal', arvaukset: [], vedot: {}, pisteet: {}, tulos: [] }),
   nextPhase(s, ctx) {
     const base = () => ({ index: s.i, total: s.q.length, prompt: s.q[s.i].prompt, unit: s.q[s.i].unit });
     if (s.stage === 'guess' && s.arvaukset.length > 1) {
@@ -336,12 +342,14 @@ export const lahin: GameMode<LahinState> = {
     if (s.stage === 'bet' || s.stage === 'guess') {
       s.stage = 'reveal';
       const a = s.q[s.i].answer;
-      return vaihe('reveal', { kind: 'l-lahin-reveal', ...base(), arvaukset: s.arvaukset, answer: a, lahimmat: lahimmat(s), vedot: s.vedot, tulos: s.tulos });
+      const lahella = Object.fromEntries(s.arvaukset.map((x) => [x.uid, lahinPisteet(x.n, s.q[s.i])]));
+      return vaihe('reveal', { kind: 'l-lahin-reveal', ...base(), arvaukset: s.arvaukset, lahella, answer: a, lahimmat: lahimmat(s), vedot: s.vedot, tulos: s.tulos });
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'guess';
     s.arvaukset = [];
     s.vedot = {};
+    s.pisteet = {};
     const q = s.q[s.i];
     const lapset = Object.keys(ctx.players).filter((u) => lapsena(ctx, u));
     const haarukka = lapset.length ? lastenHaarukka(q.answer, q.max, ctx.rng) : null;
@@ -360,18 +368,28 @@ export const lahin: GameMode<LahinState> = {
     const teamDeltas: Record<string, number> = {};
     if (phase.name === 'guess') {
       s.arvaukset = Object.entries(inputs).map(([uid, i]) => ({ uid, n: i.value as number })).sort((a, b) => a.n - b.n || (a.uid < b.uid ? -1 : 1));
-      // jos veikkausvaihetta ei tule, yksinäinen arvaaja ei saa pisteitä
-      s.tulos = tulosrivit(ctx, {});
+      const q = s.q[s.i];
+      const notes: Record<string, string> = {};
+      for (const t of mukana(ctx)) {
+        const omat = laitteet(ctx, t.id);
+        const summa = omat.reduce((a, u) => a + (inputs[u] ? lahinPisteet(inputs[u].value as number, q) : 0), 0);
+        s.pisteet[t.id] = Math.round(summa / omat.length);
+        notes[t.id] = 'arvauksesta';
+      }
+      // jos veikkausvaihetta ei tule, pisteet tulevat jo tästä
+      if (s.arvaukset.length < 2) {
+        Object.assign(teamDeltas, s.pisteet);
+        s.tulos = tulosrivit(ctx, teamDeltas, notes);
+      }
     }
     if (phase.name === 'bet') {
       s.vedot = Object.fromEntries(Object.entries(inputs).map(([u, i]) => [u, i.value as Uid]));
       const voittajat = lahimmat(s);
       const notes: Record<string, string> = {};
       for (const t of mukana(ctx)) {
-        const oma = voittajat.some((u) => ctx.players[u]?.team === t.id);
-        const veto = pisteet(osuus(ctx, t.id, (u) => voittajat.includes(s.vedot[u])));
-        teamDeltas[t.id] = (oma ? TAYSI : 0) + veto;
-        notes[t.id] = [oma && 'lähin arvaus', veto && 'oikea veikkaus'].filter(Boolean).join(' + ');
+        const veto = Math.round(VEIKKAUS * osuus(ctx, t.id, (u) => voittajat.includes(s.vedot[u])));
+        teamDeltas[t.id] = (s.pisteet[t.id] ?? 0) + veto;
+        notes[t.id] = veto ? `arvaus ${s.pisteet[t.id] ?? 0} + veikkaus ${veto}` : `arvaus ${s.pisteet[t.id] ?? 0}`;
       }
       s.tulos = tulosrivit(ctx, teamDeltas, notes);
     }

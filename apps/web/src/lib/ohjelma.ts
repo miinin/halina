@@ -1,30 +1,64 @@
-import { DEFAULT_COUNTS, korjaaOhjelma, MODES, onLeiriton, sarjanPelit, type ModeId, type PlanItem } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onYhteispeli, pelaajiaVahintaan, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
+import type { Valikko } from './shared.ts';
 
 /** Verkon yli tullut ohjelma: vain tunnetut pelit ja järkevät määrät. Null, jos ohjelmaa ei voi lukea. */
 export function luePlan(arvo: string | undefined): PlanItem[] | null {
   try {
-    const v = JSON.parse(arvo ?? '') as unknown;
-    if (!Array.isArray(v) || v.length > 24) return null;
-    const p = korjaaOhjelma(v.filter((x) => typeof x?.mode === 'string' && Number.isInteger(x?.count)) as PlanItem[]);
-    return p.map((x) => ({ mode: x.mode, count: Math.max(1, Math.min(12, x.count)) }));
+    return siistiPlan(JSON.parse(arvo ?? ''));
+  } catch {
+    return null;
+  }
+}
+function siistiPlan(v: unknown): PlanItem[] | null {
+  if (!Array.isArray(v) || v.length > 24) return null;
+  const p = korjaaOhjelma(v.filter((x) => typeof x?.mode === 'string' && Number.isInteger(x?.count)) as PlanItem[]);
+  return p.map((x) => ({ mode: x.mode, count: Math.max(1, Math.min(12, x.count)) }));
+}
+
+/** Aulassa valittu ohjelma: pelit, tapa ja välilehti, jolta valinta tehtiin. */
+export interface Valinta {
+  plan: PlanItem[];
+  tapa: Tapa;
+  kategoria: Valikko;
+}
+export const ALKUVALINTA: Valinta = { plan: [], tapa: 'tiimi', kategoria: 'tiimi' };
+const onTapa = (x: unknown): x is Tapa => x === 'tiimi' || x === 'yksin';
+const onValikko = (x: unknown): x is Valikko => x === 'kokoelma' || (KATEGORIAT as unknown[]).includes(x);
+
+/** Vetäjän puhelimesta tullut valinta. Null, jos sitä ei voi lukea. */
+export function lueValinta(arvo: string | undefined): Valinta | null {
+  try {
+    const v = JSON.parse(arvo ?? '') as Record<string, unknown>;
+    const plan = siistiPlan(v?.plan);
+    return plan && { plan, tapa: onTapa(v.tapa) ? v.tapa : 'tiimi', kategoria: onValikko(v.kategoria) ? v.kategoria : 'tiimi' };
   } catch {
     return null;
   }
 }
 
+/** Tapa, jolla välilehden pelit pelataan, kun siltä valitaan peli. */
+export const kategorianTapa = (k: Valikko, nyt: Tapa): Tapa => (k === 'tiimi' ? 'tiimi' : k === 'yksin' ? 'yksin' : nyt);
+
 export const EHDOTUKSIA = 3;
 /**
- * Kolme peliä seuraavaksi: samaa sarjaa kuin äsken pelattu, ensin ne, joita ei ole tänään pelattu, ja sitten ne,
+ * Kolme peliä seuraavaksi: samasta luokasta kuin äsken pelattu, ensin ne, joita ei ole tänään pelattu, ja sitten ne,
  * joista on eniten aikaa. pelatut on aikajärjestyksessä, viimeisin lopussa. Äsken pelattua ei ehdoteta.
  */
-export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0): PlanItem[] {
+export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0, kategoria: Kategoria = 'tiimi', tapa: Tapa = 'tiimi'): PlanItem[] {
   const viimeksi = pelatut[pelatut.length - 1];
-  const sarja = sarjanPelit(viimeksi && !onLeiriton(viimeksi) ? 'kisat' : 'uudet');
-  const alku = Math.abs(siemen) % sarja.length;
-  // siemen vaihtaa aloituskohtaa, jotta samat kolme eivät ole aina ensimmäisinä
-  return [...sarja.slice(alku), ...sarja.slice(0, alku)]
-    .filter((m) => m !== viimeksi && MODES[m].minPlayers <= pelaajia)
-    .sort((a, b) => pelatut.lastIndexOf(a) - pelatut.lastIndexOf(b))
-    .slice(0, EHDOTUKSIA)
-    .map((mode) => ({ mode, count: DEFAULT_COUNTS[mode] }));
+  const jarjesta = (k: Kategoria): ModeId[] => {
+    const pelit = KATEGORIAN_PELIT[k];
+    const alku = Math.abs(siemen) % pelit.length;
+    // siemen vaihtaa aloituskohtaa, jotta samat kolme eivät ole aina ensimmäisinä
+    return [...pelit.slice(alku), ...pelit.slice(0, alku)]
+      .filter((m) => m !== viimeksi && pelaajiaVahintaan(m, kategorianTapa(k, tapa)) <= pelaajia)
+      .sort((a, b) => pelatut.lastIndexOf(a) - pelatut.lastIndexOf(b));
+  };
+  // yhteistyöpelejä on vähän: jos ne loppuvat kesken, täydennetään yksinpeleillä
+  const pelit = [...new Set([...jarjesta(kategoria), ...(kategoria === 'yhteistyo' ? jarjesta('yksin') : [])])];
+  return pelit.slice(0, EHDOTUKSIA).map((mode) => ({ mode, count: DEFAULT_COUNTS[mode] }));
 }
+
+/** Luokka, josta seuraavaa peliä ehdotetaan: valinnan välilehti, tai kokoelman jälkeen se, mitä viimeksi pelattiin. */
+export const ehdotusLuokka = (valikko: Valikko, viimeksi: ModeId | undefined, tapa: Tapa): Kategoria =>
+  valikko !== 'kokoelma' ? valikko : viimeksi && onYhteispeli(viimeksi) ? 'yhteistyo' : tapa;

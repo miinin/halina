@@ -4,37 +4,6 @@
  * Rikkinäisen puhelimen aiheet ovat tiedostoissa leiri-lisaa.ts ja oma.ts (PIIRRA_RIVIT).
  */
 
-/**
- * Vakoojan paikat: tunnus | varakuva | nimi. Valokuva tai piirros haetaan tunnuksella kansiosta
- * apps/web/src/assets/paikat (esim. kummakivi.webp); jos kuvaa ei ole, näytetään varakuva.
- */
-export const PAIKAT_RIVIT = `
-mansikkaniemi|strawberry|Mansikkaniemi
-ruokolahti|lion|Ruokolahti
-satama|harbor-dock|Lappeenrannan satama
-imatrankoski|waterfall|Imatrankoski
-kummakivi|stone-sphere|Kummakivi
-ruotsinlaivanyokerho|cargo-ship|Ruotsinlaivan yökerho
-taloyhtiontalkoot|rake|Taloyhtiön talkoot
-yleinensauna|hot-surface|Yleinen sauna
-kesafestarit|guitar|Kesäfestarit
-kirpputori|price-tag|Kirpputori
-pilkkikilpailut|fishing-hook|Pilkkikilpailut
-kylakauppa|shop|Kyläkauppa
-huoltoasemankahvio|gas-pump|Huoltoaseman kahvio
-pakohuone|locked-door|Pakohuone
-elokuvankuvauspaikka|clapperboard|Elokuvan kuvauspaikka
-hylattyhuvipuisto|carousel|Hylätty huvipuisto
-keskiaikaisetmarkkinat|medieval-pavilion|Keskiaikaiset markkinat
-maanalainenbunkkeri|bunker|Maanalainen bunkkeri
-tositv|video-camera|Tosi-tv:n kuvaukset
-antiikkihuutokauppa|banging-gavel|Antiikkihuutokauppa
-salainenagenttikoulu|secret-book|Salainen agenttikoulu
-aikakoneenlaboratorio|backward-time|Aikakoneen laboratorio
-sukellusvene|submarine|Sukellusvene
-kummitustalo|haunting|Kummitustalo
-`;
-
 /** Sanapelien sanat: kuva | sana. Lisäksi mukana ovat tavarat ja Suurennuslasin kuvat. Sanan pitää olla lapsellekin tuttu. */
 export const SANAT_RIVIT = `
 mountaintop|Vuori
@@ -254,99 +223,84 @@ Montako silmää mehiläisellä on?|Viisi|Kaksi;Kahdeksan;Sata
 `;
 
 /**
- * Salainen sääntö: laji | kuva | sääntö. Lajit: liike ja aani (lapsikin huomaa ne), sana ja sisalto.
- * Sääntöä pitää voida noudattaa missä tahansa vastauksessa, ja viisivuotiaankin pitää osata se. Säännöt eivät saa
- * mennä päällekkäin: arvaajan vaihtoehdoissa voi olla mikä tahansa muu sääntö. Enintään 45 merkkiä.
+ * Salainen sääntö: laji|kuva|sääntö|esimerkki vastaajalle|helppo (* = lapsikin voi arvata tämän).
+ * Säännöt koskevat vain sitä, MITÄ vastataan. Vastauksiin ei liimata eleitä, ääniä eikä sanoja, koska niistä sääntö
+ * paljastuu ensimmäisestä vastauksesta. Yhden vastauksen pitää kuulostaa vielä ihan tavalliselta.
+ * kenen = kenen suulla puhutaan, totuus = kuinka totta puhutaan, logiikka = mihin ja miten vastataan, maailma = missä tilanteessa ollaan
  */
 export const SAANNOT_RIVIT = `
-liike|nose-front|Koske nenääsi, kun vastaat
-liike|human-ear|Koske korvaasi, kun vastaat
-liike|beard|Silitä leukaasi, kun vastaat
-liike|comb|Haro hiuksiasi, kun vastaat
-liike|think|Kallista pääsi vinoon, kun vastaat
-liike|hand|Viittaa ennen kuin vastaat
-liike|high-five|Lyö kädet yhteen ennen kuin vastaat
-liike|heart-organ|Pidä kättä sydämellä, kun vastaat
-liike|muscle-up|Näytä hauista, kun vastaat
-liike|footprint|Tömistä jalkaa ennen kuin vastaat
-liike|sleepy|Pidä silmät kiinni, kun vastaat
-liike|light-bulb|Katso kattoon, kun vastaat
-liike|converse-shoe|Katso lattiaan, kun vastaat
-liike|pointing|Osoita kysyjää, kun vastaat
-liike|armchair|Nouse seisomaan, kun vastaat
-liike|hearts|Lähetä lentosuukko, kun olet vastannut
-liike|stomach|Taputa vatsaasi, kun vastaat
-liike|police-badge|Tee kunniaa ennen kuin vastaat
-liike|pillow|Haukottele ennen kuin vastaat
-liike|winter-gloves|Vilkuta ennen kuin vastaat
-liike|tree-swing|Keinu puolelta toiselle, kun vastaat
-liike|eye-target|Iske silmää, kun olet vastannut
-liike|lips|Näytä kieltä, kun olet vastannut
-liike|binoculars|Tee käsillä kiikarit, kun vastaat
-aani|mouse|Kuiskaa vastauksesi
-aani|megaphone|Vastaa todella kovalla äänellä
-aani|snail|Puhu todella hitaasti
-aani|race-car|Puhu todella nopeasti
-aani|love-song|Laula vastauksesi
-aani|bear-face|Puhu hyvin matalalla äänellä
-aani|hummingbird|Puhu hyvin korkealla äänellä
-aani|vintage-robot|Puhu kuin robotti
-aani|party-popper|Naura ennen kuin vastaat
-aani|balloons|Huokaise syvään ennen kuin vastaat
-aani|cat|Naukaise vastauksen lopuksi
-aani|cow|Ammu kuin lehmä ennen kuin vastaat
-aani|sitting-dog|Haukahda ennen kuin vastaat
-aani|pig|Röhkäise kuin possu ennen kuin vastaat
-aani|recycle|Sano vastauksesi kahteen kertaan
-aani|musical-notes|Hyräile hetki ennen kuin vastaat
-aani|pirate-captain|Puhu kuin merirosvo
-aani|baby-face|Puhu kuin vauva
-aani|water-drop|Vastaa itkuisella äänellä
-aani|werewolf|Vastaa vihaisella äänellä
-aani|ghost|Puhu kuin kummitus
-aani|hourglass|Ole hetki hiljaa ennen kuin vastaat
-aani|medical-thermometer|Yski ennen kuin vastaat
-aani|rooster|Kiekaise ennen kuin vastaat
-sana|palette|Mainitse vastauksessa jokin väri
-sana|paw|Mainitse vastauksessa jokin eläin
-sana|fork-knife-spoon|Mainitse vastauksessa jokin ruoka
-sana|abacus|Mainitse vastauksessa jokin numero
-sana|t-shirt|Mainitse vastauksessa jokin vaate
-sana|conversation|Sano vastauksessa kysyjän nimi
-sana|mirror-mirror|Sano vastauksessa oma nimesi
-sana|present|Sano vastauksen lopuksi kiitos
-sana|crystal-ball|Aloita vastaus sanalla ehkä
-sana|wooden-chair|Aloita vastaus sanoilla no niin
-sana|dice-six-faces-five|Vastaa vain yhdellä sanalla
-sana|raining|Mainitse vastauksessa jokin sää
-sana|car-wheel|Mainitse vastauksessa jokin kulkuneuvo
-sana|family-house|Mainitse vastauksessa joku sukulainen
-sana|world|Mainitse vastauksessa jokin maa
-sana|sofa|Mainitse vastauksessa jokin huonekalu
-sana|tooth|Mainitse vastauksessa jokin ruumiinosa
-sana|hot-surface|Sano vastauksessa sana sauna
-sana|calendar|Mainitse vastauksessa jokin viikonpäivä
-sana|key|Sano vastauksessa sana salaisuus
-sana|rose|Kutsu kysyjää kullaksi
-sana|clown|Sano vastauksessa sana hupsista
-sisalto|puppet|Valehtele jokaisessa vastauksessa
-sisalto|talk|Kysy vastauksen lopuksi: entä sinä?
-sisalto|laurels|Kehu kysyjää joka vastauksessa
-sisalto|wooden-door|Vastaa ihan eri asiasta kuin kysyttiin
-sisalto|medicine-pills|Valita jostain joka vastauksessa
-sisalto|crown|Kehu itseäsi joka vastauksessa
-sisalto|giant|Liioittele kaikkea valtavasti
-sisalto|sound-waves|Pyydä aina toistamaan kysymys
-sisalto|sherlock-holmes|Epäile kysyjää jostakin
-sisalto|astronaut-helmet|Vastaa kuin olisit avaruudessa
-sisalto|shield|Vastaa kuin olisit supersankari
-sisalto|party-hat|Innostu valtavasti joka kysymyksestä
-sisalto|spider-alt|Pelästy joka kysymystä
-sisalto|stopwatch|Vastaa kuin sinulla olisi kova kiire
-sisalto|snowflake-1|Vastaa kuin palelisit kovasti
-sisalto|shaking-hands|Pyydä anteeksi ennen kuin vastaat
-sisalto|wood-frame|Vastaa vieressäsi istuvan puolesta
-sisalto|king|Vastaa kuin olisit kuningas tai kuningatar
-sisalto|treasure-map|Vastaa kuin olisit eksyksissä
-sisalto|cooking-pot|Vastaa kuin sinulla olisi kova nälkä
+kenen|wooden-chair|Vastaa kuin vasemmalla puolella istuva|Kerro hänen mielipiteensä, älä omaasi.
+kenen|armchair|Vastaa kuin oikealla puolella istuva|Mitä hän sanoisi tähän? Sano se.
+kenen|mirror-mirror|Vastaa kuin kysyjä itse vastaisi|Kerro, mitä kysyjä itse tästä ajattelee.
+kenen|candle-holder|Vastaa kuin porukan vanhin vastaisi|Mieti, mitä vanhin pelaaja sanoisi.
+kenen|baby-face|Vastaa kuin porukan nuorin vastaisi|Mieti, mitä nuorin pelaaja sanoisi.
+kenen|ladder|Vastaa kuin porukan pisin vastaisi|Kerro pisimmän pelaajan elämästä, älä omastasi.
+kenen|conversation|Vastaa kuin se, jolta kysyttiin viimeksi|Vastaa edellisen vastaajan puolesta.
+kenen|family-house|Vastaa kuin oma äitisi vastaisi|Kerro äitisi mielipide niin kuin se olisi omasi.
+kenen|rocking-chair|Vastaa kuin mummosi tai ukkisi vastaisi|Mitä isovanhempi tähän sanoisi?
+kenen|high-five|Vastaa kuin paras ystäväsi vastaisi|Kerro ystäväsi asioista niin kuin omistasi.
+kenen|teacher|Vastaa kuin opettajasi vastaisi|Mitä opettaja sanoisi, jos häneltä kysyttäisiin?|*
+kenen|present|Vastaa niin kuin uskot kysyjän toivovan|Arvaa, minkä vastauksen kysyjä haluaisi kuulla.
+kenen|shaking-hands|Vastaa koko porukan puolesta|Kerro, mitä mieltä me kaikki olemme.
+kenen|sitting-dog|Vastaa kuin olisit kysyjän lemmikki|Kerro elämästäsi kysyjän kotona.|*
+kenen|cat|Vastaa kuin olisit kissa|Mitä kissa tekisi, söisi tai toivoisi?|*
+kenen|doctor-face|Vastaa kuin kysyjä olisi potilaasi|Ole huolissasi hänen voinnistaan.|*
+kenen|baby-face|Vastaa kuin kysyjä olisi pieni vauva|Vastaa niin kuin vauvalle vastataan.|*
+totuus|breaking-chain|Vastaa päinvastoin kuin oikeasti ajattelet|Jos pidät jostakin, sano, ettet pidä.|*
+totuus|puppet|Valehtele aina, mutta uskottavasti|Keksi vastaus, joka voisi olla totta mutta ei ole.
+totuus|giant|Liioittele kaikki paljon suuremmaksi|Kolmesta kissasta tulee kolmekymmentä.|*
+totuus|ant|Vähättele kaikkea|Isokin asia oli oikeastaan ihan pieni juttu.
+totuus|calculator|Valehtele vain luvuista ja määristä|Muu on totta, mutta iät, ajat ja määrät väärin.
+totuus|scales|Valehtele joka toisella vastauksella|Ensin totta, sitten valetta, sitten taas totta.
+totuus|crown|Puhu totta vain itseäsi vanhemmalle|Nuoremmalle kysyjälle valehtelet.
+totuus|think|Väitä aina, ettet tiedä tai muista|Kierrä vastaus: siitä on aikaa, en ole varma.
+totuus|pointing|Väitä aina, että se on jonkun toisen syy|Et sinä, vaan joku muu teki tai päätti niin.
+totuus|sun|Kerro asiasta vain hyvät puolet|Huonokin asia on sinusta mukava.|*
+totuus|raining|Kerro asiasta vain huonot puolet|Hyvässäkin asiassa on aina jotain vikaa.|*
+totuus|hidden|Vastaa kuin salaisit jotakin|Väistele ja hermostu, mutta älä kerro mitä salaat.
+totuus|spinning-top|Kerro, että olet juuri muuttanut mielesi|Ennen olit toista mieltä kuin nyt.
+totuus|medal|Kehu itseäsi, kysyttiin mitä tahansa|Käännä vastaus siihen, miten hyvä olet.|*
+totuus|spider-alt|Vastaa kuin pelkäisit asiaa, josta kysytään|Tavallinenkin asia on sinusta vaarallinen.|*
+logiikka|trash-can|Vastaa aina kieltävästi|Kiellä kaikki: en, ei ole, en ole koskaan.|*
+logiikka|clover|Vastaa aina myöntävästi|Myönnä kaikki, vaikka se ei olisi totta.|*
+logiikka|backward-time|Vastaa edelliseen kysymykseen|Vastaa siihen, mitä joltakulta kysyttiin juuri äsken.
+logiikka|hourglass|Kerro, miten asia oli lapsena|Vastaa menneestä, vaikka kysytään nykyhetkestä.
+logiikka|crystal-ball|Kerro, miten asia on kymmenen vuoden päästä|Vastaa tulevasta, vaikka kysytään nykyhetkestä.
+logiikka|fork-knife-spoon|Vastaa kuin olisi kysytty ruoasta|Mitä harrastat? Mieluiten lettuja ja hilloa.|*
+logiikka|raining|Vastaa kuin olisi kysytty säästä|Mitä kuuluu? Aamulla sumua, nyt jo kirkkaampaa.|*
+logiikka|car-wheel|Vastaa kuin olisi kysytty autostasi|Miten voit? Vähän ruosteessa mutta käynnistyn.|*
+logiikka|pointing|Puhu kysyjästä, älä itsestäsi|Käännä vastaus aina kysyjään.
+logiikka|megaphone|Anna neuvo, älä vastausta|Kerro, mitä kysyjän kannattaisi tehdä.
+logiikka|scales|Älä valitse puolta|Sano jotain kummankin vaihtoehdon puolesta.
+logiikka|secret-book|Kerro syy, mutta älä itse vastausta|Perustele, mutta jätä vastaus sanomatta.
+logiikka|broom|Kerro, mitä vastaus ei ole|Lempiväri? Ei ainakaan vihreä.
+logiikka|rope-coil|Jatka siitä, mihin edellinen vastaus jäi|Liitä vastauksesi edellisen vastaajan juttuun.
+logiikka|shaking-hands|Ole samaa mieltä kuin edellinen vastaaja|Kysyttiin mitä tahansa, toista hänen kantansa.
+logiikka|boxing-glove|Ole eri mieltä kuin edellinen vastaaja|Kysyttiin mitä tahansa, väitä vastaan.
+logiikka|wooden-door|Vastaa oikein, mutta jätä tärkein pois|Kerro kaikki muu paitsi se, mitä kysyttiin.
+logiikka|money-stack|Käännä vastaus aina rahaan|Mitä se maksoi, kannattiko se, onko varaa?
+logiikka|water-drop|Liitä vastaus jotenkin veteen|Meri, sauna, sade, suihku: keksi yhteys.
+logiikka|snowflake-1|Valitse aina kylmin mahdollinen vastaus|Lomalle pohjoiseen, ruoaksi jäätelöä.
+logiikka|full-pizza|Vastauksessasi on aina jotain pyöreää|Pallo, pitsa, rengas tai kello käy.
+maailma|old-lantern|Vastaa kuin eläisit sata vuotta sitten|Ei puhelimia eikä autoja, mutta hevonen on.
+maailma|vintage-robot|Vastaa kuin eläisit sadan vuoden päästä|Robotti hoitaa sen, ja lomalla käydään kuussa.
+maailma|kid-slide|Vastaa kuin olisit viisivuotias|Mitä viisivuotias tekisi, osaisi tai haluaisi?
+maailma|cuckoo-clock|Vastaa kuin olisit satavuotias|Olet nähnyt kaiken ja tehnyt kaiken jo ennen sotia.
+maailma|sunset|Vastaa kuin nyt olisi keskikesä|On lämmin, uidaan ja syödään mansikoita.|*
+maailma|astronaut-helmet|Vastaa kuin olisit avaruudessa|Kaikki leijuu, ja maa näkyy ikkunasta.|*
+maailma|money-stack|Vastaa kuin olisit upporikas|Hinta ei ole sinulle koskaan ongelma.
+maailma|wallet|Vastaa kuin sinulla ei olisi yhtään rahaa|Kaikki pitää tehdä ilmaiseksi tai lainata.
+maailma|island|Vastaa kuin asuisit autiolla saarella|Seurana ovat linnut, ja ruoka on kalaa.|*
+maailma|pirate-hat|Vastaa kuin olisit merirosvo|Asut laivassa ja etsit aarretta.|*
+maailma|king|Vastaa kuin olisit kuningas tai kuningatar|Palvelijat tekevät työt linnassasi.|*
+maailma|shield|Vastaa kuin olisit supersankari|Pelastat ihmisiä, mutta et saa paljastua.|*
+maailma|sunglasses|Vastaa kuin olisit kuuluisa tähti|Fanit ja kuvaajat seuraavat joka paikkaan.
+maailma|banging-gavel|Vastaa kuin olisit oikeudessa syytettynä|Puolustaudu: et ollut edes paikalla.
+maailma|tie|Vastaa kuin olisit työhaastattelussa|Kaikki todistaa, että olet ahkera ja luotettava.
+maailma|ufo|Vastaa kuin olisit toiselta planeetalta|Ihmisten tavat ovat sinulle outoja.
+maailma|dinosaur-rex|Vastaa kuin olisit dinosaurus|Olet iso, nälkäinen ja miljoonia vuosia vanha.|*
+maailma|bear-head|Vastaa kuin olisit karhu|Nukut talven ja syöt marjoja ja hunajaa.|*
+maailma|sleepy|Vastaa kuin olisit nukkunut koko vuoden|Et tiedä mitään siitä, mitä on tapahtunut.
+maailma|mouse|Vastaa kuin olisit hiiren kokoinen|Kaikki on valtavaa, ja kissa on vaarallinen.|*
+maailma|suitcase|Vastaa kuin lähtisit juuri nyt pois|Ei ehdi, juna menee, puhutaan kun palaat.
 `;

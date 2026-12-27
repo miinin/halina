@@ -13,14 +13,14 @@ export const Haamu = ({ className = '' }: { className?: string }) => (
 export function Kaytava({ pos, maali, leirit, napatut = [], iso = false }: { pos: Record<string, number>; maali: number; leirit: Leirit; napatut?: string[]; iso?: boolean }) {
   const n = maali + 1;
   return (
-    <div className={`relative w-full max-w-6xl overflow-hidden rounded-2xl ${iso ? 'h-56' : 'h-24'}`} style={{ background: 'linear-gradient(180deg,#162a38 0%,#233746 62%,#4a2d33 62%,#2b1b1d 100%)' }}>
+    <div className={`relative w-full max-w-6xl shrink-0 overflow-hidden rounded-2xl ${iso ? 'h-56' : 'h-24'}`} style={{ background: 'linear-gradient(180deg,#162a38 0%,#233746 62%,#4a2d33 62%,#2b1b1d 100%)' }}>
       {/* seinälaudat ja lattian raot */}
       <div className="absolute inset-x-0 top-0 h-[62%] opacity-40" style={{ backgroundImage: 'repeating-linear-gradient(90deg,transparent 0 46px,#0b171f 46px 49px)' }} />
       <div className="absolute inset-x-0 bottom-0 h-[38%] opacity-50" style={{ backgroundImage: `repeating-linear-gradient(90deg,transparent 0 calc(${100 / n}% - 3px),#140c0d calc(${100 / n}% - 3px) ${100 / n}%)` }} />
       <div className="absolute inset-y-0 right-0" style={{ width: `${100 / n}%`, background: 'linear-gradient(270deg,rgba(255,214,122,.55),rgba(255,214,122,0))' }} />
       <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {Array.from({ length: n }, (_, i) => (
-          <div key={i} className="relative flex items-end justify-center pb-1.5">
+          <div key={i} className={`relative flex items-end pb-1.5 ${i === 0 ? 'justify-start pl-3' : i === maali ? 'justify-end pr-3' : 'justify-center'}`}>
             {i === maali && <Ikoni n="wooden-door" className={`absolute bottom-[26%] text-[#ffd98a] ${iso ? 'h-36 w-36' : 'h-16 w-16'}`} />}
             {i > 0 && i < maali && <span className="absolute top-1.5 text-xs font-bold text-white/35">{i}</span>}
             <div className="relative flex items-end justify-center">

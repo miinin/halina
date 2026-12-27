@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Host ja neljä laitetta pelaavat kaikki pelit läpi: leirien kisat (Leiri-ilta) ja uudet pelit (Kaikki uudet). Laitteet käyttävät oikeaa käyttöliittymää:
+ * Host ja neljä laitetta pelaavat kaikki pelit läpi: tiimeinä (Kymmenottelu) ja jokainen itse (oma kokoelma muista peleistä). Laitteet käyttävät oikeaa käyttöliittymää:
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
-/** Uusista Mökin ihmissusi (viimeinen) jää pois, koska se tarvitsee kuusi laitetta */
-const ILLAT = [{ kokoelma: 'Leiri-ilta', peleja: 10, ohitetut: [] as number[] }, { kokoelma: 'Kaikki uudet', peleja: 9, ohitetut: [9] }];
+/** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
+const MUUT = ['vakooja', 'saanto', 'potypuhe', 'puhelin', 'aalto', 'samavihje', 'pommi', 'kolme'];
+const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, { kokoelma: 'Muut pelit', peleja: MUUT.length, tiimit: false }];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
 async function vastaa(p: Page, n: number) {
@@ -40,11 +41,12 @@ async function vastaa(p: Page, n: number) {
   if (k) await napit.nth(Math.floor(Math.random() * k)).click({ timeout: 800 });
 }
 
-for (const { kokoelma, peleja, ohitetut } of ILLAT) test(`${kokoelma} pelataan neljällä laitteella`, async ({ browser }) => {
+for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan neljällä laitteella`, async ({ browser }) => {
   test.setTimeout(900_000);
   const errors: string[] = [];
   const host = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
   host.on('pageerror', (e) => errors.push(e.message));
+  await host.addInitScript((k) => localStorage.setItem('halina.kokoelmat', k), JSON.stringify([{ nimi: 'Muut pelit', tapa: 'yksin', plan: MUUT.map((mode) => ({ mode, count: mode === 'kolme' ? 2 : 1 })) }]));
   // aikarajalliset pelit (Pommi, Kolme kierrosta) nopeutettuina: muuten ilta kestäisi yli kymmenen minuuttia
   await host.goto('/host?speed=0.2');
   const code = (await host.getByTestId('room-code').textContent())!.trim();
@@ -65,19 +67,21 @@ for (const { kokoelma, peleja, ohitetut } of ILLAT) test(`${kokoelma} pelataan n
 
   await host.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
   await host.getByRole('button', { name: new RegExp(`^${kokoelma}`) }).click({ timeout: 10_000 });
-  // peli jakaa leirit: lapset omaansa ja aikuiset kahteen; aikuiset erotetaan siirtämällä Äiti
-  const leiri = (nimi: string) => host.getByLabel(`Leiri: ${nimi}`);
-  await expect(leiri('Onni')).toHaveValue('keltainen');
-  await expect(leiri('Anni+Eetu')).toHaveValue('keltainen');
-  await leiri('Isä').selectOption('turkoosi');
-  await leiri('Äiti').selectOption('pinkki');
-  await expect(leiri('Äiti')).toHaveValue('pinkki');
-  const onni = laitteet[1];
-  await onni.getByLabel(/Leirin nimi/).fill('Tontut');
-  await onni.getByLabel(/Leirin nimi/).press('Enter');
-  await expect(host.locator('span', { hasText: /^Tontut$/ })).toBeVisible();
-  for (const kentta of await host.getByLabel('Kierroksia').all()) await kentta.fill('1');
-  if (kokoelma === 'Kaikki uudet') await host.getByLabel('Sanoja').fill('2');
+  if (tiimit) {
+    // peli jakaa tiimit: lapset omaansa; aikuiset erotetaan siirtämällä Äiti
+    const tiimi = (nimi: string) => host.getByLabel(`Tiimi: ${nimi}`);
+    await expect(tiimi('Onni')).toHaveValue('keltainen');
+    await expect(tiimi('Anni+Eetu')).toHaveValue('keltainen');
+    await tiimi('Isä').selectOption('turkoosi');
+    await tiimi('Äiti').selectOption('pinkki');
+    await expect(tiimi('Äiti')).toHaveValue('pinkki');
+    const onni = laitteet[1];
+    await onni.getByLabel('Tiimin nimi').fill('Tontut');
+    await onni.getByLabel('Tiimin nimi').press('Enter');
+    await expect(host.locator('span', { hasText: /^Tontut$/ })).toBeVisible();
+    await host.getByRole('button', { name: 'Muokkaa pelejä' }).click();
+    for (const kentta of await host.getByLabel('Kierroksia').all()) await kentta.fill('1');
+  } else await expect(host.getByLabel(/^Tiimi:/)).toHaveCount(0);
   await host.getByRole('button', { name: /^Aloita: / }).click({ timeout: 10_000 });
 
   const nahdyt = new Set<string>();
@@ -117,10 +121,10 @@ for (const { kokoelma, peleja, ohitetut } of ILLAT) test(`${kokoelma} pelataan n
       await host.getByRole('button', { name: 'Jatka', exact: true }).or(host.getByRole('button', { name: 'Ohita' })).first().click({ timeout: 2000 }).catch(() => {});
     } else await host.waitForTimeout(100);
   }
-  await expect(host.getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!/ })).toBeVisible();
+  await expect(host.getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!|yhdessä!|yhteispeli!/ })).toBeVisible();
   expect(nahdyt.size).toBe(peleja);
-  if (kokoelma === 'Kaikki uudet') expect(salaiset.size).toBeGreaterThan(0);
-  expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual(ohitetut);
-  for (const p of laitteet) await expect(p.getByText(kokoelma === 'Leiri-ilta' ? /(Tontut|Turkoosit|Pinkit): \d\./ : /(Anni\+Eetu|Onni|Isä|Äiti): \d\./)).toBeVisible();
+  if (!tiimit) expect(salaiset.size).toBeGreaterThan(0);
+  expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([]);
+  for (const p of laitteet) await expect(p.getByText(tiimit ? /(Tontut|Turkoosit|Pinkit): \d\./ : /(Anni\+Eetu|Onni|Isä|Äiti): \d\./)).toBeVisible();
   expect(errors).toEqual([]);
 });

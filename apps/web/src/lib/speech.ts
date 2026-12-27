@@ -127,3 +127,6 @@ export function stopSpeaking() {
   estetty = null;
   synth?.cancel();
 }
+
+/** Onko lukeminen kesken. */
+export const puhuuko = () => !!synth && (synth.speaking || synth.pending);

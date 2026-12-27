@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { onLeiripeli, type LeiriModeId } from '@halina/engine';
+import { Ikoni } from '../leiri/osat.tsx';
 import { t } from '../i18n/fi.ts';
 import { setMuted, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
@@ -32,7 +34,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
     if (s && ctrl.now() - s.startedAt > 600) void ctrl.next();
   };
   useEffect(() => {
-    if (!leiri || podium) return;
+    if (!leiri || podium || ctrl.esittely) return;
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       if (e.repeat || /INPUT|TEXTAREA|SELECT|BUTTON/.test(el.tagName)) return;
@@ -44,9 +46,9 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ctrl, leiri, podium, s?.stepKey]);
+  }, [ctrl, leiri, podium, s?.stepKey, ctrl.esittely]);
   // vetäjä voi pyytää lukemaan uudelleen puhelimesta
-  useEffect(() => ctrl.kuuntele?.((k) => k.tyyppi === 'lue' && speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)), [ctrl]);
+  useEffect(() => ctrl.kuuntele?.((k) => k.tyyppi === 'lue' && !ctrl.esittely && speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)), [ctrl]);
   const isBluff = s?.input === 'text' || s?.phase === 'choose';
   // pelin päätyttyä palataan itsestään pelin valintaan, ellei joku halua jäädä katsomaan tuloksia
   const [paluu, setPaluu] = useState<number | null>(null);
@@ -112,6 +114,11 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
             {leiri && puhe && (
               <Button variant="ghost" onClick={() => speak(sanottava((ctrl.game?.phase?.view ?? {}) as Record<string, any>), true)}>
                 <Icon.sound /> {t.host.readAgain}
+              </Button>
+            )}
+            {s.stage === 'intro' && s.mode && onLeiripeli(s.mode as LeiriModeId) && (
+              <Button variant="ghost" data-testid="esittely" onClick={() => ctrl.asetaEsittely(s.mode as LeiriModeId)}>
+                <Ikoni n="film-projector" className="h-6 w-6" /> {t.host.katsoEsittely}
               </Button>
             )}
           </>

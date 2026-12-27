@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { createGame, naytetyt, PLAN_TEMPLATES, teamRanking } from './index.ts';
-import { loppuun, pack, pelaajat, peli } from './testiapu.ts';
+import { createGame, naytetyt, ohjelmanPelaajat, PLAN_TEMPLATES, teamRanking } from './index.ts';
+import { loppuun, pack, pelaajat } from './testiapu.ts';
 
 /** Kokonaiset illat ovat raskaita: omassa tiedostossa ne ajetaan muiden testien rinnalla. */
 describe('kokonaiset illat', () => {
   it('valmiit illat pelataan kokonaan', () => {
     for (const t of PLAN_TEMPLATES) {
-      const { g } = loppuun(peli(t.plan));
-      expect(g.skipped).toEqual([]);
-      if (t.sarja === 'uudet') {
-        expect(g.phase!.view).not.toHaveProperty('teams');
+      const yksin = t.tapa === 'yksin';
+      const { g } = loppuun(createGame({ seed: 1, plan: t.plan, pack, players: pelaajat(), yksin }));
+      expect(g.skipped, t.id).toEqual([]);
+      if (yksin) {
+        expect(g.phase!.view, t.id).not.toHaveProperty('teams');
         continue;
       }
       expect(teamRanking(g)).toHaveLength(3);
@@ -17,8 +18,16 @@ describe('kokonaiset illat', () => {
     }
   });
 
+  it('kokoelman ilmoitettu pelaajamäärä riittää jokaiseen peliin', () => {
+    for (const t of PLAN_TEMPLATES) {
+      const n = ohjelmanPelaajat(t.plan, t.tapa);
+      const yksin = t.tapa === 'yksin';
+      expect(loppuun(createGame({ seed: 2, plan: t.plan, pack, players: pelaajat([Math.ceil(n / 2), Math.floor(n / 2)]), yksin })).g.skipped, t.id).toEqual([]);
+    }
+  });
+
   it('peräkkäiset illat eivät toista tehtäviä ennen kuin ne loppuvat', () => {
-    const plan = PLAN_TEMPLATES.filter((t) => t.id === 'leirit' || t.id === 'uudet').flatMap((t) => t.plan);
+    const plan = [...PLAN_TEMPLATES.filter((t) => ['ottelu', 'yhdessa', 'valehtelijat'].includes(t.id)).flatMap((t) => t.plan.filter((x) => t.id !== 'valehtelijat' || x.mode !== 'huijari')), { mode: 'puhelin' as const, count: 1 }];
     let nahdyt: string[] = [];
     for (let ilta = 1; ilta <= 20; ilta++) {
       const { g } = loppuun(createGame({ seed: ilta, plan, pack, players: pelaajat(), nahdyt }));

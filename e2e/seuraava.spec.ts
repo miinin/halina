@@ -20,6 +20,7 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   const [aino] = await Promise.all([liity(browser, errors, code, 'Aino', { lapsi: true }), liity(browser, errors, code, 'Pekka'), liity(browser, errors, code, 'Ritva')]);
   await expect.poll(async () => new Set(Object.values((await tila()).roster).map((r) => r.avatar)).size).toBe(4);
 
+  await veera.getByRole('tab', { name: 'Yksinpelit' }).click();
   await veera.getByRole('button', { name: /^Vakooja mökissä/ }).click();
   await veera.getByRole('button', { name: 'Aloita: Vakooja mökissä' }).click();
   await expect.poll(async () => (await tila()).stage).not.toBe('lobby');
@@ -49,18 +50,21 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   await veera.getByRole('button', { name: 'Sama uudestaan' }).click();
   await expect.poll(async () => (await tila()).stage).not.toBe('podium');
   expect((await tila()).mode).toBe(toinen);
-  // Kaikki pelit vie valintaan, ja leirien kisan jälkeen ehdotetaan leirien kisoja: leirit jaetaan itsestään
+  // Kaikki pelit vie valintaan, ja tiimipelin jälkeen ehdotetaan tiimipelejä: tiimit pysyvät samoina
   await loppuun(host);
   await veera.getByRole('button', { name: 'Kaikki pelit' }).click();
-  await veera.getByRole('tab', { name: 'Leirien kisat' }).click();
+  await veera.getByRole('tab', { name: 'Tiimipelit' }).click();
   await veera.getByRole('button', { name: /^Harakka vei/ }).click();
   await veera.getByRole('button', { name: 'Aloita: Harakka vei!' }).click();
   await expect.poll(async () => (await tila()).mode).toBe('harakka');
   await loppuun(host);
+  const tiimit = async () => Object.fromEntries(Object.values((await tila()).roster).map((r) => [r.name, r.team]));
+  const ennen = await tiimit();
   await host.getByRole('navigation').getByRole('button').first().click();
   await expect.poll(async () => { const t = await tila(); return t.stage !== 'lobby' && t.stage !== 'podium' && t.mode !== 'harakka'; }).toBe(true);
   const roster = Object.values((await tila()).roster);
   expect(new Set(roster.map((r) => r.team)).size).toBeGreaterThan(1);
+  expect(await tiimit()).toEqual(ennen);
 
   // iso näyttö päivitetään kesken pelin: peli jatkuu, ja Sama uudestaan toimii sen jälkeenkin
   const kesken = (await tila()).mode;

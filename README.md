@@ -4,25 +4,23 @@ Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.ap
 
 Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelit** (liittymiseen riittää nimi, ja tuttu puhelin palaa yhdellä napautuksella. Peli antaa jokaiselle oman värin. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Leirejä on vain leirien kisoissa ja Peitesanoissa: peli jakaa ne valmiiksi, ja vetäjä voi muuttaa jakoa. Leirissä yksi tai useampi laite, jokainen laite pääsee vastaamaan. Ei aikarajoja eikä nopeuspisteitä, paitsi Suurennuslasissa, jossa kuva loittonee ajassa, Pommissa ja Kolmessa kierroksessa):
+**Pelit** ovat neljässä luokassa, ja sama peli voi olla useammassa. Liittymiseen riittää nimi, ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa ja Kolmessa kierroksessa.
 
-*Uudet pelit* (ei leiripisteitä: jokainen kerää omat pisteensä, tai tulos on kaikkien yhteinen)
+- **Tiimipelit:** Saunamittari, Kuka meistä?, Heitto, Huijari joukossa, Peitesanat, Lähimmäs, Kummitusmökki, Harakka vei!, Kolmen tason visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
+- **Yksinpelit:** Vakooja mökissä, Mökin ihmissusi (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Samalla aallolla ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
+- **Yhteistyöpelit:** Salainen sääntö, Sama vihje, Pommi saunassa ja Kolme kierrosta.
+- **Lastenpelit:** pelit, joissa pienetkin pärjäävät.
 
-- Huijaa ja paljasta: Vakooja mökissä, Mökin ihmissusi (vähintään 6 laitetta) ja Pötypuhetta
-- Kaikki samalla puolella: Salainen sääntö, Pommi saunassa, Sama vihje ja Kolme kierrosta
-- Sanoja ja piirroksia: Rikkinäinen puhelin, Samalla aallolla (aina pareittain; parittomalla määrällä yksi vuorollaan tauolla) ja Peitesanat (leirit muodostavat kaksi puolta)
+Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä saa sitä enemmän, mitä lähempänä vastaus on.
 
-*Leirien kisat* (leirit keräävät yhteisiä pisteitä)
-
-- Esitä, keksi ja äänestä: Saunamittari, Kuka meistä?, Heitto ja Huijari joukossa
-- Tieto ja tarkkuus: Lähimmäs, Harakka vei!, Kolmen tason visa, Suurennuslasi, Kartalla ja Kummitusmökki
-
+**Esittelyt:** jokaisella pelillä on animaatio, joka kertoo idean, kuka näkee mitä, mitä tehdään, mitä vältetään ja mistä saa pisteitä. Se avataan pyynnöstä aulasta tai pelin alkuruudusta, ja vetäjä voi selata sitä puhelimestaan. Kohtaukset: `apps/web/src/esittely/kohtaukset.tsx`.
+**Vakoojan paikat:** vetäjä valitsee, mitkä paikat ovat mukana (paikalliset saa pois yhdellä napilla). Joka kierrokselle arvotaan niistä 20.
 **Oma paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/oma.ts`.
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
 **Ääneen lukeminen:** koneääni lukee kysymykset ja halutessa pelien säännöt. Kytkimet ovat aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; aloitusnappi, pelaajat ja asetukset ovat aina näkyvässä alapalkissa. Isoa näyttöä voi ohjata myös suoraan. Oman nimen voi vaihtaa milloin vain puhelimen yläreunasta, ja vetäjä voi korjata muidenkin nimet.
-**Pelin valinta:** oletuksena valitaan yksi peli ja sen kierrosmäärä. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. Toinen tapa on **kokoelma**: uusista peleistä Kaikki uudet, Huijarien ilta ja Yhteispelien ilta, leirien kisoista Leiri-ilta (kaikki kisat), Lyhyt leiri-ilta, Naurupaketti, Tietäjien ilta ja Pikkuväen ilta. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
+**Pelin valinta:** valitaan luokka, peli ja kierrosmäärä. Pelit, joihin pelaajat eivät riitä, ovat himmeinä ja kertovat, montako tarvitaan. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. **Kokoelma** on monta peliä peräkkäin, ja niillä on yhteinen juoni: esimerkiksi Aarrejahdissa kartta kertoo suunnan, harakka vie varusteet, johtolangat tutkitaan suurennuslasilla ja lopuksi paetaan kummitusmökistä. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
 
@@ -43,12 +41,12 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - **Nopeampi testipeli:** hostin aulassa on dev-tilassa valinta "Nopeus (dev)" (×2…×10).
 - **Oikeat puhelimet samassa Wi-Fissä:** `npm run dev:lan`, jolloin QR-koodi osoittaa koneen LAN-IP:hen.
 
-## Leiri-ilta
+## Pelaaminen
 
-- Peli jakaa leirit (`apps/web/src/lib/joukkueet.ts`): lapset omaansa ja aikuiset suunnilleen yhtä suuriin. Käsin tehty siirto lukitsee jaon, ja myöhässä tulleet sijoitetaan sopivaan leiriin. *Jaa leirit uudelleen* arpoo uuden jaon.
+- Peli ehdottaa tiimejä (`apps/web/src/lib/joukkueet.ts`): lapset omaansa, jos niin on valittu, ja muut suunnilleen yhtä suuriin. Käsin tehty siirto lukitsee jaon, ja myöhässä tulleet sijoitetaan sopivaan tiimiin.
 - Vastausvaihe päättyy, kun kaikki ovat vastanneet. Muuten peli etenee isännän **Jatka**-napista, välilyönnistä tai oikeasta nuolesta.
 - Iso näyttö lukee tekstit ääneen, jos selaimessa on suomenkielinen ääni (Windowsissa varmin on Edge). Lasten laitteissa on lisäksi **Kuuntele**-nappi.
-- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts`, `leiri-lisaa.ts` ja `uudet.ts` (sanapelit, Vakoojan paikat, Pötypuhe ja Salaisen säännön säännöt) (yksi rivi = yksi tehtävä). Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.
+- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts`, `leiri-lisaa.ts` ja `uudet.ts` (sanapelit, Pötypuhe ja Salaisen säännön säännöt) sekä `packages/content/src/paikat.ts` (Vakoojan paikat). Yksi rivi on yksi tehtävä. Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.
 - Samalla laitteella voi pelata kaksi: nimi "Anni+Eetu" näkyy Kuka meistä? -pelissä kahtena henkilönä.
 - Joulutehtävät (`teema: 'joulu'`) ovat mukana vain, kun jouluteema valitaan aulassa.
 - Repo on julkinen: perheen nimiä tai tarinoita ei kirjoiteta siihen.
@@ -64,7 +62,7 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 | --- | --- |
 | Pelimoottori (Vitest + fast-check) ja kysymyspaketit | `npm test` |
 | Tietokannan tietoturvasäännöt emulaattoria vasten | `npm run test:rules` |
-| Päästä päähän: Leiri-ilta (4 laitetta), vetäjä ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
+| Päästä päähän: Kymmenottelu ja muut pelit (4 laitetta), vetäjä ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
 | Tyypit | `npm run typecheck` |
 
 ## Rakenne

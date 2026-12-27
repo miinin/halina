@@ -48,6 +48,12 @@ export function osuus(ctx: RoundContext, team: string, ok: (uid: Uid) => boolean
 /** Pisteet pyöristetään kymmeniin. */
 export const pisteet = (share: number, full = TAYSI) => Math.round((share * full) / 10) * 10;
 
+/**
+ * Pisteet läheisyydestä: täsmälleen oikeasta 100, ja jokainen askel kauemmas vähentää pisteitä. `raja` on ero, jolla ei saa enää mitään.
+ * Käyrä on loiva osuman lähellä, joten vähän sivuun osunut saa vielä hyvin.
+ */
+export const lahipisteet = (ero: number, raja: number): number => Math.round(TAYSI * Math.max(0, 1 - Math.abs(ero) / raja) ** 1.5);
+
 export interface LeiriTulos {
   team: string;
   points: number;

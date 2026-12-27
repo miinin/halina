@@ -1,7 +1,7 @@
 import type { EnitenItem, GameMode, Kuva, MittariItem, RoundContext, RoundInit, Uid } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, laitteet, mukana, muotoile, pisteet, PUOLIKAS, TAYSI, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, laitteet, mukana, muotoile, pisteet, PUOLIKAS, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
 
 // ---------- Kuka meistä? ----------
 
@@ -74,14 +74,14 @@ export const eniten: GameMode<EnitenState> = {
 // ---------- Saunamittari ----------
 
 /** Etäisyys oikeasta kohdasta (asteikko 0–100) → pisteet */
-export const mittariPisteet = (ero: number): number => (ero <= 4 ? TAYSI : ero <= 10 ? 80 : ero <= 18 ? 50 : ero <= 28 ? 20 : 0);
+export const mittariPisteet = (ero: number): number => lahipisteet(ero, 40);
 
 const BOTTIVIHJEET: [number, string][] = [[20, 'Jääkaappi'], [40, 'Kevätilta'], [60, 'Lämmin pulla'], [80, 'Juhannuskokko'], [101, 'Laava']];
 
 /**
  * Saunamittarissa on kaksi kierrostyyppiä. Vihjekierroksella yksi näkee salaisen kohdan ja antaa vihjeen, ja muut arvaavat.
  * Kun jokainen leiri on antanut vihjeen, tulee tavarakierros: kaikki sijoittavat saman tavaran asteikolle, ja pisteet saa
- * osumalla lähelle kaikkien keskiarvoa (oikeaa vastausta ei ole).
+ * osumalla lähelle kaikkien keskiarvoa (oikeaa vastausta ei ole). Kummassakin joka aste lähempänä tuo lisää pisteitä.
  */
 type MittariKohta = MittariItem & ({ laji: 'vihje'; star: string; uid: Uid; kohta: number } | { laji: 'tavara'; esine: Kuva });
 interface MittariState {
@@ -183,11 +183,8 @@ export const mittari: GameMode<MittariState> = {
         s.osuma = s.arvaukset.length > 1 ? s.arvaukset.filter((m) => ero.get(m.uid) === pienin).map((m) => m.uid) : [];
         const notes: Record<string, string> = {};
         for (const t of mukana(ctx)) {
-          teamDeltas[t.id] = s.osuma.length ? pisteet(keskiarvo(laitteet(ctx, t.id).map((u) => (ero.has(u) ? mittariPisteet(ero.get(u)!) : 0))) / TAYSI) : 0;
-          if (s.osuma.some((u) => ctx.players[u]?.team === t.id)) {
-            teamDeltas[t.id] += PUOLIKAS;
-            notes[t.id] = 'lähin merkki';
-          }
+          teamDeltas[t.id] = s.osuma.length ? Math.round(keskiarvo(laitteet(ctx, t.id).map((u) => (ero.has(u) ? mittariPisteet(ero.get(u)!) : 0)))) : 0;
+          if (s.osuma.some((u) => ctx.players[u]?.team === t.id)) notes[t.id] = 'lähin merkki';
         }
         s.tulos = tulosrivit(ctx, teamDeltas, notes);
       }
@@ -205,7 +202,7 @@ export const mittari: GameMode<MittariState> = {
       const ka = p.size ? [...p.values()].reduce((a, b) => a + b, 0) / p.size : 0;
       for (const t of mukana(ctx)) {
         const omat = laitteet(ctx, t.id);
-        teamDeltas[t.id] = pisteet(omat.reduce((a, u) => a + (u === q.uid ? ka : (p.get(u) ?? 0)), 0) / omat.length / TAYSI);
+        teamDeltas[t.id] = Math.round(keskiarvo(omat.map((u) => (u === q.uid ? ka : (p.get(u) ?? 0)))));
       }
       s.tulos = tulosrivit(ctx, teamDeltas, { [q.star]: 'antoi vihjeen' });
     }

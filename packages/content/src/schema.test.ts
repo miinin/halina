@@ -16,7 +16,10 @@ describe('sisältö', () => {
     expect(new Set(sanat.map((x) => x.text)).size).toBe(sanat.length);
     expect(new Set(sanat.map((x) => x.pic)).size).toBe(sanat.length);
     expect(sanat.length).toBeGreaterThan(300);
-    expect(new Set(paikat.map((x) => x.nimi)).size).toBe(24);
+    expect(new Set(paikat.map((x) => x.nimi)).size).toBe(paikat.length);
+    // kierrokselle arvotaan 20 paikkaa myös ilman paikallisia, ja jokaisesta on kuva
+    expect(paikat.filter((x) => !x.paikallinen).length).toBeGreaterThanOrEqual(20);
+    for (const p of paikat) expect(existsSync(new URL(`../../../apps/web/src/assets/paikat/${p.id.replace('paikka-', '')}.webp`, import.meta.url)), p.nimi).toBe(true);
     const url = new URL('../../../apps/web/src/leiri/ikonit.json', import.meta.url);
     expect(existsSync(url)).toBe(true);
     const ikonit = JSON.parse(readFileSync(url, 'utf8')) as Record<string, string>;
@@ -34,9 +37,15 @@ describe('sisältö', () => {
     expect(new Set(saannot.map((x) => x.text)).size).toBe(saannot.length);
     for (const x of saannot) {
       expect(ikonit[x.pic], x.pic).toBeTruthy();
-      expect(x.text.length, x.text).toBeLessThanOrEqual(45);
+      expect(x.text.length, x.text).toBeLessThanOrEqual(48);
+      expect(x.esim?.length, x.text).toBeGreaterThan(10);
+      expect(x.esim.length, x.esim).toBeLessThanOrEqual(65);
+      // sääntö koskee sisältöä: vastaukseen ei liimata eleitä, ääniä eikä pakollisia sanoja
+      expect(x.text).not.toMatch(/koske|taputa|vihell|vihellä|laula|kuiskaa|nosta|heiluta|ennen kuin vastaat|kun vastaat|vastauksen (lopuksi|alussa)|sano sana/i);
     }
-    for (const laji of ['liike', 'aani', 'sana', 'sisalto']) expect(saannot.filter((x) => x.laji === laji && !x.teema).length, laji).toBeGreaterThanOrEqual(20);
+    // aikuisen kahdeksassa vaihtoehdossa kolme harhaa on samaa lajia, lapsella kaikki ovat helppoja
+    for (const laji of ['kenen', 'totuus', 'logiikka', 'maailma']) expect(saannot.filter((x) => x.laji === laji && !x.teema).length, laji).toBeGreaterThanOrEqual(14);
+    expect(saannot.filter((x) => x.helppo && !x.teema).length).toBeGreaterThanOrEqual(20);
   });
 
   it('tunnukset ovat yksilöllisiä jokaisessa sisällössä', () => {

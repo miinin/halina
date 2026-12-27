@@ -35,6 +35,19 @@ describe('leirien jako', () => {
     expect(koot(jaaLeirit(vaki(1, 3), 1))).toEqual([2, 1, 1]);
     expect(koot(jaaLeirit(vaki(0, 6), 1))).toEqual([2, 2, 2]);
   });
+  it('tiimien määrän voi valita, eikä yksikään tiimi jää tyhjäksi', () => {
+    for (let l = 0; l <= 6; l++)
+      for (let a = 0; a <= 8; a++)
+        for (let maara = 2; maara <= 5; maara++)
+          for (const lapsetOmaan of [true, false]) {
+            if (l + a < 2) continue;
+            const p = vaki(l, a);
+            const jako = jaaLeirit(p, 11, { maara, lapsetOmaan });
+            expect(Object.keys(jako)).toHaveLength(l + a);
+            expect(koot(jako)).toHaveLength(Math.min(maara, l + a));
+            if (!lapsetOmaan) expect(koot(jako)[0] - koot(jako).at(-1)!).toBeLessThanOrEqual(1);
+          }
+  });
   it('jako pysyy samana, kunnes siemen vaihtuu', () => {
     const p = vaki(0, 6);
     expect(jaaLeirit(p, 3)).toEqual(jaaLeirit(p, 3));

@@ -20,7 +20,7 @@ import type {
   VisaItem,
 } from './types.ts';
 import {
-  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, peitesanat, pommi, potypuhe, puhelin, saanto, samavihje,
+  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, PAIKKOJA_VAHINTAAN, peitesanat, pommi, potypuhe, puhelin, saanto, samavihje,
   suurennus, sutkaus, tasovisa, vakooja,
 } from './modes/leiri/index.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
@@ -31,38 +31,46 @@ export const MODES: Record<ModeId, GameMode> = {
   vakooja, potypuhe, puhelin, peitesanat, samavihje, ihmissusi, pommi, aalto, kolme, saanto,
 };
 
-/** Uudet pelit pelataan ilman leiripisteitä, leirien kisat leireinä. */
-export type Sarja = 'uudet' | 'kisat';
-export interface Peliryhma {
-  id: 'huijaus' | 'yhdessa' | 'sanat' | 'jutut' | 'tieto';
-  sarja: Sarja;
-  pelit: LeiriModeId[];
-}
-/** Pelit ryhmittäin: valikko näyttää ne tässä järjestyksessä. */
-export const PELIRYHMAT: Peliryhma[] = [
-  { id: 'huijaus', sarja: 'uudet', pelit: ['vakooja', 'ihmissusi', 'potypuhe'] },
-  { id: 'yhdessa', sarja: 'uudet', pelit: ['saanto', 'pommi', 'samavihje', 'kolme'] },
-  { id: 'sanat', sarja: 'uudet', pelit: ['puhelin', 'aalto', 'peitesanat'] },
-  { id: 'jutut', sarja: 'kisat', pelit: ['mittari', 'eniten', 'sutkaus', 'huijari'] },
-  { id: 'tieto', sarja: 'kisat', pelit: ['lahin', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'kummitus'] },
-];
-export const SARJAT: Sarja[] = ['uudet', 'kisat'];
-export const sarjanPelit = (s: Sarja): LeiriModeId[] => PELIRYHMAT.filter((r) => r.sarja === s).flatMap((r) => r.pelit);
-export const LEIRIPELIT: LeiriModeId[] = PELIRYHMAT.flatMap((r) => r.pelit);
+/** Pelin valinnan luokat. Sama peli voi olla useassa. */
+export type Kategoria = 'tiimi' | 'yksin' | 'yhteistyo' | 'lapset';
+export const KATEGORIAT: Kategoria[] = ['tiimi', 'yksin', 'yhteistyo', 'lapset'];
+/** Pelit luokittain siinä järjestyksessä, jossa valikko näyttää ne. */
+export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
+  tiimi: ['mittari', 'eniten', 'sutkaus', 'huijari', 'peitesanat', 'lahin', 'kummitus', 'harakka', 'tasovisa', 'suurennus', 'kartta'],
+  yksin: ['vakooja', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'mittari', 'sutkaus', 'huijari', 'eniten', 'lahin', 'kartta', 'suurennus', 'tasovisa', 'harakka'],
+  yhteistyo: ['saanto', 'samavihje', 'pommi', 'kolme'],
+  lapset: ['harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme'],
+};
+export const LEIRIPELIT: LeiriModeId[] = [...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]))];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
-/**
- * Leirittömät pelit (kaikki uudet): jokainen laite kerää omat pisteensä tai tulos on yhteinen.
- * Ne eivät vaikuta leirien tilanteeseen.
- */
-const LEIRITTOMAT: ModeId[] = sarjanPelit('uudet');
+/** Pelit, joissa ei ole koskaan tiimipisteitä: jokainen laite kerää omat pisteensä tai tulos on yhteinen. */
+const LEIRITTOMAT: ModeId[] = ['vakooja', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'peitesanat', 'saanto', 'pommi', 'samavihje', 'kolme'];
 export const onLeiriton = (m: ModeId): boolean => LEIRITTOMAT.includes(m);
 /** Yhteispeli: pisteitä ei jaeta, vaan kaikki onnistuvat yhdessä. */
 export const onYhteispeli = (m: ModeId): boolean => !!MODES[m]?.yhteistulos;
-/** Peitesanoissa leirit muodostavat kaksi puolta, joten leirejä tarvitaan, vaikka pisteet ovat omia. */
+/** Peli, jota pelataan tiimeinä. Peitesanoissa tiimit muodostavat kaksi puolta, vaikka pisteet ovat omia. */
 export const tarvitseeLeirit = (m: ModeId): boolean => !onLeiriton(m) || m === 'peitesanat';
+/** Peli, joka ei toimi ilman tiimejä. Muut tiimipelit voi pelata myös jokainen itse. */
+export const vaatiiTiimit = (m: ModeId): boolean => m === 'peitesanat' || m === 'kummitus';
+/** Voiko pelaajat valita, pelataanko tätä tiimeinä vai jokainen itse. */
+export const tapaValittavissa = (m: ModeId): boolean => tarvitseeLeirit(m) && !vaatiiTiimit(m);
+
+/** Pelataanko tiimeinä vai jokainen itse. */
+export type Tapa = 'tiimi' | 'yksin';
+/** Ohjelman todellinen tapa: osa peleistä ratkaisee sen itse, muuten pelataan niin kuin on toivottu. */
+export function ohjelmanTapa(plan: readonly PlanItem[], toive: Tapa): Tapa {
+  if (plan.some((x) => vaatiiTiimit(x.mode))) return 'tiimi';
+  return plan.some((x) => tarvitseeLeirit(x.mode)) ? toive : 'yksin';
+}
+/** Pienin pelaajamäärä. Yksin pelattaessa äänestykseen tarvitaan kolmas: kahdesta vaihtoehdosta toinen on aina oma. */
+export const pelaajiaVahintaan = (m: ModeId, tapa: Tapa = 'tiimi'): number => (m === 'sutkaus' && tapa === 'yksin' ? 3 : MODES[m].minPlayers);
 /** Onko ohjelmassa vain leirittömiä pelejä: silloin lopussa ei ole leirien tilannetta. */
 export const vainLeirittomia = (plan: readonly PlanItem[]): boolean => plan.length > 0 && plan.every((x) => onLeiriton(x.mode));
+
+/** Yksin pelattaessa jokainen pelaaja on oma tiiminsä: samat pelit toimivat sellaisinaan. Tiimin tunnus on pelaajan tunnus. */
+const YKSIN_VARIT = ['#ffb931', '#58cbe0', '#ff7f95', '#8bd36b', '#c59bff', '#ff9b57', '#6fb1ff', '#e6d36a', '#5fd6b0', '#f2a0d8', '#b9c98a', '#d8a27c'];
+const omaTiimi = (p: Player, i: number): Team => ({ id: p.uid, name: p.name, color: YKSIN_VARIT[i % YKSIN_VARIT.length], level: p.lapsi ? 'kids' : 'adults' });
 
 /** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */
 const YHDISTETYT: Record<string, ModeId> = { yliali: 'lahin', keskitie: 'mittari' };
@@ -107,10 +115,14 @@ export interface GameState {
   /** leirin pisteet kierroksittain */
   teamRounds: Record<string, { round: number; mode: ModeId; points: number }[]>;
   apu?: Apu;
+  /** jokainen pelaa itse: tiiminä on aina yksi pelaaja, ja tulokset ovat henkilökohtaisia */
+  yksin?: boolean;
   /** leirittömien pelien henkilökohtaiset pisteet */
   omat?: Record<Uid, number>;
   /** yhteispelien tulokset */
   yhteiset?: Yhteistulos[];
+  /** Vakoojan pois jätetyt paikat: uusinta pelataan samoilla */
+  paikatPois?: string[];
 }
 
 export interface Yhteistulos {
@@ -179,6 +191,12 @@ function vuorotellen(pool: VisaItem[], n: number, alku: number): VisaItem[] {
   return out;
 }
 
+/** Vakoojan paikat valinnan mukaan. Liian pientä valintaa ei noudateta. */
+function ilmanPaikkoja(pack: QuestionPack, pois: readonly string[] = []): QuestionPack {
+  const paikat = pack.leiri?.paikat.filter((x) => !pois.includes(x.id)) ?? [];
+  return pack.leiri && pois.length && paikat.length >= PAIKKOJA_VAHINTAAN ? { ...pack, leiri: { ...pack.leiri, paikat } } : pack;
+}
+
 /** Teemasisältö mukana vain, kun teema on päällä. */
 const sallittu = (teemat: Teemat) => (x: { teema?: string }) => !x.teema || !!teemat[x.teema as keyof Teemat];
 
@@ -229,10 +247,14 @@ export function createGame(opts: {
   speed?: number;
   /** leirit; oletuksena kolme esimerkkileiriä */
   teams?: Team[];
+  /** jokainen pelaa itse, ei tiimejä */
+  yksin?: boolean;
   /** jouluteema päällä */
   joulu?: boolean;
   /** Oma paketti päällä */
   omaPaketti?: boolean;
+  /** Vakoojan paikat, jotka vetäjä on jättänyt pois (tunnukset) */
+  paikatPois?: readonly string[];
   /** aiemmin näytettyjen tehtävien tunnukset, vanhin ensin */
   nahdyt?: readonly string[];
 }): GameState {
@@ -240,11 +262,13 @@ export function createGame(opts: {
   const rng = createRng(holder);
   const players: Record<Uid, Player> = {};
   for (const p of Object.values(opts.players)) players[p.uid] = { ...p, score: 0, alive: true };
-  const teams = opts.teams ?? LEIRIT;
-  jaaLeireihin(players, teams);
+  const teams = opts.yksin ? Object.values(players).map(omaTiimi) : (opts.teams ?? LEIRIT);
+  if (opts.yksin) for (const p of Object.values(players)) p.team = p.uid;
+  else jaaLeireihin(players, teams);
   const teemat: Teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti };
-  const questions = drawQuestions(opts.plan, opts.pack, rng, teemat, opts.nahdyt);
-  const l = opts.pack.leiri;
+  const pack = ilmanPaikkoja(opts.pack, opts.paikatPois);
+  const questions = drawQuestions(opts.plan, pack, rng, teemat, opts.nahdyt);
+  const l = pack.leiri;
   const palat = [...(teemat.omaPaketti ? (l?.teemaApu?.omaPaketti?.palat ?? []) : []), ...(teemat.joulu ? (l?.teemaApu?.joulu?.palat ?? []) : [])];
   return {
     version: 1,
@@ -264,6 +288,8 @@ export function createGame(opts: {
     teams,
     teamScores: Object.fromEntries(teams.map((t) => [t.id, 0])),
     teamRounds: {},
+    ...(opts.yksin ? { yksin: true } : {}),
+    ...(opts.paikatPois?.length ? { paikatPois: [...opts.paikatPois] } : {}),
     ...(l ? { apu: { palat: [...palat, ...l.palat], esineet: l.esineet.filter(sallittu(teemat)) } } : {}),
   };
 }
@@ -308,9 +334,10 @@ function applyTeamResolution(g: GameState, res: Resolution) {
 
 function applyResolution(g: GameState, res: Resolution) {
   const mode = g.plan[g.roundIndex]?.mode;
-  if (mode && onLeiriton(mode)) {
+  if (mode && (g.yksin || onLeiriton(mode))) {
     const omat = (g.omat ??= {});
-    for (const [uid, d] of Object.entries(res.deltas)) omat[uid] = (omat[uid] ?? 0) + d;
+    // yksin pelattaessa tiimin tunnus on pelaajan tunnus
+    for (const [uid, d] of [...Object.entries(res.deltas), ...(g.yksin ? Object.entries(res.teamDeltas ?? {}) : [])]) omat[uid] = (omat[uid] ?? 0) + d;
     res = { deltas: {}, patches: res.patches };
   } else if (g.teams?.length) {
     applyTeamResolution(g, res);
@@ -341,7 +368,8 @@ function playable(g: GameState, idx: number): boolean {
   const mode = MODES[item.mode];
   // poistettu peli vanhassa, kesken jääneessä illassa
   if (!mode) return false;
-  if (connectedCount(g) < mode.minPlayers) return false;
+  if (connectedCount(g) < pelaajiaVahintaan(item.mode, g.yksin ? 'yksin' : 'tiimi')) return false;
+  if (g.yksin && vaatiiTiimit(item.mode)) return false;
   const qs = g.questions[idx];
   return (!tarvitseeLeirit(item.mode) || mukana(ctxOf(g)).length > 1) && (!mode.leiri || (qs?.items?.length ?? 0) > 0);
 }
@@ -427,11 +455,11 @@ function startRound(g: GameState, idx: number): PhaseSpec {
       durationMs: 0,
       input: null,
       audience: 'all',
-      view: { kind: 'podium', ranking: ranking(g), ...(vainLeirittomia(g.plan) ? leirittomatTulokset(g, g.plan.map((x) => x.mode), g.yhteiset ?? []) : { teams: teamRanking(g) }) },
+      view: { kind: 'podium', ranking: ranking(g), ...(g.yksin || vainLeirittomia(g.plan) ? leirittomatTulokset(g, g.plan.map((x) => x.mode), g.yhteiset ?? []) : { teams: teamRanking(g) }) },
     };
   }
   g.roundIndex = idx;
-  if (!vainLeirittomia(g.plan)) g.omat = {};
+  if (!g.yksin && !vainLeirittomia(g.plan)) g.omat = {};
   g.stage = 'intro';
   g.modeState = null;
   g.stats.roundStartScores = Object.fromEntries(Object.values(g.players).map((p) => [p.uid, p.score]));
@@ -458,7 +486,7 @@ function finishRound(g: GameState): PhaseSpec {
       round: g.roundIndex,
       totalRounds: g.plan.length,
       ranking: ranking(g),
-      ...(onLeiriton(id) ? leirittomatTulokset(g, [id], yhteinen) : g.teams.length ? { teams: teamRanking(g) } : {}),
+      ...(g.yksin || onLeiriton(id) ? leirittomatTulokset(g, [id], yhteinen) : g.teams.length ? { teams: teamRanking(g) } : {}),
       nextMode: g.plan[next].mode,
       nextRound: next,
     },
@@ -485,6 +513,12 @@ export function expectedResponders(g: GameState): Uid[] {
 export function isPhaseComplete(g: GameState, inputs: Record<Uid, unknown>): boolean {
   const expected = expectedResponders(g);
   if (!g.phase?.input) return false;
+  // yksi vastaus voi ratkaista koko vaiheen: vakooja arvaa paikan kesken kaiken
+  const ratkaisee = currentMode(g)?.ratkaisee;
+  if (ratkaisee && Object.entries(inputs).some(([uid, raw]) => {
+    const v = validateInput(g, uid, raw);
+    return v.ok && ratkaisee(g.modeState, g.phase!, v.value);
+  })) return true;
   return expected.length > 0 && expected.every((uid) => {
     const raw = inputs[uid];
     return raw !== undefined && onValmis(g, uid, raw);
@@ -546,7 +580,7 @@ export function advance(game: GameState, inputs: Record<Uid, TimedInput> = {}): 
   }
   // leirittömän pelin omat pisteet kulkevat näkymässä: puhelin näyttää ne ylälaidassa, ja tulosruutu kertoo, mitä juuri tuli
   const nyt = g.stage === 'round' ? g.plan[g.roundIndex].mode : null;
-  if (nyt && onLeiriton(nyt) && !onYhteispeli(nyt)) phase = { ...phase, view: { ...phase.view, pisteet: { ...g.omat }, ...(Object.keys(saivat).length ? { saivat } : {}) } };
+  if (nyt && (g.yksin || onLeiriton(nyt)) && !onYhteispeli(nyt)) phase = { ...phase, view: { ...phase.view, pisteet: { ...g.omat }, ...(Object.keys(saivat).length ? { saivat } : {}) } };
   g.phase = scaled(g, phase);
   g.step++;
   return g;
@@ -576,12 +610,23 @@ export function syncPlayers(
   roster: Record<Uid, Pick<Player, 'name' | 'avatar' | 'connected' | 'team' | 'lapsi'>>,
 ): GameState {
   const g = clone(game);
-  for (const [uid, r] of Object.entries(roster)) {
+  for (const [uid, rivi] of Object.entries(roster)) {
+    const r = g.yksin ? { ...rivi, team: uid } : rivi;
     const p = g.players[uid];
     if (p) Object.assign(p, { name: r.name, avatar: r.avatar, connected: r.connected, ...(r.team ? { team: r.team } : {}), ...(r.lapsi !== undefined ? { lapsi: r.lapsi } : {}) });
     else g.players[uid] = { uid, name: r.name, avatar: r.avatar, connected: r.connected, score: 0, alive: true, ...(r.team ? { team: r.team } : {}), ...(r.lapsi !== undefined ? { lapsi: r.lapsi } : {}) };
   }
-  if (g.teams?.length) {
+  if (g.yksin) {
+    // kesken pelin tullut saa oman paikkansa, ja nimen muutos näkyy heti
+    for (const p of Object.values(g.players)) {
+      const oma = g.teams.find((x) => x.id === p.uid);
+      if (oma) oma.name = p.name;
+      else {
+        g.teams.push(omaTiimi(p, g.teams.length));
+        g.teamScores[p.uid] = 0;
+      }
+    }
+  } else if (g.teams?.length) {
     jaaLeireihin(g.players, g.teams);
     for (const p of Object.values(g.players)) p.score = g.teamScores[p.team ?? ''] ?? 0;
   }
@@ -597,5 +642,5 @@ export function removePlayer(game: GameState, uid: Uid): GameState {
 
 /** "Pelaa uudestaan samalla porukalla" */
 export function rematch(game: GameState, pack: QuestionPack, plan: PlanItem[] = game.plan, seed = game.seed + 1, teemat: Teemat = {}, nahdyt: readonly string[] = naytetyt(game)): GameState {
-  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, omaPaketti: teemat.omaPaketti, nahdyt, ...(game.teams?.length ? { teams: game.teams } : {}) });
+  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, omaPaketti: teemat.omaPaketti, paikatPois: game.paikatPois, nahdyt, ...(game.yksin ? { yksin: true } : game.teams?.length ? { teams: game.teams } : {}) });
 }

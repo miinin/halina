@@ -1,4 +1,4 @@
-import type { Audience, InputKind, PhaseView, Player, Team } from '@halina/engine';
+import type { Audience, GameState, InputKind, Kategoria, PhaseView, Player, Tapa, Team } from '@halina/engine';
 
 /** Firebase-vapaat tyypit ja apurit (käytössä myös demossa). */
 /** Pelaajan tunnusväri (vanhat id:t säilyvät, jotta tallennetut valinnat toimivat). */
@@ -60,13 +60,33 @@ export interface Meta {
   vetaja?: string;
 }
 
+/** Pelin valinnan välilehti */
+export type Valikko = Kategoria | 'kokoelma';
+
+/** Aulan tiimit: miten jako on tehty ja mitä siitä voi muuttaa. */
+export interface TiimiAsetus {
+  /** haluttu tiimien määrä; 0 = peli päättää */
+  maara: number;
+  /** lapset omana tiiminään (muuten lapset jaetaan tasan kaikkiin tiimeihin) */
+  lapsetOmaan: boolean;
+  /** edellisen pelin tiimit: 'on' = käytössä nyt, 'tallessa' = ne saa takaisin */
+  viimeksi?: 'on' | 'tallessa';
+}
+
 /** rooms/$code/aula – hostin aulan asetukset, jotta vetäjä näkee ja muuttaa niitä puhelimesta. */
 export interface AulaRow {
   /** PlanItem[] JSON-merkkijonona */
   plan: string;
+  /** pelataanko tiimeinä vai jokainen itse, kun pelin voi pelata kummallakin tavalla */
+  tapa: Tapa;
+  /** välilehti, jolta peli on valittu */
+  kategoria: Valikko;
   joulu: boolean;
   /** Oma paketti päällä */
   omaPaketti: boolean;
+  /** Vakoojan pois jätetyt paikat, tunnukset JSON-merkkijonona */
+  paikatPois: string;
+  tiimit: TiimiAsetus;
   puhe: boolean;
   /** koneääni lukee myös pelien ohjeet */
   ohjeet: boolean;
@@ -74,14 +94,16 @@ export interface AulaRow {
   valmis: boolean;
   /** aloitusnapin teksti (kertoo myös, mitä puuttuu) */
   nappi: string;
-  /** kuuluuko ison näytön ääni, ja jos ei, miksi */
   /** pelin päätyttyä: ehdotukset seuraavaksi, PlanItem[] JSON-merkkijonona */
   ehdotukset?: string;
+  /** peli, jonka esittely on auki televisiossa */
+  esittely?: string;
+  /** kuuluuko ison näytön ääni, ja jos ei, miksi */
   aani?: 'ok' | 'estetty' | 'pois' | 'ei-suomea';
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'plan' | 'joulu' | 'omaPaketti' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'pelaa';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'pelaa';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;
@@ -106,9 +128,15 @@ export interface StateRow {
 export interface PublicPhase {
   view: PhaseView;
   audience: Audience;
-  /** leirit, jos illassa on leiripelejä */
+  /** tiimit, kun peli on käynnissä */
   teams?: Team[];
+  /** jokainen pelaa itse: tiiminä on aina yksi pelaaja, ja tiimin tunnus on pelaajan tunnus */
+  yksin?: boolean;
 }
+
+/** Pelin julkinen vaihe merkkijonona: sama oikealla hostilla ja selaindemossa. */
+export const julkinenVaihe = (g: GameState): string =>
+  JSON.stringify({ view: g.phase!.view, audience: g.phase!.audience, ...(g.teams?.length ? { teams: g.teams } : {}), ...(g.yksin ? { yksin: true } : {}) } satisfies PublicPhase);
 
 /** Vain yhdelle laitteelle näkyvä kortti. JSON-merkkijonona samasta syystä kuin StateRow.data. */
 export interface SecretRow {

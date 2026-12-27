@@ -1,13 +1,13 @@
 import type { Level, Team } from '@halina/engine';
 
-/** rooms/$code/joukkueet/$id: leirin itse valitsema nimi. Taso on vain esimerkkileireillä: muuten sen ratkaisevat pelaajat. */
+/** rooms/$code/joukkueet/$id: tiimin itse valitsema nimi. Taso on vain esimerkkileireillä: muuten sen ratkaisevat pelaajat. */
 export interface JoukkueRow {
   nimi?: string;
   taso?: Level;
 }
 export type Joukkueet = Record<string, JoukkueRow>;
 
-/** Leirien värit. Nimen leiri päättää itse. */
+/** Tiimien värit. Nimen tiimi päättää itse. */
 export const VARIT = [
   { id: 'keltainen', nimi: 'Keltaiset', color: '#ffb931' },
   { id: 'pinkki', nimi: 'Pinkit', color: '#ff7f95' },
@@ -51,19 +51,27 @@ function arpa(uid: string, siemen: number): number {
  * Valmis jako: lapset omaan leiriinsä ja aikuiset niin moneen leiriin, että leirit ovat suunnilleen samankokoisia
  * eikä aikuisia jää turhaan yksin.
  * Jos lapsia tai aikuisia ei ole lainkaan, kaikki jaetaan tasan.
+ * Määrän voi toivoa itse (0 = peli päättää), ja lapset voi jakaa omaan tiimiinsä sijasta tasan kaikkiin.
  */
-export function jaaLeirit(pelaajat: Record<string, Leirilainen>, siemen: number): Record<string, string> {
+export function jaaLeirit(pelaajat: Record<string, Leirilainen>, siemen: number, { maara = 0, lapsetOmaan = true }: { maara?: number; lapsetOmaan?: boolean } = {}): Record<string, string> {
   const uids = Object.keys(pelaajat).sort((a, b) => arpa(a, siemen) - arpa(b, siemen) || (a < b ? -1 : 1));
   if (uids.length < 2) return {};
   const lapset = uids.filter((u) => pelaajat[u].lapsi);
   const muut = uids.filter((u) => !pelaajat[u].lapsi);
   const ryhmat: { uids: string[]; leireja: number }[] = [];
-  if (lapset.length && muut.length) {
+  const toive = maara ? Math.max(2, Math.min(VARIT.length, uids.length, maara)) : 0;
+  if (!lapsetOmaan) {
+    // lapset ensin vuorotellen joka tiimiin, ja aikuiset jatkavat siitä, mihin lapset jäivät
+    ryhmat.push({ uids: [...lapset, ...muut], leireja: toive || (uids.length === 3 || uids.length >= 6 ? 3 : 2) });
+  } else if (lapset.length && muut.length && toive) {
+    const omia = Math.max(1, Math.min(lapset.length, toive - 1, Math.max(toive - muut.length, Math.round((toive * lapset.length) / uids.length))));
+    ryhmat.push({ uids: lapset, leireja: omia }, { uids: muut, leireja: toive - omia });
+  } else if (lapset.length && muut.length) {
     const omia = lapset.length >= 6 ? 2 : 1;
     ryhmat.push({ uids: lapset, leireja: omia }, { uids: muut, leireja: Math.max(1, Math.min(3, Math.ceil(muut.length / 2), Math.round((muut.length * omia) / lapset.length))) });
   } else {
     const n = uids.length;
-    ryhmat.push({ uids, leireja: n === 3 || n >= 6 ? 3 : 2 });
+    ryhmat.push({ uids, leireja: toive || (n === 3 || n >= 6 ? 3 : 2) });
   }
   const out: Record<string, string> = {};
   let vari = 0;

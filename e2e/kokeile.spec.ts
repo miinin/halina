@@ -13,14 +13,18 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   await p.goto('/');
   await p.getByRole('link', { name: 'Kokeile yksin' }).click();
   await expect(p.getByRole('heading', { name: 'Kokeile yksin' })).toBeVisible();
-  const pelit = await p.locator('[data-peli]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-peli')!));
+  const pelit = await p.locator('[data-peli]').evaluateAll((xs) => [...new Set(xs.map((x) => x.getAttribute('data-peli')!))]);
   expect(pelit).toHaveLength(PELEJA);
 
   // pelit neljällä välilehdellä rinnakkain: yksitellen 20 peliä veisi monta minuuttia
-  const jono = [...pelit];
+  // tiimipelit, joita voi pelata myös yksin, pelataan molemmilla tavoilla
+  const yksin = ['mittari', 'eniten', 'sutkaus', 'huijari', 'lahin', 'kartta', 'suurennus', 'tasovisa', 'harakka'];
+  const jono = [...pelit.map((x) => [x, false] as const), ...yksin.map((x) => [x, true] as const)];
   const pelaa = async (p: Page) => {
-  for (let peli = jono.shift(); peli; peli = jono.shift()) {
-    await p.locator(`[data-peli=${peli}]`).click();
+  for (let x = jono.shift(); x; x = jono.shift()) {
+    const [peli, itse] = x;
+    if (itse) await p.locator(`#yksin [data-peli=${peli}]`).click();
+    else await p.locator(`[data-peli=${peli}]`).first().click();
     await expect(p.getByTestId('tv')).toBeVisible();
     await expect(p.getByTestId('puhelin')).toBeVisible();
     const loppu = Date.now() + 90_000;
@@ -40,6 +44,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
     }
     await expect(p.getByTestId('tv').getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!|yhteispeli!|yhdessä!/ }), peli).toBeVisible();
     expect(await p.evaluate(() => (window as any).__leiri.game.skipped), peli).toEqual([]);
+    if (itse) expect(await p.evaluate(() => (window as any).__leiri.game.yksin), peli).toBe(true);
     await p.getByRole('button', { name: '← Kaikki pelit' }).click();
     await expect(p.locator('[data-peli]').first()).toBeVisible();
   }
@@ -65,8 +70,26 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   // ääneen lukemisen kytkimet näkyvät heti, ennen kuin peliä on valittu
   await expect(page.getByText(/^Ääneen lukeminen/)).toBeVisible();
   await expect(page.getByText('Koneääni lukee myös pelien säännöt')).toBeVisible();
-  await page.getByRole('tab', { name: 'Leirien kisat' }).click();
+  await page.getByRole('tab', { name: 'Yksinpelit' }).click();
   await page.getByRole('button', { name: /^Huijari joukossa/ }).click();
   const linkki = page.getByTestId('kokeile');
   await expect(linkki).toHaveAttribute('href', '/kokeile?peli=huijari&kierroksia=3');
+});
+
+test('esittely avautuu vain pyynnöstä, ja sitä voi selata ja sulkea', async ({ page }) => {
+  await page.goto('/kokeile');
+  await expect(page.getByTestId('esittelyruutu')).toHaveCount(0);
+  await page.locator('[data-esittely=vakooja]').first().click();
+  const ruutu = page.getByRole('dialog', { name: /^Vakooja mökissä/ });
+  await expect(ruutu.getByText('Kaikki ovat samassa paikassa')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(ruutu.getByText('Muut näkevät puhelimestaan kuvan')).toBeVisible();
+  await ruutu.getByRole('button', { name: 'Vältä tätä' }).click();
+  await expect(ruutu.getByText('Älä vastaa liian tarkasti')).toBeVisible();
+  await ruutu.getByRole('button', { name: 'Pisteet' }).click();
+  await page.keyboard.press('ArrowRight');
+  await ruutu.getByRole('button', { name: 'Alusta' }).click();
+  await expect(ruutu.getByText('Kaikki ovat samassa paikassa')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(ruutu).toHaveCount(0);
 });

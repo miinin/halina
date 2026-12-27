@@ -6,6 +6,7 @@ import { Logo } from '../components/Logo.tsx';
 import { HostController } from './controller.ts';
 import { Lobby } from './Lobby.tsx';
 import { Stage } from './Stage.tsx';
+import { Esittely } from '../esittely/Esittely.tsx';
 import { Controls } from './Controls.tsx';
 import { useHostSounds } from './sounds.ts';
 import { puheSallittu } from '../lib/speech.ts';
@@ -154,6 +155,7 @@ function HostRoom({ ctrl }: { ctrl: HostController }) {
           <Lobby ctrl={ctrl} />
         </>
       )}
+      {ctrl.esittely && <Esittely key={ctrl.esittely} mode={ctrl.esittely} sulje={() => ctrl.asetaEsittely(null)} kuuntele={(fn) => ctrl.kuuntele((k) => k.tyyppi === 'esittelyKohta' && fn(k.arvo === '-1' ? -1 : 1))} />}
       {ctrl.error && <div className="fixed bottom-2 left-2 rounded bg-bad px-3 py-1 text-sm">{ctrl.error}</div>}
     </div>
   );

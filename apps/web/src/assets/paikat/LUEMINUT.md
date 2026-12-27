@@ -5,7 +5,8 @@ Peli käyttää tämän kansion kuvia. Puuttuvan kuvan tilalla näkyy siluetti, 
 1. Laita alkuperäinen kuva repon juureen kansioon `vakooja/` alla olevalla nimellä (`.jpeg`, `.jpg`, `.png` tai `.webp`).
    Kansio ei mene GitHubiin, koska alkuperäiset ovat isoja.
 2. Aja `python apps/web/scripts/paikat.py`. Se pienentää kuvat tähän kansioon. Yhden kuvan voi tehdä antamalla sen nimen: `paikat.py vakooja`.
-3. Julkaise muutos.
+3. Uusi paikka tarvitsee myös rivin listaan `PAIKAT_RIVIT` (`packages/content/src/paikat.ts`). Rivin lopussa `|*` merkitsee paikallisen paikan.
+4. Julkaise muutos.
 
 - Muoto: pystykuva 3:4
 - Kuva näkyy pelissä kokonaan, joten paikan nimi luetaan kuvaan piirretystä kyltistä. Skripti poistaa vain valkoisen reunuksen.
@@ -38,4 +39,14 @@ Peli käyttää tämän kansion kuvia. Puuttuvan kuvan tilalla näkyy siluetti, 
 | `aikakoneenlaboratorio.jpeg` | Aikakoneen laboratorio |
 | `sukellusvene.jpeg` | Sukellusvene |
 | `kummitustalo.jpeg` | Kummitustalo |
+| `elaintarha.jpeg` | Eläintarha |
+| `hiihtokeskus.jpeg` | Hiihtokeskus |
+| `lentokentta.jpeg` | Lentokenttä |
+| `sairaala.jpeg` | Sairaala |
+| `taidemuseo.jpeg` | Taidemuseo |
+| `ravintola.jpeg` | Ravintola |
+| `uimahalli.jpeg` | Uimahalli |
+| `teatteri.jpeg` | Teatteri |
+| `paloasema.jpeg` | Paloasema |
+| `rautatieasema.jpeg` | Rautatieasema |
 | `vakooja.jpeg` | Vakoojan oma kortti (ei paikka, näkyy vain vakoojan puhelimessa) |

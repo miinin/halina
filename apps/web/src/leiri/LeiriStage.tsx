@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { onLapsi, onLeiriton, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow, type Yhteistulos } from '@halina/engine';
+import { kokoelmaOf, onLapsi, onLeiriton, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type PlanItem, type TeamRow, type Yhteistulos } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
@@ -8,7 +8,8 @@ import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat, Kaytava } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
 import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Tehtava, type C, type V } from './palikat.tsx';
 import { onTaysi, UudetNakyma } from './uudetStage.tsx';
-import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Mittari, Nasta, Ilotulitus, Nousu } from './osat.tsx';
+import { Ikoni, Kartta, karttaPiste, Laite, leiritOf, Lippu, Nasta, Ilotulitus, Nousu } from './osat.tsx';
+import { Saunamittari } from './saunamittari.tsx';
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
 export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aika?: C['aika'] }) {
@@ -22,8 +23,10 @@ export function LeiriStage({ view, game, aika }: { view: V; game: GameState; aik
       <div className="flex flex-1 flex-col items-center justify-center gap-6">
         <Nakyma {...c} />
       </div>
-      {view.tulos && <Tulokset {...c} />}
-      {view.saivat && mode && onLeiriton(mode) && <Saivat {...c} />}
+      {/* yksin pelattaessa tulosrivi on pelaajakohtainen: tiimin tunnus on pelaajan tunnus */}
+      {view.tulos && !game.yksin && <Tulokset {...c} />}
+      {view.tulos && game.yksin && mode !== 'suurennus' && <Saivat {...c} v={{ ...view, saivat: Object.fromEntries((view.tulos as { team: string; points: number }[]).map((r) => [r.team, r.points])) }} />}
+      {view.saivat && !view.tulos && mode && onLeiriton(mode) && <Saivat {...c} />}
     </div>
   );
 }
@@ -167,6 +170,16 @@ function Laskuri({ tapa }: { tapa: string }) {
   );
 }
 
+/** Saunamittari ruudun oikealla puolella koko korkeudeltaan, vihje ja ohje vasemmalla. */
+const Mittaritila = ({ mittari, children }: { mittari: ReactNode; children: ReactNode }) => (
+  <div className="grid w-full max-w-[90rem] flex-1 items-center gap-6 @3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @3xl:gap-10">
+    <div className="flex flex-col items-center gap-5">{children}</div>
+    <div className="mx-auto h-[calc(var(--tvh,1vh)*62)] w-full max-w-4xl">{mittari}</div>
+  </div>
+);
+const viisarit = (arvaukset: { uid: string; n: number }[], { g, leirit }: C) => arvaukset.map((a) => ({ n: a.n, nimi: g.players[a.uid]?.name, color: leirit[g.players[a.uid]?.team ?? '']?.color ?? '#fff' }));
+const Kohtamerkki = () => <span aria-hidden className="mr-1 inline-block h-5 w-5 rounded-full border-4 border-[#ffd34d] bg-[#2a180c] align-middle @3xl:h-7 @3xl:w-7" />;
+
 // ---------- näkymät ----------
 
 function Nakyma(c: C) {
@@ -205,8 +218,8 @@ function Nakyma(c: C) {
             {napattu.length > 0 ? `Kummitus nappasi: ${jaNimet(napattu, leirit)}` : v.kummitus && v.oikein?.length ? `Oikein: ${jaNimet(v.oikein, leirit)}` : v.topic}
           </div>
           <div className={`grid w-full max-w-[100rem] gap-4 ${lapsia && aikuisia ? '@3xl:grid-cols-2' : ''}`}>
-            {lapsia && <Tasopaneeli tiivis={v.kummitus} otsikko={lapset.map((x) => x.name).join(' ja ') || 'Lapset'} color={lapset[0]?.color ?? '#ffb931'} q={v.kids} correct={ok?.kids} />}
-            {aikuisia && <Tasopaneeli tiivis={v.kummitus} otsikko={aikuiset.map((x) => x.name).join(' ja ') || 'Aikuiset'} color={aikuiset[0]?.color ?? '#58cbe0'} q={v.adults} correct={ok?.adults} />}
+            {lapsia && <Tasopaneeli tiivis={v.kummitus} otsikko={(!g.yksin && lapset.map((x) => x.name).join(' ja ')) || 'Lapset'} color={(!g.yksin && lapset[0]?.color) || '#ffb931'} q={v.kids} correct={ok?.kids} />}
+            {aikuisia && <Tasopaneeli tiivis={v.kummitus} otsikko={(!g.yksin && aikuiset.map((x) => x.name).join(' ja ')) || 'Aikuiset'} color={(!g.yksin && aikuiset[0]?.color) || '#58cbe0'} q={v.adults} correct={ok?.adults} />}
           </div>
           {v.kummitus && <Kaytava pos={v.pos} maali={v.maali} leirit={leirit} napatut={napattu} />}
         </>
@@ -310,6 +323,7 @@ function Nakyma(c: C) {
                   {voitti && <Ikoni n="laurels" className="absolute -top-7 left-1/2 h-12 w-12 -translate-x-1/2 text-white" />}
                   <div className="text-base font-bold @3xl:text-xl" style={voitti ? undefined : { color: leirit[g.players[a.uid]?.team ?? '']?.color }}>{g.players[a.uid]?.name}</div>
                   <div className="font-display text-2xl font-extrabold @3xl:text-4xl">{luku(a.n)}</div>
+                  <div className="text-base font-extrabold @3xl:text-xl">+{(v.lahella as Record<string, number>)?.[a.uid] ?? 0} p</div>
                   {veikkaajat.length > 0 && <div className="mt-1 text-sm leading-tight font-semibold @3xl:text-base">Veikkasi: {veikkaajat.map((u) => g.players[u]?.name).join(', ')}</div>}
                 </div>
               );
@@ -323,7 +337,7 @@ function Nakyma(c: C) {
       return (
         <>
           <Otsikko>Montako askelta?</Otsikko>
-          <Ohje>Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta, ja leirin enemmistö päättää. Jos kaksi leiriä valitsee saman määrän, kummitus kuulee askeleet, ja ne jäävät paikalleen.</Ohje>
+          <Ohje>Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta, ja tiimin enemmistö päättää. Jos kaksi tiimiä valitsee saman määrän, kummitus kuulee askeleet, ja ne jäävät paikalleen.</Ohje>
           <div className="flex flex-wrap justify-center gap-3">
             {(v.oikein as string[]).map((id) => (
               <div key={id} className="lasi px-5 py-2 text-center">
@@ -427,25 +441,23 @@ function Nakyma(c: C) {
 
     case 'l-mittari-clue':
       return (
-        <>
+        <Mittaritila mittari={<Saunamittari leve odottaa ala={v.ala} yla={v.yla} className="h-full w-full" />}>
           <Laite p={g.players[v.uid]} leirit={leirit} big />
           <Otsikko>keksii vihjeen salaiseen kohtaan</Otsikko>
-          <div className="w-full max-w-5xl"><Mittari ala={v.ala} yla={v.yla} /></div>
-          <Ohje>Vihje voi olla mikä tahansa asia, joka sopii juuri siihen kohtaan asteikkoa. Sen saa sanoa ääneen tai kirjoittaa.</Ohje>
-        </>
+          <Ohje>Vihje voi olla mikä tahansa asia, joka sopii juuri siihen kohtaan mittaria. Sen saa sanoa ääneen tai kirjoittaa.</Ohje>
+        </Mittaritila>
       );
     case 'l-mittari-guess':
     case 'l-mittari-reveal': {
       const reveal = v.kind === 'l-mittari-reveal';
       return (
-        <>
+        <Mittaritila
+          mittari={<Saunamittari leve odottaa={!reveal} ala={v.ala} yla={v.yla} kohta={reveal ? v.kohta : undefined} viisarit={reveal ? viisarit(v.arvaukset, c) : []} className="h-full w-full" />}
+        >
           <Pilleri>{g.players[v.uid]?.name} {v.aaneen && !reveal ? 'sanoo vihjeen ääneen' : 'antoi vihjeen'}</Pilleri>
-          <div className={`kortti px-10 text-center font-extrabold text-balance ${reveal ? 'py-3 text-2xl @3xl:text-4xl' : 'py-5 text-3xl @3xl:text-6xl'}`}>{v.vihje || (v.aaneen ? (reveal ? 'Vihje sanottiin ääneen' : 'Kuunnelkaa!') : 'Ei vihjettä')}</div>
-          <div className="w-full max-w-5xl">
-            <Mittari ala={v.ala} yla={v.yla} iso={reveal} kohta={reveal ? v.kohta : undefined} viisarit={reveal ? (v.arvaukset as { uid: string; n: number }[]).map((a) => ({ n: a.n, nimi: g.players[a.uid]?.name, color: leirit[g.players[a.uid]?.team ?? '']?.color ?? '#fff' })) : []} />
-          </div>
-          {!reveal && <Ohje>Mihin kohtaan vihje kuuluu? Siirtäkää merkki omalla laitteella.</Ohje>}
-        </>
+          <div className={`kortti w-full px-6 py-5 text-center font-extrabold text-balance ${reveal ? 'text-2xl @3xl:text-4xl' : 'text-3xl @3xl:text-5xl'}`}>{v.vihje || (v.aaneen ? (reveal ? 'Vihje sanottiin ääneen' : 'Kuunnelkaa!') : 'Ei vihjettä')}</div>
+          <Ohje>{reveal ? <><Kohtamerkki /> Salainen kohta. Mitä lähempänä oma arvaus on, sitä enemmän pisteitä.</> : 'Mihin kohtaan mittaria vihje kuuluu? Vetäkää mittaria omasta puhelimesta.'}</Ohje>
+        </Mittaritila>
       );
     }
 
@@ -499,19 +511,13 @@ function Nakyma(c: C) {
     case 'l-keskitie-reveal': {
       const reveal = v.kind === 'l-keskitie-reveal';
       return (
-        <>
-          <div className="flex items-center gap-6">
-            <Kuvakortti kuva={v.esine.e} koko={reveal ? 'h-12 w-12 @3xl:h-16 @3xl:w-16' : 'h-20 w-20 @3xl:h-32 @3xl:w-32'} className={reveal ? '!p-3' : '!p-5'} />
-            <Otsikko pieni={reveal}>{v.esine.n}</Otsikko>
-          </div>
-          <div className="w-full max-w-5xl">
-            <Mittari
-              ala={v.ala} yla={v.yla} iso={reveal} kohta={reveal ? v.keski : undefined}
-              viisarit={reveal ? (v.merkit as { uid: string; n: number }[]).map((m) => ({ n: m.n, nimi: g.players[m.uid]?.name, color: leirit[g.players[m.uid]?.team ?? '']?.color ?? '#fff' })) : []}
-            />
-          </div>
-          <Ohje>{reveal ? (v.osuma.length ? <>Valkoinen viiva on kaikkien keskiarvo. Lähimpänä: <b>{(v.osuma as string[]).map((u) => g.players[u]?.name).join(' ja ')}</b></> : 'Merkkejä ei tullut.') : 'Merkitkää kohta salaa. Pisteet saa, kun osuu lähelle kaikkien keskiarvoa.'}</Ohje>
-        </>
+        <Mittaritila
+          mittari={<Saunamittari leve odottaa={!reveal} ala={v.ala} yla={v.yla} kohta={reveal ? v.keski : undefined} viisarit={reveal ? viisarit(v.merkit, c) : []} className="h-full w-full" />}
+        >
+          <Kuvakortti kuva={v.esine.e} koko="h-20 w-20 @3xl:h-28 @3xl:w-28" className="!p-5" />
+          <Otsikko pieni={reveal}>{v.esine.n}</Otsikko>
+          <Ohje>{reveal ? (v.osuma.length ? <><Kohtamerkki /> Kaikkien keskikohta. Lähimpänä: <b>{(v.osuma as string[]).map((u) => g.players[u]?.name).join(' ja ')}</b></> : 'Merkkejä ei tullut.') : 'Laittakaa tavara mittariin salaa. Mitä lähempänä muita, sitä enemmän pisteitä.'}</Ohje>
+        </Mittaritila>
       );
     }
     default:
@@ -520,8 +526,9 @@ function Nakyma(c: C) {
 }
 
 /** Pelin alku: tunnuskuva auringon edessä, nimi ja kolme vaihetta. */
-export function LeiriIntro({ mode, round, total }: { mode: LeiriModeId; round: number; total: number }) {
+export function LeiriIntro({ mode, round, total, plan }: { mode: LeiriModeId; round: number; total: number; plan: readonly PlanItem[] }) {
   const teema = TEEMAT[mode];
+  const k = kokoelmaOf(plan);
   return (
     <div className="grid flex-1 items-center gap-10 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <motion.div initial={{ y: 70, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }} className="mx-auto hidden aspect-square w-full max-w-[27rem] place-items-center rounded-full @3xl:grid" style={{ background: teema.valo, boxShadow: `0 0 120px ${teema.valo}88` }}>
@@ -529,7 +536,7 @@ export function LeiriIntro({ mode, round, total }: { mode: LeiriModeId; round: n
       </motion.div>
       <div className="flex flex-col gap-7">
         <div className="varjo">
-          {total > 1 && <div className="mb-2 text-xl font-bold text-white/85 @3xl:text-2xl">{t.common.round(round, total)}</div>}
+          {total > 1 && <div className="mb-2 text-xl font-bold text-white/85 @3xl:text-2xl">{k ? <>{t.kokoelmat[k.id].nimi}, {t.host.osa(round, total).toLocaleLowerCase('fi')}: <span className="text-accent">{t.kokoelmat[k.id].osat[round]}</span></> : t.common.round(round, total)}</div>}
           <h1 className={`font-display leading-[1.05] font-extrabold hyphens-none ${t.modes[mode].name.length > 14 ? 'text-3xl @3xl:text-5xl' : 'text-4xl @3xl:text-6xl'}`}>{t.modes[mode].name}</h1>
         </div>
         <ol className="flex flex-col gap-3">
@@ -614,7 +621,7 @@ export function LeiriTilanne({ rows, next, loppu = false }: { rows: TeamRow[]; n
   return (
     <div className="relative flex flex-1 flex-col justify-between gap-4 pt-2">
       {loppu && <Ilotulitus varit={rows.filter((r) => r.rank === 1).map((r) => r.color).concat('#fff1c4')} koko={1.6} />}
-      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? `${rows.filter((r) => r.rank === 1).map((r) => r.name).join(' ja ')} voittavat!` : 'Leirien tilanne'}</h1>
+      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? `${rows.filter((r) => r.rank === 1).map((r) => r.name).join(' ja ')} voittavat!` : 'Tiimien tilanne'}</h1>
       <div className={`mx-auto grid w-full flex-1 items-end ${monta ? 'max-w-7xl gap-3' : 'max-w-5xl gap-6'}`} style={{ gridTemplateColumns: `repeat(${Math.max(1, rows.length)}, minmax(0, 1fr))` }}>
         {[...rows].sort((a, b) => a.id.localeCompare(b.id)).map((r, i) => (
           <div key={r.id} className="flex min-w-0 flex-col items-center">

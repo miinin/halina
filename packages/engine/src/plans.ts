@@ -1,113 +1,55 @@
+import { KATEGORIAN_PELIT, ohjelmanTapa, pelaajiaVahintaan, type Kategoria, type Tapa } from './game.ts';
 import { createRng } from './util.ts';
-import type { Sarja } from './game.ts';
 import type { ModeId, PlanItem } from './types.ts';
 
+export type KokoelmaId = 'aarre' | 'sauna' | 'valehtelijat' | 'yhdessa' | 'nauru' | 'tietaja' | 'pikkuvaki' | 'vartti' | 'kahdestaan' | 'ottelu';
+/**
+ * Valmis kokoelma on pieni ilta, jolla on juoni: jokaisella pelillä on siinä oma osansa (nimet fi.ts: kokoelmat).
+ * Kokoelmassa pelataan alusta loppuun samalla tavalla, joten lopussa on yksi selvä tulos.
+ */
 export interface PlanTemplate {
-  id: 'uudet' | 'huijarit' | 'yhdessa' | 'leirit' | 'leiritLyhyt' | 'nauru' | 'tieto' | 'pikkuvaki';
-  sarja: Sarja;
+  id: KokoelmaId;
+  tapa: Tapa;
   plan: PlanItem[];
 }
 
-/** Valmiit kokoelmat. */
 export const PLAN_TEMPLATES: PlanTemplate[] = [
-  // Uudet pelit: omat pisteet tai yhteinen tulos, ei leirien kisaa
+  { id: 'aarre', tapa: 'tiimi', plan: [{ mode: 'kartta', count: 2 }, { mode: 'harakka', count: 2 }, { mode: 'suurennus', count: 3 }, { mode: 'kummitus', count: 5 }] },
+  { id: 'sauna', tapa: 'tiimi', plan: [{ mode: 'mittari', count: 3 }, { mode: 'eniten', count: 4 }, { mode: 'sutkaus', count: 2 }, { mode: 'lahin', count: 2 }] },
+  { id: 'valehtelijat', tapa: 'yksin', plan: [{ mode: 'potypuhe', count: 3 }, { mode: 'huijari', count: 3 }, { mode: 'vakooja', count: 2 }, { mode: 'ihmissusi', count: 1 }] },
+  { id: 'yhdessa', tapa: 'yksin', plan: [{ mode: 'samavihje', count: 6 }, { mode: 'kolme', count: 6 }, { mode: 'saanto', count: 2 }, { mode: 'pommi', count: 1 }] },
+  // pelaajat tekevät kaiken sisällön itse
+  { id: 'nauru', tapa: 'yksin', plan: [{ mode: 'eniten', count: 3 }, { mode: 'sutkaus', count: 2 }, { mode: 'potypuhe', count: 2 }, { mode: 'puhelin', count: 1 }] },
+  { id: 'tietaja', tapa: 'yksin', plan: [{ mode: 'tasovisa', count: 5 }, { mode: 'suurennus', count: 3 }, { mode: 'kartta', count: 3 }, { mode: 'lahin', count: 3 }] },
+  // pienimmätkin pärjäävät itse: kuvia, muistamista ja äänestämistä, ei kirjoittamista
+  { id: 'pikkuvaki', tapa: 'tiimi', plan: [{ mode: 'harakka', count: 2 }, { mode: 'suurennus', count: 3 }, { mode: 'eniten', count: 3 }, { mode: 'kummitus', count: 4 }] },
+  { id: 'vartti', tapa: 'yksin', plan: [{ mode: 'suurennus', count: 2 }, { mode: 'eniten', count: 3 }, { mode: 'lahin', count: 2 }] },
+  { id: 'kahdestaan', tapa: 'yksin', plan: [{ mode: 'aalto', count: 2 }, { mode: 'kartta', count: 3 }, { mode: 'lahin', count: 3 }, { mode: 'pommi', count: 1 }] },
   {
-    id: 'uudet',
-    sarja: 'uudet',
+    id: 'ottelu',
+    tapa: 'tiimi',
     plan: [
-      { mode: 'saanto', count: 2 },
-      { mode: 'aalto', count: 2 },
-      { mode: 'vakooja', count: 2 },
-      { mode: 'puhelin', count: 1 },
-      { mode: 'samavihje', count: 3 },
-      { mode: 'potypuhe', count: 3 },
-      { mode: 'peitesanat', count: 1 },
-      { mode: 'pommi', count: 1 },
-      { mode: 'kolme', count: 6 },
-      { mode: 'ihmissusi', count: 1 },
-    ],
-  },
-  {
-    id: 'huijarit',
-    sarja: 'uudet',
-    plan: [
-      { mode: 'potypuhe', count: 3 },
-      { mode: 'vakooja', count: 3 },
-      { mode: 'ihmissusi', count: 1 },
-    ],
-  },
-  {
-    id: 'yhdessa',
-    sarja: 'uudet',
-    plan: [
-      { mode: 'saanto', count: 3 },
-      { mode: 'samavihje', count: 6 },
-      { mode: 'pommi', count: 3 },
-      { mode: 'kolme', count: 9 },
-    ],
-  },
-  // Leiri-ilta: kaikki leirien kisat. Vauhdikkaat ja rauhalliset, omat jutut ja tiedolla ratkaistavat vuorottelevat.
-  {
-    id: 'leirit',
-    sarja: 'kisat',
-    plan: [
-      { mode: 'harakka', count: 2 },
-      { mode: 'eniten', count: 3 },
-      { mode: 'tasovisa', count: 3 },
-      { mode: 'sutkaus', count: 2 },
-      { mode: 'lahin', count: 4 },
-      { mode: 'mittari', count: 6 },
-      { mode: 'suurennus', count: 3 },
-      { mode: 'huijari', count: 3 },
-      { mode: 'kartta', count: 3 },
-      { mode: 'kummitus', count: 5 },
-    ],
-  },
-  {
-    id: 'leiritLyhyt',
-    sarja: 'kisat',
-    plan: [
-      { mode: 'harakka', count: 2 },
-      { mode: 'mittari', count: 3 },
-      { mode: 'eniten', count: 3 },
-      { mode: 'kummitus', count: 4 },
-    ],
-  },
-  // Vain pelejä, joissa pelaajat tuottavat sisällön
-  {
-    id: 'nauru',
-    sarja: 'kisat',
-    plan: [
-      { mode: 'mittari', count: 3 },
-      { mode: 'sutkaus', count: 2 },
-      { mode: 'huijari', count: 3 },
-      { mode: 'eniten', count: 4 },
-    ],
-  },
-  {
-    id: 'tieto',
-    sarja: 'kisat',
-    plan: [
-      { mode: 'lahin', count: 3 },
-      { mode: 'tasovisa', count: 5 },
-      { mode: 'kartta', count: 3 },
-      { mode: 'suurennus', count: 3 },
-      { mode: 'kummitus', count: 5 },
-    ],
-  },
-  // Pienimmätkin pärjäävät itse: kuvia, muistamista ja äänestämistä, ei kirjoittamista (mittarin vihjeen voi sanoa ääneen)
-  {
-    id: 'pikkuvaki',
-    sarja: 'kisat',
-    plan: [
-      { mode: 'harakka', count: 2 },
-      { mode: 'suurennus', count: 3 },
-      { mode: 'mittari', count: 3 },
-      { mode: 'eniten', count: 3 },
-      { mode: 'kummitus', count: 4 },
+      { mode: 'harakka', count: 2 }, { mode: 'eniten', count: 3 }, { mode: 'tasovisa', count: 3 }, { mode: 'sutkaus', count: 2 }, { mode: 'lahin', count: 3 },
+      { mode: 'mittari', count: 3 }, { mode: 'suurennus', count: 3 }, { mode: 'huijari', count: 3 }, { mode: 'kartta', count: 3 }, { mode: 'kummitus', count: 5 },
     ],
   },
 ];
+
+/** Kokoelma, jota ohjelma noudattaa: samat pelit samassa järjestyksessä. Kierrosmääriä saa muuttaa. */
+export const kokoelmaOf = (plan: readonly PlanItem[]): PlanTemplate | undefined =>
+  PLAN_TEMPLATES.find((x) => x.plan.length === plan.length && x.plan.every((p, i) => p.mode === plan[i].mode));
+
+/** Montako pelaajaa ohjelmaan tarvitaan, jotta jokaisen pelin voi pelata. */
+export const ohjelmanPelaajat = (plan: readonly PlanItem[], tapa: Tapa): number =>
+  Math.max(2, ...plan.map((x) => pelaajiaVahintaan(x.mode, ohjelmanTapa(plan, tapa))));
+
+/** Karkea kesto minuutteina kierrosta kohti (Kolmessa kierroksessa sanaa kohti). */
+const KESTO: Record<ModeId, number> = {
+  harakka: 1.5, tasovisa: 1, suurennus: 1, kummitus: 1.8, sutkaus: 2.5, kartta: 1.3, lahin: 1.5, huijari: 2, eniten: 1, mittari: 1.8,
+  vakooja: 7, potypuhe: 3, puhelin: 9, peitesanat: 12, samavihje: 1.5, ihmissusi: 15, pommi: 5, aalto: 3, kolme: 1.3, saanto: 5,
+};
+/** Arvio kestosta viiden minuutin tarkkuudella, ohjeineen. */
+export const kestoArvio = (plan: readonly PlanItem[]): number => Math.max(5, Math.round(plan.reduce((a, x) => a + 1 + KESTO[x.mode] * x.count, 0) / 5) * 5);
 
 export const DEFAULT_COUNTS: Record<ModeId, number> = {
   harakka: 2,
@@ -133,8 +75,8 @@ export const DEFAULT_COUNTS: Record<ModeId, number> = {
 };
 
 /**
- * Lyhyt, normaali ja pitkä. Pelit, joissa yksi leiri on vuorollaan pääosassa, menevät kolmella jaollisina,
- * jotta jokainen leiri saa yhtä monta vuoroa.
+ * Lyhyt, normaali ja pitkä. Pelit, joissa yksi tiimi on vuorollaan pääosassa, menevät kolmella jaollisina,
+ * jotta jokainen tiimi saa yhtä monta vuoroa.
  */
 export const PITUUDET: Record<ModeId, [number, number, number]> = {
   harakka: [1, 2, 3], tasovisa: [3, 5, 8], suurennus: [2, 3, 5], kummitus: [4, 5, 8], sutkaus: [1, 2, 4], kartta: [2, 3, 5],
@@ -145,21 +87,21 @@ export const PITUUDET: Record<ModeId, [number, number, number]> = {
   aalto: [2, 3, 5], kolme: [6, 9, 12], saanto: [2, 3, 6],
 };
 
-/** Arvonnassa ovat leirien kisat: niistä kertyy yhteinen tilanne koko illalle. */
-/** Rauhalliset (tieto) ja vauhdikkaat (luovat) pelit vuorottelevat arvotussa illassa. */
-const TIETOPELIT: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka'];
-const LUOVAT: ModeId[] = ['sutkaus', 'huijari', 'mittari', 'eniten'];
+/** Rauhalliset ja vauhdikkaat pelit vuorottelevat arvotussa illassa. */
+const RAUHALLISET: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'samavihje', 'aalto', 'saanto', 'potypuhe'];
+/** Näistä yksi päättää arvotun illan, jos pelejä on vähintään neljä: pako, viimeinen yö tai viimeinen pommi. */
+const LOPETUKSET: ModeId[] = ['kummitus', 'ihmissusi', 'pommi'];
 
-/** Arpoo annetun määrän eri leiripelejä normaalin pituisina. Kummitusmökki on viimeisenä, jos pelejä on vähintään neljä. */
-export function arvoPelit(maara: number, seed: number): PlanItem[] {
+/** Arpoo annetun määrän eri pelejä normaalin pituisina: vain pelejä, joihin pelaajat riittävät. */
+export function arvoPelit(maara: number, seed: number, { kategoria = 'tiimi', pelaajia = 99 }: { kategoria?: Kategoria; pelaajia?: number } = {}): PlanItem[] {
   const rng = createRng({ rngState: seed | 0 });
-  const n = Math.max(1, Math.min(maara, TIETOPELIT.length + LUOVAT.length + 1));
-  const loppu: PlanItem[] = n >= 4 ? [{ mode: 'kummitus', count: DEFAULT_COUNTS.kummitus }] : [];
-  const jonot = [rng.shuffle(LUOVAT), rng.shuffle(TIETOPELIT)];
-  const plan: PlanItem[] = [];
-  for (let k = rng.int(2); plan.length < n - loppu.length; k++) {
-    const mode = (jonot[k % 2].length ? jonot[k % 2] : jonot[(k + 1) % 2]).shift()!;
-    plan.push({ mode, count: DEFAULT_COUNTS[mode] });
-  }
-  return [...plan, ...loppu];
+  const tapa: Tapa = kategoria === 'tiimi' || kategoria === 'lapset' ? 'tiimi' : 'yksin';
+  const sopivat = rng.shuffle((KATEGORIAN_PELIT[kategoria] as ModeId[]).filter((m) => pelaajiaVahintaan(m, tapa) <= pelaajia));
+  const n = Math.min(Math.max(1, maara), sopivat.length);
+  const loppu = n >= 4 ? sopivat.filter((m) => LOPETUKSET.includes(m)).slice(0, 1) : [];
+  const muut = sopivat.filter((m) => !loppu.includes(m));
+  const jonot = [muut.filter((m) => RAUHALLISET.includes(m)), muut.filter((m) => !RAUHALLISET.includes(m))];
+  const out: ModeId[] = [];
+  for (let k = rng.int(2); out.length < n - loppu.length; k++) out.push((jonot[k % 2].length ? jonot[k % 2] : jonot[(k + 1) % 2]).shift()!);
+  return [...out, ...loppu].map((mode) => ({ mode, count: DEFAULT_COUNTS[mode] }));
 }

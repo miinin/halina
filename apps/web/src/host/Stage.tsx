@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { expectedResponders, onLeiripeli, onValmis, tarvitseeLeirit, type LeiriModeId, type Player } from '@halina/engine';
+import { expectedResponders, kokoelmaOf, onLeiripeli, onValmis, tarvitseeLeirit, type LeiriModeId, type Player } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
@@ -160,10 +160,13 @@ function View(ctx: StageCtx) {
   const s = ctx.ctrl.state;
   if (typeof view.kind === 'string' && view.kind.startsWith('l-'))
     return <LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} />;
-  if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} />;
+  if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} plan={ctx.ctrl.game!.plan} />;
+  const kokoelma = kokoelmaOf(ctx.ctrl.game!.plan);
+  // kokoelman tarina saa lopun lopputulosten yläpuolelle
+  const loppusanat = view.kind === 'podium' && kokoelma ? <p className="varjo -mb-2 text-center text-2xl font-extrabold text-accent @3xl:text-3xl">{t.kokoelmat[kokoelma.id].nimi}: {t.kokoelmat[kokoelma.id].loppu}</p> : null;
   const tulos = { loppu: view.kind === 'podium', peli: t.modes[ctx.ctrl.game!.plan[view.round]?.mode]?.name, next: view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name };
-  if (view.henkilot) return <HenkiloTilanne rows={view.henkilot} yhteiset={view.yhteiset} {...tulos} />;
-  if (view.yhteiset) return <YhteisTilanne rows={view.yhteiset} {...tulos} />;
-  if (view.teams) return <LeiriTilanne rows={view.teams} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} />;
+  if (view.henkilot) return <>{loppusanat}<HenkiloTilanne rows={view.henkilot} yhteiset={view.yhteiset} {...tulos} /></>;
+  if (view.yhteiset) return <>{loppusanat}<YhteisTilanne rows={view.yhteiset} {...tulos} /></>;
+  if (view.teams) return <>{loppusanat}<LeiriTilanne rows={view.teams} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} /></>;
   return null;
 }

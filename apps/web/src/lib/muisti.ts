@@ -1,3 +1,16 @@
+/** Vakoojan paikat, jotka on jätetty pois tällä laitteella. Myöhemmin lisätyt paikat ovat mukana. */
+const PAIKAT_AVAIN = 'halina.paikatPois';
+export const lueTunnukset = (json: string | null | undefined): string[] => {
+  try {
+    const v = JSON.parse(json ?? '[]') as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 200) : [];
+  } catch {
+    return [];
+  }
+};
+export const luePaikatPois = () => lueTunnukset(localStorage.getItem(PAIKAT_AVAIN));
+export const talletaPaikatPois = (pois: string[]) => localStorage.setItem(PAIKAT_AVAIN, JSON.stringify(pois));
+
 /** Tällä laitteella näytetyt tehtävät (vanhin ensin), jotta seuraava peli-ilta alkaa uusista. */
 const KEY = 'halina.nahdyt';
 const MAX = 5000;

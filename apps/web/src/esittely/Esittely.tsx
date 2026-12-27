@@ -1,0 +1,120 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import type { LeiriModeId } from '@halina/engine';
+import { t } from '../i18n/fi.ts';
+import { Icon } from '../components/icons.tsx';
+import { Ikoni } from '../leiri/osat.tsx';
+import { Maisema, TEEMAT } from '../leiri/maisema.tsx';
+import { puhuuko, speak, stopSpeaking } from '../lib/speech.ts';
+import { ESITTELYT, type Aihe } from './kohtaukset.tsx';
+
+/** Kohtauksen kesto sekunteina: teksti ehditään lukea rauhassa ja katsoa kuva. */
+export const kohtauksenKesto = (teksti: string) => Math.max(6, 2.5 + teksti.length / 12.5);
+const ASKEL_MS = 100;
+
+/**
+ * Pelin esittely koko ruudulla: kohtaukset vaihtuvat itsestään, teksti luetaan ääneen, ja esitystä voi selata tai pysäyttää.
+ * Avataan aina pyynnöstä: aulasta, pelin alkuruudusta tai vetäjän puhelimesta.
+ */
+export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: () => void; /** vetäjän puhelin: −1 = edellinen, 1 = seuraava kohta */ kuuntele?: (fn: (suunta: 1 | -1) => void) => (() => void) | void }) {
+  const kohtaukset = ESITTELYT[mode];
+  const [i, setI] = useState(0);
+  const [aika, setAika] = useState(0);
+  const [tauolla, setTauolla] = useState(false);
+  const nyt = kohtaukset[i];
+  const kesto = kohtauksenKesto(nyt.teksti);
+  const viimeinen = i === kohtaukset.length - 1;
+  const lopussa = viimeinen && aika >= kesto;
+
+  const siirry = useCallback((n: number) => {
+    setI(Math.max(0, Math.min(kohtaukset.length - 1, n)));
+    setAika(0);
+    setTauolla(false);
+  }, [kohtaukset.length]);
+  const askel = useRef((_: 1 | -1) => {});
+  askel.current = (d) => (d === 1 && viimeinen ? setAika(kesto) : siirry(i + d));
+
+  useEffect(() => {
+    if (tauolla || lopussa) return;
+    const id = setInterval(() => setAika((x) => x + ASKEL_MS / 1000), ASKEL_MS);
+    return () => clearInterval(id);
+  }, [tauolla, lopussa, i]);
+  // seuraava kohtaus vasta, kun puhe on loppunut; hitainkaan ääni ei saa jäädä jumiin
+  useEffect(() => {
+    if (aika >= kesto && !viimeinen && !(puhuuko() && aika < kesto + 10)) siirry(i + 1);
+  }, [aika, kesto, viimeinen, i, siirry]);
+  useEffect(() => {
+    if (tauolla) stopSpeaking();
+    else if (!lopussa) speak(nyt.teksti);
+    // sama teksti luetaan kerran; tauon jälkeen alusta
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nyt, tauolla]);
+  useEffect(() => stopSpeaking, []);
+  useEffect(() => kuuntele?.((d) => askel.current(d)) ?? undefined, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const ruutu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const ennen = document.activeElement as HTMLElement | null;
+    ruutu.current?.focus();
+    return () => ennen?.focus?.();
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const toiminto = { ArrowRight: () => askel.current(1), PageDown: () => askel.current(1), ArrowLeft: () => askel.current(-1), PageUp: () => askel.current(-1), Escape: sulje }[e.key];
+      if (toiminto) toiminto();
+      else if (e.key === ' ' && !(e.target as HTMLElement).closest?.('button')) setTauolla((x) => !x);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [sulje]);
+
+  // 1280 × 720 skaalattuna ikkunaan
+  const [k, setK] = useState(() => Math.min(innerWidth / 1280, innerHeight / 720));
+  useLayoutEffect(() => {
+    const mitoita = () => setK(Math.min(innerWidth / 1280, innerHeight / 720));
+    window.addEventListener('resize', mitoita);
+    return () => window.removeEventListener('resize', mitoita);
+  }, []);
+
+  const teema = TEEMAT[mode];
+  const aiheet = [...new Set(kohtaukset.map((x) => x.aihe))] as Aihe[];
+  const nappi = 'flex h-14 items-center justify-center gap-2 rounded-2xl px-5 text-xl font-extrabold disabled:opacity-35';
+  return createPortal(
+    <MotionConfig reducedMotion="user">
+      <div ref={ruutu} role="dialog" aria-modal="true" aria-label={`${t.modes[mode].name}, esittely`} tabIndex={-1} data-testid="esittelyruutu" className="fixed inset-0 z-[60] isolate overflow-hidden bg-ink text-white outline-none">
+        <div className="absolute inset-0 -z-10"><Maisema id={mode} aurinko={false} himmea={0.62} /></div>
+        <div className="absolute top-1/2 left-1/2 flex h-[720px] w-[1280px] flex-col" style={{ transform: `translate(-50%, -50%) scale(${k})` }}>
+          <header className="flex h-[76px] shrink-0 items-center gap-4 px-7 pt-3">
+            <span className="grid h-13 w-13 shrink-0 place-items-center rounded-full" style={{ background: teema.valo, color: teema.tumma }}><Ikoni n={teema.merkki} className="h-9 w-9" /></span>
+            <h1 className="varjo font-display text-[1.7rem] font-extrabold whitespace-nowrap">{t.modes[mode].name}</h1>
+            <ol className="ml-auto flex gap-1.5">
+              {aiheet.map((x) => (
+                <li key={x}><button type="button" aria-current={x === nyt.aihe ? 'step' : undefined} onClick={() => siirry(kohtaukset.findIndex((y) => y.aihe === x))} className={`rounded-full px-4 py-1.5 text-lg font-extrabold whitespace-nowrap ${x === nyt.aihe ? (x === 'Vältä tätä' ? 'bg-[#ff8f7a] text-muste' : 'bg-accent text-muste') : 'bg-black/35 text-white/80'}`}>{x}</button></li>
+              ))}
+            </ol>
+          </header>
+          <div className="relative h-[460px] shrink-0" aria-hidden>
+            <AnimatePresence mode="wait">
+              <motion.div key={i} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.28 }} className="absolute inset-x-6 inset-y-2">{nyt.kuva(Math.min(1, aika / kesto))}</motion.div>
+            </AnimatePresence>
+          </div>
+          <p aria-live="polite" className="mx-7 grid h-[98px] shrink-0 place-items-center rounded-3xl bg-[#0b171f]/90 px-8 text-center text-[1.72rem] leading-[1.18] font-bold text-balance">{nyt.teksti}</p>
+          <footer className="flex flex-1 items-center gap-3 px-7">
+            <button type="button" onClick={() => askel.current(-1)} disabled={i === 0} aria-label={t.vetaja.edellinen} className={`${nappi} bg-white/14`}><span className="-scale-x-100"><Icon.skip /></span></button>
+            <button type="button" onClick={() => (lopussa ? siirry(0) : setTauolla(!tauolla))} className={`${nappi} w-44 bg-white/14`}>{lopussa ? <><Icon.repeat /> Alusta</> : tauolla ? <><Icon.play /> {t.host.continue}</> : <><Icon.pause /> {t.host.pause}</>}</button>
+            <button type="button" onClick={() => askel.current(1)} disabled={lopussa} aria-label={t.vetaja.seuraava} className={`${nappi} ${tauolla ? 'bg-accent text-muste' : 'bg-white/14'}`}><Icon.skip /></button>
+            <div className="mx-3 flex flex-1 gap-1.5" role="img" aria-label={`Kohta ${i + 1}/${kohtaukset.length}`}>
+              {kohtaukset.map((_, j) => <span key={j} className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/22"><span className="block h-full rounded-full bg-white" style={{ width: `${j < i ? 100 : j > i ? 0 : Math.min(100, (aika / kesto) * 100)}%` }} /></span>)}
+            </div>
+            <button type="button" onClick={sulje} className={`${nappi} ${lopussa ? 'bg-accent text-muste' : 'bg-white/14'}`}><Icon.close /> {lopussa ? 'Selvä, sulje' : 'Sulje'}</button>
+          </footer>
+        </div>
+      </div>
+    </MotionConfig>,
+    document.body,
+  );
+}

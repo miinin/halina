@@ -74,61 +74,6 @@ export function Laite({ p, leirit, children, big = false }: { p: Pick<Player, 'n
   );
 }
 
-// ---------- saunamittari ----------
-
-/** Puinen löylymittari. Lapset näkevät viisarit samassa kohdassa kuin säätimessä (0–100). */
-export function Mittari({ ala, yla, kohta, viisarit = [], iso = false }: { ala: string; yla: string; kohta?: number; viisarit?: { n: number; nimi?: string; color: string }[]; iso?: boolean }) {
-  const x = (n: number) => 40 + n * 9.2;
-  // nimilaput kahteen riviin; päällekkäiset siirretään sivuun ja viiva osoittaa oikeaan kohtaan
-  const laput = [...viisarit].sort((a, b) => a.n - b.n).map((v, i) => ({ ...v, rivi: i % 2, leveys: (v.nimi?.length ?? 0) * 15 + 34, cx: x(v.n) }));
-  for (const rivi of [0, 1]) {
-    const r = laput.filter((l) => l.rivi === rivi);
-    for (let k = 1; k < r.length; k++) r[k].cx = Math.max(r[k].cx, r[k - 1].cx + (r[k - 1].leveys + r[k].leveys) / 2 + 8);
-    // keskitetään siirtynyt ryhmä takaisin osoitettujen kohtien ylle ja pidetään reunojen sisällä
-    const siirto = r.reduce((a, l) => a + l.cx - x(l.n), 0) / Math.max(1, r.length);
-    for (const l of r) l.cx -= siirto;
-    const oikea = Math.max(0, ...r.map((l) => l.cx + l.leveys / 2 - 996));
-    for (const l of r) l.cx -= oikea;
-    const vasen = Math.max(0, ...r.map((l) => 4 - (l.cx - l.leveys / 2)));
-    for (const l of r) l.cx += vasen;
-  }
-  const korkeus = iso ? 310 : 170;
-  const y = iso ? 154 : 44;
-  return (
-    <svg viewBox={`0 0 1000 ${korkeus}`} className="w-full" role="img" aria-label={`Mittari: ${ala} – ${yla}`}>
-      <defs>
-        <linearGradient id="loyly"><stop offset="0" stopColor="#4fb6e8" /><stop offset=".5" stopColor="#ffd27a" /><stop offset="1" stopColor="#f0483e" /></linearGradient>
-        <linearGradient id="puu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c98f55" /><stop offset="1" stopColor="#8f5a2e" /></linearGradient>
-      </defs>
-      <rect x="4" y={y - 34} width="992" height="152" rx="30" fill="url(#puu)" />
-      <path d={`M30 ${y - 14}H970M30 ${y + 100}H970`} stroke="#6d411d" strokeWidth="3" opacity=".5" />
-      <rect x="40" y={y} width="920" height="44" rx="22" fill="url(#loyly)" stroke="#fff6e6" strokeWidth="6" />
-      {kohta !== undefined && (
-        <g>
-          <rect x={x(Math.max(0, kohta - 18))} y={y} width={x(Math.min(100, kohta + 18)) - x(Math.max(0, kohta - 18))} height="44" fill="#fff" opacity=".3" />
-          <rect x={x(Math.max(0, kohta - 10))} y={y} width={x(Math.min(100, kohta + 10)) - x(Math.max(0, kohta - 10))} height="44" fill="#fff" opacity=".4" />
-          <rect x={x(kohta) - 7} y={y - 26} width="14" height="96" rx="7" fill="#fff" stroke="#12222e" strokeWidth="4" />
-        </g>
-      )}
-      {Array.from({ length: 11 }, (_, i) => <path key={i} d={`M${x(i * 10)} ${y + 54}v${i % 5 ? 10 : 18}`} stroke="#3d2310" strokeWidth="5" strokeLinecap="round" />)}
-      <text x="40" y={y + 104} fontSize={iso ? 34 : 40} fontWeight="800" fill="#fff6e6">{ala}</text>
-      <text x="960" y={y + 104} fontSize={iso ? 34 : 40} fontWeight="800" fill="#fff6e6" textAnchor="end">{yla}</text>
-      {laput.map((v, i) => (
-        <g key={`v${i}`}>
-          <path d={v.nimi ? `M${v.cx} ${y - 66 - v.rivi * 44}L${x(v.n)} ${y - 8}V${y + 22}` : `M${x(v.n)} ${y - 24}V${y + 22}`} stroke={v.color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <circle cx={x(v.n)} cy={y + 22} r="13" fill={v.color} stroke="#12222e" strokeWidth="4" />
-        </g>
-      ))}
-      {laput.map((v, i) => v.nimi && (
-        <g key={`n${i}`}>
-          <rect x={v.cx - v.leveys / 2} y={y - 104 - v.rivi * 44} width={v.leveys} height="38" rx="19" fill={v.color} />
-          <text x={v.cx} y={y - 77 - v.rivi * 44} fontSize="25" fontWeight="800" fill="#182c3b" textAnchor="middle">{v.nimi}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 // ---------- kartta ----------
 
 interface KarttaData {

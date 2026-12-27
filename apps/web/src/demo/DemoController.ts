@@ -15,13 +15,15 @@ import {
   stepKey,
   validateInput,
   type GameState,
+  type LeiriModeId,
+  type Teemat,
   type PlanItem,
   type QuestionPack,
   type TimedInput,
   type Uid,
 } from '@halina/engine';
 import type { FreeText, HostLike, RawInput, StartOptions } from '../host/controller.ts';
-import { AVATAR_IDS, lobbyState, pelaajiksi, siistiTiedot, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
+import { AVATAR_IDS, julkinenVaihe, lobbyState, pelaajiksi, siistiTiedot, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 import type { JoukkueRow, Joukkueet } from '../lib/joukkueet.ts';
 
@@ -51,8 +53,9 @@ export class DemoController implements HostLike {
   private timers: ReturnType<typeof setTimeout>[] = [];
   private loop: ReturnType<typeof setInterval>;
   private lastInputAt = 0;
-  private joulu = false;
-  private omaPaketti = false;
+  private teemat: Teemat = {};
+  esittely: LeiriModeId | null = null;
+  private esittelyTauko = false;
   /** laitteet, joiden puolesta botti ei vastaa (demossa itse ohjattu laite) */
   ohjattu = new Set<Uid>();
 
@@ -218,12 +221,25 @@ export class DemoController implements HostLike {
     this.emit();
   }
 
+  asetaEsittely(m: LeiriModeId | null) {
+    if (m === this.esittely) return;
+    this.esittely = m;
+    if (m && this.game && this.state && !this.state.paused && this.state.durationMs > 0) {
+      this.esittelyTauko = true;
+      void this.pause();
+    } else if (!m && this.esittelyTauko) {
+      this.esittelyTauko = false;
+      void this.resume();
+    }
+    this.emit();
+  }
+
   // ---------- ajosilmukka ----------
 
   private tick() {
     const g = this.game;
     const s = this.state;
-    if (!g || !s || s.paused || g.stage === 'podium') return;
+    if (!g || !s || s.paused || this.esittely || g.stage === 'podium') return;
     if (s.durationMs > 0 && this.now() >= s.deadline) {
       void this.next();
       return;
@@ -237,6 +253,8 @@ export class DemoController implements HostLike {
 
   async next() {
     if (!this.game) return;
+    this.esittelyTauko = false;
+    this.asetaEsittely(null);
     const started = this.state?.startedAt ?? 0;
     const timed: Record<Uid, TimedInput> = {};
     const mode = currentMode(this.game);
@@ -271,11 +289,11 @@ export class DemoController implements HostLike {
       durationMs: phase.durationMs,
       paused: false,
       remainingMs: 0,
-      data: JSON.stringify({ view: phase.view, audience: phase.audience, ...(g.teams?.length ? { teams: g.teams } : {}) }),
+      data: julkinenVaihe(g),
     };
     const roster = { ...this.roster };
     for (const p of Object.values(g.players)) {
-      if (roster[p.uid]) roster[p.uid] = { ...roster[p.uid], score: p.score, alive: p.alive, ...(p.team ? { team: p.team } : {}) };
+      if (roster[p.uid]) roster[p.uid] = { ...roster[p.uid], score: p.score, alive: p.alive, ...(p.team && !g.yksin ? { team: p.team } : {}) };
     }
     this.roster = roster;
     this.scheduleBots(g);
@@ -314,9 +332,8 @@ export class DemoController implements HostLike {
 
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     this.pack = pack;
-    this.joulu = !!opts.joulu;
-    this.omaPaketti = !!opts.omaPaketti;
-    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, joulu: opts.joulu, omaPaketti: opts.omaPaketti, nahdyt: lueNahdyt(), ...(opts.teams?.length ? { teams: opts.teams } : {}) });
+    this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti };
+    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 
@@ -349,20 +366,22 @@ export class DemoController implements HostLike {
     this.reviewed.add(uid);
     this.game = moderate(this.game, uid);
     if (this.state && this.game.phase) {
-      this.state = { ...this.state, data: JSON.stringify({ view: this.game.phase.view, audience: this.game.phase.audience, ...(this.game.teams?.length ? { teams: this.game.teams } : {}) }) };
+      this.state = { ...this.state, data: julkinenVaihe(this.game) };
     }
     this.emit();
   }
 
   async rematch() {
     if (!this.game || !this.pack) return;
-    this.game = rematchGame({ ...this.game, players: this.players() }, this.pack, undefined, undefined, { joulu: this.joulu, omaPaketti: this.omaPaketti }, lueNahdyt());
+    this.game = rematchGame({ ...this.game, players: this.players() }, this.pack, undefined, undefined, this.teemat, lueNahdyt());
     await this.next();
   }
 
   async toLobby() {
     this.clearTimers();
     this.game = null;
+    this.esittelyTauko = false;
+    this.esittely = null;
     this.inputs = {};
     this.state = lobbyState();
     for (const uid of Object.keys(this.roster)) this.roster[uid] = { ...this.roster[uid], score: 0, alive: true };

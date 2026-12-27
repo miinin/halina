@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, MODES, tarvitseeLeirit, type PlanItem } from '@halina/engine';
+import { isSuspicious, kokoelmaOf, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeirit } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
-import { luePlan } from '../lib/ohjelma.ts';
-import { lueNahdyt, unohdaNahdyt } from '../lib/muisti.ts';
+import { ALKUVALINTA, lueValinta, type Valinta } from '../lib/ohjelma.ts';
+import type { TiimiAsetus } from '../lib/shared.ts';
+import { lueNahdyt, luePaikatPois, lueTunnukset, talletaPaikatPois, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
+import { TiimiValinta } from './Tiimit.tsx';
 import { setOhjeet, setPuhe, speak, useOhjeet, usePuhe, useSuomiAani } from '../lib/speech.ts';
 import { setMuted, sfx, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
@@ -20,12 +22,29 @@ import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, VARIT } from '../lib/joukkueet.ts';
 
 const MIN_TO_START = 2;
+/** Tällä laitteella muistettavat asetukset */
 const OMA_PAKETTI_AVAIN = 'halina.omaPaketti';
 /** Aulaan palatessa valinta on tallessa: saman pelin voi aloittaa heti uudelleen. */
-let muistettu: { plan: PlanItem[]; joulu: boolean } = { plan: [], joulu: false };
-/** Leirien jako huoneittain. Lukittu jako ei enää muutu itsestään: joku on siirretty käsin, tai leireillä on jo pelattu. */
-let jako = { code: '', lukossa: false, siemen: 0 };
+let muistettu: { valinta: Valinta; joulu: boolean } = { valinta: ALKUVALINTA, joulu: false };
+/**
+ * Tiimien jako huoneittain. Peli ehdottaa jakoa, kunnes se lukitaan: joku on siirretty tai vaihtanut itse tiimiä, tai
+ * tiimeillä on jo pelattu. asetettu = pelaajat, joille ehdotettu jako on jo voimassa.
+ */
+let jako = { code: '', lukossa: false, siemen: 0, asetettu: '' };
+let asetus: Pick<TiimiAsetus, 'maara' | 'lapsetOmaan'> = { maara: 0, lapsetOmaan: true };
+/** edellisen tiimipelin tiimit */
+let viimeksi: Record<string, string> | null = null;
 const uusiSiemen = () => crypto.getRandomValues(new Uint32Array(1))[0] | 0;
+
+/** Vetäjän puhelimesta tulleet tiimien asetukset. */
+function lueAsetus(arvo: string | undefined): typeof asetus | null {
+  try {
+    const { maara, lapsetOmaan } = JSON.parse(arvo ?? '') as typeof asetus;
+    return { maara: Number.isInteger(maara) ? Math.max(0, Math.min(VARIT.length, maara)) : 0, lapsetOmaan: lapsetOmaan !== false };
+  } catch {
+    return null;
+  }
+}
 
 export function joinUrl(code: string) {
   return `${LAN_ORIGIN || location.origin}/play?code=${code}`;
@@ -43,10 +62,11 @@ export function Lobby({
   extraSettings?: ReactNode;
   showSpeed?: boolean;
 }) {
-  const [plan, setPlanTila] = useState<PlanItem[]>(() => ctrl.odottava ?? muistettu.plan);
-  const setPlan = (p: PlanItem[]) => {
-    muistettu = { ...muistettu, plan: p };
-    setPlanTila(p);
+  const [valinta, setValintaTila] = useState<Valinta>(() => ctrl.odottava ?? muistettu.valinta);
+  const { plan } = valinta;
+  const setValinta = (v: Valinta) => {
+    muistettu = { ...muistettu, valinta: v };
+    setValintaTila(v);
   };
   const [speed, setSpeed] = useState(() => Number(new URLSearchParams(location.search).get('speed')) || 1);
   const [joulu, setJouluTila] = useState(muistettu.joulu);
@@ -60,6 +80,11 @@ export function Lobby({
     localStorage.setItem(OMA_PAKETTI_AVAIN, m ? '1' : '0');
     setOmaPakettiTila(m);
   };
+  const [paikatPois, setPaikatTila] = useState(luePaikatPois);
+  const setPaikatPois = (p: string[]) => {
+    talletaPaikatPois(p);
+    setPaikatTila(p);
+  };
   const puhe = usePuhe();
   const ohjeet = useOhjeet();
   const mykistetty = useMykistetty();
@@ -72,27 +97,48 @@ export function Lobby({
   const url = joinUrl(ctrl.code);
   const players = Object.entries(ctrl.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const n = players.length;
-  // leirejä tarvitaan vain leirien kisoissa ja Peitesanoissa: muuten niistä ei puhuta
-  const leireja = plan.some((x) => tarvitseeLeirit(x.mode));
+  // tiimejä tarvitaan vain, kun pelataan tiimeinä: muuten niistä ei puhuta
+  const yksin = ohjelmanTapa(plan, valinta.tapa) === 'yksin';
+  const leireja = !yksin && plan.some((x) => tarvitseeLeirit(x.mode));
   const [, paivita] = useState(0);
   const lukitse = () => void (jako.lukossa = true);
-  const jaaUudelleen = () => {
-    jako = { code: ctrl.code, lukossa: false, siemen: uusiSiemen() };
+  const jaaUudelleen = (a = asetus) => {
+    asetus = a;
+    jako = { code: ctrl.code, lukossa: false, siemen: uusiSiemen(), asetettu: '' };
     paivita((x) => x + 1);
   };
-  // peli jakaa leirit itse; tyhjä = kaikki ovat jo paikoillaan
+  const samatTiimit = () => {
+    if (!viimeksi) return;
+    lukitse();
+    void ctrl.setTeams(viimeksi);
+  };
+  // peli ehdottaa jakoa itse; tyhjä = kaikki ovat jo paikoillaan
   let siirrot: Record<string, string> = {};
   if (leireja && n > 1) {
-    if (jako.code !== ctrl.code) jako = { code: ctrl.code, lukossa: players.some(([, p]) => onVari(p.team)), siemen: uusiSiemen() };
-    const tavoite = jako.lukossa ? sijoitaUudet(ctrl.roster) : jaaLeirit(ctrl.roster, jako.siemen);
-    siirrot = Object.fromEntries(Object.entries(tavoite).filter(([u, x]) => ctrl.roster[u]?.team !== x));
+    if (jako.code !== ctrl.code) {
+      // iso näyttö on ladattu uudelleen kesken illan: huoneen tiimit ovat edellisen pelin tiimit
+      const vanhat = players.filter(([, p]) => onVari(p.team)).map(([u, p]) => [u, p.team!] as const);
+      jako = { code: ctrl.code, lukossa: vanhat.length > 0, siemen: uusiSiemen(), asetettu: '' };
+      viimeksi = vanhat.length > 1 ? Object.fromEntries(vanhat) : null;
+    }
+    const erot = (tavoite: Record<string, string>) => Object.fromEntries(Object.entries(tavoite).filter(([u, x]) => ctrl.roster[u]?.team !== x));
+    if (!jako.lukossa) {
+      const vaki = players.map(([u, p]) => `${u}${p.lapsi ? '*' : ''}`).sort().join();
+      siirrot = erot(jaaLeirit(ctrl.roster, jako.siemen, asetus));
+      if (!Object.keys(siirrot).length) jako.asetettu = vaki;
+      // jako oli jo voimassa samoille pelaajille: joku vaihtoi tiimiä puhelimestaan, ja valinta jää voimaan
+      else if (jako.asetettu === vaki) jako.lukossa = true;
+    }
+    if (jako.lukossa) siirrot = erot(sijoitaUudet(ctrl.roster));
   }
   const siirtoAvain = JSON.stringify(siirrot);
   useEffect(() => {
     if (siirtoAvain !== '{}') void ctrl.setTeams(JSON.parse(siirtoAvain) as Record<string, string>);
   }, [ctrl, siirtoAvain]);
   const leirit = pelaavat(ctrl.joukkueet, players.map(([, p]) => p));
-  const vahintaan = !plan.length ? MIN_TO_START : leireja && plan.length > 1 ? MIN_TO_START : Math.max(...plan.map((x) => MODES[x.mode].minPlayers));
+  const vahintaan = plan.length ? ohjelmanPelaajat(plan, valinta.tapa) : MIN_TO_START;
+  const samana = !!viimeksi && players.every(([u, p]) => !viimeksi![u] || viimeksi![u] === p.team) && players.some(([u]) => viimeksi![u]);
+  const tiimit: TiimiAsetus = { ...asetus, ...(viimeksi ? { viimeksi: samana ? 'on' : 'tallessa' } : {}) };
   const jaossa = leireja && siirtoAvain !== '{}';
   const voiko = n >= vahintaan && plan.length > 0 && !jaossa && (!leireja || leirit.length > 1);
   const nappi =
@@ -100,41 +146,52 @@ export function Lobby({
     : n < vahintaan ? t.host.needPlayers(vahintaan)
     : jaossa ? t.host.jaetaan
     : leireja && leirit.length < 2 ? t.host.needTeams
-    : t.host.aloitaPeli(plan.length === 1 ? t.modes[plan[0].mode].name : t.host.pelia(plan.length));
+    : plan.length === 1 ? t.host.aloitaPeli(t.modes[plan[0].mode].name)
+    : t.host.aloitaKokoelma(kokoelmaOf(plan) ? t.kokoelmat[kokoelmaOf(plan)!.id].nimi : t.host.pelia(plan.length));
   const aloita = () => {
-    if (leireja) lukitse();
-    void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, omaPaketti, teams: leirit });
+    if (leireja) {
+      lukitse();
+      viimeksi = Object.fromEntries(players.filter(([, p]) => onVari(p.team)).map(([u, p]) => [u, p.team!]));
+    }
+    void ctrl.start(plan, BUILTIN_PACKS[0], speed, { joulu, omaPaketti, paikatPois, yksin, teams: leirit, luokka: { tapa: valinta.tapa, kategoria: valinta.kategoria } });
   };
   // lopputuloksissa valittu peli alkaa heti, kun leirit on jaettu; jos se ei voi alkaa, se jää valituksi
   useEffect(() => {
     if (!ctrl.odottava || jaossa) return;
     ctrl.odottava = null;
-    muistettu = { ...muistettu, plan };
+    muistettu = { ...muistettu, valinta };
     if (voiko) aloita();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctrl, jaossa, voiko]);
-  // pelaajat leireittäin: ensin värien järjestyksessä, sitten leirittömät
+  // pelaajat tiimeittäin: ensin värien järjestyksessä, sitten tiimittömät
   const ryhmat = !leireja ? [{ id: null, jasenet: players }].filter((r) => r.jasenet.length) : [
     ...VARIT.map((v) => ({ id: v.id as string | null, jasenet: players.filter(([, p]) => p.team === v.id) })).filter((r) => r.jasenet.length),
     { id: null, jasenet: players.filter(([, p]) => !onVari(p.team)) },
   ].filter((r) => r.jasenet.length);
   const vetaja = ctrl.vetaja ? ctrl.roster[ctrl.vetaja] : undefined;
 
+  const tiimiAvain = JSON.stringify(tiimit);
   // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
   useEffect(() => {
-    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), joulu, omaPaketti, valmis: voiko, nappi, aani });
-  }, [ctrl, plan, joulu, omaPaketti, voiko, nappi, puhe, aani]);
-  const tuoreet = useRef({ voiko, aloita, setOmaPaketti, jaaUudelleen });
-  tuoreet.current = { voiko, aloita, setOmaPaketti, jaaUudelleen };
+    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani });
+  }, [ctrl, valinta, plan, joulu, omaPaketti, paikatPois, tiimiAvain, voiko, nappi, puhe, aani]);
+  const tuoreet = useRef({ voiko, aloita, setOmaPaketti, setPaikatPois, jaaUudelleen, samatTiimit });
+  tuoreet.current = { voiko, aloita, setOmaPaketti, setPaikatPois, jaaUudelleen, samatTiimit };
   useEffect(
     () =>
       ctrl.kuuntele?.((k) => {
-        if (k.tyyppi === 'plan') {
-          const p = luePlan(k.arvo);
-          if (p) setPlan(p);
+        if (k.tyyppi === 'valinta') {
+          const v = lueValinta(k.arvo);
+          if (v) setValinta(v);
         } else if (k.tyyppi === 'joulu') setJoulu(k.arvo === '1');
         else if (k.tyyppi === 'omaPaketti') tuoreet.current.setOmaPaketti(k.arvo === '1');
+        else if (k.tyyppi === 'paikat') tuoreet.current.setPaikatPois(lueTunnukset(k.arvo));
         else if (k.tyyppi === 'leiri') jako.lukossa = true;
+        else if (k.tyyppi === 'samat') tuoreet.current.samatTiimit();
+        else if (k.tyyppi === 'tiimit') {
+          const a = lueAsetus(k.arvo);
+          if (a) tuoreet.current.jaaUudelleen(a);
+        }
         else if (k.tyyppi === 'jaa') tuoreet.current.jaaUudelleen();
         else if (k.tyyppi === 'aloita' && tuoreet.current.voiko) tuoreet.current.aloita();
       }),
@@ -170,6 +227,12 @@ export function Lobby({
 
         <div className="flex-1 lasi p-6">
           <h2 className="mb-4 text-2xl font-black">{t.host.players(n)}</h2>
+          {leireja && leirit.length > 1 && (
+            <div className="mb-3">
+              <TiimiValinta asetus={tiimit} tiimeja={leirit.length} pelaajia={n} lapsia={players.some(([, p]) => p.lapsi) && players.some(([, p]) => !p.lapsi)} onSamat={samatTiimit} onArvo={() => jaaUudelleen()} onAsetus={jaaUudelleen} />
+              <p className="mt-2 text-white/75">{t.host.valitseTiimi}</p>
+            </div>
+          )}
           {n === 0 && <p className="text-xl text-white/60">{t.host.noPlayers}</p>}
           <div className="flex flex-col gap-3">
             {ryhmat.map((r) => {
@@ -249,19 +312,13 @@ export function Lobby({
               );
             })}
           </div>
-          {leireja && leirit.length > 1 && (
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <p className="min-w-60 flex-1 text-white/75">{t.host.jakoOhje}</p>
-              <Button variant="ghost" onClick={jaaUudelleen}><Icon.repeat /> {t.host.jaaLeirit}</Button>
-            </div>
-          )}
           {ctrl.asetaVetaja && <p className="mt-2 text-white/75">{vetaja ? t.host.vetajaOn(vetaja.name) : t.host.vetajaEi}</p>}
         </div>
       </section>
 
       <section className="flex flex-col gap-5 lasi p-6">
         <h2 className="text-2xl font-black">{t.host.plan}</h2>
-        <Kokoelma plan={plan} setPlan={setPlan} pelaajia={n} leirit={leireja ? leirit : undefined} />
+        <Kokoelma valinta={valinta} aseta={setValinta} pelaajia={n} leirit={leireja ? leirit : undefined} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} />
 
         <label className="flex items-center gap-2 font-bold">
           <input type="checkbox" checked={omaPaketti} onChange={(e) => setOmaPaketti(e.target.checked)} className="h-5 w-5" data-testid="omaPaketti" />
