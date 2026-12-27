@@ -99,7 +99,7 @@ export function PlayerScreen({
   const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, omaLeiri: oma, aula, muokkaaLeiria, joukkueet, valitseLeiri };
   // vastattuaan näkee, keitä vielä odotetaan
   const odotettavat = vastanneet && state.input && !KESKEN.includes(String(view.kind)) && sent !== undefined && sent !== null
-    ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience)
+    ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience.filter((u) => players[u]?.connected !== false))
         .filter((u) => u !== uid && players[u] && !vastanneet.includes(u))
     : null;
   const palkki = !!vetaja;

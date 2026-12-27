@@ -185,7 +185,7 @@ function Vaihe(c: LeiriCtx) {
       return (
         <>
           <Kehote>{c.view.kysymys}</Kehote>
-          <Kuvanapit c={c} options={(v.options as Kuva[]).map((x) => x.n)} pics={(v.options as Kuva[]).map((x) => x.e)} />
+          <Kuvanapit c={c} options={(v.options as Kuva[]).map((x) => x.n)} pics={(v.options as Kuva[]).map((x) => x.e)} cols={(v.options as Kuva[]).some((x) => x.e.includes(' ')) ? 1 : 2} />
         </>
       );
     case 'l-visa-question': {

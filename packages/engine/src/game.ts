@@ -571,9 +571,19 @@ export function expectedResponders(g: GameState): Uid[] {
   return audienceUids(g.phase.audience, connected);
 }
 
+/** Vaihe, johon kukaan ei voi enää vastata: vastaajat on poistettu pelistä. Nukkuvaa puhelinta sen sijaan odotetaan. */
+const eiVastaajia = (g: GameState, p: PhaseSpec | null): boolean => !!p?.input && Array.isArray(p.audience) && !p.audience.some((u) => g.players[u]);
+
+/** Pelaajat, joiden vuoro on mutta joiden puhelin ei ole yhteydessä, kun kukaan muukaan ei voi vastata. */
+export function nukkuvat(g: GameState): Uid[] {
+  if (!g.phase?.input || g.stage !== 'round' || !Array.isArray(g.phase.audience) || expectedResponders(g).length) return [];
+  return g.phase.audience.filter((u) => g.players[u]);
+}
+
 export function isPhaseComplete(g: GameState, inputs: Record<Uid, unknown>): boolean {
   const expected = expectedResponders(g);
   if (!g.phase?.input) return false;
+  if (g.stage === 'round' && eiVastaajia(g, g.phase)) return true;
   // yksi vastaus voi ratkaista koko vaiheen: vakooja arvaa paikan kesken kaiken
   const ratkaisee = currentMode(g)?.ratkaisee;
   if (ratkaisee && Object.entries(inputs).some(([uid, raw]) => {
@@ -611,7 +621,7 @@ export function advance(game: GameState, inputs: Record<Uid, TimedInput> = {}): 
     }
     const res = currentMode(g)!.resolve(g.modeState, g.phase, valid, ctxOf(g));
     applyResolution(g, res);
-    saivat = res.deltas;
+    saivat = { ...res.deltas };
   }
 
   let phase: PhaseSpec;
@@ -638,6 +648,14 @@ export function advance(game: GameState, inputs: Record<Uid, TimedInput> = {}): 
     }
     default:
       throw new Error(`unknown stage ${g.stage}`);
+  }
+  // vaihe, jossa kenelläkään ei ole vastattavaa, ohitetaan saman tien
+  for (let i = 0; i < 50 && g.stage === 'round' && eiVastaajia(g, phase); i++) {
+    const res = currentMode(g)!.resolve(g.modeState, phase, {}, ctxOf(g));
+    applyResolution(g, res);
+    for (const [u, d] of Object.entries(res.deltas)) saivat[u] = (saivat[u] ?? 0) + d;
+    const p = currentMode(g)!.nextPhase(g.modeState, ctxOf(g));
+    phase = p === 'round-end' ? finishRound(g) : p;
   }
   // leirittömän pelin omat pisteet kulkevat näkymässä: puhelin näyttää ne ylälaidassa, ja tulosruutu kertoo, mitä juuri tuli
   const nyt = g.stage === 'round' ? g.plan[g.roundIndex].mode : null;

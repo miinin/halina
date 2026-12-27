@@ -1,14 +1,11 @@
 import { teko } from '../../muistot.ts';
 import type { Apu, GameMode, HuijariItem, RoundContext, SutkausItem, Uid } from '../../types.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, laitteet, muotoile, mukana, pisteet, PUOLIKAS, teksti, tehtavanTulos,
+  arvo, bottiavain, hylkaa, hyvaksy, laitteet, muotoile, mukana, osallistujat, pisteet, PUOLIKAS, sijainen, teksti, tehtavanTulos,
   vaihe, type LeiriTulos,
 } from './yhteiset.ts';
 
 const tyhjaApu: Apu = { palat: [], esineet: [] };
-
-/** Kaikki leireihin kuuluvat laitteet: isossakin leirissä jokainen pääsee tekemään. */
-const kaikkiLaitteet = (ctx: RoundContext): Uid[] => Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
 
 interface Aanestettava {
   id: string;
@@ -82,7 +79,9 @@ export const sutkaus: GameMode<SutkausState> = {
     const base = () => ({ index: s.i, total: s.q.length, prompt: s.q[s.i].prompt });
     if (s.stage === 'write' && s.options.length > 1) {
       s.stage = 'vote';
-      return vaihe('vote', { kind: 'l-sutkaus-vote', ...base(), options: julki(s.options) }, { input: 'choice', secrets: omat(ctx, s.options) });
+      // jos kaikki vaihtoehdot ovat oman tiimin, ei ole mitä äänestää eikä kukaan jää odottamaan
+      const audience = osallistujat(ctx).filter((u) => s.options.some((o) => !o.teams.includes(ctx.players[u].team!)));
+      return vaihe('vote', { kind: 'l-sutkaus-vote', ...base(), options: julki(s.options) }, { input: 'choice', audience, secrets: omat(ctx, s.options) });
     }
     if (s.stage === 'vote') {
       s.stage = 'reveal';
@@ -91,7 +90,7 @@ export const sutkaus: GameMode<SutkausState> = {
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'write';
     s.options = [];
-    return vaihe('write', { kind: 'l-sutkaus-write', ...base(), say: s.q[s.i].prompt }, { input: 'text', audience: kaikkiLaitteet(ctx) });
+    return vaihe('write', { kind: 'l-sutkaus-write', ...base(), say: s.q[s.i].prompt }, { input: 'text', audience: osallistujat(ctx) });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (phase.input === 'text') return siisti(raw, 60);
@@ -142,9 +141,11 @@ export const huijari: GameMode<HuijariState> = {
     if (s.i >= s.q.length) return 'round-end';
     const q = s.q[s.i];
     const base = { index: s.i, total: s.q.length, tapa: q.tapa };
-    const uids = Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
+    const uids = osallistujat(ctx);
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'read';
+      // huijarin puhelin sammui ennen vuoroa: joku muu huijaa, ettei kierros jää ilman huijaria
+      q.huijari = sijainen(ctx, q.huijari);
       const secrets = Object.fromEntries(uids.map((u) => [u, u === q.huijari ? { huijari: true } : { task: q.task, pic: q.pic }]));
       return vaihe('read', { kind: 'l-huijari-read', ...base }, { input: 'ready', audience: uids, secrets });
     }

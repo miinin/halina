@@ -2,7 +2,7 @@ import { teko } from '../../muistot.ts';
 import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, lapsena, laitteet, leiri, mukana, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
+  arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, lapsena, laitteet, leiri, mukana, osallistujat, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
   tehtavanTulos, tulosrivit, vaihe, valinta, type LeiriTulos,
 } from './yhteiset.ts';
 
@@ -222,7 +222,7 @@ export const suurennus: GameMode<SuurennusState> = {
     if (s.stage !== 'look') {
       s.lukittu = {};
       s.stage = 'look';
-      const katsojat = Object.values(ctx.players).filter((p) => p.team && p.connected).map((p) => p.uid);
+      const katsojat = osallistujat(ctx);
       return vaihe('look', { kind: 'l-suurennus', ...base, say: 'Mikä kuvassa on?' }, { input: 'mc', audience: katsojat, ms: SUURENNUS_MS });
     }
     s.stage = 'reveal';

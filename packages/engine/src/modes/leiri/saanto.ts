@@ -1,6 +1,6 @@
 import { teko } from '../../muistot.ts';
 import type { GameMode, RoundContext, SaantoItem, Uid } from '../../types.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, lapsena, lomittain, vaihe, valinta } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, lapsena, lomittain, osallistujat, vaihe, valinta } from './yhteiset.ts';
 
 /**
  * Salainen sääntö: yksi arvaa, ja kaikki muut näkevät puhelimestaan saman säännön ("Vastaa kuin vasemmalla puolella istuva").
@@ -51,7 +51,7 @@ export const saanto: GameMode<SaantoState> = {
   }),
   nextPhase(s, ctx) {
     const uids = kaikkiLaitteet(ctx);
-    const vastaajat = () => uids.filter((u) => u !== s.arvaaja);
+    const vastaajat = () => osallistujat(ctx).filter((u) => u !== s.arvaaja);
     const base = () => ({ index: s.i, total: s.n, arvaaja: s.arvaaja, yhteensa: s.yhteensa });
     // sääntö pysyy vastaajien puhelimissa, kunnes arvaus on tehty
     const kortit = () => Object.fromEntries(vastaajat().map((u) => [u, { text: s.saanto!.text, pic: s.saanto!.pic, esim: s.saanto!.esim }]));
@@ -107,5 +107,5 @@ export const saanto: GameMode<SaantoState> = {
     return { deltas: {} };
   },
   yhteistulos: (s) => ({ n: s.yhteensa, max: s.n }),
-  answerKey: bottiavain((s, p, u, ctx) => (p.input === 'ready' ? true : ctx.rng.next() < 0.6 ? { n: s.correct, uid: ctx.rng.pick(kaikkiLaitteet(ctx).filter((x) => x !== u)) } : ctx.rng.int(s.options.length))),
+  answerKey: bottiavain((s, p, u, ctx) => (p.input === 'ready' ? true : ctx.rng.next() < 0.6 ? { n: s.correct, uid: ctx.rng.pick(osallistujat(ctx).filter((x) => x !== u)) } : ctx.rng.int(s.options.length))),
 };

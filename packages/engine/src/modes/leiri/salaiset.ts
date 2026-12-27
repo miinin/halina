@@ -1,7 +1,7 @@
 import { teko } from '../../muistot.ts';
 import type { GameMode, PaikkaItem, PhaseSpec, RoundContext, Uid } from '../../types.ts';
 import { laskeAanet } from './luovat.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, pisteet, TAYSI, vaihe } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, osallistujat, pisteet, TAYSI, vaihe } from './yhteiset.ts';
 
 // ---------- Vakooja mökissä ----------
 
@@ -46,9 +46,10 @@ export const vakooja: GameMode<VakoojaState> = {
   }),
   nextPhase(s, ctx) {
     const uids = kaikkiLaitteet(ctx);
+    const kaikki = osallistujat(ctx);
     // paikat ovat näkyvissä jokaisessa vaiheessa
     const base = () => ({ index: s.i, total: s.n, paikat: s.ruudukko });
-    const kortit = () => Object.fromEntries(uids.map((u) => [u, u === s.vakooja ? { vakooja: true } : { paikka: s.paikka!.id }]));
+    const kortit = () => Object.fromEntries(kaikki.map((u) => [u, u === s.vakooja ? { vakooja: true } : { paikka: s.paikka!.id }]));
     if (s.stage === 'guess' || s.kesken) {
       s.stage = 'reveal';
       const kesken = s.kesken;
@@ -57,11 +58,11 @@ export const vakooja: GameMode<VakoojaState> = {
     }
     if (s.stage === 'read') {
       s.stage = 'ask';
-      return vaihe('ask', { kind: 'l-vakooja-ask', ...base(), aloittaa: s.aloittaa }, { input: 'ready', audience: uids, secrets: kortit() });
+      return vaihe('ask', { kind: 'l-vakooja-ask', ...base(), aloittaa: s.aloittaa }, { input: 'ready', audience: kaikki, secrets: kortit() });
     }
     if (s.stage === 'ask') {
       s.stage = 'vote';
-      return vaihe('vote', { kind: 'l-vakooja-vote', ...base(), say: 'Kuka on vakooja?' }, { input: 'vote', audience: uids, secrets: kortit() });
+      return vaihe('vote', { kind: 'l-vakooja-vote', ...base(), say: 'Kuka on vakooja?' }, { input: 'vote', audience: kaikki, secrets: kortit() });
     }
     if (s.stage === 'vote') {
       s.stage = 'guess';
@@ -82,7 +83,7 @@ export const vakooja: GameMode<VakoojaState> = {
     s.kiinni = false;
     s.arvaus = null;
     s.pisteet = {};
-    return vaihe('read', { kind: 'l-vakooja-read', ...base() }, { input: 'ready', audience: uids, secrets: kortit() });
+    return vaihe('read', { kind: 'l-vakooja-read', ...base() }, { input: 'ready', audience: kaikki, secrets: kortit() });
   },
   ratkaisee: (_s, _phase, value) => pikaArvaus(value) !== null,
   validateInput(s, phase, raw, p, ctx) {
@@ -124,7 +125,7 @@ export const vakooja: GameMode<VakoojaState> = {
   answerKey: bottiavain((s, p, u, ctx) => {
     if (p.input === 'ready') return true;
     if (p.input === 'choice') return ctx.rng.next() < 0.4 ? s.paikka!.id : ctx.rng.pick(s.ruudukko).id;
-    return u !== s.vakooja && ctx.rng.next() < 0.45 ? s.vakooja : ctx.rng.pick(kaikkiLaitteet(ctx).filter((x) => x !== u));
+    return u !== s.vakooja && ctx.rng.next() < 0.45 ? s.vakooja : ctx.rng.pick(osallistujat(ctx).filter((x) => x !== u));
   }),
 };
 

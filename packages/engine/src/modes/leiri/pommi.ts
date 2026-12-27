@@ -163,6 +163,9 @@ function teeVaihe(s: PommiState, ctx: RoundContext) {
   if (s.laji === 'laite') {
     const kerta = s.vaiheet.slice(0, s.k).filter((x) => x === 'laite').length;
     const lajit = ctx.rng.shuffle(LAJIT);
+    // kesken tullut tai herätetty puhelin pienimpään ryhmään
+    const koko = (r: Ryhma) => r.jasenet.filter((u) => uids.includes(u)).length;
+    for (const u of uids) if (s.ryhmat.length && !s.ryhmat.some((r) => r.jasenet.includes(u))) s.ryhmat.reduce((a, b) => (koko(b) < koko(a) ? b : a)).jasenet.push(u);
     // ryhmät pysyvät samoina, mutta purkaja vaihtuu
     s.ryhmat = s.ryhmat.map((r, i) => {
       const jasenet = r.jasenet.filter((u) => uids.includes(u));
@@ -209,9 +212,19 @@ function teeVaihe(s: PommiState, ctx: RoundContext) {
   }
 }
 
-/** Menikö yhteinen tehtävä oikein. Lähtenyttä pelaajaa ei odoteta. */
+/**
+ * Menikö yhteinen tehtävä oikein. Lähtenyttä pelaajaa ei odoteta, eikä kukaan häviä siksi,
+ * että tarvittava tieto oli sammuneessa puhelimessa: silloin mikä tahansa vastaus kelpaa.
+ */
 function onnistui(s: PommiState, inputs: Record<Uid, TimedInput>, uids: Uid[]): boolean {
-  if (!uids.every((u) => s.oikeat[u].includes(String(arvo(inputs, u))))) return false;
+  const palat = Object.entries(s.palat);
+  const poissa = (u: Uid) => !uids.includes(u);
+  const eiTietoa = (u: Uid): boolean => {
+    if (s.laji === 'lamput') return palat.some(([x]) => poissa(x));
+    if (s.laji === 'vivut') return palat.some(([x, p]) => p.laji === 'vivut' && p.uid === u && poissa(x));
+    return s.laji === 'parit' && s.oikeat[u].every(poissa);
+  };
+  if (!uids.every((u) => eiTietoa(u) || s.oikeat[u].includes(String(arvo(inputs, u))))) return false;
   const ajat = uids.map((u) => inputs[u].ms);
   if (s.laji === 'yhdessa') return Math.max(...ajat) - Math.min(...ajat) <= YHTA_AIKAA_MS;
   if (s.laji !== 'jarjestys') return true;
@@ -292,9 +305,10 @@ export const pommi: GameMode<PommiState> = {
     if (s.laji === 'laite') {
       for (const r of s.ryhmat) {
         if (r.ok) continue;
-        // purkaja lähti kesken: muut jatkavat ilman tätä laitetta
-        r.ok = !uids.includes(r.purkaja) || arvo(inputs, r.purkaja) === ratkaisu(r.moduuli, s.sivut);
-        if (r.ok) teko(ctx, 'purkumestari', r.purkaja);
+        // purkaja tai kaikki neuvojat lähtivät kesken: muut jatkavat ilman tätä laitetta
+        const kesken = !uids.includes(r.purkaja) || !r.jasenet.some((u) => u !== r.purkaja && ctx.players[u]?.connected);
+        r.ok = kesken || arvo(inputs, r.purkaja) === ratkaisu(r.moduuli, s.sivut);
+        if (r.ok && !kesken) teko(ctx, 'purkumestari', r.purkaja);
         // väärin mennyt laite arvotaan uudelleen, valmiit pysyvät valmiina
         else r.moduuli = teeModuuli(r.moduuli.laji, ctx.rng);
         ok &&= r.ok;

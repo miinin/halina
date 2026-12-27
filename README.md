@@ -70,7 +70,7 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 | --- | --- |
 | Pelimoottori (Vitest + fast-check) ja kysymyspaketit | `npm test` |
 | Tietokannan tietoturvasäännöt emulaattoria vasten | `npm run test:rules` |
-| Päästä päähän: Kymmenottelu ja muut pelit (4 laitetta), vetäjä ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
+| Päästä päähän: Kymmenottelu ja muut pelit (4 laitetta), vetäjä, häiriöt (10 laitetta) ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
 | Tyypit | `npm run typecheck` |
 
 ## Rakenne

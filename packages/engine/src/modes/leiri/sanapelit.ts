@@ -3,7 +3,7 @@ import type { Apu, GameMode, RoundContext, SanaItem, Team, Uid } from '../../typ
 import { isInt, normalizeText } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
 import {
-  arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, laitteet, lapsena, mukana, muotoile, samaSana, TAYSI, vaihe,
+  arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, laitteet, lapsena, mukana, muotoile, osallistujat, samaSana, TAYSI, vaihe,
 } from './yhteiset.ts';
 
 // ---------- Peitesanat ----------
@@ -107,7 +107,7 @@ export const peitesanat: GameMode<PeiteState> = {
         const muut = puolenLaitteet(ctx, s.puolet[s.vuoro]).filter((u) => u !== s.antaja);
         const say = !eka ? '' : s.vihje.s ? `Vihje: ${s.vihje.s}, ${s.vihje.n}.` : 'Kuunnelkaa vihje!';
         // yhden laitteen puolella vihjeen antaja painaa itse sitä, mitä muut näyttävät ruudulta
-        return vaihe('arvaa', { kind: 'l-peite-arvaa', ...base(), vihje: s.vihje, arvauksia: s.jaljella, yksin: !muut.length, say }, { input: 'choice', audience: muut.length ? muut : [s.antaja] });
+        return vaihe('arvaa', { kind: 'l-peite-arvaa', ...base(), vihje: s.vihje, arvauksia: s.jaljella, yksin: !muut.length, say }, { input: 'choice', audience: muut.length ? osallistujat(ctx).filter((u) => u !== s.antaja && s.puolet[s.vuoro].includes(ctx.players[u].team!)) : [s.antaja] });
       }
       s.vuoro = toinen(s.vuoro);
       return vihjevaihe();
@@ -183,7 +183,7 @@ export const peitesanat: GameMode<PeiteState> = {
     }
     if (!s.loppu) return { deltas: {} };
     // voitosta pisteet puolen jokaiselle laitteelle: puolet voivat vaihtua erästä toiseen
-    return { deltas: Object.fromEntries(kaikkiLaitteet(ctx).map((u) => [u, s.voittaja && s.puolet[s.voittaja].includes(ctx.players[u].team!) ? TAYSI : 0])) };
+    return { deltas: Object.fromEntries(osallistujat(ctx).map((u) => [u, s.voittaja && s.puolet[s.voittaja].includes(ctx.players[u].team!) ? TAYSI : 0])) };
   },
   answerKey: bottiavain((s, p, _u, ctx) => {
     if (p.input === 'combo') return { s: ctx.rng.pick(['Kesäloma', 'Mummola', 'Kiireinen', 'Pehmeä', 'Hankala'].filter((x) => !s.lauta.some((k) => samaSana(k.text, x)))), n: 1 + ctx.rng.int(3) };
@@ -255,7 +255,8 @@ export const samavihje: GameMode<SamaVihjeState> = {
     s.arvaus = null;
     s.oikein = false;
     const { text, pic } = s.q[s.i];
-    return vaihe('clue', { kind: 'l-samavihje-clue', ...base() }, { input: 'text', audience: muut, secrets: Object.fromEntries(muut.map((u) => [u, { text, pic }])) });
+    const vihjaajat = osallistujat(ctx).filter((u) => u !== s.arvaaja);
+    return vaihe('clue', { kind: 'l-samavihje-clue', ...base() }, { input: 'text', audience: vihjaajat, secrets: Object.fromEntries(vihjaajat.map((u) => [u, { text, pic }])) });
   },
   validateInput(s, phase, raw) {
     if (phase.name === 'clue') {
@@ -339,7 +340,7 @@ export const aalto: GameMode<AaltoState> = {
   init: (ctx) => ({ apu: ctx.apu ?? null, n: ctx.count, i: -1, stage: 'start', yritys: 0, parit: [], tauolla: null, tauot: {} }),
   nextPhase(s, ctx) {
     const base = () => ({ index: s.i, total: s.n, parit: s.parit, tauolla: s.tauolla, yritys: s.yritys, yrityksia: AALTO_YRITYKSIA });
-    if (s.stage === 'sana' && (s.yritys >= AALTO_YRITYKSIA || s.parit.every((r) => r.osuma))) {
+    if (s.stage === 'sana' && (s.yritys >= AALTO_YRITYKSIA || s.parit.every((r) => r.osuma || r.uids.some((u) => !ctx.players[u])))) {
       s.stage = 'reveal';
       return vaihe('reveal', { kind: 'l-aalto-reveal', ...base() });
     }
@@ -354,7 +355,7 @@ export const aalto: GameMode<AaltoState> = {
       s.stage = 'sana';
     }
     s.yritys++;
-    const uids = s.parit.filter((r) => !r.osuma).flatMap((r) => r.uids).filter((u) => ctx.players[u]?.connected);
+    const uids = s.parit.filter((r) => !r.osuma).flatMap((r) => r.uids).filter((u) => ctx.players[u]);
     // ensimmäinen sana on vapaa: lapset voivat valita sen valmiista
     const lapset = s.yritys === 1 ? uids.filter((u) => lapsena(ctx, u)) : [];
     const secrets = Object.fromEntries(lapset.map((u) => [u, { palat: ctx.rng.shuffle((s.apu?.esineet ?? []).filter((x) => x.n.length <= 12)).slice(0, 6).map((x) => x.n) }]));

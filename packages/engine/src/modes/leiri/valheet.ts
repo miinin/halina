@@ -2,7 +2,7 @@ import { teko } from '../../muistot.ts';
 import type { Apu, GameMode, PhaseSpec, PotyItem, RoundContext, Uid, Validation } from '../../types.ts';
 import { normalizeText } from '../../util.ts';
 import { laskeAanet, siisti, tunnus } from './luovat.ts';
-import { botinOmaAani, bottiavain, hylkaa, kaikkiLaitteet, muotoile, omaAani, omatKohdat, pisteet, sama, samaSana, TAYSI, vaihe, type OmaVaihtoehto } from './yhteiset.ts';
+import { botinOmaAani, bottiavain, hylkaa, kaikkiLaitteet, muotoile, omaAani, omatKohdat, osallistujat, pisteet, sama, samaSana, TAYSI, vaihe, type OmaVaihtoehto } from './yhteiset.ts';
 
 /**
  * Pötypuhetta: jokainen keksii uskottavan valheen, ja oikea vastaus pitää löytää joukosta.
@@ -49,7 +49,7 @@ function kokoa(ctx: RoundContext, k: Kohde, valheet: { uid: Uid; text: string }[
 function laske(ctx: RoundContext, options: Valhe[], aanet: Record<string, Uid[]>): Record<Uid, number> {
   const loysi = aanet[options.find((o) => o.truth)!.id] ?? [];
   const kaikki = Object.values(aanet).flat();
-  return Object.fromEntries(kaikkiLaitteet(ctx).map((u) => {
+  return Object.fromEntries(osallistujat(ctx).map((u) => {
     const muut = kaikki.filter((x) => x !== u).length;
     const huijatut = options.filter((o) => o.uids.includes(u)).flatMap((o) => aanet[o.id] ?? []).length;
     return [u, (loysi.includes(u) ? TAYSI : 0) + (muut ? pisteet(huijatut / muut) : 0)];
@@ -73,7 +73,7 @@ function valhevaihe(s: ValheState, ctx: RoundContext): PhaseSpec | null {
   if (s.stage === 'write') {
     s.stage = 'vote';
     const luettelo = s.options.map((o) => o.text).join('. ');
-    return vaihe('vote', { kind: 'l-valhe-vote', ...base, options: s.options.map(({ id, text }) => ({ id, text })), say: `${k.prompt} ${luettelo}.` }, { input: 'choice', audience: kaikkiLaitteet(ctx), secrets: omatKohdat(ctx, s.options) });
+    return vaihe('vote', { kind: 'l-valhe-vote', ...base, options: s.options.map(({ id, text }) => ({ id, text })), say: `${k.prompt} ${luettelo}.` }, { input: 'choice', audience: osallistujat(ctx).filter((u) => s.options.some((o) => !o.uids.includes(u))), secrets: omatKohdat(ctx, s.options) });
   }
   if (s.stage === 'vote') {
     s.stage = 'reveal';
@@ -82,7 +82,7 @@ function valhevaihe(s: ValheState, ctx: RoundContext): PhaseSpec | null {
   s.stage = 'write';
   s.options = [];
   s.aanet = {};
-  return vaihe('write', { kind: 'l-valhe-write', ...base, say: k.prompt }, { input: 'text', audience: kaikkiLaitteet(ctx) });
+  return vaihe('write', { kind: 'l-valhe-write', ...base, say: k.prompt }, { input: 'text', audience: osallistujat(ctx) });
 }
 
 function tarkista(s: ValheState, phase: PhaseSpec, raw: unknown, uid: Uid): Validation {

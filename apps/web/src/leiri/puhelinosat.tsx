@@ -36,7 +36,7 @@ export function Kuvanapit({ c, options, pics, cols = 2 }: { c: LeiriCtx; options
   return (
     <div className={`grid flex-1 content-center gap-3 matala:gap-2 ${cols === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
       {options.map((o, i) => (
-        <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className={pics ? 'min-h-28 flex-col matala:min-h-16 matala:flex-row matala:!gap-2 matala:!px-2 matala:text-left matala:!text-base' : 'min-h-16 matala:min-h-12'}>
+        <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className={pics ? 'min-h-28 flex-col matala:min-h-16 matala:flex-row matala:!gap-2 matala:!px-2 matala:text-left matala:hyphens-auto matala:!text-base max-[359px]:!text-sm' : 'min-h-16 matala:min-h-12'}>
           {pics && <Ikoni n={pics[i]} className="h-16 w-16 shrink-0 matala:h-9 matala:w-9" />}
           <span>{o}</span>
         </Nappi>

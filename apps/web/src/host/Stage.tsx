@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { expectedResponders, kokoelmaOf, onLeiripeli, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player } from '@halina/engine';
+import { expectedResponders, nukkuvat, kokoelmaOf, onLeiripeli, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { TimerBar } from '../components/ui.tsx';
-import { Laite, leiritOf } from '../leiri/osat.tsx';
+import { Ikoni, Laite, leiritOf } from '../leiri/osat.tsx';
 import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
 import { Kaytava } from '../leiri/kummitus.tsx';
 import { Muistot } from '../leiri/muistot.tsx';
@@ -55,6 +55,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   }, [step, leiri]);
 
   const intro = view.kind === 'intro';
+  const poissa = Object.values(g.players).filter((p) => !p.connected).map((p) => p.uid);
   // samaan asiaan kuuluvat vaiheet pysyvät ruudussa: kortit kääntyvät, ketju kasvaa ja kello käy ilman uutta sisääntuloa
   const jatkumo = JATKUMOT.find(([alku]) => String(view.kind).startsWith(alku));
   const ruutu = jatkumo ? `${jatkumo[1]}-${g.roundIndex}-${view.index}` : s?.stepKey;
@@ -115,6 +116,8 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
         {/* sama käytävä koko pelin ajan: hahmot kävelevät vaiheesta toiseen */}
         {mode === 'kummitus' && view.pos && view.kind !== 'l-koe' && <Kaytava pos={view.pos} maali={view.maali} leirit={leiritOf(g.teams)} napatut={view.kokeessa ?? []} className="-mx-8" korkeus={`calc(var(--tvh, 1vh) * ${view.kind === 'l-pako-loppu' ? 34 : view.kind === 'l-askel' || view.kind === 'l-askel-reveal' ? 23 : 15})`} />}
         {!taysi && g.phase?.input && <Answered ctrl={ctrl} />}
+        {/* ennen pelin alkua: nukkuvan puhelimen omistaja jäisi ulos salaisista rooleista ja ketjuista */}
+        {intro && poissa.length > 0 && <div><Nukkuvat uids={poissa} players={g.players} /></div>}
       </main>
     </div>
   );
@@ -135,13 +138,24 @@ export function sanottava(view: V): string {
   return typeof view.say === 'string' ? view.say : '';
 }
 
+/** Peli odottaa näitä, mutta heidän puhelimensa ei ole yhteydessä (näyttö sammunut tai selain suljettu). */
+function Nukkuvat({ uids, players }: { uids: Uid[]; players: Record<Uid, Player> }) {
+  return (
+    <span data-testid="nukkuvat" className="inline-flex items-center gap-2 self-start rounded-full bg-accent px-4 py-1 text-lg font-extrabold text-muste @3xl:text-2xl">
+      <Ikoni n="smartphone" className="h-6 w-6 @3xl:h-8 @3xl:w-8" />{t.common.nukkuu(uids.map((u) => players[u]?.name).join(', '))}
+    </span>
+  );
+}
+
 function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boolean }) {
   const g = ctrl.game!;
   const expected = expectedResponders(g);
+  const nukkuu = nukkuvat(g);
   const done = new Set(Object.entries(ctrl.inputs).filter(([uid, i]) => onValmis(g, uid, i.value)).map(([u]) => u));
   const kaikki = expected.length > 0 && expected.every((u) => done.has(u));
   const mode = g.plan[g.roundIndex]?.mode;
   const leirit = mode && !tarvitseeLeirit(mode) ? {} : leiritOf(g.teams);
+  if (nukkuu.length) return <Nukkuvat uids={nukkuu} players={g.players} />;
   if (tiivis) {
     // vain luku ja viimeiset odotettavat: nimilaput veisivät kuvilta kokonaisen rivin
     const puuttuu = expected.filter((u) => !done.has(u));

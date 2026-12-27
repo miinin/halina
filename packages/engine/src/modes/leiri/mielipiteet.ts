@@ -2,7 +2,7 @@ import { teko } from '../../muistot.ts';
 import type { EnitenItem, GameMode, Kuva, MittariItem, RoundContext, RoundInit, Uid } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, laitteet, mukana, muotoile, pisteet, PUOLIKAS, tehtavanTulos, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, laitteet, mukana, muotoile, osallistujat, pisteet, PUOLIKAS, sijainen, tehtavanTulos, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
 
 // ---------- Kuka meistä? ----------
 
@@ -45,7 +45,7 @@ export const eniten: GameMode<EnitenState> = {
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'vote';
     s.ketka = henkilot(ctx);
-    const uids = Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
+    const uids = osallistujat(ctx);
     return vaihe('vote', { kind: 'l-eniten-vote', ...base(), say: `Kuka meistä ${s.q[s.i].prompt}` }, { input: 'bet', audience: uids });
   },
   validateInput: (s, phase, raw) => (phase.input === 'bet' ? (s.ketka.some((h) => h.id === raw) ? hyvaksy(raw) : hylkaa('invalid')) : hylkaa('no-input')),
@@ -135,7 +135,7 @@ export const mittari: GameMode<MittariState> = {
     if (s.stage === 'reveal' || s.stage === 'place-reveal') s.i++;
     if (s.i >= s.q.length) return 'round-end';
     const q = s.q[s.i];
-    const kaikki = Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
+    const kaikki = osallistujat(ctx);
     if (q.laji === 'tavara') {
       const base = { index: s.i, total: s.q.length, ala: q.ala, yla: q.yla, esine: q.esine };
       if (s.stage === 'place') {
@@ -148,25 +148,28 @@ export const mittari: GameMode<MittariState> = {
       s.tulos = tulosrivit(ctx, {});
       return vaihe('place', { kind: 'l-keskitie-place', ...base, say: `${q.esine.n}. ${q.ala}, vai ${q.yla.toLowerCase()}?` }, { input: 'number', audience: kaikki });
     }
-    const base = { index: s.i, total: s.q.length, ala: q.ala, yla: q.yla, star: q.star, uid: q.uid };
+    const base = () => ({ index: s.i, total: s.q.length, ala: q.ala, yla: q.yla, star: q.star, uid: q.uid });
     if (s.stage !== 'clue' && s.stage !== 'guess') {
       s.stage = 'clue';
+      // vihjeen antajan puhelin nukkuu: vihjeen antaa toinen samasta tiimistä
+      q.uid = sijainen(ctx, q.uid, q.star);
+      q.star = ctx.players[q.uid]?.team ?? q.star;
       s.vihje = '';
       s.aaneen = false;
       s.arvaukset = [];
       s.tulos = tulosrivit(ctx, {});
       return vaihe(
         'clue',
-        { kind: 'l-mittari-clue', ...base, say: `${q.ala}, vai ${q.yla.toLowerCase()}?` },
-        { input: 'text', audience: ctx.players[q.uid]?.connected ? [q.uid] : [], secrets: { [q.uid]: { kohta: q.kohta } } },
+        { kind: 'l-mittari-clue', ...base(), say: `${q.ala}, vai ${q.yla.toLowerCase()}?` },
+        { input: 'text', audience: [q.uid], secrets: { [q.uid]: { kohta: q.kohta } } },
       );
     }
     if (s.stage === 'clue' && (s.vihje || s.aaneen)) {
       s.stage = 'guess';
-      return vaihe('guess', { kind: 'l-mittari-guess', ...base, vihje: s.vihje, aaneen: s.aaneen, say: s.aaneen ? '' : `Vihje: ${s.vihje}.` }, { input: 'number', audience: kaikki.filter((u) => u !== q.uid) });
+      return vaihe('guess', { kind: 'l-mittari-guess', ...base(), vihje: s.vihje, aaneen: s.aaneen, say: s.aaneen ? '' : `Vihje: ${s.vihje}.` }, { input: 'number', audience: kaikki.filter((u) => u !== q.uid) });
     }
     s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-mittari-reveal', ...base, vihje: s.vihje, aaneen: s.aaneen, kohta: q.kohta, arvaukset: s.arvaukset, tulos: s.tulos });
+    return vaihe('reveal', { kind: 'l-mittari-reveal', ...base(), vihje: s.vihje, aaneen: s.aaneen, kohta: q.kohta, arvaukset: s.arvaukset, tulos: s.tulos });
   },
   validateInput(_s, phase, raw) {
     // true = vihje sanotaan ääneen

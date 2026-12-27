@@ -165,6 +165,7 @@ export const fi = {
     hostAway: 'Host on poissa – peli jatkuu, kun host palaa.',
     loading: 'Ladataan…',
     answered: (n: number, m: number) => `${n}/${m} vastannut`,
+    nukkuu: (nimet: string) => `Herättäkää puhelin: ${nimet}`,
     allAnswered: 'Kaikki vastasivat!',
     nobody: 'Ei kukaan',
     vs: 'vs',

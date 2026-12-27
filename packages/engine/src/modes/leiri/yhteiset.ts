@@ -176,6 +176,20 @@ export function samaSana(a: string, b: string): boolean {
 /** Leireihin kuuluvat yhdistetyt laitteet. */
 export const kaikkiLaitteet = (ctx: RoundContext): Uid[] => mukana(ctx).flatMap((t) => laitteet(ctx, t.id));
 
+/**
+ * Kaikki pelissä olevat, myös ne, joiden puhelin nukkuu juuri nyt. Vastaajat ja salaiset kortit annetaan aina näille:
+ * peli ei odota nukkuvaa puhelinta, mutta herätettynä sillä pääsee heti mukaan.
+ */
+export const osallistujat = (ctx: RoundContext): Uid[] => Object.values(ctx.players).filter((p) => p.team).map((p) => p.uid);
+
+/** Vuorossa oleva, tai sijainen, jos hänen puhelimensa ei ole yhteydessä: ensin omasta leiristä, sitten kuka tahansa. */
+export function sijainen(ctx: RoundContext, uid: Uid, team = ctx.players[uid]?.team): Uid {
+  if (ctx.players[uid]?.connected) return uid;
+  const omat = team ? laitteet(ctx, team) : [];
+  const ketka = omat.length ? omat : kaikkiLaitteet(ctx);
+  return ketka.length ? ctx.rng.pick(ketka) : uid;
+}
+
 /** Laitteet leirit lomittain: peräkkäiset vuorot osuvat eri porukoille. */
 export function lomittain(ctx: RoundContext): Uid[] {
   const jonot = mukana(ctx).map((t) => laitteet(ctx, t.id));
@@ -196,7 +210,7 @@ export interface OmaVaihtoehto {
   truth?: boolean;
 }
 export const omatKohdat = (ctx: RoundContext, o: OmaVaihtoehto[]) =>
-  Object.fromEntries(kaikkiLaitteet(ctx).map((u) => [u, { omat: o.filter((x) => x.uids.includes(u)).map((x) => x.id) }]));
+  Object.fromEntries(osallistujat(ctx).map((u) => [u, { omat: o.filter((x) => x.uids.includes(u)).map((x) => x.id) }]));
 export const omaAani = (o: OmaVaihtoehto[], raw: unknown, uid: Uid): Validation => {
   const x = o.find((y) => y.id === raw);
   return !x ? hylkaa('invalid') : x.uids.includes(uid) ? hylkaa('own-lie') : hyvaksy(x.id);

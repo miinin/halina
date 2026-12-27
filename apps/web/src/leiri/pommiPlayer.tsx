@@ -53,8 +53,32 @@ function Laitekuva({ c, m, neuvojat }: { c: LeiriCtx; m: Moduuli; neuvojat: stri
   );
 }
 
+const OTSIKOT: Record<Sivu['laji'], { nimi: string; merkki: string }> = {
+  johdot: { nimi: 'Johtoja', merkki: 'plug' }, kuvat: { nimi: 'Neljä kuvaa', merkki: 'strawberry' }, taulukko: { nimi: 'Valo ja eläin', merkki: 'duck' }, koodi: { nimi: 'Kolme valoa', merkki: 'traffic-lights-red' },
+};
+
+/** Neuvojan ohjeet: ensin kysytään, millainen laite on, ja vain sen ohje aukeaa. Kellon käydessä ei tarvitse vierittää. */
+function Ohjeet({ sivut, kuka }: { sivut: Sivu[]; kuka: string }) {
+  const [auki, setAuki] = useState(0);
+  const [avattu, setAvattu] = useState(sivut.length < 2);
+  return (
+    <>
+      <Kehote>{avattu ? `Kysy, mitä ${kuka} näkee, ja neuvo!` : `Kysy: mitä ${kuka} näkee laitteessa?`}</Kehote>
+      {sivut.length > 1 && (
+        <div role="tablist" aria-label="Ohjeet" className="grid grid-cols-2 gap-2">
+          {sivut.map((s, i) => (
+            <button key={s.laji} type="button" role="tab" aria-selected={avattu && auki === i} onClick={() => { setAuki(i); setAvattu(true); }} className={`flex items-center gap-2 rounded-xl px-3 text-left leading-tight font-extrabold ${avattu ? 'min-h-12' : 'min-h-24 flex-col justify-center text-center text-lg'} ${avattu && auki === i ? 'bg-accent text-muste' : 'bg-white/12'}`}>
+              <Ikoni n={OTSIKOT[s.laji].merkki} className={avattu ? 'h-7 w-7 shrink-0' : 'h-11 w-11'} />{OTSIKOT[s.laji].nimi}
+            </button>
+          ))}
+        </div>
+      )}
+      {avattu && <Ohjesivu s={sivut[auki]} />}
+    </>
+  );
+}
+
 function Ohjesivu({ s }: { s: Sivu }) {
-  const otsikot = { johdot: 'Johdot', kuvat: 'Kuvanapit', taulukko: 'Valo ja eläin', koodi: 'Kolme valoa' };
   const johto = s.laji === 'johdot' && [
     `Jos ${POMMI_VARIT[s.useita].monikko} johtoja on vähintään kaksi, leikkaa niistä alin.`,
     `Muuten, jos ${POMMI_VARIT[s.puuttuu].monikko} ei ole yhtään, leikkaa ylin johto.`,
@@ -63,7 +87,7 @@ function Ohjesivu({ s }: { s: Sivu }) {
   ];
   return (
     <section className="kortti flex flex-col gap-2 p-3">
-      <h3 className="text-lg font-extrabold">{otsikot[s.laji]}</h3>
+      <h3 className="text-lg font-extrabold">{OTSIKOT[s.laji].nimi}</h3>
       {johto && (
         <>
           <ol className="flex flex-col gap-1.5 leading-snug font-semibold">{johto.map((x, i) => <li key={i} className="flex gap-2"><b>{i + 1}.</b><span>{x}</span>{i < 3 && <span className="ml-auto"><Vari i={[s.useita, s.puuttuu, s.alin][i]} /></span>}</li>)}</ol>
@@ -178,7 +202,18 @@ function Yhteinen({ c, pala, lapsi }: { c: LeiriCtx; pala: Pala; lapsi: boolean 
   }
 }
 
+/** Kun puhelin sammuu, sen tiedot puuttuvat: muut saavat silloin arvata, eikä pommi rankaise siitä. */
 export function Pommi({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
+  const nukkuu = c.view.kind === 'l-pommi-purku' ? Object.values(c.players).filter((p) => p.connected === false).map((p) => p.name) : [];
+  return (
+    <>
+      {nukkuu.length > 0 && <p role="status" className="rounded-xl bg-accent px-3 py-2 text-center leading-snug font-bold text-muste">{nukkuu.join(', ')}: puhelin nukkuu. Herättäkää se tai arvatkaa, mitä siinä lukee.</p>}
+      <PommiNakyma c={c} lapsi={lapsi} />
+    </>
+  );
+}
+
+function PommiNakyma({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const { view: v, secret } = c;
   const nimet = (uids: string[]) => uids.map((u) => c.players[u]?.name).join(' ja ');
   if (v.kind === 'l-pommi-valmis')
@@ -195,11 +230,6 @@ export function Pommi({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
     return <Laitekuva c={c} m={secret.moduuli as Moduuli} neuvojat={nimet(ryhma?.jasenet.filter((u) => u !== c.uid) ?? [])} />;
   }
   if (secret?.sivut)
-    return (
-      <>
-        <Kehote>Kysy, mitä {c.players[secret.purkaja as string]?.name} näkee, ja neuvo!</Kehote>
-        {(secret.sivut as Sivu[]).map((s, i) => <Ohjesivu key={i} s={s} />)}
-      </>
-    );
+    return <Ohjeet sivut={secret.sivut as Sivu[]} kuka={c.players[secret.purkaja as string]?.name ?? 'pari'} />;
   return <Iso><Merkki n="shaking-hands" />Teidän laitteenne on purettu!<span className="text-lg font-normal text-white/85">Muut purkavat vielä omiaan.</span></Iso>;
 }
