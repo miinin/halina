@@ -38,8 +38,8 @@ export const Koodikuva = ({ k, className = '' }: { k: Pick<PoydanKortti, 'pic' |
 const NEUTRAALI = '#46535b';
 const MUSTA = '#0a0d10';
 
-/** Kirjain mahtuu korttiin: leveys jaetaan sanan pituudella. */
-const kirjasin = (text: string) => `${Math.min(17, 158 / Math.max(6, ...text.split(/[\s-]/).map((x) => x.length)))}cqw`;
+/** Teksti on aina yhdellä rivillä ja mahtuu korttiin: leveys jaetaan koko tekstin pituudella. */
+const kirjasin = (text: string) => `${Math.min(17, 158 / Math.max(6, text.length))}cqw`;
 
 /** Vihjeen antajan kartta: omat, vastustajan ja musta. Samat värit molemmilla puolilla, tiimin väristä riippumatta. */
 export const OMA_VARI = '#35e07f';
@@ -51,12 +51,12 @@ export const Rasti = ({ ok, className = '' }: { ok: boolean; className?: string 
 type Karttalaji = 'oma' | 'vihu' | 'musta';
 const KARTTAVARI: Record<Karttalaji, string> = { oma: OMA_VARI, vihu: VIHU_VARI, musta: '#050709' };
 const Kulma = ({ laji }: { laji: Karttalaji }) => (
-  <span className="absolute -top-0.5 -left-0.5 grid h-[17px] w-[17px] place-items-center rounded-full" style={{ background: KARTTAVARI[laji], color: laji === 'oma' ? '#06331a' : '#fff', boxShadow: laji === 'musta' ? '0 0 0 1.5px #fff' : undefined }}>
-    {laji === 'musta' ? <Ikoni n="skull-crossed-bones" className="h-3 w-3" /> : <Rasti ok={laji === 'oma'} className="h-3 w-3" />}
+  <span className="absolute top-[3px] left-[3px] grid h-[11px] w-[11px] place-items-center rounded-full" style={{ background: KARTTAVARI[laji], color: laji === 'oma' ? '#06331a' : '#fff' }}>
+    {laji === 'musta' ? <Ikoni n="skull-crossed-bones" className="h-2.5 w-2.5" /> : <Rasti ok={laji === 'oma'} className="h-2 w-2" />}
   </span>
 );
 /**
- * Antajan kortti: sisältö pysyy täysikokoisena ja kirkkaana, ja puoli näkyy vain ohuesta reunasta ja sen hehkusta.
+ * Antajan kortti: sisältö pysyy täysikokoisena ja kirkkaana, ja puoli näkyy vain hiusviivasta ja himmeästä hehkusta. Käyttäjä on pyytänyt kevennystä kahdesti: älä vahvista.
  * Kulman pieni merkki kertoo saman niille, jotka eivät erota vihreää ja punaista.
  * Palauttaa null, kun korttia ei piirretä kartalle.
  */
@@ -66,7 +66,7 @@ function antajanKortti(merkki: Merkki | null, antaja: 'a' | 'b' | undefined, auk
   return (
     <div className="absolute inset-0 [container-type:inline-size]" data-kartta={laji ?? 'ei'}>
       <div className={`absolute inset-0 overflow-hidden ${sade}`} style={{ background: laji === 'musta' ? KARTTAVARI.musta : '#fff6e6', color: laji === 'musta' ? '#fff' : '#182c3b' }}>{sisalto}</div>
-      {laji && <div className={`pointer-events-none absolute inset-0 ${sade}`} style={{ boxShadow: laji === 'musta' ? 'inset 0 0 0 2px rgb(255 255 255 / .55)' : `inset 0 0 0 3px ${KARTTAVARI[laji]}, 0 0 9px 2px ${KARTTAVARI[laji]}` }} />}
+      {laji && <div className={`pointer-events-none absolute inset-0 ${sade}`} style={{ boxShadow: laji === 'musta' ? 'inset 0 0 0 1px rgb(255 255 255 / .35)' : `inset 0 0 0 1.5px ${KARTTAVARI[laji]}, 0 0 6px 0 ${KARTTAVARI[laji]}99` }} />}
       {laji && <Kulma laji={laji} />}
     </div>
   );
@@ -108,8 +108,8 @@ export function KuvaPinta({ k, merkki, varit, antaja, valittu = false }: Paramet
       <div className={`absolute inset-0 grid place-items-center overflow-hidden rounded-[9cqw] ${antaja && k.auki ? 'opacity-25' : ''} ${valittu ? 'outline-4 outline-accent' : ''}`} style={{ background: avattu ? vari : '#fff6e6', color: merkki === 'musta' ? '#fff' : '#14222d', boxShadow: avattu && merkki === 'musta' ? 'inset 0 0 0 3cqw #e5484d' : undefined }}>
         {avattu ? <Kuvio m={merkki} className={`h-[52cqw] w-[52cqw] ${merkki === 'ei' ? 'text-white/70' : ''}`} /> : <Koodikuva k={k} />}
         {/* kierroksen lopussa televisio näyttää avaamattomien puolen reunasta ja kulmasta */}
-        {merkki && !k.auki && <span className="absolute inset-0 rounded-[9cqw]" style={{ boxShadow: `inset 0 0 0 5cqw ${vari}` }} />}
-        {merkki && merkki !== 'ei' && !k.auki && <span className="absolute top-0 left-0 grid h-[26cqw] w-[26cqw] place-items-center rounded-br-[10cqw]" style={{ background: vari }}><Kuvio m={merkki} className={`h-[17cqw] w-[17cqw] ${merkki === 'musta' ? 'text-[#ff6b6b]' : ''}`} /></span>}
+        {merkki && !k.auki && <span className="absolute inset-0 rounded-[9cqw]" style={{ boxShadow: `inset 0 0 0 2cqw ${vari}` }} />}
+        {merkki && merkki !== 'ei' && !k.auki && <span className="absolute top-0 left-0 grid h-[19cqw] w-[19cqw] place-items-center rounded-br-[8cqw]" style={{ background: vari }}><Kuvio m={merkki} className={`h-[11cqw] w-[11cqw] ${merkki === 'musta' ? 'text-[#ff6b6b]' : ''}`} /></span>}
       </div>
     </div>
   );

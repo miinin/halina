@@ -81,16 +81,22 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   await host.goto('/host?speed=0.2');
   const code = (await host.getByTestId('room-code').textContent())!.trim();
 
+  // ensimmäisenä liittynyt on vetäjä: muut liittyvät vasta hänen jälkeensä, jotta vetäjä on aina sama
+  let vetajaMukana = () => {};
+  const vetaja = new Promise<void>((ok) => { vetajaMukana = ok; });
   const laitteet = await Promise.all(
     LAITTEET.map(async ([nimi, lapsi], i) => {
-      // eri kokoisia puhelimia; ensimmäinen on vetäjä, jolla on lisäksi alapalkki
+      // eri kokoisia puhelimia; vetäjällä on lisäksi alapalkki
       const p = await (await browser.newContext({ viewport: [{ width: 390, height: 664 }, { width: 360, height: 600 }, { width: 390, height: 844 }, { width: 375, height: 667 }][i], isMobile: true, hasTouch: true })).newPage();
+      p.setDefaultTimeout(30_000);
       p.on('pageerror', (e) => errors.push(`${nimi}: ${e.message}`));
       await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
       await p.getByLabel('Nimimerkki').fill(nimi);
       if (lapsi) await p.getByLabel(/Lapsi pelaa/).check();
+      if (i) await vetaja;
       await p.getByRole('button', { name: 'Mukaan!' }).click({ timeout: 10_000 });
-      await expect(p.getByText(/Olet mukana!|Olet vetäjä/)).toBeVisible();
+      await expect(p.getByText(i ? 'Olet mukana!' : 'Olet vetäjä')).toBeVisible();
+      if (!i) vetajaMukana();
       return p;
     }),
   );

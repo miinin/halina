@@ -33,8 +33,10 @@ export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
     </span>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
-/** Pelin logo kortin laidassa: yksivärinen pohja pelin omalla sävyllä, jotta tarra erottuu selvästi. Täyttää kehyksensä. */
-export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: `oklch(0.43 0.065 ${SAVY[m]})` }}><PeliKuva m={m} /></span>;
+/** Kortin pohja pelin omalla sävyllä: ylhäältä vaalea, alhaalta tumma. Keskikohta on sen verran tumma, että tarran valkoinen reuna erottuu. */
+const pohja = (savy: number, k = 1) => `linear-gradient(to bottom, oklch(0.64 ${0.078 * k} ${savy}), oklch(0.44 ${0.07 * k} ${savy}) 48%, oklch(0.24 ${0.045 * k} ${savy}))`;
+/** Pelin logo kortin laidassa. Täyttää kehyksensä. */
+export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: pohja(SAVY[m]) }}><PeliKuva m={m} /></span>;
 
 /** Koosteen paikat prosentteina: [vasen, ylä, koko, kallistus] */
 const KOOSTE: Record<number, [number, number, number, number][]> = {
@@ -49,7 +51,7 @@ export const KokoelmaKuva = ({ id, pelit }: { id?: string; pelit: readonly Leiri
   const oma = id && LOGOT[`kokoelma-${id}`];
   const m = [...new Set(pelit)].slice(0, 5);
   return (
-    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={{ background: `oklch(0.38 0.045 ${SAVY[m[0]] ?? 225})` }}>
+    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={{ background: pohja(SAVY[m[0]] ?? 225, 0.75) }}>
       {oma ? <img src={oma} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" /> : (
         <span className="relative block aspect-square w-full max-w-36">
           {m.map((x, i) => {
