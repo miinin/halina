@@ -1,7 +1,8 @@
 """Tiimien pelipaidat: pelit/paidat/<malli>.png -> apps/web/src/leiri/paidat/<tiimin tunnus>.webp.
 
 Käyttö: python apps/web/scripts/paidat.py   (tarvitsee Pillow- ja numpy-kirjastot)
-Mallit: plain (sininen, vaalea kaulus ja hihansuut), sleeves (punainen, valkoiset hihat), dual (punainen ja sininen puolisko).
+Mallit: plain (sininen, vaalea kaulus ja hihansuut), sleeves (punainen, valkoiset hihat), stripes (puna-valkoraidat)
+ja dual (punainen ja sininen puolisko).
 Muut värit tehdään plain-mallista: paidan sininen ja vaaleat somisteet värjätään, varjot ja laskokset säilyvät.
 """
 from pathlib import Path
@@ -16,6 +17,7 @@ KOKO = 256
 PAIDAT = {
     'punainen': ('sleeves', None, None),
     'sininen': ('plain', None, None),
+    'raidalliset': ('stripes', None, None),
     'blaugrana': ('dual', None, None),
     'keltainen': ('plain', (250, 204, 21), (34, 32, 30)),
     'valkoinen': ('plain', (232, 229, 220), (184, 148, 62)),

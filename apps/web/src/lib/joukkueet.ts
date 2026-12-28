@@ -20,6 +20,7 @@ export const VARIT: readonly { id: string; nimi: string; color: string; paita: P
   { id: 'punainen', nimi: 'Punaiset', color: '#ff6259', paita: { runko: '#d8202c', hihat: '#f7f4ee', reunus: '#f7f4ee' } },
   { id: 'sininen', nimi: 'Siniset', color: '#6f9bff', paita: { runko: '#173a8f', reunus: '#ffffff' } },
   { id: 'keltainen', nimi: 'Keltaiset', color: '#ffd23f', paita: { runko: '#fdd200', reunus: '#161616' } },
+  { id: 'raidalliset', nimi: 'Raidalliset', color: '#ff9a86', paita: { runko: '#f7f5ef', raidat: '#d8202c', reunus: '#d8202c' } },
   { id: 'valkoinen', nimi: 'Valkoiset', color: '#ece8dc', paita: { runko: '#f7f5ef', reunus: '#c3a041' } },
   { id: 'vaaleansininen', nimi: 'Vaaleansiniset', color: '#86d3f4', paita: { runko: '#86c9ee', reunus: '#ffffff' } },
   { id: 'pinkki', nimi: 'Pinkit', color: '#ffacd0', paita: { runko: '#f6a5c6', reunus: '#1b1b1f' } },
