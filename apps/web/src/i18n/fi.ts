@@ -217,8 +217,6 @@ export const fi = {
     join: 'Liity peliin',
     host: 'Isännöi peliä',
     hostHint: 'Avaa isolla näytöllä (TV, projektori, jaettu ruutu).',
-    kokeile: 'Kokeile yksin',
-    kokeileHint: 'Yksi näyttö riittää: botit pelaavat muiden puolesta.',
   },
 
   join: {
@@ -268,7 +266,8 @@ export const fi = {
     tiimeina: 'Tiimeinä',
     yksin: 'Jokainen itse',
     tamaKokoelma: 'Tämä kokoelma',
-    takaisin: 'Takaisin',
+    sulje: 'Sulje',
+    suljeKortti: 'Sulje kortti',
     pelitSivu: 'Pelit',
     muokkaaKokoelmaa: 'Muokkaa pelejä',
     omaKokoelma: 'Tee oma kokoelma',

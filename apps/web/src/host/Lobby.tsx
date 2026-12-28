@@ -237,7 +237,7 @@ export function Lobby({
   ) };
 
   return (
-    <div className="mansikka relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
+    <div className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.25} /></div>
       <section className="flex flex-col gap-6 self-start">
         <div className="flex items-center gap-4">

@@ -51,6 +51,32 @@ export const tarvitaanSivulla = (m: LeiriModeId, sivu: Valikko, nyt: Tapa): numb
   sivu === 'kaikki' && tapaValittavissa(m) ? Math.min(pelaajiaVahintaan(m, 'tiimi'), pelaajiaVahintaan(m, 'yksin')) : pelaajiaVahintaan(m, kategorianTapa(sivu, nyt));
 
 /** Koodipelit omaksi ryhmäkseen ensimmäisen paikalle, muut yksitellen. Yksinäinen koodipeli on tavallinen kortti. */
+/**
+ * Perheen kortit samalle riville: jos perhe katkeaisi rivinvaihtoon, sen jälkeisiä kortteja siirretään edelle.
+ * Perheen kortit ovat listassa valmiiksi peräkkäin (perheittain).
+ */
+export function riveille<T>(kortit: readonly T[], perheessa: (k: T) => boolean, sarakkeita: number): T[] {
+  const i = kortit.findIndex(perheessa);
+  const pituus = kortit.filter(perheessa).length;
+  const tilaa = sarakkeita - (i % sarakkeita);
+  const jalkeen = kortit.slice(i + pituus);
+  if (i < 0 || pituus > sarakkeita || pituus <= tilaa || jalkeen.length < tilaa) return [...kortit];
+  return [...kortit.slice(0, i), ...jalkeen.slice(0, tilaa), ...kortit.slice(i, i + pituus), ...jalkeen.slice(tilaa)];
+}
+
+/**
+ * Avattu kortti levittäytyy koko riville siihen kohtaan, jossa se oli: ennen = sitä edeltävät täydet rivit,
+ * jalkeen = loput. Ilman avattua korttia kaikki ovat ennen-listassa.
+ */
+export function avatunYmparilla<T>(kortit: readonly T[], avattu: (k: T) => boolean, perheessa: (k: T) => boolean, sarakkeita: number): { ennen: T[]; jalkeen: T[] } {
+  const rivit = riveille(kortit, perheessa, sarakkeita);
+  const i = rivit.findIndex(avattu);
+  if (i < 0) return { ennen: rivit, jalkeen: [] };
+  const alku = i - (i % sarakkeita);
+  const muut = riveille(rivit.filter((_, j) => j !== i), perheessa, sarakkeita);
+  return { ennen: muut.slice(0, alku), jalkeen: muut.slice(alku) };
+}
+
 export function perheittain(pelit: LeiriModeId[]): LeiriModeId[][] {
   const perhe = pelit.filter((m) => KOODIPELIT.includes(m));
   return pelit.flatMap((m) => (!perhe.includes(m) ? [[m]] : m === perhe[0] ? [perhe] : []));

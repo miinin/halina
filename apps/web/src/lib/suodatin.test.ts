@@ -1,6 +1,6 @@
 import { LEIRIPELIT, onValikossa, pelaajiaVahintaan } from '@halina/engine';
 import { describe, expect, it } from 'vitest';
-import { pelinTapa, perheittain, rajauksia, suodata, TYHJA, TYYLIT } from './suodatin.ts';
+import { avatunYmparilla, pelinTapa, perheittain, rajauksia, riveille, suodata, TYHJA, TYYLIT } from './suodatin.ts';
 
 // Koodikuvat tulee valikkoon vasta, kun kuvia on tarpeeksi
 const VALIKOSSA = LEIRIPELIT.filter(onValikossa);
@@ -51,5 +51,15 @@ describe('pelien haku ja rajaukset', () => {
     expect(pelinTapa('sutkaus', 'kaikki', 'tiimi', 4)).toBe('tiimi');
     expect(pelinTapa('sutkaus', 'tiimi', 'yksin', 3)).toBe('tiimi');
     expect(pelaajiaVahintaan('sutkaus', 'tiimi')).toBe(4);
+  });
+});
+
+describe('koodipelit-perhe ruudukossa', () => {
+  const perhe = (x: string) => x.startsWith('k');
+  const kortit = ['a', 'b', 'c', 'k1', 'k2', 'k3', 'd', 'e', 'f'];
+  it('siirretään kokonaisena seuraavalle riville', () => expect(riveille(kortit, perhe, 4)).toEqual(['a', 'b', 'c', 'd', 'k1', 'k2', 'k3', 'e', 'f']));
+  it('avattu kortti alkaa omalta riviltään ja rivin muut kortit tulevat sen jälkeen', () => {
+    expect(avatunYmparilla(kortit, (x) => x === 'f', perhe, 4)).toEqual({ ennen: ['a', 'b', 'c', 'd', 'k1', 'k2', 'k3', 'e'], jalkeen: [] });
+    expect(avatunYmparilla(kortit, (x) => x === 'k2', perhe, 4)).toEqual({ ennen: ['a', 'b', 'c', 'd'], jalkeen: ['k1', 'k3', 'e', 'f'] });
   });
 });

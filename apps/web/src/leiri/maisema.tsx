@@ -187,7 +187,7 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
         <rect width={W} height="720" fill={sekoitus(t.taivas[0], t.tumma, 0.5)} />
         {/* pehmennetty kuva on vähän ruutua isompi, jotta sumennus ei näy reunoissa */}
         {takana
-          ? <image href={kuva} x={-24} y={-14} width={W + 48} height="748" preserveAspectRatio="xMidYMid slice" style={{ filter: 'blur(3px) saturate(0.9) brightness(0.65)' }} />
+          ? <image href={kuva} x={-24} y={-14} width={W + 48} height="748" preserveAspectRatio="xMidYMid slice" style={{ filter: 'blur(3px) saturate(0.62) brightness(0.62)' }} />
           : <image href={kuva} width={W} height="720" preserveAspectRatio="xMidYMid slice" />}
         {!takana && !lavaste?.sisa && (id === 'leiri' || id === 'samavihje' || t.piirre === 'tulikarpaset') && <Karpaset />}
         {t.piirre === 'sade' && <Sade />}

@@ -11,8 +11,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const errors: string[] = [];
   const p = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
   p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto('/');
-  await p.getByRole('link', { name: 'Kokeile yksin' }).click();
+  await p.goto('/kokeile');
   await expect(p.getByRole('heading', { name: 'Kokeile yksin' })).toBeVisible();
   const pelit = await p.locator('[data-peli]').evaluateAll((xs) => [...new Set(xs.map((x) => x.getAttribute('data-peli')!))]);
   expect(pelit).toHaveLength(PELEJA);

@@ -22,13 +22,9 @@ export const ruudunYli = (p: Page) => p.evaluate(() => {
   return m ? Math.max(0, m.scrollHeight - m.clientHeight - 1) : 0;
 });
 
-/** Pelien luokka valitaan Rajaa-napin takaa. Auki olevalta pelin sivulta palataan ensin listaan. */
+/** Pelien luokka valitaan Rajaa-napin takaa. */
 export async function luokka(p: Page, nimi: string) {
-  const takaisin = p.getByRole('button', { name: '← Takaisin' });
   const rajaa = p.getByRole('button', { name: /^Rajaa/ });
-  // aula voi olla vasta latautumassa: odotetaan, että näkyy joko lista tai pelin sivu
-  await expect(rajaa.or(takaisin)).toBeVisible();
-  if (await takaisin.isVisible()) await takaisin.click();
   if ((await rajaa.getAttribute('aria-expanded')) !== 'true') await rajaa.click();
   await p.getByRole('button', { name: nimi, exact: true }).click();
 }

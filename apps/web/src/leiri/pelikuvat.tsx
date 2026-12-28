@@ -44,10 +44,10 @@ export const savy = (tunnus: string) => {
   const nimi = tunnus.startsWith('koodi') ? 'peitesanat' : tunnus;
   return SAVYT[Math.max(0, JARJESTYS.indexOf(nimi), KOKOELMAT.indexOf(nimi)) % SAVYT.length];
 };
-/** Tarran takana kirkas liukuväri, ylhäältä vaalea. */
-export const kuvapohja = (h: number) => `linear-gradient(180deg, oklch(0.77 0.115 ${h}), oklch(0.55 0.13 ${h}))`;
-/** Kortin tekstiosa samaa sävyä syvänä. Tumma oranssi näyttäisi ruskealta, joten se on poltettua punaa. */
-export const runko = (h: number) => (h === 65 ? 'oklch(0.42 0.11 42)' : `oklch(0.35 0.072 ${h})`);
+/** Tarran takana pehmeä liukuväri, ylhäältä vaalea. */
+export const kuvapohja = (h: number) => (h === 65 ? 'linear-gradient(180deg, oklch(0.7 0.098 58), oklch(0.5 0.105 46))' : `linear-gradient(180deg, oklch(0.68 0.07 ${h}), oklch(0.47 0.072 ${h}))`);
+/** Kortin tekstiosa samaa sävyä syvänä ja hillittynä. Oranssi on muita vahvempi, koska hillittynä se näyttäisi ruskealta. */
+export const runko = (h: number) => (h === 65 ? 'oklch(0.37 0.078 42)' : `oklch(0.32 0.043 ${h})`);
 /** Valikon luokan tarrakuva (scripts/luokkakuvat.py). Kahdella luokalla se on jonkin kokoelman logo. Selaindemossa kuvaa ei ole. */
 export const luokkakuva = (luokka: string): string | undefined => LOGOT[({ yhteistyo: 'kokoelma-yhdessa', kokoelma: 'kokoelma-aarre' } as Record<string, string>)[luokka] ?? `luokka-${luokka}`] || undefined;
 /** Pelin logo kortin laidassa. Täyttää kehyksensä. */

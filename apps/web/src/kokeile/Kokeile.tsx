@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIKUVAT, LEIRIPELIT, LUKEMATTA, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIKUVAT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
@@ -10,9 +10,9 @@ import { Logo } from '../components/Logo.tsx';
 import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
 import { Kokoelma } from '../host/Kokoelma.tsx';
-import { Juliste, JULISTERUUDUKKO, perheenPaikat } from '../host/Juliste.tsx';
+import { Juliste, JULISTERUUDUKKO, useSarakkeet } from '../host/Juliste.tsx';
 import { Haku, Pikatiedot, useSuodatin } from '../host/Suodattimet.tsx';
-import { perheittain, suodata } from '../lib/suodatin.ts';
+import { perheittain, riveille, suodata } from '../lib/suodatin.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from '../host/Asetukset.tsx';
 import { PeliLogo } from '../leiri/pelikuvat.tsx';
 import { useHostSounds } from '../host/sounds.ts';
@@ -61,6 +61,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [asetukset, setAsetukset] = useState(false);
   const [luokka, setLuokka] = useState<Kategoria | 'kaikki'>('kaikki');
   const [rajaus, setRajaus] = useSuodatin();
+  const [ruudukko, sarakkeita] = useSarakkeet();
   useEffect(() => () => peli?.ctrl.dispose(), [peli]);
   useEffect(() => void sisalto().catch(() => {}), []);
 
@@ -94,11 +95,10 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const pelit = suodata(luokka, rajaus, 'tiimi', !onMuut);
   // jokainen peli on listassa kerran; pelitapa tulee valitusta luokasta tai pelin ensimmäisestä luokasta
   const tapaOf = (m: LeiriModeId) => KATEGORIAN_TAPA[luokka === 'kaikki' ? KATEGORIAT.find((k) => KATEGORIAN_PELIT[k].includes(m))! : luokka];
-  const paikkansa = perheenPaikat(perheittain(pelit));
   const nappi = 'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-bold';
   const kortti = (m: LeiriModeId) => (
     <Juliste
-      key={m} id={m} m={m} sarake={paikkansa[m]} merkki={<PeliLogo m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]}
+      key={m} id={m} m={m} merkki={<PeliLogo m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]}
       tiedot={<Pikatiedot tarvitaan={pelaajiaVahintaan(m, tapaOf(m))} kesto={kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }])} lukematta={LUKEMATTA.includes(m)} />}
     >
       {!onValikossa(m) && <b className="px-2 pb-1 text-center text-xs text-accent">{t.kokeile.kuviaPuuttuu(KOODIKUVAT.length, PEITE_KORTTEJA)}</b>}
@@ -109,7 +109,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
     </Juliste>
   );
   return (
-    <main className="mansikka relative isolate min-h-full">
+    <main className="relative isolate min-h-full">
       {/* maisema on koko sivun takana ja pysyy paikallaan, kun pelejä selataan */}
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.08} /></div>
       <section>
@@ -132,7 +132,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           <p className="text-white/85">{luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
         </div>
         <div className="@container">
-          <ul className={JULISTERUUDUKKO}>{perheittain(pelit).flat().map(kortti)}</ul>
+          <ul ref={ruudukko} className={JULISTERUUDUKKO}>{riveille(perheittain(pelit).flat(), (m) => KOODIPELIT.includes(m), sarakkeita).map(kortti)}</ul>
         </div>
         <OmaIlta onStart={(v) => aloita('oma', v.plan, v.tapa)} />
         <p className="varjo mt-8 text-white/85">
