@@ -50,7 +50,7 @@ interface PeiteState {
   n: number;
   i: number;
   stage: 'start' | 'vihje' | 'arvaa' | 'reveal';
-  lauta: { text: string; pic: string; vari: Vari; auki: boolean }[];
+  lauta: { text: string; pic: string; kuva?: string; vari: Vari; auki: boolean }[];
   puolet: Record<PuoliId, string[]>;
   vuoro: PuoliId;
   /** annetut vihjevuorot puolittain ja yhteensä */
@@ -75,10 +75,12 @@ function puolenLaitteet(ctx: RoundContext, ids: string[]): Uid[] {
   return [...uids.filter((u) => !lapsena(ctx, u)), ...uids.filter((u) => lapsena(ctx, u))];
 }
 
-export const peitesanat: GameMode<PeiteState> = {
-  id: 'peitesanat',
+/** Sama peli sanoilla (Koodinimet) ja kuvilla (Koodikuvat). */
+const koodipeli = (kuvina: boolean): GameMode<PeiteState> => ({
+  id: kuvina ? 'koodikuvat' : 'peitesanat',
   minPlayers: 4,
-  leiri: { pool: 'sanat', take: (n) => n * PEITE_KORTTEJA },
+  // kuvia on rajallinen määrä: peli saa ne kaikki ja kierrättää niitä vasta, kun uudet loppuvat
+  leiri: kuvina ? { pool: 'koodikuvat', take: () => 999 } : { pool: 'sanat', take: (n) => n * PEITE_KORTTEJA },
   init: (ctx) => ({
     pool: [...((ctx.questions.items ?? []) as SanaItem[])], n: ctx.count, i: -1, stage: 'start', lauta: [], puolet: { a: [], b: [] }, vuoro: 'a', vuoroja: { a: 0, b: 0 },
     antaja: '', vihje: null, jaljella: 0, viime: null, voittaja: null, loppu: false, sanoja: { a: 0, b: 0 },
@@ -89,9 +91,9 @@ export const peitesanat: GameMode<PeiteState> = {
       return { nimi: luettele(teams.map((t) => t.name)), color: teams[0]?.color ?? '#fff', teams: teams.map((t) => t.id) };
     };
     const base = (auki = false) => ({
-      index: s.i, total: s.n, puolet: { a: puoli('a'), b: puoli('b') }, vuoro: s.vuoro, antaja: s.antaja, viime: s.viime,
+      ...(kuvina ? { kuvina } : {}), index: s.i, total: s.n, puolet: { a: puoli('a'), b: puoli('b') }, vuoro: s.vuoro, antaja: s.antaja, viime: s.viime,
       jaljella: { a: jaljellaOlevat(s, 'a'), b: jaljellaOlevat(s, 'b') },
-      lauta: s.lauta.map((k) => ({ text: k.text, pic: k.pic, auki: k.auki, vari: k.auki || auki ? k.vari : null })),
+      lauta: s.lauta.map((k) => ({ text: k.text, pic: k.pic, ...(k.kuva ? { kuva: k.kuva } : {}), auki: k.auki, vari: k.auki || auki ? k.vari : null })),
     });
     const vihjevaihe = () => {
       const omat = puolenLaitteet(ctx, s.puolet[s.vuoro]);
@@ -130,7 +132,13 @@ export const peitesanat: GameMode<PeiteState> = {
     const varit = ctx.rng.shuffle<Vari>([
       ...Array<Vari>(s.sanoja.a).fill('a'), ...Array<Vari>(s.sanoja.b).fill('b'), 'musta', ...Array<Vari>(PEITE_KORTTEJA - 1 - s.sanoja.a - s.sanoja.b).fill('ei'),
     ]);
-    s.lauta = s.pool.splice(0, PEITE_KORTTEJA).map((x, j) => ({ text: x.text, pic: x.pic, vari: varit[j], auki: false }));
+    const kortit = s.pool.splice(0, PEITE_KORTTEJA);
+    if (kuvina) {
+      s.pool.push(...kortit);
+      (ctx.stats.kortit ??= []).push(...kortit.map((x) => x.id));
+    }
+    // samat kuvat voivat tulla uudelleen: paikat arvotaan aina
+    s.lauta = (kuvina ? ctx.rng.shuffle(kortit) : kortit).map((x, j) => ({ text: x.text, pic: x.pic, ...(x.kuva ? { kuva: x.kuva } : {}), vari: varit[j], auki: false }));
     return vihjevaihe();
   },
   validateInput(s, phase, raw) {
@@ -142,7 +150,7 @@ export const peitesanat: GameMode<PeiteState> = {
       const t = siisti(v.s, 30);
       if (!t.ok) return t;
       const vihje = muotoile(t.value as string);
-      return s.lauta.some((k) => !k.auki && samaSana(k.text, vihje)) ? hylkaa('used') : hyvaksy({ s: vihje, n: v.n });
+      return !kuvina && s.lauta.some((k) => !k.auki && samaSana(k.text, vihje)) ? hylkaa('used') : hyvaksy({ s: vihje, n: v.n });
     }
     if (phase.input !== 'choice') return hylkaa('no-input');
     if (raw === 'ohi') return hyvaksy(raw);
@@ -191,7 +199,9 @@ export const peitesanat: GameMode<PeiteState> = {
     const omat = kiinni.filter((k) => k.vari === s.vuoro);
     return String((ctx.rng.next() < 0.65 && omat.length ? omat[0] : ctx.rng.pick(kiinni)).i);
   }),
-};
+});
+export const peitesanat = koodipeli(false);
+export const koodikuvat = koodipeli(true);
 
 // ---------- Ykkösvihje ----------
 

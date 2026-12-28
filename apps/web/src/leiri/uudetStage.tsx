@@ -9,7 +9,7 @@ import { Piirros } from './piirto.tsx';
 import { Pommi } from './pommiStage.tsx';
 import { PorukkaTv } from './porukka.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
-import { Kuvio, TvPoyta } from './koodinimet.tsx';
+import { Koodikuva, Kuvio, TvPoyta, type PoydanKortti } from './koodinimet.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 
@@ -316,9 +316,9 @@ function Peite({ c }: { c: C }) {
         <h2 className="text-[4.6cqh] leading-tight font-extrabold break-words">{v.puolet[p].nimi}</h2>
         <div className="flex items-center gap-[2cqh]" style={vuorossa || voitti ? undefined : { color: varit[p] }}>
           <Kuvio m={p} className="h-[11cqh] w-[11cqh]" />
-          <span className="font-display text-[16cqh] leading-none font-extrabold" aria-label={`Sanoja jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
+          <span className="font-display text-[16cqh] leading-none font-extrabold" aria-label={`${v.kuvina ? 'Kuvia' : 'Sanoja'} jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
         </div>
-        <span className="-mt-[1.6cqh] text-[3.4cqh] font-bold">sanaa jäljellä</span>
+        <span className="-mt-[1.6cqh] text-[3.4cqh] font-bold">{v.kuvina ? 'kuvaa' : 'sanaa'} jäljellä</span>
         <div className="flex w-full flex-1 flex-col items-center justify-center gap-[1.6cqh]">
           {voitti && <span className="font-display text-[8cqh] leading-tight font-extrabold">Voitto!</span>}
           {vuorossa && v.kind === 'l-peite-vihje' && <span className="text-[4.6cqh] leading-tight font-bold"><b className="block text-[6cqh] font-extrabold">{c.g.players[v.antaja]?.name}</b>keksii vihjettä</span>}
@@ -334,18 +334,21 @@ function Peite({ c }: { c: C }) {
     );
   };
   const viime = v.viime as { text: string; vari: string; puoli: string } | null;
+  // Koodikuvissa viimeksi avattu kortti näytetään pienenä kuvana, koska avattu kortti pöydällä on jo pelkkä väri
+  const viimeKuva = v.kuvina && viime ? (v.lauta as PoydanKortti[]).find((k) => k.text === viime.text) : undefined;
+  const avattu = viimeKuva ? <span className="mr-[1cqh] inline-block h-[6cqh] w-[6cqh] overflow-hidden rounded-lg bg-paperi align-middle"><Koodikuva k={viimeKuva} /></span> : viime ? <>{viime.text}: </> : null;
   return (
     <div className="relative min-h-[24rem] w-full flex-1">
       <div className="absolute inset-0 flex flex-col gap-[1.6cqh] [container-type:size]">
         <p className="varjo h-[5cqh] text-center text-[4cqh] leading-none font-extrabold">
           {reveal
-            ? v.voittaja ? <>{v.puolet[v.voittaja].nimi} voittivat{viime?.vari === 'musta' && <>: musta kortti {viime.text}</>}</> : 'Tasapeli!'
-            : viime ? <>{viime.text}: {viime.vari === viime.puoli ? 'oikein!' : viime.vari === 'ei' ? 'ei kummankaan sana, vuoro vaihtui' : 'toisen puolen sana, vuoro vaihtui'}</>
+            ? v.voittaja ? <>{v.puolet[v.voittaja].nimi} voittivat{viime?.vari === 'musta' && (viimeKuva ? <>: musta kortti {avattu}</> : <>: musta kortti {viime.text}</>)}</> : 'Tasapeli!'
+            : viime ? <>{avattu}{viime.vari === viime.puoli ? 'oikein!' : viime.vari === 'ei' ? `ei kummankaan ${v.kuvina ? 'kuva' : 'sana'}, vuoro vaihtui` : `toisen puolen ${v.kuvina ? 'kuva' : 'sana'}, vuoro vaihtui`}</>
               : v.kind === 'l-peite-vihje' ? 'Yksi sana ja luku: kuinka moneen korttiin se sopii?' : 'Valitkaa kortti puhelimesta'}
         </p>
         <div className="flex min-h-0 flex-1 items-center justify-center gap-[2.4cqh]">
           {laita('a')}
-          <TvPoyta lauta={v.lauta} varit={varit} reveal={reveal} viime={viime?.text} />
+          <TvPoyta kuvina={v.kuvina} lauta={v.lauta} varit={varit} reveal={reveal} viime={viime?.text} />
           {laita('b')}
         </div>
       </div>
@@ -354,14 +357,18 @@ function Peite({ c }: { c: C }) {
 }
 
 /** Musta kortti: huone pimenee hetkeksi, ja kortti kääntyy keskelle ruutua. */
-export function MustaKortti({ text, pic }: { text: string; pic?: string }) {
+export function MustaKortti({ text, pic, kuva }: { text: string; pic?: string; /** Koodikuvat: kuvakortti sanan tilalla */ kuva?: PoydanKortti }) {
   const ohi = useAskelet(1, 0, 1700);
   if (ohi) return null;
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="absolute inset-0 z-30 grid place-items-center bg-black/90 [perspective:1200px]">
       <motion.div initial={{ rotateY: 180, scale: 0.4 }} animate={{ rotateY: 0, scale: 1 }} transition={{ duration: 0.6, ease: 'easeOut' }} className="flex flex-col items-center gap-4 rounded-3xl border-4 border-white/70 bg-[#0c1216] px-14 py-9 text-white shadow-[0_0_120px_rgb(255_60_40/.55)]">
-        {pic && <Ikoni n={pic} className="h-32 w-32 @3xl:h-48 @3xl:w-48" />}
-        <span className="text-4xl font-extrabold @3xl:text-7xl">{text}</span>
+        {kuva ? <span className="block h-56 w-56 overflow-hidden rounded-3xl bg-paperi @3xl:h-80 @3xl:w-80"><Koodikuva k={kuva} /></span> : (
+          <>
+            {pic && <Ikoni n={pic} className="h-32 w-32 @3xl:h-48 @3xl:w-48" />}
+            <span className="text-4xl font-extrabold @3xl:text-7xl">{text}</span>
+          </>
+        )}
         <span className="text-xl font-bold text-accent2 @3xl:text-3xl">Musta kortti!</span>
       </motion.div>
     </motion.div>

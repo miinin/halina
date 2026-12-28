@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { expectedResponders, LUKKO, nukkuvat, kokoelmaOf, onLeiripeli, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
+import type { PoydanKortti } from '../leiri/koodinimet.tsx';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
@@ -107,7 +108,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
             <Icon.pause /> {t.common.paused}
           </div>
         )}
-        {view.kind === 'l-peite-reveal' && view.viime?.vari === 'musta' && <MustaKortti key={step} text={view.viime.text} pic={(view.lauta as { text: string; pic: string }[]).find((k) => k.text === view.viime.text)?.pic} />}
+        {view.kind === 'l-peite-reveal' && view.viime?.vari === 'musta' && <MustaKortti key={step} text={view.viime.text} {...((k?: PoydanKortti) => ({ pic: k?.pic, kuva: view.kuvina ? k : undefined }))((view.lauta as PoydanKortti[]).find((k) => k.text === view.viime.text))} />}
           {/* vanhan ruudun poistumista ei odoteta: nopeasti vaihtuvat vaiheet voisivat jättää sen näkyviin */}
           <motion.section key={taysi ? `taysi-${view.index}` : ruutu} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
             <View {...ctx} />

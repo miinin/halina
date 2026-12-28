@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, LEIRIPELIT, LUKEMATTA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIKUVAT, LEIRIPELIT, LUKEMATTA, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
@@ -89,7 +89,8 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   };
   if (peli) return <Peli key={peli.id} ctrl={peli.ctrl} onExit={lopeta} />;
 
-  const pelit = suodata(luokka, rajaus);
+  // Kokeile-sivulla näkyy myös peli, jonka kuvia vielä tehdään; selaindemossa kuvia ei ole lainkaan
+  const pelit = suodata(luokka, rajaus, 'tiimi', !onMuut);
   // jokainen peli on listassa kerran; pelitapa tulee valitusta luokasta tai pelin ensimmäisestä luokasta
   const tapaOf = (m: LeiriModeId) => KATEGORIAN_TAPA[luokka === 'kaikki' ? KATEGORIAT.find((k) => KATEGORIAN_PELIT[k].includes(m))! : luokka];
   return (
@@ -112,7 +113,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
       </section>
       <div className="mx-auto max-w-[110rem] px-4 py-6 md:px-8">
         <div className="lasi @container mb-5 flex flex-col gap-3 p-3 md:p-5">
-          <Luokat valikot={VALIKOT.filter((x) => x !== 'kokoelma')} sivu={luokka} aseta={(x) => setLuokka(x as Kategoria | 'kaikki')} maara={(x) => suodata(x as Kategoria | 'kaikki', rajaus).length} />
+          <Luokat valikot={VALIKOT.filter((x) => x !== 'kokoelma')} sivu={luokka} aseta={(x) => setLuokka(x as Kategoria | 'kaikki')} maara={(x) => suodata(x as Kategoria | 'kaikki', rajaus, 'tiimi', !onMuut).length} />
           <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} />
           <p className="text-white/85">{luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
         </div>
@@ -123,7 +124,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
               <div className="relative isolate flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden p-4 sm:px-5">
                 <PeliTausta m={m} />
                 <h2 className="font-sans text-xl leading-tight font-bold">{t.modes[m].name}</h2>
-                <p className="flex-1 text-[0.95rem] leading-snug text-white/80">{t.kuvaukset[m]}</p>
+                <p className="flex-1 text-[0.95rem] leading-snug text-white/80">{t.kuvaukset[m]}{!onValikossa(m) && <b className="block text-accent">{t.kokeile.kuviaPuuttuu(KOODIKUVAT.length, PEITE_KORTTEJA)}</b>}</p>
                 <Pikatiedot tarvitaan={pelaajiaVahintaan(m, tapaOf(m))} kesto={kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }])} lukematta={LUKEMATTA.includes(m)} />
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" data-peli={m} aria-label={`${t.kokeile.pelaaPeli}: ${t.modes[m].name}`} onClick={() => yksi(m, tapaOf(m))} className="flex min-h-11 items-center gap-2 rounded-xl bg-paperi px-4 font-bold text-muste hover:brightness-95"><Icon.play /> {t.kokeile.pelaaPeli}</button>

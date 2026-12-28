@@ -5,7 +5,7 @@ import { Haamu, Kaytava } from '../leiri/kummitus.tsx';
 import { Ikoni, Kartta, Nasta } from '../leiri/osat.tsx';
 import { PaikkaKuva } from '../leiri/paikat.tsx';
 import { Saunamittari } from '../leiri/saunamittari.tsx';
-import { KorttiPinta } from '../leiri/koodinimet.tsx';
+import { koodikuva, Koodikuva, KorttiPinta, KuvaPinta } from '../leiri/koodinimet.tsx';
 import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
 import { Kuva, omaKuva } from '../leiri/kuvat.tsx';
 import { Esiin, Hahmo, Huone, Kirjoitus, Kupla, Laatta, Lahikuva, Lista, Nuolioikealle, Pelaaja, Puhelin, Rivi, Ruutu, Sormi, Tulos, Tv, TvTeksti, VAKI, Vertaa, type PelaajaTiedot } from './osat.tsx';
@@ -68,6 +68,21 @@ const Lauta = ({ auki = [], kaikki = false }: { auki?: string[]; kaikki?: boolea
     })}
   </div>
 );
+
+/** Koodikuvat: sama lauta neliökortteina ilman sanoja. */
+const Kuvalauta = ({ auki = [], kaikki = false, leveys = '88%' }: { auki?: string[]; kaikki?: boolean; leveys?: string }) => (
+  <div className="mx-auto grid grid-cols-4 gap-[.4em]" style={{ width: leveys }}>
+    {LAUTA.map(([text, pic, v]) => {
+      const nakyy = kaikki || auki.includes(text);
+      return (
+        <motion.span key={text} animate={{ rotateY: nakyy && !kaikki ? [90, 0] : 0 }} className="relative aspect-square">
+          <KuvaPinta k={{ text, pic, vari: v, auki: nakyy && !kaikki }} merkki={nakyy ? v : null} varit={{ a: VARI.keltainen, b: VARI.turkoosi }} antaja={kaikki ? 'a' : undefined} />
+        </motion.span>
+      );
+    })}
+  </div>
+);
+const Kuvakortti = ({ pic, kuva, koko = 'h-52 w-52' }: { pic: string; kuva?: string; koko?: string }) => <span className={`block overflow-hidden rounded-3xl bg-paperi shadow-xl ${koko}`}><Koodikuva k={{ pic, kuva }} /></span>;
 
 /** Rikkinäisen puhelimen piirrokset: karhu pyörän selässä, ja sen tulkinta. */
 const Piirros = ({ osuus = 1 }: { osuus?: number }) => (
@@ -249,6 +264,16 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
     s(T, 'Hän sanoo yhden sanan ja luvun. Luku kertoo, moneenko korttiin vihje sopii.', (k) => <Rivi vali="gap-12"><div className="text-[27px]"><Pelaaja h="aino" vari={VARI.keltainen} {...(k < 0.4 ? { ajattelee: 'Lumi ja Hiihto…' } : { sanoo: 'Talvi, kaksi!' })} /></div>{k > 0.4 && <><Sana vari={VARI.keltainen}>Lumi</Sana><Sana vari={VARI.keltainen}>Hiihto</Sana></>}</Rivi>),
     s(T, 'Muu puoli neuvottelee ja avaa kortteja puhelimesta. Omasta sanasta saa jatkaa, väärästä vuoro vaihtuu.', (k) => <Huone mode="peitesanat" tv={<Lauta auki={[...(k > 0.3 ? ['Lumi'] : []), ...(k > 0.55 ? ['Hiihto'] : []), ...(k > 0.8 ? ['Silta'] : [])]} />} vaki={[{ h: 'onni', vari: VARI.keltainen, sanoo: k < 0.3 ? 'Lumi on talvea!' : k > 0.55 && k < 0.8 ? 'Jatketaan!' : undefined }, { h: 'ritva', vari: VARI.keltainen, sanoo: k > 0.3 && k < 0.55 ? 'Sitten Hiihto.' : k > 0.82 ? 'Voi ei, vuoro vaihtuu.' : undefined }]} />),
     s(V, 'Varokaa mustaa korttia: sen avannut puoli häviää heti. Vihjeessä ei saa sanoa pöydällä olevaa sanaa.', (k) => <Rivi vali="gap-14"><Sana vari="#0c1216"><span className="flex items-center gap-3 text-white"><Ikoni n="skull-crossed-bones" className="h-16 w-16" />Kirves</span></Sana>{k > 0.5 && <div className="flex items-center gap-4 text-[24px]"><Pelaaja h="mikko" ilme="huoli" vari={VARI.turkoosi} sanoo="Lumi, yksi!" /><Esiin className="grid h-24 w-24 place-items-center rounded-full bg-[#ff8f7a] text-muste"><Tulos ok={false} className="h-14 w-14" /></Esiin></div>}</Rivi>),
+    s(P, 'Voittaneen puolen jokainen pelaaja saa 100 pistettä.', (k) => <Rivi vali="gap-6">{(['aino', 'onni', 'ritva'] as const).map((h) => <div key={h} className="text-[24px]"><Pelaaja h={h} vari={VARI.keltainen} ilme="ilo" kasi={k > 0.3} pisteet={k > 0.3 ? 100 : null} /></div>)}</Rivi>),
+  ],
+
+  koodikuvat: [
+    s(I, 'Kaksi puolta etsii omia kuviaan samalta pöydältä. Kaikki kuvansa ensin löytänyt puoli voittaa.', () => <Rivi vali="gap-10"><Hahmo h="aino" vari={VARI.keltainen} className="h-44" /><Tv mode="koodikuvat" className="h-[24rem] w-[34rem] text-[17px]"><Kuvalauta /></Tv><Hahmo h="mikko" vari={VARI.turkoosi} className="h-56" /></Rivi>),
+    s(N, 'Vain vihjeen antaja näkee puhelimestaan, mitkä kuvat ovat omia. Televisiossa kaikki kortit ovat samanvärisiä.', () => <Rivi vali="gap-10"><Tv mode="koodikuvat" className="h-[21rem] w-[30rem] text-[15px]"><Kuvalauta /></Tv><div className="flex flex-col items-center gap-3"><div className="w-[24rem] rounded-3xl border-8 border-accent bg-[#0b171f] p-3 text-[12.5px]"><Kuvalauta kaikki /></div><span className="text-2xl font-extrabold">Vihjeen antajan puhelin</span><span className="flex gap-5 text-lg font-bold"><span style={{ color: VARI.keltainen }}>omat</span><span style={{ color: VARI.turkoosi }}>toisen puolen</span><span>musta: varo!</span></span></div></Rivi>),
+    s(T, 'Hän sanoo yhden sanan ja luvun. Luku kertoo, moneenko korttiin vihje sopii.', (k) => <Rivi vali="gap-12"><div className="text-[27px]"><Pelaaja h="aino" vari={VARI.keltainen} {...(k < 0.4 ? { ajattelee: 'Lumiukko ja hiihtäjä…' } : { sanoo: 'Talvi, kaksi!' })} /></div>{k > 0.4 && <><Kuvakortti pic="snowman" /><Kuvakortti pic="skier" /></>}</Rivi>),
+    s(T, 'Kuvissa on monta asiaa yhtä aikaa. Vihje voi osua mihin tahansa niistä.', (k) => <Rivi vali="gap-14"><Kuvakortti pic="turtle" kuva={koodikuva('1') ? '1' : undefined} koko="h-80 w-80" /><div className="flex gap-8 text-[25px]"><Pelaaja h="onni" vari={VARI.keltainen} sanoo={k > 0.3 ? 'Hidas!' : undefined} /><Pelaaja h="ritva" vari={VARI.keltainen} sanoo={k > 0.6 ? 'Vai eläin?' : undefined} /></div></Rivi>),
+    s(T, 'Muu puoli neuvottelee ja avaa kortteja puhelimesta. Omasta kuvasta saa jatkaa, väärästä vuoro vaihtuu.', (k) => <Huone mode="koodikuvat" tv={<Kuvalauta leveys="74%" auki={[...(k > 0.3 ? ['Lumi'] : []), ...(k > 0.55 ? ['Hiihto'] : []), ...(k > 0.8 ? ['Silta'] : [])]} />} vaki={[{ h: 'onni', vari: VARI.keltainen, sanoo: k < 0.3 ? 'Lumiukko on talvea!' : k > 0.55 && k < 0.8 ? 'Jatketaan!' : undefined }, { h: 'ritva', vari: VARI.keltainen, sanoo: k > 0.3 && k < 0.55 ? 'Sitten hiihtäjä.' : k > 0.82 ? 'Voi ei, vuoro vaihtuu.' : undefined }]} />),
+    s(V, 'Varokaa mustaa korttia: sen avannut puoli häviää heti.', () => <Rivi vali="gap-14"><span className="relative block h-64 w-64"><KuvaPinta k={{ text: '', pic: 'wood-axe', vari: 'musta', auki: false }} merkki="musta" varit={{ a: VARI.keltainen, b: VARI.turkoosi }} /></span><div className="text-[25px]"><Pelaaja h="mikko" ilme="huoli" vari={VARI.turkoosi} sanoo="Hups…" /></div></Rivi>),
     s(P, 'Voittaneen puolen jokainen pelaaja saa 100 pistettä.', (k) => <Rivi vali="gap-6">{(['aino', 'onni', 'ritva'] as const).map((h) => <div key={h} className="text-[24px]"><Pelaaja h={h} vari={VARI.keltainen} ilme="ilo" kasi={k > 0.3} pisteet={k > 0.3 ? 100 : null} /></div>)}</Rivi>),
   ],
 

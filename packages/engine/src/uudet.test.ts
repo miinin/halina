@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
-  rematch,
+  rematch, naytetyt,
   advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, LEIRIPELIT, onLeiriton, onYhteispeli, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, YHTA_AIKAA_MS, muistot, teko, ihmissusiRoolit, kolmeArvatut, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA, samaSana, susia, validateInput,
   type GameState, type Level, type RoundContext,
 } from './index.ts';
@@ -238,6 +238,34 @@ describe('Koodinimet', () => {
     const lasten = tila(g).puolet.a.includes('lapset') ? 'a' : 'b';
     expect(tila(g).vuoro).toBe(lasten);
     expect(tila(g).sanoja[lasten]).toBeLessThan(tila(g).sanoja[lasten === 'a' ? 'b' : 'a']);
+  });
+});
+
+describe('Koodikuvat', () => {
+  const kuvat = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `kk-${i}`, text: `Kuva ${i}`, pic: 'photo-camera', kuva: String(i) }));
+  const alku = (n: number, count = 1, nahdyt: string[] = []) => createGame({ seed: 3, plan: [{ mode: 'koodikuvat', count }], pack: { ...pack, leiri: { ...pack.leiri!, koodikuvat: kuvat(n) } }, players: pelaajat(), nahdyt });
+  const idt = (g: GameState) => (nakyma(g).lauta as { kuva: string }[]).map((k) => k.kuva);
+  it('pöydällä on 20 eri kuvaa, ja puolet näkee vain vihjeen antaja', () => {
+    const g = asti(alku(30), 'l-peite-vihje');
+    expect(new Set(idt(g)).size).toBe(20);
+    expect(nakyma(g).kuvina).toBe(true);
+    expect(nakyma(g).lauta.every((k: any) => k.vari === null)).toBe(true);
+    expect(Object.keys(g.phase!.secrets!)).toEqual([tila(g).antaja]);
+  });
+  it('kuvan nimi ei rajoita vihjettä', () => {
+    const g = asti(alku(20), 'l-peite-vihje');
+    expect(validateInput(g, tila(g).antaja, { s: 'kuva', n: 1 }).ok).toBe(true);
+  });
+  it('kahdellekymmenelle kuvalle riittää monta kierrosta, ja uudet kuvat tulevat ensin', () => {
+    expect(loppuun(alku(20, 3)).g.stage).toBe('podium');
+    const { g } = loppuun(alku(50, 2));
+    expect(new Set(naytetyt(g)).size).toBe(40);
+    const seuraava = asti(alku(50, 1, naytetyt(g)), 'l-peite-vihje');
+    expect(idt(seuraava).filter((x) => !naytetyt(g).includes(`kk-${x}`))).toHaveLength(10);
+  });
+  it('kuvat puuttuvat vielä: paketissa on silti täysi pöytä', () => {
+    expect(pack.leiri!.koodikuvat.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(pack.leiri!.koodikuvat.map((x) => x.id)).size).toBe(pack.leiri!.koodikuvat.length);
   });
 });
 
@@ -707,7 +735,7 @@ it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paits
 
 it('yhden hengen leirit: uudet pelit toimivat kahdella ja kolmella laitteella', () => {
   for (const l of [[1, 1, 0], [1, 1, 1], [3, 0, 1]]) {
-    for (const mode of ['vakooja', 'porukka', 'potypuhe', 'puhelin', 'peitesanat', 'samavihje', 'pommi', 'aalto', 'kolme', 'saanto'] as const) {
+    for (const mode of ['vakooja', 'porukka', 'potypuhe', 'puhelin', 'peitesanat', 'koodikuvat', 'samavihje', 'pommi', 'aalto', 'kolme', 'saanto'] as const) {
       for (let seed = 1; seed < 5; seed++) expect(loppuun(createGame({ seed, plan: [{ mode, count: 2 }], pack, players: pelaajat(l) })).g.stage, `${mode} ${l}`).toBe('podium');
     }
   }

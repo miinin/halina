@@ -320,11 +320,12 @@ function Peite({ c }: { c: LeiriCtx }) {
   const omaPuoli = (['a', 'b'] as const).find((p) => v.puolet[p].teams.includes(c.me.team ?? ''));
   const vuorossa = omaPuoli === v.vuoro;
   const varit = { a: v.puolet.a.color as string, b: v.puolet.b.color as string };
+  const kuvina = !!v.kuvina;
   // sama tieto kuin television laidoissa: puolen väri, kuvio ja jäljellä olevat sanat, vuorossa oleva täytettynä
   const tilanne = (
     <div className="-mx-2 grid grid-cols-2 gap-1.5">
       {(['a', 'b'] as const).map((p) => (
-        <div key={p} aria-label={`${v.puolet[p].nimi}: sanoja jäljellä ${v.jaljella[p]}`} className={`flex min-h-10 items-center gap-1.5 rounded-xl border-3 px-2 py-0.5 ${v.vuoro === p ? 'text-muste' : 'text-white'}`} style={{ borderColor: varit[p], background: v.vuoro === p ? varit[p] : 'transparent' }}>
+        <div key={p} aria-label={`${v.puolet[p].nimi}: ${kuvina ? 'kuvia' : 'sanoja'} jäljellä ${v.jaljella[p]}`} className={`flex min-h-10 items-center gap-1.5 rounded-xl border-3 px-2 py-0.5 ${v.vuoro === p ? 'text-muste' : 'text-white'}`} style={{ borderColor: varit[p], background: v.vuoro === p ? varit[p] : 'transparent' }}>
           <Kuvio m={p} className="h-5 w-5" style={v.vuoro === p ? undefined : { color: varit[p] }} />
           <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{v.puolet[p].nimi}</span>
           <span className="text-xl font-black">{v.jaljella[p]}</span>
@@ -332,18 +333,18 @@ function Peite({ c }: { c: LeiriCtx }) {
       ))}
     </div>
   );
-  const seuraa = (otsikko: ReactNode, ohje: string) => <>{tilanne}<Kehote>{otsikko}</Kehote><Vihje>{ohje}</Vihje><PuhelinPoyta lauta={lauta} varit={varit} /></>;
+  const seuraa = (otsikko: ReactNode, ohje: string) => <>{tilanne}<Kehote>{otsikko}</Kehote><Vihje>{ohje}</Vihje><PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} /></>;
   if (v.kind === 'l-peite-vihje') {
-    if (!c.minun) return seuraa(<>{c.players[v.antaja]?.name} keksii vihjettä</>, vuorossa ? 'Te arvaatte kohta. Tutkikaa sanoja valmiiksi.' : 'Toinen puoli on vuorossa.');
+    if (!c.minun) return seuraa(<>{c.players[v.antaja]?.name} keksii vihjettä</>, vuorossa ? `Te arvaatte kohta. Tutkikaa ${kuvina ? 'kuvia' : 'sanoja'} valmiiksi.` : 'Toinen puoli on vuorossa.');
     const merkit = (secret?.varit ?? null) as (string | null)[] | null;
     const muu = v.vuoro === 'a' ? 'b' : 'a';
     return (
       <>
         {tilanne}
         <p className="flex items-center justify-center gap-2 text-center text-lg leading-tight font-extrabold">
-          Omat sanasi: <span className="inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-muste ring-3 ring-white" style={{ background: varit[v.vuoro as 'a' | 'b'] }}><Kuvio m={v.vuoro} className="h-5 w-5" /> {v.jaljella[v.vuoro]} kpl</span>
+          {kuvina ? 'Omat kuvasi' : 'Omat sanasi'}: <span className="inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-muste ring-3 ring-white" style={{ background: varit[v.vuoro as 'a' | 'b'] }}><Kuvio m={v.vuoro} className="h-5 w-5" /> {v.jaljella[v.vuoro]} kpl</span>
         </p>
-        {merkit && <PuhelinPoyta lauta={lauta} varit={varit} merkit={merkit} antaja={v.vuoro} />}
+        {merkit && <PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} merkit={merkit} antaja={v.vuoro} />}
         <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-white/85">
           <span>Älä osu näihin:</span>
           <span className="flex items-center gap-1"><Kuvio m={muu} className="h-4 w-4" style={{ color: varit[muu] }} />toisten</span>
@@ -352,7 +353,7 @@ function Peite({ c }: { c: LeiriCtx }) {
         <div className="flex items-center gap-1.5">
           <input value={teksti} onChange={(e) => setTeksti(e.target.value.slice(0, 30))} placeholder="Yksi sana" aria-label="Vihje" autoComplete="off" disabled={!c.canAnswer} className="h-13 min-w-0 flex-1 rounded-xl bg-paperi px-3 text-xl font-bold text-muste shadow-xl" />
           <Nappi disabled={n <= 1} onClick={() => setN(n - 1)} aria-label="Vähemmän" className="!min-h-11 w-11 !px-0">−</Nappi>
-          <output className="w-9 text-center text-2xl leading-none font-black">{n}<span className="block text-xs font-bold text-white/80">{n === 1 ? 'sana' : 'sanaa'}</span></output>
+          <output className="w-9 text-center text-2xl leading-none font-black">{n}<span className="block text-xs font-bold text-white/80">{kuvina ? (n === 1 ? 'kuva' : 'kuvaa') : n === 1 ? 'sana' : 'sanaa'}</span></output>
           <Nappi disabled={n >= 9} onClick={() => setN(n + 1)} aria-label="Enemmän" className="!min-h-11 w-11 !px-0">+</Nappi>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -371,7 +372,7 @@ function Peite({ c }: { c: LeiriCtx }) {
       {tilanne}
       <Kehote>{v.vihje.s || 'Vihje sanotaan ääneen'}: {v.vihje.n}</Kehote>
       <Vihje>{v.yksin ? 'Näytä, mihin muut osoittavat televisiosta. Älä neuvo itse.' : 'Sopikaa yhdessä. Eniten ääniä saanut kortti avataan.'}</Vihje>
-      <PuhelinPoyta lauta={lauta} varit={varit} valittu={c.sent as string | undefined} valitse={(i) => c.send(String(i))} lukossa={!c.canAnswer} />
+      <PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} valittu={c.sent as string | undefined} valitse={(i) => c.send(String(i))} lukossa={!c.canAnswer} />
       <Nappi disabled={!c.canAnswer} valittu={c.sent === 'ohi'} onClick={() => c.send('ohi')}>Lopeta vuoro</Nappi>
     </>
   );

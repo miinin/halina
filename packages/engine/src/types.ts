@@ -16,6 +16,7 @@ export type LeiriModeId =
   | 'potypuhe'
   | 'puhelin'
   | 'peitesanat'
+  | 'koodikuvat'
   | 'samavihje'
   | 'ihmissusi'
   | 'pommi'
@@ -144,6 +145,8 @@ export interface HuijariItem extends Teemallinen {
 export interface SanaItem extends Teemallinen {
   text: string;
   pic: string;
+  /** Koodikuvat: kuvan tunnus. Jos se puuttuu, kuvaa ei ole vielä tehty. */
+  kuva?: string;
 }
 /** Kaksoisagentti: paikka. Valokuva haetaan tunnuksella, `pic` on varakuva. */
 export interface PaikkaItem extends Teemallinen {
@@ -184,6 +187,7 @@ export interface PorukkaItem extends Teemallinen {
 
 export interface LeiriContent {
   sanat: SanaItem[];
+  koodikuvat: SanaItem[];
   paikat: PaikkaItem[];
   poty: PotyItem[];
   saannot: SaantoItem[];

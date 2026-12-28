@@ -5,6 +5,7 @@ import { LAHIKUVAT } from './lahikuvat.ts';
 import * as M from './oma.ts';
 import * as P from './porukka.ts';
 import * as U from './uudet.ts';
+import { KOODIKUVAT, PEITE_KORTTEJA } from '@halina/engine';
 import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, PaikkaItem, PorukkaItem, PotyItem, SaantoItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
 
 /**
@@ -210,8 +211,16 @@ const SANAT: SanaItem[] = eriSanat([
 const aikuisille = <T extends object>(xs: T[]): (T & { teema: 'aikuiset' })[] => xs.map((x) => ({ ...x, teema: 'aikuiset' as const }));
 const AIKUISET = pelirivit(A, 'ai');
 
+/** Koodikuvat. Jos kuvia on alle yhden pöydän verran, loput ovat tyhjiä kortteja: peliä voi jo kokeilla. */
+const koodikuva = (n: string, kuva?: string): SanaItem => ({ id: `kk-${n}`, text: `Kuva ${n}`, pic: 'photo-camera', ...(kuva ? { kuva } : {}) });
+const KUVAKORTIT: SanaItem[] = [
+  ...KOODIKUVAT.map((x) => koodikuva(x, x)),
+  ...Array.from({ length: Math.max(0, PEITE_KORTTEJA - KOODIKUVAT.length) }, (_, i) => koodikuva(`puuttuu-${i + 1}`)),
+];
+
 export const leiriPerus: LeiriContent = {
   sanat: SANAT,
+  koodikuvat: KUVAKORTIT,
   paikat: PAIKAT,
   poty: [...potyt('q', U.POTY_RIVIT), ...aikuisille(potyt('aiq', A.POTY_RIVIT)), ...omaPaketti(potyt('miq', U.POTY_OMA))],
   saannot: [...saannot('o', U.SAANNOT_RIVIT), ...aikuisille(saannot('aio', A.SAANNOT_RIVIT)), ...omaPaketti(saannot('mio', U.SAANNOT_OMA))],

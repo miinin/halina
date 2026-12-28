@@ -9,7 +9,7 @@ export { sutkaus, huijari } from './luovat.ts';
 export { potypuhe, liianLahella } from './valheet.ts';
 export { puhelin, PUHELIN_MAX, type Linkki } from './puhelin.ts';
 export { KERTOJA, KIERTO, vakooja, ihmissusi, ihmissusiRoolit, susia, ROOLIN_RAJA, PAIKKOJA, PAIKKOJA_VAHINTAAN, type Rooli } from './salaiset.ts';
-export { paljastaa, aaltoParit, peitesanat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, kolmeArvatut, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
+export { paljastaa, aaltoParit, peitesanat, koodikuvat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, kolmeArvatut, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
 export { saanto, SAANTO_ARVAUKSIA, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA } from './saanto.ts';
 export { porukka, porukanPisteet, teeVisa, kierroksia, PORUKKA_TEKSTI, type Visakohta } from './porukka.ts';
 export { pommi, pommiRyhmat, POMMI_KUVAT, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, YHTA_AIKAA_MS, ratkaisu, type Moduuli, type Pala, type Sivu, type YhteinenLaji } from './pommi.ts';

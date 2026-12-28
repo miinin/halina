@@ -3,11 +3,13 @@
  * piirretyn maiseman. Selaindemossa kuvat ovat tyhjiä, jolloin piirros näkyy.
  */
 const tiedostot = import.meta.glob('./taustat/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-export const taustakuva = (nimi: string): string | undefined => tiedostot[`./taustat/${nimi}.webp`] || undefined;
+/** Koodikuvat pelataan samassa paikassa kuin Koodinimet, kunnes sillä on oma tausta. */
+const VARALLA: Record<string, string> = { koodikuvat: 'peitesanat' };
+export const taustakuva = (nimi: string): string | undefined => tiedostot[`./taustat/${nimi}.webp`] || (VARALLA[nimi] ? taustakuva(VARALLA[nimi]) : undefined);
 
 const pienet = import.meta.glob('./taustat/pieni/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 /** Sama kohtaus pienenä pelikorttia varten. */
-export const korttitausta = (nimi: string): string | undefined => pienet[`./taustat/pieni/${nimi}.webp`] || undefined;
+export const korttitausta = (nimi: string): string | undefined => pienet[`./taustat/pieni/${nimi}.webp`] || (VARALLA[nimi] ? korttitausta(VARALLA[nimi]) : undefined);
 
 let ladattu = false;
 /** Hakee taustat yksi kerrallaan valmiiksi, kun aulassa odotetaan: peli alkaa ilman välähdystä. */

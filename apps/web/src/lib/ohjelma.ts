@@ -1,4 +1,4 @@
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onYhteispeli, pelaajiaVahintaan, rajaaKierrokset, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onValikossa, onYhteispeli, pelaajiaVahintaan, rajaaKierrokset, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
 import type { Valikko } from './shared.ts';
 
 /** Verkon yli tullut ohjelma: vain tunnetut pelit ja järkevät määrät. Null, jos ohjelmaa ei voi lukea. */
@@ -51,7 +51,7 @@ export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0,
     const alku = Math.abs(siemen) % pelit.length;
     // siemen vaihtaa aloituskohtaa, jotta samat kolme eivät ole aina ensimmäisinä
     return [...pelit.slice(alku), ...pelit.slice(0, alku)]
-      .filter((m) => m !== viimeksi && pelaajiaVahintaan(m, kategorianTapa(k, tapa)) <= pelaajia)
+      .filter((m) => onValikossa(m) && m !== viimeksi && pelaajiaVahintaan(m, kategorianTapa(k, tapa)) <= pelaajia)
       .sort((a, b) => pelatut.lastIndexOf(a) - pelatut.lastIndexOf(b));
   };
   // yhteistyöpelejä on vähän: jos ne loppuvat kesken, täydennetään yksinpeleillä

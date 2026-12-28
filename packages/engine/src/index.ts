@@ -1,5 +1,6 @@
 export * from './types.ts';
 export * from './util.ts';
+export * from './koodikuvat.ts';
 export * from './game.ts';
 export * from './profanity.ts';
 export * from './plans.ts';
