@@ -157,7 +157,7 @@ const Sade = () => (
 /** Ihmissuden päivä: sama kylä aamun valossa. */
 const PAIVA: Teema = { ...TEEMAT.ihmissusi, taivas: ['#3f7fa6', '#93c4d4', '#ffe2b0'], valo: '#fff6d8', x: 960, y: 210, tumma: '#1d3a3a', piirre: 'linnut' };
 
-export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false, voitto = false }: { /** lopputulokset: ilotulitus järvellä */ voitto?: boolean; id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
+export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false, voitto = false, takana = false }: { /** lopputulokset: ilotulitus järvellä */ voitto?: boolean; /** kuvan päällä on paljon sisältöä: kuva pehmenee, tummuu ja haalistuu, jotta se ei vie huomiota */ takana?: boolean; id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
   const t = paiva ? PAIVA : TEEMAT[id];
   const lavaste = NAYTTAMOT[id as LeiriModeId];
   const kuva = (voitto && taustakuva('voitto')) || (paiva && taustakuva(`${id}-paiva`)) || taustakuva(id === 'leiri' ? 'mansikkaniemi' : id);
@@ -185,8 +185,11 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
       </defs>
       {kuva ? (<>
         <rect width={W} height="720" fill={sekoitus(t.taivas[0], t.tumma, 0.5)} />
-        <image href={kuva} width={W} height="720" preserveAspectRatio="xMidYMid slice" />
-        {!lavaste?.sisa && (id === 'leiri' || id === 'samavihje' || t.piirre === 'tulikarpaset') && <Karpaset />}
+        {/* pehmennetty kuva on vähän ruutua isompi, jotta sumennus ei näy reunoissa */}
+        {takana
+          ? <image href={kuva} x={-24} y={-14} width={W + 48} height="748" preserveAspectRatio="xMidYMid slice" style={{ filter: 'blur(3px) saturate(0.62) brightness(0.62)' }} />
+          : <image href={kuva} width={W} height="720" preserveAspectRatio="xMidYMid slice" />}
+        {!takana && !lavaste?.sisa && (id === 'leiri' || id === 'samavihje' || t.piirre === 'tulikarpaset') && <Karpaset />}
         {t.piirre === 'sade' && <Sade />}
       </>) : lavaste?.sisa ? lavaste.piirra(t) : (<>
       <rect width={W} height="720" fill={`url(#${g}-t)`} />

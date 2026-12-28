@@ -111,7 +111,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   return (
     <main className="relative isolate min-h-full">
       {/* maisema on koko sivun takana ja pysyy paikallaan, kun pelejä selataan */}
-      <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.08} /></div>
+      <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.08} /></div>
       <section>
         <div className="mx-auto flex max-w-[110rem] flex-col gap-4 px-4 pt-8 pb-4 md:px-8 md:pt-12">
           {onMuut ? null : (
@@ -261,7 +261,7 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
   return (
     // koko näkymä mahtuu ikkunaan: televisio ja puhelin pienenevät tilan mukaan
     <div className="relative isolate mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden px-2 py-3 md:px-4">
-      <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.5} /></div>
+      <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.5} /></div>
       <div className="flex items-center gap-3 max-lg:gap-2">
         <Button variant="ghost" onClick={onExit} className="shrink-0 max-lg:!px-3">← {t.kokeile.kaikki}</Button>
         <div className="hidden flex-1 flex-wrap justify-center gap-1.5 lg:flex" role="tablist" aria-label={t.kokeile.laite}>
