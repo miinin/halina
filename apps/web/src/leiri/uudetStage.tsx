@@ -9,7 +9,7 @@ import { Piirros } from './piirto.tsx';
 import { Pommi } from './pommiStage.tsx';
 import { PorukkaTv } from './porukka.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
-import { Koodikuva, Kuvio, TvPoyta, type PoydanKortti } from './koodinimet.tsx';
+import { Koodikuva, KORTTIPOHJA, Kuvio, Laita, TvPoyta, type PoydanKortti } from './koodinimet.tsx';
 import { PariTv } from './koodipari.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
@@ -313,31 +313,31 @@ function Peite({ c }: { c: C }) {
     const vuorossa = !reveal && v.vuoro === p;
     const voitti = reveal && v.voittaja === p;
     return (
-      <section aria-label={v.puolet[p].nimi} className={`flex min-w-0 flex-1 flex-col items-center gap-[2.4cqh] self-stretch rounded-3xl px-[2cqh] py-[3cqh] text-center ${vuorossa || voitti ? 'text-muste shadow-2xl' : 'border-4 bg-black/45'}`} style={vuorossa || voitti ? { background: varit[p] } : { borderColor: varit[p] }}>
+      <Laita nimi={v.puolet[p].nimi} vari={varit[p]} nyt={vuorossa || voitti}>
         <h2 className="text-[4.6cqh] leading-tight font-extrabold break-words">{v.puolet[p].nimi}{!reveal && <span className="mt-[.6cqh] block text-[3cqh] leading-tight font-semibold">Vihjeet: {c.g.players[v.antajat[p]]?.name}</span>}</h2>
-        <div className="flex items-center gap-[2cqh]" style={vuorossa || voitti ? undefined : { color: varit[p] }}>
-          <Kuvio m={p} className="h-[11cqh] w-[11cqh]" />
-          <span className="font-display text-[16cqh] leading-none font-extrabold" aria-label={`${v.kuvina ? 'Kuvia' : 'Sanoja'} jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
+        <div className="flex items-center gap-[1.6cqh]" style={{ color: varit[p] }}>
+          <Kuvio m={p} className="h-[6cqh] w-[6cqh]" />
+          <span className="font-display text-[11cqh] leading-none font-extrabold" aria-label={`${v.kuvina ? 'Kuvia' : 'Sanoja'} jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
         </div>
-        <span className="-mt-[1.6cqh] text-[3.4cqh] font-bold">{v.kuvina ? 'kuvaa' : 'sanaa'} jäljellä</span>
+        <span className="-mt-[1.8cqh] text-[3cqh] font-semibold text-white/70">{v.kuvina ? 'kuvaa' : 'sanaa'} jäljellä</span>
         <div className="flex w-full flex-1 flex-col items-center justify-center gap-[1.6cqh]">
           {voitti && <span className="font-display text-[8cqh] leading-tight font-extrabold">Voitto!</span>}
           {vuorossa && v.kind === 'l-peite-vihje' && <span className="text-[4.6cqh] leading-tight font-bold"><b className="block text-[6cqh] font-extrabold">{c.g.players[v.antaja]?.name}</b>keksii vihjettä</span>}
           {vuorossa && v.kind === 'l-peite-arvaa' && (
             <>
               <span className="text-[3.6cqh] font-bold">Vihje</span>
-              <span className="w-full rounded-2xl bg-muste px-[1cqh] py-[2cqh] text-white [container-type:inline-size]"><b className="block leading-tight font-extrabold break-words" style={{ fontSize: `min(8cqh, ${150 / Math.max(5, ...(v.vihje.s || 'Kuunnelkaa').split(/[\s-]/).map((x: string) => x.length))}cqw)` }}>{v.vihje.s || 'Kuunnelkaa'}</b><b className="block font-display text-[10cqh] leading-none font-extrabold">{v.vihje.n}</b></span>
+              <span className="w-full rounded-2xl bg-white/8 px-[1cqh] py-[2cqh] [container-type:inline-size]"><b className="block leading-tight font-extrabold break-words" style={{ fontSize: `min(8cqh, ${150 / Math.max(5, ...(v.vihje.s || 'Kuunnelkaa').split(/[\s-]/).map((x: string) => x.length))}cqw)` }}>{v.vihje.s || 'Kuunnelkaa'}</b><b className="block font-display text-[10cqh] leading-none font-extrabold">{v.vihje.n}</b></span>
               <span className="text-[3.6cqh] leading-tight font-bold">Arvauksia jäljellä {v.arvauksia}</span>
             </>
           )}
         </div>
-      </section>
+      </Laita>
     );
   };
   const viime = v.viime as { text: string; vari: string; puoli: string } | null;
   // Koodikuvissa viimeksi avattu kortti näytetään pienenä kuvana, koska avattu kortti pöydällä on jo pelkkä väri
   const viimeKuva = v.kuvina && viime ? (v.lauta as PoydanKortti[]).find((k) => k.text === viime.text) : undefined;
-  const avattu = viimeKuva ? <span className="mr-[1cqh] inline-block h-[6cqh] w-[6cqh] overflow-hidden rounded-lg bg-paperi align-middle"><Koodikuva k={viimeKuva} /></span> : viime ? <>{viime.text}: </> : null;
+  const avattu = viimeKuva ? <span className="mr-[1cqh] inline-block h-[6cqh] w-[6cqh] overflow-hidden rounded-lg align-middle" style={{ background: KORTTIPOHJA }}><Koodikuva k={viimeKuva} /></span> : viime ? <>{viime.text}: </> : null;
   return (
     <div className="relative min-h-[24rem] w-full flex-1">
       <div className="absolute inset-0 flex flex-col gap-[1.6cqh] [container-type:size]">
@@ -364,7 +364,7 @@ export function MustaKortti({ text, pic, kuva }: { text: string; pic?: string; /
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="absolute inset-0 z-30 grid place-items-center bg-black/90 [perspective:1200px]">
       <motion.div initial={{ rotateY: 180, scale: 0.4 }} animate={{ rotateY: 0, scale: 1 }} transition={{ duration: 0.6, ease: 'easeOut' }} className="flex flex-col items-center gap-4 rounded-3xl border-4 border-white/70 bg-[#0c1216] px-14 py-9 text-white shadow-[0_0_120px_rgb(255_60_40/.55)]">
-        {kuva ? <span className="block h-56 w-56 overflow-hidden rounded-3xl bg-paperi @3xl:h-80 @3xl:w-80"><Koodikuva k={kuva} /></span> : (
+        {kuva ? <span className="block h-56 w-56 overflow-hidden rounded-3xl @3xl:h-80 @3xl:w-80" style={{ background: KORTTIPOHJA }}><Koodikuva k={kuva} /></span> : (
           <>
             {pic && <Ikoni n={pic} className="h-32 w-32 @3xl:h-48 @3xl:w-48" />}
             <span className="text-4xl font-extrabold @3xl:text-7xl">{text}</span>

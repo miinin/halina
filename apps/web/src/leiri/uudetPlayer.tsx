@@ -320,12 +320,12 @@ function Peite({ c }: { c: LeiriCtx }) {
   const vuorossa = omaPuoli === v.vuoro;
   const varit = { a: v.puolet.a.color as string, b: v.puolet.b.color as string };
   const kuvina = !!v.kuvina;
-  // sama tieto kuin television laidoissa: puolen väri, kuvio ja jäljellä olevat sanat, vuorossa oleva täytettynä
+  // sama tieto kuin television laidoissa: puolen väri, kuvio ja jäljellä olevat sanat, vuorossa oleva vaaleampana ja yläviivalla
   const tilanne = (
     <div className="-mx-2 grid grid-cols-2 gap-1.5">
       {(['a', 'b'] as const).map((p) => (
-        <div key={p} aria-label={`${v.puolet[p].nimi}: ${kuvina ? 'kuvia' : 'sanoja'} jäljellä ${v.jaljella[p]}`} className={`flex min-h-10 items-center gap-1.5 rounded-xl border-3 px-2 py-0.5 ${v.vuoro === p ? 'text-muste' : 'text-white'}`} style={{ borderColor: varit[p], background: v.vuoro === p ? varit[p] : 'transparent' }}>
-          <Kuvio m={p} className="h-5 w-5" style={v.vuoro === p ? undefined : { color: varit[p] }} />
+        <div key={p} aria-label={`${v.puolet[p].nimi}: ${kuvina ? 'kuvia' : 'sanoja'} jäljellä ${v.jaljella[p]}`} className={`flex min-h-10 items-center gap-1.5 rounded-xl border-t-3 px-2 py-0.5 text-white ${v.vuoro === p ? 'bg-white/14' : 'bg-black/30 opacity-70'}`} style={{ borderColor: varit[p] }}>
+          <Kuvio m={p} className="h-5 w-5" style={{ color: varit[p] }} />
           <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{v.puolet[p].nimi}</span>
           <span className="text-xl font-black">{v.jaljella[p]}</span>
         </div>

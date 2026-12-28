@@ -3,7 +3,7 @@ import type { PariKortti, PariLaji } from '@halina/engine';
 import { Ikoni, Nappi } from './osat.tsx';
 import { Otsikko, Ohje, type C } from './palikat.tsx';
 import { Iso, Kehote, Merkki, type LeiriCtx } from './puhelinosat.tsx';
-import { Koodikuva, koodikuva, KorttiPinta, KuvaPinta, Kuvio, OMA_VARI, Poyta, Rasti, VihjeKentta } from './koodinimet.tsx';
+import { Koodikuva, koodikuva, himmea, KORTTIPOHJA, KorttiPinta, KuvaPinta, Kuvio, Laita, OMA_VARI, Poyta, Rasti, VihjeKentta } from './koodinimet.tsx';
 
 /**
  * Koodipari: Koodinimet yhteispelinä. Puolet erottuvat kuviosta, väristä ja nimestä: pallot ja timantit.
@@ -21,7 +21,7 @@ export function PariPinta({ k, kuvina, laji, oma, valittu = false }: { k: PariKo
   if (k.loydetty)
     return (
       <div className="absolute inset-0 [container-type:inline-size]">
-        <div className={`absolute inset-0 grid place-items-center overflow-hidden ${kuvina ? 'rounded-[9cqw]' : 'rounded-[8cqw]'}`} style={{ background: LOYTYI, color: '#06331a' }}>
+        <div className={`absolute inset-0 grid place-items-center overflow-hidden ${kuvina ? 'rounded-[9cqw]' : 'rounded-[8cqw]'}`} style={{ background: himmea(LOYTYI), color: '#06291a' }}>
           {kuvina && <span className="absolute inset-0 opacity-25"><Koodikuva k={k} /></span>}
           <span className="relative flex flex-col items-center gap-[1cqw] leading-none font-extrabold">
             <Rasti ok className={kuvina ? 'h-[52cqw] w-[52cqw]' : 'h-[32cqw] w-[32cqw]'} />
@@ -98,8 +98,8 @@ export function PariTv({ c }: { c: C }) {
     const { nimi: puoli, vari } = PARI_PUOLET[p];
     const vihjeet = (v.vihjeet[p] as { s: string; n: number }[]);
     return (
-      <section aria-label={puoli} className={`flex min-w-0 flex-1 flex-col items-center gap-[1.8cqh] self-stretch rounded-3xl px-[1.6cqh] py-[2.6cqh] text-center ${nyt ? 'text-muste shadow-2xl' : 'border-4 bg-black/45'}`} style={nyt ? { background: vari } : { borderColor: vari }}>
-        <h2 className="flex items-center gap-[1.4cqh] text-[5cqh] leading-none font-extrabold" style={nyt ? undefined : { color: vari }}><Kuvio m={p} className="h-[6cqh] w-[6cqh]" />{puoli}</h2>
+      <Laita nimi={puoli} vari={vari} nyt={nyt}>
+        <h2 className="flex items-center gap-[1.4cqh] text-[4.6cqh] leading-none font-extrabold"><span style={{ color: vari }}><Kuvio m={p} className="h-[5.4cqh] w-[5.4cqh]" /></span>{puoli}</h2>
         <p className="text-[3.1cqh] leading-tight font-semibold text-balance">{(v.puolet[p] as string[]).map(nimi).join(', ')}</p>
         <div className="flex w-full flex-1 flex-col items-center justify-center gap-[1.4cqh]">
           {nyt && !arvaa && <span className="text-[4.4cqh] leading-tight font-bold"><b className="block text-[5.6cqh] font-extrabold break-words">{nimi(v.antajat[p])}</b>lähettää vihjeen</span>}
@@ -108,19 +108,19 @@ export function PariTv({ c }: { c: C }) {
             : (
               <>
                 <span className="text-[3.8cqh] leading-none font-bold">Arvatkaa</span>
-                <span className="w-full rounded-2xl bg-muste px-[1cqh] py-[1.8cqh] text-white [container-type:inline-size]"><b className="block leading-tight font-extrabold break-words" style={{ fontSize: `min(8cqh, ${150 / Math.max(5, ...(v.vihje.s || 'Kuunnelkaa').split(/[\s-]/).map((x: string) => x.length))}cqw)` }}>{v.vihje.s || 'Kuunnelkaa'}</b><b className="block font-display text-[9cqh] leading-none font-extrabold">{v.vihje.n}</b></span>
+                <span className="w-full rounded-2xl bg-white/8 px-[1cqh] py-[1.8cqh] [container-type:inline-size]"><b className="block leading-tight font-extrabold break-words" style={{ fontSize: `min(8cqh, ${150 / Math.max(5, ...(v.vihje.s || 'Kuunnelkaa').split(/[\s-]/).map((x: string) => x.length))}cqw)` }}>{v.vihje.s || 'Kuunnelkaa'}</b><b className="block font-display text-[9cqh] leading-none font-extrabold">{v.vihje.n}</b></span>
               </>
             ))}
-          {v.valmis[p] && !reveal && <span className="text-[3.8cqh] leading-tight font-extrabold" style={nyt ? undefined : { color: LOYTYI }}>Tämän puolen kortit on löydetty</span>}
+          {v.valmis[p] && !reveal && <span className="text-[3.8cqh] leading-tight font-extrabold" style={{ color: LOYTYI }}>Tämän puolen kortit on löydetty</span>}
         </div>
         {/* aiemmat vihjeet jäävät näkyviin: niitä tarvitaan myöhemmillä vuoroilla ja lopussa */}
         {!reveal && vihjeet.length > 0 && <p className="text-[3cqh] leading-snug font-semibold"><span className="block opacity-75">Annetut vihjeet</span>{vihjeet.map((x, i) => <span key={i} className="mx-[.8cqh] inline-block font-extrabold">{x.s} {x.n}</span>)}</p>}
-      </section>
+      </Laita>
     );
   };
   const viime = v.viime as { text: string; laji: PariLaji } | null;
   const viimeKuva = kuvina && viime ? lauta.find((k) => k.text === viime.text) : undefined;
-  const avattu = viimeKuva ? <span className="mr-[1cqh] inline-block h-[5.6cqh] w-[5.6cqh] overflow-hidden rounded-lg bg-paperi align-middle"><Koodikuva k={viimeKuva} /></span> : viime ? <>{viime.text}: </> : null;
+  const avattu = viimeKuva ? <span className="mr-[1cqh] inline-block h-[5.6cqh] w-[5.6cqh] overflow-hidden rounded-lg align-middle" style={{ background: KORTTIPOHJA }}><Koodikuva k={viimeKuva} /></span> : viime ? <>{viime.text}: </> : null;
   return (
     <div className="relative min-h-[24rem] w-full flex-1">
       <div className="absolute inset-0 flex flex-col gap-[1.6cqh] [container-type:size]">
@@ -157,8 +157,8 @@ export function PariPuhelin({ c }: { c: LeiriCtx }) {
           {([['sanat', 'Sanat'], ['kuvat', 'Kuvat']] as const).map(([id, nimi]) => (
             <Nappi key={id} disabled={!c.canAnswer} valittu={c.sent === id} onClick={() => c.send(id)} className="min-h-44 flex-col !gap-3">
               {id === 'kuvat' && koodikuva('12')
-                ? <span className="h-24 w-24 overflow-hidden rounded-xl bg-paperi"><Koodikuva k={{ pic: 'photo-camera', kuva: '12' }} /></span>
-                : <span className="grid h-24 w-28 place-items-center rounded-xl bg-paperi text-2xl font-black text-muste">{id === 'sanat' ? 'Vene' : <Ikoni n="photo-camera" className="h-16 w-16" />}</span>}
+                ? <span className="h-24 w-24 overflow-hidden rounded-xl" style={{ background: KORTTIPOHJA }}><Koodikuva k={{ pic: 'photo-camera', kuva: '12' }} /></span>
+                : <span className="grid h-24 w-28 place-items-center rounded-xl text-2xl font-black text-muste" style={{ background: KORTTIPOHJA }}>{id === 'sanat' ? 'Vene' : <Ikoni n="photo-camera" className="h-16 w-16" />}</span>}
               {nimi}
             </Nappi>
           ))}

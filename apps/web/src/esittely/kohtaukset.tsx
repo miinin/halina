@@ -6,7 +6,7 @@ import { Ikoni, Kartta, Nasta } from '../leiri/osat.tsx';
 import { PaikkaKuva } from '../leiri/paikat.tsx';
 import { Saunamittari } from '../leiri/saunamittari.tsx';
 import { PariPinta } from '../leiri/koodipari.tsx';
-import { OMA_VARI, Koodikuva, KorttiPinta, KuvaPinta } from '../leiri/koodinimet.tsx';
+import { OMA_VARI, Koodikuva, KORTTIPOHJA, KorttiPinta, KuvaPinta } from '../leiri/koodinimet.tsx';
 import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
 import { Kuva, omaKuva } from '../leiri/kuvat.tsx';
 import { Esiin, Hahmo, Huone, Kirjoitus, Kupla, Laatta, Lahikuva, Lista, Nuolioikealle, Pelaaja, Puhelin, Raketit, Rivi, Ruutu, Sormi, Tulos, Tv, TvTeksti, VAKI, Vertaa, type PelaajaTiedot } from './osat.tsx';
@@ -103,7 +103,7 @@ const Parilauta = ({ loydetty = [], ohi = [], kartta }: { loydetty?: string[]; o
   </div>
 );
 const Parikartta = ({ kartta, nimi }: { kartta: 'a' | 'b'; nimi: string }) => <div className="flex flex-col items-center gap-3"><div className="w-[27rem] rounded-3xl border-8 bg-[#0b171f] p-3 text-[12.5px] font-extrabold" style={{ borderColor: kartta === 'a' ? VARI.keltainen : VARI.turkoosi }}><Parilauta kartta={kartta} /></div><span className="text-2xl font-extrabold">{nimi}</span></div>;
-const Kuvakortti = ({ kuva, koko = 'h-52 w-52' }: { kuva: string; koko?: string }) => <span className={`block overflow-hidden rounded-3xl bg-paperi shadow-xl ${koko}`}><Koodikuva k={{ pic: 'photo-camera', kuva }} /></span>;
+const Kuvakortti = ({ kuva, koko = 'h-52 w-52' }: { kuva: string; koko?: string }) => <span className={`block overflow-hidden rounded-3xl shadow-xl ${koko}`} style={{ background: KORTTIPOHJA }}><Koodikuva k={{ pic: 'photo-camera', kuva }} /></span>;
 
 /** Rikkinäisen puhelimen piirrokset: karhu pyörän selässä, ja sen tulkinta. */
 const Piirros = ({ osuus = 1 }: { osuus?: number }) => (
@@ -112,7 +112,7 @@ const Piirros = ({ osuus = 1 }: { osuus?: number }) => (
   </svg>
 );
 
-const Sana = ({ children, vari }: { children: ReactNode; vari?: string }) => <Esiin><span className="grid min-w-48 place-items-center rounded-2xl px-6 py-4 font-display text-4xl font-extrabold text-muste shadow-xl" style={{ background: vari ?? '#fff6e6' }}>{children}</span></Esiin>;
+const Sana = ({ children, vari }: { children: ReactNode; vari?: string }) => <Esiin><span className="grid min-w-48 place-items-center rounded-2xl px-6 py-4 font-display text-4xl font-extrabold text-muste shadow-xl" style={{ background: vari ?? KORTTIPOHJA }}>{children}</span></Esiin>;
 
 const paikka = (id: string, nimi: string, pic: string) => ({ id: `paikka-${id}`, nimi, pic });
 const ZOO = paikka('elaintarha', 'Eläintarha', 'elephant');
