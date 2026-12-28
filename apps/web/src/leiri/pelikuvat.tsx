@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { LeiriModeId } from '@halina/engine';
 import { Ikoni } from './osat.tsx';
 import { TEEMAT } from './maisema.tsx';
@@ -24,4 +25,12 @@ export const Tunnus = ({ n, savy, vahva = true }: { n: string; savy: number; vah
 );
 
 export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
-  LOGOT[m] ? <img src={LOGOT[m]} alt="" draggable={false} className="h-full w-full object-cover" /> : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
+  LOGOT[m] ? (
+    <span aria-hidden className="grid h-full w-full place-items-center p-[7%]" style={{ background: `linear-gradient(150deg, oklch(0.47 0.062 ${SAVY[m]}), oklch(0.34 0.05 ${SAVY[m]}))` }}>
+      <img src={LOGOT[m]} alt="" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" />
+    </span>
+  ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
+
+/** Pelin merkki ilman pohjaa (pelin alku televisiossa ja puhelimessa): oma logo tai siluetti. */
+export const PeliMerkki = ({ m, className = '', style }: { m: LeiriModeId; className?: string; style?: CSSProperties }) =>
+  LOGOT[m] ? <img src={LOGOT[m]} alt="" draggable={false} className={`object-contain ${className}`} /> : <Ikoni n={TEEMAT[m].merkki} className={className} style={style} />;

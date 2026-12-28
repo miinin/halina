@@ -1,0 +1,32 @@
+"""Pelien logot: pelit/<pelin nimi>.png -> apps/web/src/leiri/logot/<tunnus>.webp
+
+Tiedoston nimi on pelin nimi ilman välejä ja ääkkösiä (vakoojamokissa.png) tai suoraan pelin tunnus (vakooja.png).
+Läpinäkyvät reunat rajataan pois. Aja uudelleen aina, kun kansioon tulee uusi kuva: python apps/web/scripts/logot.py
+"""
+import re, sys, unicodedata
+from pathlib import Path
+from PIL import Image
+
+J = Path(__file__).resolve().parents[3]
+siisti = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode())
+fi = (J / 'apps/web/src/i18n/fi.ts').read_text(encoding='utf8')
+pelit = {k: v for k, v in re.findall(r"^    (\w+): \{ name: '([^']+)', rule:", fi, re.M)}
+nimet = {siisti(v): k for k, v in pelit.items()} | {k: k for k in pelit}
+nimet |= {'entieda1': 'samavihje', 'entieda2': 'sutkaus'}  # taulu ja numero 1: yksi vihjesana; hanskat: kaksi vastausta vastakkain
+ulos = J / 'apps/web/src/leiri/logot'
+for f in sorted((J / 'pelit').glob('*.*')):
+    m = nimet.get(siisti(f.stem))
+    if not m:
+        print('TUNTEMATON', f.name); continue
+    kohde = ulos / f'{m}.webp'
+    if kohde.exists() and kohde.stat().st_mtime > f.stat().st_mtime:
+        continue
+    try:
+        i = Image.open(f).convert('RGBA'); i.load()
+    except Exception as e:
+        print('KESKEN', f.name, e); continue
+    b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
+    if b: i = i.crop(b)
+    i = i.convert('RGBa'); i.thumbnail((440, 440), Image.LANCZOS); i.convert('RGBA').save(kohde, quality=88, method=6)
+    print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
+print('siluetti vielä:', ', '.join(v for k, v in pelit.items() if not (ulos / f'{k}.webp').exists() and f"  {k}: [[" in fi))

@@ -15,3 +15,4 @@ dist-demo/
 
 # alkuperäinen logo (8 Mt); sovellus käyttää tiedostoa apps/web/src/assets/logo.webp
 /logo.png
+/pelit/
