@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ruudunYli } from './apu.ts';
 
 /**
  * Host ja neljä laitetta pelaavat kaikki pelit läpi: tiimeinä (Kymmenottelu) ja jokainen itse (oma kokoelma muista peleistä). Laitteet käyttävät oikeaa käyttöliittymää:
@@ -81,8 +82,9 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   const code = (await host.getByTestId('room-code').textContent())!.trim();
 
   const laitteet = await Promise.all(
-    LAITTEET.map(async ([nimi, lapsi]) => {
-      const p = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+    LAITTEET.map(async ([nimi, lapsi], i) => {
+      // eri kokoisia puhelimia; ensimmäinen on vetäjä, jolla on lisäksi alapalkki
+      const p = await (await browser.newContext({ viewport: [{ width: 390, height: 664 }, { width: 360, height: 600 }, { width: 390, height: 844 }, { width: 375, height: 667 }][i], isMobile: true, hasTouch: true })).newPage();
       p.on('pageerror', (e) => errors.push(`${nimi}: ${e.message}`));
       await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
       await p.getByLabel('Nimimerkki').fill(nimi);
@@ -116,6 +118,8 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
 
   const nahdyt = new Set<string>();
   const salaiset = new Set<string>();
+  /** vaiheet, joissa puhelinta pitäisi vierittää */
+  const ylitykset = new Set<string>();
   const alku = Date.now();
   const loppu = alku + 840_000;
   let n = 0;
@@ -150,6 +154,10 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
       if (s.step !== vastattu || Date.now() - vastausaika > 3000) {
         vastattu = s.step;
         await host.waitForTimeout(300);
+        for (const [i, p] of laitteet.entries()) {
+          const yli = await ruudunYli(p);
+          if (yli) ylitykset.add(`${s.kind} ${LAITTEET[i][0]}: ${yli} px`);
+        }
         await Promise.all(laitteet.map((p) => vastaa(p, ++n).catch((e: Error) => void (e.message === 'VIIVA KATKESI' && errors.push(e.message)))));
         vastausaika = Date.now();
       } else await host.waitForTimeout(100);
@@ -162,6 +170,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
     } else await host.waitForTimeout(100);
   }
   await expect(host.getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!|yhdessä!|yhteispeli!/ })).toBeVisible();
+  expect([...ylitykset], 'sisältö ei mahdu puhelimen ruudulle').toEqual([]);
   expect(nahdyt.size).toBe(peleja);
   if (nahdyt.has('puhelin')) expect(salaiset.size).toBeGreaterThan(0);
   expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([]);

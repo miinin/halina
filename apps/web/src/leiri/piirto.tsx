@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { pakkaa, pura, type Veto } from '@halina/engine';
 import { Nappi } from './osat.tsx';
+import { Tayttokuva } from './puhelinosat.tsx';
 
 const VARIT = ['#1c1c1c', '#e0392f', '#f08a24', '#f2c71f', '#3a9d4c', '#2f78d0', '#8a4fc0', '#8a5a35'];
 const VARINIMET = ['musta', 'punainen', 'oranssi', 'keltainen', 'vihreä', 'sininen', 'violetti', 'ruskea'];
@@ -152,9 +153,9 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
   };
   const taynna = pakkaa(kesken ? [...vedot, kesken] : vedot).length > 11_500;
   return (
-    <div className="flex flex-col gap-3 matala:gap-1.5">
-      {/* alusta on neliö, mutta matalassa ruudussa niin pieni, että värit ja napit mahtuvat sen alle */}
-      <div className={`relative mx-auto aspect-square w-full max-w-[max(10rem,calc(100dvh-27rem))] overflow-hidden rounded-xl shadow-xl matala:max-w-[max(10rem,calc(100dvh-24.5rem))] ${disabled ? 'opacity-60' : ''}`}>
+    <div className="flex flex-1 flex-col gap-3 matala:gap-1.5">
+      {/* alusta on niin iso neliö kuin värien ja nappien yläpuolelle mahtuu */}
+      <Tayttokuva className="min-h-44"><div className={`absolute inset-0 overflow-hidden rounded-xl shadow-xl ${disabled ? 'opacity-60' : ''}`}>
         <Kangas vedot={vedot} className="absolute inset-0 h-full w-full" />
         <svg
           ref={svg}
@@ -191,7 +192,7 @@ export function Piirtoalusta({ onSend, disabled, sent }: { onSend: (kuva: string
         >
           {kesken && <polyline points={(kesken.p.length === 1 ? [kesken.p[0], kesken.p[0]] : kesken.p).map((p) => p.join(',')).join(' ')} fill="none" stroke={VARIT[kesken.c]} strokeWidth={LEVEYS[kesken.t === 'paksu' ? 'paksu' : 'ohut']} strokeLinecap="round" strokeLinejoin="round" />}
         </svg>
-      </div>
+      </div></Tayttokuva>
       <div className="grid grid-cols-8 gap-1.5">
         {VARIT.map((c, i) => (
           <button

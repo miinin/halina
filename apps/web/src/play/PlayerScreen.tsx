@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { kokoelmaOf, onLeiripeli, onLeiriton, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
@@ -10,6 +10,7 @@ import { AVATARS, parsePhase, type AulaRow, type OmatTiedot, type PlayerRow, typ
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
+import { useMahtuu } from '../lib/mahtuu.ts';
 import { OmaMuisto } from '../leiri/muistot.tsx';
 import { Avatar, Button, Delta, Pop, TimerBar } from '../components/ui.tsx';
 import { luePlan } from '../lib/ohjelma.ts';
@@ -103,6 +104,11 @@ export function PlayerScreen({
     ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience.filter((u) => players[u]?.connected !== false))
         .filter((u) => u !== uid && players[u] && !vastanneet.includes(u))
     : null;
+  const odotus = odotettavat
+    ? odotettavat.length
+      ? t.play.odotetaan([...odotettavat.slice(0, 4).map((u) => players[u].name), ...(odotettavat.length > 4 ? [t.play.jaMuuta(odotettavat.length - 4)] : [])].join(', '))
+      : t.play.kaikkiVastasivat
+    : undefined;
   const palkki = !!vetaja;
   const [tiedot, setTiedot] = useState(false);
   const [ohje, setOhje] = useState(false);
@@ -119,6 +125,12 @@ export function PlayerScreen({
   const esittely = aula?.esittely && onLeiripeli(aula.esittely as ModeId) ? (aula.esittely as LeiriModeId) : null;
   const pisteet = yksin ? (henkilot?.find((x) => x.uid === uid)?.score ?? (view.pisteet as Record<string, number> | undefined)?.[uid] ?? 0) : me.score;
 
+  // pelissä näkymä on täsmälleen ruudun korkuinen, eikä mitään tarvitse vierittää; vain vetäjän pelilista saa jatkua ruudun alle
+  const kiintea = !(aulassa && vetaja);
+  const ruutu = useRef<HTMLElement>(null);
+  const sisalto = useRef<HTMLDivElement>(null);
+  useMahtuu(ruutu, sisalto, kiintea, `${step} ${iso}`);
+
   // näyttö pysyy päällä koko pelin ajan
   useHereilla();
   // värähdys, kun vastausvuoro alkaa; pidempi, kun vuoro on vain muutamalla (esim. vihjeen antaja)
@@ -131,7 +143,7 @@ export function PlayerScreen({
   }, [step]);
 
   return (
-    <div className="relative isolate mx-auto flex min-h-full max-w-md flex-col overflow-x-clip" style={iso ? { zoom: 1.15 } : undefined}>
+    <div className={`relative isolate mx-auto flex max-w-md flex-col overflow-x-clip ${kiintea ? 'h-(--korkeus)' : 'min-h-(--korkeus)'} ${iso ? 'matala-ruutu' : ''}`} style={{ ['--korkeus' as string]: `calc(var(--ruutu, 100dvh) / ${iso ? 1.15 : 1})`, ...(iso ? { zoom: 1.15 } : {}) } as CSSProperties}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
       <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 matala:py-1.5 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
         {oma && (!yksin || puoli) ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
@@ -190,7 +202,8 @@ export function PlayerScreen({
         </div>
       )}
       {/* --alapalkki: vetäjän palkin mitattu korkeus, jotta sisältö ja tarttuvat napit eivät jää sen alle */}
-      <main className={`flex flex-1 flex-col gap-4 px-4 py-4 matala:gap-2.5 matala:py-2.5 ${palkki ? '!pb-[calc(var(--alapalkki,5rem)+0.75rem)]' : ''}`}>
+      <main ref={ruutu} className={`flex flex-1 flex-col px-4 py-4 matala:py-2.5 ${kiintea ? 'min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain' : ''} ${palkki ? '!pb-[calc(var(--alapalkki,5rem)+0.75rem)]' : ''}`}>
+        <div ref={sisalto} className="flex flex-1 flex-col gap-4 matala:gap-2.5">
           {/* uusi näkymä tulee heti: vanhan poistumista ei odoteta, koska nopeasti vaihtuvat vaiheet jättivät puhelimen vanhaan ruutuun */}
           <motion.div
             key={step}
@@ -214,18 +227,13 @@ export function PlayerScreen({
                 sent={sent}
                 send={send}
                 error={error}
+                odotus={odotus}
               />
             ) : (
               <PhaseBody {...ctx} />
             )}
           </motion.div>
-        {odotettavat && (
-          <p role="status" className="text-center text-sm text-white/75">
-            {odotettavat.length
-              ? t.play.odotetaan([...odotettavat.slice(0, 4).map((u) => players[u].name), ...(odotettavat.length > 4 ? [t.play.jaMuuta(odotettavat.length - 4)] : [])].join(', '))
-              : t.play.kaikkiVastasivat}
-          </p>
-        )}
+        </div>
       </main>
       {esittely && !palkki && <p role="status" className="sticky bottom-0 z-10 flex items-center justify-center gap-2 bg-accent px-4 py-3 text-center font-extrabold text-muste"><Ikoni n="tv" className="h-6 w-6 shrink-0" />{t.play.esittely(t.modes[esittely].name)}</p>}
       {palkki && esittely && <EsittelyPalkki ohjaus={vetaja!} mode={esittely} />}

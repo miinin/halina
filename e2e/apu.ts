@@ -16,6 +16,12 @@ export async function avaaHost(browser: Browser, errors: string[]) {
   return { host, code, tila };
 }
 
+/** Pelissä puhelinta ei tarvitse vierittää: palauttaa, montako pikseliä sisältöä jää ruudun ulkopuolelle. */
+export const ruudunYli = (p: Page) => p.evaluate(() => {
+  const m = document.querySelector<HTMLElement>('[data-testid=puhelin] main') ?? document.querySelector<HTMLElement>('main[data-koko]');
+  return m ? Math.max(0, m.scrollHeight - m.clientHeight - 1) : 0;
+});
+
 /** Liittymiseen riittää nimi. */
 export async function liity(browser: Browser, errors: string[], code: string, nimi: string, { lapsi = false, koko = PUHELIN } = {}): Promise<Page> {
   const p = await (await browser.newContext({ viewport: koko, isMobile: true, hasTouch: true })).newPage();

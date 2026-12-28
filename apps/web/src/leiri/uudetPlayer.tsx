@@ -7,7 +7,7 @@ import { Piirros, Piirtoalusta } from './piirto.tsx';
 import { Pommi } from './pommiPlayer.tsx';
 import { PorukkaPuhelin } from './porukka.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
-import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
+import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { Kuvio, PuhelinPoyta, type PoydanKortti } from './koodinimet.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
@@ -65,42 +65,47 @@ function Kuvaruutu({ p, onClose, children }: { p?: Paikka; onClose: () => void; 
   );
 }
 
-/** Kuvina vai listana: valinta pysyy samana koko pelin ajan. */
-let paikatListana = false;
+/** Kuvina vai listana: valinta pysyy samana koko pelin ajan. Alussa lista, koska 20 pienen kuvan kylteistä ei erota nimiä. */
+let paikatListana = true;
 
-/** Kaikki paikat kuvina tai listana. Napautus avaa paikan isona. */
+/** Kaikki paikat kuvina tai listana, aina kerralla näkyvissä. Napautus avaa paikan isona. */
 function Paikat({ paikat, valittu, onValitse }: { paikat: Paikka[]; valittu?: unknown; onValitse: (p: Paikka) => void }) {
   const [lista, setLista] = useState(paikatListana);
   const vaihda = (x: boolean) => {
     paikatListana = x;
     setLista(x);
   };
+  const sarakkeita = paikat.length > 12 ? 4 : paikat.length > 6 ? 3 : 2;
+  const riveja = Math.ceil(paikat.length / sarakkeita);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 matala:gap-2">
       <div role="tablist" aria-label="Näytä paikat" className="grid grid-cols-2 gap-1 rounded-xl bg-black/35 p-1">
-        {[false, true].map((x) => (
+        {[true, false].map((x) => (
           <button key={String(x)} type="button" role="tab" aria-selected={lista === x} onClick={() => vaihda(x)} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg font-bold ${lista === x ? 'bg-paperi text-muste' : 'text-white/85'}`}>
             <Ikoni n={x ? 'abacus' : 'photo-camera'} className="h-6 w-6" />{x ? 'Listana' : 'Kuvina'}
           </button>
         ))}
       </div>
       {lista ? (
-        <ul className="flex flex-col gap-1.5">
+        <ul className={`grid min-h-0 flex-1 auto-rows-fr gap-1.5 matala:gap-1 ${paikat.length > 8 ? 'grid-cols-2' : ''}`}>
           {paikat.map((p) => (
-            <li key={p.id}>
-              <button type="button" aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`flex min-h-12 w-full items-center gap-3 rounded-xl bg-black/35 px-3 text-left text-lg leading-tight font-bold ${valittu === p.id ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
-                <Ikoni n={p.pic} className="h-8 w-8 shrink-0" />{p.nimi}
+            <li key={p.id} className="grid max-h-16">
+              <button type="button" aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`flex min-h-10 w-full min-w-0 items-center gap-2 rounded-xl bg-black/35 px-2 text-left leading-tight font-bold hyphens-auto matala:min-h-9 matala:text-[0.95rem] ${valittu === p.id ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
+                <PaikkaKuva p={p} laiska className="w-7 rounded-sm" /><span className="min-w-0 break-words">{p.nimi.replace('huutokauppa', '\u00adhuutokauppa')}</span>
               </button>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="grid grid-cols-2 gap-2">
+        // kuva on kokonainen (3:4), ja sen koko tulee siitä, että kaikki rivit mahtuvat ruutuun
+        <div className="min-h-88 shrink grow basis-0 [container-type:size]">
+        <div className="grid h-full place-content-center gap-1.5" style={{ gridTemplateColumns: `repeat(${sarakkeita}, min(${(100 / sarakkeita).toFixed(2)}cqw - 0.375rem, (${(100 / riveja).toFixed(2)}cqh - 0.375rem) * 0.75))` }}>
           {paikat.map((p) => (
             <button key={p.id} type="button" aria-label={p.nimi} aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`rounded-xl ${valittu === p.id ? 'outline-4 outline-accent' : ''}`}>
-              <PaikkaKuva p={p} laiska className="w-full rounded-xl" />
+              <PaikkaKuva p={p} laiska className="w-full rounded-lg" />
             </button>
           ))}
+        </div>
         </div>
       )}
     </div>
@@ -194,7 +199,7 @@ function Vakooja({ c }: { c: LeiriCtx }) {
             <h2 className="flex-1 font-display text-xl font-extrabold">Kaikki paikat ({paikat.length})</h2>
             <Nappi onClick={() => setLuettelo(false)} className="!min-h-11">Sulje</Nappi>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"><Paikat paikat={paikat} onValitse={setAuki} /></div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"><Paikat paikat={paikat} onValitse={setAuki} /></div>
         </div>
       )}
       {auki === 'oma' ? (
@@ -238,7 +243,7 @@ function Roolikortti({ c, tiivis = false }: { c: LeiriCtx; tiivis?: boolean }) {
   const kaverit = (c.secret?.kaverit ?? []) as string[];
   return (
     <Piilokortti nimi="oma rooli" tiivis={tiivis}>
-      <Kuva n={rooli} ikoni={r.kuva} className={tiivis ? 'h-28 w-auto' : 'h-52 w-auto matala:h-32'} ikoniin={tiivis ? 'h-12 w-12' : 'h-24 w-24 matala:h-16 matala:w-16'} />
+      <Kuva n={rooli} ikoni={r.kuva} className={tiivis ? 'h-28 w-auto matala:h-16' : 'h-52 w-auto matala:h-32'} ikoniin={tiivis ? 'h-12 w-12' : 'h-24 w-24 matala:h-16 matala:w-16'} />
       <span className="text-2xl font-extrabold">{r.nimi}</span>
       <span className="leading-snug">{r.ohje}{kaverit.length > 0 && ` ${rooli === 'kaksonen' ? 'Kaksosesi' : 'Toinen ihmissusi'}: ${luettele(kaverit.map((u) => c.players[u]?.name))}.`}</span>
     </Piilokortti>
@@ -344,13 +349,12 @@ function Peite({ c }: { c: LeiriCtx }) {
           <span className="flex items-center gap-1"><Kuvio m={muu} className="h-4 w-4" style={{ color: varit[muu] }} />toisten</span>
           <span className="flex items-center gap-1 font-extrabold text-[#ff8a8a]"><Kuvio m="musta" className="h-5 w-5" />häviö</span>
         </p>
-        <div className="flex items-center gap-2">
-          <span className="font-bold">Montako sanaa?</span>
+        <div className="flex items-center gap-1.5">
+          <input value={teksti} onChange={(e) => setTeksti(e.target.value.slice(0, 30))} placeholder="Yksi sana" aria-label="Vihje" autoComplete="off" disabled={!c.canAnswer} className="h-13 min-w-0 flex-1 rounded-xl bg-paperi px-3 text-xl font-bold text-muste shadow-xl" />
           <Nappi disabled={n <= 1} onClick={() => setN(n - 1)} aria-label="Vähemmän" className="!min-h-11 w-11 !px-0">−</Nappi>
-          <output className="w-8 text-center text-2xl font-black">{n}</output>
+          <output className="w-9 text-center text-2xl leading-none font-black">{n}<span className="block text-xs font-bold text-white/80">{n === 1 ? 'sana' : 'sanaa'}</span></output>
           <Nappi disabled={n >= 9} onClick={() => setN(n + 1)} aria-label="Enemmän" className="!min-h-11 w-11 !px-0">+</Nappi>
         </div>
-        <input value={teksti} onChange={(e) => setTeksti(e.target.value.slice(0, 30))} placeholder="Vihje, yksi sana" aria-label="Vihje" autoComplete="off" disabled={!c.canAnswer} className="h-14 rounded-xl bg-paperi px-4 text-xl font-bold text-muste shadow-xl" />
         <div className="grid grid-cols-2 gap-2">
           <Nappi disabled={!c.canAnswer} onClick={() => c.send({ s: '', n })}>Sanon ääneen</Nappi>
           <Nappi paa disabled={!c.canAnswer || !teksti.trim()} onClick={() => c.send({ s: teksti.trim(), n })}>Lähetä</Nappi>
@@ -614,10 +618,10 @@ function Valhe({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
     <>
       <Kehote>{kysymys}</Kehote>
       {lapsi && <Kuuntele text={kysymys} />}
-      <div className="grid gap-2.5 matala:gap-2">
+      <div className={`grid gap-2.5 matala:gap-2 ${o.length > 7 ? 'grid-cols-2' : ''}`}>
         {o.map((x) => {
           const oma = (secret?.omat as string[] | undefined)?.includes(x.id);
-          return <Nappi key={x.id} disabled={!c.canAnswer || oma} valittu={c.sent === x.id} onClick={() => c.send(x.id)}>{x.text}{oma && <span className="text-sm font-normal">(oma)</span>}</Nappi>;
+          return <Nappi key={x.id} disabled={!c.canAnswer || oma} valittu={c.sent === x.id} onClick={() => c.send(x.id)} className={o.length > 7 ? 'flex-col !gap-0 !px-2 !text-base' : ''}><span>{x.text}</span>{oma && <span className="text-sm font-normal">(oma)</span>}</Nappi>;
         })}
       </div>
     </>
@@ -664,7 +668,7 @@ function Puhelin({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
     );
   return (
     <>
-      {secret.kuva ? <Piirros kuva={secret.kuva} className="mx-auto h-60 shrink-0 matala:h-[clamp(8rem,30dvh,14rem)]" /> : <Vihje>Edellinen piirros jäi puuttumaan. Keksi itse lause!</Vihje>}
+      {secret.kuva ? <Tayttokuva className="min-h-40 max-h-80"><Piirros kuva={secret.kuva} className="absolute inset-0" /></Tayttokuva> : <Vihje>Edellinen piirros jäi puuttumaan. Keksi itse lause!</Vihje>}
       <Kehote>{secret.kuva ? 'Mitä kuvassa tapahtuu?' : 'Mitä kuvassa voisi tapahtua?'}</Kehote>
       <Tekstikentta c={c} max={60} vihje="Yksi lause" muotoile />
       {lapsi && <Vihje>Voitte sanella lauseen näppäimistön mikrofonilla.</Vihje>}

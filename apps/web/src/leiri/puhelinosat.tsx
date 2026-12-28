@@ -20,11 +20,19 @@ export interface LeiriCtx {
   sent: unknown;
   send: (v: unknown) => void;
   error: string | null;
+  /** ketä vielä odotetaan; näytetään samalla rivillä lähetyskuittauksen kanssa */
+  odotus?: string;
 }
 
 export const Iso = ({ children }: { children: ReactNode }) => <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center text-2xl font-bold">{children}</div>;
 /** Tilannetta kuvaava iso merkki. */
 export const Merkki = ({ n, oma }: { n: string; /** oma kuva siluetin tilalle */ oma?: KuvaNimi }) => oma && omaKuva(oma) ? <Kuva n={oma} ikoni={n} className="h-36 w-auto max-w-full matala:h-24" /> : <span className="kortti grid h-28 w-28 place-items-center !rounded-full matala:h-20 matala:w-20"><Ikoni n={n} className="h-16 w-16 matala:h-12 matala:w-12" /></span>;
+/** Kuva, joka täyttää muilta osilta jäävän tilan kokonaisena. suhde = leveys / korkeus */
+export const Tayttokuva = ({ suhde = 1, className = 'min-h-40', children }: { suhde?: number; className?: string; children: ReactNode }) => (
+  <div className={`grid w-full shrink-0 grow basis-0 place-items-center [container-type:size] ${className}`}>
+    <div className="relative" style={{ aspectRatio: suhde, width: `min(100cqw, ${100 * suhde}cqh)` }}>{children}</div>
+  </div>
+);
 export const Kehote = ({ children }: { children: ReactNode }) => <h2 className="text-center text-xl leading-tight font-black text-balance">{children}</h2>;
 /** Kertoja lukee tekstin ääneen: lapsille, jotka eivät vielä lue. Nappia ei ole, jos tekstille ei ole äänitettä. */
 export function Kuuntele({ text, className = '' }: { text: string; className?: string }) {
@@ -56,12 +64,12 @@ const samaAsu = (s: string) => {
 };
 
 /** Teksti kirjoittamalla tai valmiista paloista (lapset). Palan voi valita yhdellä painalluksella. */
-export function Tekstikentta({ c, max, vihje, muotoile = false }: { c: LeiriCtx; max: number; vihje: string; muotoile?: boolean }) {
+export function Tekstikentta({ c, max, vihje, muotoile = false, rivi = false }: { c: LeiriCtx; max: number; vihje: string; muotoile?: boolean; /** kenttä ja nappi vierekkäin */ rivi?: boolean }) {
   const [text, setText] = useState(typeof c.sent === 'string' ? c.sent : '');
   const palat = (c.secret?.palat ?? []) as string[];
   return (
     <form
-      className="flex flex-col gap-3"
+      className={rivi ? 'grid grid-cols-[minmax(0,1fr)_auto] gap-2' : 'flex flex-col gap-3 matala:gap-2'}
       onSubmit={(e) => {
         e.preventDefault();
         if (text.trim()) c.send(text.trim());
@@ -87,9 +95,9 @@ export function Tekstikentta({ c, max, vihje, muotoile = false }: { c: LeiriCtx;
         aria-label={vihje}
         disabled={!c.canAnswer}
         autoComplete="off"
-        className="h-16 rounded-xl bg-paperi px-4 text-xl font-bold text-muste shadow-xl"
+        className={`rounded-xl bg-paperi px-4 text-xl font-bold text-muste shadow-xl ${rivi ? 'h-13 min-w-0' : 'h-16 matala:h-14'}`}
       />
-      <button type="submit" disabled={!c.canAnswer || !text.trim()} className="min-h-14 nappi rounded-2xl bg-accent text-xl font-bold text-muste disabled:opacity-40">
+      <button type="submit" disabled={!c.canAnswer || !text.trim()} className="min-h-13 nappi rounded-2xl bg-accent px-4 text-xl font-bold text-muste disabled:opacity-40">
         Lähetä
       </button>
     </form>

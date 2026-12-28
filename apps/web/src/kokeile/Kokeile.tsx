@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, LEIRIPELIT, LUKEMATTA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
@@ -173,24 +173,54 @@ function OmaIlta({ onStart }: { onStart: (v: Valinta) => void }) {
   );
 }
 
-/** Televisio oikeassa koossa (1280 × 720) ja kutistettuna käytettävissä olevaan tilaan. */
-function Televisio({ children }: { children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [k, setK] = useState(0.5);
-  useEffect(() => {
-    const ro = new ResizeObserver(([e]) => e.contentRect.width > 0 && setK(e.contentRect.width / 1280));
-    ro.observe(box.current!);
+/** Elementin sisätilan koko pikseleinä. */
+function useTila() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tila, setTila] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const ro = new ResizeObserver(([e]) => e.contentRect.width > 0 && setTila({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(ref.current!);
     return () => ro.disconnect();
   }, []);
+  return [ref, tila] as const;
+}
+
+/** Televisio oikeassa koossa (1280 × 720) ja kutistettuna käytettävissä olevaan tilaan. */
+function Televisio({ children }: { children: ReactNode }) {
+  const [box, tila] = useTila();
+  const reuna = tila && tila.w < 700 ? 8 : 12;
+  const k = tila ? Math.max(0.1, Math.min((tila.w - 2 * reuna) / 1280, (tila.h - 2 * reuna) / 720)) : 0.5;
   return (
-    <div className="rounded-2xl bg-[#05090a] p-2 shadow-2xl md:p-3">
-      <div ref={box} className="relative overflow-hidden rounded-lg" style={{ height: 720 * k }}>
+    // kapealla näytöllä korkeus tulee leveydestä, leveällä televisio sovitetaan ohjainten yläpuolelle
+    <div ref={box} className="grid aspect-[1280/736] w-full place-items-start justify-center lg:aspect-auto lg:min-h-0 lg:flex-1">
+    <div className="rounded-2xl bg-[#05090a] shadow-2xl" style={{ padding: reuna }}>
+      <div className="relative overflow-hidden rounded-lg" style={{ width: 1280 * k, height: 720 * k }}>
         <div
           data-testid="tv"
           className="absolute top-0 left-0 flex h-[720px] w-[1280px] origin-top-left flex-col overflow-hidden bg-ink [&_main]:!pt-4 [&_main]:!pb-4 [&_main[data-taysi]]:!pt-1.5 [&_main[data-taysi]]:!pb-1.5"
           style={{ transform: `scale(${k})`, ['--tvh' as string]: '7.2px' }}
         >
           {children}
+        </div>
+      </div>
+    </div>
+    </div>
+  );
+}
+
+/** ?ruutu=360x600 näyttää puhelimen juuri tämän kokoisena (mittaukset ja testit). */
+const RUUTU = /^(\d{3})x(\d{3,4})$/.exec(haku.get('ruutu') ?? '')?.slice(1).map(Number);
+
+/** Puhelin oikeassa koossa. Jos ikkuna on matala, koko laite pienenee, joten sivua ei tarvitse vierittää. */
+function Puhelin({ children }: { children: ReactNode }) {
+  const [box, tila] = useTila();
+  const [w, h] = RUUTU ?? [Math.min(384, Math.max(340, (tila?.w ?? 400) - 16)), Math.min(780, Math.max(tila && tila.w < 500 && innerWidth < 1024 ? 540 : 660, (tila?.h ?? 700) - 16))];
+  const k = tila ? Math.min(1, tila.w / (w + 16), tila.h / (h + 16)) : 1;
+  return (
+    <div ref={box} className="grid min-h-0 flex-1 justify-center overflow-hidden">
+      <div style={{ width: (w + 16) * k, height: (h + 16) * k }}>
+        <div className={`origin-top-left overflow-hidden rounded-[2rem] border-8 border-[#05090a] bg-ink ${h <= 720 ? 'matala-ruutu' : ''}`} style={{ width: w + 16, height: h + 16, transform: `scale(${k})`, ['--ruutu' as string]: `${h}px` }}>
+          <div className="h-full" data-testid="puhelin">{children}</div>
         </div>
       </div>
     </div>
@@ -227,12 +257,34 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
   const valilehti = 'relative flex-1 rounded-xl px-3 py-2.5 font-bold';
 
   return (
-    <div className="relative isolate mx-auto flex min-h-full max-w-[110rem] flex-col gap-3 px-2 py-3 md:px-4">
+    // koko näkymä mahtuu ikkunaan: televisio ja puhelin pienenevät tilan mukaan
+    <div className="relative isolate mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden px-2 py-3 md:px-4">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.5} /></div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" onClick={onExit}>← {t.kokeile.kaikki}</Button>
-        <label className="ml-auto flex min-h-11 items-center gap-2 font-semibold">
-          <input type="checkbox" className="h-5 w-5" checked={botit} onChange={(e) => setBotit(e.target.checked)} />
+      <div className="flex items-center gap-3 max-lg:gap-2">
+        <Button variant="ghost" onClick={onExit} className="shrink-0 max-lg:!px-3">← {t.kokeile.kaikki}</Button>
+        <div className="hidden flex-1 flex-wrap justify-center gap-1.5 lg:flex" role="tablist" aria-label={t.kokeile.laite}>
+          {LAITTEET.map((x) => {
+            const vari = LEIRIT.find((l) => l.id === x.team)!.color;
+            const kutsuu = x.uid === seuraava?.uid;
+            return (
+              <button
+                key={x.uid}
+                type="button"
+                role="tab"
+                aria-selected={x.uid === uid}
+                title={kutsuu ? t.kokeile.siirry(x.name) : undefined}
+                onClick={() => setUid(x.uid)}
+                className={`flex min-h-11 items-center gap-2 rounded-lg border-2 px-3 text-sm font-bold ${x.uid === uid ? 'text-ink' : 'bg-ink2'}`}
+                style={x.uid === uid ? { background: vari, borderColor: vari } : { borderColor: kutsuu ? vari : `${vari}66` }}
+              >
+                {x.name}
+                {vuorossa(x.uid) && (kutsuu ? <span className="rounded-full bg-accent px-2 text-xs text-muste">{t.kokeile.vastaa}</span> : puuttuu(x.uid) ? <span title={t.kokeile.vuorossa} className="h-2.5 w-2.5 rounded-full bg-accent2" /> : <Icon.check />)}
+              </button>
+            );
+          })}
+        </div>
+        <label className="ml-auto flex min-h-11 items-center gap-2 font-semibold max-lg:text-sm max-lg:leading-tight">
+          <input type="checkbox" className="h-5 w-5 shrink-0" checked={botit} onChange={(e) => setBotit(e.target.checked)} />
           {t.kokeile.botit}
         </label>
       </div>
@@ -244,34 +296,19 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
           </button>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section aria-label={t.kokeile.tv} className={`min-w-0 ${nakyma === 'tv' ? '' : 'hidden'} lg:block`}>
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <section aria-label={t.kokeile.tv} className={`min-h-0 min-w-0 flex-col ${nakyma === 'tv' ? 'flex' : 'hidden'} max-lg:overflow-y-auto lg:flex`}>
           <Televisio><Stage ctrl={ctrl} /></Televisio>
-          <Controls ctrl={ctrl} navClass="mt-2 flex-wrap rounded-xl border" />
+          <Controls ctrl={ctrl} navClass="mt-2 shrink-0 flex-wrap rounded-xl border" />
         </section>
-        <section aria-label={t.kokeile.puhelin} className={`min-w-0 ${nakyma === 'puhelin' ? '' : 'hidden'} lg:block`}>
-          <div className="mb-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${LEIRIT.length}, minmax(0, 1fr))` }} role="tablist" aria-label={t.kokeile.laite}>
-            {LEIRIT.map((l) => (
-              <div key={l.id} className="flex flex-col gap-1.5">
-                {LAITTEET.filter((x) => x.team === l.id).map((x) => (
-                  <button
-                    key={x.uid}
-                    type="button"
-                    role="tab"
-                    aria-selected={x.uid === uid}
-                    onClick={() => setUid(x.uid)}
-                    className={`flex min-h-11 items-center justify-between gap-1 rounded-lg border-2 px-2 text-sm font-bold ${x.uid === uid ? 'text-ink' : 'bg-ink2'}`}
-                    style={x.uid === uid ? { background: l.color, borderColor: l.color } : { borderColor: `${l.color}66` }}
-                  >
-                    {x.name}
-                    {vuorossa(x.uid) && (puuttuu(x.uid) ? <span title={t.kokeile.vuorossa} className="h-2.5 w-2.5 rounded-full bg-accent2" /> : <Icon.check />)}
-                  </button>
-                ))}
-              </div>
-            ))}
+        <section aria-label={t.kokeile.puhelin} className={`min-h-0 min-w-0 flex-col gap-2 ${nakyma === 'puhelin' ? 'flex' : 'hidden'} lg:flex`}>
+          <div className="flex gap-2 lg:hidden">
+            <select aria-label={t.kokeile.laite} value={uid} onChange={(e) => setUid(e.target.value)} className="min-h-11 min-w-0 flex-1 rounded-xl bg-ink2 px-3 font-bold">
+              {LAITTEET.map((x) => <option key={x.uid} value={x.uid}>{x.name}{puuttuu(x.uid) ? ` (${t.kokeile.vuorossa.toLowerCase()})` : ''}</option>)}
+            </select>
+            {seuraava && <Button variant="ghost" aria-label={t.kokeile.siirry(seuraava.name)} onClick={() => setUid(seuraava.uid)}>→ {seuraava.name}</Button>}
           </div>
-          <div className="mx-auto h-[min(700px,80dvh)] w-full max-w-[400px] [transform:translateZ(0)] overflow-hidden rounded-[2rem] border-8 border-[#05090a] bg-ink shadow-2xl">
-            <div className="h-full overflow-y-auto" data-testid="puhelin">
+          <Puhelin>
               <PlayerScreen
                 key={uid}
                 uid={uid}
@@ -286,13 +323,7 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
                 secret={ctrl.secretFor(uid)}
                 vastanneet={Object.keys(ctrl.inputs)}
               />
-            </div>
-          </div>
-          {seuraava && (
-            <div className="mt-2 text-center">
-              <Button variant="ghost" onClick={() => setUid(seuraava.uid)}>{t.kokeile.siirry(seuraava.name)}</Button>
-            </div>
-          )}
+          </Puhelin>
         </section>
       </div>
     </div>
