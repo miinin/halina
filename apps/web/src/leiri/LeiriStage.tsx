@@ -4,7 +4,8 @@ import { luettele, kokoelmaOf, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet
 import { t } from '../i18n/fi.ts';
 import { Avatar, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
-import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat } from './kummitus.tsx';
+import { AnsaStage, JuoksuStage, KoeStage, KoeTulos, OviStage } from './kokeet.tsx';
+import { Haamu } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
 import { PeliTunnus } from './pelikuvat.tsx';
 import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Rasti, Tehtava, Vastaus, type C, type V } from './palikat.tsx';
@@ -437,37 +438,17 @@ function Nakyma(c: C) {
         </>
       );
     }
+    case 'l-koe-ansa':
+      return <AnsaStage {...c} />;
     case 'l-koe':
-      return (
-        <>
-          <Pilleri>{jaNimet(v.kokeessa, leirit)}: läpäiskää koe, niin pääsette pakoon!</Pilleri>
-          <Otsikko>{v.laji === 'arkku' ? 'Seuratkaa arkkua, jossa kummitus on!' : 'Missä ikkunassa kummitus ei käy?'}</Otsikko>
-          {v.laji === 'arkku' ? <Arkkukoe alku={v.alku} vaihdot={v.vaihdot} /> : <Ikkunakoe jono={v.jono} />}
-        </>
-      );
+      return <KoeStage {...c} />;
     case 'l-koe-reveal':
-      return (
-        <>
-          {v.laji === 'arkku' ? (
-            <div className="flex gap-10">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="relative text-center">
-                  {i === v.correct && <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: -70, opacity: 1 }} transition={{ duration: 0.8 }} className="absolute inset-x-0 top-0 z-10 grid place-items-center"><Haamu className="h-28 w-28" /></motion.div>}
-                  <Ikoni n={i === v.correct ? 'open-chest' : 'locked-chest'} className="h-32 w-32 text-[#e7b25a]" />
-                  <div className="font-display text-3xl font-extrabold">{'ABCD'[i]}</div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <Ikkunat kirjaimet oikea={v.correct} />
-          )}
-          <div className="flex flex-col gap-1">
-            {Object.entries(v.selvisi as Record<string, boolean>).map(([id, ok]) => (
-              <p key={id} className="varjo text-center text-xl font-extrabold @3xl:text-3xl"><span style={{ color: leirit[id].color }}>{leirit[id].name}</span>: {ok ? 'pääsivät pakoon!' : 'askel taaksepäin'}</p>
-            ))}
-          </div>
-        </>
-      );
+      return <KoeTulos {...c} />;
+    case 'l-ovi':
+      return <OviStage />;
+    case 'l-juoksu':
+    case 'l-juoksu-reveal':
+      return <JuoksuStage {...c} />;
     case 'l-pako-loppu':
       return (
         <>

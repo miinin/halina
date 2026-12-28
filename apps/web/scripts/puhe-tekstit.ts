@@ -5,7 +5,7 @@
  *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
  */
 import { writeFileSync } from 'node:fs';
-import { KERTOJA, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
+import { AIKUISTEN_KYSYMYKSET, KERTOJA, KOKEEN_OHJE, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
@@ -42,7 +42,14 @@ for (const x of L.porukka) {
   else lisaa('porukka', x.prompt);
   if (x.lapsi) lisaa('porukka', x.laji === 'moni' ? `Oletko ${x.prompt}?` : `${x.prompt} ${x.options!.join('. ')}.`);
 }
-for (const x of ['Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Mihin arkkuun kummitus menee?', 'Missä ikkunassa kummitus ei käy?', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
+for (const x of ['Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Suolatkaa salaa yksi muki!', 'Ulko-ovi aukesi! Juoskaa!', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
+for (const x of Object.values(KOKEEN_OHJE)) {
+  if (x.yhdessa) lisaa('vakio', x.yhdessa);
+  if (x.kids) lisaa('vakio', `Lapset: ${x.kids}`);
+  if (x.adults) lisaa('vakio', `Aikuiset: ${x.adults}`);
+}
+for (const x of LASTEN_AIHEET) lisaa('vakio', `Lapset: ${lapsenAihe(x)}`);
+for (const x of AIKUISTEN_KYSYMYKSET) lisaa('vakio', `Aikuiset: ${x}`);
 for (const x of Object.values(KERTOJA).flat()) lisaa('kertoja', x, true);
 const ryhmat: Record<string, [number, number]> = {};
 for (const x of rivit.values()) { const r = (ryhmat[x.ryhma] ??= [0, 0]); r[0]++; r[1] += x.teksti.length; }

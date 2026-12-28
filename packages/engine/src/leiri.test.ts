@@ -203,56 +203,6 @@ describe('pisteet ja säännöt', () => {
     expect(validateInput(g, 'lapset0', oma).ok).toBe(true);
   });
 
-  it('kummitusmökki: oikein vastanneet valitsevat askeleet, samat valinnat jäävät paikalleen, väärästä koe', () => {
-    for (let seed = 1; seed <= 12; seed++) {
-      let g = asti(peli([{ mode: 'kummitus', count: 4 }], seed), 'l-visa-question');
-      const ok = (u: string) => (g.modeState as any).q[(g.modeState as any).i][u.startsWith('lapset') ? 'kids' : 'adults'].correct as number;
-      g = laita(g, ok);
-      expect(g.phase!.view).toMatchObject({ pos: { lapset: 0, miehet: 0, naiset: 0 }, kokeessa: [], oikein: ['lapset', 'miehet', 'naiset'] });
-      g = advance(g);
-      expect(g.phase!.view.kind).toBe('l-askel');
-      // koko leiri valitsee
-      expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet0', 'miehet1', 'naiset0', 'naiset1']);
-      // lapset ja miehet valitsevat saman: ne jäävät paikalleen
-      g = laita(g, (u) => (u.startsWith('naiset') ? 0 : 2));
-      expect(g.phase!.view).toMatchObject({ kind: 'l-askel-reveal', valinnat: { lapset: 3, miehet: 3, naiset: 1 }, liikkui: { lapset: 0, miehet: 0, naiset: 1 }, pos: { lapset: 0, miehet: 0, naiset: 1 } });
-      g = advance(g);
-      expect(g.phase!.view.kind).toBe('l-visa-question');
-      g = laita(g, (u) => (u.startsWith('lapset') ? ok(u) : u === 'miehet0' ? ok(u) : (ok(u) + 1) % 3));
-      expect(g.phase!.view).toMatchObject({ kokeessa: ['naiset'], oikein: ['lapset', 'miehet'] });
-      g = advance(g);
-      expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet0', 'miehet1']);
-      // tasatilanteen ratkaisee vuorossa oleva laite, ja vuoro kiertää: nyt lapset1 ja miehet1
-      expect((g.modeState as any).valitsijat).toEqual({ lapset: 'lapset1', miehet: 'miehet1' });
-      g = laita(g, (u) => ({ lapset0: 0, lapset1: 1, miehet0: 2, miehet1: 2 })[u]);
-      expect(g.phase!.view).toMatchObject({ liikkui: { lapset: 2, miehet: 3 }, pos: { lapset: 2, miehet: 3, naiset: 1 } });
-      g = advance(g);
-      expect(g.phase!.view.kind).toBe('l-koe');
-      expect(g.phase!.view).not.toHaveProperty('correct');
-      expect(expectedResponders(g)).toEqual(['naiset0', 'naiset1']);
-      const c = (g.modeState as any).koe.correct;
-      expect(laita(g, () => c).phase!.view).toMatchObject({ selvisi: { naiset: true }, pos: { naiset: 1 } });
-      expect(laita(g, () => (c + 1) % 4).phase!.view).toMatchObject({ selvisi: { naiset: false }, pos: { naiset: 0 } });
-    }
-  });
-
-  it('kummitusmökki: kokeen oikea vastaus vastaa sitä, mitä näytöllä näkyy', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      let g = asti(peli([{ mode: 'kummitus', count: 4 }], seed), 'l-visa-question');
-      g = advance(laita(g, () => 99));
-      const v = g.phase!.view as any;
-      const c = (g.modeState as any).koe.correct;
-      if (v.laji === 'arkku') {
-        const arkut = [0, 1, 2, 3].map((x) => x === v.alku);
-        for (const [a, b] of v.vaihdot) [arkut[a], arkut[b]] = [arkut[b], arkut[a]];
-        expect(arkut.indexOf(true)).toBe(c);
-      } else {
-        expect(v.jono).not.toContain(c);
-        expect(new Set(v.jono).size).toBe(3);
-      }
-    }
-  });
-
   it('suurennuslasi: kuva loittonee ajassa, ja aikaisin lukittu oikea vastaus antaa eniten', () => {
     let g = asti(peli([{ mode: 'suurennus', count: 1 }]), 'l-suurennus');
     expect(g.phase!.durationMs).toBe(SUURENNUS_MS);

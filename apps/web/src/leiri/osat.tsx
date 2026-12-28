@@ -246,3 +246,35 @@ export function Ilotulitus({ varit, koko = 1 }: { varit: string[]; koko?: number
     </div>
   );
 }
+
+/** Nopan silmäluku. */
+export function Noppa({ n, className = 'h-16 w-16' }: { n: number; className?: string }) {
+  const kohdat: Record<string, [number, number]> = { a: [25, 25], b: [75, 25], c: [25, 50], d: [50, 50], e: [75, 50], f: [25, 75], g: [75, 75] };
+  const silmat = ['', 'd', 'ag', 'adg', 'abfg', 'abdfg', 'abcefg'][n] ?? '';
+  return (
+    <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} role="img" aria-label={`Noppa ${n}`}>
+      <rect x="3" y="3" width="94" height="94" rx="20" fill="#fff6e4" stroke="#12222e" strokeWidth="4" />
+      {[...silmat].map((x) => <circle key={x} cx={kohdat[x][0]} cy={kohdat[x][1]} r="10" fill="#12222e" />)}
+    </svg>
+  );
+}
+
+/** Kaakaomuki, jonka reuna on 100 %. Vaahto peittää pinnan, kun muki on yli puolillaan. */
+export function Muki({ maara, vaahto = true, className = 'h-64' }: { maara: number; vaahto?: boolean; className?: string }) {
+  const y = 150 - Math.min(maara, 100) * 1.3;
+  const yli = maara > 100;
+  const piilossa = vaahto && maara >= 55;
+  return (
+    <svg viewBox="0 0 180 170" className={`w-auto ${className}`} role="img" aria-label="Muki">
+      <defs><clipPath id="mukin-sisus"><path d="M22 20H128V138q0 12-12 12H34q-12 0-12-12Z" /></clipPath></defs>
+      <path d="M130 48h14q22 0 22 30t-22 30h-14" fill="none" stroke="#e8dcc6" strokeWidth="13" />
+      <path d="M22 20H128V138q0 12-12 12H34q-12 0-12-12Z" fill="#20323f" />
+      <g clipPath="url(#mukin-sisus)">
+        <rect x="22" y={y} width="106" height="140" fill="#8a5636" />
+        {piilossa && <rect x="22" y="16" width="106" height="66" fill="#f1dfc4" />}
+      </g>
+      {yli && !piilossa && <path d="M18 18q57-18 114 0l4 60q-7 9-10-2l-3-44H27l-5 74q-6 10-9 0Z" fill="#8a5636" />}
+      <path d="M22 20V138q0 12 12 12h82q12 0 12-12V20" fill="none" stroke="#fff6e4" strokeWidth="7" strokeLinecap="round" />
+    </svg>
+  );
+}

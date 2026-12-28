@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { lapsenKysymys, onLapsi, type Kuva } from '@halina/engine';
-import { kokeenKesto } from './kummitus.tsx';
+import { AnsaPlayer, JuoksuPlayer, KoePlayer } from './kokeetPlayer.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KESKEN, UusiVaihe } from './uudetPlayer.tsx';
 import { Ikoni, Kartta, karttaPiste, leiritOf, Nappi, Nasta, Nousu } from './osat.tsx';
@@ -15,7 +15,7 @@ export function LeiriPlayer(c: LeiriCtx) {
     <div className="flex flex-1 flex-col gap-4 matala:gap-2.5">
       <Vaihe {...c} />
       {c.error && <p className="rounded-xl bg-bad/25 p-3 text-center font-bold">{c.error}</p>}
-      {c.minun && c.sent !== undefined && c.sent !== null && !c.error && !KESKEN.includes(c.view.kind) && <p className="text-center font-semibold text-good">{c.sent === true ? 'Valmis!' : 'Lähetetty. Voitte vielä vaihtaa.'}</p>}
+      {c.minun && c.sent !== undefined && c.sent !== null && !c.error && !KESKEN.includes(c.view.kind) && !['kaapit', 'kaato', 'noppa'].includes(c.view.laji) && <p className="text-center font-semibold text-good">{c.sent === true ? 'Valmis!' : 'Lähetetty. Voitte vielä vaihtaa.'}</p>}
     </div>
   );
 }
@@ -136,30 +136,6 @@ function Keskitie({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   );
 }
 
-/** Kummitusmökin koe: napit aukeavat, kun television esitys on ohi. */
-function Koe({ c }: { c: LeiriCtx }) {
-  const v = c.view;
-  const [auki, setAuki] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setAuki(true), kokeenKesto(v));
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  if (!auki) return <Iso><Merkki n="eye-target" />Katsokaa televisiota tarkasti!<div className="text-lg font-normal">{v.laji === 'arkku' ? 'Missä arkussa kummitus on lopuksi?' : 'Missä ikkunassa kummitus ei käy?'}</div></Iso>;
-  return (
-    <>
-      <Kehote>{v.laji === 'arkku' ? 'Missä arkussa kummitus on?' : 'Missä ikkunassa kummitus ei käynyt?'}</Kehote>
-      <div className="grid grid-cols-4 gap-2">
-        {['A', 'B', 'C', 'D'].map((x, i) => (
-          <Nappi key={x} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-32 flex-col !px-1 matala:min-h-24">
-            <Ikoni n={v.laji === 'arkku' ? 'locked-chest' : 'window'} className="h-14 w-14" /><span className="text-2xl">{x}</span>
-          </Nappi>
-        ))}
-      </div>
-    </>
-  );
-}
-
 function Vaihe(c: LeiriCtx) {
   const { view: v, secret, me, players, uid } = c;
   const leirit = leiritOf(c.teams);
@@ -267,11 +243,23 @@ function Vaihe(c: LeiriCtx) {
         : <Iso><Merkki n="ghost" />Toinen tiimi valitsi saman.<div className="text-lg font-normal">Kummitus kuuli teidät, ja jäätte paikallenne.</div></Iso>;
     }
     case 'l-koe':
-      return c.minun ? <Koe c={c} /> : <Iso><Merkki n="old-lantern" />Olette turvassa. Katsokaa, miten muiden käy!</Iso>;
+      return c.minun ? <KoePlayer c={c} lapsi={lapsi} /> : <Iso><Merkki n="old-lantern" />Olette turvassa. Katsokaa, miten muiden käy!</Iso>;
     case 'l-koe-reveal': {
-      const ok = (v.selvisi as Record<string, boolean>)[me.team ?? ''];
-      if (ok === undefined) return katso;
-      return ok ? <Iso><Merkki n="run" />Pääsitte pakoon!</Iso> : <Iso><Merkki n="ghost" />Väärin. Askel taaksepäin.</Iso>;
+      if (v.koe?.laji === 'piilo' && !(me.team! in v.selvisi)) return <Iso><Merkki n="flashlight" />Löytyikö ketään? Katsokaa televisiota.</Iso>;
+      const n = (v.selvisi as Record<string, number>)[me.team ?? ''];
+      if (n === undefined) return katso;
+      return n < 0 ? <Iso><Merkki n="ghost" />Kummitus voitti. Askel taaksepäin.</Iso> : <Iso><Merkki n="run" />{n ? `Pääsitte pakoon ja etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : 'Pääsitte pakoon!'}</Iso>;
+    }
+    case 'l-koe-ansa':
+      return <AnsaPlayer c={c} />;
+    case 'l-ovi':
+      return <Iso><Merkki n="exit-door" />Ulko-ovi aukesi!<div className="text-lg font-normal">Loppujuoksu alkaa. Valitkaa joka kerta kaikki, jotka sopivat aiheeseen.</div></Iso>;
+    case 'l-juoksu':
+      return c.minun ? <JuoksuPlayer key={v.kierros} c={c} lapsi={lapsi} /> : katso;
+    case 'l-juoksu-reveal': {
+      const n = (v.liikkui as Record<string, number>)[me.team ?? ''];
+      if (n === undefined) return katso;
+      return <Iso><Merkki n={n ? 'run' : 'ghost'} />{n ? `Etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : 'Ette päässeet eteenpäin.'}</Iso>;
     }
 
     case 'l-sutkaus-vote':

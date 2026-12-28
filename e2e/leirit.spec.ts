@@ -53,9 +53,14 @@ async function vastaa(p: Page, n: number) {
     await p.getByRole('button', { name: 'Lähetä' }).click({ timeout: 800 });
     return;
   }
+  // Kummitusmökin kokeet: viesti muistista, ja reitti tai arkut, joista valitaan monta ennen lukitsemista
+  const viesti = p.getByLabel('Viesti muistista');
+  if (await viesti.count()) await viesti.fill(`Vastaus ${n}`, { timeout: 800 });
+  const kesken = p.locator('main button[disabled]').filter({ hasText: /^Lukitse (reitti|arkut|ruudut)/ });
+  for (let i = 0; i < 6 && (await kesken.count()); i++) await p.locator('main .grid button[aria-pressed="false"]:not([disabled])').first().click({ timeout: 800 });
   const kartta = p.locator('main svg.cursor-crosshair');
   if (await kartta.count()) await kartta.click({ timeout: 800, position: { x: 90, y: 60 } });
-  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Luettu|[Vv]almis|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
+  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Emme keksi|Luettu|[Vv]almis|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
   if (await lukitse.count()) return void (await lukitse.first().click({ timeout: 800 }));
   const napit = p.locator('main button:not([disabled])').filter({ hasNotText: /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ });
   const k = await napit.count();

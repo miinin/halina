@@ -28,7 +28,7 @@ function pelinAani(kind: string, v: Record<string, any>): boolean {
       return true;
     case 'l-susi-yo': sfx.ulvonta(); return true;
     case 'l-susi-aamu': sfx.aamu(); return true;
-    case 'l-koe': sfx.kummitus(); return true;
+    case 'l-koe': case 'l-ovi': sfx.kummitus(); return true;
     case 'l-harakka-ask': sfx.raakunta(); return true;
     case 'l-puhelin-avaus': sfx.pop(); return true;
     default: return false;

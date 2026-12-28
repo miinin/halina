@@ -1,6 +1,9 @@
 export * from './yhteiset.ts';
 export * from './piirros.ts';
-export { lapsenJarjestys, lapsenKysymys, harakka, type HarakkaLaji, tasovisa, suurennus, kartta, lahin, kummitus, etaisyysKm, KARTTA_KM, maali, SUURENNUS_MS, SUURENNUS_PISTEET, suurennusPisteet, lastenHaarukka, lahinPisteet, VEIKKAUS } from './tieto.ts';
+export { lapsenJarjestys, lapsenKysymys, harakka, type HarakkaLaji, tasovisa, suurennus, kartta, lahin, etaisyysKm, KARTTA_KM, SUURENNUS_MS, SUURENNUS_PISTEET, suurennusPisteet, lastenHaarukka, lahinPisteet, VEIKKAUS } from './tieto.ts';
+export { kummitus, maali, LUKKO } from './kummitus.ts';
+export { ARKKUJA, KAAPIT, KAAPPEJA, KOKEEN_OHJE, KOKEET, KAATO, LASTEN_KOKEET, MUKEJA, NOPPA_RAJA, noppasumma, PIILOT, POLKU, VIESTIT, type Koe, type KoeLaji } from './kokeet.ts';
+export { AIKUISTEN_KYSYMYKSET, LASTEN_AIHEET, lapsenAihe, type Juoksuaihe } from './juoksu.ts';
 export { eniten, mittari, mittariPisteet, mittarinKohdat, henkilot, type Henkilo } from './mielipiteet.ts';
 export { sutkaus, huijari } from './luovat.ts';
 export { potypuhe, liianLahella } from './valheet.ts';

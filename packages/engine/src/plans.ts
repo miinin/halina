@@ -45,7 +45,7 @@ export const ohjelmanPelaajat = (plan: readonly PlanItem[], tapa: Tapa): number 
 
 /** Karkea kesto minuutteina kierrosta kohti (Kierroksilla-pelissä sanaa kohti). */
 const KESTO: Record<ModeId, number> = {
-  harakka: 1.5, tasovisa: 1, suurennus: 1, kummitus: 1.8, sutkaus: 2.5, kartta: 1.3, lahin: 1.5, huijari: 2, eniten: 1, mittari: 1.8,
+  harakka: 1.5, tasovisa: 1, suurennus: 1, kummitus: 2.4, sutkaus: 2.5, kartta: 1.3, lahin: 1.5, huijari: 2, eniten: 1, mittari: 1.8,
   vakooja: 7, porukka: 0.6, potypuhe: 3, puhelin: 9, peitesanat: 12, samavihje: 1.5, ihmissusi: 15, pommi: 5, aalto: 3, kolme: 1.3, saanto: 5,
 };
 /** Arvio kestosta viiden minuutin tarkkuudella, ohjeineen. */

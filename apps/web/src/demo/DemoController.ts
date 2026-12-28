@@ -1,3 +1,4 @@
+import { kokeenKesto } from '../leiri/kokeet.tsx';
 import {
   advance,
   answerKey,
@@ -162,7 +163,7 @@ export class DemoController implements HostLike {
       // ilman aikarajaa botit miettivät hetken, jotta ihminen ehtii ottaa laitteen itselleen
       const kind = phase.view.kind;
       // pommissa ja Kierroksilla-pelissä botti vastaa muutamassa sekunnissa: aikaraja on ihmisille
-      const delay = (key as { yhdessa?: boolean } | null)?.yhdessa ? 5000 + Math.random() * 700 : kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? 12_000 + Math.random() * 2000 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
+      const delay = (key as { yhdessa?: boolean } | null)?.yhdessa ? 5000 + Math.random() * 700 : kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? kokeenKesto(phase.view) + 3500 + Math.random() * 3500 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
       this.bottiVastaa(p.uid, step, key, delay);
     }
   }

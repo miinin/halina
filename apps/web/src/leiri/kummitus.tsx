@@ -1,4 +1,3 @@
-import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Ikoni, type Leirit } from './osat.tsx';
 
@@ -29,7 +28,7 @@ const Hiipija = ({ color, pelkaa }: { color: string; pelkaa: boolean }) => (
  * Kummitusmökin käytävä ruudun alalaidassa: tiimit hiipivät vasemmalta kohti ulko-ovea ja kummitus seuraa viimeistä.
  * Sama käytävä pysyy ruudussa vaiheesta toiseen, joten hahmot todella kävelevät paikasta toiseen.
  */
-export function Kaytava({ pos, maali, leirit, napatut = [], korkeus, className = '' }: { pos: Record<string, number>; maali: number; leirit: Leirit; napatut?: string[]; korkeus: string; className?: string }) {
+export function Kaytava({ pos, maali, leirit, napatut = [], lukko, korkeus, className = '' }: { /** ruutu, jonka jälkeen tie on vielä poikki */ lukko?: number; pos: Record<string, number>; maali: number; leirit: Leirit; napatut?: string[]; korkeus: string; className?: string }) {
   const n = maali + 1;
   const tiimit = Object.keys(pos);
   // lähtöruudussa tilaa jää myös takana leijuvalle kummitukselle
@@ -46,6 +45,11 @@ export function Kaytava({ pos, maali, leirit, napatut = [], korkeus, className =
       </div>
       <div className="absolute right-0 bottom-0 h-full" style={{ width: `${100 / n}%`, background: 'linear-gradient(270deg,rgba(255,214,122,.6),rgba(255,214,122,0))' }} />
       <Ikoni n="wooden-door" className="absolute right-3 bottom-[24%] h-[72%] w-auto text-[#ffd98a]" />
+      {lukko !== undefined && (
+        <div className="absolute bottom-0 grid h-full place-items-center border-l-4 border-dashed border-[#ffd98a]/70" style={{ left: `${((lukko + 1) / n) * 100}%` }}>
+          <Ikoni n="padlock" className="-ml-[50%] h-[38%] w-auto -translate-x-1/2 text-[#ffd98a]" />
+        </div>
+      )}
       {tiimit.map((t) => {
         // samalla laatalla olevat asettuvat vierekkäin
         const samat = tiimit.filter((x) => pos[x] === pos[t]);
@@ -57,85 +61,6 @@ export function Kaytava({ pos, maali, leirit, napatut = [], korkeus, className =
         );
       })}
       <motion.div initial={false} animate={{ left: `${haamu}%` }} transition={{ duration: 0.8, ease: 'easeInOut', delay: 0.15 }} className="absolute bottom-[34%] h-[66%] -translate-x-1/2"><Haamu className="aspect-square h-full" /></motion.div>
-    </div>
-  );
-}
-
-/** Ajastaa esityksen askeleet: ensin lyhyt odotus, jotta kaikki ehtivät katsoa ruutua. */
-function useAskel(viiveet: number[]): number {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (n >= viiveet.length) return;
-    const id = setTimeout(() => setN(n + 1), viiveet[n]);
-    return () => clearTimeout(id);
-  }, [n, viiveet.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  return n;
-}
-
-const Kirjain = ({ children }: { children: ReactNode }) => <div className="varjo text-center font-display text-4xl font-extrabold">{children}</div>;
-
-const ARKKU_ALKU = [1800, 1900, 700];
-const ARKKU_VAIHTO = 850;
-const IKKUNA_ALKU = 1800;
-const IKKUNA = [1000, 450];
-/** Esityksen kesto (ms). Puhelin ottaa vastauksen vasta sen jälkeen. */
-export const kokeenKesto = (v: { laji?: string; vaihdot?: unknown[]; jono?: unknown[] }): number =>
-  v.laji === 'arkku' ? ARKKU_ALKU.reduce((a, b) => a + b) + (v.vaihdot?.length ?? 0) * ARKKU_VAIHTO : IKKUNA_ALKU + (v.jono?.length ?? 0) * (IKKUNA[0] + IKKUNA[1]);
-
-/** Kummitus menee arkkuun, ja arkut vaihtavat paikkoja. Kirjaimet ilmestyvät vasta, kun liike on ohi. */
-export function Arkkukoe({ alku, vaihdot }: { alku: number; vaihdot: [number, number][] }) {
-  // 0 = odotus, 1 = kummitus laskeutuu arkkuun, 2 = kansi kiinni, sitten vaihdot
-  const n = useAskel([...ARKKU_ALKU, ...vaihdot.map(() => ARKKU_VAIHTO)]);
-  const tehty = Math.max(0, n - 3);
-  const paikka = [0, 1, 2, 3];
-  for (const [a, b] of vaihdot.slice(0, tehty)) {
-    const x = paikka.indexOf(a);
-    const y = paikka.indexOf(b);
-    [paikka[x], paikka[y]] = [b, a];
-  }
-  const valmis = n >= 3 + vaihdot.length;
-  return (
-    <div className="relative h-80 w-[50rem]">
-      {[0, 1, 2, 3].map((id) => (
-        // arkkujen liike on koko tehtävä: se näkyy, vaikka animaatiot olisivat pois
-        <div key={id} className="aina absolute top-24 w-40" style={{ left: paikka[id] * 210 + 5, transition: 'left 0.55s ease-in-out' }}>
-          <Ikoni n={n < 2 && id === alku ? 'open-chest' : 'locked-chest'} className="h-40 w-40 text-[#e7b25a] drop-shadow-[0_10px_10px_rgba(0,0,0,.45)]" />
-        </div>
-      ))}
-      {n < 2 && (
-        <motion.div className="absolute w-40" style={{ left: alku * 210 + 5 }} initial={{ top: -30 }} animate={{ top: n === 0 ? -30 : 110, opacity: n === 0 ? 1 : [1, 1, 0], scale: n === 0 ? 1 : 0.5 }} transition={{ duration: 1.6 }}>
-          <Haamu className="h-32 w-40" />
-        </motion.div>
-      )}
-      {valmis && ['A', 'B', 'C', 'D'].map((x, i) => <div key={x} className="absolute top-64 w-40" style={{ left: i * 210 + 5 }}><Kirjain>{x}</Kirjain></div>)}
-    </div>
-  );
-}
-
-/** Kummitus käy kolmessa ikkunassa neljästä. */
-export function Ikkunakoe({ jono }: { jono: number[] }) {
-  const n = useAskel([IKKUNA_ALKU, ...jono.flatMap(() => IKKUNA)]);
-  const nyt = n > 0 && n % 2 === 1 ? jono[(n - 1) / 2] : undefined;
-  return <Ikkunat nakyvissa={nyt} kirjaimet={n > jono.length * 2} />;
-}
-
-export function Ikkunat({ nakyvissa, kirjaimet, oikea }: { nakyvissa?: number; kirjaimet: boolean; oikea?: number }) {
-  return (
-    <div className="grid grid-cols-4 gap-8 rounded-3xl px-10 py-6" style={{ background: 'repeating-linear-gradient(0deg,#1b2a34 0 44px,#15222b 44px 48px)' }}>
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i}>
-          <div className="relative h-52 w-40 overflow-hidden rounded-t-full border-[10px] border-[#7b5638]" style={{ background: nakyvissa === i || oikea === i ? 'radial-gradient(circle at 50% 70%,#ffe3a1,#c58a3c)' : 'linear-gradient(180deg,#081118,#142531)' }}>
-            {nakyvissa === i && (
-              <motion.div initial={{ y: 80 }} animate={{ y: 14 }} transition={{ duration: 0.28 }} className="absolute inset-x-0 bottom-0 grid place-items-center">
-                <Ikoni n="ghost" className="h-32 w-32 text-white drop-shadow-[0_0_14px_rgba(64,106,136,.9)]" />
-              </motion.div>
-            )}
-            <div className="absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 bg-[#7b5638]" />
-            <div className="absolute inset-x-0 top-[46%] h-2 bg-[#7b5638]" />
-          </div>
-          <div className="h-12 pt-1">{kirjaimet && <Kirjain>{'ABCD'[i]}</Kirjain>}</div>
-        </div>
-      ))}
     </div>
   );
 }
