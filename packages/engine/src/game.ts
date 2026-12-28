@@ -21,7 +21,7 @@ import type {
   VisaItem,
 } from './types.ts';
 import {
-  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, PAIKKOJA_VAHINTAAN, PEITE_KORTTEJA, peitesanat, koodikuvat, pommi, potypuhe, puhelin, saanto, samavihje,
+  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, PAIKKOJA_VAHINTAAN, PEITE_KORTTEJA, peitesanat, koodikuvat, koodipari, pommi, potypuhe, puhelin, saanto, samavihje,
   porukka, suurennus, sutkaus, tasovisa, vakooja,
 } from './modes/leiri/index.ts';
 import { KOODIKUVAT } from './koodikuvat.ts';
@@ -32,7 +32,7 @@ import { audienceUids, createRng, inAudience } from './util.ts';
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
   harakka, tasovisa, suurennus, kummitus, sutkaus, kartta, lahin, huijari, eniten, mittari,
-  vakooja, potypuhe, puhelin, peitesanat, koodikuvat, samavihje, ihmissusi, pommi, aalto, kolme, saanto, porukka,
+  vakooja, potypuhe, puhelin, peitesanat, koodikuvat, koodipari, samavihje, ihmissusi, pommi, aalto, kolme, saanto, porukka,
 };
 
 /** Pelin valinnan luokat. Sama peli voi olla useassa. */
@@ -42,7 +42,7 @@ export const KATEGORIAT: Kategoria[] = ['tiimi', 'yksin', 'yhteistyo', 'lapset']
 export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
   tiimi: ['mittari', 'eniten', 'sutkaus', 'huijari', 'peitesanat', 'koodikuvat', 'lahin', 'kummitus', 'harakka', 'tasovisa', 'suurennus', 'kartta'],
   yksin: ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'mittari', 'sutkaus', 'huijari', 'eniten', 'lahin', 'kartta', 'suurennus', 'tasovisa', 'harakka'],
-  yhteistyo: ['saanto', 'samavihje', 'pommi', 'kolme'],
+  yhteistyo: ['koodipari', 'saanto', 'samavihje', 'pommi', 'kolme'],
   lapset: ['harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat'],
 };
 /**
@@ -59,7 +59,7 @@ export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).incl
 export const onValikossa = (m: ModeId): boolean => m !== 'koodikuvat' || KOODIKUVAT.length >= PEITE_KORTTEJA;
 
 /** Pelit, joissa ei ole koskaan tiimipisteitä: jokainen laite kerää omat pisteensä tai tulos on yhteinen. */
-const LEIRITTOMAT: ModeId[] = ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'peitesanat', 'koodikuvat', 'saanto', 'pommi', 'samavihje', 'kolme'];
+const LEIRITTOMAT: ModeId[] = ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'peitesanat', 'koodikuvat', 'koodipari', 'saanto', 'pommi', 'samavihje', 'kolme'];
 export const onLeiriton = (m: ModeId): boolean => LEIRITTOMAT.includes(m);
 /** Yhteispeli: pisteitä ei jaeta, vaan kaikki onnistuvat yhdessä. */
 export const onYhteispeli = (m: ModeId): boolean => !!MODES[m]?.yhteistulos;
@@ -273,7 +273,7 @@ export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnT
         if (i >= 0) vara.push(...pool.splice(i, 1));
       }
     }
-    return { items, ...(vara.length ? { vara } : {}) };
+    return { items, ...(vara.length ? { vara } : {}), ...(l.lisa ? { lisa: ota(l.lisa, 999, 0) } : {}) };
   });
 }
 
@@ -453,8 +453,8 @@ export function ranking(g: GameState): RankRow[] {
 /** Tähän mennessä näytettyjen leiripelitehtävien tunnukset: host tallettaa ne, jotta seuraava ilta ei toista samoja. */
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
-    // piirrosaiheet, paikat, säännöt ja koodikuvat kirjataan erikseen (stats.kortit)
-    if (['vakooja', 'puhelin', 'saanto', 'porukka', 'koodikuvat'].includes(item.mode)) return [];
+    // piirrosaiheet, paikat, säännöt sekä koodikuvat ja Koodiparin kortit kirjataan erikseen (stats.kortit)
+    if (['vakooja', 'puhelin', 'saanto', 'porukka', 'koodikuvat', 'koodipari'].includes(item.mode)) return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);

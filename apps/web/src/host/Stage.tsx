@@ -26,7 +26,7 @@ interface StageCtx {
 }
 
 /** Vaiheet, joiden näkymä jatkuu samana: [vaiheen alku, avain]. */
-const JATKUMOT = [['l-puhelin-avaus', 'ketju'], ['l-puhelin-esitys', 'ketju'], ['l-puhelin-reveal', 'ketju'], ['l-peite', 'peite'], ['l-pommi-purku', 'pommi']] as const;
+const JATKUMOT = [['l-puhelin-avaus', 'ketju'], ['l-puhelin-esitys', 'ketju'], ['l-puhelin-reveal', 'ketju'], ['l-peite', 'peite'], ['l-pari-vihje', 'pari'], ['l-pari-arvaa', 'pari'], ['l-pari-reveal', 'pari'], ['l-pommi-purku', 'pommi']] as const;
 
 function useNow(ms = 100) {
   const [, f] = useState(0);
@@ -108,7 +108,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
             <Icon.pause /> {t.common.paused}
           </div>
         )}
-        {view.kind === 'l-peite-reveal' && view.viime?.vari === 'musta' && <MustaKortti key={step} text={view.viime.text} {...((k?: PoydanKortti) => ({ pic: k?.pic, kuva: view.kuvina ? k : undefined }))((view.lauta as PoydanKortti[]).find((k) => k.text === view.viime.text))} />}
+        {((view.kind === 'l-peite-reveal' && view.viime?.vari === 'musta') || (view.kind === 'l-pari-reveal' && view.loppu === 'musta')) && <MustaKortti key={step} text={view.viime.text} {...((k?: PoydanKortti) => ({ pic: k?.pic, kuva: view.kuvina ? k : undefined }))((view.lauta as PoydanKortti[]).find((k) => k.text === view.viime.text))} />}
           {/* vanhan ruudun poistumista ei odoteta: nopeasti vaihtuvat vaiheet voisivat jättää sen näkyviin */}
           <motion.section key={taysi ? `taysi-${view.index}` : ruutu} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
             <View {...ctx} />

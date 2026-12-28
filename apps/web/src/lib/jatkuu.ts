@@ -39,7 +39,7 @@ const OLETUS = 14;
 const KESTOT: Record<string, number> = {
   'l-ovi': 7, 'l-askel-reveal': 8, 'l-juoksu-reveal': 10, 'l-koe-reveal': 12, 'l-pako-loppu': 18,
   'l-huijari-act': 14, 'l-puhelin-avaus': 9, 'l-porukka-reveal': 12, 'l-suurennus-reveal': 12, 'l-aalto-reveal': 12,
-  'l-sutkaus-reveal': 17, 'l-vakooja-reveal': 22, 'l-peite-reveal': 18, 'l-saanto-reveal': 18, 'l-pommi-reveal': 16,
+  'l-sutkaus-reveal': 17, 'l-vakooja-reveal': 22, 'l-peite-reveal': 18, 'l-pari-reveal': 18, 'l-saanto-reveal': 18, 'l-pommi-reveal': 16,
   'l-susi-aamu': 16, 'l-susi-tuomio': 14, 'l-susi-loppu': 22, scoreboard: 15,
 };
 /** hitaan lukijan vauhti: merkkejä sekunnissa */

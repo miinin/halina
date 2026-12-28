@@ -17,6 +17,7 @@ export type LeiriModeId =
   | 'puhelin'
   | 'peitesanat'
   | 'koodikuvat'
+  | 'koodipari'
   | 'samavihje'
   | 'ihmissusi'
   | 'pommi'
@@ -213,6 +214,8 @@ export type Apu = Pick<LeiriContent, 'palat' | 'esineet'>;
 export interface QuestionSet {
   /** leiripelin sisältö tälle kierrokselle */
   items?: unknown[];
+  /** toinen sisältö, kun pelaajat valitsevat itse (Koodipari: sanat tai kuvat) */
+  lisa?: unknown[];
   /** kaikille sopivat tehtävät aikuisten tehtävien tilalle, jos lapsi liittyy kesken pelin */
   vara?: unknown[];
 }
@@ -329,7 +332,7 @@ export interface GameMode<S = any> {
   id: ModeId;
   minPlayers: number;
   /** leiripeli: mistä sisällöstä ja montako kohtaa kierros ottaa (999 = saa katsoa kaikkia) */
-  leiri?: { pool: keyof LeiriContent; take(count: number): number };
+  leiri?: { pool: keyof LeiriContent; take(count: number): number; /** toinen sisältö kokonaan (questions.lisa) */ lisa?: keyof LeiriContent };
   init(ctx: RoundInit): S;
   nextPhase(s: S, ctx: RoundContext): PhaseSpec | 'round-end';
   validateInput(s: S, phase: PhaseSpec, raw: unknown, p: Player, ctx: RoundContext): Validation;

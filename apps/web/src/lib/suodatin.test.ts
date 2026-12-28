@@ -13,8 +13,8 @@ describe('pelien haku ja rajaukset', () => {
     expect(hae('pöty')).toEqual(['potypuhe']);
     expect(hae('POTY')).toEqual(['potypuhe']);
     expect(hae('spyfall')).toEqual(['vakooja']);
-    expect(hae('codenames')).toEqual((['peitesanat', 'koodikuvat'] as const).filter(onValikossa));
-    expect(suodata('kaikki', { ...TYHJA, haku: 'koodikuvat' }, 'tiimi', true)).toEqual(['koodikuvat']);
+    expect(hae('codenames')).toEqual((['peitesanat', 'koodikuvat', 'koodipari'] as const).filter(onValikossa));
+    expect(suodata('kaikki', { ...TYHJA, haku: 'koodikuvat' }, 'tiimi', true)).toEqual(['koodikuvat', 'koodipari']);
     expect(hae('kissa ja koira')).toEqual([]);
   });
   it('pelaajamäärä: kahdelle ei tarjota Sanasotaa, kolmelle tarjotaan', () => {

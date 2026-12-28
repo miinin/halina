@@ -5,6 +5,7 @@ import { Haamu, Kaytava } from '../leiri/kummitus.tsx';
 import { Ikoni, Kartta, Nasta } from '../leiri/osat.tsx';
 import { PaikkaKuva } from '../leiri/paikat.tsx';
 import { Saunamittari } from '../leiri/saunamittari.tsx';
+import { PariPinta } from '../leiri/koodipari.tsx';
 import { OMA_VARI, Koodikuva, KorttiPinta, KuvaPinta } from '../leiri/koodinimet.tsx';
 import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
 import { Kuva, omaKuva } from '../leiri/kuvat.tsx';
@@ -87,6 +88,18 @@ const Kuvalauta = ({ auki = [], kaikki = false, leveys = '88%' }: { auki?: strin
     })}
   </div>
 );
+/** Koodipari: sama pöytä, kaksi karttaa. */
+const PARIKARTAT: Record<'a' | 'b', { oma: string[]; musta: string }> = { a: { oma: ['Lumi', 'Hiihto', 'Karhu', 'Auto'], musta: 'Kirves' }, b: { oma: ['Kissa', 'Vene', 'Lumi', 'Silta'], musta: 'Auto' } };
+const Parilauta = ({ loydetty = [], ohi = [], kartta }: { loydetty?: string[]; ohi?: string[]; kartta?: 'a' | 'b' }) => (
+  <div className="grid w-full grid-cols-4 gap-[.45em]">
+    {LAUTA.map(([text, pic]) => (
+      <span key={text} className="relative aspect-[8/5]">
+        <PariPinta k={{ text, pic, loydetty: loydetty.includes(text), ohi: { a: false, b: ohi.includes(text) } }} laji={kartta && (PARIKARTAT[kartta].oma.includes(text) ? 'oma' : PARIKARTAT[kartta].musta === text ? 'musta' : 'ei')} />
+      </span>
+    ))}
+  </div>
+);
+const Parikartta = ({ kartta, nimi }: { kartta: 'a' | 'b'; nimi: string }) => <div className="flex flex-col items-center gap-3"><div className="w-[27rem] rounded-3xl border-8 bg-[#0b171f] p-3 text-[12.5px] font-extrabold" style={{ borderColor: kartta === 'a' ? VARI.keltainen : VARI.turkoosi }}><Parilauta kartta={kartta} /></div><span className="text-2xl font-extrabold">{nimi}</span></div>;
 const Kuvakortti = ({ kuva, koko = 'h-52 w-52' }: { kuva: string; koko?: string }) => <span className={`block overflow-hidden rounded-3xl bg-paperi shadow-xl ${koko}`}><Koodikuva k={{ pic: 'photo-camera', kuva }} /></span>;
 
 /** Rikkinäisen puhelimen piirrokset: karhu pyörän selässä, ja sen tulkinta. */
@@ -280,6 +293,16 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
     s(T, 'Muu puoli neuvottelee ja avaa kortteja puhelimesta. Omasta kuvasta saa jatkaa, väärästä vuoro vaihtuu.', (k) => <Huone mode="koodikuvat" tv={<Kuvalauta leveys="74%" auki={[...(k > 0.3 ? ['12'] : []), ...(k > 0.55 ? ['14'] : []), ...(k > 0.8 ? ['15'] : [])]} />} vaki={[{ h: 'onni', vari: VARI.keltainen, sanoo: k < 0.3 ? 'Valas ui meressä!' : k > 0.55 && k < 0.8 ? 'Jatketaan!' : undefined }, { h: 'ritva', vari: VARI.keltainen, sanoo: k > 0.3 && k < 0.55 ? 'Sitten laiva.' : k > 0.82 ? 'Voi ei, vuoro vaihtuu.' : undefined }]} />),
     s(V, 'Varokaa mustaa korttia: sen avannut puoli häviää heti.', () => <Rivi vali="gap-14"><span className="relative block h-64 w-64"><KuvaPinta k={{ text: '', pic: 'photo-camera', kuva: '9', vari: 'musta', auki: false }} merkki="musta" varit={{ a: VARI.keltainen, b: VARI.turkoosi }} /></span><div className="text-[25px]"><Pelaaja h="mikko" ilme="huoli" vari={VARI.turkoosi} sanoo="Hups…" /></div></Rivi>),
     s(P, 'Voittaneen puolen jokainen pelaaja saa 100 pistettä.', (k) => <Rivi vali="gap-6">{(['aino', 'onni', 'ritva'] as const).map((h) => <div key={h} className="text-[24px]"><Pelaaja h={h} vari={VARI.keltainen} ilme="ilo" kasi={k > 0.3} pisteet={k > 0.3 ? 100 : null} /></div>)}</Rivi>),
+  ],
+
+  koodipari: [
+    s(I, 'Kaikki pelaavat yhdessä. Pöydällä on 20 korttia, ja niistä pitää löytää 12 vihreää kahdeksassa vuorossa.', () => <Rivi vali="gap-10"><Hahmo h="aino" vari={VARI.keltainen} className="h-44" /><Tv mode="koodipari" className="h-[23rem] w-[42rem] text-[17px]"><Parilauta /></Tv><Hahmo h="mikko" vari={VARI.turkoosi} className="h-56" /></Rivi>),
+    s(T, 'Aluksi äänestetään, pelataanko sanoilla vai kuvilla.', (k) => <Rivi vali="gap-14"><Sana>Vene</Sana><Kuvakortti kuva="12" /><div className="flex gap-8 text-[25px]"><Pelaaja h="ritva" vari={VARI.turkoosi} sanoo={k > 0.25 ? 'Sanoilla!' : undefined} /><Pelaaja h="onni" vari={VARI.keltainen} sanoo={k > 0.55 ? 'Kuvilla!' : undefined} /></div></Rivi>),
+    s(N, 'Kummallakin puolella on puhelimessaan oma karttansa. Se näyttää, mitkä kortit toisen puolen pitää löytää.', () => <Rivi vali="gap-12"><Parikartta kartta="a" nimi="Ainon kartta" /><Parikartta kartta="b" nimi="Mikon kartta" /></Rivi>),
+    s(T, 'Vihjeitä annetaan vuorotellen: yksi sana ja luku. Toinen puoli arvaa, ja vihjeen antajan kartta ratkaisee.', (k) => <Huone mode="koodipari" tv={<Parilauta loydetty={[...(k > 0.5 ? ['Lumi'] : []), ...(k > 0.75 ? ['Hiihto'] : [])]} />} vaki={[{ h: 'aino', vari: VARI.keltainen, sanoo: k < 0.45 ? 'Talvi, kaksi!' : undefined }, { h: 'mikko', vari: VARI.turkoosi, sanoo: k > 0.45 && k < 0.7 ? 'Lumi!' : k > 0.7 ? 'Ja Hiihto.' : undefined }]} />),
+    s(T, 'Oikeasta saa jatkaa. Ohi mennyt arvaus päättää vuoron, mutta sama kortti voi silti olla toiselle puolelle oikea.', (k) => <Huone mode="koodipari" tv={<Parilauta loydetty={['Lumi', 'Hiihto', ...(k > 0.7 ? ['Silta'] : [])]} ohi={k > 0.3 ? ['Silta'] : []} />} vaki={[{ h: 'mikko', vari: VARI.turkoosi, sanoo: k < 0.3 ? 'Olisiko Silta?' : k < 0.55 ? 'Ohi meni.' : undefined }, { h: 'aino', vari: VARI.keltainen, sanoo: k > 0.7 ? 'Minulle se oli oikea!' : undefined }]} />),
+    s(V, 'Varokaa mustia kortteja: yksikin osuma päättää pelin. Kun vuorot loppuvat, saa vielä arvata ilman vihjeitä.', () => <Rivi vali="gap-14"><Sana vari="#0c1216"><span className="flex items-center gap-3 text-white"><Ikoni n="skull-crossed-bones" className="h-16 w-16" />Kirves</span></Sana><div className="text-[25px]"><Pelaaja h="mikko" ilme="huoli" vari={VARI.turkoosi} sanoo="Hups…" /></div></Rivi>),
+    s(P, 'Voitatte yhdessä, kun kaikki vihreät on löydetty.', () => <Yhdessa kuva="high-five" teksti="Löydetty" n="12/12" />),
   ],
 
   samavihje: [

@@ -8,7 +8,8 @@ import { Pommi } from './pommiPlayer.tsx';
 import { PorukkaPuhelin } from './porukka.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
-import { Kuvio, OMA_VARI, PuhelinPoyta, Rasti, VIHU_VARI, type PoydanKortti } from './koodinimet.tsx';
+import { Kuvio, OMA_VARI, PuhelinPoyta, Rasti, VIHU_VARI, VihjeKentta, type PoydanKortti } from './koodinimet.tsx';
+import { PariPuhelin } from './koodipari.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 
@@ -314,8 +315,6 @@ function Susi({ c }: { c: LeiriCtx }) {
 
 function Peite({ c }: { c: LeiriCtx }) {
   const { view: v, secret } = c;
-  const [teksti, setTeksti] = useState('');
-  const [n, setN] = useState(2);
   const lauta = v.lauta as PoydanKortti[];
   const omaPuoli = (['a', 'b'] as const).find((p) => v.puolet[p].teams.includes(c.me.team ?? ''));
   const vuorossa = omaPuoli === v.vuoro;
@@ -354,16 +353,7 @@ function Peite({ c }: { c: LeiriCtx }) {
         </p>
         {kartta}
         {selite}
-        <div className="flex items-center gap-1.5">
-          <input value={teksti} onChange={(e) => setTeksti(e.target.value.slice(0, 30))} placeholder="Yksi sana" aria-label="Vihje" autoComplete="off" disabled={!c.canAnswer} className="h-13 min-w-0 flex-1 rounded-xl bg-paperi px-3 text-xl font-bold text-muste shadow-xl" />
-          <Nappi disabled={n <= 1} onClick={() => setN(n - 1)} aria-label="Vähemmän" className="!min-h-11 w-11 !px-0">−</Nappi>
-          <output className="w-9 text-center text-2xl leading-none font-black">{n}<span className="block text-xs font-bold text-white/80">{kuvina ? (n === 1 ? 'kuva' : 'kuvaa') : n === 1 ? 'sana' : 'sanaa'}</span></output>
-          <Nappi disabled={n >= 9} onClick={() => setN(n + 1)} aria-label="Enemmän" className="!min-h-11 w-11 !px-0">+</Nappi>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <Nappi disabled={!c.canAnswer} onClick={() => c.send({ s: '', n })}>Sanon ääneen</Nappi>
-          <Nappi paa disabled={!c.canAnswer || !teksti.trim()} onClick={() => c.send({ s: teksti.trim(), n })}>Lähetä</Nappi>
-        </div>
+        <VihjeKentta c={c} kuvina={kuvina} />
       </>
     );
   }
@@ -704,6 +694,7 @@ export function UusiVaihe(c: LeiriCtx) {
     case 'susi': return <Susi c={c} />;
     case 'pommi': return <Pommi c={c} lapsi={lapsi} />;
     case 'peite': return <Peite c={c} />;
+    case 'pari': return <PariPuhelin c={c} />;
     case 'samavihje': return <Samavihje c={c} lapsi={lapsi} />;
     case 'aalto': return <Aalto c={c} lapsi={lapsi} />;
     case 'kolme': return <Kolme c={c} lapsi={lapsi} />;

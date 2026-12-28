@@ -10,6 +10,7 @@ import { Pommi } from './pommiStage.tsx';
 import { PorukkaTv } from './porukka.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
 import { Koodikuva, Kuvio, TvPoyta, type PoydanKortti } from './koodinimet.tsx';
+import { PariTv } from './koodipari.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 
@@ -572,6 +573,7 @@ export function UudetNakyma(c: C) {
     case 'susi': return <Susi c={c} />;
     case 'pommi': return <Pommi c={c} />;
     case 'peite': return <Peite c={c} />;
+    case 'pari': return <PariTv c={c} />;
     case 'samavihje': return <Samavihje c={c} />;
     case 'aalto': return <Aalto c={c} />;
     case 'kolme': return <Kolme c={c} />;

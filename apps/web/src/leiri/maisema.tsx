@@ -39,6 +39,7 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   porukka: { taivas: ['#33261f', '#8a4f4a', '#f0bf8a'], valo: '#ffeccb', x: 640, y: 395, tumma: '#1a1310', piirre: 'linnut', merkki: 'photo-camera' },
   puhelin: { taivas: ['#123a4a', '#3c93a0', '#ffd0a0'], valo: '#fff1dc', x: 930, y: 400, tumma: '#0b232d', vuoret: true, piirre: 'linnut', merkki: 'paint-brush' },
   koodikuvat: { taivas: ['#12323a', '#b0623f', '#f3c98a'], valo: '#ffe9c0', x: 640, y: 395, tumma: '#0d1a25', vuoret: true, piirre: 'linnut', merkki: 'photo-camera' },
+  koodipari: { taivas: ['#173a3c', '#8a6a35', '#f3d08a'], valo: '#fff0c4', x: 640, y: 395, tumma: '#0d1a25', vuoret: true, piirre: 'linnut', merkki: 'high-five' },
   peitesanat: { taivas: ['#10283a', '#b4533f', '#f6bd84'], valo: '#ffedc9', x: 640, y: 395, tumma: '#0d1a25', vuoret: true, piirre: 'linnut', merkki: 'domino-mask' },
   samavihje: { taivas: ['#0f3a35', '#4d9a78', '#ffe4a0'], valo: '#fffbe0', x: 960, y: 400, tumma: '#0a2320', piirre: 'linnut', merkki: 'talk' },
   ihmissusi: { taivas: ['#060d14', '#1a3040', '#44596a'], valo: '#f4efd8', x: 960, y: 170, tumma: '#04090d', vuoret: true, piirre: 'tahdet', merkki: 'werewolf' },

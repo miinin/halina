@@ -320,6 +320,147 @@ describe('Koodikuvat', () => {
   });
 });
 
+describe('Koodipari', () => {
+  const kuvat = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `kk-${i}`, text: `Kuva ${i}`, pic: 'photo-camera', kuva: String(i) }));
+  const luo = (l = [2, 2, 2], seed = 1, count = 1, kuvia = 30) => createGame({ seed, plan: [{ mode: 'koodipari', count }], pack: { ...pack, leiri: { ...pack.leiri!, koodikuvat: kuvat(kuvia) } }, players: pelaajat(l), yksin: true });
+  const alku = (valinta = 'sanat', l?: number[], seed?: number, count?: number) => asti(laita(asti(luo(l, seed, count), 'l-pari-valinta'), () => valinta), 'l-pari-vihje');
+  const vihjaa = (g: GameState) => laita(g, () => ({ s: 'hankala juttu', n: 2 }));
+  /** ensimmäinen kortti, jolla on vuorossa olevan puolen kartalla annettu laji */
+  const kortti = (g: GameState, laji: string, ehto: (k: any) => boolean = () => true) => String(tila(g).lauta.findIndex((k: any) => k[tila(g).vuoro] === laji && !k.loydetty && ehto(k)));
+  it('pelaajat valitsevat sanat tai kuvat; tasatilanteessa ja ilman ääniä tulevat kuvat', () => {
+    const g = asti(luo(), 'l-pari-valinta');
+    expect(expectedResponders(g)).toHaveLength(6);
+    const uids = Object.keys(g.players);
+    const kuvina = (f: (u: string) => string) => !!nakyma(laita(g, f)).kuvina;
+    expect(kuvina(() => 'sanat')).toBe(false);
+    expect(kuvina(() => 'kuvat')).toBe(true);
+    expect(kuvina((u) => (uids.indexOf(u) < 4 ? 'sanat' : 'kuvat'))).toBe(false);
+    expect(kuvina((u) => (uids.indexOf(u) < 3 ? 'sanat' : 'kuvat'))).toBe(true);
+    expect(nakyma(advance(g, {})).kuvina).toBe(true);
+    expect(nakyma(laita(g, () => 'kuvat')).lauta.every((k: any) => k.kuva)).toBe(true);
+    expect(nakyma(laita(g, () => 'sanat')).lauta.some((k: any) => k.kuva)).toBe(false);
+    // ilman kuvia ei kysytä turhaan
+    expect(nakyma(asti(luo(undefined, 1, 1, 0), 'l-pari-vihje')).kuvina).toBeUndefined();
+  });
+  it('kartat: 7 vihreää ja 2 mustaa kummallekin, 12 löydettävää, eikä julkinen näkymä kerro niistä', () => {
+    for (let seed = 1; seed < 9; seed++) {
+      const g = alku('sanat', undefined, seed);
+      const { lauta, puolet } = tila(g);
+      expect(lauta).toHaveLength(20);
+      for (const p of ['a', 'b']) {
+        expect(lauta.filter((k: any) => k[p] === 'oma')).toHaveLength(7);
+        expect(lauta.filter((k: any) => k[p] === 'musta')).toHaveLength(2);
+        for (const u of puolet[p]) expect(g.phase!.secrets![u]).toEqual({ kartta: lauta.map((k: any) => k[p]) });
+      }
+      expect(lauta.filter((k: any) => k.a === 'oma' || k.b === 'oma')).toHaveLength(12);
+      expect(Math.abs(puolet.a.length - puolet.b.length)).toBeLessThan(2);
+      for (const h of [g, vihjaa(g)]) for (const k of nakyma(h).lauta) for (const x of ['a', 'b', 'laji']) expect(k).not.toHaveProperty(x);
+    }
+  });
+  it('vihjeen antaa toinen puoli, ja toinen arvaa vihjeen antajan kartasta', () => {
+    const g = vihjaa(alku());
+    const { vuoro, puolet } = tila(g);
+    const arvaaja = vuoro === 'a' ? 'b' : 'a';
+    expect([...expectedResponders(g)].sort()).toEqual([...puolet[arvaaja]].sort());
+    const u = puolet[arvaaja][0];
+    expect(validateInput(g, u, 'ohi').ok).toBe(false);
+    const h = laita(g, () => kortti(g, 'oma'));
+    expect(nakyma(h)).toMatchObject({ kind: 'l-pari-arvaa', loydetty: 1, vuoroja: 8, viime: { laji: 'oma' } });
+    expect(validateInput(h, u, 'ohi').ok).toBe(true);
+    const seuraava = laita(h, () => 'ohi');
+    expect(nakyma(seuraava)).toMatchObject({ kind: 'l-pari-vihje', vuoroja: 7, vuoro: arvaaja });
+  });
+  it('ohi mennyt kortti lukittuu vain arvanneelta puolelta', () => {
+    const g = vihjaa(alku());
+    const vuoro = tila(g).vuoro as 'a' | 'b';
+    const arvaaja = vuoro === 'a' ? 'b' : 'a';
+    // sivullinen vihjeen antajalle, vihreä arvaajan omalla kartalla
+    const i = kortti(g, 'ei', (k) => k[arvaaja] === 'oma');
+    let h = laita(g, () => i);
+    expect(nakyma(h)).toMatchObject({ kind: 'l-pari-vihje', vuoro: arvaaja, vuoroja: 7 });
+    expect(nakyma(h).lauta[Number(i)].ohi).toEqual({ [arvaaja]: true, [vuoro]: false });
+    h = vihjaa(h);
+    expect(validateInput(h, tila(h).puolet[vuoro][0], i).ok).toBe(true);
+    h = laita(h, () => i);
+    expect(nakyma(h).loydetty).toBe(1);
+    // lukittu kortti ei kelpaa ensimmäisen puolen arvaukseksi
+    const k2 = vihjaa(laita(vihjaa(laita(h, () => 'ohi')), () => kortti(h, 'ei', () => true)));
+    expect(validateInput(k2, tila(k2).puolet[arvaaja][0], i).ok).toBe(false);
+  });
+  it('musta kortti päättää pelin heti, ja lopussa näytetään kaikki', () => {
+    const g = vihjaa(alku());
+    const h = laita(g, () => kortti(g, 'musta'));
+    expect(nakyma(h)).toMatchObject({ kind: 'l-pari-reveal', loppu: 'musta' });
+    expect(nakyma(h).lauta.filter((k: any) => k.laji === 'oma')).toHaveLength(12);
+  });
+  it('kaikki vihreät löytämällä voittaa, ja valmis puoli ei enää anna vihjeitä', () => {
+    let g = alku();
+    const antajat: string[] = [];
+    for (let i = 0; i < 60 && nakyma(g).kind !== 'l-pari-reveal'; i++) {
+      if (nakyma(g).kind === 'l-pari-vihje') {
+        antajat.push(tila(g).vuoro);
+        expect(nakyma(g).valmis[tila(g).vuoro]).toBe(false);
+        g = vihjaa(g);
+      } else {
+        const x = kortti(g, 'oma');
+        g = laita(g, () => x);
+      }
+    }
+    expect(antajat).toHaveLength(2);
+    expect(nakyma(g)).toMatchObject({ kind: 'l-pari-reveal', loppu: 'voitto', loydetty: 12 });
+    expect(nakyma(advance(g, {})).yhteiset).toEqual([{ mode: 'koodipari', n: 12, max: 12 }]);
+  });
+  it('vuorojen loputtua arvataan ilman vihjeitä, ja yksikin virhe päättää pelin', () => {
+    let g = alku();
+    for (let i = 0; i < 40 && !nakyma(g).rutistus; i++) {
+      if (nakyma(g).kind === 'l-pari-vihje') g = vihjaa(g);
+      else {
+        // yksi oikea ja lopetus: 8 vuorolla löytyy 8
+        const x = tila(g).osumia ? 'ohi' : kortti(g, 'oma');
+        g = laita(g, () => x);
+      }
+    }
+    expect(nakyma(g)).toMatchObject({ kind: 'l-pari-arvaa', rutistus: true, vihje: null, vuoroja: 0, loydetty: 8 });
+    expect(nakyma(g).say).toContain('Vuorot loppuivat');
+    expect(validateInput(g, expectedResponders(g)[0], 'ohi').ok).toBe(false);
+    const virhe = laita(g, () => kortti(g, 'ei'));
+    expect(nakyma(virhe)).toMatchObject({ kind: 'l-pari-reveal', loppu: 'virhe' });
+    let h = g;
+    for (let i = 0; i < 4; i++) {
+      const x = kortti(h, 'oma');
+      h = laita(h, () => x);
+      if (i < 3) expect(nakyma(h).say).toBeFalsy();
+    }
+    expect(nakyma(h)).toMatchObject({ kind: 'l-pari-reveal', loppu: 'voitto' });
+  });
+  it('kortit, kartat ja vihjeen antajat pysyvät samoina koko kierroksen, vaikka puhelimia sammuu', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      let g = asti(luo([2, 2, 1], seed, 2), 'l-pari-vihje');
+      const erat: Record<number, Set<string>> = {};
+      for (let i = 0; i < 200 && g.stage !== 'podium'; i++) {
+        const s = tila(g);
+        if (/^l-pari-(vihje|arvaa)/.test(nakyma(g).kind)) (erat[s.i] ??= new Set()).add(JSON.stringify([s.lauta.map((k: any) => [k.text, k.a, k.b]), s.puolet, s.antajat]));
+        const nukkuu = i % 5 === 2 ? s?.antajat?.a : '';
+        g = syncPlayers(g, Object.fromEntries(Object.values(g.players).map((p) => [p.uid, { ...p, connected: p.uid !== nukkuu }])));
+        g = advance(g, i % 7 === 3 ? {} : botit(g));
+      }
+      expect(g.stage).toBe('podium');
+      for (const x of Object.values(erat)) expect(x.size, `siemen ${seed}`).toBe(1);
+    }
+  });
+  it('kahdestaan kumpikin antaa vihjeitä, ja lähteneen puolelle siirtyy toinen pelaaja', () => {
+    const g = alku('kuvat', [1, 1, 0]);
+    expect(Object.values(tila(g).puolet).map((x: any) => x.length)).toEqual([1, 1]);
+    expect(loppuun(g).g.stage).toBe('podium');
+    let h = alku('sanat', [1, 1, 1]);
+    const yksin = tila(h).puolet.b[0];
+    h = vihjaa(removePlayer(h, yksin));
+    for (let i = 0; i < 6 && nakyma(h).kind !== 'l-pari-vihje'; i++) h = advance(h, {});
+    expect(tila(h).puolet.a).toHaveLength(1);
+    expect(tila(h).puolet.b).toHaveLength(1);
+  });
+});
+
 describe('Ykkösvihje', () => {
   it('samat vihjeet poistuvat, sana ei näy arvaajalle eikä telkkarissa', () => {
     const g = asti(peli([{ mode: 'samavihje', count: 1 }]), 'l-samavihje-clue');
@@ -804,7 +945,7 @@ it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paits
 
 it('yhden hengen leirit: uudet pelit toimivat kahdella ja kolmella laitteella', () => {
   for (const l of [[1, 1, 0], [1, 1, 1], [3, 0, 1]]) {
-    for (const mode of ['vakooja', 'porukka', 'potypuhe', 'puhelin', 'peitesanat', 'koodikuvat', 'samavihje', 'pommi', 'aalto', 'kolme', 'saanto'] as const) {
+    for (const mode of ['vakooja', 'porukka', 'potypuhe', 'puhelin', 'peitesanat', 'koodikuvat', 'koodipari', 'samavihje', 'pommi', 'aalto', 'kolme', 'saanto'] as const) {
       for (let seed = 1; seed < 5; seed++) expect(loppuun(createGame({ seed, plan: [{ mode, count: 2 }], pack, players: pelaajat(l) })).g.stage, `${mode} ${l}`).toBe('podium');
     }
   }

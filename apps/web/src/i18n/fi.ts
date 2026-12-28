@@ -22,6 +22,7 @@ export const fi = {
     puhelin: { name: 'Rikkinäinen puhelin', rule: 'Jokainen keksii lauseen. Seuraava piirtää sen, seuraava kuvailee piirroksen ja seuraava piirtää taas kuvauksen. Lopuksi ketjut avataan televisiossa kohta kerrallaan, ja hauskin kohta saa pisteet.' },
     peitesanat: { name: 'Koodinimet', rule: 'Tiimit jakautuvat kahteen puoleen. Vihjeen antaja näkee puhelimestaan, mitkä sanat ovat oman puolen, ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki sanansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
     koodikuvat: { name: 'Koodikuvat', rule: 'Koodinimet kuvilla: tiimit jakautuvat kahteen puoleen, ja pöydällä on 20 kuvaa. Vihjeen antaja näkee puhelimestaan, mitkä kuvat ovat oman puolen, ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki kuvansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
+    koodipari: { name: 'Koodipari', rule: 'Koodinimet yhteispelinä, jo kahdelle. Ensin äänestetään, pelataanko sanoilla vai kuvilla. Pelaajat jakautuvat kahdelle puolelle, ja kummallakin puolella on oma karttansa samoista 20 kortista. Puolet antavat toisilleen vihjeitä vuorotellen, ja vihjeen antajien kartta ratkaisee, osuiko arvaus. Etsikää yhdessä 12 vihreää korttia kahdeksassa vuorossa. Musta kortti päättää pelin heti. Kun vuorot loppuvat, voitte vielä arvata ilman vihjeitä, kunnes tulee ensimmäinen virhe.' },
     samavihje: { name: 'Ykkösvihje', rule: 'Yksi arvaa, ja muut kirjoittavat hänelle yhden sanan vihjeen salaisesta sanasta. Samanlaiset vihjeet poistuvat ennen kuin arvaaja näkee ne. Tämä on yhteispeli: laskette, montako sanaa saatte yhdessä oikein.' },
     ihmissusi: { name: 'Susijahti', rule: 'Puhelin jakaa salaiset roolit, ja televisio johtaa peliä. Yöllä jokainen valitsee puhelimestaan jonkun, päivällä jutellaan ja äänestetään, kuka on ihmissusi. Saunan taakse viedytkin saavat yhä veikata. Isolla porukalla mukaan tulevat kaksoset, narri ja utelias naapuri. Tarvitaan vähintään kuusi laitetta.' },
     pommi: { name: 'Pommi saunassa', rule: 'Pommissa on kuusi kohtaa, ja kaikki tekevät koko ajan jotain. Joka toinen kohta on koko porukan yhteinen tehtävä, joka toisessa puretaan laitteita pareittain: toinen näkee laitteen, toinen ohjeen. Pommi puretaan vain puhumalla, ja aika käy. Kolmesta virheestä pamahtaa. Tämä on yhteispeli: kaikki voittavat tai häviävät yhdessä.' },
@@ -48,6 +49,7 @@ export const fi = {
     puhelin: 'Lause piirretään, piirros kuvaillaan ja piirretään taas.',
     peitesanat: 'Kaksi puolta kilpailee: yksi vihje, monta sanaa.',
     koodikuvat: 'Koodinimet hassuilla kuvilla: yksi vihje, monta kuvaa.',
+    koodipari: 'Koodinimet yhteispelinä: kaksi karttaa, yhteinen voitto.',
     samavihje: 'Kirjoita vihje, jota kukaan muu ei keksi.',
     ihmissusi: 'Salaiset roolit: löytäkää ihmissusi ennen aamua.',
     pommi: 'Kaikki purkavat yhtä aikaa, vain puhumalla.',
@@ -84,6 +86,7 @@ export const fi = {
   /** Yhteispelien tuloksen nimi: luvun edellä */
   yhteistulos: {
     pommi: 'Pommeja purettu',
+    koodipari: 'Kortteja löydetty',
     samavihje: 'Sanoja arvattu oikein',
     kolme: 'Sanoja arvattu',
     saanto: 'Sääntöjä selvitetty',
@@ -139,6 +142,7 @@ export const fi = {
     puhelin: [['quill-ink', 'Jokainen keksii hassun lauseen.'], ['paint-brush', 'Seuraava piirtää lauseen, ja sitä seuraava kuvailee pelkän piirroksen.'], ['tv', 'Lopuksi ketjut avataan kohta kerrallaan. Hauskin kohta saa pisteet.']],
     koodikuvat: [['card-random', 'Kaksi puolta etsii omia kuviaan samalta pöydältä.'], ['public-speaker', 'Vihjeen antaja sanoo yhden sanan ja luvun: moneenko korttiin vihje sopii.'], ['skull-crossed-bones', 'Varokaa mustaa korttia: sen avannut puoli häviää heti.']],
     peitesanat: [['card-random', 'Kaksi puolta etsii omia sanojaan samalta pöydältä.'], ['public-speaker', 'Vihjeen antaja sanoo yhden sanan ja luvun: moneenko korttiin vihje sopii.'], ['skull-crossed-bones', 'Varokaa mustaa korttia: sen avannut puoli häviää heti.']],
+    koodipari: [['card-random', 'Kaikki pelaavat yhdessä. Kummallakin puolella on oma karttansa samoista korteista.'], ['public-speaker', 'Antakaa toisillenne vuorotellen vihje: yksi sana ja luku. Vihjeen antajien kartta ratkaisee, osuiko arvaus.'], ['skull-crossed-bones', 'Löytäkää kaikki vihreät kahdeksassa vuorossa. Musta kortti päättää pelin heti.']],
     samavihje: [['quill-ink', 'Yksi arvaa, muut kirjoittavat hänelle yhden sanan vihjeen.'], ['trash-can', 'Samanlaiset vihjeet poistuvat, joten keksikää jotain omaa.'], ['shaking-hands', 'Pelaatte yhdessä: montako sanaa saatte oikein?']],
     ihmissusi: [['smartphone', 'Puhelin kertoo salaisen roolisi. Joukossa on ihmissusi.'], ['wolf-howl', 'Yöllä kaikki valitsevat puhelimestaan jonkun ihan hiljaa.'], ['vote', 'Päivällä jutellaan ja äänestetään, kuka viedään saunan taakse.']],
     pommi: [['time-bomb', 'Kaikilla on oma pala pommista. Ohje on aina jonkun toisen puhelimessa.'], ['conversation', 'Kertokaa ääneen, mitä näette. Puhelimia ei saa näyttää!'], ['stopwatch', 'Purkakaa kuusi kohtaa ennen kuin aika loppuu. Kolme virhettä, ja pam!']],

@@ -7,7 +7,7 @@ import { ruudunYli } from './apu.ts';
  */
 /** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
 // kahtena iltana, jotta ne voi ajaa rinnakkain
-const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme'] };
+const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari'] };
 const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, ...Object.entries(MUUT).map(([kokoelma, x]) => ({ kokoelma, peleja: x.length, tiimit: false }))];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
@@ -89,6 +89,8 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
       // eri kokoisia puhelimia; vetäjällä on lisäksi alapalkki
       const p = await (await browser.newContext({ viewport: [{ width: 390, height: 664 }, { width: 360, height: 600 }, { width: 390, height: 844 }, { width: 375, height: 667 }][i], isMobile: true, hasTouch: true })).newPage();
       p.setDefaultTimeout(30_000);
+      // ensimmäinen lataus on hidas, kun kaikki tarkistukset ajetaan yhtä aikaa
+      p.setDefaultNavigationTimeout(120_000);
       p.on('pageerror', (e) => errors.push(`${nimi}: ${e.message}`));
       await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
       await p.getByLabel('Nimimerkki').fill(nimi);

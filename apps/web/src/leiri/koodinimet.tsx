@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { Ikoni } from './osat.tsx';
+import { Ikoni, Nappi } from './osat.tsx';
+import type { LeiriCtx } from './puhelinosat.tsx';
 
 /**
  * Koodinimien ja Koodikuvien pöytä. Televisio ja puhelimet piirtävät saman ruudukon ja samat kortit samassa järjestyksessä.
@@ -138,6 +139,26 @@ export function TvPoyta({ lauta, varit, reveal, viime, kuvina }: { kuvina?: bool
         );
       })}
     </Poyta>
+  );
+}
+
+/** Vihjeen antajan kenttä: yksi sana ja luku. Sanan voi myös sanoa ääneen, jolloin lähtee vain luku. */
+export function VihjeKentta({ c, kuvina }: { c: LeiriCtx; kuvina: boolean }) {
+  const [teksti, setTeksti] = useState('');
+  const [n, setN] = useState(2);
+  return (
+    <>
+      <div className="flex items-center gap-1.5">
+        <input value={teksti} onChange={(e) => setTeksti(e.target.value.slice(0, 30))} placeholder="Yksi sana" aria-label="Vihje" autoComplete="off" disabled={!c.canAnswer} className="h-13 min-w-0 flex-1 rounded-xl bg-paperi px-3 text-xl font-bold text-muste shadow-xl" />
+        <Nappi disabled={n <= 1} onClick={() => setN(n - 1)} aria-label="Vähemmän" className="!min-h-11 w-11 !px-0">−</Nappi>
+        <output className="w-9 text-center text-2xl leading-none font-black">{n}<span className="block text-xs font-bold text-white/80">{kuvina ? (n === 1 ? 'kuva' : 'kuvaa') : n === 1 ? 'sana' : 'sanaa'}</span></output>
+        <Nappi disabled={n >= 9} onClick={() => setN(n + 1)} aria-label="Enemmän" className="!min-h-11 w-11 !px-0">+</Nappi>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Nappi disabled={!c.canAnswer} onClick={() => c.send({ s: '', n })}>Sanon ääneen</Nappi>
+        <Nappi paa disabled={!c.canAnswer || !teksti.trim()} onClick={() => c.send({ s: teksti.trim(), n })}>Lähetä</Nappi>
+      </div>
+    </>
   );
 }
 

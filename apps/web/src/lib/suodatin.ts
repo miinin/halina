@@ -9,7 +9,7 @@ export const TYYLIT: Record<Tyyli, LeiriModeId[]> = {
   tieto: ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'kummitus'],
   huumori: ['sutkaus', 'eniten', 'puhelin', 'potypuhe', 'porukka', 'mittari', 'saanto'],
   bluffi: ['huijari', 'vakooja', 'ihmissusi', 'potypuhe'],
-  sanat: ['peitesanat', 'koodikuvat', 'samavihje', 'aalto', 'kolme', 'sutkaus'],
+  sanat: ['peitesanat', 'koodikuvat', 'koodipari', 'samavihje', 'aalto', 'kolme', 'sutkaus'],
 };
 /** Kestoluokat minuutteina: alaraja ei kuulu mukaan, yläraja kuuluu. */
 export const KESTOT = { lyhyt: [0, 10], keski: [10, 20], pitka: [20, 999] } as const;
@@ -35,7 +35,7 @@ export const rajauksia = (s: Suodatin) => s.pelaajia.length + s.kesto.length + s
 const siisti = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Hakusanat, joilla pelin löytää nimen ja kuvauksen lisäksi: vanhat nimet ja tunnetut esikuvat. */
 const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
-  vakooja: 'vakooja mökissä spyfall', peitesanat: 'peitesanat koodisanat codenames', koodikuvat: 'codenames pictures kuvat koodinimet', samavihje: 'sama vihje just one', ihmissusi: 'ihmissusi werewolf mafia', aalto: 'samalla aallolla mind meld',
+  vakooja: 'vakooja mökissä spyfall', peitesanat: 'peitesanat koodisanat codenames', koodikuvat: 'codenames pictures kuvat koodinimet', koodipari: 'codenames duet koodinimet koodikuvat sanat kuvat', samavihje: 'sama vihje just one', ihmissusi: 'ihmissusi werewolf mafia', aalto: 'samalla aallolla mind meld',
   sutkaus: 'heitto quiplash', tasovisa: 'kolmen tason visa tietovisa', kolme: 'kolme kierrosta alias aikapommi hat', mittari: 'wavelength', huijari: 'fakin it', potypuhe: 'fibbage', puhelin: 'telestrations gartic piirtäminen piirrä',
   kummitus: 'trivia murder party tietovisa', kartta: 'maantieto', eniten: 'most likely to', pommi: 'keep talking', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'psychiatrist',
 };

@@ -18,6 +18,12 @@ function pelinAani(kind: string, v: Record<string, any>): boolean {
       v.viime.vari === v.viime.puoli ? sfx.oikein() : sfx.vaarin();
       return true;
     case 'l-peite-reveal': v.viime?.vari === 'musta' ? sfx.rajahdys() : sfx.ilo(); return true;
+    case 'l-pari-vihje':
+    case 'l-pari-arvaa':
+      if (!v.viime) return false;
+      v.viime.laji === 'oma' ? sfx.oikein() : sfx.vaarin();
+      return true;
+    case 'l-pari-reveal': v.loppu === 'musta' ? sfx.rajahdys() : tulos(v.loppu === 'voitto'); return true;
     case 'l-valhe-reveal':
       if (!animaatiotOn()) return false;
       sfx.jannitys();
