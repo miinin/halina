@@ -1,14 +1,16 @@
 /**
  * Kaikki tekstit, jotka peli lukee ääneen ja jotka tiedetään etukäteen. Tulostaa ne JSON-tiedostoon, josta kertojan ääni
- * tehdään (scripts/puhe). Pelaajien omat vastaukset ja nimet eivät voi olla täällä: ne lukee laitteen oma ääni.
+ * tehdään (docs/PUHE.md). Pelaajien omat vastaukset ja nimet eivät voi olla täällä: ne näkyvät ruudulla.
  *
  *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
  */
 import { writeFileSync } from 'node:fs';
-import { AIKUISTEN_KYSYMYKSET, KERTOJA, KOKEEN_OHJE, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
+import { AIKUISTEN_KYSYMYKSET, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEEN_OHJE, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
+import { KOLME_OSAT, KYSY } from '../src/leiri/uudet.ts';
+import { KATSO_RUUTUA } from '../src/lib/speech.ts';
 import { puheavain } from '../src/lib/puhepalat.ts';
 import { puheeksi } from '../src/lib/puheteksti.ts';
 
@@ -42,16 +44,34 @@ for (const x of L.porukka) {
   else lisaa('porukka', x.prompt);
   if (x.lapsi) lisaa('porukka', x.laji === 'moni' ? `Oletko ${x.prompt}?` : `${x.prompt} ${x.options!.join('. ')}.`);
 }
-for (const x of ['Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Suolatkaa salaa yksi muki!', 'Ulko-ovi aukesi! Juoskaa!', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
+for (const x of [KATSO_RUUTUA, 'Katsokaa ruutua.', 'Vihje näkyy ruudulla.', 'Vihjeet näkyvät ruudulla.', 'Mitä ruudulla näkyvä pelaaja vastasi?', 'Yksi vastaus näkyy ruudulla. Kuka vastasi näin?', 'Vaihtoehdot näkyvät ruudulla. Mikä niistä on oikea?', 'Ketju aukeaa. Katsokaa ruutua!', 'Valitkaa A, B tai C.', 'Mikä asia sopii sykkivän merkin kohdalle?', 'Keksikää tästä sanasta vihje.', 'Sinä selität.', 'Kysy muilta esimerkiksi näin.', 'Sano arvauksesi ääneen!', 'Mikä on salainen sääntö?', 'Ensin painetaan tämä.', 'Heti sen jälkeen tämä.', 'Sinun kuvasi on tämä.', 'Muuten leikkaa alin johto.', 'Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Suolatkaa salaa yksi muki!', 'Ulko-ovi aukesi! Juoskaa!', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
 for (const x of Object.values(KOKEEN_OHJE)) {
   if (x.yhdessa) lisaa('vakio', x.yhdessa);
   if (x.kids) lisaa('vakio', `Lapset: ${x.kids}`);
   if (x.adults) lisaa('vakio', `Aikuiset: ${x.adults}`);
 }
+for (const x of KOLME_OSAT) lisaa('vakio', x.saanto);
+for (const x of Object.values(KYSY).flat()) lisaa('vakio', x);
+for (const x of POMMI_VARIT) {
+  lisaa('vakio', `Sano kaverille: käännä vipu väriin ${x.nimi}.`);
+  lisaa('vakio', `Jos ${x.monikko} johtoja on vähintään kaksi, leikkaa niistä alin.`);
+  lisaa('vakio', `Muuten, jos ${x.monikko} ei ole yhtään, leikkaa ylin johto.`);
+  lisaa('vakio', `Muuten, jos alin johto on ${x.nimi}, leikkaa toinen ylhäältä.`);
+}
+// lasten puhelimesta: omat sanat, säännöt ja valmiit ehdotukset
+for (const x of POMMI_KUVAT) lisaa('esineet', `${x.n}.`);
+for (const x of L.sanat) lisaa('sanat', `${x.text}.`);
+for (const x of L.saannot) lisaa('sanat', `${x.text}.`);
+for (const x of L.piirra) lisaa('sanat', `${x.title}.`);
+for (const x of [...L.palat, ...Object.values(L.teemaApu ?? {}).flatMap((y) => y?.palat ?? [])]) lisaa('sanat', `${x}.`);
 for (const x of LASTEN_AIHEET) lisaa('vakio', `Lapset: ${lapsenAihe(x)}`);
 for (const x of AIKUISTEN_KYSYMYKSET) lisaa('vakio', `Aikuiset: ${x}`);
 for (const x of Object.values(KERTOJA).flat()) lisaa('kertoja', x, true);
-const ryhmat: Record<string, [number, number]> = {};
-for (const x of rivit.values()) { const r = (ryhmat[x.ryhma] ??= [0, 0]); r[0]++; r[1] += x.teksti.length; }
-console.log(ryhmat, rivit.size, [...rivit.values()].reduce((a, x) => a + x.teksti.length, 0), 'merkkiä');
-writeFileSync(process.argv.at(-1)!, JSON.stringify(Object.fromEntries(rivit), null, 1));
+export const PUHETEKSTIT: ReadonlyMap<string, { teksti: string }> = rivit;
+
+if (process.argv.at(-1)?.endsWith('.json')) {
+  const ryhmat: Record<string, [number, number]> = {};
+  for (const x of rivit.values()) { const r = (ryhmat[x.ryhma] ??= [0, 0]); r[0]++; r[1] += x.teksti.length; }
+  console.log(ryhmat, rivit.size, [...rivit.values()].reduce((a, x) => a + x.teksti.length, 0), 'merkkiä');
+  writeFileSync(process.argv.at(-1)!, JSON.stringify(Object.fromEntries(rivit), null, 1));
+}

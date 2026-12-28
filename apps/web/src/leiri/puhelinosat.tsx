@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Team } from '@halina/engine';
 import type { PlayerRow } from '../lib/shared.ts';
-import { speak } from '../lib/speech.ts';
+import { luettavissa, speak, useLuettavissa } from '../lib/speech.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nappi } from './osat.tsx';
 
@@ -25,12 +25,15 @@ export const Iso = ({ children }: { children: ReactNode }) => <div className="fl
 /** Tilannetta kuvaava iso merkki. */
 export const Merkki = ({ n }: { n: string }) => <span className="kortti grid h-28 w-28 place-items-center !rounded-full matala:h-20 matala:w-20"><Ikoni n={n} className="h-16 w-16 matala:h-12 matala:w-12" /></span>;
 export const Kehote = ({ children }: { children: ReactNode }) => <h2 className="text-center text-xl leading-tight font-black text-balance">{children}</h2>;
-/** Laite lukee tekstin ääneen: lapsille, jotka eivät vielä lue. */
-export const Kuuntele = ({ text }: { text: string }) => (
-  <button type="button" onClick={() => speak(text, true)} className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-semibold matala:min-h-9 matala:text-sm">
-    <Icon.sound /> Kuuntele
-  </button>
-);
+/** Kertoja lukee tekstin ääneen: lapsille, jotka eivät vielä lue. Nappia ei ole, jos tekstille ei ole äänitettä. */
+export function Kuuntele({ text, className = '' }: { text: string; className?: string }) {
+  if (!useLuettavissa(text)) return null;
+  return (
+    <button type="button" onClick={() => speak(text, true)} className={`mx-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-semibold matala:min-h-9 matala:text-sm ${className}`}>
+      <Icon.sound /> Kuuntele
+    </button>
+  );
+}
 
 export function Kuvanapit({ c, options, pics, cols = 2 }: { c: LeiriCtx; options: string[]; pics?: string[]; cols?: 1 | 2 }) {
   return (
@@ -68,7 +71,7 @@ export function Tekstikentta({ c, max, vihje, muotoile = false }: { c: LeiriCtx;
           <p className="text-center text-white/75">Valitkaa valmis tai keksikää oma. Näppäimistön mikrofonilla voi sanella.</p>
           <div className="grid grid-cols-2 gap-2">
             {palat.map((p) => (
-              <Nappi key={p} disabled={!c.canAnswer} valittu={c.sent === p} onClick={() => { setText(p); speak(p, true); c.send(p); }} className="min-h-16 !text-base">
+              <Nappi key={p} disabled={!c.canAnswer} valittu={c.sent === p} onClick={() => { setText(p); if (luettavissa(`${p}.`)) speak(`${p}.`, true); c.send(p); }} className="min-h-16 !text-base">
                 {p}
               </Nappi>
             ))}

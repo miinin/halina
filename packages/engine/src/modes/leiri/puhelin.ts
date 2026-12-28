@@ -75,9 +75,7 @@ export const puhelin: GameMode<PuhelinState> = {
       }
       if (s.e < s.ketjut.length) {
         const ketju = s.ketjut[s.e];
-        // auki avattu lause luetaan ääneen, jotta lukutaidotonkin pysyy mukana
-        const viimeinen = ketju[s.auki++];
-        const say = viimeinen?.laji === 'lause' ? `${viimeinen.arvo}.` : '';
+        const say = s.auki++ ? '' : 'Ketju aukeaa. Katsokaa ruutua!';
         if (s.auki < ketju.length) {
           s.stage = 'avaus';
           return vaihe('avaus', { kind: 'l-puhelin-avaus', index: s.e, total: s.ketjut.length, ketju: ketju.slice(0, s.auki).map(({ laji, arvo }) => ({ laji, arvo })), pituus: ketju.length, say });

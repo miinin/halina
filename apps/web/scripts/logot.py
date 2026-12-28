@@ -28,6 +28,19 @@ for f in sorted((J / 'pelit').glob('*.*'), key=lambda f: f.stat().st_mtime):  # 
         print('KESKEN', f.name, e); continue
     b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
     if b: i = i.crop(b)
-    i = i.convert('RGBa'); i.thumbnail((460, 460), Image.LANCZOS); i.convert('RGBA').save(kohde, quality=82, method=6)
+    i = i.convert('RGBa'); i.thumbnail((430, 430), Image.LANCZOS); i.convert('RGBA').save(kohde, quality=78, method=6)
     print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 print('siluetti vielä:', ', '.join(v for k, v in pelit.items() if not (ulos / f'{k}.webp').exists() and f"  {k}: [[" in fi))
+
+# Kummitusmökin omat kuvat: pelit/kummitus/<nimi>.png (nimet kansion kummitusmokki README:ssä)
+for f in sorted((J / 'pelit/kummitus').glob('*.*')):
+    if f.stem not in ('tausta', 'ovi', 'ovi-auki', 'kummitus', 'este'):
+        print('TUNTEMATON', f.name); continue
+    kohde = J / f'apps/web/src/leiri/kummitusmokki/{f.stem}.webp'
+    i = Image.open(f)
+    if f.stem == 'tausta': i = i.convert('RGB'); i.thumbnail((1920, 1080), Image.LANCZOS)
+    else:
+        i = i.convert('RGBA'); b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
+        if b: i = i.crop(b)
+        i = i.convert('RGBa'); i.thumbnail((640, 640), Image.LANCZOS); i = i.convert('RGBA')
+    i.save(kohde, quality=80, method=6); print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')

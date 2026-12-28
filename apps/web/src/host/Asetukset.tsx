@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { setAnimaatiot, useAnimaatiokytkin } from '../lib/animaatiot.ts';
+import { setAutomaatti, useAutomaatti } from '../lib/jatkuu.ts';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { setMuted, sfx, useMykistetty } from '../lib/sound.ts';
-import { setOhjeet, setPuhe, speak, useOhjeet, usePuhe, useSuomiAani } from '../lib/speech.ts';
+import { setOhjeet, setPuhe, speak, useOhjeet, usePuhe, useKertoja } from '../lib/speech.ts';
 
 /** Yksi asetus: teksti, selitys ja kytkin. Sama rivi televisiossa ja vetäjän puhelimessa. */
 export function AsetusRivi({ tila, muuta, teksti, ohje, lukossa = false, testid }: { tila: boolean; muuta: (v: boolean) => void; teksti: string; ohje?: string; lukossa?: boolean; testid?: string }) {
@@ -30,17 +31,21 @@ export function LaitteenAsetukset() {
   const mykistetty = useMykistetty();
   const ohjeet = useOhjeet();
   const puhe = usePuhe();
-  const suomi = useSuomiAani();
+  const kertoja = useKertoja();
   const animaatiot = useAnimaatiokytkin();
   const koko = useKokoNaytto();
+  const automaatti = useAutomaatti();
   return (
     <>
       <AsetusOsa otsikko={t.asetukset.aanet}>
         <AsetusRivi tila={ohjeet} muuta={setOhjeet} teksti={t.host.ohjeetAaneen} ohje={t.host.ohjeetItse} testid="ohjeet" />
         <AsetusRivi tila={puhe} muuta={setPuhe} teksti={t.host.puhe} testid="puhe" />
         <AsetusRivi tila={!mykistetty} muuta={(v) => setMuted(!v)} teksti={t.host.aanetPaalla} ohje={t.asetukset.aanetInfo} />
-        {(puhe || ohjeet) && !suomi && <p className="text-sm font-semibold text-accent2">{t.host.eiSuomea}</p>}
+        {(puhe || ohjeet) && !kertoja && <p className="text-sm font-semibold text-accent2">{t.host.eiKertojaa}</p>}
         <button type="button" disabled={mykistetty} onClick={() => { sfx.reveal(); setTimeout(() => speak(t.host.aaniKoe, true), 700); }} className="flex min-h-11 items-center gap-2 self-start rounded-xl bg-white/12 px-4 font-bold hover:bg-white/20 disabled:opacity-40"><Icon.sound /> {t.host.kokeileAanta}</button>
+      </AsetusOsa>
+      <AsetusOsa otsikko={t.asetukset.eteneminen}>
+        <AsetusRivi tila={automaatti} muuta={setAutomaatti} teksti={t.host.automaatti} ohje={t.host.automaattiInfo} testid="automaatti" />
       </AsetusOsa>
       <AsetusOsa otsikko={t.asetukset.naytto}>
         <AsetusRivi tila={animaatiot} muuta={setAnimaatiot} teksti={t.host.animaatiotPaalla} ohje={t.host.animaatiotInfo} />

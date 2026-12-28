@@ -21,12 +21,12 @@ export const virkkeet = (teksti: string): string[] => teksti.trim().split(/(?<=[
 
 export interface Pala {
   teksti: string;
-  /** valmiin äänen tunnus; ilman sitä palan lukee laitteen oma ääni */
+  /** äänitteen tunnus; ilman sitä pala on vain ruudulla */
   avain?: string;
 }
 /**
- * Jakaa tekstin paloihin niin, että mahdollisimman pitkät osat luetaan kertojan valmiilla äänellä. Loput (pelaajien nimet
- * ja vastaukset) yhdistetään peräkkäin, jotta laitteen ääni ei katkeile.
+ * Jakaa tekstin paloihin niin, että äänite kattaa mahdollisimman pitkän osan kerrallaan. Loput (pelaajien nimet ja
+ * vastaukset) jäävät omiksi paloikseen ilman äänitettä.
  */
 export function jaaPaloihin(teksti: string, onko: (avain: string) => boolean): Pala[] {
   const v = virkkeet(teksti);

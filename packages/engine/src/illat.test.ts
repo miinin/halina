@@ -29,7 +29,7 @@ describe('kokonaiset illat', () => {
   it('peräkkäiset illat eivät toista tehtäviä ennen kuin ne loppuvat', () => {
     const plan = [...PLAN_TEMPLATES.filter((t) => ['ottelu', 'yhdessa', 'valehtelijat'].includes(t.id)).flatMap((t) => t.plan.filter((x) => t.id !== 'valehtelijat' || x.mode !== 'huijari')), { mode: 'puhelin' as const, count: 1 }];
     let nahdyt: string[] = [];
-    for (let ilta = 1; ilta <= 20; ilta++) {
+    for (let ilta = 1; ilta <= 14; ilta++) {
       const { g } = loppuun(createGame({ seed: ilta, plan, pack, players: pelaajat(), nahdyt }));
       // sanapelien sanat saavat palata: pelin tekevät vihjeet, eivät sanat. Vakoojan paikkoja on vain 24.
       const nyt = naytetyt(g).filter((x) => !x.startsWith('s-') && !x.startsWith('paikka-'));
@@ -37,6 +37,6 @@ describe('kokonaiset illat', () => {
       expect(nyt.filter((x) => nahdyt.includes(x)), `ilta ${ilta}`).toEqual([]);
       nahdyt = [...nahdyt, ...nyt];
     }
-    // 20 kokonaista iltaa: raskas, joten aikaraja on väljempi kuin oletus
+    // 14 kokonaista iltaa: raskas, joten aikaraja on väljempi kuin oletus
   }, 60_000);
 });

@@ -12,7 +12,7 @@ import { Muistot } from '../leiri/muistot.tsx';
 import { HenkiloTilanne, LeiriIntro, LeiriStage, LeiriTilanne, YhteisTilanne } from '../leiri/LeiriStage.tsx';
 import { Rasti } from '../leiri/palikat.tsx';
 import { MustaKortti, onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
-import { ohjeetOn, speak, type Puhetapa } from '../lib/speech.ts';
+import { ohjeetOn, speak } from '../lib/speech.ts';
 import type { HostLike as HostController } from './controller.ts';
 
 type V = Record<string, any>;
@@ -49,7 +49,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
 
   const step = s?.stepKey;
   useEffect(() => {
-    if (leiri) speak(sanottava(view), false, puhetapa(view), view.kind === 'intro' && ohjeetOn() ? 'ohje' : 'kysymys');
+    if (leiri) speak(sanottava(view), false, view.kind === 'intro' && ohjeetOn() ? 'ohje' : 'kysymys');
     // luetaan kerran vaihetta kohti
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, leiri]);
@@ -69,7 +69,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
     <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
       {leiri && (
         <div className="absolute inset-0 -z-10 overflow-hidden" data-loppuu={loppuu || undefined}>
-          <Maisema key={maisema} id={maisema} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.34 : 0.5} />
+          <Maisema key={maisema} id={maisema} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.34 : maisema === 'kummitus' ? 0.12 : 0.5} />
           {loppuu && <div className="halytys absolute inset-0" />}
         </div>
       )}
@@ -122,9 +122,6 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
     </div>
   );
 }
-
-/** Ihmissutta kertoo hidas ja matala kertojan ääni. */
-export const puhetapa = (view: V): Puhetapa => (String(view.kind).startsWith('l-susi') ? 'kertoja' : 'tavallinen');
 
 /** Teksti, jonka iso näyttö lukee ääneen leiri-illassa: vain pelin ohje ja kysymykset, ei tuloksia eikä tilannetta. */
 export function sanottava(view: V, pyydetty = false): string {

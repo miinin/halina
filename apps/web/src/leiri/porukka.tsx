@@ -168,7 +168,7 @@ export function PorukkaPuhelin({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
     <>
       <Kehote>Kuka vastasi: ”{v.vastaus}”?</Kehote>
       <p className="text-center text-lg leading-tight font-semibold text-white/85">{v.prompt}</p>
-      {lapsi && <Kuuntele text={`Kuka vastasi näin? ${v.prompt} ${v.vastaus}.`} />}
+      {lapsi && <Kuuntele text={`${v.prompt} Kuka vastasi näin?`} />}
       <div className="grid grid-cols-2 gap-2.5">{(v.ehdokkaat as string[]).filter((u) => u !== c.uid).map((u) => <Nappi key={u} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2">{c.players[u]?.name}</Nappi>)}</div>
     </>
   );

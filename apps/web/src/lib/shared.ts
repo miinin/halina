@@ -61,7 +61,7 @@ export interface Meta {
 }
 
 /** Pelin valinnan välilehti */
-export type Valikko = Kategoria | 'kokoelma';
+export type Valikko = Kategoria | 'kaikki' | 'kokoelma';
 
 /** Aulan tiimit: miten jako on tehty ja mitä siitä voi muuttaa. */
 export interface TiimiAsetus {
@@ -94,6 +94,8 @@ export interface AulaRow {
   ohjeet: boolean;
   /** television animaatiot päällä (puuttuu vanhasta versiosta) */
   animaatiot?: boolean;
+  /** peli jatkuu itsestään, jos vetäjä ei paina Jatka (puuttuu vanhasta versiosta) */
+  automaatti?: boolean;
   /** peli voidaan aloittaa */
   valmis: boolean;
   /** aloitusnapin teksti (kertoo myös, mitä puuttuu) */
@@ -103,11 +105,11 @@ export interface AulaRow {
   /** peli, jonka esittely on auki televisiossa */
   esittely?: string;
   /** kuuluuko ison näytön ääni, ja jos ei, miksi */
-  aani?: 'ok' | 'estetty' | 'pois' | 'ei-suomea';
+  aani?: 'ok' | 'estetty' | 'pois' | 'ei-kertojaa';
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'pelaa';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;
@@ -127,6 +129,12 @@ export interface StateRow {
   paused: boolean;
   remainingMs: number;
   data: string;
+  /** kuinka pitkään vaihe näkyy ennen kuin peli jatkuu itsestään; 0 = ei jatku */
+  jatkoMs?: number;
+  /** hetki, jolloin peli jatkuu itsestään */
+  jatkuu?: number;
+  /** peli vaihtoi tähän vaiheeseen itse: Jatka-napin suoja on pidempi */
+  itsestaan?: boolean;
 }
 
 export interface PublicPhase {

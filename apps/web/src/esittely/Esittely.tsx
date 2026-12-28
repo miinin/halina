@@ -47,7 +47,7 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
   }, [aika, kesto, viimeinen, i, siirry]);
   useEffect(() => {
     if (tauolla) stopSpeaking();
-    else if (!lopussa) speak(nyt.teksti, false, 'tavallinen', 'ohje');
+    else if (!lopussa) speak(nyt.teksti, false, 'ohje');
     // sama teksti luetaan kerran; tauon jälkeen alusta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nyt, tauolla]);

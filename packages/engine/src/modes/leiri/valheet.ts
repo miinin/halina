@@ -72,8 +72,7 @@ function valhevaihe(s: ValheState, ctx: RoundContext): PhaseSpec | null {
   const base = { index: s.i, total: s.q.length, prompt: k.prompt };
   if (s.stage === 'write') {
     s.stage = 'vote';
-    const luettelo = s.options.map((o) => o.text).join('. ');
-    return vaihe('vote', { kind: 'l-valhe-vote', ...base, options: s.options.map(({ id, text }) => ({ id, text })), say: `${k.prompt} ${luettelo}.` }, { input: 'choice', audience: osallistujat(ctx).filter((u) => s.options.some((o) => !o.uids.includes(u))), secrets: omatKohdat(ctx, s.options) });
+    return vaihe('vote', { kind: 'l-valhe-vote', ...base, options: s.options.map(({ id, text }) => ({ id, text })), say: `${k.prompt} Vaihtoehdot näkyvät ruudulla. Mikä niistä on oikea?` }, { input: 'choice', audience: osallistujat(ctx).filter((u) => s.options.some((o) => !o.uids.includes(u))), secrets: omatKohdat(ctx, s.options) });
   }
   if (s.stage === 'vote') {
     s.stage = 'reveal';

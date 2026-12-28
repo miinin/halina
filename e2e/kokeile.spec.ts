@@ -74,8 +74,10 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await expect(page.getByTestId('ohjeet')).toBeChecked();
   await expect(page.getByTestId('ohjeet')).toBeEnabled();
   await page.getByRole('button', { name: 'Valmis' }).click();
-  // ilman lukutaitoa pelattavat voi rajata esiin
+  // haku ja rajaukset: ilman lukutaitoa pelattavat, pelaajamäärä ja hakusana
   await page.getByRole('tab', { name: 'Kaikki vastaan kaikki' }).click();
+  const rajaa = page.getByRole('button', { name: 'Rajaa' });
+  if (await rajaa.isVisible()) await rajaa.click();
   await page.getByTestId('lukematta').click();
   await expect(page.locator('[data-kortti=harakka]')).toBeVisible();
   await expect(page.locator('[data-kortti=sutkaus]')).toHaveCount(0);
@@ -83,7 +85,7 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await expect(page.locator('[data-kortti=sutkaus]')).toBeVisible();
   await page.getByRole('button', { name: /^Huijari joukossa/ }).click();
   const linkki = page.getByTestId('kokeile');
-  await expect(linkki).toHaveAttribute('href', '/kokeile?peli=huijari&kierroksia=3');
+  await expect(linkki).toHaveAttribute('href', '/kokeile?peli=huijari&kierroksia=4');
 });
 
 test('esittely avautuu vain pyynnöstä, ja sitä voi selata ja sulkea', async ({ page }) => {

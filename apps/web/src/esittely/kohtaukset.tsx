@@ -5,7 +5,8 @@ import { Haamu, Kaytava } from '../leiri/kummitus.tsx';
 import { Ikoni, Kartta, Nasta } from '../leiri/osat.tsx';
 import { PaikkaKuva } from '../leiri/paikat.tsx';
 import { Saunamittari } from '../leiri/saunamittari.tsx';
-import { KORTIN_VARIT, ROOLIT, type Rooli } from '../leiri/uudet.ts';
+import { KorttiPinta } from '../leiri/koodinimet.tsx';
+import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
 import { Esiin, Hahmo, Huone, Kirjoitus, Kupla, Laatta, Lahikuva, Lista, Nuolioikealle, Pelaaja, Puhelin, Rivi, Ruutu, Sormi, Tulos, Tv, TvTeksti, VAKI, Vertaa, type PelaajaTiedot } from './osat.tsx';
 
 /** Kohtauksen aihe. Samat aiheet samassa järjestyksessä jokaisessa pelissä, jotta esittelyä on helppo seurata. */
@@ -48,17 +49,21 @@ const Poyta = ({ ilman, korosta }: { ilman?: string; korosta?: boolean }) => (
   </div>
 );
 
-const LAUTA: [string, 'a' | 'b' | 'ei' | 'musta'][] = [
-  ['Lumi', 'a'], ['Kissa', 'b'], ['Kello', 'ei'], ['Vene', 'b'],
-  ['Kirves', 'musta'], ['Hiihto', 'a'], ['Kakku', 'b'], ['Silta', 'ei'],
-  ['Omena', 'b'], ['Lamppu', 'ei'], ['Karhu', 'a'], ['Auto', 'a'],
+const LAUTA: [string, string, 'a' | 'b' | 'ei' | 'musta'][] = [
+  ['Lumi', 'snowman', 'a'], ['Kissa', 'cat', 'b'], ['Kello', 'alarm-clock', 'ei'], ['Vene', 'sailboat', 'b'],
+  ['Kirves', 'wood-axe', 'musta'], ['Hiihto', 'skier', 'a'], ['Kakku', 'cake-slice', 'b'], ['Silta', 'bridge', 'ei'],
+  ['Omena', 'shiny-apple', 'b'], ['Lamppu', 'desk-lamp', 'ei'], ['Karhu', 'polar-bear', 'a'], ['Auto', 'race-car', 'a'],
 ];
+/** Samat kortit kuin pelissä. kaikki = vihjeen antajan näkymä. */
 const Lauta = ({ auki = [], kaikki = false }: { auki?: string[]; kaikki?: boolean }) => (
   <div className="grid w-full grid-cols-4 gap-[.45em]">
-    {LAUTA.map(([sana, v]) => {
-      const nakyy = kaikki || auki.includes(sana);
-      const bg = v === 'a' ? VARI.keltainen : v === 'b' ? VARI.turkoosi : KORTIN_VARIT[v];
-      return <motion.span key={sana} animate={{ rotateY: nakyy && !kaikki ? [90, 0] : 0 }} className="grid min-h-[3.4em] place-items-center rounded-[.45em] px-[.2em] text-[1.15em]" style={{ background: nakyy ? bg : '#fff6e6', color: nakyy && v === 'musta' ? '#fff' : '#182c3b' }}>{sana}</motion.span>;
+    {LAUTA.map(([text, pic, v]) => {
+      const nakyy = kaikki || auki.includes(text);
+      return (
+        <motion.span key={text} animate={{ rotateY: nakyy && !kaikki ? [90, 0] : 0 }} className="relative aspect-[8/5]">
+          <KorttiPinta k={{ text, pic, vari: v, auki: nakyy && !kaikki }} merkki={nakyy ? v : null} varit={{ a: VARI.keltainen, b: VARI.turkoosi }} antaja={kaikki ? 'a' : undefined} />
+        </motion.span>
+      );
     })}
   </div>
 );

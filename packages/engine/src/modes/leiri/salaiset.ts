@@ -215,7 +215,9 @@ export const KERTOJA = {
   rauha: ['Aamu valkenee. Kaikki ovat tallella, mutta joukossa on ihmissusi.', 'Yö oli epäilyttävän hiljainen. Ihmissusi istuu silti aamupalalla kanssanne.'],
   paiva: ['Kuka on ihmissusi? Keskustelkaa ja äänestäkää.', 'Joku teistä valehtelee. Kuka? Keskustelkaa ja äänestäkää.'],
   tasan: ['Mökki ei päässyt yksimielisyyteen. Kukaan ei lähde saunaan.', 'Äänet menivät ristiin, ja ihmissusi hymyilee. Kukaan ei lähde saunaan.'],
+  pakeni: 'Katsokaa ruudulta, kuka pakeni yöllä saunaan.',
   tuomio: 'Mökki on päättänyt.',
+  lahtee: 'Katsokaa ruudulta, kuka lähtee saunaan.',
   mokki: 'Ulvonta on vaiennut. Kaikki ihmissudet löytyivät, ja mökki on turvassa!',
   sudet: 'Kuu nousee, ja ulvonta kaikuu järven yli. Ihmissudet voittivat!',
   osui: 'Ja hän oli ihmissusi!',
@@ -270,7 +272,7 @@ export const ihmissusi: GameMode<SusiState> = {
     if (s.stage === 'yo') {
       s.stage = 'aamu';
       const say = s.uhri
-        ? `${ctx.rng.pick(KERTOJA.uhri)} ${nimi(s.uhri)} pakeni yöllä saunaan.`
+        ? `${ctx.rng.pick(KERTOJA.uhri)} ${KERTOJA.pakeni}`
         : ctx.rng.pick(s.pelastui ? KERTOJA.pelastui : KERTOJA.rauha);
       return vaihe('aamu', { kind: 'l-susi-aamu', ...base(), uhri: s.uhri, rooli: s.uhri ? s.roolit[s.uhri] : null, pelastui: s.pelastui, say }, { secrets: roolikortit(s, true) });
     }
@@ -284,7 +286,7 @@ export const ihmissusi: GameMode<SusiState> = {
     if (s.stage === 'paiva') {
       s.stage = 'tuomio';
       const rooli = s.tuomittu ? s.roolit[s.tuomittu] : null;
-      const say = !rooli ? ctx.rng.pick(KERTOJA.tasan) : `${KERTOJA.tuomio} ${nimi(s.tuomittu)} lähtee saunaan. ${rooli === 'susi' ? KERTOJA.osui : rooli === 'narri' ? KERTOJA.narri : ctx.rng.pick(KERTOJA.ohi)}`;
+      const say = !rooli ? ctx.rng.pick(KERTOJA.tasan) : `${KERTOJA.tuomio} ${KERTOJA.lahtee} ${rooli === 'susi' ? KERTOJA.osui : rooli === 'narri' ? KERTOJA.narri : ctx.rng.pick(KERTOJA.ohi)}`;
       return vaihe('tuomio', { kind: 'l-susi-tuomio', ...base(), tuomittu: s.tuomittu, rooli, aanet: s.aanet, say }, { secrets: roolikortit(s) });
     }
     if (s.stage === 'tuomio' && !s.voitto) return yohon();

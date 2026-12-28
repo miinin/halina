@@ -12,4 +12,4 @@ export { KERTOJA, vakooja, ihmissusi, ihmissusiRoolit, susia, ROOLIN_RAJA, PAIKK
 export { paljastaa, aaltoParit, peitesanat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, kolmeArvatut, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
 export { saanto, SAANTO_ARVAUKSIA, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA } from './saanto.ts';
 export { porukka, porukanPisteet, teeVisa, kierroksia, PORUKKA_TEKSTI, type Visakohta } from './porukka.ts';
-export { pommi, pommiRyhmat, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, YHTA_AIKAA_MS, ratkaisu, type Moduuli, type Pala, type Sivu, type YhteinenLaji } from './pommi.ts';
+export { pommi, pommiRyhmat, POMMI_KUVAT, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, YHTA_AIKAA_MS, ratkaisu, type Moduuli, type Pala, type Sivu, type YhteinenLaji } from './pommi.ts';

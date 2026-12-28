@@ -105,7 +105,7 @@ export const peitesanat: GameMode<PeiteState> = {
         const eka = s.stage === 'vihje';
         s.stage = 'arvaa';
         const muut = puolenLaitteet(ctx, s.puolet[s.vuoro]).filter((u) => u !== s.antaja);
-        const say = !eka ? '' : s.vihje.s ? `Vihje: ${s.vihje.s}, ${s.vihje.n}.` : 'Kuunnelkaa vihje!';
+        const say = !eka ? '' : s.vihje.s ? 'Vihje näkyy ruudulla.' : 'Kuunnelkaa vihje!';
         // yhden laitteen puolella vihjeen antaja painaa itse sitä, mitä muut näyttävät ruudulta
         return vaihe('arvaa', { kind: 'l-peite-arvaa', ...base(), vihje: s.vihje, arvauksia: s.jaljella, yksin: !muut.length, say }, { input: 'choice', audience: muut.length ? osallistujat(ctx).filter((u) => u !== s.antaja && s.puolet[s.vuoro].includes(ctx.players[u].team!)) : [s.antaja] });
       }
@@ -230,7 +230,7 @@ export const samavihje: GameMode<SamaVihjeState> = {
       const jaivat = s.vihjeet.filter((v) => !v.pois);
       return vaihe(
         'guess',
-        { kind: 'l-samavihje-guess', ...base(), vihjeet: jaivat.map((v) => v.text), poistui: s.vihjeet.length - jaivat.length, say: jaivat.length ? `Vihjeet ovat: ${jaivat.map((v) => v.text).join('. ')}.` : '' },
+        { kind: 'l-samavihje-guess', ...base(), vihjeet: jaivat.map((v) => v.text), poistui: s.vihjeet.length - jaivat.length, say: jaivat.length ? 'Vihjeet näkyvät ruudulla.' : '' },
         { input: 'text', audience: [s.arvaaja] },
       );
     }

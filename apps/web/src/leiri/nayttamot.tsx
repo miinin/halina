@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LeiriModeId } from '@halina/engine';
+import { Eteinen } from './kummitusmokki.tsx';
 
 /**
  * Pelien näyttämöt: jokaisella pelillä on oma paikkansa. Lavasteet ovat reunoilla ja alhaalla, koska peli
@@ -226,23 +227,7 @@ export const NAYTTAMOT: Partial<Record<LeiriModeId, Lavaste>> = {
     ),
   },
   // vanhan mökin käytävä: tapetti, muotokuvat ja kuutamoikkunat
-  kummitus: {
-    sisa: true,
-    piirra: () => (
-      <>
-        <rect width={W} height="720" fill="#1b2f3d" />
-        <g fill="#22394a">{toista(14, (i) => <rect key={i} x={i * 96} width="48" height="720" />)}</g>
-        {[96, 1056].map((x) => (
-          <g key={x}><path d={`M${x} 330V150a64 64 0 0 1 128 0V330Z`} fill="#9ec4d8" /><circle cx={x + 84} cy="150" r="24" fill="#f4f8e6" /><path d={`M${x + 64} 86V330M${x} 206H${x + 128}`} stroke="#4a3020" strokeWidth="9" /><path d={`M${x} 330V150a64 64 0 0 1 128 0V330Z`} fill="none" stroke="#4a3020" strokeWidth="15" /><path d={`M${x} 336H${x + 128}L${x + 210} 640H${x - 30}Z`} fill="#9ec4d8" opacity=".1" /></g>
-        ))}
-        {[330, 860].map((x, i) => (
-          <g key={x} transform={`rotate(${i ? 3 : -3} ${x + 45} 120)`}><rect x={x} y="100" width="92" height="118" fill="#111c25" stroke="#8a6a35" strokeWidth="11" /><circle cx={x + 46} cy="146" r="19" fill="#5f7886" /><path d={`M${x + 16} 208q30-52 60 0z`} fill="#5f7886" /><g fill="#ffe58a"><circle cx={x + 39} cy="144" r="3.5" /><circle cx={x + 53} cy="144" r="3.5" /></g></g>
-        ))}
-        <path d="M0 0H150Q60 30 40 74T0 140ZM1280 0H1130Q1220 30 1240 74T1280 140Z" fill="none" stroke="#dce8ee" strokeWidth="2" opacity=".5" /><path d="M0 0 96 26M0 0 40 74M0 0 14 110M1280 0 1184 26M1280 0 1240 74M1280 0 1266 110" stroke="#dce8ee" strokeWidth="2" opacity=".5" />
-        <rect y="560" width={W} height="160" fill="#3a2228" /><path d="M0 548H1280V566H0Z" fill="#5a3a30" />
-      </>
-    ),
-  },
+  kummitus: { sisa: true, piirra: () => <Eteinen /> },
   // iltamien lava
   eniten: { sisa: true, piirra: () => (<><rect width={W} height="720" fill="#5a2a3c" /><circle cx="640" cy="330" r="430" fill="#ffd193" opacity=".18" /><Keila x={420} /><Keila x={860} /><Lattia vari="#7a4a2c" rako="#4a2c17" /><Esirippu a="#a32f3b" b="#6d1a28" /></>) },
   mittari: { sisa: true, piirra: () => <Sauna seina="#8a5630" rako="#5f3719" laude="#c98f56" hehku="#ff7a2f" ikkuna="#ffcf8a" /> },

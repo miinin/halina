@@ -25,6 +25,7 @@ import {
 } from '@halina/engine';
 import type { FreeText, HostLike, RawInput, StartOptions } from '../host/controller.ts';
 import { AVATAR_IDS, julkinenVaihe, lobbyState, pelaajiksi, siistiTiedot, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
+import { jatketaanko, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 import type { JoukkueRow, Joukkueet } from '../lib/joukkueet.ts';
 
@@ -233,7 +234,7 @@ export class DemoController implements HostLike {
   asetaEsittely(m: LeiriModeId | null) {
     if (m === this.esittely) return;
     this.esittely = m;
-    if (m && this.game && this.state && !this.state.paused && this.state.durationMs > 0) {
+    if (m && this.game && this.state && !this.state.paused && (this.state.durationMs > 0 || this.state.jatkoMs)) {
       this.esittelyTauko = true;
       void this.pause();
     } else if (!m && this.esittelyTauko) {
@@ -249,18 +250,18 @@ export class DemoController implements HostLike {
     const g = this.game;
     const s = this.state;
     if (!g || !s || s.paused || this.esittely || g.stage === 'podium') return;
-    if (s.durationMs > 0 && this.now() >= s.deadline) {
-      void this.next();
+    if ((s.durationMs > 0 && this.now() >= s.deadline) || jatketaanko(s, this.now())) {
+      void this.next(true);
       return;
     }
     if (s.input) {
       const raw = Object.fromEntries(Object.entries(this.inputs).map(([u, i]) => [u, i.value]));
       const flagged = this.freeTexts().some((f) => f.flagged && !f.hidden && !this.reviewed.has(f.uid));
-      if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > ALL_ANSWERED_GRACE_MS && !flagged) void this.next();
+      if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > ALL_ANSWERED_GRACE_MS && !flagged) void this.next(true);
     }
   }
 
-  async next() {
+  async next(itsestaan = false) {
     if (!this.game) return;
     this.esittelyTauko = false;
     this.asetaEsittely(null);
@@ -269,7 +270,7 @@ export class DemoController implements HostLike {
     const mode = currentMode(this.game);
     for (const [uid, inp] of Object.entries(this.inputs)) if (!this.hiddenTexts.has(uid) || mode?.moderate) timed[uid] = { value: inp.value, ms: Math.max(0, inp.at - started) };
     try {
-      this.write(advance(this.game, timed));
+      this.write(advance(this.game, timed), itsestaan);
     } catch (e) {
       console.error(e);
       this.error = String(e);
@@ -277,29 +278,14 @@ export class DemoController implements HostLike {
     }
   }
 
-  private write(g: GameState) {
+  private write(g: GameState, itsestaan: boolean) {
     this.clearTimers();
-    const phase = g.phase!;
-    const now = this.now();
     this.game = g;
     if (g.teams?.length && this.muistaa) lisaaNahdyt(naytetyt(g));
     this.inputs = {};
     this.reviewed = new Set();
     this.hiddenTexts = new Set();
-    this.state = {
-      stepKey: stepKey(g),
-      stage: g.stage,
-      round: g.roundIndex,
-      mode: g.plan[g.roundIndex]?.mode ?? null,
-      phase: phase.name,
-      input: phase.input,
-      startedAt: now,
-      deadline: phase.durationMs > 0 ? now + phase.durationMs : 0,
-      durationMs: phase.durationMs,
-      paused: false,
-      remainingMs: 0,
-      data: julkinenVaihe(g),
-    };
+    this.state = vaiheenTila(g, this.now(), itsestaan);
     const roster = { ...this.roster };
     for (const p of Object.values(g.players)) {
       if (roster[p.uid]) roster[p.uid] = { ...roster[p.uid], score: p.score, alive: p.alive, ...(p.team && !g.yksin ? { team: p.team } : {}) };
@@ -349,15 +335,14 @@ export class DemoController implements HostLike {
   async pause() {
     const s = this.state;
     if (!s || s.paused || !this.game) return;
-    this.state = { ...s, paused: true, remainingMs: s.durationMs > 0 ? Math.max(0, s.deadline - this.now()) : 0 };
+    this.state = { ...s, ...tauolle(s, this.now()) };
     this.emit();
   }
 
   async resume() {
     const s = this.state;
     if (!s?.paused) return;
-    const deadline = s.durationMs > 0 ? this.now() + Math.max(s.remainingMs, 1500) : 0;
-    this.state = { ...s, paused: false, remainingMs: 0, deadline, startedAt: s.durationMs > 0 ? deadline - s.durationMs : s.startedAt };
+    this.state = { ...s, ...tauolta(s, this.now()) };
     this.emit();
   }
 

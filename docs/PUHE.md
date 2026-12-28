@@ -1,16 +1,16 @@
 # Kertojan äänet
 
-Televisio lukee kysymykset ja ohjeet valmiiksi tehdyillä äänitteillä. Jos lauseelle ei ole äänitettä, sen lukee laitteen oma ääni.
+Televisio lukee kysymykset ja ohjeet valmiiksi tehdyillä äänitteillä. Pelissä on vain yksi ääni: laitteen omaa puhesynteesiä ei käytetä. Pelaajien nimistä ja vastauksista ei ole äänitteitä, joten ne näkyvät ruudulla, ja kertoja ohjaa katsomaan sitä. Testi `apps/web/src/lib/puhutaan.test.ts` tarkistaa, että jokaisella television lauseella on teksti äänitettäväksi.
 
 ## Miten äänite löytyy
 
-Äänitteen nimi on tunniste, joka lasketaan lauseen tekstistä (`apps/web/src/lib/valmiitAanet.ts`). Kun teksti muuttuu, vanha äänite ei enää osu, ja lause kuuluu laitteen äänellä, kunnes siitä tehdään uusi äänite. Mikään ei siis lue väärää tekstiä.
+Äänitteen nimi on tunniste, joka lasketaan lauseen tekstistä (`apps/web/src/lib/valmiitAanet.ts`). Kun teksti muuttuu, vanha äänite ei enää osu, ja lause jää lukematta (kertoja sanoo "Katsokaa ruutua!"), kunnes siitä tehdään uusi äänite. Mikään ei siis lue väärää tekstiä.
 
 `/puhe/avaimet.json` luettelee äänitteet, jotka ovat olemassa. Itse äänet ovat osoitteessa `/puhe/<tunniste>.mp3`.
 
 ## Missä äänet ovat
 
-Ne eivät ole gitissä. Ne ovat GitHubin julkaisussa `puhe` pakettina `aanet.tar`, jonka `.github/workflows/deploy.yml` purkaa sivuston mukaan. Jos julkaisua ei ole, sivusto toimii laitteen äänellä.
+Ne eivät ole gitissä. Ne ovat GitHubin julkaisussa `puhe` pakettina `aanet.tar`, jonka `.github/workflows/deploy.yml` purkaa sivuston mukaan. Jos julkaisua ei ole, sivusto toimii ilman kertojaa.
 
 ## Uudet äänitteet
 

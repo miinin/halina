@@ -58,6 +58,9 @@ async function vastaa(p: Page, n: number) {
   if (await viesti.count()) await viesti.fill(`Vastaus ${n}`, { timeout: 800 });
   const kesken = p.locator('main button[disabled]').filter({ hasText: /^Lukitse (reitti|arkut|ruudut)/ });
   for (let i = 0; i < 6 && (await kesken.count()); i++) await p.locator('main .grid button[aria-pressed="false"]:not([disabled])').first().click({ timeout: 800 });
+  // mukin kaato: nappia pidetään hetki pohjassa
+  const kaada = p.getByRole('button', { name: /Pitäkää pohjassa/ });
+  if (await kaada.count()) await kaada.click({ delay: 700, timeout: 3000 });
   const kartta = p.locator('main svg.cursor-crosshair');
   if (await kartta.count()) await kartta.click({ timeout: 800, position: { x: 90, y: 60 } });
   const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Emme keksi|Luettu|[Vv]almis|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
@@ -106,7 +109,8 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
     await onni.getByLabel('Tiimin nimi').press('Enter');
     await expect(host.locator('span', { hasText: /^Tontut$/ })).toBeVisible();
     await host.getByRole('button', { name: 'Muokkaa pelejä' }).click();
-    for (const kentta of await host.getByLabel('Kierroksia').all()) await kentta.fill('1');
+    const vahemman = host.getByRole('button', { name: 'Vähemmän kierroksia' });
+    for (let i = 0; i < await vahemman.count(); i++) while (await vahemman.nth(i).isEnabled()) await vahemman.nth(i).click();
   } else await expect(host.getByLabel(/^Tiimi:/)).toHaveCount(0);
   await host.getByRole('button', { name: /^Aloita: / }).click({ timeout: 10_000 });
 

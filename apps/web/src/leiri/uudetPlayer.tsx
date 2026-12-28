@@ -8,7 +8,8 @@ import { Pommi } from './pommiPlayer.tsx';
 import { PorukkaPuhelin } from './porukka.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
-import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
+import { Kuvio, PuhelinPoyta, type PoydanKortti } from './koodinimet.tsx';
+import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 
 /** Vaiheet, joissa lähetetty vastaus on välitieto tai lopullinen: "voitte vielä vaihtaa" ei pidä paikkaansa. */
 export const KESKEN = ['l-kolme-selita', 'l-pommi-purku', 'l-porukka-kysely'];
@@ -330,38 +331,42 @@ function Susi({ c }: { c: LeiriCtx }) {
 
 // ---------- peitesanat ----------
 
-type Kortti = { text: string; pic: string; auki: boolean; vari: string | null };
-
 function Peite({ c }: { c: LeiriCtx }) {
   const { view: v, secret } = c;
   const [teksti, setTeksti] = useState('');
   const [n, setN] = useState(2);
-  const lauta = v.lauta as Kortti[];
+  const lauta = v.lauta as PoydanKortti[];
   const omaPuoli = (['a', 'b'] as const).find((p) => v.puolet[p].teams.includes(c.me.team ?? ''));
   const vuorossa = omaPuoli === v.vuoro;
-  const vari = (x: string | null | undefined) => (x === 'a' || x === 'b' ? v.puolet[x].color : x ? KORTIN_VARIT[x] : undefined);
-  const ruudukko = (varit: (string | null)[] | null, valitse: boolean) => (
-    <div className="grid grid-cols-4 gap-1.5">
-      {lauta.map((k, i) => {
-        const x = k.auki ? k.vari : varit?.[i];
-        const valittu = c.sent === String(i);
-        return (
-          <button key={i} type="button" disabled={!valitse || !c.canAnswer || k.auki} aria-pressed={valittu} onClick={() => c.send(String(i))} className={`flex min-h-[4.6rem] flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center leading-tight font-extrabold ${k.text.length > 10 ? 'text-[0.58rem] tracking-tight' : 'text-[0.72rem]'} ${varit ? '!min-h-[3.6rem]' : ''} matala:min-h-[3.7rem] ${x === 'musta' ? 'text-white outline-2 outline-white/70' : 'text-muste'} ${k.auki ? 'opacity-30' : ''} ${valittu ? 'outline-4 outline-accent' : ''}`} style={{ background: vari(x) ?? '#fff6e6' }} lang="fi">
-            <Ikoni n={k.pic} className="h-8 w-8 matala:h-6 matala:w-6" /><span className="max-w-full">{k.text}</span>
-          </button>
-        );
-      })}
+  const varit = { a: v.puolet.a.color as string, b: v.puolet.b.color as string };
+  // sama tieto kuin television laidoissa: puolen väri, kuvio ja jäljellä olevat sanat, vuorossa oleva täytettynä
+  const tilanne = (
+    <div className="-mx-2 grid grid-cols-2 gap-1.5">
+      {(['a', 'b'] as const).map((p) => (
+        <div key={p} aria-label={`${v.puolet[p].nimi}: sanoja jäljellä ${v.jaljella[p]}`} className={`flex min-h-10 items-center gap-1.5 rounded-xl border-3 px-2 py-0.5 ${v.vuoro === p ? 'text-muste' : 'text-white'}`} style={{ borderColor: varit[p], background: v.vuoro === p ? varit[p] : 'transparent' }}>
+          <Kuvio m={p} className="h-5 w-5" style={v.vuoro === p ? undefined : { color: varit[p] }} />
+          <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{v.puolet[p].nimi}</span>
+          <span className="text-xl font-black">{v.jaljella[p]}</span>
+        </div>
+      ))}
     </div>
   );
+  const seuraa = (otsikko: ReactNode, ohje: string) => <>{tilanne}<Kehote>{otsikko}</Kehote><Vihje>{ohje}</Vihje><PuhelinPoyta lauta={lauta} varit={varit} /></>;
   if (v.kind === 'l-peite-vihje') {
-    if (!c.minun) return <Iso><Merkki n="think" />{c.players[v.antaja]?.name} keksii vihjettä<Pieni>{vuorossa ? 'Te arvaatte kohta. Katsokaa sanoja televisiosta.' : 'Toinen puoli on vuorossa.'}</Pieni></Iso>;
-    const varit = (secret?.varit ?? null) as (string | null)[] | null;
+    if (!c.minun) return seuraa(<>{c.players[v.antaja]?.name} keksii vihjettä</>, vuorossa ? 'Te arvaatte kohta. Tutkikaa sanoja valmiiksi.' : 'Toinen puoli on vuorossa.');
+    const merkit = (secret?.varit ?? null) as (string | null)[] | null;
+    const muu = v.vuoro === 'a' ? 'b' : 'a';
     return (
       <>
-        <Kehote>Yhdistä omia sanojasi yhdellä vihjeellä</Kehote>
-        {varit && ruudukko(varit, false)}
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-semibold">
-          {([[v.vuoro, 'oma'], [v.vuoro === 'a' ? 'b' : 'a', 'toisten'], ['ei', 'sivullinen'], ['musta', 'häviö']] as const).map(([x, nimi]) => <span key={nimi} className="flex items-center gap-1"><span className="h-4 w-4 rounded border border-white/60" style={{ background: vari(x) }} />{nimi}</span>)}
+        {tilanne}
+        <p className="flex items-center justify-center gap-2 text-center text-lg leading-tight font-extrabold">
+          Omat sanasi: <span className="inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-muste ring-3 ring-white" style={{ background: varit[v.vuoro as 'a' | 'b'] }}><Kuvio m={v.vuoro} className="h-5 w-5" /> {v.jaljella[v.vuoro]} kpl</span>
+        </p>
+        {merkit && <PuhelinPoyta lauta={lauta} varit={varit} merkit={merkit} antaja={v.vuoro} />}
+        <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-white/85">
+          <span>Älä osu näihin:</span>
+          <span className="flex items-center gap-1"><Kuvio m={muu} className="h-4 w-4" style={{ color: varit[muu] }} />toisten</span>
+          <span className="flex items-center gap-1 font-extrabold text-[#ff8a8a]"><Kuvio m="musta" className="h-5 w-5" />häviö</span>
         </p>
         <div className="flex items-center gap-2">
           <span className="font-bold">Montako sanaa?</span>
@@ -378,14 +383,15 @@ function Peite({ c }: { c: LeiriCtx }) {
     );
   }
   if (!c.minun) {
-    if (v.antaja === c.uid) return <Iso><Merkki n="public-speaker" />{v.vihje.s ? `Vihjeesi: ${v.vihje.s}, ${v.vihje.n}` : `Sano vihjeesi ja luku ${v.vihje.n} ääneen!`}<Pieni>Älä auta enempää, älä edes ilmeillä.</Pieni></Iso>;
-    return <Iso><Merkki n="hourglass" />Toinen puoli arvaa</Iso>;
+    if (v.antaja === c.uid) return seuraa(v.vihje.s ? `Vihjeesi: ${v.vihje.s}, ${v.vihje.n}` : `Sano vihjeesi ja luku ${v.vihje.n} ääneen!`, 'Älä auta enempää, älä edes ilmeillä.');
+    return seuraa(`Toinen puoli arvaa: ${v.vihje.s || 'vihje sanotaan ääneen'}, ${v.vihje.n}`, 'Älkää auttako!');
   }
   return (
     <>
+      {tilanne}
       <Kehote>{v.vihje.s || 'Vihje sanotaan ääneen'}: {v.vihje.n}</Kehote>
       <Vihje>{v.yksin ? 'Näytä, mihin muut osoittavat televisiosta. Älä neuvo itse.' : 'Sopikaa yhdessä. Eniten ääniä saanut kortti avataan.'}</Vihje>
-      {ruudukko(null, true)}
+      <PuhelinPoyta lauta={lauta} varit={varit} valittu={c.sent as string | undefined} valitse={(i) => c.send(String(i))} lukossa={!c.canAnswer} />
       <Nappi disabled={!c.canAnswer} valittu={c.sent === 'ohi'} onClick={() => c.send('ohi')}>Lopeta vuoro</Nappi>
     </>
   );
@@ -406,7 +412,7 @@ function Samavihje({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
       <>
         <Kehote>Kirjoita vihje: {c.players[v.arvaaja]?.name} arvaa</Kehote>
         <Sanakortti text={secret.text} pic={secret.pic} />
-        {lapsi && <Kuuntele text={`Sana on ${secret.text}. Keksikää siitä vihje.`} />}
+        {lapsi && <Kuuntele text={`${secret.text}. Keksikää tästä sanasta vihje.`} />}
         <Tekstikentta c={c} max={30} vihje="Yhden sanan vihje" muotoile />
         <Vihje>Jos joku muu kirjoittaa saman, kumpikin poistuu.</Vihje>
       </>
@@ -418,7 +424,6 @@ function Samavihje({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
       <>
         <Kehote>Mikä sana?</Kehote>
         <div className="flex flex-wrap justify-center gap-2">{(v.vihjeet as string[]).map((x, i) => <span key={i} className="kortti px-4 py-2 text-lg font-extrabold">{x}</span>)}</div>
-        {lapsi && v.vihjeet.length > 0 && <Kuuntele text={(v.vihjeet as string[]).join('. ')} />}
         <Tekstikentta c={c} max={30} vihje="Arvaus" muotoile />
         <div className="grid grid-cols-2 gap-2">
           <Nappi disabled={!c.canAnswer} valittu={c.sent === true} onClick={() => c.send(true)}>Sanoin ääneen</Nappi>
@@ -457,7 +462,7 @@ function Aalto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
       <Kehote>{viime ? 'Mikä sana on näiden välissä?' : 'Kirjoita mikä tahansa sana'}</Kehote>
       <Vihje>Parisi: <b>{kumppani}</b>. Älkää puhuko!</Vihje>
       {sanat.length > 0 && <div className="flex flex-wrap justify-center gap-2">{sanat.map((x) => <span key={x} className="kortti px-5 py-3 text-2xl font-extrabold matala:py-2">{x}</span>)}</div>}
-      {lapsi && <Kuuntele text={sanat.length ? `${sanat.join(' ja ')}. Mikä sana on näiden välissä?` : 'Kirjoittakaa mikä tahansa sana.'} />}
+      {lapsi && <Kuuntele text={sanat.length ? 'Mikä sana on näiden kahden välissä?' : 'Kirjoittakaa mikä tahansa sana.'} />}
       <Tekstikentta c={c} max={30} vihje="Yksi sana" muotoile />
       {r.sanat.length > 1 && <Vihje>Jo käytetty: {[...new Set(r.sanat.slice(0, -1).flatMap((x) => Object.values(x)))].join(', ')}</Vihje>}
     </>
@@ -488,7 +493,7 @@ function Selitys({ c, sanat, lapsi }: { c: LeiriCtx; sanat: { text: string; pic:
       <div className="kortti flex flex-1 flex-col items-center justify-center gap-3 p-4 matala:p-2.5">
         <Ikoni n={x.pic} className="h-32 w-32 matala:h-20 matala:w-20" /><span className="text-center text-3xl font-extrabold matala:text-2xl">{x.text}</span>
       </div>
-      {lapsi && <Kuuntele text={x.text} />}
+      {lapsi && <Kuuntele text={`${x.text}.`} />}
       <Nappi paa disabled={!c.canAnswer} onClick={() => { const a = [...arvatut, nyt]; setArvatut(a); setJono(jono.slice(1)); laheta(a, jono[1]); }} className="min-h-20 !text-2xl matala:min-h-16">Arvattu!</Nappi>
       <div className="grid grid-cols-2 gap-2">
         <Nappi disabled={!c.canAnswer || jono.length < 2} onClick={() => { const o = [...new Set([...ohi, nyt])]; setOhi(o); setJono([...jono.slice(1), nyt]); laheta(arvatut, jono[1], o); }}>Ohita</Nappi>
@@ -517,16 +522,6 @@ function Kolme({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
 }
 
 // ---------- salainen sääntö ----------
-
-/**
- * Kolme erilaista kysymystä kerrallaan: kyllä tai ei, mielipide ja tosiasia. Eri lajin säännöt paljastuvat erilaisista
- * kysymyksistä, joten arvaajan kannattaa vaihdella niitä.
- */
-const KYSY = {
-  kylla: ['Pidätkö kahvista?', 'Osaatko uida?', 'Oletko nyt väsynyt?', 'Asutko täällä?', 'Pelkäätkö hämähäkkejä?', 'Käytkö usein saunassa?', 'Onko sinulla nälkä?', 'Lähtisitkö tänään lenkille?'],
-  mieli: ['Mikä on paras ruoka?', 'Kumpi on parempi, kesä vai talvi?', 'Mikä on sinusta tylsintä?', 'Kuka täällä on hauskin?', 'Millainen on hyvä loma?', 'Mitä toivot lahjaksi?', 'Mikä eläin on hienoin?', 'Mitä tekisit miljoonalla eurolla?'],
-  tieto: ['Mitä söit aamulla?', 'Kuinka vanha olet?', 'Mitä teit eilen illalla?', 'Millä tulit tänne?', 'Missä asut?', 'Mihin aikaan heräsit?', 'Mitä teet huomenna?', 'Kuka vieressäsi istuu?'],
-};
 
 function Saanto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const { view: v, secret } = c;
@@ -642,7 +637,7 @@ function Valhe({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   return (
     <>
       <Kehote>{kysymys}</Kehote>
-      {lapsi && <Kuuntele text={`${kysymys} ${o.map((x) => x.text).join('. ')}`} />}
+      {lapsi && <Kuuntele text={kysymys} />}
       <div className="grid gap-2.5 matala:gap-2">
         {o.map((x) => {
           const oma = (secret?.omat as string[] | undefined)?.includes(x.id);
@@ -687,7 +682,7 @@ function Puhelin({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
         <div className="flex items-center justify-center gap-2 rounded-xl bg-accent p-3 text-center text-muste matala:p-2">
           <div><div className="text-sm font-semibold matala:text-xs">Piirrä tämä</div><div className="text-xl leading-tight font-black matala:text-lg">{secret.lause}</div></div>
         </div>
-        {lapsi && <Kuuntele text={secret.lause} />}
+        {lapsi && <Kuuntele text={`${secret.lause}.`} />}
         <Piirtoalusta onSend={c.send} disabled={!c.canAnswer} sent={c.sent != null} />
       </>
     );

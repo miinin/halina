@@ -1,24 +1,13 @@
 import { useSyncExternalStore } from 'react';
-import { jaaPaloihin, type Pala } from './puhepalat.ts';
-import { puheeksi } from './puheteksti.ts';
+import { jaaPaloihin } from './puhepalat.ts';
 import { AUTOMAATTI, isMuted } from './sound.ts';
 import { aanenOsoite, kuunteleValmiita, luetteloLadattu, onValmis, valmiitaOn } from './valmiitAanet.ts';
 
 /**
- * Ääneen lukeminen. Pelin omat tekstit soitetaan kertojan valmiina ääninä, jotka kuulostavat samalta joka laitteella.
- * Pelaajien nimet ja vastaukset lukee selaimen oma puhesynteesi, jos laitteessa on suomenkielinen ääni;
- * muulla kielellä ei lueta, koska suomi kuulostaisi siltä käsittämättömältä.
+ * Ääneen lukeminen kertojan valmiilla äänitteillä. Pelissä on vain yksi ääni: laitteen omaa puhesynteesiä ei käytetä.
+ * Pelaajien nimistä ja vastauksista ei ole äänitteitä, joten ne näkyvät ruudulla, ja kertoja vain ohjaa katsomaan sitä.
  */
-const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
-
-export function finnishVoice(): SpeechSynthesisVoice | null {
-  const all = synth?.getVoices() ?? [];
-  // vain suomi: pelkkä alku "fi" osuisi myös filipinoon (fil-PH)
-  const fi = all.filter((v) => /^fi([-_]|$)/i.test(v.lang));
-  return fi.find((v) => /natural|online|premium|enhanced/i.test(v.name)) ?? fi[0] ?? null;
-}
-// Chrome lataa äänet vasta pyydettäessä
-synth?.getVoices();
+export const KATSO_RUUTUA = 'Katsokaa ruutua!';
 
 const PUHE = 'halina.puhe';
 let puhe = (() => {
@@ -84,12 +73,10 @@ export function useOhjeet(): boolean {
 
 let viimeisin = 0;
 /** teksti, jonka selain esti: luetaan, kun lupa tulee */
-let estetty: { text: string; at: number; tapa: Puhetapa; laji: Puhelaji } | null = null;
+let estetty: { text: string; at: number; laji: Puhelaji } | null = null;
 
 /** Mitä luetaan: säännöillä ja esittelyillä on eri kytkin kuin kysymyksillä. */
 export type Puhelaji = 'ohje' | 'kysymys';
-/** kertoja: hitaampi ja matalampi ääni (Susijahti) */
-export type Puhetapa = 'tavallinen' | 'kertoja';
 
 /** Yksi soitin kaikille äänille: puhelin sallii äänen vain soittimelle, jota on kerran käytetty napista. */
 let soitin: HTMLAudioElement | null = null;
@@ -97,35 +84,38 @@ let soitin: HTMLAudioElement | null = null;
 let kesken = false;
 
 const vaiti = () => {
-  if (soitin) {
-    soitin.onended = soitin.onerror = null;
-    soitin.pause();
-  }
-  // turha keskeytys voi Chromessa hukata myös uuden tekstin
-  if (synth && (synth.speaking || synth.pending)) synth.cancel();
+  if (!soitin) return;
+  soitin.onended = soitin.onerror = null;
+  soitin.pause();
 };
 
+/** Tekstin äänitteet järjestyksessä. Osa, jolla ei ole äänitettä, jää lukematta: se on ruudulla. */
+function aanitteet(text: string): string[] {
+  const avaimet = jaaPaloihin(text, onValmis).flatMap((p) => p.avain ?? []);
+  return avaimet.length || text === KATSO_RUUTUA ? avaimet : aanitteet(KATSO_RUUTUA);
+}
+
 /** force = pyydetty napista: luetaan aina, olivatpa kytkimet missä asennossa tahansa. */
-export function speak(text: string | undefined, force = false, tapa: Puhetapa = 'tavallinen', laji: Puhelaji = 'kysymys') {
+export function speak(text: string | undefined, force = false, laji: Puhelaji = 'kysymys') {
   if (AUTOMAATTI || !text || (!force && (isMuted() || !(laji === 'ohje' ? ohjeet : puhe)))) return;
   const vuoro = ++viimeisin;
   vaiti();
   kesken = true;
   const esta = () => {
     kesken = false;
-    estetty = { text, at: Date.now(), tapa, laji };
+    estetty = { text, at: Date.now(), laji };
   };
-  const aloita = () => vuoro === viimeisin && lue(jaaPaloihin(text, onValmis), 0, vuoro, tapa, esta);
+  const aloita = () => vuoro === viimeisin && soita(aanitteet(text), 0, vuoro, esta);
   // luettelo on yleensä jo ladattu, ja silloin aloitetaan heti: puhelin sallii äänen vain suoraan napin painalluksesta
   if (valmiitaOn()) aloita();
   else void luetteloLadattu.then(aloita);
 }
 
-/** Lukee palan ja sen jälkeen loput. */
-function lue(palat: Pala[], i: number, vuoro: number, tapa: Puhetapa, esta: () => void) {
+/** Soittaa äänitteen ja sen jälkeen loput. */
+function soita(avaimet: string[], i: number, vuoro: number, esta: () => void) {
   if (vuoro !== viimeisin) return;
-  const pala = palat[i];
-  if (!pala) {
+  const avain = avaimet[i];
+  if (!avain) {
     kesken = false;
     return;
   }
@@ -133,75 +123,38 @@ function lue(palat: Pala[], i: number, vuoro: number, tapa: Puhetapa, esta: () =
   const seuraava = () => {
     if (siirretty) return;
     siirretty = true;
-    lue(palat, i + 1, vuoro, tapa, esta);
+    soita(avaimet, i + 1, vuoro, esta);
   };
-  if (!pala.avain) return laitteella(pala.teksti, vuoro, tapa, seuraava, esta);
   soitin ??= new Audio();
   const s = soitin;
-  const omalla = () => {
-    if (siirretty || vuoro !== viimeisin) return;
-    siirretty = true;
-    laitteella(pala.teksti, vuoro, tapa, () => lue(palat, i + 1, vuoro, tapa, esta), esta);
-  };
-  s.onended = seuraava;
-  s.onerror = omalla;
-  s.src = aanenOsoite(pala.avain);
+  s.onended = s.onerror = seuraava;
+  s.src = aanenOsoite(avain);
   s.play().catch((e: unknown) => {
     if (vuoro !== viimeisin) return;
     if ((e as DOMException)?.name === 'NotAllowedError') esta();
     // AbortError: soitto keskeytettiin itse
-    else if ((e as DOMException)?.name !== 'AbortError') omalla();
+    else if ((e as DOMException)?.name !== 'AbortError') seuraava();
   });
   // seuraava pala valmiiksi välimuistiin, jotta väliin ei tule taukoa
-  const jatko = palat[i + 1]?.avain;
+  const jatko = avaimet[i + 1];
   if (jatko) void fetch(aanenOsoite(jatko)).catch(() => {});
-}
-
-/** Laitteen oma ääni. Jos sitä ei ole, pala jää lukematta ja jatketaan seuraavasta. */
-function laitteella(teksti: string, vuoro: number, tapa: Puhetapa, valmis: () => void, esta: () => void) {
-  const voice = finnishVoice();
-  if (!synth || !voice) {
-    // äänet latautuvat sivun avaamisen jälkeen: ensimmäinen teksti odottaa niitä
-    if (synth && !synth.getVoices().length && !valmiitaOn()) {
-      kesken = false;
-      synth.addEventListener('voiceschanged', () => vuoro === viimeisin && finnishVoice() && laitteella(teksti, vuoro, tapa, valmis, esta), { once: true });
-    } else valmis();
-    return;
-  }
-  const u = new SpeechSynthesisUtterance(puheeksi(teksti));
-  u.voice = voice;
-  u.lang = voice.lang;
-  u.rate = tapa === 'kertoja' ? 0.82 : 0.95;
-  u.pitch = tapa === 'kertoja' ? 0.7 : 1;
-  u.onend = () => vuoro === viimeisin && valmis();
-  u.onerror = (e) => {
-    if (vuoro !== viimeisin) return;
-    if (e.error === 'not-allowed') esta();
-    else valmis();
-  };
-  synth.speak(u);
 }
 
 /** Selain salli äänet: äsken estetty teksti luetaan nyt. */
 export function puheSallittu() {
   const e = estetty;
   estetty = null;
-  if (e && Date.now() - e.at < 60_000) speak(e.text, false, e.tapa, e.laji);
+  if (e && Date.now() - e.at < 60_000) speak(e.text, false, e.laji);
 }
 
-/** Kuuluuko puhe: kertojan valmiit äänet ovat saatavilla tai laitteessa on suomenkielinen ääni. */
-export function useSuomiAani(): boolean {
-  return useSyncExternalStore(
-    (fn) => {
-      synth?.addEventListener('voiceschanged', fn);
-      const pois = kuunteleValmiita(fn);
-      return () => {
-        synth?.removeEventListener('voiceschanged', fn);
-        pois();
-      };
-    },
-    () => valmiitaOn() || !!finnishVoice(),
-  );
+/** Ovatko kertojan äänitteet saatavilla. */
+export function useKertoja(): boolean {
+  return useSyncExternalStore(kuunteleValmiita, valmiitaOn);
+}
+/** Onko tekstistä edes osa äänitetty. */
+export const luettavissa = (text: string): boolean => jaaPaloihin(text, onValmis).some((p) => p.avain);
+export function useLuettavissa(text: string): boolean {
+  return useSyncExternalStore(kuunteleValmiita, () => luettavissa(text));
 }
 
 export function stopSpeaking() {

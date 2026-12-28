@@ -15,6 +15,11 @@
   --color-accent2: #ff8a6a;
   --color-good: #7fe0a8;
   --color-bad: #f0506a;
+  /* pelikortin pikatiedot: jokaisella tiedolla on oma värinsä */
+  --color-tieto-pelaajat: #7ccbe0;
+  --color-tieto-kesto: #f5c25b;
+  --color-tieto-lukematta: #a3d98b;
+  --color-tieto-tyyli: #e7a5c3;
   /* vaihtoehdot: väri + muoto (värisokeille) */
   --color-opt0: #b5385a;
   --color-opt1: #2f6cae;
@@ -141,6 +146,10 @@ h2 {
 .valke { animation: valke 4s ease-in-out infinite alternate; }
 .revontuli { animation: revontuli 11s ease-in-out infinite alternate; }
 .sade { animation: sade 0.9s linear infinite; }
+.lepatus { transform-box: fill-box; transform-origin: center; animation: lepatus 1.9s ease-in-out infinite alternate; }
+.rapsahdys { transform-box: fill-box; transform-origin: center; animation: rapsahdys 6s linear infinite; }
+.hamahakki { animation: hamahakki 9s ease-in-out infinite alternate; }
+.sumu { animation: sumu 26s ease-in-out infinite alternate; }
 .haamu { animation: haamu 2.6s ease-in-out infinite; }
 .lippu { transform-origin: left center; animation: lippu 2.8s ease-in-out infinite alternate; }
 .staattinen * { animation: none !important; }
@@ -158,6 +167,10 @@ h2 {
 @keyframes valke { to { transform: translateX(8px); opacity: 0.6; } }
 @keyframes revontuli { to { transform: translate(50px, -18px) scaleY(1.12); opacity: 0.7; } }
 @keyframes sade { to { transform: translate(-200px, 720px); } }
+@keyframes lepatus { 0% { opacity: 1; } 35% { opacity: 0.78; transform: scale(0.97); } 60% { opacity: 0.95; } 100% { opacity: 0.84; transform: scale(1.03); } }
+@keyframes rapsahdys { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.05); } }
+@keyframes hamahakki { to { transform: translateY(44px); } }
+@keyframes sumu { from { transform: translateX(-60px); } to { transform: translateX(80px); } }
 @keyframes haamu { 50% { transform: translateY(-9%) rotate(3deg); } }
 @keyframes lippu { to { transform: skewY(-4deg) scaleX(0.95); } }
 
@@ -176,6 +189,7 @@ h2 {
 .kursori { animation: kursori 0.8s steps(2) infinite; }
 @keyframes hehku { from { box-shadow: 0 0 0 0 rgb(255 211 77 / 0.2); } to { box-shadow: 0 0 0 0.45em rgb(255 211 77 / 0.55); } }
 @keyframes suu { from { transform: scaleY(0.45); } to { transform: scaleY(1.15); } }
+@keyframes jatko { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes kursori { 50% { opacity: 0; } }
 /* selaimen oma vieritys (näppäimistöllä liikkuminen, ruudunlukija) jättää kohteen ylä- ja alapalkin väliin */
 html { scroll-padding: 4.5rem 0 calc(var(--alapalkki, 0px) + 0.75rem); }

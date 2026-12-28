@@ -1,6 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { luettele, POMMI_VARIT, type Moduuli, type Pala, type Sivu } from '@halina/engine';
-import { speak } from '../lib/speech.ts';
 import { Ikoni, Nappi } from './osat.tsx';
 import { Iso, Kehote, Kuuntele, Merkki, type LeiriCtx } from './puhelinosat.tsx';
 import { VARI_PARTITIIVI } from './uudet.ts';
@@ -91,7 +90,7 @@ function Ohjesivu({ s }: { s: Sivu }) {
       {johto && (
         <>
           <ol className="flex flex-col gap-1.5 leading-snug font-semibold">{johto.map((x, i) => <li key={i} className="flex gap-2"><b>{i + 1}.</b><span>{x}</span>{i < 3 && <span className="ml-auto"><Vari i={[s.useita, s.puuttuu, s.alin][i]} /></span>}</li>)}</ol>
-          <button type="button" onClick={() => speak(johto.join(' '), true)} className="min-h-10 self-start rounded-full bg-black/10 px-4 font-bold">Kuuntele</button>
+          <Kuuntele text={johto.join(' ')} className="!mx-0 self-start !bg-black/10" />
         </>
       )}
       {s.laji === 'kuvat' && (
@@ -150,7 +149,7 @@ function Yhteinen({ c, pala, lapsi }: { c: LeiriCtx; pala: Pala; lapsi: boolean 
             <div className="flex items-center justify-center gap-4">{pala.ennen ? <Kuvake k={pala.ennen} /> : <span className="text-xl font-black">1.</span>}<span aria-hidden className="text-3xl font-black">→</span><Kuvake k={pala.jalkeen} /></div>
             <span className="leading-snug font-semibold">{vihje}</span>
           </Kerro>
-          {lapsi && <Kuuntele text={`${vihje} Sinun kuvasi on ${pala.oma.n}.`} />}
+          {lapsi && <Kuuntele text={`${pala.ennen ? `Ensin painetaan tämä. ${pala.ennen.n}. Heti sen jälkeen tämä.` : 'Ensin painetaan tämä.'} ${pala.jalkeen.n}. Sinun kuvasi on tämä. ${pala.oma.n}.`} />}
           <Vihje>Paina omaa kuvaasi, kun on sen vuoro. Selvittäkää järjestys ensin!</Vihje>
           <Nappi paa disabled={!c.canAnswer} onClick={() => c.send('1')} className="flex-1 flex-col !gap-2 !text-2xl"><Ikoni n={pala.oma.e} className="h-28 w-28 matala:h-20 matala:w-20" />{pala.oma.n}</Nappi>
         </>
@@ -164,7 +163,7 @@ function Yhteinen({ c, pala, lapsi }: { c: LeiriCtx; pala: Pala; lapsi: boolean 
             <span className="text-xl leading-tight font-extrabold">{kaveri}: käännä vipu väriin</span>
             <span className="flex items-center gap-3 text-2xl font-extrabold"><Vari i={pala.vari} koko="h-12 w-12" />{POMMI_VARIT[pala.vari].nimi}</span>
           </Kerro>
-          {lapsi && <Kuuntele text={`Sano: ${kaveri}, käännä vipu väriin ${POMMI_VARIT[pala.vari].nimi}.`} />}
+          {lapsi && <Kuuntele text={`Sano kaverille: käännä vipu väriin ${POMMI_VARIT[pala.vari].nimi}.`} />}
           <Kehote>Mihin väriin oma vipusi kuuluu?</Kehote>
           <Vihje>Joku muista tietää sen.</Vihje>
           <div className="grid flex-1 grid-cols-2 content-center gap-3">{POMMI_VARIT.map((x, i) => <Nappi key={i} color={x.hex} disabled={!c.canAnswer} valittu={c.sent === String(i)} onClick={() => c.send(String(i))} className="min-h-20 !text-xl matala:min-h-14">{x.nimi}</Nappi>)}</div>

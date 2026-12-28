@@ -72,7 +72,8 @@ interface SutkausState {
 }
 export const sutkaus: GameMode<SutkausState> = {
   id: 'sutkaus',
-  minPlayers: 2,
+  // tiimin omaa vastausta ei voi äänestää: kummassakin tiimissä pitää olla kaksi, jotta jokaisella on valinnanvaraa
+  minPlayers: 4,
   leiri: { pool: 'sutkaus', take: (n) => n },
   init: (ctx) => ({ apu: ctx.apu ?? tyhjaApu, q: ((ctx.questions.items ?? []) as SutkausItem[]).slice(0, ctx.count), i: -1, stage: 'reveal', options: [], aanet: {}, taysosuma: null, tulos: [] }),
   nextPhase(s, ctx) {

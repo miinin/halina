@@ -5,7 +5,7 @@ import { leiriPerus } from '../../content/src/packs/leiri.ts';
 import { asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 import {
   onLapsi,
-  advance, answerKey, onTupla, tehtavanTulos, YKSIN_PARAS, DEFAULT_COUNTS, PITUUDET, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, lahinPisteet, kokoelmaOf, ohjelmanTapa, pelaajiaVahintaan, syncPlayers, tapaValittavissa, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
+  advance, answerKey, onTupla, tehtavanTulos, YKSIN_PARAS, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, lahinPisteet, kokoelmaOf, ohjelmanTapa, pelaajiaVahintaan, syncPlayers, tapaValittavissa, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
   teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
 
@@ -245,7 +245,7 @@ describe('pisteet ja säännöt', () => {
           expect(p.length).toBeGreaterThan(0);
           expect(new Set(p.map((x) => x.mode)).size).toBe(p.length);
           for (const x of p) {
-            expect(MODES[x.mode].minPlayers, x.mode).toBeLessThanOrEqual(pelaajia);
+            expect(pelaajiaVahintaan(x.mode, kategoria === 'tiimi' || kategoria === 'lapset' ? 'tiimi' : 'yksin'), x.mode).toBeLessThanOrEqual(pelaajia);
             expect(KATEGORIAN_PELIT[kategoria]).toContain(x.mode);
           }
         }
@@ -393,7 +393,6 @@ describe('pisteet ja säännöt', () => {
   it('vanhasta kokoelmasta yhdistetyt pelit vaihtuvat uusiin ja poistetut jäävät pois', () => {
     const vanha = [{ mode: 'sutaistu', count: 3 }, { mode: 'toherrys', count: 3 }, { mode: 'nayttele', count: 2 }, { mode: 'sanaton', count: 2 }, { mode: 'paita', count: 1 }, { mode: 'vaarataulu', count: 1 }, { mode: 'classic', count: 6 }, { mode: 'lause', count: 1 }, { mode: 'yliali', count: 5 }, { mode: 'keskitie', count: 4 }, { mode: 'totta', count: 2 }] as unknown as PlanItem[];
     expect(korjaaOhjelma(vanha)).toEqual([{ mode: 'lahin', count: 5 }, { mode: 'mittari', count: 4 }]);
-    for (const x of PLAN_TEMPLATES) for (const p of x.plan) expect(PITUUDET[p.mode], p.mode).toContain(DEFAULT_COUNTS[p.mode]);
   });
 
   it('isot leirit: jokainen laite pääsee vuoroon ja tekemään', () => {

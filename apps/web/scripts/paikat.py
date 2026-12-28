@@ -202,6 +202,52 @@ def ilman_pikkukuvia(k: Image.Image, t: str) -> Image.Image:
     return k
 
 
+# Kyltit, joissa pikkukuva oli vain toisella puolella: teksti siirretään keskelle. Kaari on kyltin yläreuna
+# (korkeus keskellä ja kaarevuus) ja alareuna keskellä; sanat ovat (vasen, oikea, siirto sivulle, siirto alas[, väljyys
+# yläreunaan]).
+SIIRROT = {
+    'elokuvankuvauspaikka': (40, 2.6e-4, 133, [(228, 768, -42, 0)]),
+    'imatrankoski': (38, 3.8e-4, 133, [(172, 628, 50, 0)]),
+    'kesafestarit': (47, 3.5e-4, 150, [(170, 613, 59, 0)]),
+    'kirpputori': (8, 3.8e-4, 110, [(188, 604, 54, 0)]),
+    'kummakivi': (55, 4e-4, 146, [(208, 604, 44, 0)]),
+    'kylakauppa': (0, 2.5e-4, 114, [(148, 289, 62, 0, 12), (288, 420, 62, 0, 2), (419, 630, 62, 0)]),
+    'mansikkaniemi': (48, 4.1e-4, 130, [(196, 647, 29, 0)]),
+    'satama': (38, 4.1e-4, 127, [(240, 660, 0, 14)]),
+    'taloyhtiontalkoot': (45, 3.1e-4, 139, [(140, 712, 25, 0)]),
+    'yleinensauna': (52, 3.3e-4, 146, [(148, 399, 59, 0), (522, 732, -39, 0)]),
+}
+
+
+def keskita(k: Image.Image, yla: float, kaari: float, ala: float, sanat: list) -> Image.Image:
+    """Siirtää kyltin sanoja kaarta pitkin: teksti kiertyy kaaren keskipisteen ympäri, joten se pysyy kyltin suuntaisena."""
+    a = np.asarray(k).astype(float)
+    h = 260
+    pala = a[:h]
+    yy, xx = np.mgrid[0:h, 0:k.width]
+    reuna = kaari * (xx - 450) ** 2
+    uusi, lisat = pala.copy(), np.zeros_like(pala)
+    for x0, x1, dx, dy, *vara in sanat:
+        alue = (xx > x0) & (xx < x1) & (yy > yla + reuna + (vara[0] if vara else 7)) & (yy < ala + reuna - 7)
+        paperi = np.median(pala[alue][pala[alue].sum(axis=1) > np.percentile(pala[alue].sum(axis=1), 45)], axis=0)
+        teksti = suodin(alue & ((paperi - pala).max(axis=2) > 52), ImageFilter.MedianFilter(3))
+        # kirjainten sisus ja pehmeä reuna mukaan, puunsyyt eivät
+        teksti = suodin(teksti, ImageFilter.MaxFilter(11), ImageFilter.MinFilter(3)) & alue
+        pohja = tayta(uusi, teksti, alue & ~teksti, 900)
+        rae = np.asarray(Image.fromarray(np.random.default_rng(2).normal(128, 26, teksti.shape).clip(0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.9))).astype(float) - 128
+        pohja[teksti] += rae[teksti][:, None] * 0.3
+        ero = np.where(teksti[..., None], uusi - pohja, 0)
+        uusi = pohja
+        # kierto kaaren keskipisteen ympäri
+        sade = 1 / (2 * kaari)
+        kulma = np.degrees(dx / sade)
+        for c in range(3):
+            v = Image.fromarray(ero[..., c].astype('float32'), mode='F').rotate(-kulma, Image.BICUBIC, center=(450, yla + sade), translate=(0, dy))
+            lisat[..., c] += np.asarray(v)
+    a[:h] = (uusi + lisat).clip(0, 255)
+    return Image.fromarray(a.astype('uint8'))
+
+
 for f in sorted((JUURI / 'vakooja').iterdir()):
     if f.suffix.lower() not in ('.jpg', '.jpeg', '.png', '.webp'):
         continue
@@ -223,6 +269,8 @@ for f in sorted((JUURI / 'vakooja').iterdir()):
     # koko kuva kyltteineen, aina 3:4: puhelimessa kuva täyttää ruudun leveyden, televisiossa kaksi riviä
     k = ImageOps.fit(k, (900, 1200), Image.LANCZOS)
     k = ilman_pikkukuvia(k, t)
+    if t in SIIRROT:
+        k = keskita(k, *SIIRROT[t])
     k.save(ULOS / f'{t}.webp', quality=76, method=6)
     print(f'{t}.webp', k.size, (ULOS / f'{t}.webp').stat().st_size // 1024, 'kt')
 puuttuu = [t for t in TUNNUKSET if not (ULOS / f'{t}.webp').exists()]

@@ -5,10 +5,12 @@ import { t } from '../i18n/fi.ts';
 import { setMuted, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
+import { JatkoTaytto, useSuoja } from '../components/Jatko.tsx';
+import { suojattu, useAutomaatti } from '../lib/jatkuu.ts';
 import { setOhjeet, setPuhe, speak, stopSpeaking, useOhjeet, usePuhe } from '../lib/speech.ts';
 import { AsetusIkkuna, LaitteenAsetukset } from './Asetukset.tsx';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
-import { puhetapa, sanottava } from './Stage.tsx';
+import { sanottava } from './Stage.tsx';
 import { onTaysi } from '../leiri/uudetStage.tsx';
 import type { HostLike as HostController } from './controller.ts';
 
@@ -17,26 +19,28 @@ const PALUU_S = 60;
 
 const lue = (ctrl: HostController) => {
   const v = (ctrl.game?.phase?.view ?? {}) as Record<string, any>;
-  speak(sanottava(v, true), true, puhetapa(v));
+  speak(sanottava(v, true), true);
 };
 
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const muted = useMykistetty();
+  const automaatti = useAutomaatti();
   const estetty = useAanetEstetty();
   const [asetukset, setAsetukset] = useState(false);
   const koko = useKokoNaytto();
   const [modOpen, setModOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const s = ctrl.state;
+  const suojassa = useSuoja(s);
   const podium = ctrl.game?.stage === 'podium';
   const texts = ctrl.freeTexts();
   const flagged = texts.filter((x) => x.flagged && !x.hidden && !ctrl.reviewed.has(x.uid)).length;
   const leiri = (ctrl.game?.teams?.length ?? 0) > 0;
-  // leiri-illassa ei ole kiirettä: isäntä vie peliä eteenpäin napilla, välilyönnillä tai nuolella
+  // eteenpäin napilla, välilyönnillä tai nuolella, tai peli jatkuu hetken päästä itsestään
   const jatka = !!s && s.durationMs <= 0;
-  // vahingossa tuplana painettu Jatka ei saa hypätä vaiheen yli
+  // tuplana tai juuri vaiheen vaihduttua painettu Jatka ei saa hypätä vaiheen yli
   const etene = () => {
-    if (s && ctrl.now() - s.startedAt > 600) void ctrl.next();
+    if (s && !suojattu(s, ctrl.now())) void ctrl.next();
   };
   useEffect(() => {
     if (!leiri || podium || ctrl.esittely) return;
@@ -100,19 +104,21 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
       <nav className={`${navClass} z-20 flex items-center gap-2 border-t border-line bg-ink/95 px-4 ${onTaysi(ctrl.game?.phase?.view ?? {}) ? 'py-1' : 'py-3'} backdrop-blur`}>
         {!podium && s && (
           <>
-            {jatka && leiri ? (
-              <Button variant={s.input ? 'ghost' : 'primary'} onClick={etene} className="text-lg">
-                <Icon.play /> {s.input ? t.host.skipWaiting : t.host.continue}
+            {jatka && leiri && (
+              <Button variant={s.input ? 'ghost' : 'primary'} onClick={etene} disabled={suojassa && !!s.itsestaan} className="relative isolate overflow-hidden text-lg">
+                <JatkoTaytto state={s} now={() => ctrl.now()} paalla={automaatti} />
+                <Icon.play /> <span>{s.input ? t.host.skipWaiting : t.host.continue}</span>
               </Button>
-            ) : s.paused ? (
-              <Button onClick={() => void ctrl.resume()}><Icon.play /> {t.host.continue}</Button>
+            )}
+            {s.paused ? (
+              <Button variant={jatka ? 'ghost' : 'primary'} onClick={() => void ctrl.resume()}><Icon.play /> {t.host.tauoltaPois}</Button>
             ) : (
               <Button variant="ghost" onClick={() => void ctrl.pause()}>
                 <Icon.pause /> {t.host.pause}
               </Button>
             )}
             {!(jatka && leiri) && (
-              <Button variant="ghost" onClick={() => void ctrl.next()} disabled={s.paused}>
+              <Button variant="ghost" onClick={etene} disabled={s.paused || (suojassa && !!s.itsestaan)}>
                 <Icon.skip /> {t.host.skip}
               </Button>
             )}

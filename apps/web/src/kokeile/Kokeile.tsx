@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, LUKEMATTA, ohjelmanTapa, PITUUDET, PLAN_TEMPLATES, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, LEIRIPELIT, LUKEMATTA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
@@ -9,7 +9,9 @@ import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
-import { Kokoelma, LukemattaSuodatin, useLukematta } from '../host/Kokoelma.tsx';
+import { Kokoelma } from '../host/Kokoelma.tsx';
+import { Haku, Luokat, Pikatiedot, useSuodatin, VALIKOT } from '../host/Suodattimet.tsx';
+import { suodata } from '../lib/suodatin.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from '../host/Asetukset.tsx';
 import { PeliKuva } from '../leiri/pelikuvat.tsx';
 import { useHostSounds } from '../host/sounds.ts';
@@ -42,12 +44,14 @@ const LEIRIT: Team[] = MUKANA.map((x) => joukkue(x.id, JOUKKUEET));
 const LAITTEET = MUKANA.flatMap((l) => l.laitteet.map((name, n) => ({ uid: `bot-${l.id}-${n + 1}`, name, team: l.id })));
 const OMA_PAKETTI_AVAIN = 'halina.omaPaketti';
 const ESIMERKKI = PLAN_TEMPLATES[0];
+/** Kokeillessa riittää puolet tavallisista kierroksista. */
+const kokeiluun = (m: ModeId) => Math.ceil(DEFAULT_COUNTS[m] / 2);
+
 /** Millä tavalla luokan pelit kokeillaan */
 const KATEGORIAN_TAPA: Record<Kategoria, Tapa> = { tiimi: 'tiimi', yksin: 'yksin', yhteistyo: 'yksin', lapset: 'tiimi' };
 
 export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [peli, setPeli] = useState<{ ctrl: DemoController; id: string } | null>(null);
-  const [pituus, setPituus] = useState(0);
   const [omaPaketti, setOmaPaketti] = useState(() => localStorage.getItem(OMA_PAKETTI_AVAIN) === '1');
   const [aikuiset, setAikuiset] = useState(haku.has('aikuiset'));
   const [joulu, setJoulu] = useState(false);
@@ -55,7 +59,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [esittely, setEsittely] = useState<LeiriModeId | null>(null);
   const [asetukset, setAsetukset] = useState(false);
   const [luokka, setLuokka] = useState<Kategoria | 'kaikki'>('kaikki');
-  const [lukematta, setLukematta] = useLukematta();
+  const [rajaus, setRajaus] = useSuodatin();
   useEffect(() => () => peli?.ctrl.dispose(), [peli]);
   useEffect(() => void sisalto().catch(() => {}), []);
 
@@ -67,7 +71,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
     void sisalto().then((pack) => ctrl.start(plan, pack, 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, aikuiset, paikatPois })).then(() => setPeli({ ctrl, id }));
     window.scrollTo(0, 0);
   };
-  const yksi = (m: ModeId, tapa: Tapa, n = PITUUDET[m][pituus]) => aloita(m, [{ mode: m, count: n }], tapa);
+  const yksi = (m: ModeId, tapa: Tapa, n = kokeiluun(m)) => aloita(m, [{ mode: m, count: n }], tapa);
 
   // ?peli=harakka&kierroksia=2 aloittaa heti (pelin valinnan "Kokeile yksin" -nappi)
   const alussa = useRef(false);
@@ -75,7 +79,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
     if (alussa.current) return;
     alussa.current = true;
     const m = haku.get('peli') as ModeId | null;
-    if (m && (LEIRIPELIT as string[]).includes(m)) yksi(m, haku.get('tapa') === 'yksin' ? 'yksin' : 'tiimi', Math.max(1, Math.min(12, Number(haku.get('kierroksia')) || PITUUDET[m][0])));
+    if (m && (LEIRIPELIT as string[]).includes(m)) yksi(m, haku.get('tapa') === 'yksin' ? 'yksin' : 'tiimi', rajaaKierrokset(Number(haku.get('kierroksia')) || kokeiluun(m)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -85,10 +89,9 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   };
   if (peli) return <Peli key={peli.id} ctrl={peli.ctrl} onExit={lopeta} />;
 
-  const pelit = LEIRIPELIT.filter((m) => (luokka === 'kaikki' || KATEGORIAN_PELIT[luokka].includes(m)) && (!lukematta || LUKEMATTA.includes(m)));
+  const pelit = suodata(luokka, rajaus);
   // jokainen peli on listassa kerran; pelitapa tulee valitusta luokasta tai pelin ensimmäisestä luokasta
   const tapaOf = (m: LeiriModeId) => KATEGORIAN_TAPA[luokka === 'kaikki' ? KATEGORIAT.find((k) => KATEGORIAN_PELIT[k].includes(m))! : luokka];
-  const siru = (on: boolean) => `flex min-h-12 items-center gap-2 rounded-xl px-4 font-bold ${on ? 'bg-paperi text-muste' : 'bg-white/12 hover:bg-white/20'}`;
   return (
     <main className="relative isolate min-h-full">
       <section className="relative isolate overflow-hidden">
@@ -106,17 +109,12 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4 py-6 md:px-8">
-        <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label={t.kokeile.rajaa}>
-          {(['kaikki', ...KATEGORIAT] as const).map((k) => (
-            <button key={k} type="button" data-luokka={k} aria-pressed={luokka === k} onClick={() => setLuokka(k)} className={siru(luokka === k)}>
-              {k === 'kaikki' ? t.kokeile.kaikki : t.kategoriat[k].nimi}
-            </button>
-          ))}
-          <LukemattaSuodatin on={lukematta} aseta={setLukematta} />
-          <AsetusNappi onClick={() => setAsetukset(true)} className="sm:ml-auto" />
+        <div className="@container mb-4 flex flex-col gap-3">
+          <div className="flex justify-end"><AsetusNappi onClick={() => setAsetukset(true)} /></div>
+          <Luokat valikot={VALIKOT.filter((x) => x !== 'kokoelma')} sivu={luokka} aseta={(x) => setLuokka(x as Kategoria | 'kaikki')} maara={(x) => suodata(x as Kategoria | 'kaikki', rajaus).length} />
+          <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} />
+          <p className="text-white/85">{luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
         </div>
-        <p className="mb-5 text-white/85">{lukematta ? t.host.lukemattaOhje : luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
-        {!pelit.length && <p className="rounded-xl bg-black/25 p-4 font-semibold">{t.host.lukemattaTyhja}</p>}
         <ul className="grid gap-3.5 lg:grid-cols-2">
           {pelit.map((m) => (
             <li key={m} className="peli flex overflow-hidden rounded-2xl bg-[#1b2731]">
@@ -124,7 +122,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
               <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:px-5">
                 <h2 className="font-sans text-xl leading-tight font-bold">{t.modes[m].name}</h2>
                 <p className="flex-1 text-[0.95rem] leading-snug text-white/80">{t.kuvaukset[m]}</p>
-                {LUKEMATTA.includes(m) && <span className="text-sm font-medium text-white/65">{t.host.lukematta.toLowerCase()}</span>}
+                <Pikatiedot tarvitaan={pelaajiaVahintaan(m, tapaOf(m))} kesto={kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }])} lukematta={LUKEMATTA.includes(m)} />
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" data-peli={m} aria-label={`${t.kokeile.pelaaPeli}: ${t.modes[m].name}`} onClick={() => yksi(m, tapaOf(m))} className="flex min-h-11 items-center gap-2 rounded-xl bg-paperi px-4 font-bold text-muste hover:brightness-95"><Icon.play /> {t.kokeile.pelaaPeli}</button>
                   <button type="button" data-esittely={m} aria-label={`${t.host.katsoEsittely}: ${t.modes[m].name}`} onClick={() => setEsittely(m)} className="flex min-h-11 items-center gap-2 rounded-xl bg-white/12 px-4 font-bold hover:bg-white/22"><Ikoni n="film-projector" className="h-5 w-5" /> {t.kokeile.esittely}</button>
@@ -146,11 +144,6 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
       {asetukset && (
         <AsetusIkkuna sulje={() => setAsetukset(false)}>
           <LaitteenAsetukset />
-          <AsetusOsa otsikko={t.kokeile.pituus}>
-            <div className="flex gap-2" role="group" aria-label={t.kokeile.pituus}>
-              {t.host.lengths.map((l, k) => <button key={l} type="button" aria-pressed={pituus === k} onClick={() => setPituus(k)} className={`${siru(pituus === k)} flex-1 justify-center`}>{l}</button>)}
-            </div>
-          </AsetusOsa>
           <AsetusOsa otsikko={t.asetukset.tehtavat}>
             <AsetusRivi tila={omaPaketti} muuta={setOmaPaketti} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} />
             <AsetusRivi tila={aikuiset} muuta={setAikuiset} teksti={t.kokeile.aikuiset} />

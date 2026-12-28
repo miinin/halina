@@ -108,7 +108,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa tiimit', async (
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
   await expect(veera.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
   await veera.getByRole('button', { name: 'Enemmän kierroksia' }).click({ timeout: 10_000 });
-  await expect(veera.locator('output')).toHaveText('4');
+  await expect(veera.locator('output')).toHaveText('7');
   await expect(host.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
 
   // leirit syntyvät itsestään: lapsi omaansa, aikuiset muihin
@@ -158,8 +158,26 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa tiimit', async (
   const ennen = (await tila()).step;
   const jatka = veera.getByRole('navigation').getByRole('button', { name: 'Jatka', exact: true });
   await expect(jatka).toBeEnabled();
+  // tauko pysäyttää automaattisen jatkon, eikä peli etene, vaikka aika olisi täynnä
+  const siirtyma = () => host.evaluate(() => { const s = (window as any).__halinaHost.state; return { paused: s.paused as boolean, jatkuu: s.jatkuu as number, itsestaan: s.itsestaan as boolean }; });
+  const aikaTayteen = () => host.evaluate(() => { const h = (window as any).__halinaHost; h.state = { ...h.state, jatkuu: h.now() - 1 }; });
+  expect((await siirtyma()).jatkuu).toBeGreaterThan(0);
+  await veera.getByRole('button', { name: 'Tauko' }).click();
+  await expect.poll(async () => (await siirtyma()).paused).toBe(true);
+  await aikaTayteen();
+  await veera.waitForTimeout(900);
+  expect((await tila()).step).toBe(ennen);
+  await veera.getByRole('button', { name: 'Lopeta tauko' }).click();
+  await expect.poll(async () => (await siirtyma()).paused).toBe(false);
+  await veera.screenshot({ path: test.info().outputPath('jatko.png') });
   await jatka.click();
   await expect.poll(async () => (await tila()).step).not.toBe(ennen);
+  expect((await siirtyma()).itsestaan).toBe(false);
+  // seuraavaan tulokseen, ja sieltä peli jatkuu itse. Juuri vaihtunutta ruutua ei voi ohittaa vahingossa.
+  await expect.poll(async () => { if (!(await siirtyma()).jatkuu) await host.evaluate(() => (window as any).__halinaHost.next()); return (await siirtyma()).jatkuu; }).toBeGreaterThan(0);
+  const tulos = (await tila()).step;
+  await expect.poll(async () => { if ((await tila()).step === tulos) await aikaTayteen(); return (await tila()).step; }).not.toBe(tulos);
+  expect((await siirtyma()).itsestaan).toBe(true);
   // muilla ei ole ohjauspalkkia
   await expect(pekka.getByRole('navigation')).toHaveCount(0);
 

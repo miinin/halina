@@ -2,7 +2,7 @@ import { AUTOMAATTI } from './sound.ts';
 
 /**
  * Luettelo kertojan valmiista äänistä. Äänet ovat palvelimella kansiossa puhe/, ja luettelo kertoo, mitä siellä on.
- * Ilman luetteloa (esim. yhden tiedoston demo) kaikki luetaan laitteen omalla äänellä.
+ * Ilman luetteloa (esim. yhden tiedoston demo) mitään ei lueta ääneen.
  */
 const KANSIO = `${import.meta.env.BASE_URL}puhe/`;
 let avaimet: ReadonlySet<string> = new Set();

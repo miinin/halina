@@ -90,7 +90,7 @@ export function korjaaOhjelma(plan: readonly PlanItem[]): PlanItem[] {
     const mode = (x.mode in MODES ? x.mode : YHDISTETYT[x.mode]) as ModeId | undefined;
     if (!mode) continue;
     const ed = out[out.length - 1];
-    if (ed?.mode === mode) ed.count = Math.min(12, ed.count + x.count);
+    if (ed?.mode === mode) ed.count = Math.min(30, ed.count + x.count);
     else out.push({ ...x, mode });
   }
   return out;

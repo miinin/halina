@@ -1,0 +1,62 @@
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, LEIRIPELIT, LUKEMATTA, pelaajiaVahintaan, tapaValittavissa, type LeiriModeId, type Tapa } from '@halina/engine';
+import { t } from '../i18n/fi.ts';
+import { kategorianTapa } from './ohjelma.ts';
+import type { Valikko } from './shared.ts';
+
+/** Pelin tyyli: mitä pelissä oikeasti tehdään. Sama peli voi olla useassa. */
+export type Tyyli = 'tieto' | 'huumori' | 'bluffi' | 'sanat';
+export const TYYLIT: Record<Tyyli, LeiriModeId[]> = {
+  tieto: ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'kummitus'],
+  huumori: ['sutkaus', 'eniten', 'puhelin', 'potypuhe', 'porukka', 'mittari', 'saanto'],
+  bluffi: ['huijari', 'vakooja', 'ihmissusi', 'potypuhe'],
+  sanat: ['peitesanat', 'samavihje', 'aalto', 'kolme', 'sutkaus'],
+};
+/** Kestoluokat minuutteina: alaraja ei kuulu mukaan, yläraja kuuluu. */
+export const KESTOT = { lyhyt: [0, 10], keski: [10, 20], pitka: [20, 999] } as const;
+export type Kestoluokka = keyof typeof KESTOT;
+/** Pelaajamäärät, joille pelin voi hakea. Viimeinen tarkoittaa sitä tai enemmän. */
+export const PELAAJIA = [2, 3, 4, 5, 6] as const;
+
+export interface Suodatin {
+  haku: string;
+  pelaajia: number | null;
+  kesto: Kestoluokka | null;
+  tyyli: Tyyli | null;
+  lukematta: boolean;
+}
+export const TYHJA: Suodatin = { haku: '', pelaajia: null, kesto: null, tyyli: null, lukematta: false };
+/** Montako rajausta on päällä hakusanan lisäksi. */
+export const rajauksia = (s: Suodatin) => [s.pelaajia, s.kesto, s.tyyli, s.lukematta].filter(Boolean).length;
+
+const siisti = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Hakusanat, joilla pelin löytää nimen ja kuvauksen lisäksi: vanhat nimet ja tunnetut esikuvat. */
+const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
+  vakooja: 'vakooja mökissä spyfall', peitesanat: 'peitesanat codenames', samavihje: 'sama vihje just one', ihmissusi: 'ihmissusi werewolf mafia', aalto: 'samalla aallolla mind meld',
+  sutkaus: 'heitto quiplash', tasovisa: 'kolmen tason visa tietovisa', kolme: 'kolme kierrosta alias aikapommi hat', mittari: 'wavelength', huijari: 'fakin it', potypuhe: 'fibbage', puhelin: 'telestrations gartic piirtäminen piirrä',
+  kummitus: 'trivia murder party tietovisa', kartta: 'maantieto', eniten: 'most likely to', pommi: 'keep talking', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'psychiatrist',
+};
+
+/** Tapa, jolla peli pelataan valikosta: jos tiimeihin ei riitä pelaajia mutta yksin riittää, pelataan yksin. */
+export function pelinTapa(m: LeiriModeId, sivu: Valikko, nyt: Tapa, pelaajia = 0): Tapa {
+  const tapa = kategorianTapa(sivu, nyt);
+  if (sivu !== 'kaikki' || !tapaValittavissa(m) || pelaajia < 2 || pelaajia >= pelaajiaVahintaan(m, tapa)) return tapa;
+  return pelaajia >= pelaajiaVahintaan(m, 'yksin') ? 'yksin' : tapa;
+}
+/** Pienin pelaajamäärä valikon sivulla: Kaikki-sivulla riittää, että peli onnistuu jommallakummalla tavalla. */
+export const tarvitaanSivulla = (m: LeiriModeId, sivu: Valikko, nyt: Tapa): number =>
+  sivu === 'kaikki' && tapaValittavissa(m) ? Math.min(pelaajiaVahintaan(m, 'tiimi'), pelaajiaVahintaan(m, 'yksin')) : pelaajiaVahintaan(m, kategorianTapa(sivu, nyt));
+
+/** Valikon sivun pelit rajattuina, siinä järjestyksessä kuin ne näytetään. */
+export function suodata(sivu: Exclude<Valikko, 'kokoelma'>, s: Suodatin, tapa: Tapa = 'tiimi'): LeiriModeId[] {
+  const sanat = siisti(s.haku).split(/\s+/).filter(Boolean);
+  return (sivu === 'kaikki' ? LEIRIPELIT : KATEGORIAN_PELIT[sivu]).filter((m) => {
+    if (s.lukematta && !LUKEMATTA.includes(m)) return false;
+    if (s.tyyli && !TYYLIT[s.tyyli].includes(m)) return false;
+    if (s.pelaajia && tarvitaanSivulla(m, sivu, tapa) > s.pelaajia) return false;
+    const min = kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }]);
+    if (s.kesto && (min <= KESTOT[s.kesto][0] || min > KESTOT[s.kesto][1])) return false;
+    if (!sanat.length) return true;
+    const teksti = siisti([t.modes[m].name, t.kuvaukset[m], MUUT_NIMET[m] ?? '', ...KATEGORIAT.filter((k) => KATEGORIAN_PELIT[k].includes(m)).map((k) => t.kategoriat[k].nimi)].join(' '));
+    return sanat.every((x) => teksti.includes(x));
+  });
+}

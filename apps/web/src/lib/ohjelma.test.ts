@@ -21,6 +21,8 @@ describe('seuraavan pelin ehdotukset', () => {
     expect(e).not.toContain('pommi');
     expect(ehdotusLuokka('kokoelma', 'pommi', 'yksin')).toBe('yhteistyo');
     expect(ehdotusLuokka('kokoelma', 'kartta', 'tiimi')).toBe('tiimi');
+    expect(ehdotusLuokka('kaikki', 'pommi', 'yksin')).toBe('yhteistyo');
+    expect(ehdotusLuokka('kaikki', 'kartta', 'yksin')).toBe('yksin');
     expect(ehdotusLuokka('lapset', 'kartta', 'tiimi')).toBe('lapset');
   });
   it('vain pelejä, joihin pelaajat riittävät', () => {
@@ -31,7 +33,7 @@ describe('seuraavan pelin ehdotukset', () => {
     expect(luePlan('{')).toBeNull();
     expect(lueValinta('{"plan":3}')).toBeNull();
     expect(lueValinta('{"plan":[{"mode":"pommi","count":2}],"tapa":"x","kategoria":"yhteistyo"}')).toEqual({ plan: [{ mode: 'pommi', count: 2 }], tapa: 'tiimi', kategoria: 'yhteistyo' });
-    expect(luePlan('[{"mode":"olematon","count":2},{"mode":"pommi","count":99}]')).toEqual([{ mode: 'pommi', count: 12 }]);
+    expect(luePlan('[{"mode":"olematon","count":2},{"mode":"pommi","count":99}]')).toEqual([{ mode: 'pommi', count: 30 }]);
   });
 });
 

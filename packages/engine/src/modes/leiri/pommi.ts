@@ -24,7 +24,7 @@ export const POMMI_VARIT = [
   { nimi: 'sininen', monikko: 'sinisiä', alin: 'alin sininen', hex: '#2f78d0' },
   { nimi: 'vihreä', monikko: 'vihreitä', alin: 'alin vihreä', hex: '#3a9d4c' },
 ];
-const KUVAT = [
+export const POMMI_KUVAT = [
   ['frog', 'Sammakko'], ['key', 'Avain'], ['mushroom', 'Sieni'], ['anchor', 'Ankkuri'], ['owl', 'Pöllö'], ['socks', 'Sukat'],
   ['water-drop', 'Pisara'], ['ringing-bell', 'Kello'], ['strawberry', 'Mansikka'], ['crown', 'Kruunu'], ['snail', 'Etana'], ['umbrella', 'Sateenvarjo'],
 ].map(([e, n]) => ({ e, n }));
@@ -53,7 +53,7 @@ function teeSivut(rng: Rng): Sivu[] {
   const vaihto = VARI_IDT.map((c) => kierto[(kierto.indexOf(c) + 1) % 4]);
   return [
     { laji: 'johdot', useita, puuttuu, alin },
-    { laji: 'kuvat', jarjestys: rng.shuffle(KUVAT) },
+    { laji: 'kuvat', jarjestys: rng.shuffle(POMMI_KUVAT) },
     { laji: 'taulukko', elaimet: ELAIMET, rivit: VARI_IDT.map(() => rng.shuffle([1, 2, 3, 4])) },
     { laji: 'koodi', vaihto },
   ];
@@ -64,7 +64,7 @@ function teeModuuli(laji: Moduuli['laji'], rng: Rng): Moduuli {
     case 'johdot':
       return { laji, johdot: Array.from({ length: 4 }, () => rng.int(4)) };
     case 'kuvat':
-      return { laji, kuvat: rng.shuffle(KUVAT).slice(0, 4) };
+      return { laji, kuvat: rng.shuffle(POMMI_KUVAT).slice(0, 4) };
     case 'taulukko':
       return { laji, vari: rng.int(4), elain: rng.pick(ELAIMET) };
     case 'koodi':
@@ -150,12 +150,12 @@ export function pommiRyhmat(ctx: RoundContext): Uid[][] {
 
 const YHTEISET: YhteinenLaji[] = ['jarjestys', 'vivut', 'lamput', 'parit', 'yhdessa'];
 /** Tehtävät, jotka toimivat tällä pelaajamäärällä. */
-const sopivat = (n: number) => YHTEISET.filter((x) => (x === 'parit' ? n >= 4 && n <= KUVAT.length * 2 : x === 'jarjestys' ? n <= KUVAT.length : true));
+const sopivat = (n: number) => YHTEISET.filter((x) => (x === 'parit' ? n >= 4 && n <= POMMI_KUVAT.length * 2 : x === 'jarjestys' ? n <= POMMI_KUVAT.length : true));
 
 /** Arpoo vaiheen k tehtävän. */
 function teeVaihe(s: PommiState, ctx: RoundContext) {
   const uids = ctx.rng.shuffle(kaikkiLaitteet(ctx));
-  const kuvat = ctx.rng.shuffle(KUVAT);
+  const kuvat = ctx.rng.shuffle(POMMI_KUVAT);
   s.laji = s.vaiheet[s.k];
   s.palat = {};
   s.oikeat = {};

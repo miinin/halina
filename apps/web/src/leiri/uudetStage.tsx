@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { kolmeArvatut } from '@halina/engine';
 import { useAnimaatiot, useAskelet } from '../lib/animaatiot.ts';
@@ -9,7 +9,8 @@ import { Piirros } from './piirto.tsx';
 import { Pommi } from './pommiStage.tsx';
 import { PorukkaTv } from './porukka.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
-import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
+import { Kuvio, TvPoyta } from './koodinimet.tsx';
+import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 
 /** Joulukuun 2026 uusien pelien iso näyttö. Koko: 1280 × 720, josta otsikko ja vastanneet vievät noin 170. */
 
@@ -143,12 +144,12 @@ function Vakooja({ c }: { c: C }) {
       </div>
       {!reveal && <VakoojaPalkki c={c} />}
       {oikea && (
-        <div className="absolute inset-0 flex items-end justify-center gap-[4cqw] pb-[2cqh]">
+        <div className={`absolute inset-0 flex justify-center pb-[2cqh] ${arvaus ? 'items-center gap-[2.2cqw]' : 'items-end gap-[4cqw]'}`}>
           {Object.keys(v.aanet ?? {}).length > 0 && <Epailyt c={c} />}
           {[{ p: oikea, nimi: 'Täällä oltiin', vari: 'outline-accent' }, ...(arvaus ? [{ p: arvaus, nimi: 'Vakoojan arvaus', vari: 'outline-bad' }] : [])].map((x, i) => (
             <motion.figure key={x.p.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1 + i * 0.2, type: 'spring', stiffness: 220, damping: 20 }} className="flex flex-col items-center gap-[1.5cqh]">
               <figcaption className="varjo text-[4.5cqh] leading-none font-extrabold">{x.nimi}</figcaption>
-              <PaikkaKuva p={x.p} className={`h-[88cqh] rounded-2xl shadow-2xl outline-8 ${x.vari}`} />
+              <PaikkaKuva p={x.p} className={`${arvaus ? 'h-[76cqh]' : 'h-[88cqh]'} rounded-2xl shadow-2xl outline-8 ${x.vari}`} />
             </motion.figure>
           ))}
         </div>
@@ -157,18 +158,28 @@ function Vakooja({ c }: { c: C }) {
   );
 }
 
-/** Kuka epäili ketäkin: vakooja ensin, sitten eniten epäillyt syyttömät. */
+/** Kuka epäili ketäkin: vasemmalla epäilijät, nuoli ja oikealla epäilty. Vakooja ensin, sitten eniten epäillyt syyttömät. */
 function Epailyt({ c: { v, g } }: { c: C }) {
-  const rivit = Object.entries(v.aanet as Record<string, string[]>).filter(([u, a]) => g.players[u] && a.length).sort(([a, x], [b, y]) => Number(b === v.vakooja) - Number(a === v.vakooja) || y.length - x.length);
+  const rivit = Object.entries(v.aanet as Record<string, string[]>).filter(([u, a]) => g.players[u] && a.length).sort(([a, x], [b, y]) => Number(b === v.vakooja) - Number(a === v.vakooja) || y.length - x.length).slice(0, 7);
+  const tiivis = rivit.length > 4;
   return (
-    <section aria-label="Kuka epäili ketä" className="flex max-h-[92cqh] w-[24cqw] flex-col gap-[1.4cqh] self-center rounded-2xl bg-black/75 p-[2.4cqh]">
-      <h2 className="text-[4cqh] leading-none font-extrabold">Kuka epäili ketä?</h2>
-      {rivit.slice(0, 7).map(([u, a]) => (
-        <div key={u} className={`rounded-xl px-[1.8cqh] py-[1cqh] leading-tight ${u === v.vakooja ? 'bg-good text-muste' : 'bg-white/12'}`}>
-          <div className="text-[3.6cqh] font-extrabold">{g.players[u].name}{u === v.vakooja ? ' (vakooja)' : ''}</div>
-          <div className="text-[3cqh] font-semibold">{a.map((x) => g.players[x]?.name).join(', ')}</div>
-        </div>
-      ))}
+    <section aria-label="Kuka epäili ketä" className={`grid max-h-[94cqh] w-[31cqw] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1.25fr)] items-center gap-x-[1.6cqh] self-center rounded-2xl bg-black/80 p-[2.4cqh] ${tiivis ? 'gap-y-[1cqh]' : 'gap-y-[1.8cqh]'}`}>
+      <h2 className="text-[3.2cqh] leading-none font-bold text-white/80">Epäilijä</h2><span /><h2 className="text-[3.2cqh] leading-none font-bold text-white/80">Epäilty</h2>
+      {rivit.map(([u, a]) => {
+        const osui = u === v.vakooja;
+        return (
+          <Fragment key={u}>
+            <ul className="flex flex-col gap-[0.5cqh] text-right">
+              {a.map((x) => <li key={x} className={`leading-tight font-semibold ${tiivis ? 'text-[3cqh]' : 'text-[3.6cqh]'}`}>{g.players[x]?.name}</li>)}
+            </ul>
+            <svg viewBox="0 0 40 24" aria-label="epäili" role="img" className={`h-[3.6cqh] w-[6cqh] ${osui ? 'text-good' : 'text-white/70'}`}><path d="M2 12h32M25 3l10 9-10 9" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <div className={`rounded-xl px-[1.8cqh] leading-tight ${tiivis ? 'py-[0.8cqh]' : 'py-[1.3cqh]'} ${osui ? 'bg-good text-muste' : 'bg-white/14'}`}>
+              <div className={`font-extrabold [overflow-wrap:anywhere] ${tiivis ? 'text-[3.5cqh]' : 'text-[4cqh]'}`}>{g.players[u].name}</div>
+              <div className="text-[2.7cqh] font-bold">{osui ? 'Vakooja!' : 'Syytön'}</div>
+            </div>
+          </Fragment>
+        );
+      })}
     </section>
   );
 }
@@ -286,51 +297,51 @@ function Susi({ c }: { c: C }) {
 
 function Peite({ c }: { c: C }) {
   const { v } = c;
-  const lauta = v.lauta as { text: string; pic: string; auki: boolean; vari: string | null }[];
   const reveal = v.kind === 'l-peite-reveal';
-  const puoli = v.puolet[v.vuoro];
-  const vari = (x: string | null) => (x === 'a' || x === 'b' ? v.puolet[x].color : x ? KORTIN_VARIT[x] : undefined);
-  const Taulu = ({ p }: { p: 'a' | 'b' }) => (
-    <div className={`flex w-64 items-center gap-3 rounded-2xl px-4 py-1.5 text-muste ${!reveal && v.vuoro !== p ? 'opacity-60' : 'shadow-xl'}`} style={{ background: v.puolet[p].color }}>
-      <span className="min-w-0 flex-1 text-base leading-tight font-extrabold @3xl:text-xl">{v.puolet[p].nimi}</span>
-      <span className="font-display text-3xl font-extrabold @3xl:text-5xl" aria-label={`Sanoja jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
-    </div>
-  );
-  return (
-    <>
-      <div className="flex w-full items-center justify-between gap-4">
-        <Taulu p="a" />
-        <div className="varjo flex min-w-0 flex-1 flex-col items-center text-center">
-          {v.kind === 'l-peite-vihje' && <div className="text-xl font-extrabold @3xl:text-3xl">{c.g.players[v.antaja]?.name} keksii vihjettä</div>}
-          {v.kind === 'l-peite-arvaa' && <div className="font-display text-2xl leading-tight font-extrabold break-words @3xl:text-4xl">{v.vihje.s || 'Kuunnelkaa vihje'}: {v.vihje.n}</div>}
-          {reveal && <div className="font-display text-2xl leading-tight font-extrabold @3xl:text-4xl">{v.voittaja ? `${v.puolet[v.voittaja].nimi} voittivat!` : 'Tasapeli!'}</div>}
-          <div className="text-base font-medium text-white/90 @3xl:text-xl">
-            {v.kind === 'l-peite-vihje'
-              ? v.viime ? `Viimeksi ${v.viime.text}: ${v.viime.vari === v.viime.puoli ? 'oma sana' : v.viime.vari === 'ei' ? 'sivullinen' : 'toisen puolen sana'}` : 'Yksi sana ja luku: kuinka moneen korttiin se sopii?'
-              : v.kind === 'l-peite-arvaa' ? <><b style={{ color: puoli.color }}>{puoli.nimi}</b> valitsevat kortin. Arvauksia jäljellä {v.arvauksia}.</> : v.viime?.vari === 'musta' ? `Musta kortti ${v.viime.text} päätti pelin.` : ''}
-          </div>
+  const varit = { a: v.puolet.a.color as string, b: v.puolet.b.color as string };
+  // kaikki vuoroon liittyvä on vuorossa olevan puolen laidassa: katse löytää sen värin ja paikan perusteella
+  const laita = (p: 'a' | 'b') => {
+    const vuorossa = !reveal && v.vuoro === p;
+    const voitti = reveal && v.voittaja === p;
+    return (
+      <section aria-label={v.puolet[p].nimi} className={`flex min-w-0 flex-1 flex-col items-center gap-[2.4cqh] self-stretch rounded-3xl px-[2cqh] py-[3cqh] text-center ${vuorossa || voitti ? 'text-muste shadow-2xl' : 'border-4 bg-black/45'}`} style={vuorossa || voitti ? { background: varit[p] } : { borderColor: varit[p] }}>
+        <h2 className="text-[4.6cqh] leading-tight font-extrabold break-words">{v.puolet[p].nimi}</h2>
+        <div className="flex items-center gap-[2cqh]" style={vuorossa || voitti ? undefined : { color: varit[p] }}>
+          <Kuvio m={p} className="h-[11cqh] w-[11cqh]" />
+          <span className="font-display text-[16cqh] leading-none font-extrabold" aria-label={`Sanoja jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
         </div>
-        <Taulu p="b" />
+        <span className="-mt-[1.6cqh] text-[3.4cqh] font-bold">sanaa jäljellä</span>
+        <div className="flex w-full flex-1 flex-col items-center justify-center gap-[1.6cqh]">
+          {voitti && <span className="font-display text-[8cqh] leading-tight font-extrabold">Voitto!</span>}
+          {vuorossa && v.kind === 'l-peite-vihje' && <span className="text-[4.6cqh] leading-tight font-bold"><b className="block text-[6cqh] font-extrabold">{c.g.players[v.antaja]?.name}</b>keksii vihjettä</span>}
+          {vuorossa && v.kind === 'l-peite-arvaa' && (
+            <>
+              <span className="text-[3.6cqh] font-bold">Vihje</span>
+              <span className="w-full rounded-2xl bg-muste px-[1cqh] py-[2cqh] text-white [container-type:inline-size]"><b className="block leading-tight font-extrabold break-words" style={{ fontSize: `min(8cqh, ${150 / Math.max(5, ...(v.vihje.s || 'Kuunnelkaa').split(/[\s-]/).map((x: string) => x.length))}cqw)` }}>{v.vihje.s || 'Kuunnelkaa'}</b><b className="block font-display text-[10cqh] leading-none font-extrabold">{v.vihje.n}</b></span>
+              <span className="text-[3.6cqh] leading-tight font-bold">Arvauksia jäljellä {v.arvauksia}</span>
+            </>
+          )}
+        </div>
+      </section>
+    );
+  };
+  const viime = v.viime as { text: string; vari: string; puoli: string } | null;
+  return (
+    <div className="relative min-h-[24rem] w-full flex-1">
+      <div className="absolute inset-0 flex flex-col gap-[1.6cqh] [container-type:size]">
+        <p className="varjo h-[5cqh] text-center text-[4cqh] leading-none font-extrabold">
+          {reveal
+            ? v.voittaja ? <>{v.puolet[v.voittaja].nimi} voittivat{viime?.vari === 'musta' && <>: musta kortti {viime.text}</>}</> : 'Tasapeli!'
+            : viime ? <>{viime.text}: {viime.vari === viime.puoli ? 'oikein!' : viime.vari === 'ei' ? 'ei kummankaan sana, vuoro vaihtui' : 'toisen puolen sana, vuoro vaihtui'}</>
+              : v.kind === 'l-peite-vihje' ? 'Yksi sana ja luku: kuinka moneen korttiin se sopii?' : 'Valitkaa kortti puhelimesta'}
+        </p>
+        <div className="flex min-h-0 flex-1 items-center justify-center gap-[2.4cqh]">
+          {laita('a')}
+          <TvPoyta lauta={v.lauta} varit={varit} reveal={reveal} viime={viime?.text} />
+          {laita('b')}
+        </div>
       </div>
-      <div className="grid w-full grid-cols-5 gap-2.5">
-        {lauta.map((k, i) => {
-          const auki = k.auki || reveal;
-          return (
-            // kortti kääntyy oikeasti: edessä sana, takana sana ja puolen väri
-            <div key={i} className={`relative [perspective:900px] ${reveal ? 'h-[calc(var(--tvh,1vh)*11.5)]' : 'h-[calc(var(--tvh,1vh)*13.5)]'} ${reveal && !k.auki ? 'opacity-70' : ''}`}>
-              <motion.div initial={false} animate={{ rotateY: auki ? 180 : 0, scale: k.auki && k.text === v.viime?.text ? [1, 1.18, 1] : 1 }} transition={{ duration: 0.55, delay: reveal && !k.auki ? (i % 5) * 0.04 : 0, ease: 'easeInOut' }} className="absolute inset-0 [transform-style:preserve-3d]">
-                {[false, true].map((takana) => (
-                  <div key={String(takana)} aria-hidden={takana !== auki} className={`absolute inset-0 flex items-center gap-2.5 rounded-xl px-3 shadow-lg [backface-visibility:hidden] ${takana ? '[transform:rotateY(180deg)]' : ''} ${takana && k.vari === 'musta' ? 'text-white outline-2 outline-white/60' : 'text-muste'}`} style={{ background: (takana && vari(k.vari)) || '#fff6e6' }}>
-                    <Ikoni n={k.pic} className="h-10 w-10 @3xl:h-14 @3xl:w-14" />
-                    <span className="min-w-0 text-base leading-tight font-extrabold hyphens-auto @3xl:text-[1.35rem]" lang="fi">{k.text}</span>
-                  </div>
-                ))}
-              </motion.div>
-            </div>
-          );
-        })}
-      </div>
-    </>
+    </div>
   );
 }
 

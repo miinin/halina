@@ -133,12 +133,12 @@ export const porukka: GameMode<PorukkaState> = {
     s.arvaukset = {};
     const base = { index: s.i, total: s.q.length, laji: k.laji, prompt: k.prompt };
     const kaikki = osallistujat(ctx);
-    if (k.laji === 'mita') return vaihe('arvaa', { kind: 'l-porukka-arvaa', ...base, uid: k.uid, options: k.options, say: `Mitä ${ctx.players[k.uid].name} vastasi? ${k.prompt}` }, { input: 'mc', audience: kaikki.filter((u) => u !== k.uid) });
+    if (k.laji === 'mita') return vaihe('arvaa', { kind: 'l-porukka-arvaa', ...base, uid: k.uid, options: k.options, say: `Mitä ruudulla näkyvä pelaaja vastasi? ${k.prompt}` }, { input: 'mc', audience: kaikki.filter((u) => u !== k.uid) });
     if (k.laji === 'moni') return vaihe('arvaa', { kind: 'l-porukka-arvaa', ...base, kaikki: k.kaikki, say: k.prompt }, { input: 'number', audience: kaikki });
     // kirjoittaja on mukana arvaajissa: muuten puuttuva nimi paljastaisi hänet
     return vaihe(
       'arvaa',
-      { kind: 'l-porukka-arvaa', ...base, vastaus: k.vastaus, ehdokkaat: Object.keys(s.kyselyt).filter((u) => ctx.players[u]), say: `Kuka vastasi näin? ${k.prompt} ${k.vastaus}.` },
+      { kind: 'l-porukka-arvaa', ...base, vastaus: k.vastaus, ehdokkaat: Object.keys(s.kyselyt).filter((u) => ctx.players[u]), say: `${k.prompt} Yksi vastaus näkyy ruudulla. Kuka vastasi näin?` },
       { input: 'vote', audience: kaikki, secrets: { [k.uid]: { oma: true } } },
     );
   },

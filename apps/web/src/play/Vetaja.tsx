@@ -6,6 +6,7 @@ import { kaikkiLeirit, onVari, pelaavat, VARIT, type Joukkueet } from '../lib/jo
 import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
+import { JatkoTaytto, useSuoja } from '../components/Jatko.tsx';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
 import { AsetusOsa, AsetusRivi } from '../host/Asetukset.tsx';
 import { Kokoelma, Merkki } from '../host/Kokoelma.tsx';
@@ -38,7 +39,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
       </div>
       {aula ? (
         <Kokoelma
-          valinta={{ plan: luePlan(aula.plan) ?? [], tapa: aula.tapa ?? 'tiimi', kategoria: aula.kategoria ?? 'tiimi' }}
+          valinta={{ plan: luePlan(aula.plan) ?? [], tapa: aula.tapa ?? 'tiimi', kategoria: aula.kategoria ?? 'kaikki' }}
           aseta={(v: Valinta) => laheta('valinta', JSON.stringify(v))}
           esittely={(m) => laheta('esittely', m)}
           esittelyTeksti={t.host.esittelyTv}
@@ -160,9 +161,12 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
       {auki === 'asetukset' && aula && (
         <Arkki otsikko={t.vetaja.asetukset} sulje={() => setAuki(null)}>
           <AsetusOsa otsikko={t.asetukset.aanet}>
-            <AsetusRivi tila={aula.ohjeet !== false} muuta={(v) => laheta('ohjeet', v ? '1' : '0')} teksti={t.host.ohjeetAaneen} ohje={aula.aani === 'ei-suomea' ? t.host.eiSuomea : t.host.ohjeetItse} />
+            <AsetusRivi tila={aula.ohjeet !== false} muuta={(v) => laheta('ohjeet', v ? '1' : '0')} teksti={t.host.ohjeetAaneen} ohje={aula.aani === 'ei-kertojaa' ? t.host.eiKertojaa : t.host.ohjeetItse} />
             <AsetusRivi tila={aula.puhe} muuta={(v) => laheta('puhe', v ? '1' : '0')} teksti={t.host.puhe} />
             <AsetusRivi tila={aula.aani !== 'pois'} muuta={(v) => laheta('aanet', v ? '1' : '0')} teksti={t.host.aanetPaalla} ohje={t.asetukset.aanetInfo} />
+          </AsetusOsa>
+          <AsetusOsa otsikko={t.asetukset.eteneminen}>
+            <AsetusRivi tila={aula.automaatti !== false} muuta={(v) => laheta('automaatti', v ? '1' : '0')} teksti={t.host.automaatti} ohje={t.host.automaattiInfo} />
           </AsetusOsa>
           <AsetusOsa otsikko={t.asetukset.tehtavat}>
             <AsetusRivi tila={!!aula.omaPaketti} muuta={(v) => laheta('omaPaketti', v ? '1' : '0')} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} />
@@ -203,7 +207,8 @@ export function EsittelyPalkki({ ohjaus, mode }: { ohjaus: VetajaOhjaus; mode: L
 const pieni = 'grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/12 text-white disabled:opacity-40 matala:h-12 matala:w-12';
 
 /** Pelin aikana ruudun alareunassa: Jatka, lue uudelleen, ääneen lukeminen ja lopetus. */
-export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; state: StateRow; leiri: boolean }) {
+export function VetajaPalkki({ ohjaus, state, leiri, now }: { ohjaus: VetajaOhjaus; state: StateRow; leiri: boolean; now: () => number }) {
+  const suojassa = useSuoja(state);
   const { aula, laheta } = ohjaus;
   // painettu vaihe: nappi lepää, kunnes iso näyttö siirtyy seuraavaan
   const [painettu, setPainettu] = useState('');
@@ -222,6 +227,7 @@ export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; s
   const podium = state.stage === 'podium';
   const ehdotukset = (podium && luePlan(aula?.ehdotukset)) || [];
   const eteenpain = () => {
+    if (suojassa) return;
     setPainettu(state.stepKey);
     laheta('jatka', state.stepKey);
   };
@@ -261,17 +267,21 @@ export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; s
         ) : (
           <>
             {jatka ? (
-              <Button variant={state.input ? 'ghost' : 'primary'} className="min-h-14 min-w-0 flex-1 whitespace-nowrap matala:min-h-12" disabled={painettu === state.stepKey} onClick={eteenpain}>
-                <Icon.play /> {state.input ? t.vetaja.jatkaNyt : t.host.continue}
-              </Button>
+              <>
+                <Button variant={state.input ? 'ghost' : 'primary'} className="relative isolate min-h-14 min-w-0 flex-1 overflow-hidden whitespace-nowrap matala:min-h-12" disabled={painettu === state.stepKey || (suojassa && !!state.itsestaan)} onClick={eteenpain}>
+                  <JatkoTaytto state={state} now={now} paalla={aula?.automaatti !== false} />
+                  <Icon.play /> <span>{state.input ? t.vetaja.jatkaNyt : t.host.continue}</span>
+                </Button>
+                <button type="button" className={`${pieni} ${state.paused ? '!bg-accent !text-ink' : ''}`} aria-pressed={state.paused} aria-label={state.paused ? t.host.tauoltaPois : t.host.pause} onClick={() => laheta(state.paused ? 'jatkaTauko' : 'tauko')}>{state.paused ? <Icon.play /> : <Icon.pause />}</button>
+              </>
             ) : (
               <>
                 {state.paused ? (
-                  <Button className="min-h-14 flex-1 matala:min-h-12" onClick={() => laheta('jatkaTauko')}><Icon.play /> {t.host.continue}</Button>
+                  <Button className="min-h-14 flex-1 matala:min-h-12" onClick={() => laheta('jatkaTauko')}><Icon.play /> {t.host.tauoltaPois}</Button>
                 ) : (
                   <Button variant="ghost" className="min-h-14 flex-1 matala:min-h-12" onClick={() => laheta('tauko')}><Icon.pause /> {t.host.pause}</Button>
                 )}
-                <button type="button" className={pieni} disabled={state.paused || painettu === state.stepKey} onClick={eteenpain} aria-label={t.host.skip}><Icon.skip /></button>
+                <button type="button" className={pieni} disabled={state.paused || painettu === state.stepKey || (suojassa && !!state.itsestaan)} onClick={eteenpain} aria-label={t.host.skip}><Icon.skip /></button>
               </>
             )}
             {leiri && (

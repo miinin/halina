@@ -33,6 +33,7 @@ import { ehdota, ehdotusLuokka, luePlan, type Valinta } from '../lib/ohjelma.ts'
 import { AVATAR_IDS, julkinenVaihe, lobbyState, paths, pelaajiksi, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
 import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
 import { animaatiotOn, kuunteleAnimaatiot, setAnimaatiot } from '../lib/animaatiot.ts';
+import { automaattiOn, jatketaanko, kuunteleAutomaatti, setAutomaatti, suojattu, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
 import { setMuted } from '../lib/sound.ts';
 import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
 
@@ -112,7 +113,7 @@ export interface HostLike {
   asetaVetaja?(uid: Uid): Promise<void>;
   /** vetäjän komennot, joita ohjain ei hoida itse (aulan asetukset, aloitus, lue uudelleen) */
   kuuntele?(fn: (k: Komento) => void): () => void;
-  julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot'>): void;
+  julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot' | 'automaatti'>): void;
 }
 
 /** Vanhempia komentoja ei suoriteta (esim. jono jäi talteen, kun iso näyttö oli kiinni). */
@@ -153,7 +154,7 @@ export class HostController implements HostLike {
   private answeredSent = '';
   private clock;
   private teemat: Teemat = {};
-  private luokka: Luokka = { tapa: 'tiimi', kategoria: 'tiimi' };
+  private luokka: Luokka = { tapa: 'tiimi', kategoria: 'kaikki' };
   /** esittely pysäytti kellon: se jatkuu, kun esittely suljetaan */
   private esittelyTauko = false;
 
@@ -283,6 +284,11 @@ export class HostController implements HostLike {
     // ääneen lukemisen tila näkyy vetäjälle
     this.unsubs.push(kuunteleePuhe(() => void update(ref(this.db, paths.aula(this.code)), { puhe: puheOn(), ohjeet: ohjeetOn() }).catch(() => {})));
     this.unsubs.push(kuunteleAnimaatiot(() => void update(ref(this.db, paths.aula(this.code)), { animaatiot: animaatiotOn() }).catch(() => {})));
+    this.unsubs.push(kuunteleAutomaatti(() => {
+      void update(ref(this.db, paths.aula(this.code)), { automaatti: automaattiOn() }).catch(() => {});
+      // kesken vaiheen päälle kytketty ei hyppää heti eteenpäin
+      if (automaattiOn() && this.state?.jatkoMs && !this.state.paused) void update(ref(this.db, paths.state(this.code)), { jatkuu: this.now() + this.state.jatkoMs }).catch(() => {});
+    }));
     this.timer = setInterval(() => this.tick(), 200);
   }
 
@@ -321,8 +327,8 @@ export class HostController implements HostLike {
     return () => void this.komentoKuuntelijat.delete(fn);
   }
 
-  julkaiseAula(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot'>) {
-    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn(), animaatiot: animaatiotOn(), ...(this.esittely ? { esittely: this.esittely } : {}) };
+  julkaiseAula(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot' | 'automaatti'>) {
+    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn(), animaatiot: animaatiotOn(), automaatti: automaattiOn(), ...(this.esittely ? { esittely: this.esittely } : {}) };
     const json = JSON.stringify(row);
     if (json === this.aulaJson) return;
     this.aulaJson = json;
@@ -334,7 +340,7 @@ export class HostController implements HostLike {
     this.esittely = m;
     this.aulaJson = '';
     void update(ref(this.db, paths.aula(this.code)), { esittely: m }).catch((e) => this.fail(e));
-    if (m && this.game && this.state && !this.state.paused && this.state.durationMs > 0) {
+    if (m && this.game && this.state && !this.state.paused && (this.state.durationMs > 0 || this.state.jatkoMs)) {
       this.esittelyTauko = true;
       void this.pause();
     } else if (!m && this.esittelyTauko) {
@@ -350,7 +356,7 @@ export class HostController implements HostLike {
     switch (k.tyyppi) {
       case 'jatka':
         // vain se vaihe, jonka vetäjä näki: tuplapainallus tai viive ei hyppää seuraavan yli
-        if (g && s && g.stage !== 'podium' && k.arvo === s.stepKey) void this.next();
+        if (g && s && g.stage !== 'podium' && k.arvo === s.stepKey && !suojattu(s, this.now())) void this.next();
         return;
       case 'tauko':
         void this.pause();
@@ -386,6 +392,9 @@ export class HostController implements HostLike {
         return;
       case 'animaatiot':
         setAnimaatiot(k.arvo === '1');
+        return;
+      case 'automaatti':
+        setAutomaatti(k.arvo === '1');
         return;
       case 'leiri': {
         if (g) return;
@@ -522,14 +531,14 @@ export class HostController implements HostLike {
     if (!g || !s || this.busy || s.paused || this.esittely || g.stage === 'podium') return;
     if (s.stepKey !== stepKey(g)) return;
     const now = this.now();
-    if (s.durationMs > 0 && now >= s.deadline) {
-      void this.next();
+    if ((s.durationMs > 0 && now >= s.deadline) || jatketaanko(s, now)) {
+      void this.next(true);
       return;
     }
     if (s.input) {
       const raw = Object.fromEntries(Object.entries(this.inputs).map(([u, i]) => [u, i.value]));
       if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > ALL_ANSWERED_GRACE_MS && !this.unreviewedFlags()) {
-        void this.next();
+        void this.next(true);
       }
     }
   }
@@ -546,15 +555,15 @@ export class HostController implements HostLike {
     return out;
   }
 
-  /** Päättää nykyisen vaiheen ja kirjoittaa seuraavan (myös "Ohita"). */
-  async next() {
+  /** Päättää nykyisen vaiheen ja kirjoittaa seuraavan (myös "Ohita"). itsestaan = kukaan ei painanut nappia. */
+  async next(itsestaan = false) {
     if (!this.game || this.busy) return;
     this.busy = true;
     this.esittelyTauko = false;
     this.asetaEsittely(null);
     try {
       const g = advance(this.game, this.timedInputs());
-      await this.write(g);
+      await this.write(g, itsestaan);
     } catch (e) {
       this.fail(e);
     } finally {
@@ -562,23 +571,9 @@ export class HostController implements HostLike {
     }
   }
 
-  private async write(g: GameState) {
+  private async write(g: GameState, itsestaan: boolean) {
     const phase = g.phase!;
-    const now = this.now();
-    const state: StateRow = {
-      stepKey: stepKey(g),
-      stage: g.stage,
-      round: g.roundIndex,
-      mode: g.plan[g.roundIndex]?.mode ?? null,
-      phase: phase.name,
-      input: phase.input,
-      startedAt: now,
-      deadline: phase.durationMs > 0 ? now + phase.durationMs : 0,
-      durationMs: phase.durationMs,
-      paused: false,
-      remainingMs: 0,
-      data: julkinenVaihe(g),
-    };
+    const state = vaiheenTila(g, this.now(), itsestaan);
     const c = this.code;
     const updates: Record<string, unknown> = {
       [paths.state(c)]: state,
@@ -643,18 +638,13 @@ export class HostController implements HostLike {
   async pause(minRemaining = 0) {
     const s = this.state;
     if (!s || s.paused || !this.game) return;
-    const remaining = s.durationMs > 0 ? Math.max(s.deadline - this.now(), minRemaining) : 0;
-    await update(ref(this.db, paths.state(this.code)), { paused: true, remainingMs: remaining });
+    await update(ref(this.db, paths.state(this.code)), tauolle(s, this.now(), minRemaining));
   }
 
   async resume() {
     const s = this.state;
     if (!s || !s.paused) return;
-    const now = this.now();
-    const deadline = s.durationMs > 0 ? now + Math.max(s.remainingMs, 1500) : 0;
-    // startedAt siirtyy tauon verran, jotta nopeuspisteet pysyvät reiluina
-    const startedAt = s.durationMs > 0 ? deadline - s.durationMs : s.startedAt;
-    await update(ref(this.db, paths.state(this.code)), { paused: false, remainingMs: 0, deadline, startedAt });
+    await update(ref(this.db, paths.state(this.code)), tauolta(s, this.now()));
   }
 
   async kick(uid: Uid) {

@@ -22,5 +22,12 @@ export const KOLME_OSAT = [
   { nimi: 'Esitä', kuva: 'drama-masks', saanto: 'Esitä sana ilman ääntä.' },
 ];
 
-/** Koodinimien kortit, jotka eivät ole kummankaan puolen */
-export const KORTIN_VARIT: Record<string, string> = { ei: '#d8cbb4', musta: '#0c1216' };
+/**
+ * Kolme erilaista kysymystä kerrallaan: kyllä tai ei, mielipide ja tosiasia. Eri lajin säännöt paljastuvat erilaisista
+ * kysymyksistä, joten arvaajan kannattaa vaihdella niitä.
+ */
+export const KYSY = {
+  kylla: ['Pidätkö kahvista?', 'Osaatko uida?', 'Oletko nyt väsynyt?', 'Asutko täällä?', 'Pelkäätkö hämähäkkejä?', 'Käytkö usein saunassa?', 'Onko sinulla nälkä?', 'Lähtisitkö tänään lenkille?'],
+  mieli: ['Mikä on paras ruoka?', 'Kumpi on parempi, kesä vai talvi?', 'Mikä on sinusta tylsintä?', 'Kuka täällä on hauskin?', 'Millainen on hyvä loma?', 'Mitä toivot lahjaksi?', 'Mikä eläin on hienoin?', 'Mitä tekisit miljoonalla eurolla?'],
+  tieto: ['Mitä söit aamulla?', 'Kuinka vanha olet?', 'Mitä teit eilen illalla?', 'Millä tulit tänne?', 'Missä asut?', 'Mihin aikaan heräsit?', 'Mitä teet huomenna?', 'Kuka vieressäsi istuu?'],
+};

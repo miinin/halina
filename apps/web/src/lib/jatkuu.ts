@@ -1,0 +1,116 @@
+import { useSyncExternalStore } from 'react';
+import { stepKey, type GameState } from '@halina/engine';
+import { t } from '../i18n/fi.ts';
+import { julkinenVaihe, type StateRow } from './shared.ts';
+import { puhuuko } from './speech.ts';
+
+/**
+ * Peli jatkuu itsestään: tulokset ja ohjeet, joista pääsee eteenpäin vain Jatka-napilla, vaihtuvat hetken päästä,
+ * jos vetäjä ei paina nappia. Vaiheet, joissa vastataan, odottavat aina kaikkia.
+ */
+const KEY = 'halina.automaatti';
+let paalla = (() => {
+  try {
+    return localStorage.getItem(KEY) !== '0';
+  } catch {
+    return true;
+  }
+})();
+const kuuntelijat = new Set<() => void>();
+export const kuunteleAutomaatti = (fn: () => void) => {
+  kuuntelijat.add(fn);
+  return () => void kuuntelijat.delete(fn);
+};
+export const automaattiOn = () => paalla;
+export function setAutomaatti(on: boolean) {
+  if (paalla === on) return;
+  paalla = on;
+  try {
+    localStorage.setItem(KEY, on ? '1' : '0');
+  } catch {
+    /* ei tallennusta */
+  }
+  kuuntelijat.forEach((f) => f());
+}
+export const useAutomaatti = () => useSyncExternalStore(kuunteleAutomaatti, automaattiOn);
+
+/** Sekunteja vaihetta kohti. Muut paljastukset kestävät OLETUS sekuntia. */
+const OLETUS = 14;
+const KESTOT: Record<string, number> = {
+  'l-ovi': 7, 'l-askel-reveal': 8, 'l-juoksu-reveal': 10, 'l-koe-reveal': 12, 'l-pako-loppu': 18,
+  'l-huijari-act': 14, 'l-puhelin-avaus': 9, 'l-porukka-reveal': 12, 'l-suurennus-reveal': 12, 'l-aalto-reveal': 12,
+  'l-sutkaus-reveal': 17, 'l-vakooja-reveal': 22, 'l-peite-reveal': 18, 'l-saanto-reveal': 18, 'l-pommi-reveal': 16,
+  'l-susi-aamu': 16, 'l-susi-tuomio': 14, 'l-susi-loppu': 22, scoreboard: 15,
+};
+/** hitaan lukijan vauhti: merkkejä sekunnissa */
+const LUKUVAUHTI = 13;
+const LUETTAVAA_ENINTAAN = 14;
+/** pitkät tekstit (esim. vastauksen selitys) tuovat lisää aikaa, lyhyet nimet ja vaihtoehdot eivät */
+const PITKA_TEKSTI = 40;
+
+const pitkat = (x: unknown): number =>
+  typeof x === 'string' ? (x.length >= PITKA_TEKSTI && x.includes(' ') ? x.length : 0) : x && typeof x === 'object' ? Object.values(x).reduce((n: number, y) => n + pitkat(y), 0) : 0;
+
+/** Kuinka pitkään vaihe näkyy, ennen kuin peli jatkuu itsestään. 0 = ei jatku: vastataan, kello käy tai peli on ohi. */
+export function jatkoaika(g: Pick<GameState, 'phase' | 'stage'>): number {
+  const p = g.phase;
+  if (!p || p.input || p.durationMs > 0 || g.stage === 'podium' || g.stage === 'lobby') return 0;
+  const view = p.view as Record<string, unknown>;
+  if (view.kind === 'intro') {
+    const ohje = t.ohjeet[view.mode as keyof typeof t.ohjeet]?.map((x) => x[1]).join(' ') ?? '';
+    return Math.round((10 + ohje.length / LUKUVAUHTI) * 1000);
+  }
+  return Math.round(((KESTOT[String(view.kind)] ?? OLETUS) + Math.min(LUETTAVAA_ENINTAAN, pitkat({ ...view, say: '', lauta: null }) / LUKUVAUHTI)) * 1000);
+}
+
+/** Vaiheen alussa Jatka lepää hetken. Jos peli vaihtoi vaiheen itse, vetäjä on ehkä juuri painamassa: suoja on pidempi. */
+export const SUOJA_MS = { itse: 600, peli: 1600 };
+export const suoja = (s: Pick<StateRow, 'itsestaan'>) => (s.itsestaan ? SUOJA_MS.peli : SUOJA_MS.itse);
+export const suojattu = (s: Pick<StateRow, 'itsestaan' | 'startedAt'>, now: number) => now - s.startedAt < suoja(s);
+
+/** Uuden vaiheen julkinen tila: sama oikealla hostilla ja Kokeile-tilassa. */
+export function vaiheenTila(g: GameState, now: number, itsestaan: boolean): StateRow {
+  const phase = g.phase!;
+  const jatkoMs = jatkoaika(g);
+  return {
+    stepKey: stepKey(g),
+    stage: g.stage,
+    round: g.roundIndex,
+    mode: g.plan[g.roundIndex]?.mode ?? null,
+    phase: phase.name,
+    input: phase.input,
+    startedAt: now,
+    deadline: phase.durationMs > 0 ? now + phase.durationMs : 0,
+    durationMs: phase.durationMs,
+    paused: false,
+    remainingMs: 0,
+    data: julkinenVaihe(g),
+    jatkoMs,
+    jatkuu: jatkoMs ? now + jatkoMs : 0,
+    itsestaan,
+  };
+}
+
+/** Tauolle: kello ja automaattinen jatko pysähtyvät. */
+export function tauolle(s: StateRow, now: number, vahintaan = 0): Pick<StateRow, 'paused' | 'remainingMs'> {
+  const loppu = s.durationMs > 0 ? s.deadline : s.jatkuu || 0;
+  return { paused: true, remainingMs: loppu ? Math.max(loppu - now, vahintaan, 0) : 0 };
+}
+export function tauolta(s: StateRow, now: number): Pick<StateRow, 'paused' | 'remainingMs' | 'deadline' | 'startedAt' | 'jatkuu'> {
+  const deadline = s.durationMs > 0 ? now + Math.max(s.remainingMs, 1500) : 0;
+  return {
+    paused: false,
+    remainingMs: 0,
+    deadline,
+    // startedAt siirtyy tauon verran, jotta nopeuspisteet pysyvät reiluina
+    startedAt: s.durationMs > 0 ? deadline - s.durationMs : s.startedAt,
+    jatkuu: s.jatkoMs ? now + Math.max(s.remainingMs, 4000) : 0,
+  };
+}
+
+let puheLoppui = 0;
+/** Onko aika siirtyä eteenpäin. Kertojaa ei keskeytetä, ja puheen jälkeen on hetki hengähtää. */
+export function jatketaanko(s: StateRow, now: number): boolean {
+  if (puhuuko()) puheLoppui = Date.now();
+  return paalla && !!s.jatkuu && !s.paused && now >= s.jatkuu && Date.now() - puheLoppui > 2500;
+}
