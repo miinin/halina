@@ -234,7 +234,8 @@ function onnistui(s: PommiState, inputs: Record<Uid, TimedInput>, uids: Uid[]): 
 
 export const pommi: GameMode<PommiState> = {
   id: 'pommi',
-  minPlayers: 2,
+  // kahdestaan peli olisi vain ohjeen lukemista toiselle: kolmella ohje jakautuu useaan puhelimeen
+  minPlayers: 3,
   init: (ctx) => ({
     n: ctx.count, i: -1, stage: 'start', sivut: [], vaiheet: [], laji: 'laite', ryhmat: [], palat: {}, oikeat: {}, jono: [], vari: 0, luvut: [], k: 0, aika: 0, virheet: 0, viime: null,
     loppu: null, purettuja: 0,

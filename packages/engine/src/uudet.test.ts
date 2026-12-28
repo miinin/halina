@@ -386,8 +386,12 @@ describe('Pommi saunassa', () => {
     }
     throw new Error(`ei löytynyt: ${laji}`);
   };
+  it('ei ala kahdestaan: silloin toinen vain lukisi ohjeen toiselle', () => {
+    expect(loppuun(peli([{ mode: 'pommi', count: 1 }], 1, [1, 1, 0])).g.skipped).toEqual([0]);
+    expect(loppuun(peli([{ mode: 'pommi', count: 1 }], 1, [1, 1, 1])).g.skipped).toEqual([]);
+  });
   it('jokaisessa vaiheessa jokaisella on jotain tehtävää, eikä televisio paljasta mitään', () => {
-    for (const l of [[1, 1, 0], [1, 1, 1], [2, 2, 2], [4, 3, 3]]) {
+    for (const l of [[1, 1, 1], [2, 1, 1], [2, 2, 2], [4, 3, 3]]) {
       let g = alku(2, l);
       const uids = Object.keys(g.players).sort();
       const vuorot = new Set<string>();

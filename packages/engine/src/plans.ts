@@ -24,7 +24,7 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
   // pienimmätkin pärjäävät itse: kuvia, muistamista ja äänestämistä, ei kirjoittamista
   { id: 'pikkuvaki', tapa: 'tiimi', plan: [{ mode: 'harakka', count: 3 }, { mode: 'suurennus', count: 4 }, { mode: 'eniten', count: 5 }, { mode: 'kummitus', count: 5 }] },
   { id: 'vartti', tapa: 'yksin', plan: [{ mode: 'suurennus', count: 3 }, { mode: 'eniten', count: 4 }, { mode: 'lahin', count: 3 }] },
-  { id: 'kahdestaan', tapa: 'yksin', plan: [{ mode: 'aalto', count: 3 }, { mode: 'kartta', count: 4 }, { mode: 'lahin', count: 4 }, { mode: 'pommi', count: 2 }] },
+  { id: 'kahdestaan', tapa: 'yksin', plan: [{ mode: 'aalto', count: 3 }, { mode: 'kartta', count: 4 }, { mode: 'lahin', count: 4 }, { mode: 'kolme', count: 9 }] },
   {
     id: 'ottelu',
     tapa: 'tiimi',
