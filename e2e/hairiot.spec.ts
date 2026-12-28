@@ -5,7 +5,7 @@ import { avaaHost, liity, PIENI } from './apu.ts';
  * Oikean illan häiriöt kymmenellä puhelimella: puhelin sammuu kesken vaiheen ja herää, ainoan vastaajan puhelin nukkuu,
  * lapsi tulee mukaan kesken pelin ja joku lähtee kokonaan.
  */
-const NIMET = ['Veera', 'Pekka', 'Ritva', 'Aino', 'Onni', 'Siiri', 'Mikko', 'Sanna', 'Juha', 'Laura'];
+const NIMET = ['Veera', 'Pekka', 'Ritva', 'Aino', 'Onni', 'Siiri', 'Mikko', 'Susanna', 'Juha', 'Laura'];
 const LAPSET = ['Aino', 'Onni', 'Siiri'];
 
 test('kymmenen puhelinta: nukkuva puhelin pääsee takaisin, eikä peli jää jumiin', async ({ browser }) => {

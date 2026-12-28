@@ -338,10 +338,10 @@ describe('pisteet ja säännöt', () => {
   it('kuka meistä: saman laitteen henkilöt ovat erikseen, enemmistön kanssa äänestäneet saavat pisteet', () => {
     const p = pelaajat();
     p.lapset0.name = 'Anni+Eetu';
-    p.naiset1.name = 'Sanna ja Ritva';
+    p.naiset1.name = 'Susanna ja Ritva';
     const g = asti(createGame({ seed: 3, plan: [{ mode: 'eniten', count: 1 }], pack, players: p }), 'l-eniten-vote');
     const h = g.phase!.view.henkilot as { id: string; name: string; team: string }[];
-    expect(h.map((x) => x.name)).toEqual(expect.arrayContaining(['Anni', 'Eetu', 'Sanna', 'Ritva']));
+    expect(h.map((x) => x.name)).toEqual(expect.arrayContaining(['Anni', 'Eetu', 'Susanna', 'Ritva']));
     expect(h).toHaveLength(8);
     const eetu = h.find((x) => x.name === 'Eetu')!.id;
     const r = laita(g, (u) => (u.startsWith('miehet') || u === 'lapset0' ? eetu : h.find((x) => x.id.startsWith(u))!.id));

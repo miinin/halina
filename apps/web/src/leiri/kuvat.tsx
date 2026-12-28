@@ -2,7 +2,14 @@ import { Ikoni } from './osat.tsx';
 
 /** Käyttäjän omat hahmot ja esineet (kansio kuvat/, tuodaan skriptillä scripts/logot.py). Selaindemossa ne ovat tyhjiä. */
 const tiedostot = import.meta.glob('./kuvat/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-export type KuvaNimi = 'susi' | 'tietaja' | 'tonttu' | 'kaksonen' | 'narri' | 'naapuri' | 'mokkilainen' | 'pommi' | 'pommi-purettu' | 'pommi-rajahti' | 'kummitus-nappaa';
+export type KuvaNimi = 'susi' | 'tietaja' | 'tonttu' | 'kaksonen' | 'narri' | 'naapuri' | 'mokkilainen' | 'pommi' | 'pommi-purettu' | 'pommi-rajahti' | 'kummitus-nappaa'
+  | 'arkku' | 'arkku-auki' | 'kaappi' | 'kaappi-auki' | 'muki' | 'lepakko' | 'hiiri' | 'pipari' | 'vene-keltainen' | 'vene-sininen'
+  | 'sanky' | 'tynnyri' | 'piano' | 'amme' | 'verho' | 'takka' | 'kylmio' | 'halkopino' | 'tuoli' | 'mokki' | 'sauna'
+  | `${'aino' | 'onni' | 'mikko' | 'ritva' | 'susanna'}-${'perus' | 'ilo' | 'huoli' | 'juoni'}${'' | '-asu'}`;
+/** Piilosilla-kokeen paikat samassa järjestyksessä kuin moottorin PIILOT */
+export const PIILOKUVAT: readonly KuvaNimi[] = ['sanky', 'tynnyri', 'piano', 'amme', 'verho', 'takka', 'kylmio', 'halkopino', 'tuoli'];
+/** Tumma lepakko erottuu yötaivaasta vaalealla reunalla. */
+export const LEPAKKO = 'brightness-150 drop-shadow-[0_0_5px_rgba(232,220,245,.9)]';
 export const omaKuva = (n: KuvaNimi): string | undefined => tiedostot[`./kuvat/${n}.webp`] || undefined;
 
 /** Oma kuva, tai siluetti, jos kuvaa ei ole. */

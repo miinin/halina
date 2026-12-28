@@ -127,8 +127,6 @@ h2 {
   background: rgb(18 10 36 / 0.62);
   border-radius: 1.25rem;
 }
-.peli-tausta img { transition: transform 0.6s ease-out; }
-@media (hover: hover) { .peli:hover .peli-tausta img { transform: scale(1.06); } }
 .varjo {
   text-shadow: 0 2px 14px rgb(12 5 28 / 0.55), 0 1px 2px rgb(12 5 28 / 0.5);
 }
@@ -190,6 +188,8 @@ h2 {
 .suu { transform-box: fill-box; transform-origin: center; animation: suu 0.28s ease-in-out infinite alternate; }
 .kursori { animation: kursori 0.8s steps(2) infinite; }
 @keyframes hehku { from { box-shadow: 0 0 0 0 rgb(255 211 77 / 0.2); } to { box-shadow: 0 0 0 0.45em rgb(255 211 77 / 0.55); } }
+.puhuja { transform-origin: 50% 100%; animation: puhuja 0.42s ease-in-out infinite alternate; }
+@keyframes puhuja { from { transform: scaleY(1); } to { transform: scaleY(1.025); } }
 @keyframes suu { from { transform: scaleY(0.45); } to { transform: scaleY(1.15); } }
 @keyframes jatko { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes kursori { 50% { opacity: 0; } }

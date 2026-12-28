@@ -256,7 +256,7 @@ function Kyla({ c }: { c: C }) {
         const aania = ((v.aanet?.[u] ?? []) as string[]).length;
         return (
           <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-55' : ''}`} style={{ background: '#fff1dc' }}>
-            {roolit ? <Kuva n={roolit[u]} ikoni={ROOLIT[roolit[u]].kuva} className="h-20 w-24 @3xl:h-32 @3xl:w-36" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" /> : <Ikoni n={poissa ? 'heat-haze' : 'wood-cabin'} className="h-10 w-10 @3xl:h-12 @3xl:w-12" />}
+            {roolit ? <Kuva n={roolit[u]} ikoni={ROOLIT[roolit[u]].kuva} className="h-20 w-24 @3xl:h-32 @3xl:w-36" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" /> : <Kuva n={poissa ? 'sauna' : 'mokki'} ikoni={poissa ? 'heat-haze' : 'wood-cabin'} className="h-14 w-auto @3xl:h-20" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" />}
             <span className="text-lg leading-tight font-extrabold @3xl:text-2xl">{g.players[u]?.name}</span>
             {roolit ? <span className={`font-bold @3xl:text-xl ${roolit[u] === 'susi' ? 'rounded-full bg-bad px-3 text-white' : ''}`}>{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold @3xl:text-lg">{[poissa && 'saunassa', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
           </div>
@@ -373,7 +373,7 @@ export function MustaKortti({ text, pic }: { text: string; pic?: string }) {
 function Samavihje({ c }: { c: C }) {
   const { v } = c;
   if (v.kind === 'l-samavihje-clue')
-    return <Tehtava kuva="talk" otsikko={<><Nimi>{c.g.players[v.arvaaja]?.name}</Nimi> arvaa</>}>Muut näkevät salaisen sanan puhelimessaan. Kirjoittakaa siitä yhden sanan vihje. Samat vihjeet poistuvat, joten keksikää jotain omaa!</Tehtava>;
+    return <Tehtava kuva="talk" peli="samavihje" otsikko={<><Nimi>{c.g.players[v.arvaaja]?.name}</Nimi> arvaa</>}>Muut näkevät salaisen sanan puhelimessaan. Kirjoittakaa siitä yhden sanan vihje. Samat vihjeet poistuvat, joten keksikää jotain omaa!</Tehtava>;
   if (v.kind === 'l-samavihje-reveal')
     return (
       <>
@@ -513,11 +513,11 @@ function Saanto({ c }: { c: C }) {
   const { v } = c;
   const arvaaja = <Nimi>{c.g.players[v.arvaaja]?.name}</Nimi>;
   if (v.kind === 'l-saanto-read')
-    return <Tehtava kuva="secret-book" otsikko={<>{arvaaja} arvaa</>}>Muut lukevat puhelimestaan salaisen säännön. Älkää sanoko sitä ääneen!</Tehtava>;
+    return <Tehtava kuva="secret-book" peli="saanto" otsikko={<>{arvaaja} arvaa</>}>Muut lukevat puhelimestaan salaisen säännön. Älkää sanoko sitä ääneen!</Tehtava>;
   if (v.kind === 'l-saanto-ask')
-    return <Tehtava kuva="conversation" otsikko={<>{arvaaja} {v.vaarin ? 'kysyy lisää' : 'kysyy mitä vain'}</>}>{v.vaarin ? `Se ei ollut oikea sääntö. Arvauksia on vielä ${v.arvauksia - v.vaarin}.` : 'Muut vastaavat salaisen säännön mukaan. Verratkaa vastauksia: kenen suulla puhutaan, puhutaanko totta ja vastataanko siihen, mitä kysyttiin?'}</Tehtava>;
+    return <Tehtava kuva="conversation" peli="saanto" otsikko={<>{arvaaja} {v.vaarin ? 'kysyy lisää' : 'kysyy mitä vain'}</>}>{v.vaarin ? `Se ei ollut oikea sääntö. Arvauksia on vielä ${v.arvauksia - v.vaarin}.` : 'Muut vastaavat salaisen säännön mukaan. Verratkaa vastauksia: kenen suulla puhutaan, puhutaanko totta ja vastataanko siihen, mitä kysyttiin?'}</Tehtava>;
   if (v.kind === 'l-saanto-arvaus')
-    return <Tehtava kuva="talk" otsikko={<>{arvaaja} arvaa ääneen</>}>Muut kuuntelevat ja merkitsevät puhelimestaan, menikö se oikein. Älkää auttako!</Tehtava>;
+    return <Tehtava kuva="talk" peli="saanto" otsikko={<>{arvaaja} arvaa ääneen</>}>Muut kuuntelevat ja merkitsevät puhelimestaan, menikö se oikein. Älkää auttako!</Tehtava>;
   if (v.kind === 'l-saanto-guess') {
     const o = v.options as { text: string; pic: string }[];
     return (
@@ -555,7 +555,7 @@ export function UudetNakyma(c: C) {
       return (
         <>
           <Askeleet askel={v.askel} pituus={v.pituus} />
-          <Tehtava kuva={v.kind === 'l-puhelin-piirra' ? 'paint-brush' : 'smartphone'} otsikko={v.kind === 'l-puhelin-lause' ? 'Keksikää hassu lause' : v.kind === 'l-puhelin-piirra' ? 'Piirtäkää saamanne lause' : 'Mitä kuvassa tapahtuu?'}>
+          <Tehtava peli="puhelin" kuva={v.kind === 'l-puhelin-piirra' ? 'paint-brush' : 'smartphone'} otsikko={v.kind === 'l-puhelin-lause' ? 'Keksikää hassu lause' : v.kind === 'l-puhelin-piirra' ? 'Piirtäkää saamanne lause' : 'Mitä kuvassa tapahtuu?'}>
             {v.kind === 'l-puhelin-lause' ? 'Seuraava pelaaja piirtää sen.' : v.kind === 'l-puhelin-piirra' ? 'Ei kirjaimia eikä numeroita. Seuraava näkee vain piirroksen.' : 'Kuvailkaa piirros yhdellä lauseella. Seuraava näkee vain sen.'}
           </Tehtava>
         </>

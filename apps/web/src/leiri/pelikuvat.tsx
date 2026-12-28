@@ -32,13 +32,16 @@ export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
     </span>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
-/** Pelikortin tausta: pelin oma kohtaus, joka tummuu tekstin kohdalla. Vanhempi tarvitsee luokat `relative isolate overflow-hidden`. */
+/** Pelin logo kortin laidassa: yksivärinen pohja pelin omalla sävyllä, jotta tarra erottuu selvästi. Täyttää kehyksensä. */
+export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: `oklch(0.43 0.065 ${SAVY[m]})` }}><PeliKuva m={m} /></span>;
+
+/** Pelikortin tekstiosan tausta: pelin oma kohtaus tummennettuna. Ei liiku. Vanhempi tarvitsee luokat `relative isolate overflow-hidden`. */
 export const PeliTausta = ({ m, himmea = false }: { m: LeiriModeId; himmea?: boolean }) => {
   const src = korttitausta(m);
   return src ? (
-    <span aria-hidden className={`peli-tausta absolute inset-0 -z-10 ${himmea ? 'opacity-35 grayscale' : ''}`}>
+    <span aria-hidden className={`absolute inset-0 -z-10 ${himmea ? 'opacity-35 grayscale' : ''}`}>
       <img src={src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
-      <span className="absolute inset-0 bg-linear-to-r from-[#0c161e]/25 via-[#0c161e]/72 via-38% to-[#0c161e]/66" />
+      <span className="absolute inset-0 bg-linear-to-r from-[#0c161e]/82 to-[#0c161e]/52" />
     </span>
   ) : null;
 };

@@ -13,7 +13,7 @@ import { Kokoelma } from '../host/Kokoelma.tsx';
 import { Haku, Luokat, Pikatiedot, useSuodatin, VALIKOT } from '../host/Suodattimet.tsx';
 import { suodata } from '../lib/suodatin.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from '../host/Asetukset.tsx';
-import { PeliKuva, PeliTausta } from '../leiri/pelikuvat.tsx';
+import { PeliLogo, PeliTausta } from '../leiri/pelikuvat.tsx';
 import { useHostSounds } from '../host/sounds.ts';
 import { inAudience, PlayerScreen } from '../play/PlayerScreen.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
@@ -33,7 +33,7 @@ import { Esittely } from '../esittely/Esittely.tsx';
 const ESIMERKIT: { id: string; nimi: string; taso: Level; laitteet: string[] }[] = [
   { id: 'keltainen', nimi: 'Tontut', taso: 'kids', laitteet: ['Aino+Eetu', 'Siiri+Onni'] },
   { id: 'turkoosi', nimi: 'Porot', taso: 'adults', laitteet: ['Mikko', 'Pentti+Juha'] },
-  { id: 'pinkki', nimi: 'Lumihiutaleet', taso: 'adults', laitteet: ['Sanna', 'Ritva+Laura'] },
+  { id: 'pinkki', nimi: 'Lumihiutaleet', taso: 'adults', laitteet: ['Susanna', 'Ritva+Laura'] },
   { id: 'vihrea', nimi: 'Kuuset', taso: 'adults', laitteet: ['Ville', 'Kaisa'] },
   { id: 'sininen', nimi: 'Revontulet', taso: 'kids', laitteet: ['Lumi', 'Elias+Ella'] },
 ];
@@ -118,10 +118,10 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
         </div>
         <ul className="grid gap-4 lg:grid-cols-2 min-[100rem]:grid-cols-3">
           {pelit.map((m) => (
-            <li key={m} className="peli relative isolate flex min-h-48 overflow-hidden rounded-2xl bg-[#1b2731] shadow-xl">
-              <PeliTausta m={m} />
-              <span className="relative w-24 shrink-0 sm:w-36"><span className="absolute inset-0"><PeliKuva m={m} /></span></span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:px-5">
+            <li key={m} className="flex min-h-48 overflow-hidden rounded-2xl bg-[#1b2731] shadow-xl">
+              <span className="relative w-24 shrink-0 sm:w-44"><span className="absolute inset-0"><PeliLogo m={m} /></span></span>
+              <div className="relative isolate flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden p-4 sm:px-5">
+                <PeliTausta m={m} />
                 <h2 className="font-sans text-xl leading-tight font-bold">{t.modes[m].name}</h2>
                 <p className="flex-1 text-[0.95rem] leading-snug text-white/80">{t.kuvaukset[m]}</p>
                 <Pikatiedot tarvitaan={pelaajiaVahintaan(m, tapaOf(m))} kesto={kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }])} lukematta={LUKEMATTA.includes(m)} />
@@ -227,7 +227,8 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
   const valilehti = 'relative flex-1 rounded-xl px-3 py-2.5 font-bold';
 
   return (
-    <div className="mx-auto flex min-h-full max-w-[110rem] flex-col gap-3 px-2 py-3 md:px-4">
+    <div className="relative isolate mx-auto flex min-h-full max-w-[110rem] flex-col gap-3 px-2 py-3 md:px-4">
+      <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.5} /></div>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" onClick={onExit}>← {t.kokeile.kaikki}</Button>
         <label className="ml-auto flex min-h-11 items-center gap-2 font-semibold">

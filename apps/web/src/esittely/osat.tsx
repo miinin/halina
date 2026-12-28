@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import type { LeiriModeId } from '@halina/engine';
+import { omaKuva } from '../leiri/kuvat.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
 import { TEEMAT } from '../leiri/maisema.tsx';
 
@@ -8,14 +9,14 @@ import { TEEMAT } from '../leiri/maisema.tsx';
  * Esittelyanimaatioiden rakennuspalikat: hahmot, puhelimet, televisio ja puhekuplat. Kohtausalue on 1280 × 460.
  * Koot ovat em-yksikköinä, joten koko pelaaja suurenee ympäröivän fonttikoon mukana.
  */
-export type HahmoId = 'aino' | 'onni' | 'mikko' | 'ritva' | 'sanna';
+export type HahmoId = 'aino' | 'onni' | 'mikko' | 'ritva' | 'susanna';
 export type Ilme = 'hymy' | 'puhuu' | 'mietti' | 'ilo' | 'huoli' | 'juoni';
 export const VAKI: Record<HahmoId, { nimi: string; vari: string; iho: string; tukka: string; lapsi?: boolean }> = {
   aino: { nimi: 'Aino', vari: '#ffb931', iho: '#f3c9a0', tukka: '#7a4a26', lapsi: true },
   onni: { nimi: 'Onni', vari: '#58cbe0', iho: '#f6d3b0', tukka: '#d9a441', lapsi: true },
   mikko: { nimi: 'Mikko', vari: '#8bd36b', iho: '#e8b48c', tukka: '#2f2118' },
   ritva: { nimi: 'Ritva', vari: '#ff7f95', iho: '#f3cdb0', tukka: '#e4e6ea' },
-  sanna: { nimi: 'Sanna', vari: '#c59bff', iho: '#d9a27a', tukka: '#8c3b22' },
+  susanna: { nimi: 'Susanna', vari: '#c59bff', iho: '#d9a27a', tukka: '#8c3b22' },
 };
 
 const TUKKA: Record<HahmoId, ReactNode> = {
@@ -23,7 +24,7 @@ const TUKKA: Record<HahmoId, ReactNode> = {
   onni: <path d="M29 48C24 26 40 14 58 16c6-8 16-8 14 0 16 0 24 14 19 32-6-10-12-12-20-12-14 0-30-2-42 12Z" />,
   mikko: <path d="M28 52C22 22 40 12 60 12s38 10 32 40c-3-12-8-18-14-20-14 4-26 4-36 0-7 3-11 10-14 20Z" />,
   ritva: <><circle cx="60" cy="10" r="13" /><path d="M27 58C20 26 40 15 60 15s40 11 33 43c-6-18-18-24-33-24S33 40 27 58Z" /></>,
-  sanna: <path d="M26 88C16 40 30 12 60 12s44 28 34 76c-8-2-10-8-9-20 1-18-9-30-25-30S34 50 35 68c1 12-1 18-9 20Z" />,
+  susanna: <path d="M26 88C16 40 30 12 60 12s44 28 34 76c-8-2-10-8-9-20 1-18-9-30-25-30S34 50 35 68c1 12-1 18-9 20Z" />,
 };
 const SUU: Record<Ilme, ReactNode> = {
   hymy: <path d="M49 66q11 9 22 0" fill="none" strokeWidth="4" />,
@@ -34,9 +35,34 @@ const SUU: Record<Ilme, ReactNode> = {
   juoni: <path d="M48 65q14 10 25-3" fill="none" strokeWidth="4" />,
 };
 
+const KUVAILME = { hymy: 'perus', puhuu: 'perus', mietti: 'perus', ilo: 'ilo', huoli: 'huoli', juoni: 'juoni' } as const satisfies Record<Ilme, string>;
+const IHO = '#f8cfac';
+
 export function Hahmo({ h, ilme = 'hymy', kasi = false, vari, className = '' }: { h: HahmoId; ilme?: Ilme; kasi?: boolean; vari?: string; className?: string }) {
   const v = VAKI[h];
   const c = vari ?? v.vari;
+  const kuva = KUVAILME[ilme];
+  const src = omaKuva(`${h}-${kuva}`);
+  const asu = omaKuva(`${h}-${kuva}-asu`);
+  if (src && asu) {
+    const maski = `url("${asu}") center / 100% 100% no-repeat`;
+    return (
+      <span role="img" aria-label={v.nimi} className={`relative inline-block shrink-0 ${className}`}>
+        {/* nostettu käsi nousee hartian takaa */}
+        <motion.svg viewBox="0 0 40 90" aria-hidden className="absolute -top-[4%] -right-[9%] h-[70%] overflow-visible" initial={false} animate={{ y: kasi ? '0%' : '70%', opacity: kasi ? 1 : 0 }} transition={{ type: 'spring', stiffness: 190, damping: 16 }} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 88 19 44" stroke="#1d1512" strokeWidth="21" /><path d="M12 88 19 44" stroke={c} strokeWidth="17" />
+          <g stroke="#1d1512" strokeWidth="8.5"><path d="M14 28 11 13M20 26V8M26 28 30 12M29 34 37 25" /></g>
+          <circle cx="20" cy="33" r="11" fill={IHO} stroke="#1d1512" strokeWidth="2" />
+          <g stroke={IHO} strokeWidth="5"><path d="M14 28 11 13M20 26V8M26 28 30 12M29 34 37 25" /></g>
+        </motion.svg>
+        {/* paita on kuvassa harmaa, ja väri kerrotaan sen päälle */}
+        <span className={`relative isolate block h-full ${ilme === 'puhuu' ? 'puhuja' : ''}`}>
+          <img src={src} alt="" draggable={false} className="block h-full w-auto max-w-none" />
+          <span className="absolute inset-0 mix-blend-multiply" style={{ background: c, mask: maski, WebkitMask: maski }} />
+        </span>
+      </span>
+    );
+  }
   return (
     <svg viewBox="0 -6 120 150" className={`overflow-visible ${className}`} role="img" aria-label={v.nimi}>
       {/* nostettu käsi nousee vartalon takaa */}

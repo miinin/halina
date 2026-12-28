@@ -545,11 +545,11 @@ function Nakyma(c: C) {
     }
 
     case 'l-huijari-read':
-      return <Tehtava kuva="spy" otsikko="Katsokaa tehtävä salaa">Yksi laitteista on huijari. Se ei tiedä tehtävää, vaan yrittää matkia muita.</Tehtava>;
+      return <Tehtava kuva="spy" peli="huijari" otsikko="Katsokaa tehtävä salaa">Yksi laitteista on huijari. Se ei tiedä tehtävää, vaan yrittää matkia muita.</Tehtava>;
     case 'l-huijari-act':
       return (<><Laskuri tapa={v.tapa} /><Ohje>Pysykää asennossa ja katsokaa toisianne!</Ohje></>);
     case 'l-huijari-vote':
-      return <Tehtava kuva="domino-mask" otsikko="Kuka näytti huijarilta?">Kysykää toisiltanne, mutta älkää paljastako tehtävää! Se kerrotaan vasta äänestyksen jälkeen.</Tehtava>;
+      return <Tehtava kuva="domino-mask" peli="huijari" otsikko="Kuka näytti huijarilta?">Kysykää toisiltanne, mutta älkää paljastako tehtävää! Se kerrotaan vasta äänestyksen jälkeen.</Tehtava>;
     case 'l-huijari-reveal':
       return (
         <>

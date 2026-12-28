@@ -3,6 +3,7 @@ import type { Team } from '@halina/engine';
 import type { PlayerRow } from '../lib/shared.ts';
 import { luettavissa, speak, useLuettavissa } from '../lib/speech.ts';
 import { Icon } from '../components/icons.tsx';
+import { Kuva, omaKuva, type KuvaNimi } from './kuvat.tsx';
 import { Ikoni, Nappi } from './osat.tsx';
 
 export type V = Record<string, any>;
@@ -23,7 +24,7 @@ export interface LeiriCtx {
 
 export const Iso = ({ children }: { children: ReactNode }) => <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center text-2xl font-bold">{children}</div>;
 /** Tilannetta kuvaava iso merkki. */
-export const Merkki = ({ n }: { n: string }) => <span className="kortti grid h-28 w-28 place-items-center !rounded-full matala:h-20 matala:w-20"><Ikoni n={n} className="h-16 w-16 matala:h-12 matala:w-12" /></span>;
+export const Merkki = ({ n, oma }: { n: string; /** oma kuva siluetin tilalle */ oma?: KuvaNimi }) => oma && omaKuva(oma) ? <Kuva n={oma} ikoni={n} className="h-36 w-auto max-w-full matala:h-24" /> : <span className="kortti grid h-28 w-28 place-items-center !rounded-full matala:h-20 matala:w-20"><Ikoni n={n} className="h-16 w-16 matala:h-12 matala:w-12" /></span>;
 export const Kehote = ({ children }: { children: ReactNode }) => <h2 className="text-center text-xl leading-tight font-black text-balance">{children}</h2>;
 /** Kertoja lukee tekstin ääneen: lapsille, jotka eivät vielä lue. Nappia ei ole, jos tekstille ei ole äänitettä. */
 export function Kuuntele({ text, className = '' }: { text: string; className?: string }) {

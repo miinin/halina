@@ -261,12 +261,12 @@ function Susi({ c }: { c: LeiriCtx }) {
   const elossa = v.elossa as string[];
   const saunassa = (v.poissa as string[]).includes(uid);
   const kaverit = (secret?.kaverit ?? []) as string[];
-  if (!rooli) return <Iso><Merkki n="wood-cabin" />Seuratkaa peliä televisiosta</Iso>;
+  if (!rooli) return <Iso><Merkki n="wood-cabin" oma="mokki" />Seuratkaa peliä televisiosta</Iso>;
   switch (v.kind) {
     case 'l-susi-roolit':
       return (<><Kehote>Oma rooli</Kehote><Roolikortti c={c} /><Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Katsoin, valmis</Nappi></>);
     case 'l-susi-yo':
-      if (!c.minun) return <Iso><Merkki n="heat-haze" />Olet saunassa<Pieni>Muut valitsevat hiljaa.</Pieni></Iso>;
+      if (!c.minun) return <Iso><Merkki n="heat-haze" oma="sauna" />Olet saunassa<Pieni>Muut valitsevat hiljaa.</Pieni></Iso>;
       return (
         <>
           <Kehote>{YOTEHTAVA[rooli]}</Kehote>
@@ -291,7 +291,7 @@ function Susi({ c }: { c: LeiriCtx }) {
         <>
           <Kehote>Huomenta! Yön viesti sinulle</Kehote>
           <Piilokortti nimi="viesti">
-            {naky ? <>{naky.susi ? <Kuva n="susi" ikoni="werewolf" className="h-36 w-auto" ikoniin="h-20 w-20" /> : <Ikoni n="wood-cabin" className="h-20 w-20" />}<span className="text-2xl font-extrabold">{c.players[naky.uid]?.name} {naky.susi ? 'on ihmissusi!' : 'ei ole ihmissusi'}</span><span>Mieti, miten kerrot tästä paljastumatta.</span></>
+            {naky ? <>{naky.susi ? <Kuva n="susi" ikoni="werewolf" className="h-36 w-auto" ikoniin="h-20 w-20" /> : <Kuva n="mokki" ikoni="wood-cabin" className="h-32 w-auto" ikoniin="h-20 w-20" />}<span className="text-2xl font-extrabold">{c.players[naky.uid]?.name} {naky.susi ? 'on ihmissusi!' : 'ei ole ihmissusi'}</span><span>Mieti, miten kerrot tästä paljastumatta.</span></>
               : vahti ? <><Ikoni n={vahti.liikkui ? 'running-shoe' : 'night-sleep'} className="h-20 w-20" /><span className="text-2xl font-extrabold">{c.players[vahti.uid]?.name} {vahti.liikkui ? 'liikkui yöllä!' : 'nukkui koko yön'}</span><span>{vahti.liikkui ? 'Liikkeellä ovat ihmissusi, tietäjä ja saunatonttu.' : 'Hän ei siis ole ihmissusi, tietäjä eikä saunatonttu.'}</span></>
               : <><Kuva n={rooli} ikoni={ROOLIT[rooli].kuva} className="h-36 w-auto" ikoniin="h-20 w-20" /><span className="text-2xl font-extrabold">{ROOLIT[rooli].nimi}</span><span>Yöllä ei tullut uutta tietoa.</span></>}
           </Piilokortti>
@@ -299,7 +299,7 @@ function Susi({ c }: { c: LeiriCtx }) {
       );
     }
     case 'l-susi-tuomio':
-      return <Iso><Merkki n={v.tuomittu ? 'heat-haze' : 'wood-cabin'} />{v.tuomittu === uid ? 'Sinä lähdet saunaan' : v.tuomittu ? `${c.players[v.tuomittu]?.name} lähtee saunaan` : 'Kukaan ei lähde saunaan'}</Iso>;
+      return <Iso><Merkki n={v.tuomittu ? 'heat-haze' : 'wood-cabin'} oma={v.tuomittu ? 'sauna' : 'mokki'} />{v.tuomittu === uid ? 'Sinä lähdet saunaan' : v.tuomittu ? `${c.players[v.tuomittu]?.name} lähtee saunaan` : 'Kukaan ei lähde saunaan'}</Iso>;
     default:
       return <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
   }

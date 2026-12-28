@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ARKKUJA, KAAPIT, KAAPPEJA, KAATO, KOKEEN_OHJE, lapsenAihe, MUKEJA, NOPPA_RAJA, noppasumma, POLKU, type Juoksuaihe, type KoeLaji } from '@halina/engine';
 import { kokeenKesto } from './kokeet.tsx';
+import { Kuva, LEPAKKO, omaKuva, PIILOKUVAT } from './kuvat.tsx';
 import { Ikoni, Muki, Nappi, Noppa } from './osat.tsx';
 import { Iso, Kehote, Kuuntele, Merkki, type LeiriCtx } from './puhelinosat.tsx';
 
@@ -29,7 +30,7 @@ export function KoePlayer({ c, lapsi }: Osa) {
       return (
         <>
           <Kehote>{lapsi ? 'Montako hiirtä juoksi ohi?' : 'Montako lepakkoa jäi mökkiin?'}</Kehote>
-          <Ikoni n={lapsi ? 'mouse' : 'bat'} className="mx-auto h-20 w-20" />
+          <Kuva n={lapsi ? 'hiiri' : 'lepakko'} ikoni={lapsi ? 'mouse' : 'bat'} className={`mx-auto w-40 matala:w-28 ${lapsi ? '' : LEPAKKO}`} ikoniin="mx-auto h-20 w-20" />
           <div className="grid grid-cols-2 gap-3">
             {(v.vaihtoehdot[lapsi ? 'kids' : 'adults'] as number[]).map((n) => <Nappi key={n} disabled={!c.canAnswer} valittu={c.sent === n} onClick={() => c.send(n)} className="min-h-20 !text-4xl">{n}</Nappi>)}
           </div>
@@ -48,7 +49,7 @@ export function KoePlayer({ c, lapsi }: Osa) {
           <p className="text-center text-white/85">Jos kukaan ei ota, kaikki pääsevät pakoon. Jos vain osa ottaa, ottajat etenevät ja muut jäävät kiinni. Jos kaikki ottavat, kaikki jäävät kiinni.</p>
           {lapsi && <Kuuntele text={o.yhdessa!} />}
           <div className="grid gap-3">
-            <Nappi disabled={!c.canAnswer} valittu={c.sent === 1} onClick={() => c.send(1)} className="min-h-28"><Ikoni n="cookie" className="h-16 w-16" />Otamme</Nappi>
+            <Nappi disabled={!c.canAnswer} valittu={c.sent === 1} onClick={() => c.send(1)} className="min-h-28"><Kuva n="pipari" ikoni="cookie" className="h-20 w-20" ikoniin="h-16 w-16" />Otamme</Nappi>
             <Nappi disabled={!c.canAnswer} valittu={c.sent === 0} onClick={() => c.send(0)} className="min-h-28"><Ikoni n="hand" className="h-16 w-16" />Jätämme</Nappi>
           </div>
         </>
@@ -58,7 +59,7 @@ export function KoePlayer({ c, lapsi }: Osa) {
         <>
           <Kehote>Kumpaan veneeseen? Älkää puhuko!</Kehote>
           <div className="grid gap-3">
-            {['Keltainen vene', 'Sininen vene'].map((x, i) => <Nappi key={x} color={i ? '#58cbe0' : '#ffb931'} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-32 flex-col"><Ikoni n="canoe" className="h-16 w-16" />{x}</Nappi>)}
+            {['Keltainen vene', 'Sininen vene'].map((x, i) => <Nappi key={x} color={i ? '#58cbe0' : '#ffb931'} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-32 flex-col"><Kuva n={i ? 'vene-sininen' : 'vene-keltainen'} ikoni="canoe" className="w-48" ikoniin="h-16 w-16" />{x}</Nappi>)}
           </div>
         </>
       );
@@ -76,7 +77,7 @@ function Arkut({ c, lapsi }: Osa) {
       <Kehote>{lapsi ? 'Missä arkussa iso kummitus on?' : 'Valitkaa kaksi arkkua, joissa kummitukset ovat.'}</Kehote>
       <div className="grid grid-cols-3 gap-2">
         {Array.from({ length: ARKKUJA }, (_, i) => (
-          <Nappi key={i} disabled={!c.canAnswer} valittu={lapsi ? c.sent === i : x.includes(i)} onClick={() => paina(i)} className="min-h-28 flex-col !px-1 matala:min-h-20"><Ikoni n="locked-chest" className="h-14 w-14" /><span className="text-2xl">{KIRJAIMET[i]}</span></Nappi>
+          <Nappi key={i} disabled={!c.canAnswer} valittu={lapsi ? c.sent === i : x.includes(i)} onClick={() => paina(i)} className="min-h-28 flex-col !px-1 matala:min-h-20"><Kuva n="arkku" ikoni="locked-chest" className="h-16 matala:h-11" ikoniin="h-14 w-14" /><span className="text-2xl">{KIRJAIMET[i]}</span></Nappi>
         ))}
       </div>
       {!lapsi && <Nappi paa disabled={!c.canAnswer || x.length !== 2} onClick={() => c.send(x)}>Lukitse arkut</Nappi>}
@@ -110,7 +111,7 @@ function Mukit({ c, otsikko }: { c: LeiriCtx; otsikko: string }) {
     <>
       <Kehote>{otsikko}</Kehote>
       <div className="grid grid-cols-3 gap-2.5">
-        {Array.from({ length: MUKEJA }, (_, i) => <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-32 flex-col !px-1 matala:min-h-20"><Ikoni n="coffee-mug" className="h-16 w-16 matala:h-10 matala:w-10" /><span className="text-2xl">{KIRJAIMET[i]}</span></Nappi>)}
+        {Array.from({ length: MUKEJA }, (_, i) => <Nappi key={i} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-32 flex-col !px-1 matala:min-h-20"><Kuva n="muki" ikoni="coffee-mug" className="h-20 matala:h-12" ikoniin="h-16 w-16 matala:h-10 matala:w-10" /><span className="text-2xl">{KIRJAIMET[i]}</span></Nappi>)}
       </div>
     </>
   );
@@ -118,7 +119,7 @@ function Mukit({ c, otsikko }: { c: LeiriCtx; otsikko: string }) {
 
 /** Turvassa olevat suolaavat salaa yhden mukin. */
 export const AnsaPlayer = ({ c }: { c: LeiriCtx }) =>
-  c.minun ? <><Ikoni n="salt-shaker" className="mx-auto h-16 w-16" /><Mukit c={c} otsikko="Mihin mukiin kaadatte suolaa? Älkää näyttäkö muille!" /></> : <Iso><Merkki n="coffee-mug" />Saatte kohta kaakaota…<div className="text-lg font-normal">Muut tiimit suolaavat juuri mukeja.</div></Iso>;
+  c.minun ? <><Ikoni n="salt-shaker" className="mx-auto h-16 w-16" /><Mukit c={c} otsikko="Mihin mukiin kaadatte suolaa? Älkää näyttäkö muille!" /></> : <Iso><Merkki n="coffee-mug" oma="muki" />Saatte kohta kaakaota…<div className="text-lg font-normal">Muut tiimit suolaavat juuri mukeja.</div></Iso>;
 
 function Kaapit({ c }: { c: LeiriCtx }) {
   const aaveet = (c.secret?.aaveet ?? []) as number[];
@@ -136,8 +137,8 @@ function Kaapit({ c }: { c: LeiriCtx }) {
       <Kehote>{osui ? 'Kummitus oli kaapissa!' : valmis ? 'Selvisitte!' : x.length < KAAPIT.pakko ? `Avatkaa vielä ${KAAPIT.pakko - x.length === 1 ? 'yksi kaappi' : 'kaksi kaappia'}` : 'Uskallatteko avata vielä yhden?'}</Kehote>
       <div className="grid grid-cols-3 gap-2.5">
         {Array.from({ length: KAAPPEJA }, (_, i) => (
-          <Nappi key={i} aria-label={`Kaappi ${i + 1}`} disabled={!c.canAnswer || valmis || x.includes(i)} valittu={x.includes(i)} onClick={() => avaa(i)} className="min-h-24 matala:min-h-16">
-            {x.includes(i) ? <Ikoni n={aaveet.includes(i) ? 'ghost' : 'spider-web'} className="h-14 w-14" /> : <span className="font-display text-3xl font-extrabold">{i + 1}</span>}
+          <Nappi key={i} aria-label={`Kaappi ${i + 1}`} disabled={!c.canAnswer || valmis || x.includes(i)} valittu={x.includes(i)} onClick={() => avaa(i)} className={`relative min-h-24 matala:min-h-16 ${omaKuva('kaappi') ? '!py-1' : ''}`}>
+            {x.includes(i) ? <Ikoni n={aaveet.includes(i) ? 'ghost' : 'spider-web'} className="h-14 w-14" /> : omaKuva('kaappi') ? <><Kuva n="kaappi" ikoni="" className="h-24 matala:h-16" /><span className="absolute top-1 left-2 font-display text-2xl font-extrabold">{i + 1}</span></> : <span className="font-display text-3xl font-extrabold">{i + 1}</span>}
           </Nappi>
         ))}
       </div>
@@ -153,7 +154,7 @@ function Piilo({ c }: { c: LeiriCtx }) {
     <>
       <Kehote>{piiloon ? 'Mihin piiloudutte?' : 'Mistä etsitte muita?'}</Kehote>
       <div className="grid grid-cols-3 gap-2">
-        {(c.view.paikat as { e: string; n: string }[]).map((x, i) => <Nappi key={x.n} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-28 flex-col !gap-1 !px-1 !text-sm matala:min-h-20"><Ikoni n={x.e} className="h-12 w-12 matala:h-9 matala:w-9" />{x.n}</Nappi>)}
+        {(c.view.paikat as { e: string; n: string }[]).map((x, i) => <Nappi key={x.n} disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)} className="min-h-28 flex-col !gap-1 !px-1 !text-sm matala:min-h-20"><Kuva n={PIILOKUVAT[i]} ikoni={x.e} className="h-16 max-w-full matala:h-10" ikoniin="h-12 w-12 matala:h-9 matala:w-9" />{x.n}</Nappi>)}
       </div>
     </>
   );

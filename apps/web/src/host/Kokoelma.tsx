@@ -6,7 +6,7 @@ import {
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nuoli } from '../leiri/osat.tsx';
-import { PeliKuva, PeliTausta, Tunnus } from '../leiri/pelikuvat.tsx';
+import { PeliKuva, PeliLogo, PeliTausta, Tunnus } from '../leiri/pelikuvat.tsx';
 import { PaikkaNappi, type PaikkaValinta } from './Paikat.tsx';
 import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat.ts';
 import { type Valinta } from '../lib/ohjelma.ts';
@@ -63,23 +63,25 @@ const Tiedot = ({ tarvitaan, kesto, pelaajia, himmea, lukematta = false }: { tar
 /** Valintakortti pelille ja kokoelmalle. Valittu kortti levenee koko riville ja näyttää loput tiedot. */
 function Kortti({ merkki, tausta, nimi, kuvaus, valittu, himmea, onValitse, tiedot, children, id }: {
   /** kuva kortin vasempaan laitaan reunasta reunaan */
-  merkki: ReactNode; /** koko kortin taustakuva */ tausta?: ReactNode; nimi: string; kuvaus: string; valittu: boolean; himmea: boolean; onValitse: () => void; tiedot: ReactNode; children?: ReactNode; id: string;
+  merkki: ReactNode; /** tekstiosan taustakuva */ tausta?: ReactNode; nimi: string; kuvaus: string; valittu: boolean; himmea: boolean; onValitse: () => void; tiedot: ReactNode; children?: ReactNode; id: string;
 }) {
   return (
-    <li data-kortti={id} data-himmea={himmea || undefined} className={`peli relative isolate overflow-hidden rounded-2xl transition-colors ${valittu ? 'col-span-full bg-[#22303b] ring-3 ring-accent' : himmea ? 'bg-[#18232c]' : 'bg-[#1b2731] hover:bg-[#263542]'}`}>
-      {tausta}
+    <li data-kortti={id} data-himmea={himmea || undefined} className={`relative overflow-hidden rounded-2xl ${valittu ? 'col-span-full bg-[#22303b] ring-3 ring-accent' : himmea ? 'bg-[#18232c]' : 'bg-[#1b2731] hover:ring-2 hover:ring-white/70'}`}>
       <button type="button" aria-pressed={valittu} onClick={onValitse} className={`flex w-full items-stretch text-left ${valittu ? 'min-h-40' : 'h-full min-h-28'}`}>
-        <span className={`relative block shrink-0 ${valittu ? 'w-28 @xl:w-40' : 'w-24 @xl:w-28'} ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
-        <span className="min-w-0 flex-1 self-center px-4 py-3">
+        <span className={`relative block shrink-0 ${valittu ? 'w-28 @xl:w-44' : 'w-24 @xl:w-32'} ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
+        <span className="relative isolate flex min-w-0 flex-1 items-center">
+          {tausta}
+          <span className="min-w-0 flex-1 px-4 py-3">
           <span className={himmea ? 'block opacity-50' : 'block'}>
             <span className={`block leading-tight font-bold ${valittu ? 'text-2xl' : 'text-xl'}`}>{nimi}</span>
             <span className="mt-0.5 block text-[0.95rem] leading-snug text-white/80">{kuvaus}</span>
           </span>
           {tiedot}
+          </span>
+          {valittu && <span className="m-3 hidden shrink-0 self-start rounded-full bg-accent px-3 py-1 text-sm font-extrabold text-muste @lg:block">{t.host.valittu}</span>}
         </span>
-        {valittu && <span className="m-3 hidden shrink-0 self-start rounded-full bg-accent px-3 py-1 text-sm font-extrabold text-muste @lg:block">{t.host.valittu}</span>}
       </button>
-      {valittu && children && <div className="flex flex-col gap-3 px-4 pt-1 pb-4">{children}</div>}
+      {valittu && children && <div className="flex flex-col gap-3 px-4 pt-3 pb-4">{children}</div>}
     </li>
   );
 }
@@ -137,7 +139,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
     const himmea = himmeat.includes(m);
     return (
       <Kortti
-        key={m} id={m} nimi={t.modes[m].name} kuvaus={on ? t.modes[m].rule : t.kuvaukset[m]} merkki={<PeliKuva m={m} />} tausta={<PeliTausta m={m} himmea={himmea} />} valittu={on} himmea={himmea}
+        key={m} id={m} nimi={t.modes[m].name} kuvaus={on ? t.modes[m].rule : t.kuvaukset[m]} merkki={<PeliLogo m={m} />} tausta={<PeliTausta m={m} himmea={himmea} />} valittu={on} himmea={himmea}
         onValitse={() => aseta({ plan: [item], tapa: pelitapa, kategoria: sivulla })}
         tiedot={<Tiedot tarvitaan={tarvitaan} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={himmea} lukematta={LUKEMATTA.includes(m)} />}
       >

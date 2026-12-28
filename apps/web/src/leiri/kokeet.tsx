@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { ARKKUJA, KAAPIT, KAAPPEJA, KAATO, luettele, MUKEJA, NOPPA_RAJA, noppasumma, PIILOT, POLKU, type Juoksuaihe, type Koe, type KoeLaji } from '@halina/engine';
 import { Haamu } from './kummitus.tsx';
+import { Kuva, LEPAKKO, omaKuva, PIILOKUVAT } from './kuvat.tsx';
 import { Ikoni, Noppa, Muki } from './osat.tsx';
 import { jaNimet, Ohje, Otsikko, Pilleri, Rasti, Vastaus, type C, type V } from './palikat.tsx';
 
@@ -41,6 +42,12 @@ function useAskel(viiveet: number[]): number {
 
 const Kirjain = ({ children }: { children: ReactNode }) => <div className="varjo text-center font-display text-4xl font-extrabold">{children}</div>;
 const PIENI = 'h-16 w-16 opacity-90';
+/** Arkku seisoo aina samalla lattialla: auki oleva kansi nousee ylöspäin. */
+const Arkku = ({ auki }: { auki: boolean }) => (
+  <div className="flex h-40 w-40 items-end justify-center">
+    <Kuva n={auki ? 'arkku-auki' : 'arkku'} ikoni={auki ? 'open-chest' : 'locked-chest'} className={`${auki ? 'w-[9.3rem]' : 'w-40'} drop-shadow-[0_10px_10px_rgba(0,0,0,.45)]`} ikoniin="h-40 w-40 text-[#e7b25a] drop-shadow-[0_10px_10px_rgba(0,0,0,.45)]" />
+  </div>
+);
 
 /** Iso ja pieni kummitus menevät arkkuihin, ja arkut vaihtavat paikkoja. Kirjaimet ilmestyvät vasta, kun liike on ohi. */
 function Arkkukoe({ alku, vaihdot, pieni }: { alku: [number, number]; vaihdot: [number, number][]; pieni: boolean }) {
@@ -59,7 +66,7 @@ function Arkkukoe({ alku, vaihdot, pieni }: { alku: [number, number]; vaihdot: [
       {paikka.map((_, id) => (
         // arkkujen liike on koko tehtävä: se näkyy, vaikka animaatiot olisivat pois
         <div key={id} className="aina absolute top-24 w-40" style={{ left: kohta(paikka[id]), transition: 'left 0.5s ease-in-out' }}>
-          <Ikoni n={n < 2 && haamut.includes(id) ? 'open-chest' : 'locked-chest'} className="h-40 w-40 text-[#e7b25a] drop-shadow-[0_10px_10px_rgba(0,0,0,.45)]" />
+          <Arkku auki={n < 2 && haamut.includes(id)} />
         </div>
       ))}
       {n < 2 && haamut.map((id, i) => (
@@ -102,13 +109,13 @@ function Lepakkokoe({ tapahtumat }: { tapahtumat: number[] }) {
     <div className="relative h-[calc(var(--tvh,1vh)*42)] w-[76rem] max-w-full overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#0b1a26,#1c3342)]">
       <Ikoni n="moon" className="absolute top-5 right-10 h-16 w-16 text-[#ffe9b0]" />
       <div className="absolute inset-x-0 bottom-0 h-[16%] bg-[#22333a]" />
-      <Ikoni n="wood-cabin" className="absolute bottom-[10%] left-1/2 h-[72%] w-auto -translate-x-1/2 text-[#c98d55]" />
+      <Kuva n="mokki" ikoni="wood-cabin" className="absolute bottom-[6%] left-1/2 h-[82%] w-auto -translate-x-1/2 brightness-125" ikoniin="absolute bottom-[10%] left-1/2 h-[72%] w-auto -translate-x-1/2 text-[#c98d55]" />
       {nyt !== undefined && nyt !== 0 && Array.from({ length: Math.abs(nyt) }, (_, i) => (
         <motion.div key={`${n}-${i}`} className="aina absolute" style={{ top: `${14 + ((i * 37) % 48)}%` }} initial={{ left: nyt > 0 ? `${-8 - i * 3}%` : '47%', opacity: 1, scale: nyt > 0 ? 1 : 0.5 }} animate={{ left: nyt > 0 ? '47%' : `${100 + i * 3}%`, opacity: nyt > 0 ? [1, 1, 0] : 1, scale: nyt > 0 ? 0.5 : 1 }} transition={{ duration: kesto - i * 0.06, delay: i * 0.06, ease: 'linear', opacity: { duration: kesto, times: [0, 0.92, 1] } }}>
-          <Ikoni n="bat" className="h-20 w-20 text-[#e8dcf5]" />
+          <Kuva n="lepakko" ikoni="bat" className={`w-36 ${LEPAKKO}`} ikoniin="h-20 w-20 text-[#e8dcf5]" />
         </motion.div>
       ))}
-      {nyt === 0 && <motion.div key={n} className="aina absolute bottom-[2%]" initial={{ left: '100%' }} animate={{ left: '-10%' }} transition={{ duration: kesto, ease: 'linear' }}><Ikoni n="mouse" className="h-20 w-20 text-[#f2d3a7]" /></motion.div>}
+      {nyt === 0 && <motion.div key={n} className="aina absolute bottom-[2%]" initial={{ left: '100%' }} animate={{ left: '-10%' }} transition={{ duration: kesto, ease: 'linear' }}><Kuva n="hiiri" ikoni="mouse" className="w-36 -scale-x-100" ikoniin="h-20 w-20 text-[#f2d3a7]" /></motion.div>}
     </div>
   );
 }
@@ -121,7 +128,7 @@ function Mukit({ suolatut, nimet, suolaajat }: { suolatut?: number[]; nimet?: (i
         return (
           <div key={i} className="flex w-44 flex-col items-center gap-1 text-center">
             <div className={`relative grid h-40 w-40 place-items-center rounded-3xl ${suolatut ? (suolainen ? 'bg-accent2/80' : 'bg-good/85') : 'bg-black/30'}`}>
-              <Ikoni n="coffee-mug" className={`h-28 w-28 ${suolatut ? 'text-muste' : 'text-[#f0d2ab]'}`} />
+              <Kuva n="muki" ikoni="coffee-mug" className="h-36" ikoniin={`h-28 w-28 ${suolatut ? 'text-muste' : 'text-[#f0d2ab]'}`} />
               {suolainen && <motion.span initial={{ rotate: 0, y: -20, opacity: 0 }} animate={{ rotate: 150, y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }} className="absolute -top-6 -right-4"><Ikoni n="salt-shaker" className="h-16 w-16 text-white" /></motion.span>}
             </div>
             <Kirjain>{KIRJAIMET[i]}</Kirjain>
@@ -139,7 +146,14 @@ function Kaapit({ aaveet }: { aaveet?: number[] }) {
     <div className="grid grid-cols-9 gap-3">
       {Array.from({ length: KAAPPEJA }, (_, i) => (
         <div key={i} className="flex flex-col items-center gap-1">
-          <div className="grid h-40 w-28 place-items-center rounded-lg border-4 border-[#5c3c26] bg-[#8f6240]">{aaveet?.includes(i) ? <Haamu className="h-20 w-20" /> : <span className="ml-auto h-4 w-4 rounded-full bg-[#ffd98a]" />}</div>
+          {omaKuva('kaappi') ? (
+            <div className="relative flex h-52 w-32 justify-end">
+              <Kuva n={aaveet?.includes(i) ? 'kaappi-auki' : 'kaappi'} ikoni="" className="h-full max-w-none" />
+              {aaveet?.includes(i) && <motion.div initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.3, duration: 0.4 }} className="absolute top-14 right-0"><Haamu className="h-24 w-24" /></motion.div>}
+            </div>
+          ) : (
+            <div className="grid h-40 w-28 place-items-center rounded-lg border-4 border-[#5c3c26] bg-[#8f6240]">{aaveet?.includes(i) ? <Haamu className="h-20 w-20" /> : <span className="ml-auto h-4 w-4 rounded-full bg-[#ffd98a]" />}</div>
+          )}
           <Kirjain>{i + 1}</Kirjain>
         </div>
       ))}
@@ -188,7 +202,7 @@ function Piilot({ etsityt, nimet }: { etsityt?: number[]; nimet?: (i: number) =>
         const taalla = nimet?.(i) ?? [];
         return (
           <div key={x.n} className={`relative flex min-h-[calc(var(--tvh,1vh)*17)] w-52 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-center ${!etsityt ? 'kortti' : loytyi ? 'bg-accent2/85 text-muste' : taalla.length ? 'bg-good text-muste' : 'bg-black/40'}`}>
-            <Ikoni n={x.e} className="h-16 w-16" />
+            <Kuva n={PIILOKUVAT[i]} ikoni={x.e} className="h-24 max-w-40" ikoniin="h-16 w-16" />
             <span className="text-lg leading-tight font-bold">{x.n}</span>
             {taalla.length > 0 && <span className="text-xl leading-tight font-extrabold">{taalla.join(', ')}</span>}
             {loytyi && <Ikoni n="flashlight" className="absolute top-2 right-2 h-9 w-9" />}
@@ -201,7 +215,7 @@ function Piilot({ etsityt, nimet }: { etsityt?: number[]; nimet?: (i: number) =>
 
 const Vene = ({ i, uponnut, nimet = [] }: { i: number; uponnut?: boolean; nimet?: string[] }) => (
   <div className="flex w-[26rem] flex-col items-center gap-2 text-center">
-    <motion.div animate={uponnut ? { y: 46, rotate: 14, opacity: 0.55 } : { y: [0, -6, 0] }} transition={uponnut ? { duration: 1.2, delay: 0.3 } : { duration: 2.4, repeat: Infinity }}><Ikoni n="canoe" className={`h-44 w-44 ${i ? 'text-[#58cbe0]' : 'text-[#ffb931]'}`} /></motion.div>
+    <motion.div animate={uponnut ? { y: 46, rotate: 14, opacity: 0.55 } : { y: [0, -6, 0] }} transition={uponnut ? { duration: 1.2, delay: 0.3 } : { duration: 2.4, repeat: Infinity }}><Kuva n={i ? 'vene-sininen' : 'vene-keltainen'} ikoni="canoe" className="w-[26rem]" ikoniin={`h-44 w-44 ${i ? 'text-[#58cbe0]' : 'text-[#ffb931]'}`} /></motion.div>
     <div className="h-2.5 w-full rounded-full bg-[#3f7f9b]" />
     <div className="font-display text-3xl font-extrabold">{i ? 'Sininen vene' : 'Keltainen vene'}</div>
     {nimet.length > 0 && <div className="text-2xl font-bold">{luettele(nimet)}</div>}
@@ -265,7 +279,7 @@ export function KoeStage({ v, leirit }: C) {
       {v.laji === 'silmat' && <Silmat kohdat={v.kohdat} />}
       {v.laji === 'purkki' && (
         <div className="flex items-center gap-12">
-          <Ikoni n="cookie" className="h-56 w-56 text-[#e7b25a]" />
+          <Kuva n="pipari" ikoni="cookie" className="h-64 w-64 drop-shadow-[0_12px_14px_rgba(0,0,0,.5)]" ikoniin="h-56 w-56 text-[#e7b25a]" />
           <div className="grid gap-3 text-2xl font-bold @3xl:text-3xl">
             {[['Kukaan ei ota', 'kaikki pääsevät pakoon', 'text-good'], ['Osa ottaa', 'ottajat etenevät, muut jäävät kiinni', 'text-accent'], ['Kaikki ottavat', 'kaikki jäävät kiinni', 'text-accent2']].map(([a, b, vari]) => <div key={a} className="rounded-2xl bg-black/40 px-6 py-3"><span className={vari}>{a}:</span> {b}</div>)}
           </div>
@@ -304,7 +318,7 @@ export function KoeTulos({ v, g, leirit }: C) {
             return (
               <div key={i} className="relative text-center">
                 {kuka >= 0 && <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: kuka ? -45 : -75, opacity: 1 }} transition={{ duration: 0.8 }} className="absolute inset-x-0 top-0 z-10 grid place-items-center"><Haamu className={kuka ? PIENI : 'h-28 w-28'} /></motion.div>}
-                <Ikoni n={kuka >= 0 ? 'open-chest' : 'locked-chest'} className="h-32 w-32 text-[#e7b25a]" />
+                <Arkku auki={kuka >= 0} />
                 <Kirjain>{KIRJAIMET[i]}</Kirjain>
               </div>
             );
@@ -312,7 +326,7 @@ export function KoeTulos({ v, g, leirit }: C) {
         </div>
       )}
       {k.laji === 'polku' && <Seina jarjestys={k.jono} />}
-      {k.laji === 'lepakot' && <div className="flex gap-10"><Vastaus kuva="bat" otsikko="Mökkiin jäi">{k.oikea.adults} lepakkoa</Vastaus><Vastaus kuva="mouse" otsikko="Ohi juoksi">{k.oikea.kids} hiirtä</Vastaus></div>}
+      {k.laji === 'lepakot' && <div className="flex gap-10"><Vastaus lahikuva={<Kuva n="lepakko" ikoni="bat" className="w-40" ikoniin="h-24 w-24" />} otsikko="Mökkiin jäi">{k.oikea.adults} lepakkoa</Vastaus><Vastaus lahikuva={<Kuva n="hiiri" ikoni="mouse" className="w-40" ikoniin="h-24 w-24" />} otsikko="Ohi juoksi">{k.oikea.kids} hiirtä</Vastaus></div>}
       {k.laji === 'mukit' && <Mukit suolatut={k.suolatut} nimet={(i) => Object.keys(vastaukset).filter((u) => vastaukset[u] === i).map(nimi)} suolaajat={(i) => (k.suolaajat[i] ?? []).map(nimi)} />}
       {k.laji === 'kaapit' && (
         <>
@@ -350,7 +364,7 @@ export function KoeTulos({ v, g, leirit }: C) {
       {k.laji === 'purkki' && (
         <>
           <Otsikko>{!k.ottajat.length ? 'Kukaan ei ottanut!' : k.ottajat.length === kokeessa.length ? 'Kaikki yrittivät ottaa!' : `${jaNimet(k.ottajat, leirit)} otti piparin!`}</Otsikko>
-          <div className="flex gap-10">{kokeessa.map((id) => <div key={id} className="grid place-items-center gap-2 text-2xl font-extrabold"><Ikoni n={k.ottajat.includes(id) ? 'cookie' : 'high-five'} className={`h-36 w-36 ${k.ottajat.includes(id) ? 'text-[#e7b25a]' : 'text-good'}`} /><span style={{ color: leirit[id].color }}>{leirit[id].name}</span></div>)}</div>
+          <div className="flex gap-10">{kokeessa.map((id) => <div key={id} className="grid place-items-center gap-2 text-2xl font-extrabold">{k.ottajat.includes(id) ? <Kuva n="pipari" ikoni="cookie" className="h-36 w-36" ikoniin="h-36 w-36 text-[#e7b25a]" /> : <Ikoni n="high-five" className="h-36 w-36 text-good" />}<span style={{ color: leirit[id].color }}>{leirit[id].name}</span></div>)}</div>
         </>
       )}
       {k.laji === 'vene' && <div className="flex gap-16 pb-6">{[0, 1].map((i) => <Vene key={i} i={i} uponnut={k.uponneet.includes(i)} nimet={Object.keys(vastaukset).filter((u) => vastaukset[u] === i).map(nimi)} />)}</div>}

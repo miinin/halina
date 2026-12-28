@@ -82,7 +82,7 @@ function Moni({ c }: { c: C }) {
 
 export function PorukkaTv({ c }: { c: C }) {
   const { v } = c;
-  if (v.kind === 'l-porukka-kysely') return <Tehtava kuva="smartphone" otsikko="Vastatkaa puhelimesta itsestänne">Vastauksista tehdään visa. Rehellisyys on hauskempaa kuin fiksuus.</Tehtava>;
+  if (v.kind === 'l-porukka-kysely') return <Tehtava kuva="smartphone" peli="porukka" otsikko="Vastatkaa puhelimesta itsestänne">Vastauksista tehdään visa. Rehellisyys on hauskempaa kuin fiksuus.</Tehtava>;
   return v.laji === 'mita' ? <Mita c={c} /> : v.laji === 'kuka' ? <Kuka c={c} /> : <Moni c={c} />;
 }
 

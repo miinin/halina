@@ -1,7 +1,8 @@
 import { omaKuva, type KuvaNimi } from './kuvat.tsx';
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { luettele, type GameState } from '@halina/engine';
+import { luettele, type GameState, type LeiriModeId } from '@halina/engine';
+import { PeliTunnus } from './pelikuvat.tsx';
 import { t } from '../i18n/fi.ts';
 import { Ikoni, type Leirit } from './osat.tsx';
 
@@ -61,9 +62,10 @@ export function Vastaus({ children, kuva, lahikuva, otsikko = t.oikeaVastaus, li
 }
 
 /** Iso kuva ja otsikko odotusruutuihin, joissa pelaajat tekevät jotain puhelimella. */
-export const Tehtava = ({ kuva, oma, otsikko, children }: { kuva: string; /** oma kuva siluetin tilalle */ oma?: KuvaNimi; otsikko: ReactNode; children?: ReactNode }) => (
+export const Tehtava = ({ kuva, oma, peli, otsikko, children }: { kuva: string; /** pelin oma logo siluetin tilalle */ peli?: LeiriModeId; /** oma kuva siluetin tilalle */ oma?: KuvaNimi; otsikko: ReactNode; children?: ReactNode }) => (
   <>
-    {oma && omaKuva(oma) ? <motion.img src={omaKuva(oma)} alt="" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }} className="h-44 w-auto drop-shadow-2xl @3xl:h-72" /> :
+    {oma && omaKuva(oma) ? <motion.img src={omaKuva(oma)} alt="" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }} className="h-44 w-auto drop-shadow-2xl @3xl:h-72" /> : peli ?
+    <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }}><PeliTunnus m={peli} className="h-40 w-40 drop-shadow-2xl @3xl:h-64 @3xl:w-64" /></motion.div> :
     <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5 }} className="kortti grid h-40 w-40 place-items-center !rounded-full @3xl:h-60 @3xl:w-60">
       <Ikoni n={kuva} className="h-24 w-24 @3xl:h-36 @3xl:w-36" />
     </motion.div>}

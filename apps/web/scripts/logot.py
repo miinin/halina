@@ -80,6 +80,45 @@ for f in sorted((J / 'pelit/taustat').glob('*.*')):
         kohde = J / f'apps/web/src/leiri/taustat/{nimi}.webp'; kohde.parent.mkdir(exist_ok=True)
         k.save(kohde, quality=74, method=6); print(f.name, '->', kohde.name, k.size, kohde.stat().st_size // 1024, 'kt')
 
+def varita(kuva, vari):
+    """Vaihtaa vihreän värin toiseksi. Varjot ja ääriviivat säilyvät."""
+    import numpy as np
+    a = np.asarray(kuva.convert('RGBA')).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    v = np.clip((g - np.maximum(r, b)) / np.maximum(g, 1) * 2.2, 0, 1); v[g - np.maximum(r, b) < 14] = 0
+    kirkkaus = np.clip(g / 178, 0, 1.15)[..., None]; v = v[..., None]
+    ulos = np.dstack([a[..., :3] * (1 - v) + np.clip(kirkkaus * np.array(vari), 0, 255) * v, a[..., 3]])
+    return Image.fromarray(ulos.round().astype('uint8'), 'RGBA')
+
+# hahmo pelissä: tiedoston nimen alku kansiossa pelit/kuvat
+VAKI = {'aino': 'aino', 'onni': 'onni', 'mikko': 'mikko', 'ritva': 'ritva', 'susanna': 'sanna'}
+def vaki(nimi):
+    """Esittelyn hahmo: kaikki ilmeet samaan kokoon ja kohtaan pään mukaan, vihreä paita harmaaksi ja erilliseksi maskiksi."""
+    import numpy as np
+    osat = []
+    for ilme in ('perus', 'ilo', 'huoli', 'juoni'):
+        f = J / f'pelit/kuvat/{VAKI[nimi]}-{ilme}.png'
+        if not f.exists(): return
+        a = np.asarray(Image.open(f).convert('RGBA')).astype(float); r, g, b, al = (a[..., k] for k in range(4))
+        nakyy = al > 60; rivit = np.where(nakyy.sum(1) > 12)[0]; ylos = rivit[0]
+        vihrea = nakyy & (g - np.maximum(r, b) > 40); kaulus = np.where(vihrea.sum(1) > 60)[0][0]
+        paa = kaulus - ylos  # päälaelta paidan kaulukseen
+        keski = np.median(np.where(nakyy[ylos:kaulus - paa // 5])[1])
+        rinta = nakyy[kaulus:int(ylos + paa * 1.72)]; sarakkeet = np.where(rinta.sum(0) > 12)[0]
+        puolikas = max(keski - sarakkeet[0], sarakkeet[-1] - keski) / paa
+        osat.append((ilme, a, ylos, paa, keski, puolikas))
+    puoli = max(o[5] for o in osat) + .02
+    for ilme, a, ylos, paa, keski, _ in osat:
+        laatikko = tuple(round(x) for x in (keski - puoli * paa, ylos - .03 * paa, keski + puoli * paa, ylos + 1.7 * paa))
+        k = Image.fromarray(a.astype('uint8'), 'RGBA').crop(laatikko).convert('RGBa').resize((round(400 * puoli * 2 / 1.73), 400), Image.LANCZOS).convert('RGBA')
+        x = np.asarray(k).astype(float); r, g, b = x[..., 0], x[..., 1], x[..., 2]
+        v = np.clip((g - np.maximum(r, b)) / np.maximum(g, 1) * 2.2, 0, 1); v[g - np.maximum(r, b) < 14] = 0
+        harmaa = np.clip(g / 178 * 235, 0, 255)[..., None].repeat(3, 2); m = v[..., None]
+        ulos = np.dstack([x[..., :3] * (1 - m) + harmaa * m, x[..., 3]])
+        for loppu, y in (('', ulos), ('-asu', np.dstack([np.full(x.shape[:2] + (3,), 255.), v * x[..., 3]]))):
+            kohde = J / f'apps/web/src/leiri/kuvat/{nimi}-{ilme}{loppu}.webp'
+            Image.fromarray(y.round().astype('uint8'), 'RGBA').save(kohde, quality=80, method=6)
+        print(nimi, ilme, k.size)
+
 def hahmot(tiedostot):
     """Vihreäasuinen hahmo kahdeksi kuvaksi: harmaa-asuinen hahmo ja asun muoto, jonka peli värjää tiimin värillä."""
     import numpy as np
@@ -100,13 +139,19 @@ kaikki = {f.stem: f for f in (J / 'pelit/kummitus').glob('*.*')}
 if 'hahmo1' in kaikki and 'hahmo2' in kaikki: hahmot({'hahmo': kaikki['hahmo1'], 'hahmo-pelkaa': kaikki['hahmo2']})
 
 # Hahmot ja esineet: pelit/kuvat/<nimi>.png, läpinäkyvä tausta. Roolit rajataan leveydeltään, jotta kasvot ovat saman kokoiset.
+for nimi in VAKI: vaki(nimi)
 for f in sorted((J / 'pelit/kuvat').glob('*.*')):
+    if f.stem.split('-')[0] in VAKI.values(): continue
     kohde = J / f'apps/web/src/leiri/kuvat/{f.stem}.webp'; kohde.parent.mkdir(exist_ok=True)
     if f.stem == 'voitto':
         kohde = J / 'apps/web/src/leiri/taustat/voitto.webp'; i = pienenna(kehys_pois(Image.open(f).convert('RGB'))); laatu = 74
     else:
         i = Image.open(f).convert('RGBA'); b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox(); laatu = 80
         i = i.crop(b).convert('RGBa'); i.thumbnail((480, 480), Image.LANCZOS); i = i.convert('RGBA')
+    if f.stem == 'vene':  # vihreä kylki värjätään: kokeessa on keltainen ja sininen vene
+        for nimi, vari in (('keltainen', (255, 185, 49)), ('sininen', (70, 160, 205))):
+            varita(i, vari).save(kohde.with_name(f'vene-{nimi}.webp'), quality=laatu, method=6)
+        kohde.unlink(missing_ok=True); continue
     i.save(kohde, quality=laatu, method=6); print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 
 # Pelikorttien pienet taustat: sama kohtaus kuin pelissä. Kaksoisagentilla ei ole taustaa, joten kortissa on yksi sen paikoista.
