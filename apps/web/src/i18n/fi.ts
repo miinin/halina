@@ -58,8 +58,35 @@ export const fi = {
     saanto: 'Muut noudattavat samaa sääntöä. Päättele se vastauksista.',
   } satisfies Record<ModeId, string>,
 
-  /** Pelit, jotka ovat saman pelin muunnelmia: valikossa samassa kehyksessä */
-  koodipelit: { nimi: 'Koodipelit', kuvaus: 'Sama idea sanoilla, kuvilla tai yhteispelinä.', kuvausTiimi: 'Sama peli sanoilla tai kuvilla.' },
+  /** Valikon julisteissa ja pelin omalla sivulla: mistä pelissä on kyse, yhdellä lyhyellä lauseella. */
+  iskulauseet: {
+    mittari: 'Arvaa, mihin kohtaan vihje osuu.',
+    eniten: 'Kuka teistä sopii väitteeseen?',
+    sutkaus: 'Hauskin vastaus voittaa.',
+    huijari: 'Yksi bluffaa tietämättä tehtävää.',
+    lahin: 'Lähin arvaus vie pisteet.',
+    kummitus: 'Vastaa oikein ja pakene mökistä!',
+    harakka: 'Mitä harakka teki tavaroille?',
+    tasovisa: 'Jokaiselle oman tason kysymys.',
+    suurennus: 'Tunnista kuva läheltä.',
+    kartta: 'Osoita paikka kartalta.',
+    vakooja: 'Yksi ei tiedä, missä ollaan.',
+    porukka: 'Kuinka hyvin tunnette toisenne?',
+    potypuhe: 'Huijaa muita keksityllä vastauksella.',
+    puhelin: 'Lause muuttuu piirros piirrokselta.',
+    peitesanat: 'Yhdellä vihjeellä monta sanaa.',
+    koodikuvat: 'Yhdellä vihjeellä monta kuvaa.',
+    koodipari: 'Kaksi karttaa ja yhteinen voitto.',
+    samavihje: 'Arvaa sana muiden vihjeistä.',
+    ihmissusi: 'Kuka kylässä on ihmissusi?',
+    pommi: 'Purkakaa pommi puhumalla.',
+    aalto: 'Löydättekö saman sanan?',
+    kolme: 'Samat sanat kolmella tavalla.',
+    saanto: 'Keksi sääntö, jota muut noudattavat.',
+  } satisfies Record<ModeId, string>,
+
+  /** Pelit, jotka ovat saman pelin muunnelmia: valikossa vierekkäin ja samalla nauhalla */
+  koodipelit: { nimi: 'Koodipelit' },
 
   /** Pelin valinnan luokat */
   kategoriat: {
@@ -74,17 +101,17 @@ export const fi = {
    * kuin plans.ts: PLAN_TEMPLATES) ja loppu näkyy lopputuloksissa.
    */
   kokoelmat: {
-    aarre: { nimi: 'Aarrejahti', merkki: 'open-treasure-chest', idea: 'Vanha kartta vie aarteen jäljille. Matkalla harakka varastaa varusteita ja lopussa odottaa kummitusmökki.', osat: ['Kartta kertoo suunnan', 'Harakka vie varusteet', 'Johtolangat suurennuslasin alla', 'Pako mökistä aarre kainalossa'], loppu: 'Aarre on löytynyt!' },
-    sauna: { nimi: 'Saunailta', merkki: 'thermometer-hot', idea: 'Lämmitetään löylyt, jutellaan lauteilla ja nauretaan vilvoitellessa. Rento ilta, jossa ei tarvitse tietää mitään.', osat: ['Löylyt lämpenevät', 'Lauteilla jutellaan', 'Vilvoitellaan ja vitsaillaan', 'Viimeinen löyly: kuka osuu lähimmäs?'], loppu: 'Löylyt on heitetty!' },
-    valehtelijat: { nimi: 'Valehtelijoiden yö', merkki: 'domino-mask', idea: 'Valheet kasvavat illan mittaan: ensin keksitään pieni pötypuhe ja lopussa valehtelee ihmissusi.', osat: ['Pieni valkoinen valhe', 'Huijari matkii muita', 'Vakooja hiipii joukkoon', 'Yö, jolloin ihmissusi herää'], loppu: 'Totuus paljastui aamulla!' },
-    yhdessa: { nimi: 'Samassa veneessä', merkki: 'fishing-boat', idea: 'Kukaan ei häviä toiselle. Opitaan ensin ajattelemaan samalla tavalla ja lopuksi puretaan yhdessä pommi.', osat: ['Opitaan toistemme ajatukset', 'Selitetään yhä vähemmällä', 'Ratkaistaan salainen sääntö', 'Puretaan pommi ajoissa'], loppu: 'Kaikki pääsivät rantaan yhdessä!' },
-    nauru: { nimi: 'Naurupaketti', merkki: 'clown', idea: 'Te keksitte kaiken itse: vastaukset, valheet ja piirrokset. Mitä hassumpi, sitä parempi.', osat: ['Kuka meistä?', 'Hauskin heitto', 'Uskottavin pötypuhe', 'Mitä lauseelle tapahtui?'], loppu: 'Vatsalihakset kiittävät!' },
-    tietaja: { nimi: 'Tietäjien ilta', merkki: 'owl', idea: 'Neljä tapaa olla viisas: tietää, nähdä, muistaa kartta ja arvioida.', osat: ['Mitä tiedät?', 'Mitä näet?', 'Missä se on?', 'Kuinka paljon?'], loppu: 'Viisain on löytynyt!' },
-    pikkuvaki: { nimi: 'Pikkuväen ilta', merkki: 'kid-slide', idea: 'Kuvia, muistamista ja pieni jännitys lopuksi. Kirjoittaa ei tarvitse ja aikuisten tehtävät ovat vaikeampia.', osat: ['Mitä harakka vei?', 'Mikä kuvassa on?', 'Kuka meistä?', 'Karkuun kummitusta!'], loppu: 'Hienosti pelattu, pikkuväki!' },
-    vartti: { nimi: 'Vartti ennen ruokaa', merkki: 'cooking-pot', idea: 'Kolme nopeaa peliä, kun ruoka on uunissa.', osat: ['Alkupala: tunnista kuva', 'Pääruoka: kuka meistä?', 'Jälkiruoka: osu lähimmäs'], loppu: 'Ruoka on valmis!' },
-    kahdestaan: { nimi: 'Kahden kesken', merkki: 'candle-light', idea: 'Neljä peliä, jotka toimivat jo kahdella pelaajalla. Lopuksi selitetään samat sanat kolmesti, yhä vähemmällä.', osat: ['Ajattelemmeko samoin?', 'Kaukomatka kartalla', 'Kumpi arvaa lähimmäs?', 'Yhteinen sanapakka'], loppu: 'Hyvin meni teiltä kahdelta!' },
-    ottelu: { nimi: 'Kymmenottelu', merkki: 'laurels-trophy', idea: 'Koko illan turnaus: kymmenen lajia ja jokainen vaatii eri taitoa. Tiimi pysyy samana alusta loppuun.', osat: ['Muisti', 'Ihmistuntemus', 'Tieto', 'Huumori', 'Arviointi', 'Vihjeet', 'Tarkka silmä', 'Pokerinaama', 'Suunnistus', 'Rohkeus'], loppu: 'Kymmenottelu on ratkennut!' },
-  } satisfies Record<KokoelmaId, { nimi: string; merkki: string; idea: string; osat: string[]; loppu: string }>,
+    aarre: { nimi: 'Aarrejahti', merkki: 'open-treasure-chest', iskulause: 'Aarteen jäljille kartan avulla.', idea: 'Vanha kartta vie aarteen jäljille. Matkalla harakka varastaa varusteita ja lopussa odottaa kummitusmökki.', osat: ['Kartta kertoo suunnan', 'Harakka vie varusteet', 'Johtolangat suurennuslasin alla', 'Pako mökistä aarre kainalossa'], loppu: 'Aarre on löytynyt!' },
+    sauna: { nimi: 'Saunailta', merkki: 'thermometer-hot', iskulause: 'Löylyä, juttua ja naurua.', idea: 'Lämmitetään löylyt, jutellaan lauteilla ja nauretaan vilvoitellessa. Rento ilta, jossa ei tarvitse tietää mitään.', osat: ['Löylyt lämpenevät', 'Lauteilla jutellaan', 'Vilvoitellaan ja vitsaillaan', 'Viimeinen löyly: kuka osuu lähimmäs?'], loppu: 'Löylyt on heitetty!' },
+    valehtelijat: { nimi: 'Valehtelijoiden yö', merkki: 'domino-mask', iskulause: 'Valheet kasvavat illan mittaan.', idea: 'Valheet kasvavat illan mittaan: ensin keksitään pieni pötypuhe ja lopussa valehtelee ihmissusi.', osat: ['Pieni valkoinen valhe', 'Huijari matkii muita', 'Vakooja hiipii joukkoon', 'Yö, jolloin ihmissusi herää'], loppu: 'Totuus paljastui aamulla!' },
+    yhdessa: { nimi: 'Samassa veneessä', merkki: 'fishing-boat', iskulause: 'Koko porukka samalla puolella.', idea: 'Kukaan ei häviä toiselle. Opitaan ensin ajattelemaan samalla tavalla ja lopuksi puretaan yhdessä pommi.', osat: ['Opitaan toistemme ajatukset', 'Selitetään yhä vähemmällä', 'Ratkaistaan salainen sääntö', 'Puretaan pommi ajoissa'], loppu: 'Kaikki pääsivät rantaan yhdessä!' },
+    nauru: { nimi: 'Naurupaketti', merkki: 'clown', iskulause: 'Te keksitte hauskuudet itse.', idea: 'Te keksitte kaiken itse: vastaukset, valheet ja piirrokset. Mitä hassumpi, sitä parempi.', osat: ['Kuka meistä?', 'Hauskin heitto', 'Uskottavin pötypuhe', 'Mitä lauseelle tapahtui?'], loppu: 'Vatsalihakset kiittävät!' },
+    tietaja: { nimi: 'Tietäjien ilta', merkki: 'owl', iskulause: 'Neljä tapaa olla viisas.', idea: 'Neljä tapaa olla viisas: tietää, nähdä, muistaa kartta ja arvioida.', osat: ['Mitä tiedät?', 'Mitä näet?', 'Missä se on?', 'Kuinka paljon?'], loppu: 'Viisain on löytynyt!' },
+    pikkuvaki: { nimi: 'Pikkuväen ilta', merkki: 'kid-slide', iskulause: 'Lapsille ilman kirjoittamista.', idea: 'Kuvia, muistamista ja pieni jännitys lopuksi. Kirjoittaa ei tarvitse ja aikuisten tehtävät ovat vaikeampia.', osat: ['Mitä harakka vei?', 'Mikä kuvassa on?', 'Kuka meistä?', 'Karkuun kummitusta!'], loppu: 'Hienosti pelattu, pikkuväki!' },
+    vartti: { nimi: 'Vartti ennen ruokaa', merkki: 'cooking-pot', iskulause: 'Kolme nopeaa peliä.', idea: 'Kolme nopeaa peliä, kun ruoka on uunissa.', osat: ['Alkupala: tunnista kuva', 'Pääruoka: kuka meistä?', 'Jälkiruoka: osu lähimmäs'], loppu: 'Ruoka on valmis!' },
+    kahdestaan: { nimi: 'Kahden kesken', merkki: 'candle-light', iskulause: 'Toimii jo kahdella pelaajalla.', idea: 'Neljä peliä, jotka toimivat jo kahdella pelaajalla. Lopuksi selitetään samat sanat kolmesti, yhä vähemmällä.', osat: ['Ajattelemmeko samoin?', 'Kaukomatka kartalla', 'Kumpi arvaa lähimmäs?', 'Yhteinen sanapakka'], loppu: 'Hyvin meni teiltä kahdelta!' },
+    ottelu: { nimi: 'Kymmenottelu', merkki: 'laurels-trophy', iskulause: 'Koko illan turnaus.', idea: 'Koko illan turnaus: kymmenen lajia ja jokainen vaatii eri taitoa. Tiimi pysyy samana alusta loppuun.', osat: ['Muisti', 'Ihmistuntemus', 'Tieto', 'Huumori', 'Arviointi', 'Vihjeet', 'Tarkka silmä', 'Pokerinaama', 'Suunnistus', 'Rohkeus'], loppu: 'Kymmenottelu on ratkennut!' },
+  } satisfies Record<KokoelmaId, { nimi: string; merkki: string; iskulause: string; idea: string; osat: string[]; loppu: string }>,
 
   /** Yhteispelien tuloksen nimi: luvun edellä */
   yhteistulos: {
@@ -241,6 +268,7 @@ export const fi = {
     tiimeina: 'Tiimeinä',
     yksin: 'Jokainen itse',
     tamaKokoelma: 'Tämä kokoelma',
+    takaisin: 'Takaisin',
     muokkaaKokoelmaa: 'Muokkaa pelejä',
     omaKokoelma: 'Tee oma kokoelma',
     osa: (i: number, n: number) => `Osa ${i + 1}/${n}`,

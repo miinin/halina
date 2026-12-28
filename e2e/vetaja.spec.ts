@@ -106,10 +106,11 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   // yksi peli ja sen kierrosmäärä
   await veera.getByRole('tab', { name: 'Joukkue vs. Joukkue' }).click({ timeout: 10_000 });
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
-  await expect(veera.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
+  // valittu peli aukeaa omalle sivulleen
+  await expect(veera.locator('[data-valittu=mittari]')).toBeVisible();
   await veera.getByRole('button', { name: 'Enemmän kierroksia' }).click({ timeout: 10_000 });
   await expect(veera.locator('output')).toHaveText('7');
-  await expect(host.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(host.locator('[data-valittu=mittari]')).toBeVisible();
 
   // leirit syntyvät itsestään: lapsi omaansa, aikuiset muihin
   await expect(veera.getByText('2 tiimiä valmiina')).toBeVisible();
@@ -143,7 +144,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   // kokoelma ja ääneen lukeminen vaihtuvat isolla näytöllä
   await veera.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
   await veera.getByRole('button', { name: /^Tietäjien ilta/ }).click({ timeout: 10_000 });
-  await expect(host.getByRole('button', { name: /^Tietäjien ilta/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(host.locator('[data-valittu=tietaja]')).toBeVisible();
   await veera.getByRole('button', { name: 'Asetukset' }).click();
   await veera.getByText('Lue kysymykset ja tehtävät ääneen').click({ timeout: 10_000 });
   await expect(veera.getByLabel(/^Lue kysymykset/)).not.toBeChecked();

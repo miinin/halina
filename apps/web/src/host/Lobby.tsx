@@ -229,16 +229,25 @@ export function Lobby({
     void QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#12222e', light: '#ffffff' } }).then(setQr);
   }, [url, joinPanel]);
 
+  // nappi näkyy vasta, kun peli on valittu; jos se ei voi vielä alkaa, pieni ilmoitus kertoo miksi
+  const aloitus = !plan.length ? undefined : { valmis: voiko, nappi: voiko ? (
+    <div className="rounded-2xl bg-ink2 shadow-[0_-12px_30px_rgba(0,0,0,.35)]"><Button className="w-full text-2xl" onClick={aloita}>{nappi}</Button></div>
+  ) : (
+    <p className="mx-auto w-fit rounded-full bg-[#0b141b] px-6 py-3 text-center text-lg font-bold text-white/90 shadow-[0_6px_24px_rgba(0,0,0,.55)]">{nappi}</p>
+  ) };
+
   return (
     <div className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.25} /></div>
-      <section className="flex flex-col gap-6">
+      <section className="flex flex-col gap-6 self-start">
         <div className="flex items-center gap-4">
           <Logo className="h-20 w-auto" />
           <span className="varjo font-display text-4xl font-extrabold">{t.appName}</span>
         </div>
+        {/* liittymisohje ja pelaajat samassa paneelissa */}
+        <div className="flex flex-col lasi">
         {joinPanel ?? (
-        <div className="flex flex-wrap items-center gap-6 lasi p-6">
+        <div className="flex flex-wrap items-center gap-6 border-b border-white/10 p-6">
           <div className="w-40 shrink-0 overflow-hidden rounded-2xl bg-white p-2" dangerouslySetInnerHTML={{ __html: qr }} aria-label={url} />
           <div className="min-w-0">
             <div className="text-lg text-white/70">
@@ -251,7 +260,7 @@ export function Lobby({
         </div>
         )}
 
-        <div className="flex-1 lasi p-6">
+        <div className="p-6">
           <h2 className="mb-4 text-2xl font-black">{t.host.players(n)}</h2>
           {leireja && leirit.length > 1 && (
             <div className="mb-3">
@@ -340,15 +349,16 @@ export function Lobby({
           </div>
           {ctrl.asetaVetaja && <p className="mt-2 text-white/75">{vetaja ? t.host.vetajaOn(vetaja.name) : t.host.vetajaEi}</p>}
         </div>
+        </div>
       </section>
 
-      <section className="flex flex-col gap-4 lasi p-6">
+      <section className="flex flex-col gap-4 self-start lasi p-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h2 className="font-display text-3xl font-extrabold">{t.host.plan}</h2>
           {mukana.length > 0 && <p className="text-white/80">{t.host.mukana} <b className="text-white">{mukana.join(', ')}</b></p>}
           <AsetusNappi onClick={() => setAsetukset(true)} className="ml-auto" />
         </div>
-        <Kokoelma valinta={valinta} aseta={setValinta} pelaajia={n} leirit={leireja ? leirit : undefined} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} />
+        <Kokoelma valinta={valinta} aseta={setValinta} pelaajia={n} leirit={leireja ? leirit : undefined} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
         {asetukset && (
           <AsetusIkkuna sulje={() => setAsetukset(false)}>
             <LaitteenAsetukset />
@@ -378,17 +388,6 @@ export function Lobby({
             )}
           </AsetusIkkuna>
         )}
-
-        {/* aloitusnappi pysyy näkyvissä, vaikka pelilista olisi pitkä */}
-        <div className="sticky bottom-4 z-10 mt-auto rounded-2xl bg-ink2 shadow-[0_-12px_30px_rgba(0,0,0,.35)]">
-          <Button
-            className="w-full text-2xl"
-            disabled={!voiko}
-            onClick={aloita}
-          >
-            {nappi}
-          </Button>
-        </div>
       </section>
     </div>
   );

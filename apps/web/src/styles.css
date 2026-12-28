@@ -20,10 +20,6 @@
   --color-good: #7fe0a8;
   --color-bad: #f0506a;
   /* pelikortin pikatiedot: jokaisella tiedolla on oma värinsä */
-  --color-tieto-pelaajat: #7ccbe0;
-  --color-tieto-kesto: #f5c25b;
-  --color-tieto-lukematta: #a3d98b;
-  --color-tieto-tyyli: #e7a5c3;
   /* vaihtoehdot: väri + muoto (värisokeille) */
   --color-opt0: #b5385a;
   --color-opt1: #2f6cae;

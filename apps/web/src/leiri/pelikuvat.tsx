@@ -1,7 +1,7 @@
 import type { LeiriModeId } from '@halina/engine';
 import { Ikoni } from './osat.tsx';
 import { TEEMAT } from './maisema.tsx';
-import { korttitausta } from './taustat.ts';
+import { taustakuva } from './taustat.ts';
 
 /**
  * Pelin tunnus: yksi siluetti murretulla pohjavärillä. Kaikissa on sama vaaleus ja kylläisyys ja vain sävy vaihtuu, joten
@@ -33,12 +33,12 @@ export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
     </span>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
-/** Kortin pohja pelin omalla sävyllä: ylhäältä vaalea, alhaalta tumma. Keskikohta on sen verran tumma, että tarran valkoinen reuna erottuu. */
-export const pohja = (savy: number, k = 1) => `linear-gradient(to bottom, oklch(0.64 ${0.078 * k} ${savy}), oklch(0.44 ${0.07 * k} ${savy}) 48%, oklch(0.24 ${0.045 * k} ${savy}))`;
+/** Tarrojen pohja valikossa: kaikilla sama lämmin liukuväri, joten väri tulee vain kuvista ja valikko pysyy rauhallisena. */
+export const LAMMIN = 'linear-gradient(to bottom, #7d6e5c, #53483c 48%, #2a251f)';
 /** Valikon luokan tarrakuva (scripts/luokkakuvat.py). Kahdella luokalla se on jonkin kokoelman logo. Selaindemossa kuvaa ei ole. */
 export const luokkakuva = (luokka: string): string | undefined => LOGOT[({ yhteistyo: 'kokoelma-yhdessa', kokoelma: 'kokoelma-aarre' } as Record<string, string>)[luokka] ?? `luokka-${luokka}`] || undefined;
 /** Pelin logo kortin laidassa. Täyttää kehyksensä. */
-export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: pohja(SAVY[m]) }}><PeliKuva m={m} /></span>;
+export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: LAMMIN }}><PeliKuva m={m} /></span>;
 
 /** Koosteen paikat prosentteina: [vasen, ylä, koko, kallistus] */
 const KOOSTE: Record<number, [number, number, number, number][]> = {
@@ -49,11 +49,11 @@ const KOOSTE: Record<number, [number, number, number, number][]> = {
   5: [[0, 0, 46, -6], [54, 0, 46, 6], [0, 54, 46, 6], [54, 54, 46, -6], [25, 25, 50, 0]],
 };
 /** Kokoelman kuva: oma logo (logot/kokoelma-<tunnus>.webp) tai kooste kokoelman pelien logoista. Täyttää kehyksensä. */
-export const KokoelmaKuva = ({ id, pelit }: { id?: string; pelit: readonly LeiriModeId[] }) => {
+export const KokoelmaKuva = ({ id, pelit, pohjaton = false }: { id?: string; pelit: readonly LeiriModeId[]; pohjaton?: boolean }) => {
   const oma = id && LOGOT[`kokoelma-${id}`];
   const m = [...new Set(pelit)].slice(0, 5);
   return (
-    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={{ background: pohja(SAVY[m[0]] ?? 225, 0.75) }}>
+    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={pohjaton ? undefined : { background: LAMMIN }}>
       {oma ? <img src={oma} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" /> : (
         <span className="relative block aspect-square w-full max-w-36">
           {m.map((x, i) => {
@@ -66,16 +66,9 @@ export const KokoelmaKuva = ({ id, pelit }: { id?: string; pelit: readonly Leiri
   );
 };
 
-/** Pelikortin tekstiosan tausta: pelin oma kohtaus tummennettuna. Ei liiku. Vanhempi tarvitsee luokat `relative isolate overflow-hidden`. */
-export const PeliTausta = ({ m, himmea = false }: { /** 'mansikkaniemi' = neutraali tausta (kokoelmat) */ m: LeiriModeId | 'mansikkaniemi'; himmea?: boolean }) => {
-  const src = korttitausta(m);
-  return src ? (
-    <span aria-hidden className={`absolute inset-0 -z-10 ${himmea ? 'opacity-35 grayscale' : ''}`}>
-      <img src={src} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full w-full object-cover" />
-      <span className="absolute inset-0 bg-linear-to-r from-[#0c161e]/82 to-[#0c161e]/52" />
-    </span>
-  ) : null;
-};
+const MOKKI = Object.values(import.meta.glob<string>('./kummitusmokki/tausta.webp', { eager: true, query: '?url', import: 'default' }))[0];
+/** Pelin oman sivun kansikuva (16:9). Jos pelillä ei ole omaa kohtausta, näkyy Mansikkaniemen maisema. */
+export const kansikuva = (m?: LeiriModeId): string | undefined => (m === 'kummitus' ? MOKKI : m && taustakuva(m)) || taustakuva('mansikkaniemi');
 
 /** Pelin tunnus pelin alussa ja esittelyssä: tarra sellaisenaan tai siluetti teeman värisessä ympyrässä. */
 export const PeliTunnus = ({ m, className = '' }: { m: LeiriModeId; className?: string }) =>
