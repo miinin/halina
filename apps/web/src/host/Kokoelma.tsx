@@ -238,7 +238,7 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat }: { paikat?: Paik
     <div className="flex flex-col gap-5">
       <ul aria-label={t.host.kokoelmalla} className="grid grid-flow-dense grid-cols-1 gap-2 @3xl:grid-cols-2">
         {[...rivit.filter((r) => !r.himmea), ...rivit.filter((r) => r.himmea)].map(({ x, on, himmea, tiedot: rivi }) => (
-          <Kortti key={x.id} id={x.id} nimi={t.kokoelmat[x.id].nimi} kuvaus={t.kokoelmat[x.id].idea} merkki={<KokoelmaKuva id={x.id} pelit={x.plan.map((p) => p.mode)} />} valittu={on} himmea={himmea} tiedot={rivi} onValitse={() => muuta(kopio(x.plan), x.tapa)}>
+          <Kortti key={x.id} id={x.id} nimi={t.kokoelmat[x.id].nimi} kuvaus={t.kokoelmat[x.id].idea} merkki={<KokoelmaKuva id={x.id} pelit={x.plan.map((p) => p.mode)} />} tausta={<PeliTausta m="mansikkaniemi" himmea={himmea} />} valittu={on} himmea={himmea} tiedot={rivi} onValitse={() => muuta(kopio(x.plan), x.tapa)}>
             {on && asetukset}
           </Kortti>
         ))}
@@ -246,7 +246,7 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat }: { paikat?: Paik
           const on = omaValittu === x;
           const tapa = x.tapa ?? 'tiimi';
           return (
-            <Kortti key={`oma-${x.nimi}`} id={`oma-${x.nimi}`} nimi={x.nimi} kuvaus={x.plan.map((p) => t.modes[p.mode].name).join(', ')} merkki={<KokoelmaKuva pelit={x.plan.map((p) => p.mode)} />} valittu={on} {...tiedot(on ? plan : x.plan, on ? valinta.tapa : tapa)} onValitse={() => muuta(kopio(x.plan), tapa)}>
+            <Kortti key={`oma-${x.nimi}`} id={`oma-${x.nimi}`} nimi={x.nimi} kuvaus={x.plan.map((p) => t.modes[p.mode].name).join(', ')} merkki={<KokoelmaKuva pelit={x.plan.map((p) => p.mode)} />} tausta={<PeliTausta m="mansikkaniemi" />} valittu={on} {...tiedot(on ? plan : x.plan, on ? valinta.tapa : tapa)} onValitse={() => muuta(kopio(x.plan), tapa)}>
               {on && <>{asetukset}<button type="button" onClick={() => setOmat(poistaKokoelma(x.nimi))} className="self-start text-sm font-bold underline underline-offset-4">{t.host.remove} {x.nimi}</button></>}
             </Kortti>
           );

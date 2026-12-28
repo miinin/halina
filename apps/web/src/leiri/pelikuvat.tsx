@@ -67,7 +67,7 @@ export const KokoelmaKuva = ({ id, pelit }: { id?: string; pelit: readonly Leiri
 };
 
 /** Pelikortin tekstiosan tausta: pelin oma kohtaus tummennettuna. Ei liiku. Vanhempi tarvitsee luokat `relative isolate overflow-hidden`. */
-export const PeliTausta = ({ m, himmea = false }: { m: LeiriModeId; himmea?: boolean }) => {
+export const PeliTausta = ({ m, himmea = false }: { /** 'mansikkaniemi' = neutraali tausta (kokoelmat) */ m: LeiriModeId | 'mansikkaniemi'; himmea?: boolean }) => {
   const src = korttitausta(m);
   return src ? (
     <span aria-hidden className={`absolute inset-0 -z-10 ${himmea ? 'opacity-35 grayscale' : ''}`}>

@@ -94,14 +94,17 @@ def aamu(i):
     a = np.clip(a * savy, 0, 1); harmaa = a.mean(2, keepdims=True)
     return Image.fromarray((np.clip(harmaa + (a - harmaa) * 1.25, 0, 1) * 255).round().astype('uint8'))
 
-# Pelien taustat: pelit/taustat/<pelin tunnus>.png tai .jpeg (aula = valikko ja lopputulokset)
-for f in sorted((J / 'pelit/taustat').glob('*.*')):
-    if f.stem not in (*pelit, 'aula'):
+# Pelien taustat: pelit/taustat/<pelin tunnus>.png tai .jpeg. mansikkaniemi = neutraali tausta: valikko, aula ja kokoelmien kortit
+# (aula on sen vanha nimi: uudempi mansikkaniemi voittaa, koska se käsitellään viimeisenä)
+for f in sorted((J / 'pelit/taustat').glob('*.*'), key=lambda f: (f.stem == 'mansikkaniemi', f.stem)):
+    if f.stem not in (*pelit, 'aula', 'mansikkaniemi'):
         print('TUNTEMATON', f.name); continue
-    if valmis(J / f'apps/web/src/leiri/taustat/{f.stem}.webp', f): continue
+    if f.stem == 'aula' and any((J / 'pelit/taustat').glob('mansikkaniemi.*')): continue
+    nimi0 = 'mansikkaniemi' if f.stem == 'aula' else f.stem
+    if valmis(J / f'apps/web/src/leiri/taustat/{nimi0}.webp', f): continue
     i = pienenna(kehys_pois(Image.open(f).convert('RGB')))
     if f.stem == 'porukka': i = ilman_luumua(i)
-    for nimi, k in [(f.stem, i)] + ([('ihmissusi-paiva', aamu(i))] if f.stem == 'ihmissusi' else []):
+    for nimi, k in [(nimi0, i)] + ([('ihmissusi-paiva', aamu(i))] if f.stem == 'ihmissusi' else []):
         kohde = J / f'apps/web/src/leiri/taustat/{nimi}.webp'; kohde.parent.mkdir(exist_ok=True)
         k.save(kohde, quality=74, method=6); print(f.name, '->', kohde.name, k.size, kohde.stat().st_size // 1024, 'kt')
 
@@ -183,7 +186,7 @@ for f in sorted((J / 'pelit/kuvat').glob('*.*')):
 
 # Pelikorttien pienet taustat: sama kohtaus kuin pelissä. Kaksoisagentilla ei ole taustaa, joten kortissa on yksi sen paikoista.
 pienet = J / 'apps/web/src/leiri/taustat/pieni'; pienet.mkdir(parents=True, exist_ok=True)
-for m in pelit:
+for m in (*pelit, 'mansikkaniemi'):
     lahde = {'vakooja': J / 'apps/web/src/assets/paikat/rautatieasema.webp', 'kummitus': J / 'apps/web/src/leiri/kummitusmokki/tausta.webp'}.get(m, J / f'apps/web/src/leiri/taustat/{m}.webp')
     if not lahde.exists() or valmis(pienet / f'{m}.webp', lahde): continue
     i = Image.open(lahde).convert('RGB')
