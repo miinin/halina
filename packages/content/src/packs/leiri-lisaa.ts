@@ -253,7 +253,7 @@ Maapallo|S|Kauanko Maalta kestää kiertää Aurinko?|Vuoden;Päivän;Viikon;Kuu
 Valtameret|S|Minkä makuista merivesi on?|Suolaista;Makeaa;Hapanta;Kitkerää||V|Mikä on maailman suurin valtameri?|Tyynimeri;Atlantti;Intian valtameri;Pohjoinen jäämeri
 Joet|S|Mikä joki virtaa Helsingin läpi?|Vantaanjoki;Aurajoki;Kemijoki;Vuoksi||V|Mikä joki virtaa Lontoon halki?|Thames;Seine;Tonava;Rein
 Ranska|S|Miten ranskalaiset tervehtivät?|Bonjour;Hola;Hello;Ciao||V|Mikä joki virtaa Pariisin halki?|Seine;Loire;Rein;Rhône
-Lontoo|S|Kuka asuu Buckinghamin palatsissa?|Britannian kuningas;Ruotsin kuningas;Paavi;Norjan kuningas||V|Mikä on Lontoon kuuluisan kellotornin suuren kellon nimi?|Big Ben;Tower Bell;London Eye;Westminster
+Lontoo|S|Kenen palatsi on Lontoon Buckinghamin palatsi?|Britannian kuninkaan;Ruotsin kuninkaan;Paavin;Norjan kuninkaan||V|Mikä on Lontoon kuuluisan kellotornin suuren kellon nimi?|Big Ben;Tower Bell;London Eye;Westminster
 Espanja|S|Mitä tarkoittaa espanjan hola?|Hei;Kiitos;Hyvää yötä;Anteeksi||V|Mikä tanssi on kotoisin Espanjasta?|Flamenco;Tango;Samba;Polkka
 Kreikka|S|Missä maassa olympialaiset järjestettiin jo muinoin?|Kreikassa;Italiassa;Egyptissä;Turkissa||V|Mikä on Ateenan kuuluisa kukkulalle rakennettu temppelialue?|Akropolis;Olympos;Delfoi;Knossos
 Norja|S|Minkä maan lipussa on punainen pohja ja valkoreunainen sininen risti?|Norjan;Ruotsin;Tanskan;Islannin||V|Mikä laivareitti kulkee Norjan rannikkoa vuonojen ohi?|Hurtigruten;Viking Line;Silja Line;Tallink

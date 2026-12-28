@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { kokoelmaOf, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type PlanItem, type TeamRow, type Yhteistulos } from '@halina/engine';
+import { luettele, kokoelmaOf, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type PlanItem, type TeamRow, type Yhteistulos } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
@@ -115,12 +115,33 @@ function Tavarat({ items, varas = false }: { items: (Kuva | null)[]; varas?: boo
   );
 }
 
+/** Kaikille sama kysymys: iso teksti koko leveydeltä, koska vierellä ei ole toista. */
+function YhteinenKysymys({ q, correct, tiivis = false }: { tiivis?: boolean; q: LevelQuestion; correct?: number }) {
+  return (
+    <div className={`flex w-full max-w-[86rem] flex-col items-center ${tiivis ? 'gap-3 @3xl:gap-5' : 'gap-5 @3xl:gap-9'}`}>
+      <h2 className={`varjo text-center leading-tight font-extrabold text-balance ${tiivis ? 'text-2xl @3xl:text-5xl' : 'text-3xl @3xl:text-6xl'}`}>{q.prompt}</h2>
+      <div className="grid w-full grid-cols-2 gap-3 @3xl:gap-4">
+        {q.options.map((o, i) => (
+          <div key={i} data-testid={correct === i ? 'oikea-vastaus' : undefined}
+            className={`flex items-center justify-center gap-3 rounded-2xl px-4 text-center leading-tight font-extrabold text-balance ${tiivis ? 'min-h-12 py-1.5 text-lg @3xl:min-h-20 @3xl:text-3xl' : 'min-h-20 py-3 text-xl @3xl:min-h-28 @3xl:text-4xl'} ${
+              correct === undefined ? 'kortti' : correct === i ? 'bg-good text-muste outline-[5px] outline-white' : 'bg-black/45 text-white/70'
+            }`}
+          >
+            {q.pics && <Ikoni n={q.pics[i]} className={tiivis ? 'h-9 w-9 shrink-0 @3xl:h-12 @3xl:w-12' : 'h-12 w-12 shrink-0 @3xl:h-20 @3xl:w-20'} />}
+            {correct === i && <Rasti className="h-7 w-7 shrink-0 @3xl:h-10 @3xl:w-10" />}
+            <span className="min-w-0">{o}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Tasopaneeli({ otsikko, color, q, correct, tiivis = false }: { tiivis?: boolean; otsikko: string; color: string; q: LevelQuestion; correct?: number }) {
   return (
     <section className="lasi flex flex-col gap-3 overflow-hidden p-4 @3xl:p-5" style={{ boxShadow: `inset 0 6px 0 ${color}` }}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
         <span className="text-lg font-extrabold @3xl:text-2xl" style={{ color }}>{otsikko}</span>
-        <span className="text-sm text-white/75 @3xl:text-lg">Nyt loistavat <b className="text-white">{q.star}</b></span>
       </div>
       <h2 className={`leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`}>{q.prompt}</h2>
       <div className={`mt-auto grid gap-2 ${tiivis || q.pics ? 'grid-cols-2' : ''}`}>
@@ -305,8 +326,10 @@ function Nakyma(c: C) {
     case 'l-visa-question':
     case 'l-visa-reveal': {
       const ok = v.correct as { kids: number; adults: number } | undefined;
-      const aikuiset = g.teams.filter((x) => x.level === 'adults');
-      const lapset = g.teams.filter((x) => x.level === 'kids');
+      // sekatiimissä on molempia: silloin tiimin nimi ei kerro, kenen kysymys on
+      const tiimit = (lapsi: boolean) => g.teams.filter((x) => Object.values(g.players).some((p) => p.team === x.id && onLapsi(p, g.teams) === lapsi));
+      const [lapset, aikuiset] = [tiimit(true), tiimit(false)];
+      const nimilla = !g.yksin && !lapset.some((x) => aikuiset.includes(x));
       // lapsen kysymys näkyy vain, jos joku pelaa lapsena; lapsi voi olla myös aikuisten leirissä
       const lapsia = Object.values(g.players).some((p) => onLapsi(p, g.teams));
       const aikuisia = Object.values(g.players).some((p) => !onLapsi(p, g.teams));
@@ -317,10 +340,10 @@ function Nakyma(c: C) {
             {napattu.length > 0 && <Haamu className="h-12 w-12" />}
             {napattu.length > 0 ? `Kummitus nappasi: ${jaNimet(napattu, leirit)}` : v.kummitus && v.oikein?.length ? `Oikein: ${jaNimet(v.oikein, leirit)}` : v.topic}
           </div>
-          <div className={`grid w-full max-w-[100rem] gap-4 ${lapsia && aikuisia ? '@3xl:grid-cols-2' : ''}`}>
-            {lapsia && <Tasopaneeli tiivis={v.kummitus} otsikko={(!g.yksin && lapset.map((x) => x.name).join(' ja ')) || 'Lapset'} color={(!g.yksin && lapset[0]?.color) || '#ffb931'} q={v.kids} correct={ok?.kids} />}
-            {aikuisia && <Tasopaneeli tiivis={v.kummitus} otsikko={(!g.yksin && aikuiset.map((x) => x.name).join(' ja ')) || 'Aikuiset'} color={(!g.yksin && aikuiset[0]?.color) || '#58cbe0'} q={v.adults} correct={ok?.adults} />}
-          </div>
+          {!(lapsia && aikuisia) ? <YhteinenKysymys tiivis={v.kummitus} q={lapsia ? v.kids : v.adults} correct={lapsia ? ok?.kids : ok?.adults} /> : <div className="grid w-full max-w-[100rem] gap-4 @3xl:grid-cols-2">
+            <Tasopaneeli tiivis={v.kummitus} otsikko={nimilla ? luettele(lapset.map((x) => x.name)) : 'Lapset'} color={(nimilla && lapset[0]?.color) || '#ffb931'} q={v.kids} correct={ok?.kids} />
+            <Tasopaneeli tiivis={v.kummitus} otsikko={nimilla ? luettele(aikuiset.map((x) => x.name)) : 'Aikuiset'} color={(nimilla && aikuiset[0]?.color) || '#58cbe0'} q={v.adults} correct={ok?.adults} />
+          </div>}
         </>
       );
     }
@@ -564,7 +587,7 @@ function Nakyma(c: C) {
         >
           <Kuvakortti kuva={v.esine.e} koko="h-20 w-20 @3xl:h-28 @3xl:w-28" className="!p-5" />
           <Otsikko pieni={reveal}>{v.esine.n}</Otsikko>
-          <Ohje>{reveal ? (v.osuma.length ? <><Kohtamerkki /> Kaikkien keskikohta. Lähimpänä: <b>{(v.osuma as string[]).map((u) => g.players[u]?.name).join(' ja ')}</b></> : 'Merkkejä ei tullut.') : 'Laittakaa tavara mittariin salaa. Mitä lähempänä muita, sitä enemmän pisteitä.'}</Ohje>
+          <Ohje>{reveal ? (v.osuma.length ? <><Kohtamerkki /> Kaikkien keskikohta. Lähimpänä: <b>{luettele((v.osuma as string[]).map((u) => g.players[u]?.name))}</b></> : 'Merkkejä ei tullut.') : 'Laittakaa tavara mittariin salaa. Mitä lähempänä muita, sitä enemmän pisteitä.'}</Ohje>
         </Mittaritila>
       );
     }
@@ -671,7 +694,7 @@ export function LeiriTilanne({ rows, next, loppu = false, muistot }: { rows: Tea
   return (
     <div className="relative flex flex-1 flex-col justify-between gap-4 pt-2">
       {loppu && <Ilotulitus varit={rows.filter((r) => r.rank === 1).map((r) => r.color).concat('#fff1c4')} koko={1.6} />}
-      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? `${rows.filter((r) => r.rank === 1).map((r) => r.name).join(' ja ')} voittavat!` : 'Tiimien tilanne'}</h1>
+      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? `${luettele(rows.filter((r) => r.rank === 1).map((r) => r.name))} voittavat!` : 'Tiimien tilanne'}</h1>
       <div className={`mx-auto grid w-full flex-1 items-end ${monta ? 'max-w-7xl gap-3' : 'max-w-5xl gap-6'}`} style={{ gridTemplateColumns: `repeat(${Math.max(1, rows.length)}, minmax(0, 1fr))` }}>
         {[...rows].sort((a, b) => a.id.localeCompare(b.id)).map((r, i) => (
           <div key={r.id} className="flex min-w-0 flex-col items-center">

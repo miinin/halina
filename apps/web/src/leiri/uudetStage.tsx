@@ -197,7 +197,8 @@ export function VakoojaOtsikko({ c }: { c: C }) {
 const Nimilaatta = ({ rooli, nimi, paa = false }: { rooli: string; nimi: string; paa?: boolean }) => (
   <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }} className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl px-[2cqw] py-[1.2cqh] text-center ${paa ? 'bg-accent text-muste' : 'bg-paperi text-muste'}`}>
     <span className="text-[3.6cqh] leading-none font-bold tracking-wide uppercase opacity-75">{rooli}</span>
-    <span className={`mt-[0.8cqh] max-w-full truncate font-extrabold ${nimi.length > 12 ? 'text-[8cqh]' : 'text-[11cqh]'} leading-[1.1]`}>{nimi}</span>
+    {/* pitkä nimi pienenee, jotta se näkyy aina kokonaan */}
+    <span className="mt-[0.8cqh] max-w-full truncate leading-[1.15] font-extrabold" style={{ fontSize: `min(11cqh, ${(50 / Math.max(1, nimi.length)).toFixed(2)}cqw)` }}>{nimi}</span>
   </motion.div>
 );
 

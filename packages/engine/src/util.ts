@@ -66,3 +66,6 @@ export function bump(rec: Record<Uid, number>, uid: Uid, d = 1) {
 }
 
 export const OPTION_SHAPES = ['triangle', 'diamond', 'circle', 'square'] as const;
+
+/** Luettelo suomeksi: a, b ja c. */
+export const luettele = (x: (string | undefined)[]): string => (x.length < 2 ? (x[0] ?? '') : `${x.slice(0, -1).join(', ')} ja ${x.at(-1)}`);

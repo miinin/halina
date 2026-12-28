@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { POMMI_VARIT, type YhteinenLaji } from '@halina/engine';
+import { luettele, POMMI_VARIT, type YhteinenLaji } from '@halina/engine';
 import { Kello } from './uudetStage.tsx';
 import { Ohje, Otsikko, Rasti, Tehtava, type C } from './palikat.tsx';
 import { Ikoni } from './osat.tsx';
@@ -40,7 +40,7 @@ function Laitteet({ c }: { c: C }) {
           <div key={r.purkaja} className={`flex items-center gap-4 rounded-2xl px-4 py-2.5 transition-colors ${lahetti ? 'bg-good text-muste' : 'lasi'}`}>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-xl leading-tight font-extrabold @3xl:text-3xl">{c.g.players[r.purkaja]?.name} purkaa</span>
-              <span className="block text-base leading-tight font-semibold @3xl:text-xl">{r.jasenet.filter((u) => u !== r.purkaja).map((u) => c.g.players[u]?.name).join(' ja ')} {r.jasenet.length > 2 ? 'neuvovat' : 'neuvoo'}</span>
+              <span className="block text-base leading-tight font-semibold @3xl:text-xl">{luettele(r.jasenet.filter((u) => u !== r.purkaja).map((u) => c.g.players[u]?.name))} {r.jasenet.length > 2 ? 'neuvovat' : 'neuvoo'}</span>
             </span>
             {lahetti ? <Rasti className="h-9 w-9 @3xl:h-12 @3xl:w-12" /> : <Ikoni n="unlit-bomb" className="h-10 w-10 text-accent @3xl:h-14 @3xl:w-14" />}
           </div>

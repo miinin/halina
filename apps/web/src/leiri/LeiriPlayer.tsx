@@ -192,7 +192,6 @@ function Vaihe(c: LeiriCtx) {
       const q = lapsi ? v.kids : v.adults;
       return (
         <>
-          <p className="text-center text-sm text-white/70">Nyt loistavat <b className="text-accent">{q.star}</b></p>
           <Kehote>{q.prompt}</Kehote>
           {lapsi && <Kuuntele text={`Lapset: ${lapsenKysymys(q)}`} />}
           <Kuvanapit c={c} options={q.options} pics={q.pics} cols={q.pics ? 2 : 1} />

@@ -1,6 +1,6 @@
 import { teko } from '../../muistot.ts';
 import type { Apu, GameMode, RoundContext, SanaItem, Team, Uid } from '../../types.ts';
-import { isInt, normalizeText } from '../../util.ts';
+import { luettele, isInt, normalizeText } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
 import {
   arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, laitteet, lapsena, mukana, muotoile, osallistujat, samaSana, TAYSI, vaihe,
@@ -86,7 +86,7 @@ export const peitesanat: GameMode<PeiteState> = {
   nextPhase(s, ctx) {
     const puoli = (p: PuoliId): Puoli => {
       const teams = ctx.teams.filter((t) => s.puolet[p].includes(t.id));
-      return { nimi: teams.map((t) => t.name).join(' ja '), color: teams[0]?.color ?? '#fff', teams: teams.map((t) => t.id) };
+      return { nimi: luettele(teams.map((t) => t.name)), color: teams[0]?.color ?? '#fff', teams: teams.map((t) => t.id) };
     };
     const base = (auki = false) => ({
       index: s.i, total: s.n, puolet: { a: puoli('a'), b: puoli('b') }, vuoro: s.vuoro, antaja: s.antaja, viime: s.viime,

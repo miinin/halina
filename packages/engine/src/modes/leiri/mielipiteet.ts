@@ -1,6 +1,6 @@
 import { teko } from '../../muistot.ts';
 import type { EnitenItem, GameMode, Kuva, MittariItem, RoundContext, RoundInit, Uid } from '../../types.ts';
-import { isInt } from '../../util.ts';
+import { luettele, isInt } from '../../util.ts';
 import { laskeAanet, siisti } from './luovat.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, laitteet, mukana, muotoile, osallistujat, pisteet, PUOLIKAS, sijainen, tehtavanTulos, tulosrivit, vaihe, vuorossa, type LeiriTulos } from './yhteiset.ts';
 
@@ -64,7 +64,7 @@ export const eniten: GameMode<EnitenState> = {
         const oma = s.ketka.filter((h) => h.team === t.id && s.valitut.includes(h.id));
         if (oma.length) {
           teamDeltas[t.id] += PUOLIKAS;
-          notes[t.id] = `${oma.map((h) => h.name).join(' ja ')} sai kunnian`;
+          notes[t.id] = `${luettele(oma.map((h) => h.name))} sai kunnian`;
         }
       }
       s.tulos = tehtavanTulos(ctx, 'eniten', s, teamDeltas, notes);

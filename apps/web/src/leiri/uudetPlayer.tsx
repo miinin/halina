@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { onLapsi } from '@halina/engine';
+import { luettele, onLapsi } from '@halina/engine';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nappi, Nousu } from './osat.tsx';
 import { Piirros, Piirtoalusta } from './piirto.tsx';
@@ -263,7 +263,7 @@ function Roolikortti({ c, tiivis = false }: { c: LeiriCtx; tiivis?: boolean }) {
     <Piilokortti nimi="oma rooli" tiivis={tiivis}>
       <Ikoni n={r.kuva} className={tiivis ? 'h-12 w-12' : 'h-24 w-24 matala:h-16 matala:w-16'} />
       <span className="text-2xl font-extrabold">{r.nimi}</span>
-      <span className="leading-snug">{r.ohje}{kaverit.length > 0 && ` ${rooli === 'kaksonen' ? 'Kaksosesi' : 'Toinen ihmissusi'}: ${kaverit.map((u) => c.players[u]?.name).join(' ja ')}.`}</span>
+      <span className="leading-snug">{r.ohje}{kaverit.length > 0 && ` ${rooli === 'kaksonen' ? 'Kaksosesi' : 'Toinen ihmissusi'}: ${luettele(kaverit.map((u) => c.players[u]?.name))}.`}</span>
     </Piilokortti>
   );
 }

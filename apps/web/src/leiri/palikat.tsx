@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import type { GameState } from '@halina/engine';
+import { luettele, type GameState } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Ikoni, type Leirit } from './osat.tsx';
 
@@ -15,7 +15,7 @@ export interface C {
   syotteet?: Record<string, { value: unknown }>;
 }
 export const luku = (n: number) => n.toLocaleString('fi-FI');
-export const jaNimet = (ids: string[], l: Leirit) => ids.map((x) => l[x].name).join(' ja ');
+export const jaNimet = (ids: string[], l: Leirit) => luettele(ids.map((x) => l[x].name));
 
 // ---------- rakennuspalikat ----------
 

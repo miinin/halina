@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { POMMI_VARIT, type Moduuli, type Pala, type Sivu } from '@halina/engine';
+import { luettele, POMMI_VARIT, type Moduuli, type Pala, type Sivu } from '@halina/engine';
 import { speak } from '../lib/speech.ts';
 import { Ikoni, Nappi } from './osat.tsx';
 import { Iso, Kehote, Kuuntele, Merkki, type LeiriCtx } from './puhelinosat.tsx';
@@ -215,7 +215,7 @@ export function Pommi({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
 
 function PommiNakyma({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const { view: v, secret } = c;
-  const nimet = (uids: string[]) => uids.map((u) => c.players[u]?.name).join(' ja ');
+  const nimet = (uids: string[]) => luettele(uids.map((u) => c.players[u]?.name));
   if (v.kind === 'l-pommi-valmis')
     return (
       <>

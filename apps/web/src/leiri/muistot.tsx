@@ -1,4 +1,4 @@
-import type { Muisto, Player } from '@halina/engine';
+import { luettele, type Muisto, type Player } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { AVATARS } from '../lib/shared.ts';
 import { Pop } from '../components/ui.tsx';
@@ -21,7 +21,7 @@ export function Muistot({ muistot, players }: { muistot?: Muisto[]; players: Rec
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm leading-tight font-bold opacity-80 @3xl:text-lg">{x.nimi}</span>
-                    <span className={`line-clamp-2 leading-tight font-extrabold ${m.uids.length > 1 ? 'text-base @3xl:text-2xl' : 'text-lg @3xl:text-3xl'}`}>{m.uids.map((u) => players[u]?.name).join(' ja ')}</span>
+                    <span className={`line-clamp-2 leading-tight font-extrabold ${m.uids.length > 1 ? 'text-base @3xl:text-2xl' : 'text-lg @3xl:text-3xl'}`}>{luettele(m.uids.map((u) => players[u]?.name))}</span>
                     <span className="line-clamp-2 text-sm leading-tight font-semibold @3xl:text-lg">{m.teksti ? `”${m.teksti}”` : x.miksi(m.n)}</span>
                   </span>
                 </div>
