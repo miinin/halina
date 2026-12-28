@@ -7,7 +7,7 @@ import { omaKysymys, puhu, tasot, valmistele, type Tasokysymys } from './tieto.t
 import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, laitteet, mukana, osuus, pisteet, tulosrivit, vaihe, valinta, vuorossa, type LeiriTulos } from './yhteiset.ts';
 
 /**
- * Pako kummitusmökistä. Oikein vastanneet tiimit valitsevat salaa 1–3 askelta: saman määrän valinneet kuulee kummitus,
+ * Pako kummitusmökistä. Tiimi vastaa oikein, kun yli puolet sen laitteista tietää. Oikein vastanneet tiimit valitsevat salaa 1–3 askelta: saman määrän valinneet kuulee kummitus,
  * ja ne jäävät paikalleen. Väärästä kummitus nappaa kiinni, ja tiimi joutuu kokeeseen (kokeet.ts): epäonnistunut palaa
  * askeleen. Ulko-ovi aukeaa vasta kysymysten jälkeen, ja silloin alkaa loppujuoksu: joka kierroksella päätetään
  * kolmesta vaihtoehdosta, sopivatko ne aiheeseen, ja jokainen oikea on askel. Kärki näkee vaihtoehdoista vain kaksi,
@@ -32,6 +32,8 @@ export interface KummitusState {
   kokeessa: string[];
   /** oikein vastanneet leirit: ne valitsevat askeleet */
   oikein: string[];
+  /** laitteet, jotka vastasivat itse oikein */
+  tiesivat: Uid[];
   /** leiri → laite, jonka valinta ratkaisee tasatilanteen (kiertää leirin laitteiden kesken) */
   valitsijat: Record<string, Uid>;
   /** leiri → valittu askelmäärä (1–3) */
@@ -94,7 +96,7 @@ export const kummitus: GameMode<KummitusState> = {
     const q = valmistele(ctx);
     return {
       q, i: -1, maali: maali(q.length), stage: 'start', pos: Object.fromEntries(mukana(ctx).map((t) => [t.id, 0])),
-      kokeessa: [], oikein: [], valitsijat: {}, valinnat: {}, liikkui: {}, koe: null, kaytetyt: [], selvisi: {}, vastaukset: {},
+      kokeessa: [], oikein: [], tiesivat: [], valitsijat: {}, valinnat: {}, liikkui: {}, koe: null, kaytetyt: [], selvisi: {}, vastaukset: {},
       aiheet: juoksuaiheet(ctx.rng, JUOKSUJA), juoksu: -1, karki: null, tulos: [],
     };
   },
@@ -105,7 +107,7 @@ export const kummitus: GameMode<KummitusState> = {
       const q = s.q[s.i];
       return vaihe('reveal', {
         kind: 'l-visa-reveal', kummitus: true, index: s.i, total: s.q.length, ...tasot(q), correct: { kids: q.kids.correct, adults: q.adults.correct }, ...base,
-        kokeessa: s.kokeessa, oikein: s.oikein,
+        kokeessa: s.kokeessa, oikein: s.oikein, tiesivat: s.tiesivat,
       });
     }
     if (s.stage === 'askel') {
@@ -191,11 +193,13 @@ export const kummitus: GameMode<KummitusState> = {
     if (phase.name === 'question') {
       const q = s.q[s.i];
       for (const u of Object.keys(inputs)) if (arvo(inputs, u) === omaKysymys(ctx, q, u).correct) teko(ctx, 'tietopankki', u);
+      s.tiesivat = Object.keys(inputs).filter((u) => arvo(inputs, u) === omaKysymys(ctx, q, u).correct);
       s.kokeessa = [];
       s.oikein = [];
       for (const t of mukana(ctx)) {
+        // puolet ei riitä: kahden laitteen tiimissä yksikin väärä vastaus vie kokeeseen
         const share = osuus(ctx, t.id, (u) => arvo(inputs, u) === omaKysymys(ctx, q, u).correct);
-        if (share >= 0.5) s.oikein.push(t.id);
+        if (share > 0.5) s.oikein.push(t.id);
         else s.kokeessa.push(t.id);
       }
     }

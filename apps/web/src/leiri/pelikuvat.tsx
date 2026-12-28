@@ -1,6 +1,7 @@
 import type { LeiriModeId } from '@halina/engine';
 import { Ikoni } from './osat.tsx';
 import { TEEMAT } from './maisema.tsx';
+import { korttitausta } from './taustat.ts';
 
 /**
  * Pelin tunnus: yksi siluetti murretulla pohjavärillä. Kaikissa on sama vaaleus ja kylläisyys, ja vain sävy vaihtuu, joten
@@ -30,6 +31,17 @@ export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
       <img src={LOGOT[m]} alt="" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" />
     </span>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
+
+/** Pelikortin tausta: pelin oma kohtaus, joka tummuu tekstin kohdalla. Vanhempi tarvitsee luokat `relative isolate overflow-hidden`. */
+export const PeliTausta = ({ m, himmea = false }: { m: LeiriModeId; himmea?: boolean }) => {
+  const src = korttitausta(m);
+  return src ? (
+    <span aria-hidden className={`peli-tausta absolute inset-0 -z-10 ${himmea ? 'opacity-35 grayscale' : ''}`}>
+      <img src={src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
+      <span className="absolute inset-0 bg-linear-to-r from-[#0c161e]/25 via-[#0c161e]/72 via-38% to-[#0c161e]/66" />
+    </span>
+  ) : null;
+};
 
 /** Pelin tunnus pelin alussa ja esittelyssä: tarra sellaisenaan tai siluetti teeman värisessä ympyrässä. */
 export const PeliTunnus = ({ m, className = '' }: { m: LeiriModeId; className?: string }) =>

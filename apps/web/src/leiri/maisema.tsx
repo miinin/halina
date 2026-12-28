@@ -139,7 +139,7 @@ const PISARAT = pisteet(29, 60, 720);
 const Karpaset = () => (
   <g fill="#ffe58a">
     {KARPASET.map((s, i) => (
-      <circle key={i} cx={s.x} cy={s.y} r={2 + s.s * 2.4} className="karpanen" style={{ animationDelay: `${-s.d * 9}s`, animationDuration: `${6 + s.s * 6}s` }} />
+      <circle key={i} cx={s.x} cy={s.y} r={1.4 + s.s * 1.5} className="karpanen" style={{ animationDelay: `${-s.d * 9}s`, animationDuration: `${6 + s.s * 6}s` }} />
     ))}
   </g>
 );

@@ -109,6 +109,16 @@ for f in sorted((J / 'pelit/kuvat').glob('*.*')):
         i = i.crop(b).convert('RGBa'); i.thumbnail((480, 480), Image.LANCZOS); i = i.convert('RGBA')
     i.save(kohde, quality=laatu, method=6); print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 
+# Pelikorttien pienet taustat: sama kohtaus kuin pelissä. Kaksoisagentilla ei ole taustaa, joten kortissa on yksi sen paikoista.
+pienet = J / 'apps/web/src/leiri/taustat/pieni'; pienet.mkdir(parents=True, exist_ok=True)
+for m in pelit:
+    lahde = {'vakooja': J / 'apps/web/src/assets/paikat/rautatieasema.webp', 'kummitus': J / 'apps/web/src/leiri/kummitusmokki/tausta.webp'}.get(m, J / f'apps/web/src/leiri/taustat/{m}.webp')
+    if not lahde.exists(): continue
+    i = Image.open(lahde).convert('RGB')
+    if m == 'vakooja': i = i.crop((0, round(i.height * .36), i.width, round(i.height * .36) + round(i.width * 9 / 16)))
+    pienenna(i, 640, 360).save(pienet / f'{m}.webp', quality=72, method=6)
+print('korttien taustat', sum(x.stat().st_size for x in pienet.glob('*.webp')) // 1024, 'kt')
+
 # Kummitusmökin omat kuvat: pelit/kummitus/<nimi>.png (nimet kansion kummitusmokki README:ssä)
 for f in sorted((J / 'pelit/kummitus').glob('*.*')):
     if f.stem in ('hahmo1', 'hahmo2'): continue

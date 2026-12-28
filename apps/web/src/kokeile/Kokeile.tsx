@@ -13,7 +13,7 @@ import { Kokoelma } from '../host/Kokoelma.tsx';
 import { Haku, Luokat, Pikatiedot, useSuodatin, VALIKOT } from '../host/Suodattimet.tsx';
 import { suodata } from '../lib/suodatin.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from '../host/Asetukset.tsx';
-import { PeliKuva } from '../leiri/pelikuvat.tsx';
+import { PeliKuva, PeliTausta } from '../leiri/pelikuvat.tsx';
 import { useHostSounds } from '../host/sounds.ts';
 import { inAudience, PlayerScreen } from '../play/PlayerScreen.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
@@ -94,30 +94,32 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const tapaOf = (m: LeiriModeId) => KATEGORIAN_TAPA[luokka === 'kaikki' ? KATEGORIAT.find((k) => KATEGORIAN_PELIT[k].includes(m))! : luokka];
   return (
     <main className="relative isolate min-h-full">
-      <section className="relative isolate overflow-hidden">
-        <div className="absolute inset-0 -z-10"><Maisema id="leiri" /></div>
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 md:px-8">
+      {/* maisema on koko sivun takana ja pysyy paikallaan, kun pelejä selataan */}
+      <div className="fixed inset-0 -z-10"><Maisema id="leiri" himmea={0.08} /></div>
+      <section>
+        <div className="mx-auto flex max-w-[110rem] flex-col gap-4 px-4 pt-8 pb-4 md:px-8 md:pt-12">
           {onMuut ? null : (
             <a href="/" className="varjo self-start text-sm font-bold text-white/85 underline underline-offset-4">← {t.appName}</a>
           )}
           <div className="flex items-center gap-4">
             <Logo className="h-16 w-auto md:h-20" />
             <h1 className="varjo font-display text-4xl leading-tight font-extrabold md:text-5xl">{t.kokeile.otsikko}</h1>
+            <span className="ml-auto rounded-xl bg-black/35"><AsetusNappi onClick={() => setAsetukset(true)} /></span>
           </div>
           <p className="varjo max-w-2xl text-lg font-medium">{t.kokeile.ohje}</p>
           {!onMuut && <p className="max-w-2xl rounded-xl bg-black/45 px-4 py-2.5 font-semibold">{t.kokeile.porukalla} <a href="/host" className="font-extrabold text-accent underline underline-offset-4">{t.kokeile.avaaPeli}</a></p>}
         </div>
       </section>
-      <div className="mx-auto max-w-6xl px-4 py-6 md:px-8">
-        <div className="@container mb-4 flex flex-col gap-3">
-          <div className="flex justify-end"><AsetusNappi onClick={() => setAsetukset(true)} /></div>
+      <div className="mx-auto max-w-[110rem] px-4 py-6 md:px-8">
+        <div className="lasi @container mb-5 flex flex-col gap-3 p-3 md:p-5">
           <Luokat valikot={VALIKOT.filter((x) => x !== 'kokoelma')} sivu={luokka} aseta={(x) => setLuokka(x as Kategoria | 'kaikki')} maara={(x) => suodata(x as Kategoria | 'kaikki', rajaus).length} />
           <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} />
           <p className="text-white/85">{luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
         </div>
-        <ul className="grid gap-3.5 lg:grid-cols-2">
+        <ul className="grid gap-4 lg:grid-cols-2 min-[100rem]:grid-cols-3">
           {pelit.map((m) => (
-            <li key={m} className="peli flex overflow-hidden rounded-2xl bg-[#1b2731]">
+            <li key={m} className="peli relative isolate flex min-h-48 overflow-hidden rounded-2xl bg-[#1b2731] shadow-xl">
+              <PeliTausta m={m} />
               <span className="relative w-24 shrink-0 sm:w-36"><span className="absolute inset-0"><PeliKuva m={m} /></span></span>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:px-5">
                 <h2 className="font-sans text-xl leading-tight font-bold">{t.modes[m].name}</h2>
@@ -132,11 +134,11 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           ))}
         </ul>
         <OmaIlta onStart={(v) => aloita('oma', v.plan, v.tapa)} />
-        <p className="mt-8 text-white/70">
+        <p className="varjo mt-8 text-white/85">
           {t.kokeile.vihje}
           {onMuut && <> <button type="button" onClick={onMuut} className="underline">{t.kokeile.muut}</button></>}
         </p>
-        <p className="mt-2 text-sm text-white/55">
+        <p className="varjo mt-2 text-sm text-white/75">
           Siluettikuvat: <a className="underline" href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite ja muut), CC BY 3.0.
         </p>
       </div>

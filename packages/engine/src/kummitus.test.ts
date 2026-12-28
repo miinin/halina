@@ -35,7 +35,7 @@ describe('kummitusmökki', () => {
       g = advance(g);
       expect(g.phase!.view.kind).toBe('l-visa-question');
       const ok = oikea(g);
-      g = laita(g, (u) => (u.startsWith('lapset') || u === 'miehet0' ? ok(u) : (ok(u) + 1) % 3));
+      g = laita(g, (u) => (u.startsWith('naiset') ? (ok(u) + 1) % 3 : ok(u)));
       expect(g.phase!.view).toMatchObject({ kokeessa: ['naiset'], oikein: ['lapset', 'miehet'] });
       g = advance(g);
       // tasatilanteen ratkaisee vuorossa oleva laite, ja vuoro kiertää: nyt lapset1 ja miehet1
@@ -56,6 +56,16 @@ describe('kummitusmökki', () => {
       expect(expectedResponders(g).sort()).toEqual([...etsijat, 'naiset0', 'naiset1']);
       expect(laita(g, () => undefined).phase!.view).toMatchObject({ kind: 'l-koe-reveal', selvisi: { naiset: -1 }, pos: { naiset: 0 } });
     }
+  });
+
+  it('kahden laitteen tiimi joutuu kokeeseen, vaikka vain toinen vastaa väärin', () => {
+    const g = asti(kummitus(3), 'l-visa-question');
+    const ok = oikea(g);
+    const r = laita(g, (u) => (u === 'miehet1' ? (ok(u) + 1) % 3 : ok(u)));
+    expect(r.phase!.view).toMatchObject({ kokeessa: ['miehet'], oikein: ['lapset', 'naiset'] });
+    // puhelin kertoo, tiesikö laite itse
+    expect(r.phase!.view.tiesivat).toContain('miehet0');
+    expect(r.phase!.view.tiesivat).not.toContain('miehet1');
   });
 
   it('arkut: loppupaikat vastaavat näytettyjä vaihtoja, ja iso kummitus liikkuu lapsille harvoin', () => {

@@ -216,9 +216,10 @@ function Vaihe(c: LeiriCtx) {
     case 'l-visa-reveal': {
       // vain kummitusmökissä: muissa peleissä tulosrivi näytetään ylempänä
       const kiinni = (v.kokeessa as string[] | undefined)?.includes(me.team ?? '');
+      const tiesin = (v.tiesivat as string[] | undefined)?.includes(c.uid) ?? !kiinni;
       return kiinni
-        ? <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Kummitus nappasi teidät!<div className="text-lg font-normal">Seuraavaksi koe. Katsokaa tarkasti televisiota.</div></Iso>
-        : <Iso><Merkki n="run" />Oikein!<div className="text-lg font-normal">Seuraavaksi valitsette, montako askelta otatte.</div></Iso>;
+        ? <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Kummitus nappasi teidät!<div className="text-lg font-normal">{tiesin ? 'Sinä tiesit oikean vastauksen, mutta tiimistä liian moni vastasi väärin.' : 'Vastaus oli väärä.'} Seuraavaksi koe: katsokaa tarkasti televisiota.</div></Iso>
+        : <Iso><Merkki n="run" />{tiesin ? 'Oikein!' : 'Tiimi pelasti sinut!'}<div className="text-lg font-normal">{tiesin ? '' : 'Vastasit väärin, mutta tiimin enemmistö tiesi. '}Seuraavaksi valitsette, montako askelta otatte.</div></Iso>;
     }
     case 'l-askel': {
       const valitsija = (v.valitsijat as Record<string, string>)[me.team ?? ''];
