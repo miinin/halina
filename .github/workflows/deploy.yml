@@ -27,6 +27,19 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_DATABASE_URL: ${{ vars.VITE_FIREBASE_DATABASE_URL }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      # Kertojan äänet eivät ole gitissä, vaan julkaisussa "puhe" (docs/PUHE.md)
+      - name: kertojan äänet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p apps/web/dist/puhe
+          if gh release view puhe > /dev/null 2>&1; then
+            gh release download puhe --pattern aanet.tar --output "$RUNNER_TEMP/aanet.tar"
+            tar xf "$RUNNER_TEMP/aanet.tar" -C apps/web/dist/puhe
+          else
+            echo '[]' > apps/web/dist/puhe/avaimet.json
+          fi
+          test -s apps/web/dist/puhe/avaimet.json
       # Peli: mansikkaniemi.web.app. Vanha osoite (projektin oletussivusto) ohjaa uuteen.
       - name: hosting-kohteet
         env:

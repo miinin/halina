@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { LeiriModeId } from '@halina/engine';
 import { Ikoni } from './osat.tsx';
 import { TEEMAT } from './maisema.tsx';
@@ -26,11 +25,14 @@ export const Tunnus = ({ n, savy, vahva = true }: { n: string; savy: number; vah
 
 export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
   LOGOT[m] ? (
-    <span aria-hidden className="grid h-full w-full place-items-center p-[7%]" style={{ background: `linear-gradient(150deg, oklch(0.47 0.062 ${SAVY[m]}), oklch(0.34 0.05 ${SAVY[m]}))` }}>
+    // tarra sellaisenaan: valkoinen reuna erottaa sen taustasta, joten omaa pohjaa ei tarvita
+    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]">
       <img src={LOGOT[m]} alt="" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" />
     </span>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
-/** Pelin merkki ilman pohjaa (pelin alku televisiossa ja puhelimessa): oma logo tai siluetti. */
-export const PeliMerkki = ({ m, className = '', style }: { m: LeiriModeId; className?: string; style?: CSSProperties }) =>
-  LOGOT[m] ? <img src={LOGOT[m]} alt="" draggable={false} className={`object-contain ${className}`} /> : <Ikoni n={TEEMAT[m].merkki} className={className} style={style} />;
+/** Pelin tunnus pelin alussa ja esittelyssä: tarra sellaisenaan tai siluetti teeman värisessä ympyrässä. */
+export const PeliTunnus = ({ m, className = '' }: { m: LeiriModeId; className?: string }) =>
+  LOGOT[m] ? <img src={LOGOT[m]} alt="" draggable={false} className={`object-contain ${className}`} /> : (
+    <span className={`grid place-items-center rounded-full ${className}`} style={{ background: TEEMAT[m].valo, color: TEEMAT[m].tumma }}><Ikoni n={TEEMAT[m].merkki} className="h-[66%] w-[66%]" /></span>
+  );

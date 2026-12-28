@@ -5,7 +5,7 @@ import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { Ikoni, Ilotulitus, Teltta } from '../leiri/osat.tsx';
 import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
-import { PeliMerkki } from '../leiri/pelikuvat.tsx';
+import { PeliTunnus } from '../leiri/pelikuvat.tsx';
 import { AVATARS, parsePhase, type AulaRow, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
@@ -288,10 +288,9 @@ function PhaseBody(ctx: Ctx) {
     case 'intro': {
       if (!onLeiripeli(view.mode as ModeId)) return <Big>{t.play.lookUp}</Big>;
       const m = t.modes[view.mode as LeiriModeId];
-      const teema = TEEMAT[view.mode as LeiriModeId];
       return (
         <Big>
-          <span className="grid h-28 w-28 place-items-center rounded-full matala:h-20 matala:w-20" style={{ background: teema.valo, color: teema.tumma }}><PeliMerkki m={view.mode as LeiriModeId} className="h-20 w-20 matala:h-14 matala:w-14" /></span>
+          <PeliTunnus m={view.mode as LeiriModeId} className="h-32 w-32 matala:h-20 matala:w-20" />
           <div className="font-display text-2xl leading-tight font-extrabold">{m.name}</div>
           {/* samat kolme vaihetta kuin televisiossa: ohjeet voi lukea ääneen myös puhelimesta */}
           <ol className="flex w-full flex-col gap-2 text-left text-base leading-snug font-semibold">

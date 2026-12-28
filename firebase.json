@@ -31,6 +31,24 @@
           ]
         },
         {
+          "source": "/puhe/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=604800"
+            }
+          ]
+        },
+        {
+          "source": "/puhe/avaimet.json",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
           "source": "/",
           "headers": [
             {
@@ -63,6 +81,7 @@
       "target": "vanha",
       "public": "apps/web/dist",
       "ignore": [
+        "puhe/**",
         "firebase.json",
         "**/.*"
       ],

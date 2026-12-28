@@ -10,7 +10,7 @@ export default defineConfig({
     baseURL: 'http://localhost:5173',
     // PW_CHANNEL=msedge käyttää koneen omaa selainta ilman Playwrightin latausta
     channel: process.env.PW_CHANNEL,
-    launchOptions: { args: ['--mute-audio'], ...(existsSync(localChromium) ? { executablePath: localChromium } : {}) },
+    launchOptions: { args: ['--mute-audio', '--disable-gpu'], ...(existsSync(localChromium) ? { executablePath: localChromium } : {}) },
   },
   webServer: {
     command: 'npm run web',

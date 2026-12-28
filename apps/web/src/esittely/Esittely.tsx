@@ -5,7 +5,8 @@ import type { LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
-import { Maisema, TEEMAT } from '../leiri/maisema.tsx';
+import { Maisema } from '../leiri/maisema.tsx';
+import { PeliTunnus } from '../leiri/pelikuvat.tsx';
 import { puhuuko, speak, stopSpeaking } from '../lib/speech.ts';
 import { ESITTELYT, type Aihe } from './kohtaukset.tsx';
 
@@ -80,7 +81,6 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
     return () => window.removeEventListener('resize', mitoita);
   }, []);
 
-  const teema = TEEMAT[mode];
   const aiheet = [...new Set(kohtaukset.map((x) => x.aihe))] as Aihe[];
   const nappi = 'flex h-14 items-center justify-center gap-2 rounded-2xl px-5 text-xl font-extrabold disabled:opacity-35';
   return createPortal(
@@ -89,7 +89,7 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
         <div className="absolute inset-0 -z-10"><Maisema id={mode} aurinko={false} himmea={0.62} /></div>
         <div className="absolute top-1/2 left-1/2 flex h-[720px] w-[1280px] flex-col" style={{ transform: `translate(-50%, -50%) scale(${k})` }}>
           <header className="flex h-[76px] shrink-0 items-center gap-4 px-7 pt-3">
-            <span className="grid h-13 w-13 shrink-0 place-items-center rounded-full" style={{ background: teema.valo, color: teema.tumma }}><Ikoni n={teema.merkki} className="h-9 w-9" /></span>
+            <PeliTunnus m={mode} className="h-16 w-16 shrink-0" />
             <h1 className="varjo font-display text-[1.7rem] font-extrabold whitespace-nowrap">{t.modes[mode].name}</h1>
             <ol className="ml-auto flex gap-1.5">
               {aiheet.map((x) => (

@@ -6,7 +6,7 @@ import { Avatar, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
 import { Arkkukoe, Haamu, Ikkunakoe, Ikkunat } from './kummitus.tsx';
 import { TEEMAT } from './maisema.tsx';
-import { PeliMerkki } from './pelikuvat.tsx';
+import { PeliTunnus } from './pelikuvat.tsx';
 import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Rasti, Tehtava, Vastaus, type C, type V } from './palikat.tsx';
 import { Lahikuva, onLahikuva } from './lahikuvat.tsx';
 import { useAnimaatiot } from '../lib/animaatiot.ts';
@@ -575,12 +575,11 @@ function Nakyma(c: C) {
 
 /** Pelin alku: tunnuskuva auringon edessä, nimi ja kolme vaihetta. */
 export function LeiriIntro({ mode, round, total, plan }: { mode: LeiriModeId; round: number; total: number; plan: readonly PlanItem[] }) {
-  const teema = TEEMAT[mode];
   const k = kokoelmaOf(plan);
   return (
     <div className="grid flex-1 items-center gap-10 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <motion.div initial={{ y: 70, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }} className="mx-auto hidden aspect-square w-full max-w-[27rem] place-items-center rounded-full @3xl:grid" style={{ background: teema.valo, boxShadow: `0 0 120px ${teema.valo}88` }}>
-        <PeliMerkki m={mode} className="h-[72%] w-[72%]" style={{ color: teema.tumma }} />
+      <motion.div initial={{ y: 70, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }} className="mx-auto hidden aspect-square w-full max-w-[27rem] @3xl:block">
+        <PeliTunnus m={mode} className="h-full w-full" />
       </motion.div>
       <div className="flex flex-col gap-7">
         <div className="varjo">
@@ -607,7 +606,7 @@ export function LeiriIntro({ mode, round, total, plan }: { mode: LeiriModeId; ro
 const YhteisRivi = ({ x, iso = false }: { x: Yhteistulos; iso?: boolean }) => (
   <Pop className="flex">
     <div className={`kortti flex items-center ${iso ? 'gap-8 px-10 py-6' : 'gap-4 px-5 py-2'}`}>
-      <PeliMerkki m={x.mode} className={iso ? 'h-24 w-24 @3xl:h-36 @3xl:w-36' : 'h-10 w-10'} />
+      <PeliTunnus m={x.mode} className={iso ? 'h-24 w-24 @3xl:h-36 @3xl:w-36' : 'h-10 w-10'} />
       <div>
         <div className={`font-extrabold ${iso ? 'text-xl @3xl:text-3xl' : 'text-lg'}`}>{t.yhteistulos[x.mode as keyof typeof t.yhteistulos]}</div>
         <div className={`font-display leading-none font-extrabold tabular-nums ${iso ? 'text-6xl @3xl:text-8xl' : 'text-2xl'}`}>{x.n}/{x.max}</div>
