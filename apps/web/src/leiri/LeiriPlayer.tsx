@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { onLapsi, type Kuva } from '@halina/engine';
+import { lapsenKysymys, onLapsi, type Kuva } from '@halina/engine';
 import { kokeenKesto } from './kummitus.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KESKEN, UusiVaihe } from './uudetPlayer.tsx';
@@ -194,7 +194,7 @@ function Vaihe(c: LeiriCtx) {
         <>
           <p className="text-center text-sm text-white/70">Nyt loistavat <b className="text-accent">{q.star}</b></p>
           <Kehote>{q.prompt}</Kehote>
-          {lapsi && <Kuuntele text={`${q.prompt} ${(q.options as string[]).join(', ')}`} />}
+          {lapsi && <Kuuntele text={`Lapset: ${lapsenKysymys(q)}`} />}
           <Kuvanapit c={c} options={q.options} pics={q.pics} cols={q.pics ? 2 : 1} />
         </>
       );

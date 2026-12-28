@@ -207,7 +207,7 @@ export function ihmissusiRoolit(n: number): Rooli[] {
 }
 
 /** Kertojan repliikit: lyhyitä, ja joka yönä vähän erilaiset. */
-const KERTOJA = {
+export const KERTOJA = {
   ekaYo: ['Aurinko laskee järven taakse, ja mökki hiljenee. Katsokaa nyt puhelimianne, eikä sanaakaan.', 'Tulee yö. Joku mökissä ei olekaan se, joksi häntä luullaan. Katsokaa puhelimianne aivan hiljaa.'],
   yo: ['Yö laskeutuu taas. Lattia narisee jossakin. Katsokaa puhelimianne aivan hiljaa.', 'Valot sammuvat. Pihalta kuuluu askelia. Nyt kaikki hiljaa.', 'Kuu nousee metsän ylle. Silmät puhelimeen, eikä sanaakaan.'],
   uhri: ['Aamu valkenee, ja yksi sänky on tyhjä.', 'Kahvi tuoksuu, mutta joku puuttuu pöydästä.', 'Ovi on raollaan, ja pihalla on suuria tassunjälkiä.'],
@@ -215,6 +215,9 @@ const KERTOJA = {
   rauha: ['Aamu valkenee. Kaikki ovat tallella, mutta joukossa on ihmissusi.', 'Yö oli epäilyttävän hiljainen. Ihmissusi istuu silti aamupalalla kanssanne.'],
   paiva: ['Kuka on ihmissusi? Keskustelkaa ja äänestäkää.', 'Joku teistä valehtelee. Kuka? Keskustelkaa ja äänestäkää.'],
   tasan: ['Mökki ei päässyt yksimielisyyteen. Kukaan ei lähde saunaan.', 'Äänet menivät ristiin, ja ihmissusi hymyilee. Kukaan ei lähde saunaan.'],
+  tuomio: 'Mökki on päättänyt.',
+  mokki: 'Ulvonta on vaiennut. Kaikki ihmissudet löytyivät, ja mökki on turvassa!',
+  sudet: 'Kuu nousee, ja ulvonta kaikuu järven yli. Ihmissudet voittivat!',
   osui: 'Ja hän oli ihmissusi!',
   narri: 'Ja hän oli narri, joka halusi juuri tätä!',
   ohi: ['Mutta hän ei ollut ihmissusi.', 'Hän oli syytön. Ihmissusi on yhä joukossanne.'],
@@ -281,13 +284,13 @@ export const ihmissusi: GameMode<SusiState> = {
     if (s.stage === 'paiva') {
       s.stage = 'tuomio';
       const rooli = s.tuomittu ? s.roolit[s.tuomittu] : null;
-      const say = !rooli ? ctx.rng.pick(KERTOJA.tasan) : `Mökki on päättänyt. ${nimi(s.tuomittu)} lähtee saunaan. ${rooli === 'susi' ? KERTOJA.osui : rooli === 'narri' ? KERTOJA.narri : ctx.rng.pick(KERTOJA.ohi)}`;
+      const say = !rooli ? ctx.rng.pick(KERTOJA.tasan) : `${KERTOJA.tuomio} ${nimi(s.tuomittu)} lähtee saunaan. ${rooli === 'susi' ? KERTOJA.osui : rooli === 'narri' ? KERTOJA.narri : ctx.rng.pick(KERTOJA.ohi)}`;
       return vaihe('tuomio', { kind: 'l-susi-tuomio', ...base(), tuomittu: s.tuomittu, rooli, aanet: s.aanet, say }, { secrets: roolikortit(s) });
     }
     if (s.stage === 'tuomio' && !s.voitto) return yohon();
     if (s.stage === 'aamu' || s.stage === 'tuomio') {
       s.stage = 'loppu';
-      return vaihe('loppu', { kind: 'l-susi-loppu', ...base(), voitto: s.voitto, roolit: s.roolit, narriVoitti: s.narriVoitti, say: s.voitto === 'mokki' ? 'Ulvonta on vaiennut. Kaikki ihmissudet löytyivät, ja mökki on turvassa!' : 'Kuu nousee, ja ulvonta kaikuu järven yli. Ihmissudet voittivat!' });
+      return vaihe('loppu', { kind: 'l-susi-loppu', ...base(), voitto: s.voitto, roolit: s.roolit, narriVoitti: s.narriVoitti, say: s.voitto === 'mokki' ? KERTOJA.mokki : KERTOJA.sudet });
     }
     const uids = kaikkiLaitteet(ctx);
     if (++s.i >= s.n || uids.length < 4) return 'round-end';

@@ -494,7 +494,9 @@ function Saanto({ c }: { c: C }) {
   if (v.kind === 'l-saanto-read')
     return <Tehtava kuva="secret-book" otsikko={<>{arvaaja} arvaa</>}>Muut lukevat puhelimestaan salaisen säännön. Älkää sanoko sitä ääneen!</Tehtava>;
   if (v.kind === 'l-saanto-ask')
-    return <Tehtava kuva="conversation" otsikko={<>{arvaaja} kysyy mitä vain</>}>Muut vastaavat salaisen säännön mukaan. Verratkaa vastauksia: kenen suulla puhutaan, puhutaanko totta ja vastataanko siihen, mitä kysyttiin?</Tehtava>;
+    return <Tehtava kuva="conversation" otsikko={<>{arvaaja} {v.vaarin ? 'kysyy lisää' : 'kysyy mitä vain'}</>}>{v.vaarin ? `Se ei ollut oikea sääntö. Arvauksia on vielä ${v.arvauksia - v.vaarin}.` : 'Muut vastaavat salaisen säännön mukaan. Verratkaa vastauksia: kenen suulla puhutaan, puhutaanko totta ja vastataanko siihen, mitä kysyttiin?'}</Tehtava>;
+  if (v.kind === 'l-saanto-arvaus')
+    return <Tehtava kuva="talk" otsikko={<>{arvaaja} arvaa ääneen</>}>Muut kuuntelevat ja merkitsevät puhelimestaan, menikö se oikein. Älkää auttako!</Tehtava>;
   if (v.kind === 'l-saanto-guess') {
     const o = v.options as { text: string; pic: string }[];
     return (
@@ -514,6 +516,7 @@ function Saanto({ c }: { c: C }) {
   return (
     <>
       <Vastaus kuva={v.pic} otsikko={v.oikein ? 'Oikein! Sääntö oli' : 'Sääntö oli'} lisa={v.esim}>{v.text}</Vastaus>
+      {v.oikein && !v.apu && v.vaarin === 0 && <Ohje>Ensimmäisellä arvauksella!</Ohje>}
       {!v.oikein && <Ohje>{v.arvaus ? `Arvaus oli: ${v.arvaus}` : 'Sääntö jäi salaisuudeksi.'}</Ohje>}
       {v.paljasti && c.g.players[v.paljasti] && <span className="flex items-center gap-3 text-xl font-bold @3xl:text-3xl">Säännön paljasti vastauksellaan <Laput uids={[v.paljasti]} c={c} /></span>}
       <Pilleri>Sääntöjä selvitetty {v.yhteensa}/{v.index + 1}</Pilleri>

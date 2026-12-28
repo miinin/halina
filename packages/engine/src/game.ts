@@ -595,6 +595,14 @@ export function isPhaseComplete(g: GameState, inputs: Record<Uid, unknown>): boo
     const v = validateInput(g, uid, raw);
     return v.ok && ratkaisee(g.modeState, g.phase!, v.value);
   })) return true;
+  const riittaa = currentMode(g)?.riittaa;
+  if (riittaa) {
+    const kelvolliset = Object.fromEntries(Object.entries(inputs).flatMap(([uid, raw]) => {
+      const v = validateInput(g, uid, raw);
+      return v.ok ? [[uid, v.value]] : [];
+    }));
+    if (riittaa(g.modeState, g.phase, kelvolliset, expected)) return true;
+  }
   return expected.length > 0 && expected.every((uid) => {
     const raw = inputs[uid];
     return raw !== undefined && onValmis(g, uid, raw);

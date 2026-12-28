@@ -1,0 +1,43 @@
+/**
+ * Kaikki tekstit, jotka peli lukee ääneen ja jotka tiedetään etukäteen. Tulostaa ne JSON-tiedostoon, josta kertojan ääni
+ * tehdään (scripts/puhe). Pelaajien omat vastaukset ja nimet eivät voi olla täällä: ne lukee laitteen oma ääni.
+ *
+ *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
+ */
+import { writeFileSync } from 'node:fs';
+import { KERTOJA, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
+import { BUILTIN_PACKS } from '@halina/content';
+import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
+import { t } from '../src/i18n/fi.ts';
+import { puheavain } from '../src/lib/puhepalat.ts';
+
+const L = BUILTIN_PACKS[0].leiri!;
+const rivit = new Map<string, { teksti: string; ryhma: string; kertoja?: boolean }>();
+const lisaa = (ryhma: string, teksti: string, kertoja = false) => {
+  if (teksti) rivit.set(puheavain(teksti), { teksti, ryhma, ...(kertoja ? { kertoja } : {}) });
+};
+
+for (const m of LEIRIPELIT as LeiriModeId[]) {
+  lisaa('ohje', `${t.modes[m].name}.`);
+  t.ohjeet[m].forEach(([, x]) => lisaa('ohje', x));
+  ESITTELYT[m].forEach((x) => lisaa('esittely', x.teksti));
+}
+lisaa('ohje', t.host.aaniKoe);
+for (const v of L.visa) {
+  lisaa('visa', `Lapset: ${lapsenKysymys(lapsenJarjestys(v.kids))}`);
+  lisaa('visa', `Aikuiset: ${v.adults.prompt}`);
+}
+for (const x of L.sutkaus) lisaa('sutkaus', x.prompt);
+for (const x of L.eniten) lisaa('eniten', `Kuka meistä ${x.prompt}`);
+for (const x of L.mittari) lisaa('mittari', `${x.ala}, vai ${x.yla.toLowerCase()}?`);
+for (const x of L.esineet) lisaa('esineet', `${x.n}.`);
+for (const x of L.kartta) lisaa('kartta', `Missä on ${x.name}?`);
+for (const x of L.lahin) lisaa('lahin', x.prompt);
+for (const x of L.poty) lisaa('poty', x.prompt);
+for (const x of L.huijari) lisaa('huijari', x.task);
+for (const x of ['Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Mihin arkkuun kummitus menee?', 'Missä ikkunassa kummitus ei käy?', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
+for (const x of Object.values(KERTOJA).flat()) lisaa('kertoja', x, true);
+const ryhmat: Record<string, [number, number]> = {};
+for (const x of rivit.values()) { const r = (ryhmat[x.ryhma] ??= [0, 0]); r[0]++; r[1] += x.teksti.length; }
+console.log(ryhmat, rivit.size, [...rivit.values()].reduce((a, x) => a + x.teksti.length, 0), 'merkkiä');
+writeFileSync(process.argv.at(-1)!, JSON.stringify(Object.fromEntries(rivit), null, 1));

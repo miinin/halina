@@ -619,21 +619,51 @@ describe('Salainen sääntö', () => {
   it('kaikki muut näkevät saman säännön, eikä se vuoda televisioon tai arvaajalle ennen loppua', () => {
     let g = alku();
     const { arvaaja, saanto } = tila(g);
-    for (const kind of ['read', 'ask', 'guess']) {
+    for (const kind of ['read', 'ask', 'arvaus', 'guess']) {
       expect(nakyma(g).kind).toBe(`l-saanto-${kind}`);
       expect(Object.keys(g.phase!.secrets!).sort()).toEqual(Object.keys(g.players).filter((u) => u !== arvaaja).sort());
       for (const x of Object.values(g.phase!.secrets!)) expect(x).toEqual({ text: saanto.text, pic: saanto.pic, esim: saanto.esim });
       if (kind !== 'guess') expect(julkinen(g)).not.toContain(saanto.text);
       else expect(nakyma(g)).not.toHaveProperty('text');
       expect(expectedResponders(g).includes(arvaaja)).toBe(kind !== 'read');
-      g = laita(g, () => (kind === 'guess' ? tila(g).correct : true));
+      // vaihtoehdot tulevat näkyviin vain, kun arvaaja pyytää ne
+      g = kind === 'arvaus' ? advance(g, { [arvaaja]: { value: 'vaihtoehdot', ms: 0 } }) : laita(g, () => (kind === 'guess' ? tila(g).correct : true));
     }
-    expect(nakyma(g)).toMatchObject({ kind: 'l-saanto-reveal', text: saanto.text, oikein: true, yhteensa: 1 });
+    expect(nakyma(g)).toMatchObject({ kind: 'l-saanto-reveal', text: saanto.text, oikein: true, apu: true, yhteensa: 1 });
     expect(nakyma(advance(g))).toMatchObject({ kind: 'podium', yhteiset: [{ mode: 'saanto', n: 1, max: 1 }] });
   });
 
+  it('arvaus sanotaan ääneen, ja vastaajien enemmistö merkitsee, osuiko se', () => {
+    const g = asti(alku(), 'l-saanto-arvaus');
+    const { arvaaja } = tila(g);
+    const muut = Object.keys(g.players).filter((u) => u !== arvaaja);
+    expect(nakyma(g)).not.toHaveProperty('options');
+    expect(validateInput(g, arvaaja, 'oikein').ok).toBe(false);
+    expect(validateInput(g, muut[0], 'vaihtoehdot').ok).toBe(false);
+    const aanet = (n: number, x: string) => Object.fromEntries(muut.slice(0, n).map((u) => [u, x]));
+    expect(muut).toHaveLength(5);
+    expect(isPhaseComplete(g, aanet(2, 'oikein'))).toBe(false);
+    expect(isPhaseComplete(g, aanet(3, 'oikein'))).toBe(true);
+    expect(isPhaseComplete(g, { ...aanet(4, 'vaarin'), [muut[0]]: 'oikein', [muut[1]]: 'oikein' })).toBe(false);
+    const syotteet = (x: Record<string, string>) => Object.fromEntries(Object.entries(x).map(([u, value]) => [u, { value, ms: 0 }]));
+    expect(nakyma(advance(g, syotteet(aanet(3, 'oikein'))))).toMatchObject({ kind: 'l-saanto-reveal', oikein: true, apu: false, yhteensa: 1 });
+    // väärästä palataan kysymään, ja kolmas väärä päättää kierroksen
+    let h = g;
+    for (const n of [1, 2]) {
+      h = advance(h, syotteet(aanet(3, 'vaarin')));
+      expect(nakyma(h)).toMatchObject({ kind: 'l-saanto-ask', vaarin: n });
+      expect(tila(h).saanto.id).toBe(tila(g).saanto.id);
+      h = asti(h, 'l-saanto-arvaus');
+    }
+    expect(nakyma(advance(h, syotteet(aanet(3, 'vaarin'))))).toMatchObject({ kind: 'l-saanto-reveal', oikein: false, yhteensa: 0 });
+    // arvaaja voi palata kysymään ilman, että arvaus kuluu
+    expect(isPhaseComplete(g, { [arvaaja]: 'lisaa' })).toBe(true);
+    expect(nakyma(advance(g, syotteet({ [arvaaja]: 'lisaa' })))).toMatchObject({ kind: 'l-saanto-ask', vaarin: 0 });
+  });
+
   it('väärä ja puuttuva arvaus eivät tuo osumaa', () => {
-    const g = asti(alku(), 'l-saanto-guess');
+    const v = asti(alku(), 'l-saanto-arvaus');
+    const g = advance(v, { [tila(v).arvaaja]: { value: 'vaihtoehdot', ms: 0 } });
     expect(nakyma(laita(g, () => (tila(g).correct + 1) % nakyma(g).options.length))).toMatchObject({ oikein: false, yhteensa: 0 });
     expect(nakyma(advance(g))).toMatchObject({ oikein: false, arvaus: '' });
     expect(validateInput(g, tila(g).arvaaja, 99).ok).toBe(false);

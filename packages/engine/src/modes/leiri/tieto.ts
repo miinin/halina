@@ -1,6 +1,6 @@
 import { teko } from '../../muistot.ts';
 import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
-import { isInt } from '../../util.ts';
+import { createRng, isInt } from '../../util.ts';
 import {
   arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, lapsena, laitteet, leiri, mukana, osallistujat, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
   tehtavanTulos, tulosrivit, vaihe, valinta, type LeiriTulos,
@@ -119,15 +119,22 @@ interface Tasokysymys {
 const julkinen = (q: LevelQuestion) => ({ star: q.star, prompt: q.prompt, options: q.options, ...(q.pics ? { pics: q.pics } : {}) });
 const tasot = (q: Tasokysymys) => ({ topic: q.topic, kids: julkinen(q.kids), adults: julkinen(q.adults) });
 const omaKysymys = (ctx: RoundContext, q: Tasokysymys, uid: Uid) => q[lapsena(ctx, uid) ? 'kids' : 'adults'];
+/**
+ * Lapsen vaihtoehdot ovat aina samassa, kysymyksestä lasketussa järjestyksessä: kysymys ja vaihtoehdot luetaan ääneen
+ * valmiiksi tehdyllä kertojan äänellä, joten järjestyksen pitää olla tiedossa etukäteen.
+ */
+export const lapsenJarjestys = (q: LevelQuestion): LevelQuestion => sekoita(q, createRng({ rngState: [...q.prompt].reduce((a, x) => (Math.imul(a, 31) + x.codePointAt(0)!) >>> 0, 7) }));
+/** Kysymys ja vaihtoehdot niin kuin ne luetaan lapselle */
+export const lapsenKysymys = (q: Pick<LevelQuestion, 'prompt' | 'options'>): string => `${q.prompt} ${q.options.slice(0, -1).join(', ')} vai ${q.options.at(-1)}?`;
 /** Kysymys luetaan vain niille, jotka ovat mukana. */
 const puhu = (ctx: RoundContext, q: Tasokysymys) => {
   const uids = Object.keys(ctx.players);
-  const lapsille = uids.some((u) => lapsena(ctx, u)) ? `Lapset: ${q.kids.prompt} ${q.kids.options.slice(0, -1).join(', ')} vai ${q.kids.options.at(-1)}?` : '';
+  const lapsille = uids.some((u) => lapsena(ctx, u)) ? `Lapset: ${lapsenKysymys(q.kids)}` : '';
   const aikuisille = uids.some((u) => !lapsena(ctx, u)) ? `Aikuiset: ${q.adults.prompt}` : '';
   return [lapsille, aikuisille].filter(Boolean).join(' ');
 };
 const valmistele = (ctx: RoundInit): Tasokysymys[] =>
-  ((ctx.questions.items ?? []) as VisaItem[]).slice(0, ctx.count).map((v) => ({ topic: v.topic, kids: sekoita(v.kids, ctx.rng), adults: sekoita(v.adults, ctx.rng) }));
+  ((ctx.questions.items ?? []) as VisaItem[]).slice(0, ctx.count).map((v) => ({ topic: v.topic, kids: lapsenJarjestys(v.kids), adults: sekoita(v.adults, ctx.rng) }));
 
 // ---------- Kolmen tason visa ----------
 

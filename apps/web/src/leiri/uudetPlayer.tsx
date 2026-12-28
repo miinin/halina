@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { onLapsi } from '@halina/engine';
+import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nappi, Nousu } from './osat.tsx';
 import { Piirros, Piirtoalusta } from './piirto.tsx';
 import { Pommi } from './pommiPlayer.tsx';
@@ -540,7 +541,7 @@ function Saanto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
       const kysymykset = Object.values(KYSY).map((k, i) => k[(siemen + i * 3 + vaihto) % k.length]);
       return (
         <>
-          <Kehote>Kysy muilta mitä vain ja vertaa vastauksia</Kehote>
+          <Kehote>{v.vaarin ? 'Ei ollut se! Kysy lisää.' : 'Kysy muilta mitä vain ja vertaa vastauksia'}</Kehote>
           <div className="flex flex-1 flex-col justify-center gap-3 rounded-2xl bg-black/30 p-4 matala:gap-2 matala:p-3">
             <span className="text-sm font-bold text-white/75">Kysy esimerkiksi</span>
             {kysymykset.map((k) => <span key={k} className="text-xl leading-tight font-semibold matala:text-lg">{k}</span>)}
@@ -553,6 +554,17 @@ function Saanto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
         </>
       );
     }
+    if (v.kind === 'l-saanto-arvaus')
+      return (
+        <>
+          <Iso><Merkki n="talk" />Sano arvauksesi ääneen!<Pieni>Muut merkitsevät puhelimestaan, osuiko se. {v.arvauksia - v.vaarin === 1 ? 'Tämä on viimeinen arvaus.' : `Arvauksia on ${v.arvauksia - v.vaarin}.`}</Pieni></Iso>
+          {lapsi && <Kuuntele text="Sano arvauksesi ääneen!" />}
+          <div className="grid grid-cols-2 gap-2.5">
+            <Nappi disabled={!c.canAnswer} onClick={() => c.send('lisaa')} className="!px-2">Kysyn vielä</Nappi>
+            <Nappi disabled={!c.canAnswer} onClick={() => c.send('vaihtoehdot')} className="!px-2">En keksi, anna vaihtoehdot</Nappi>
+          </div>
+        </>
+      );
     const o = v.options as { text: string; pic: string }[];
     if (valinta !== null) {
       const laheta = (uid?: string) => c.send(uid ? { n: valinta, uid } : valinta);
@@ -581,6 +593,21 @@ function Saanto({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   }
   if (!secret) return <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
   const luku = v.kind === 'l-saanto-read';
+  if (v.kind === 'l-saanto-arvaus')
+    return (
+      <>
+        <Kehote>Kuunnelkaa, mitä {arvaaja} arvaa</Kehote>
+        <div className="kortti flex flex-col items-center gap-2 p-4 text-center">
+          <span className="text-sm font-semibold opacity-70">Oikea sääntö on</span>
+          <span className="text-xl leading-tight font-extrabold text-balance">{secret.text}</span>
+        </div>
+        <Vihje>Oikein, jos ajatus on sama. Sanojen ei tarvitse olla.</Vihje>
+        <div className="mt-auto grid grid-cols-2 gap-2.5">
+          <Nappi disabled={!c.canAnswer} valittu={c.sent === 'vaarin'} onClick={() => c.send('vaarin')} className="min-h-24 flex-col"><Icon.close />Väärin</Nappi>
+          <Nappi paa disabled={!c.canAnswer} valittu={c.sent === 'oikein'} onClick={() => c.send('oikein')} className="min-h-24 flex-col"><Icon.check />Oikein</Nappi>
+        </div>
+      </>
+    );
   return (
     <>
       <Kehote>{luku ? `Salainen sääntö: ${arvaaja} yrittää arvata sen` : v.kind === 'l-saanto-ask' ? `Vastaa säännön mukaan, kun ${arvaaja} kysyy` : `${arvaaja} arvaa. Älkää auttako!`}</Kehote>

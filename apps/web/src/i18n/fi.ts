@@ -25,7 +25,7 @@ export const fi = {
     pommi: { name: 'Pommi saunassa', rule: 'Pommissa on kuusi kohtaa, ja kaikki tekevät koko ajan jotain. Joka toinen kohta on koko porukan yhteinen tehtävä, joka toisessa puretaan laitteita pareittain: toinen näkee laitteen, toinen ohjeen. Pommi puretaan vain puhumalla, ja aika käy. Kolmesta virheestä pamahtaa. Tämä on yhteispeli: kaikki voittavat tai häviävät yhdessä.' },
     aalto: { name: 'Samalla aallolla', rule: 'Parit arvotaan, ja kumpikin kirjoittaa yhtä aikaa jonkin sanan. Sitten kumpikin yrittää keksiä sanan, joka on kahden edellisen välissä, kunnes pari kirjoittaa saman sanan. Jos pelaajia on pariton määrä, yksi vuorollaan pitää taukoa. Mitä vähemmillä yrityksillä osuu, sitä enemmän pisteitä. Puhua ei saa.' },
     kolme: { name: 'Kolme kierrosta', rule: 'Samat sanat pelataan kolmesti: ensin selitetään vapaasti, sitten yhdellä sanalla ja lopuksi esittäen. Yksi selittää, ja kaikki muut arvaavat ääneen. Tämä on yhteispeli: monessako vuorossa saatte pakan tyhjäksi?' },
-    saanto: { name: 'Salainen sääntö', rule: 'Yksi arvaa, ja muut näkevät puhelimestaan salaisen säännön, esimerkiksi: vastaa niin kuin vasemmalla istuva vastaisi. Arvaaja kysyy muilta mitä tahansa, ja jokainen vastaa tavalliseen tapaan mutta sääntöä noudattaen. Sääntö löytyy vastauksia vertaamalla. Lopuksi arvaaja valitsee säännön vaihtoehdoista. Tämä on yhteispeli: montako sääntöä saatte yhdessä selville?' },
+    saanto: { name: 'Salainen sääntö', rule: 'Yksi arvaa, ja muut näkevät puhelimestaan salaisen säännön, esimerkiksi: vastaa niin kuin vasemmalla istuva vastaisi. Arvaaja kysyy muilta mitä tahansa, ja jokainen vastaa tavalliseen tapaan mutta sääntöä noudattaen. Sääntö löytyy vastauksia vertaamalla. Arvaaja sanoo arvauksensa ääneen, ja muut merkitsevät, osuiko se. Tämä on yhteispeli: montako sääntöä saatte yhdessä selville?' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
@@ -137,7 +137,7 @@ export const fi = {
     pommi: [['time-bomb', 'Kaikilla on oma pala pommista. Ohje on aina jonkun toisen puhelimessa.'], ['conversation', 'Kertokaa ääneen, mitä näette. Puhelimia ei saa näyttää!'], ['stopwatch', 'Purkakaa kuusi kohtaa ennen kuin aika loppuu. Kolme virhettä, ja pam!']],
     aalto: [['quill-ink', 'Parit arvotaan, ja pari kirjoittaa yhtä aikaa minkä tahansa sanan. Jos joku jää yli, hän pitää kierroksen taukoa.'], ['think', 'Sitten kumpikin miettii, mikä sana on niiden kahden välissä.'], ['sound-waves', 'Jatkakaa puhumatta, kunnes kirjoitatte saman sanan.']],
     kolme: [['conversation', 'Yksi selittää sanoja vapaasti, ja kaikki muut arvaavat.'], ['lips', 'Toisella kierroksella samat sanat selitetään yhdellä sanalla.'], ['drama-masks', 'Kolmannella kierroksella samat sanat esitetään ilman ääntä.']],
-    saanto: [['secret-book', 'Yksi arvaa. Muut näkevät puhelimestaan salaisen säännön.'], ['conversation', 'Arvaaja kysyy muilta mitä vain. Kaikki vastaavat ihan tavallisesti mutta sääntöä noudattaen.'], ['think', 'Vertaa vastauksia: kenen suulla puhutaan, ja onko se totta? Lopuksi arvaaja valitsee säännön.']],
+    saanto: [['secret-book', 'Yksi arvaa. Muut näkevät puhelimestaan salaisen säännön.'], ['conversation', 'Arvaaja kysyy muilta mitä vain. Kaikki vastaavat ihan tavallisesti mutta sääntöä noudattaen.'], ['think', 'Vertaa vastauksia ja sano arvauksesi ääneen. Muut merkitsevät, osuiko se. Arvauksia on kolme.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
   reject: {
