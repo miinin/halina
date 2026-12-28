@@ -20,7 +20,7 @@ export function kuunteleValmiita(fn: () => void): () => void {
 export const luetteloLadattu: Promise<void> =
   AUTOMAATTI || typeof window === 'undefined' || !location.protocol.startsWith('http')
     ? Promise.resolve()
-    : fetch(`${KANSIO}avaimet.json`)
+    : fetch(`${KANSIO}avaimet.json`, { priority: 'high' })
         .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : []))
         .then((x: unknown) => {
           if (!Array.isArray(x)) return;

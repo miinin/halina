@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Team } from '@halina/engine';
 import type { PlayerRow } from '../lib/shared.ts';
-import { luettavissa, speak, useLuettavissa } from '../lib/speech.ts';
+import { esilataaPuhe, luettavissa, speak, useLuettavissa } from '../lib/speech.ts';
 import { Icon } from '../components/icons.tsx';
 import { Kuva, omaKuva, type KuvaNimi } from './kuvat.tsx';
 import { Ikoni, Nappi } from './osat.tsx';
@@ -36,7 +36,11 @@ export const Tayttokuva = ({ suhde = 1, className = 'min-h-40', children }: { su
 export const Kehote = ({ children }: { children: ReactNode }) => <h2 className="text-center text-xl leading-tight font-black text-balance">{children}</h2>;
 /** Kertoja lukee tekstin ääneen: lapsille, jotka eivät vielä lue. Nappia ei ole, jos tekstille ei ole äänitettä. */
 export function Kuuntele({ text, className = '' }: { text: string; className?: string }) {
-  if (!useLuettavissa(text)) return null;
+  const saatavilla = useLuettavissa(text);
+  useEffect(() => {
+    if (saatavilla) void esilataaPuhe([text], 'ohje', true);
+  }, [saatavilla, text]);
+  if (!saatavilla) return null;
   return (
     <button type="button" onClick={() => speak(text, true)} className={`mx-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-semibold matala:min-h-9 matala:text-sm ${className}`}>
       <Icon.sound /> Kuuntele

@@ -55,7 +55,12 @@ interface PeiteState {
   vuoro: PuoliId;
   /** annetut vihjevuorot puolittain ja yhteensä */
   vuoroja: Record<PuoliId, number>;
+  /** vuorossa olevan puolen vihjeen antaja */
   antaja: Uid;
+  /** kummankin puolen vihjeen antaja: sama koko erän ajan */
+  antajat: Record<PuoliId, Uid>;
+  /** montako erää kukin on antanut vihjeitä: seuraavaksi vuorossa on se, joka on tehnyt sitä vähiten */
+  annettu: Record<Uid, number>;
   vihje: { s: string; n: number } | null;
   /** arvauksia jäljellä tällä vihjeellä */
   jaljella: number;
@@ -83,7 +88,7 @@ const koodipeli = (kuvina: boolean): GameMode<PeiteState> => ({
   leiri: kuvina ? { pool: 'koodikuvat', take: () => 999 } : { pool: 'sanat', take: (n) => n * PEITE_KORTTEJA },
   init: (ctx) => ({
     pool: [...((ctx.questions.items ?? []) as SanaItem[])], n: ctx.count, i: -1, stage: 'start', lauta: [], puolet: { a: [], b: [] }, vuoro: 'a', vuoroja: { a: 0, b: 0 },
-    antaja: '', vihje: null, jaljella: 0, viime: null, voittaja: null, loppu: false, sanoja: { a: 0, b: 0 },
+    antaja: '', antajat: { a: '', b: '' }, annettu: {}, vihje: null, jaljella: 0, viime: null, voittaja: null, loppu: false, sanoja: { a: 0, b: 0 },
   }),
   nextPhase(s, ctx) {
     const puoli = (p: PuoliId): Puoli => {
@@ -91,25 +96,42 @@ const koodipeli = (kuvina: boolean): GameMode<PeiteState> => ({
       return { nimi: luettele(teams.map((t) => t.name)), color: teams[0]?.color ?? '#fff', teams: teams.map((t) => t.id) };
     };
     const base = (auki = false) => ({
-      ...(kuvina ? { kuvina } : {}), index: s.i, total: s.n, puolet: { a: puoli('a'), b: puoli('b') }, vuoro: s.vuoro, antaja: s.antaja, viime: s.viime,
+      ...(kuvina ? { kuvina } : {}), index: s.i, total: s.n, puolet: { a: puoli('a'), b: puoli('b') }, vuoro: s.vuoro, antaja: s.antaja, antajat: s.antajat, viime: s.viime,
       jaljella: { a: jaljellaOlevat(s, 'a'), b: jaljellaOlevat(s, 'b') },
       lauta: s.lauta.map((k) => ({ text: k.text, pic: k.pic, ...(k.kuva ? { kuva: k.kuva } : {}), auki: k.auki, vari: k.auki || auki ? k.vari : null })),
     });
+    /** Kummankin puolen vihjeen antaja näkee kartan koko erän ajan, myös toisen vuorolla: seuraavaa vihjettä ehtii miettiä. */
+    const kartta = () => {
+      const varit = s.lauta.map((k) => k.vari);
+      return Object.fromEntries([s.antajat.a, s.antajat.b].filter(Boolean).map((u) => [u, { varit }]));
+    };
+    /** Antaja vaihtuu kesken erän vain, jos hän on lähtenyt pelistä tai puolelta. Sammunutta puhelinta odotetaan. */
+    const varmistaAntaja = (p: PuoliId) => {
+      const nyt = ctx.players[s.antajat[p]];
+      if (nyt && s.puolet[p].includes(nyt.team!)) return;
+      const omat = puolenLaitteet(ctx, s.puolet[p]);
+      const vahiten = Math.min(...omat.map((u) => s.annettu[u] ?? 0));
+      const uusi = omat.find((u) => (s.annettu[u] ?? 0) === vahiten) ?? '';
+      if (uusi) s.annettu[uusi] = vahiten + 1;
+      s.antajat[p] = uusi;
+    };
     const vihjevaihe = () => {
-      const omat = puolenLaitteet(ctx, s.puolet[s.vuoro]);
+      varmistaAntaja('a');
+      varmistaAntaja('b');
       s.stage = 'vihje';
       s.vihje = null;
-      s.antaja = omat[(s.vuoroja[s.vuoro]++ + s.i) % omat.length] ?? '';
-      return vaihe('vihje', { kind: 'l-peite-vihje', ...base() }, { input: 'combo', audience: s.antaja ? [s.antaja] : [], secrets: { [s.antaja]: { varit: s.lauta.map((k) => k.vari) } } });
+      s.vuoroja[s.vuoro]++;
+      s.antaja = s.antajat[s.vuoro];
+      return vaihe('vihje', { kind: 'l-peite-vihje', ...base() }, { input: 'combo', audience: s.antaja ? [s.antaja] : [], secrets: kartta() });
     };
     if ((s.stage === 'vihje' || s.stage === 'arvaa') && !s.loppu) {
       if (s.vihje && s.jaljella > 0) {
         const eka = s.stage === 'vihje';
         s.stage = 'arvaa';
         const muut = puolenLaitteet(ctx, s.puolet[s.vuoro]).filter((u) => u !== s.antaja);
-        const say = !eka ? '' : s.vihje.s ? 'Vihje näkyy ruudulla.' : 'Kuunnelkaa vihje!';
+        const say = !eka ? '' : s.vihje.s ? 'Lukekaa vihje ääneen!' : 'Kuunnelkaa vihje!';
         // yhden laitteen puolella vihjeen antaja painaa itse sitä, mitä muut näyttävät ruudulta
-        return vaihe('arvaa', { kind: 'l-peite-arvaa', ...base(), vihje: s.vihje, arvauksia: s.jaljella, yksin: !muut.length, say }, { input: 'choice', audience: muut.length ? osallistujat(ctx).filter((u) => u !== s.antaja && s.puolet[s.vuoro].includes(ctx.players[u].team!)) : [s.antaja] });
+        return vaihe('arvaa', { kind: 'l-peite-arvaa', ...base(), vihje: s.vihje, arvauksia: s.jaljella, yksin: !muut.length, say }, { input: 'choice', audience: muut.length ? osallistujat(ctx).filter((u) => u !== s.antaja && s.puolet[s.vuoro].includes(ctx.players[u].team!)) : [s.antaja], secrets: kartta() });
       }
       s.vuoro = toinen(s.vuoro);
       return vihjevaihe();
@@ -126,6 +148,7 @@ const koodipeli = (kuvina: boolean): GameMode<PeiteState> => ({
     s.sanoja = { a: OMIA - 1, b: OMIA - 1 };
     s.sanoja[s.vuoro] = helpotus ? LAPSILLA : OMIA;
     s.vuoroja = { a: 0, b: 0 };
+    s.antajat = { a: '', b: '' };
     s.viime = null;
     s.voittaja = null;
     s.loppu = false;
@@ -409,6 +432,8 @@ export const aalto: GameMode<AaltoState> = {
 // ---------- Kierroksilla ----------
 
 export const KOLME_MS = { adults: 60_000, kids: 90_000 };
+/** Jos pakka tyhjenee kesken vuoron, sama selittäjä jatkaa seuraavaa osaa. Tätä lyhyempi loppuaika jää käyttämättä. */
+export const KOLME_JATKO_MS = 15_000;
 /** vuoroja enintään yhdessä osassa, jos sanoja ei arvata */
 const KOLME_VUOROJA = 12;
 
@@ -424,6 +449,8 @@ interface KolmeState {
   vuoro: number;
   /** vuoroja tässä osassa */
   vuoroja: number;
+  /** tälle vuorolle jäänyt aika, kun pakka tyhjeni ennen kellon loppumista */
+  jatko: number | null;
   uid: Uid;
   viime: { uid: Uid; sanat: string[] } | null;
   /** arvatut sanat osittain */
@@ -459,7 +486,7 @@ export const kolme: GameMode<KolmeState> = {
   leiri: { pool: 'sanat', take: (n) => n },
   init: (ctx) => {
     const sanat = ((ctx.questions.items ?? []) as SanaItem[]).slice(0, ctx.count);
-    return { sanat, stage: 'start', osa: 0, pakka: sanat.map((_, i) => i), kasi: [], vuoro: -1, vuoroja: 0, uid: '', viime: null, saalis: [0, 0, 0], loydetyt: [], ohitukset: sanat.map(() => 0) };
+    return { sanat, stage: 'start', osa: 0, pakka: sanat.map((_, i) => i), kasi: [], vuoro: -1, vuoroja: 0, jatko: null, uid: '', viime: null, saalis: [0, 0, 0], loydetyt: [], ohitukset: sanat.map(() => 0) };
   },
   nextPhase(s, ctx) {
     const base = () => ({ osa: s.osa, uid: s.uid, jaljella: s.pakka.length, sanoja: s.sanat.length, saalis: s.saalis, loydetyt: s.loydetyt });
@@ -471,7 +498,7 @@ export const kolme: GameMode<KolmeState> = {
       return vaihe(
         'selita',
         { kind: 'l-kolme-selita', ...base() },
-        { input: 'choice', audience: [s.uid], ms: KOLME_MS[taso], secrets: { [s.uid]: { sanat: s.kasi.map((i) => ({ text: s.sanat[i].text, pic: s.sanat[i].pic })) } } },
+        { input: 'choice', audience: [s.uid], ms: s.jatko ?? KOLME_MS[taso], secrets: { [s.uid]: { sanat: s.kasi.map((i) => ({ text: s.sanat[i].text, pic: s.sanat[i].pic })) } } },
       );
     }
     // osa loppuu, kun pakka on tyhjä (tai kun vuoroja on kulunut kohtuuttomasti)
@@ -489,11 +516,11 @@ export const kolme: GameMode<KolmeState> = {
       s.pakka = s.sanat.map((_, i) => i);
     }
     s.stage = 'vuoro';
-    s.vuoro++;
     s.vuoroja++;
-    const uid = kierto(ctx, s.vuoro);
-    s.uid = uid;
-    return vaihe('vuoro', { kind: 'l-kolme-vuoro', ...base(), viime: s.viime, uusi: s.vuoroja === 1 }, { input: 'ready', audience: [uid] });
+    // vuoro on aina täysimittainen: kaksi viimeistä sanaa ei ole kenenkään koko vuoro
+    if (s.vuoroja > 1 || !ctx.players[s.uid]?.connected) s.jatko = null;
+    if (s.jatko === null) s.uid = kierto(ctx, ++s.vuoro);
+    return vaihe('vuoro', { kind: 'l-kolme-vuoro', ...base(), viime: s.viime, uusi: s.vuoroja === 1, jatko: s.jatko }, { input: 'ready', audience: [s.uid] });
   },
   /** '1' tai '0' (vuoro ohi tai kesken), arvattujen sanojen kirjaimet käden järjestyksessä ja viivan jälkeen nähdyt mutta arvaamatta jääneet */
   validateInput(s, phase, raw) {
@@ -506,9 +533,13 @@ export const kolme: GameMode<KolmeState> = {
   resolve(s, phase, inputs, ctx) {
     if (phase.name !== 'selita') return { deltas: {} };
     const { arvatut, ohi } = lueKasi(s, arvo(inputs, s.uid));
+    // osuutena vuorosta: pelin yleinen nopeuskerroin on jo mukana vaiheen kestossa
+    const kaytetty = phase.durationMs ? (inputs[s.uid]?.ms ?? phase.durationMs) / phase.durationMs : 1;
+    const aikaa = Math.floor(((s.jatko ?? KOLME_MS[lapsena(ctx, s.uid) ? 'kids' : 'adults']) * (1 - kaytetty)) / 5000) * 5000;
     for (const i of ohi) s.ohitukset[i]++;
     teko(ctx, 'selittaja', s.uid, arvatut.length);
     s.pakka = s.pakka.filter((i) => !arvatut.includes(i));
+    s.jatko = !s.pakka.length && aikaa >= KOLME_JATKO_MS ? aikaa : null;
     s.viime = { uid: s.uid, sanat: arvatut.map((i) => s.sanat[i].text) };
     s.saalis[s.osa] += arvatut.length;
     s.loydetyt.push(...s.viime.sanat);

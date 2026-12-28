@@ -8,6 +8,13 @@ Televisio lukee kysymykset ja ohjeet valmiiksi tehdyillä äänitteillä. Peliss
 
 `/puhe/avaimet.json` luettelee äänitteet, jotka ovat olemassa. Itse äänet ovat osoitteessa `/puhe/<tunniste>.mp3`.
 
+## Miten puhe alkaa ajoissa
+
+- Äänite haetaan kokonaan muistiin ennen soittoa ja tärkeänä (`apps/web/src/lib/aanivarasto.ts`). Tavallinen äänielementin lataus jäi jonoon kymmenien valikkokuvien taakse, ja esittelyn ensimmäinen lause saattoi jäädä kokonaan kuulumatta.
+- Esittely hakee avattaessa kaikkien kohtaustensa äänet, ja kohtauksen aika käy vasta, kun ääni on alkanut.
+- Ensimmäisen äänitteen edessä on kolmasosasekunti lähes äänetöntä kohinaa, joka herättää television tai Bluetooth-kaiuttimen.
+
+
 ## Missä äänet ovat
 
 Ne eivät ole gitissä. Ne ovat GitHubin julkaisussa `puhe` pakettina `aanet.tar`, jonka `.github/workflows/deploy.yml` purkaa sivuston mukaan. Jos julkaisua ei ole, sivusto toimii ilman kertojaa.

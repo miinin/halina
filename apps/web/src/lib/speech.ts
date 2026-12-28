@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { aaneksi, lataaAani, muistissa } from './aanivarasto.ts';
 import { jaaPaloihin } from './puhepalat.ts';
 import { AUTOMAATTI, isMuted } from './sound.ts';
 import { aanenOsoite, kuunteleValmiita, luetteloLadattu, onValmis, valmiitaOn } from './valmiitAanet.ts';
@@ -82,10 +83,14 @@ export type Puhelaji = 'ohje' | 'kysymys';
 let soitin: HTMLAudioElement | null = null;
 /** puhe on alkanut eikä ole vielä lopussa */
 let kesken = false;
+/** hetki, jolloin puhetta pyydettiin, kunnes ääni oikeasti alkaa kuulua */
+let pyydetty: number | null = null;
+let osoite: string | null = null;
 
 const vaiti = () => {
+  pyydetty = null;
   if (!soitin) return;
-  soitin.onended = soitin.onerror = null;
+  soitin.onended = soitin.onerror = soitin.onplaying = null;
   soitin.pause();
 };
 
@@ -101,43 +106,64 @@ export function speak(text: string | undefined, force = false, laji: Puhelaji = 
   const vuoro = ++viimeisin;
   vaiti();
   kesken = true;
+  pyydetty = Date.now();
   const esta = () => {
     kesken = false;
+    pyydetty = null;
     estetty = { text, at: Date.now(), laji };
   };
-  const aloita = () => vuoro === viimeisin && soita(aanitteet(text), 0, vuoro, esta);
+  const aloita = () => vuoro === viimeisin && soita(aanitteet(text), 0, vuoro, esta, force);
   // luettelo on yleensä jo ladattu, ja silloin aloitetaan heti: puhelin sallii äänen vain suoraan napin painalluksesta
   if (valmiitaOn()) aloita();
   else void luetteloLadattu.then(aloita);
 }
 
 /** Soittaa äänitteen ja sen jälkeen loput. */
-function soita(avaimet: string[], i: number, vuoro: number, esta: () => void) {
+function soita(avaimet: string[], i: number, vuoro: number, esta: () => void, napista: boolean) {
   if (vuoro !== viimeisin) return;
   const avain = avaimet[i];
   if (!avain) {
     kesken = false;
+    pyydetty = null;
     return;
   }
   let siirretty = false;
   const seuraava = () => {
     if (siirretty) return;
     siirretty = true;
-    soita(avaimet, i + 1, vuoro, esta);
+    soita(avaimet, i + 1, vuoro, esta, napista);
   };
   soitin ??= new Audio();
   const s = soitin;
-  s.onended = s.onerror = seuraava;
-  s.src = aanenOsoite(avain);
-  s.play().catch((e: unknown) => {
+  const kaynnista = (b: Blob | null | undefined) => {
     if (vuoro !== viimeisin) return;
-    if ((e as DOMException)?.name === 'NotAllowedError') esta();
-    // AbortError: soitto keskeytettiin itse
-    else if ((e as DOMException)?.name !== 'AbortError') seuraava();
-  });
-  // seuraava pala valmiiksi välimuistiin, jotta väliin ei tule taukoa
-  const jatko = avaimet[i + 1];
-  if (jatko) void fetch(aanenOsoite(jatko)).catch(() => {});
+    if (osoite) URL.revokeObjectURL(osoite);
+    osoite = b ? aaneksi(b, i === 0) : null;
+    s.onended = s.onerror = seuraava;
+    s.onplaying = () => void (pyydetty = null);
+    s.src = osoite ?? aanenOsoite(avain);
+    s.play().catch((e: unknown) => {
+      if (vuoro !== viimeisin) return;
+      if ((e as DOMException)?.name === 'NotAllowedError') esta();
+      // AbortError: soitto keskeytettiin itse
+      else if ((e as DOMException)?.name !== 'AbortError') seuraava();
+    });
+  };
+  // puhelin sallii äänen vain suoraan napin painalluksesta: silloin ei jäädä odottamaan hakua
+  if (napista || muistissa(avain)) kaynnista(muistissa(avain));
+  else void lataaAani(avain).then(kaynnista);
+  // seuraava pala valmiiksi muistiin, jotta väliin ei tule taukoa
+  if (avaimet[i + 1]) void lataaAani(avaimet[i + 1]);
+}
+
+/** Puhetta on pyydetty, mutta ääni ei ole vielä alkanut (lataus kesken). Esitys odottaa tätä, mutta ei loputtomiin. */
+export const puheAlkamassa = () => pyydetty !== null && Date.now() - pyydetty < 8000;
+
+/** Hakee tekstien äänitteet valmiiksi järjestyksessä, jotta puhe alkaa heti. pakko = myös silloin, kun lukeminen on pois päältä. */
+export async function esilataaPuhe(tekstit: readonly string[], laji: Puhelaji = 'ohje', pakko = false): Promise<void> {
+  if (AUTOMAATTI || (!pakko && (isMuted() || !(laji === 'ohje' ? ohjeet : puhe)))) return;
+  await luetteloLadattu;
+  for (const avain of new Set(tekstit.flatMap((x) => jaaPaloihin(x, onValmis).flatMap((p) => p.avain ?? [])))) await lataaAani(avain);
 }
 
 /** Selain salli äänet: äsken estetty teksti luetaan nyt. */

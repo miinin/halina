@@ -29,7 +29,7 @@ export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
   LOGOT[m] ? (
     // tarra sellaisenaan: valkoinen reuna erottaa sen taustasta, joten omaa pohjaa ei tarvita
     <span aria-hidden className="grid h-full w-full place-items-center p-[6%]">
-      <img src={LOGOT[m]} alt="" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" />
+      <img src={LOGOT[m]} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" />
     </span>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
@@ -50,7 +50,7 @@ export const KokoelmaKuva = ({ id, pelit }: { id?: string; pelit: readonly Leiri
   const m = [...new Set(pelit)].slice(0, 5);
   return (
     <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={{ background: `oklch(0.38 0.045 ${SAVY[m[0]] ?? 225})` }}>
-      {oma ? <img src={oma} alt="" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" /> : (
+      {oma ? <img src={oma} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" /> : (
         <span className="relative block aspect-square w-full max-w-36">
           {m.map((x, i) => {
             const [left, top, koko, kulma] = KOOSTE[m.length][i];
@@ -67,7 +67,7 @@ export const PeliTausta = ({ m, himmea = false }: { m: LeiriModeId; himmea?: boo
   const src = korttitausta(m);
   return src ? (
     <span aria-hidden className={`absolute inset-0 -z-10 ${himmea ? 'opacity-35 grayscale' : ''}`}>
-      <img src={src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
+      <img src={src} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full w-full object-cover" />
       <span className="absolute inset-0 bg-linear-to-r from-[#0c161e]/82 to-[#0c161e]/52" />
     </span>
   ) : null;

@@ -17,14 +17,14 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
   { id: 'aarre', tapa: 'tiimi', plan: [{ mode: 'kartta', count: 3 }, { mode: 'harakka', count: 3 }, { mode: 'suurennus', count: 4 }, { mode: 'kummitus', count: 6 }] },
   { id: 'sauna', tapa: 'tiimi', plan: [{ mode: 'mittari', count: 4 }, { mode: 'eniten', count: 5 }, { mode: 'sutkaus', count: 3 }, { mode: 'lahin', count: 3 }] },
   { id: 'valehtelijat', tapa: 'yksin', plan: [{ mode: 'potypuhe', count: 4 }, { mode: 'huijari', count: 4 }, { mode: 'vakooja', count: 3 }, { mode: 'ihmissusi', count: 1 }] },
-  { id: 'yhdessa', tapa: 'yksin', plan: [{ mode: 'samavihje', count: 8 }, { mode: 'kolme', count: 9 }, { mode: 'saanto', count: 3 }, { mode: 'pommi', count: 2 }] },
+  { id: 'yhdessa', tapa: 'yksin', plan: [{ mode: 'samavihje', count: 8 }, { mode: 'kolme', count: 12 }, { mode: 'saanto', count: 3 }, { mode: 'pommi', count: 2 }] },
   // pelaajat tekevät kaiken sisällön itse
   { id: 'nauru', tapa: 'yksin', plan: [{ mode: 'eniten', count: 5 }, { mode: 'sutkaus', count: 3 }, { mode: 'potypuhe', count: 3 }, { mode: 'puhelin', count: 1 }] },
   { id: 'tietaja', tapa: 'yksin', plan: [{ mode: 'tasovisa', count: 7 }, { mode: 'suurennus', count: 4 }, { mode: 'kartta', count: 4 }, { mode: 'lahin', count: 4 }] },
   // pienimmätkin pärjäävät itse: kuvia, muistamista ja äänestämistä, ei kirjoittamista
   { id: 'pikkuvaki', tapa: 'tiimi', plan: [{ mode: 'harakka', count: 3 }, { mode: 'suurennus', count: 4 }, { mode: 'eniten', count: 5 }, { mode: 'kummitus', count: 5 }] },
   { id: 'vartti', tapa: 'yksin', plan: [{ mode: 'suurennus', count: 3 }, { mode: 'eniten', count: 4 }, { mode: 'lahin', count: 3 }] },
-  { id: 'kahdestaan', tapa: 'yksin', plan: [{ mode: 'aalto', count: 3 }, { mode: 'kartta', count: 4 }, { mode: 'lahin', count: 4 }, { mode: 'kolme', count: 9 }] },
+  { id: 'kahdestaan', tapa: 'yksin', plan: [{ mode: 'aalto', count: 3 }, { mode: 'kartta', count: 4 }, { mode: 'lahin', count: 4 }, { mode: 'kolme', count: 12 }] },
   {
     id: 'ottelu',
     tapa: 'tiimi',

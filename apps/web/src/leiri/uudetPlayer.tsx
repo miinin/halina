@@ -8,7 +8,7 @@ import { Pommi } from './pommiPlayer.tsx';
 import { PorukkaPuhelin } from './porukka.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
-import { Kuvio, PuhelinPoyta, type PoydanKortti } from './koodinimet.tsx';
+import { Kuvio, OMA_VARI, PuhelinPoyta, Rasti, VIHU_VARI, type PoydanKortti } from './koodinimet.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 
@@ -333,23 +333,27 @@ function Peite({ c }: { c: LeiriCtx }) {
       ))}
     </div>
   );
-  const seuraa = (otsikko: ReactNode, ohje: string) => <>{tilanne}<Kehote>{otsikko}</Kehote><Vihje>{ohje}</Vihje><PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} /></>;
+  // kummankin puolen vihjeen antaja näkee karttansa koko kierroksen ajan
+  const merkit = (secret?.varit ?? null) as (string | null)[] | null;
+  const kartta = merkit && <PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} merkit={merkit} antaja={omaPuoli} />;
+  const selite = (
+    <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-extrabold text-white">
+      <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full text-[#06331a]" style={{ background: OMA_VARI }}><Rasti ok className="h-3.5 w-3.5" /></span>omat</span>
+      <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full" style={{ background: VIHU_VARI }}><Rasti ok={false} className="h-3.5 w-3.5" /></span>vastustajan</span>
+      <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full bg-[#050709] ring-2 ring-white"><Kuvio m="musta" className="h-3.5 w-3.5" /></span>häviö</span>
+    </p>
+  );
+  const seuraa = (otsikko: ReactNode, ohje: string) => <>{tilanne}<Kehote>{otsikko}</Kehote><Vihje>{ohje}</Vihje>{kartta ? <>{kartta}{selite}</> : <PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} />}</>;
   if (v.kind === 'l-peite-vihje') {
-    if (!c.minun) return seuraa(<>{c.players[v.antaja]?.name} keksii vihjettä</>, vuorossa ? `Te arvaatte kohta. Tutkikaa ${kuvina ? 'kuvia' : 'sanoja'} valmiiksi.` : 'Toinen puoli on vuorossa.');
-    const merkit = (secret?.varit ?? null) as (string | null)[] | null;
-    const muu = v.vuoro === 'a' ? 'b' : 'a';
+    if (!c.minun) return seuraa(<>{c.players[v.antaja]?.name} keksii vihjettä</>, vuorossa ? `Te arvaatte kohta. Tutkikaa ${kuvina ? 'kuvia' : 'sanoja'} valmiiksi.` : merkit ? 'Mieti jo omaa seuraavaa vihjettäsi.' : 'Toinen puoli on vuorossa.');
     return (
       <>
         {tilanne}
         <p className="flex items-center justify-center gap-2 text-center text-lg leading-tight font-extrabold">
-          {kuvina ? 'Omat kuvasi' : 'Omat sanasi'}: <span className="inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-muste ring-3 ring-white" style={{ background: varit[v.vuoro as 'a' | 'b'] }}><Kuvio m={v.vuoro} className="h-5 w-5" /> {v.jaljella[v.vuoro]} kpl</span>
+          {kuvina ? 'Omat kuvasi' : 'Omat sanasi'}: <span className="rounded-lg px-2 py-0.5 text-[#06331a]" style={{ background: OMA_VARI }}>{v.jaljella[v.vuoro]} kpl</span>
         </p>
-        {merkit && <PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} merkit={merkit} antaja={v.vuoro} />}
-        <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-white/85">
-          <span>Älä osu näihin:</span>
-          <span className="flex items-center gap-1"><Kuvio m={muu} className="h-4 w-4" style={{ color: varit[muu] }} />toisten</span>
-          <span className="flex items-center gap-1 font-extrabold text-[#ff8a8a]"><Kuvio m="musta" className="h-5 w-5" />häviö</span>
-        </p>
+        {kartta}
+        {selite}
         <div className="flex items-center gap-1.5">
           <input value={teksti} onChange={(e) => setTeksti(e.target.value.slice(0, 30))} placeholder="Yksi sana" aria-label="Vihje" autoComplete="off" disabled={!c.canAnswer} className="h-13 min-w-0 flex-1 rounded-xl bg-paperi px-3 text-xl font-bold text-muste shadow-xl" />
           <Nappi disabled={n <= 1} onClick={() => setN(n - 1)} aria-label="Vähemmän" className="!min-h-11 w-11 !px-0">−</Nappi>
@@ -365,7 +369,7 @@ function Peite({ c }: { c: LeiriCtx }) {
   }
   if (!c.minun) {
     if (v.antaja === c.uid) return seuraa(v.vihje.s ? `Vihjeesi: ${v.vihje.s}, ${v.vihje.n}` : `Sano vihjeesi ja luku ${v.vihje.n} ääneen!`, 'Älä auta enempää, älä edes ilmeillä.');
-    return seuraa(`Toinen puoli arvaa: ${v.vihje.s || 'vihje sanotaan ääneen'}, ${v.vihje.n}`, 'Älkää auttako!');
+    return seuraa(`Toinen puoli arvaa: ${v.vihje.s || 'vihje sanotaan ääneen'}, ${v.vihje.n}`, merkit ? 'Mieti jo omaa seuraavaa vihjettäsi.' : 'Älkää auttako!');
   }
   return (
     <>
@@ -489,12 +493,12 @@ function Kolme({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const { view: v, secret } = c;
   const osa = KOLME_OSAT[v.osa];
   if (v.uid !== c.uid) {
-    return <Iso><Merkki n="public-speaker" />{v.kind === 'l-kolme-vuoro' ? `${c.players[v.uid]?.name} selittää kohta` : 'Arvatkaa ääneen!'}</Iso>;
+    return <Iso><Merkki n="public-speaker" />{v.kind === 'l-kolme-vuoro' ? `${c.players[v.uid]?.name} ${v.jatko ? 'jatkaa kohta' : 'selittää kohta'}` : 'Arvatkaa ääneen!'}</Iso>;
   }
   if (v.kind === 'l-kolme-vuoro')
     return (
       <>
-        <Iso><Merkki n={osa.kuva} />Sinä selität!<Pieni>{osa.saanto} Aikaa on {lapsi ? 90 : 60} sekuntia.</Pieni></Iso>
+        <Iso><Merkki n={osa.kuva} />{v.jatko ? 'Pakka tyhjeni, sinä jatkat!' : 'Sinä selität!'}<Pieni>{osa.saanto} Aikaa on {v.jatko ? `jäljellä ${v.jatko / 1000}` : lapsi ? 90 : 60} sekuntia.</Pieni></Iso>
         {lapsi && <Kuuntele text={`Sinä selität. ${osa.saanto}`} />}
         <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)} className="min-h-18 !text-2xl">Aloita</Nappi>
       </>

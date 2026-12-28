@@ -166,7 +166,7 @@ export const mittari: GameMode<MittariState> = {
     }
     if (s.stage === 'clue' && (s.vihje || s.aaneen)) {
       s.stage = 'guess';
-      return vaihe('guess', { kind: 'l-mittari-guess', ...base(), vihje: s.vihje, aaneen: s.aaneen, say: s.aaneen ? '' : 'Vihje näkyy ruudulla.' }, { input: 'number', audience: kaikki.filter((u) => u !== q.uid) });
+      return vaihe('guess', { kind: 'l-mittari-guess', ...base(), vihje: s.vihje, aaneen: s.aaneen, say: s.aaneen ? '' : 'Lukekaa vihje ääneen!' }, { input: 'number', audience: kaikki.filter((u) => u !== q.uid) });
     }
     s.stage = 'reveal';
     return vaihe('reveal', { kind: 'l-mittari-reveal', ...base(), vihje: s.vihje, aaneen: s.aaneen, kohta: q.kohta, arvaukset: s.arvaukset, tulos: s.tulos });

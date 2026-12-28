@@ -7,7 +7,7 @@ import { Icon } from '../components/icons.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
 import { PeliTunnus } from '../leiri/pelikuvat.tsx';
-import { puhuuko, speak, stopSpeaking } from '../lib/speech.ts';
+import { esilataaPuhe, puheAlkamassa, puhuuko, speak, stopSpeaking } from '../lib/speech.ts';
 import { ESITTELYT, type Aihe } from './kohtaukset.tsx';
 
 /** Kohtauksen kesto sekunteina: teksti ehditään lukea rauhassa ja katsoa kuva. */
@@ -36,9 +36,12 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
   const askel = useRef((_: 1 | -1) => {});
   askel.current = (d) => (d === 1 && viimeinen ? setAika(kesto) : siirry(i + d));
 
+  // kaikkien kohtausten puhe haetaan heti avattaessa: seuraava lause on valmiina, kun sen vuoro tulee
+  useEffect(() => void esilataaPuhe(kohtaukset.map((x) => x.teksti)), [kohtaukset]);
   useEffect(() => {
     if (tauolla || lopussa) return;
-    const id = setInterval(() => setAika((x) => x + ASKEL_MS / 1000), ASKEL_MS);
+    // kohtauksen aika käy vasta, kun kertojan ääni on alkanut
+    const id = setInterval(() => !puheAlkamassa() && setAika((x) => x + ASKEL_MS / 1000), ASKEL_MS);
     return () => clearInterval(id);
   }, [tauolla, lopussa, i]);
   // seuraava kohtaus vasta, kun puhe on loppunut; hitainkaan ääni ei saa jäädä jumiin

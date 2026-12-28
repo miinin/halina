@@ -46,10 +46,12 @@ export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
   lapset: ['harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat'],
 };
 /**
- * Pelit, joissa pärjää lukematta: tehtävät luetaan ääneen, vastaukset ovat kuvia, värejä tai nimiä, eikä mitään tarvitse
- * kirjoittaa. Valikossa näillä on oma merkkinsä ja suodattimensa.
+ * Pelit, joita voi pelata ilman lukutaitoa. Ehto on tiukka: jokaisen vastauksen voi valita kuvasta, väristä tai asteikolta,
+ * ja kaikki muu luetaan ääneen koko porukalle. Peli ei kuulu tänne, jos pelaajan pitää lukea oma salainen tehtävänsä tai
+ * sanansa (Huijari joukossa, Kierroksilla), valita nimi tai sana tekstin perusteella (Kuka meistä?, visat, Kummitusmökki)
+ * tai kirjoittaa.
  */
-export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'huijari', 'kolme', 'koodikuvat'];
+export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kartta', 'koodikuvat'];
 export const LEIRIPELIT: LeiriModeId[] = [...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]))];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 

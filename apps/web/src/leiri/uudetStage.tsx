@@ -313,7 +313,7 @@ function Peite({ c }: { c: C }) {
     const voitti = reveal && v.voittaja === p;
     return (
       <section aria-label={v.puolet[p].nimi} className={`flex min-w-0 flex-1 flex-col items-center gap-[2.4cqh] self-stretch rounded-3xl px-[2cqh] py-[3cqh] text-center ${vuorossa || voitti ? 'text-muste shadow-2xl' : 'border-4 bg-black/45'}`} style={vuorossa || voitti ? { background: varit[p] } : { borderColor: varit[p] }}>
-        <h2 className="text-[4.6cqh] leading-tight font-extrabold break-words">{v.puolet[p].nimi}</h2>
+        <h2 className="text-[4.6cqh] leading-tight font-extrabold break-words">{v.puolet[p].nimi}{!reveal && <span className="mt-[.6cqh] block text-[3cqh] leading-tight font-semibold">Vihjeet: {c.g.players[v.antajat[p]]?.name}</span>}</h2>
         <div className="flex items-center gap-[2cqh]" style={vuorossa || voitti ? undefined : { color: varit[p] }}>
           <Kuvio m={p} className="h-[11cqh] w-[11cqh]" />
           <span className="font-display text-[16cqh] leading-none font-extrabold" aria-label={`${v.kuvina ? 'Kuvia' : 'Sanoja'} jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
@@ -507,8 +507,8 @@ function Kolme({ c }: { c: C }) {
           </div>
         ))}
       </div>
-      <Otsikko><Nimi>{c.g.players[v.uid]?.name}</Nimi> selittää</Otsikko>
-      <Ohje>{osa.saanto} {v.uusi && v.osa > 0 ? 'Sanat ovat samat kuin äsken.' : ''}</Ohje>
+      <Otsikko><Nimi>{c.g.players[v.uid]?.name}</Nimi> {v.jatko ? 'jatkaa' : 'selittää'}</Otsikko>
+      <Ohje>{osa.saanto} {v.jatko ? `Pakka tyhjeni ajoissa: aikaa on jäljellä ${v.jatko / 1000} sekuntia.` : v.uusi && v.osa > 0 ? 'Sanat ovat samat kuin äsken.' : ''}</Ohje>
       {v.loydetyt.length > 0 ? <Loydetyt sanat={v.loydetyt} kaikki={v.sanoja} /> : <Pilleri>Pakassa {v.jaljella} sanaa</Pilleri>}
     </>
   );
