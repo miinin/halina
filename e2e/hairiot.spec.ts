@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity, PIENI } from './apu.ts';
+import { avaaHost, liity, PIENI, luokka } from './apu.ts';
 
 /**
  * Oikean illan häiriöt kymmenellä puhelimella: puhelin sammuu kesken vaiheen ja herää, ainoan vastaajan puhelin nukkuu,
@@ -20,7 +20,7 @@ test('kymmenen puhelinta: nukkuva puhelin pääsee takaisin, eikä peli jää ju
   await expect(host.getByText('Pelaajat (10)')).toBeVisible();
 
   const veera = sivut.get('Veera')!;
-  await veera.getByRole('tab', { name: 'Yhteistyö' }).click();
+  await luokka(veera, 'Yhteistyö');
   await veera.getByRole('button', { name: /^Ykkösvihje/ }).click();
   await veera.getByRole('button', { name: 'Aloita: Ykkösvihje' }).click();
   const vaihe = () => host.evaluate(() => (window as any).__halinaHost.game?.phase?.view.kind as string | undefined);

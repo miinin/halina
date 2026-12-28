@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ruudunYli } from './apu.ts';
+import { ruudunYli, luokka } from './apu.ts';
 
 /**
  * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
@@ -24,7 +24,11 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const pelaa = async (p: Page) => {
   for (let x = jono.shift(); x; x = jono.shift()) {
     const [peli, itse] = x;
-    await p.locator(`[data-luokka=${itse ? 'yksin' : 'kaikki'}]`).click();
+    // yksin pelattaessa luokaksi valitaan Yksilöpelit, muuten luokkaa ei rajata
+    const rajaa = p.getByRole('button', { name: /^Rajaa/ });
+    if ((await rajaa.getAttribute('aria-expanded')) !== 'true') await rajaa.click();
+    const yksilo = p.getByRole('button', { name: 'Yksilöpelit', exact: true });
+    if (((await yksilo.getAttribute('aria-pressed')) === 'true') !== itse) await yksilo.click();
     await p.locator(`[data-peli=${peli}]`).click();
     await expect(p.getByTestId('tv')).toBeVisible();
     await expect(p.getByTestId('puhelin')).toBeVisible();
@@ -79,9 +83,7 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await expect(page.getByTestId('ohjeet')).toBeEnabled();
   await page.getByRole('button', { name: 'Valmis' }).click();
   // haku ja rajaukset: ilman lukutaitoa pelattavat, pelaajamäärä ja hakusana
-  await page.getByRole('tab', { name: 'Yksilöpelit' }).click();
-  const rajaa = page.getByRole('button', { name: 'Rajaa' });
-  if (await rajaa.isVisible()) await rajaa.click();
+  await luokka(page, 'Yksilöpelit');
   await expect(page.getByTestId('lukematta')).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('lukematta').click();
   await expect(page.getByTestId('lukematta')).toHaveAttribute('aria-pressed', 'true');

@@ -269,6 +269,7 @@ export const fi = {
     yksin: 'Jokainen itse',
     tamaKokoelma: 'Tämä kokoelma',
     takaisin: 'Takaisin',
+    pelitSivu: 'Pelit',
     muokkaaKokoelmaa: 'Muokkaa pelejä',
     omaKokoelma: 'Tee oma kokoelma',
     osa: (i: number, n: number) => `Osa ${i + 1}/${n}`,
@@ -397,6 +398,7 @@ export const fi = {
     kesto: 'Kesto',
     kestot: { lyhyt: 'alle 10 min', keski: '10–20 min', pitka: 'yli 20 min' },
     tyyli: 'Tyyli',
+    luokka: 'Luokka',
     tyylit: { tieto: 'Tietoa', huumori: 'Huumoria', bluffi: 'Bluffausta', sanat: 'Sanoja' },
   },
 

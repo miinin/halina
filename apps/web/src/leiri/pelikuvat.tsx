@@ -33,12 +33,25 @@ export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
     </span>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
-/** Tarrojen pohja valikossa: kaikilla sama lämmin liukuväri, joten väri tulee vain kuvista ja valikko pysyy rauhallisena. */
-export const LAMMIN = 'linear-gradient(to bottom, #7d6e5c, #53483c 48%, #2a251f)';
+/**
+ * Valikon korttien värit: järvi, puolukka, auringonlasku, metsä ja lampi. Viisi sävyä kiertää pelien järjestyksessä,
+ * joten vierekkäiset kortit erottuvat ja kokonaisuus pysyy silti yhtenäisenä. Koodipelit ovat samaa sävyä. Ei violettia.
+ */
+const SAVYT = [232, 22, 65, 152, 196];
+const JARJESTYS = 'mittari eniten sutkaus huijari peitesanat lahin kummitus harakka tasovisa suurennus kartta vakooja porukka ihmissusi potypuhe puhelin samavihje pommi aalto kolme saanto'.split(' ');
+const KOKOELMAT = 'aarre sauna valehtelijat yhdessa nauru tietaja pikkuvaki vartti kahdestaan ottelu'.split(' ');
+export const savy = (tunnus: string) => {
+  const nimi = tunnus.startsWith('koodi') ? 'peitesanat' : tunnus;
+  return SAVYT[Math.max(0, JARJESTYS.indexOf(nimi), KOKOELMAT.indexOf(nimi)) % SAVYT.length];
+};
+/** Tarran takana kirkas liukuväri, ylhäältä vaalea. */
+export const kuvapohja = (h: number) => `linear-gradient(180deg, oklch(0.77 0.115 ${h}), oklch(0.55 0.13 ${h}))`;
+/** Kortin tekstiosa samaa sävyä syvänä. Tumma oranssi näyttäisi ruskealta, joten se on poltettua punaa. */
+export const runko = (h: number) => (h === 65 ? 'oklch(0.42 0.11 42)' : `oklch(0.35 0.072 ${h})`);
 /** Valikon luokan tarrakuva (scripts/luokkakuvat.py). Kahdella luokalla se on jonkin kokoelman logo. Selaindemossa kuvaa ei ole. */
 export const luokkakuva = (luokka: string): string | undefined => LOGOT[({ yhteistyo: 'kokoelma-yhdessa', kokoelma: 'kokoelma-aarre' } as Record<string, string>)[luokka] ?? `luokka-${luokka}`] || undefined;
 /** Pelin logo kortin laidassa. Täyttää kehyksensä. */
-export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: LAMMIN }}><PeliKuva m={m} /></span>;
+export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: kuvapohja(savy(m)) }}><PeliKuva m={m} /></span>;
 
 /** Koosteen paikat prosentteina: [vasen, ylä, koko, kallistus] */
 const KOOSTE: Record<number, [number, number, number, number][]> = {
@@ -53,7 +66,7 @@ export const KokoelmaKuva = ({ id, pelit, pohjaton = false }: { id?: string; pel
   const oma = id && LOGOT[`kokoelma-${id}`];
   const m = [...new Set(pelit)].slice(0, 5);
   return (
-    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={pohjaton ? undefined : { background: LAMMIN }}>
+    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={pohjaton ? undefined : { background: kuvapohja(savy(id ?? m[0] ?? '')) }}>
       {oma ? <img src={oma} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" /> : (
         <span className="relative block aspect-square w-full max-w-36">
           {m.map((x, i) => {

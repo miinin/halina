@@ -11,7 +11,7 @@ import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
 import { Kokoelma } from '../host/Kokoelma.tsx';
 import { Juliste, JULISTERUUDUKKO, perheenPaikat } from '../host/Juliste.tsx';
-import { Haku, Luokat, Pikatiedot, useSuodatin, VALIKOT } from '../host/Suodattimet.tsx';
+import { Haku, Pikatiedot, useSuodatin } from '../host/Suodattimet.tsx';
 import { perheittain, suodata } from '../lib/suodatin.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from '../host/Asetukset.tsx';
 import { PeliLogo } from '../leiri/pelikuvat.tsx';
@@ -109,7 +109,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
     </Juliste>
   );
   return (
-    <main className="relative isolate min-h-full">
+    <main className="mansikka relative isolate min-h-full">
       {/* maisema on koko sivun takana ja pysyy paikallaan, kun pelejä selataan */}
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.08} /></div>
       <section>
@@ -128,8 +128,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
       </section>
       <div className="mx-auto max-w-[110rem] px-4 py-6 md:px-8">
         <div className="lasi @container mb-5 flex flex-col gap-3 p-3 md:p-5">
-          <Luokat valikot={VALIKOT.filter((x) => x !== 'kokoelma')} sivu={luokka} aseta={(x) => setLuokka(x as Kategoria | 'kaikki')} maara={(x) => suodata(x as Kategoria | 'kaikki', rajaus, 'tiimi', !onMuut).length} />
-          <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} />
+          <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} luokka={luokka} setLuokka={setLuokka} />
           <p className="text-white/85">{luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
         </div>
         <div className="@container">

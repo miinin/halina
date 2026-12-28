@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { KOODIPELIT, type LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
+import { runko, savy } from '../leiri/pelikuvat.tsx';
 
 /**
  * Pelin juliste valikossa: logo, nimi, iskulause ja tiedot. Kaikki kortit ovat samankokoisia. Saman pelin muunnelmat
@@ -26,13 +27,13 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
   const perhe = !!m && KOODIPELIT.includes(m);
   const Kuori = onValitse ? 'button' : 'div';
   return (
-    <li data-kortti={id} data-himmea={himmea || undefined} data-perhe={perhe ? 'koodi' : undefined} className={`pelikortti relative flex flex-col overflow-hidden rounded-2xl ${sarake ? SARAKKEET[sarake - 1] : ''} ${valittu ? 'bg-[#22303b] ring-3 ring-accent' : 'bg-[#1b2731]'}`}>
+    <li style={{ background: runko(savy(id)) }} data-kortti={id} data-himmea={himmea || undefined} data-perhe={perhe ? 'koodi' : undefined} className={`pelikortti relative flex flex-col overflow-hidden rounded-2xl ${sarake ? SARAKKEET[sarake - 1] : ''} ${valittu ? 'ring-3 ring-accent' : ''} ${himmea ? 'saturate-[0.45]' : ''}`}>
       <Kuori {...(onValitse ? { type: 'button' as const, 'aria-pressed': valittu, onClick: onValitse } : {})} className="flex w-full flex-1 flex-col text-center">
-        {perhe && <span className="flex h-6 w-full items-center justify-center gap-1.5 bg-[#d9b36a]/28 text-xs leading-none font-bold text-[#f3dcaa] [&_svg]:h-3.5 [&_svg]:w-3.5"><Icon.avain />{t.koodipelit.nimi}</span>}
+        {perhe && <span className="flex h-6 w-full items-center justify-center gap-1.5 bg-black/30 text-xs leading-none font-bold text-[#f3dcaa] [&_svg]:h-3.5 [&_svg]:w-3.5"><Icon.avain />{t.koodipelit.nimi}</span>}
         <span className={`relative block w-full ${perhe ? 'h-26' : 'h-32'} ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
         <span className="flex w-full flex-1 flex-col items-center px-2.5 pt-2.5 pb-3">
           <span className={`block text-lg leading-tight font-bold text-balance ${himmea ? 'opacity-55' : ''}`}>{nimi}</span>
-          <span className={`mt-1 line-clamp-3 text-sm leading-snug text-balance text-white/70 ${himmea ? 'opacity-55' : ''}`}>{iskulause}</span>
+          <span className={`mt-1 line-clamp-3 text-sm leading-snug text-balance text-white/80 ${himmea ? 'opacity-55' : ''}`}>{iskulause}</span>
           <span className="mt-auto flex justify-center pt-1">{tiedot}</span>
         </span>
       </Kuori>

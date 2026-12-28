@@ -15,6 +15,10 @@
   --color-paper: #f2f6f5;
   --color-paperi: #fff6e6;
   --color-muste: #182c3b;
+  --color-tieto-pelaajat: #7fd3ea;
+  --color-tieto-kesto: #ffc94d;
+  --color-tieto-lukematta: #9fe07f;
+  --color-tieto-tyyli: #f2a6c8;
   --color-accent: #ffb931;
   --color-accent2: #ff8a6a;
   --color-good: #7fe0a8;
@@ -131,6 +135,10 @@ h2 {
 .pelikortti { transition: box-shadow 0.15s; }
 @media (hover: hover) {
   .pelikortti:hover { box-shadow: 0 0 0 3px #ffd98a, 0 0 30px 4px rgb(255 185 49 / 0.45), 0 16px 34px rgb(0 0 0 / 0.65); }
+}
+/* aulan ja Kokeile-sivun paneelit: männynvihreä lasi sopii maisemaan */
+.mansikka .lasi {
+  background: rgb(11 36 28 / 0.8);
 }
 .varjo {
   text-shadow: 0 2px 14px rgb(4 14 24 / 0.55), 0 1px 2px rgb(4 14 24 / 0.5);

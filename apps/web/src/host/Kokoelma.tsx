@@ -6,14 +6,14 @@ import {
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nuoli } from '../leiri/osat.tsx';
-import { kansikuva, KokoelmaKuva, LAMMIN, PeliKuva, PeliLogo } from '../leiri/pelikuvat.tsx';
+import { kansikuva, KokoelmaKuva, kuvapohja, PeliKuva, PeliLogo, savy } from '../leiri/pelikuvat.tsx';
 import { Juliste, JULISTERUUDUKKO, perheenPaikat } from './Juliste.tsx';
 import { PaikkaNappi, type PaikkaValinta } from './Paikat.tsx';
 import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat.ts';
 import { type Valinta } from '../lib/ohjelma.ts';
 import type { Valikko } from '../lib/shared.ts';
 import { pelinTapa, perheittain, suodata, tarvitaanSivulla } from '../lib/suodatin.ts';
-import { Haku, Luokat, Pikatiedot, useSuodatin, valikonNimi } from './Suodattimet.tsx';
+import { Haku, Pikatiedot, useSuodatin, valikonNimi } from './Suodattimet.tsx';
 
 /** Kierroksilla-pelissä luku on sanojen määrä: kierroksia on aina kolme. */
 export const maaranNimi = (m: ModeId) => (m === 'kolme' ? t.host.sanoja : t.host.kierroksia);
@@ -83,8 +83,8 @@ function Pelisivu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, takaisin,
   }, [id]);
   return (
     <section ref={ref} data-valittu={id} aria-label={nimi} className="grid scroll-mt-3 grid-cols-1 gap-x-7 gap-y-4 @xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] @xl:items-start @4xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <div className="relative aspect-video w-full overflow-hidden rounded-3xl" style={{ background: LAMMIN }}>
-        {kuva && <img src={kuva} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover brightness-[0.6] saturate-[0.85]" />}
+      <div className="relative aspect-video w-full overflow-hidden rounded-3xl" style={{ background: kuvapohja(savy(id)) }}>
+        {kuva && <img src={kuva} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover brightness-[0.72]" />}
         <span className="absolute inset-0 p-[4%] drop-shadow-[0_10px_18px_rgb(0_0_0/0.5)]">{merkki}</span>
         <button type="button" onClick={takaisin} className="absolute top-3 left-3 min-h-11 rounded-full bg-black/65 px-4 font-bold hover:bg-black/85">← {t.host.takaisin}</button>
       </div>
@@ -147,7 +147,18 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   }, [avain]);
   const [rajaus, setRajaus] = useSuodatin();
   const tarve = (m: LeiriModeId, k: Valikko) => tarvitaanSivulla(m, k, valinta.tapa);
-  const valilehdet = <Luokat sivu={sivulla} aseta={(x) => { setSivulla(x); setAuki(false); }} maara={(k) => (k === 'kokoelma' ? PLAN_TEMPLATES.length : suodata(k, rajaus, valinta.tapa).length)} />;
+  // Pelit ja kokoelmat ovat eri näkymiä. Pelien luokka on rajaus, joka säilyy näkymää vaihdettaessa.
+  const luokkaMuisti = useRef<Kategoria | 'kaikki'>('kaikki');
+  if (sivulla !== 'kokoelma') luokkaMuisti.current = sivulla;
+  const vaihto = !vainKokoelmat && (
+    <div role="tablist" aria-label={t.host.plan} className="flex min-h-12 basis-full rounded-xl bg-black/30 p-1 @xl:basis-auto">
+      {([false, true] as const).map((k) => (
+        <button key={String(k)} type="button" role="tab" aria-selected={(sivulla === 'kokoelma') === k} onClick={() => { setSivulla(k ? 'kokoelma' : luokkaMuisti.current); setAuki(false); }} className={`min-h-10 flex-1 rounded-lg px-4 font-bold ${(sivulla === 'kokoelma') === k ? 'bg-accent text-muste' : 'text-white/80 hover:text-white'}`}>
+          {k ? t.host.kokoelmalla : t.host.pelitSivu}
+        </button>
+      ))}
+    </div>
+  );
   const ohje = (teksti: string, himmeita: boolean) => (
     <p className="leading-snug text-white/85">{teksti} {pelaajia !== undefined && pelaajia < 2 ? <b className="text-white">{t.host.liittykaa}</b> : himmeita ? t.host.himmeat : ''}</p>
   );
@@ -158,7 +169,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
     const sivuAuki = auki && valinta.kategoria === 'kokoelma' && plan.length > 0;
     return (
       <div className="@container flex flex-1 flex-col gap-4">
-        {!vainKokoelmat && valilehdet}
+        {!sivuAuki && vaihto && <div className="flex">{vaihto}</div>}
         {!sivuAuki && ohje(t.host.kokoelmaOhje, PLAN_TEMPLATES.some((x) => puuttuu(ohjelmanPelaajat(x.plan, x.tapa), pelaajia)))}
         <Kokoelmat valinta={valinta} aseta={aseta} pelaajia={pelaajia} leirit={leirit} paikat={paikat} sivuAuki={sivuAuki} takaisin={takaisin} valitse={valitse} aloitus={aloitus} />
         {!sivuAuki && jalka}
@@ -177,7 +188,6 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
     const himmea = puuttuu(tarvitaan, pelaajia);
     return (
       <div className="@container flex flex-1 flex-col gap-4">
-        {valilehdet}
         <Pelisivu
           id={m} kuva={kansikuva(m)} merkki={<PeliKuva m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} kuvaus={t.modes[m].rule} takaisin={takaisin} aloitus={aloitus}
           tiedot={<Tiedot tarvitaan={tarvitaan} kesto={kestoArvio([valittu])} pelaajia={pelaajia} himmea={himmea} lukematta={LUKEMATTA.includes(m)} />}
@@ -204,8 +214,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   const paikkansa = perheenPaikat(jarjestys);
   return (
     <div className="@container flex flex-1 flex-col gap-4">
-      {valilehdet}
-      <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} />
+      <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} luokka={sivulla} setLuokka={setSivulla} alku={vaihto} />
       {sivulla !== 'kaikki' && ohje(t.kategoriat[sivulla].kuvaus, himmeat.length > 0)}
       <ul aria-label={valikonNimi(sivulla)} className={JULISTERUUDUKKO}>
         {jarjestys.flat().map((m) => {
@@ -317,10 +326,10 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat, sivuAuki, takaisi
         <h3 className="flex items-center gap-2 text-lg font-extrabold"><Ikoni n="dice-six-faces-five" className="h-8 w-8" />{t.host.arvonta}</h3>
         <p className="text-sm leading-snug text-white/80">{t.host.arvontaOhje}</p>
         <div className="flex flex-wrap gap-2">
-          <select value={luokka} onChange={(e) => setLuokka(e.target.value as Kategoria)} aria-label={t.host.plan} className="min-h-11 rounded-lg bg-ink2 px-2 font-bold">
+          <select value={luokka} onChange={(e) => setLuokka(e.target.value as Kategoria)} aria-label={t.host.plan} className="min-h-11 rounded-lg bg-black/40 px-2 font-bold [&_option]:bg-ink2">
             {KATEGORIAT.map((k) => <option key={k} value={k}>{t.kategoriat[k].nimi}</option>)}
           </select>
-          <select value={arvottavia} onChange={(e) => setArvottavia(Number(e.target.value))} aria-label={t.host.arvottavia} className="min-h-11 rounded-lg bg-ink2 px-2 font-bold">
+          <select value={arvottavia} onChange={(e) => setArvottavia(Number(e.target.value))} aria-label={t.host.arvottavia} className="min-h-11 rounded-lg bg-black/40 px-2 font-bold [&_option]:bg-ink2">
             {ARVONTA.map((m) => <option key={m} value={m}>{t.host.pelia(m)}</option>)}
           </select>
           <button type="button" onClick={() => muuta(arvoPelit(arvottavia, Date.now(), { kategoria: luokka, pelaajia: pelaajia === undefined || pelaajia < 2 ? 99 : pelaajia }), luokka === 'tiimi' || luokka === 'lapset' ? 'tiimi' : 'yksin')} className={toiminto}>{t.host.random}</button>

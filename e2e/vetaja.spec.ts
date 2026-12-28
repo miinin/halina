@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity, PIENI } from './apu.ts';
+import { avaaHost, liity, PIENI, luokka } from './apu.ts';
 
 /** Ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; iso näyttö vain näyttää. */
 /** Näkyykö nappi kokonaan ilman vieritystä. */
@@ -22,7 +22,7 @@ test('yksinpeli alkaa pelkillä nimillä ja nimen voi korjata', async ({ browser
   // aloitusnappi näkyy pienessäkin puhelimessa sivun ylä- ja alalaidassa
   await expect(veera.getByRole('button', { name: 'Valitse peli' })).toBeDisabled();
   await ruudulla(veera, /^Valitse peli$/);
-  await veera.getByRole('tab', { name: 'Yksilöpelit' }).click();
+  await luokka(veera, 'Yksilöpelit');
   // ihmissusi tarvitsee kuusi pelaajaa: kortti on himmeä ja kertoo, montako puuttuu
   const susi = veera.locator('[data-kortti=ihmissusi]');
   await expect(susi).toHaveAttribute('data-himmea', 'true');
@@ -53,7 +53,7 @@ test('yksinpeli alkaa pelkillä nimillä ja nimen voi korjata', async ({ browser
   await expect(host.getByText('Muut näkevät puhelimestaan kuvan')).toBeVisible();
   await veera.getByRole('button', { name: 'Sulje esittely' }).click();
   await expect(host.getByTestId('esittelyruutu')).toHaveCount(0);
-  await expect(pekka.getByText('Kaksoisagentti')).toBeVisible();
+  await expect(pekka.getByText('Kaksoisagentti', { exact: true })).toBeVisible();
 
   // oman nimen vaihto ja vetäjä korjaa toisen nimen
   await aino.getByRole('button', { name: 'Muuta tietoja: Ano' }).click();
@@ -104,7 +104,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await expect(host.getByText(/Veera on vetäjä ja ohjaa peliä puhelimestaan/)).toBeVisible();
 
   // yksi peli ja sen kierrosmäärä
-  await veera.getByRole('tab', { name: 'Joukkue vs. Joukkue' }).click({ timeout: 10_000 });
+  await luokka(veera, 'Joukkue vs. Joukkue');
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
   // valittu peli aukeaa omalle sivulleen
   await expect(veera.locator('[data-valittu=mittari]')).toBeVisible();
@@ -142,6 +142,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await expect(eetu.getByText(/myös: Aino/)).toBeVisible();
 
   // kokoelma ja ääneen lukeminen vaihtuvat isolla näytöllä
+  await veera.getByRole('button', { name: '← Takaisin' }).click();
   await veera.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
   await veera.getByRole('button', { name: /^Tietäjien ilta/ }).click({ timeout: 10_000 });
   await expect(host.locator('[data-valittu=tietaja]')).toBeVisible();
