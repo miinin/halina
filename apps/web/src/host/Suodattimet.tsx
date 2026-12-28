@@ -33,13 +33,27 @@ export function Luokat({ valikot = VALIKOT, sivu, aseta, maara }: { valikot?: Va
   );
 }
 
-function Rivi<T extends string | number>({ nimi, merkki, vari, arvot, valittu, aseta }: { nimi: string; merkki: ReactNode; vari: string; arvot: [T, string, string?][]; valittu: T | null; aseta: (x: T | null) => void }) {
+/**
+ * Valintanappi. Valittu on täynnä korostusväriä ja saa väkäsen, valitsematon on pelkkä ääriviiva: ero näkyy muodostakin,
+ * ei vain väristä. Väkänen on kulmassa, jotta napin leveys ei muutu.
+ */
+function Valinta({ on, onClick, children, ...muut }: { on: boolean; onClick: () => void; children: ReactNode; 'aria-label'?: string; 'data-testid'?: string }) {
   return (
-    <div role="group" aria-label={nimi} className="flex items-center gap-1.5">
-      <span title={nimi} className="grid w-7 shrink-0 place-items-center [&_svg]:h-6 [&_svg]:w-6" style={{ color: vari }}>{merkki}</span>
-      <span className="flex flex-wrap gap-1.5">
+    <button type="button" aria-pressed={on} onClick={onClick} {...muut} className={`relative flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border-2 px-2.5 font-bold transition-colors [&_svg]:h-6 [&_svg]:w-6 ${on ? 'border-accent bg-accent text-muste' : 'border-white/22 text-white/75 hover:border-white/50 hover:text-white'}`}>
+      {children}
+      {on && <span aria-hidden className="absolute -top-2 -right-2 grid h-5 w-5 place-items-center rounded-full bg-paperi text-muste shadow [&_svg]:!h-3.5 [&_svg]:!w-3.5 [&_svg]:stroke-[3.5]"><Icon.check /></span>}
+    </button>
+  );
+}
+
+/** Yksi rajaus: samalta riviltä voi valita useamman. */
+function Rivi<T extends string | number>({ nimi, merkki, vari, arvot, valitut, aseta }: { nimi: string; merkki: ReactNode; vari: string; arvot: [T, string, string?][]; valitut: T[]; aseta: (x: T[]) => void }) {
+  return (
+    <div role="group" aria-label={nimi} className="flex flex-col gap-1.5">
+      <span className="flex items-center gap-1.5 text-sm leading-none font-semibold text-white/80 [&_svg]:h-4.5 [&_svg]:w-4.5"><span aria-hidden style={{ color: vari }}>{merkki}</span>{nimi}</span>
+      <span className="flex flex-wrap gap-2">
         {arvot.map(([x, teksti, selitys]) => (
-          <button key={x} type="button" aria-pressed={valittu === x} aria-label={selitys ?? teksti} onClick={() => aseta(valittu === x ? null : x)} className={`min-h-10 min-w-10 rounded-lg px-2.5 font-bold ${valittu === x ? 'bg-paperi text-muste' : 'bg-white/10 hover:bg-white/18'}`}>{teksti}</button>
+          <Valinta key={x} on={valitut.includes(x)} aria-label={selitys ?? teksti} onClick={() => aseta(valitut.includes(x) ? valitut.filter((y) => y !== x) : [...valitut, x])}>{teksti}</Valinta>
         ))}
       </span>
     </div>
@@ -59,20 +73,19 @@ export function Haku({ s, aseta, osumia }: { s: Suodatin; aseta: (s: Suodatin) =
           <input type="search" value={s.haku} onChange={(e) => aseta({ ...s, haku: e.target.value.slice(0, 40) })} placeholder={t.haku.kentta} aria-label={t.haku.kentta} autoComplete="off" className="min-w-0 flex-1 bg-transparent py-2 text-lg font-semibold outline-none placeholder:font-medium placeholder:text-white/50 [&::-webkit-search-cancel-button]:hidden" />
           {s.haku && <button type="button" aria-label={t.haku.tyhjennaHaku} onClick={() => aseta({ ...s, haku: '' })} className="-mr-2 grid h-10 w-10 place-items-center"><Icon.close /></button>}
         </label>
-        <button type="button" aria-expanded={auki} onClick={() => setAuki(!auki)} className={`flex min-h-12 shrink-0 items-center gap-2 rounded-xl px-4 font-bold @3xl:hidden ${n ? 'bg-paperi text-muste' : 'bg-white/12'}`}><Icon.rajaa /> {t.haku.rajaa}{n > 0 && ` (${n})`}</button>
+        <button type="button" aria-expanded={auki} onClick={() => setAuki(!auki)} className={`flex min-h-12 shrink-0 items-center gap-2 rounded-xl px-4 font-bold @3xl:hidden ${n ? 'bg-accent text-muste' : 'border-2 border-white/22'}`}><Icon.rajaa /> {t.haku.rajaa}{n > 0 && ` (${n})`}</button>
       </div>
-      <div className={`${auki ? 'flex' : 'hidden'} flex-wrap items-center gap-x-6 gap-y-2.5 px-1 @3xl:flex`}>
-        <Rivi nimi={t.haku.pelaajia} merkki={<Icon.users />} vari="var(--color-tieto-pelaajat)" arvot={PELAAJIA.map((x) => [x, x === PELAAJIA.at(-1) ? `${x}+` : String(x), t.haku.pelaajaa(x)])} valittu={s.pelaajia} aseta={(pelaajia) => aseta({ ...s, pelaajia })} />
-        <Rivi nimi={t.haku.kesto} merkki={<Icon.kello />} vari="var(--color-tieto-kesto)" arvot={(Object.keys(KESTOT) as Kestoluokka[]).map((x) => [x, t.haku.kestot[x]])} valittu={s.kesto} aseta={(kesto) => aseta({ ...s, kesto })} />
-        <Rivi nimi={t.haku.tyyli} merkki={<Icon.tyyli />} vari="var(--color-tieto-tyyli)" arvot={(Object.keys(TYYLIT) as Tyyli[]).map((x) => [x, t.haku.tyylit[x]])} valittu={s.tyyli} aseta={(tyyli) => aseta({ ...s, tyyli })} />
-        <button type="button" aria-pressed={s.lukematta} data-testid="lukematta" onClick={() => aseta({ ...s, lukematta: !s.lukematta })} className={`flex min-h-10 items-center gap-1.5 rounded-lg pr-3 pl-1.5 font-bold [&_svg]:h-7 [&_svg]:w-7 ${s.lukematta ? 'bg-paperi text-muste' : 'bg-white/10 hover:bg-white/18 [&_svg]:text-tieto-lukematta'}`}><Icon.lukematta /> {t.host.lukematta}</button>
+      <div className={`${auki ? 'flex' : 'hidden'} flex-wrap items-end gap-x-7 gap-y-3.5 px-1 pt-1 @3xl:flex`}>
+        <Rivi nimi={t.haku.pelaajia} merkki={<Icon.users />} vari="var(--color-tieto-pelaajat)" arvot={PELAAJIA.map((x) => [x, x === PELAAJIA.at(-1) ? `${x}+` : String(x), t.haku.pelaajaa(x)])} valitut={s.pelaajia} aseta={(pelaajia) => aseta({ ...s, pelaajia })} />
+        <Rivi nimi={t.haku.kesto} merkki={<Icon.kello />} vari="var(--color-tieto-kesto)" arvot={(Object.keys(KESTOT) as Kestoluokka[]).map((x) => [x, t.haku.kestot[x]])} valitut={s.kesto} aseta={(kesto) => aseta({ ...s, kesto })} />
+        <Rivi nimi={t.haku.tyyli} merkki={<Icon.tyyli />} vari="var(--color-tieto-tyyli)" arvot={(Object.keys(TYYLIT) as Tyyli[]).map((x) => [x, t.haku.tyylit[x]])} valitut={s.tyyli} aseta={(tyyli) => aseta({ ...s, tyyli })} />
+        <Valinta on={s.lukematta} data-testid="lukematta" onClick={() => aseta({ ...s, lukematta: !s.lukematta })}><Icon.lukematta /> {t.host.lukematta}</Valinta>
       </div>
-      {(n > 0 || s.haku.trim()) && (
-        <p className="flex flex-wrap items-center gap-x-3 px-1 text-white/85" role="status">
-          {t.haku.osumia(osumia)}
-          <button type="button" onClick={() => aseta(TYHJA)} className="min-h-9 font-bold underline underline-offset-4">{t.haku.tyhjenna}</button>
-        </p>
-      )}
+      {/* rivi on aina paikallaan, jotta pelit eivät hypähdä, kun ensimmäinen valinta tehdään */}
+      <p className="flex min-h-9 flex-wrap items-center gap-x-4 px-1 text-white/85" role="status">
+        <span><b className="text-white">{t.haku.osumia(osumia)}</b>{s.pelaajia.length > 1 && osumia > 0 && <span className="text-white/75">. {t.haku.kaikilleMaarille}.</span>}</span>
+        {(n > 0 || s.haku.trim()) && <button type="button" onClick={() => aseta(TYHJA)} className="min-h-9 font-bold underline underline-offset-4">{t.haku.tyhjenna}</button>}
+      </p>
     </div>
   );
 }

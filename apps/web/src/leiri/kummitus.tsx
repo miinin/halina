@@ -16,7 +16,9 @@ export function Kaytava({ pos, maali, leirit, napatut = [], lukko, korkeus, clas
   const kohta = (i: number) => ((i + (i ? 0.5 : 0.72)) / n) * 100;
   const viimeinen = Math.min(...Object.values(pos));
   // kummitus on napatun luona tai askeleen verran viimeisen takana
-  const haamu = napatut.length ? kohta(pos[napatut[0]] ?? 0) - 34 / n : Math.max(24 / n, kohta(viimeinen) - 95 / n);
+  const alussa = !napatut.length && viimeinen === 0;
+  const kaikkiUlkona = !napatut.length && viimeinen === maali;
+  const haamu = kaikkiUlkona ? 50 : napatut.length ? kohta(pos[napatut[0]] ?? 0) - 34 / n : Math.max(24 / n, kohta(viimeinen) - 95 / n);
   return (
     <div data-testid="kaytava" className={`relative shrink-0 overflow-x-clip overflow-y-visible transition-[height] duration-500 ${className}`} style={{ height: korkeus }}>
       {/* räsymatto, jonka raidat ovat askelia */}
@@ -28,11 +30,13 @@ export function Kaytava({ pos, maali, leirit, napatut = [], lukko, korkeus, clas
       </div>
       <div className="absolute bottom-[31%] h-[82%] -translate-x-1/2" style={{ left: `${kohta(maali)}%` }}><UlkoOvi auki={lukko === undefined} /></div>
       {lukko !== undefined && <div className="absolute bottom-[24%] h-[60%] -translate-x-1/2" style={{ left: `${((lukko + 1) / n) * 100}%` }}><Este /></div>}
-      <motion.div initial={false} animate={{ left: `${haamu}%` }} transition={{ duration: 0.8, ease: 'easeInOut', delay: 0.15 }} className="absolute bottom-[46%] h-[76%] -translate-x-1/2"><Haamu className="aspect-square h-full" /></motion.div>
+      {/* häntä ei leikkaudu reunaan: keskikohta on vähintään puolen kuvan päässä siitä. Lähdössä kummitus leijuu päiden yllä. */}
+      <div className="absolute h-[76%] -translate-x-1/2 transition-[left,bottom] delay-150 duration-800 ease-in-out" style={{ left: `max(calc(${korkeus} * 0.4), ${haamu}%)`, bottom: alussa ? '70%' : '46%' }}><Haamu className="aspect-square h-full" /></div>
       {tiimit.map((t) => {
         // samalla laatalla olevat asettuvat vierekkäin
         const samat = tiimit.filter((x) => pos[x] === pos[t]);
-        const siirto = samat.length > 1 ? (samat.indexOf(t) - (samat.length - 1) / 2) * Math.min(38 / n, 78 / n / samat.length) : 0;
+        // ulos päässeet jonottavat oven vasemmalla puolella, jotta ovi näkyy
+        const siirto = pos[t] === maali ? -(samat.length - samat.indexOf(t) - 0.25) * (30 / n) : samat.length > 1 ? (samat.indexOf(t) - (samat.length - 1) / 2) * Math.min(38 / n, 78 / n / samat.length) : 0;
         return (
           <motion.div key={t} initial={false} animate={{ left: `${kohta(pos[t]) + siirto}%` }} transition={{ duration: 0.9, ease: 'easeInOut' }} className="absolute bottom-[21%] h-[78%] -translate-x-1/2">
             <motion.div key={pos[t]} initial={{ y: 0 }} animate={{ y: [0, -8, 0, -8, 0] }} transition={{ duration: 0.9 }} className="h-full"><Hiipija color={leirit[t]?.color ?? '#ffb931'} pelkaa={napatut.includes(t)} /></motion.div>

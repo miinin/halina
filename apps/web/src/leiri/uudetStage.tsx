@@ -205,25 +205,28 @@ export function VakoojaOtsikko({ c }: { c: C }) {
 }
 
 /** Pelaajan nimi niin isona, että sen lukee sohvan toisesta päästä. */
-const Nimilaatta = ({ rooli, nimi, paa = false }: { rooli: string; nimi: string; paa?: boolean }) => (
-  <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }} className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl px-[2cqw] py-[1.2cqh] text-center ${paa ? 'bg-accent text-muste' : 'bg-paperi text-muste'}`}>
+const Nimilaatta = ({ rooli, nimi }: { rooli: string; nimi: string }) => (
+  <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }} className="flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl bg-accent px-[2cqw] py-[1.2cqh] text-center text-muste">
     <span className="text-[3.6cqh] leading-none font-bold tracking-wide uppercase opacity-75">{rooli}</span>
     {/* pitkä nimi pienenee, jotta se näkyy aina kokonaan */}
     <span className="mt-[0.8cqh] max-w-full truncate leading-[1.15] font-extrabold" style={{ fontSize: `min(11cqh, ${(50 / Math.max(1, nimi.length)).toFixed(2)}cqw)` }}>{nimi}</span>
   </motion.div>
 );
 
-/** Kuvien alla koko ruudun levyinen palkki: mitä nyt tehdään ja kenen vuoro on. */
+/** Kuvien alla koko ruudun levyinen palkki: mitä nyt tehdään ja kuka aloittaa. */
 function VakoojaPalkki({ c: { v, g } }: { c: C }) {
   const nimi = (u: string) => g.players[u]?.name ?? '';
   const palkki = 'flex h-[27cqh] shrink-0 items-stretch gap-[1.4cqw] rounded-2xl bg-[#0f1b24] p-[1.4cqh]';
   if (v.kind === 'l-vakooja-ask')
     return (
       <div className={palkki} data-testid="vuoro">
-        <Nimilaatta key={`k-${v.kysyy}`} paa rooli="Kysyy" nimi={nimi(v.kysyy)} />
-        <svg aria-hidden viewBox="0 0 48 48" className="h-[9cqh] w-[9cqh] shrink-0 self-center" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 24h34M27 10l14 14-14 14" /></svg>
-        {v.vastaa ? <Nimilaatta key={`v-${v.vastaa}`} rooli="Vastaa" nimi={nimi(v.vastaa)} /> : <span className="grid flex-1 place-items-center rounded-2xl border-3 border-dashed border-white/35 px-[2cqw] text-center text-[4.6cqh] leading-tight font-bold">Valitse puhelimesta, keneltä kysyt</span>}
-        <p className="w-[21cqw] self-center text-[3.4cqh] leading-snug font-semibold text-white/85">{v.vastaa ? <>Seuraavaksi kysyy <b className="text-white">{nimi(v.vastaa)}</b>. Älkää paljastako paikkaa vakoojalle!</> : 'Kysy paikasta mitä vain. Älkää paljastako sitä vakoojalle!'}</p>
+        <Nimilaatta rooli="Aloittaa" nimi={nimi(v.aloittaa)} />
+        <ol className="flex flex-[2.1] flex-col justify-center gap-[1.5cqh]">
+          {['Kysy paikasta keneltä tahansa.', 'Vastannut kysyy seuraavaksi.', 'Älä kysy siltä, joka juuri kysyi sinulta.'].map((x, i) => (
+            <li key={x} className="flex items-center gap-[1.2cqw] text-[4.1cqh] leading-tight font-bold"><span className="grid h-[6cqh] w-[6cqh] shrink-0 place-items-center rounded-full bg-white/15 text-[3.8cqh] font-extrabold">{i + 1}</span>{x}</li>
+          ))}
+        </ol>
+        <p className="w-[19cqw] self-center text-[3.2cqh] leading-snug font-semibold text-white/85">Jatkakaa, kunnes vakooja arvaa paikan tai kaikki ovat valmiita äänestämään.</p>
       </div>
     );
   const [otsikko, ohje] = {

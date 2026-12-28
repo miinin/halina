@@ -17,16 +17,20 @@ export type Kestoluokka = keyof typeof KESTOT;
 /** Pelaajamäärät, joille pelin voi hakea. Viimeinen tarkoittaa sitä tai enemmän. */
 export const PELAAJIA = [2, 3, 4, 5, 6] as const;
 
+/** Tyhjä luettelo = ei rajausta. Jokaiselta riviltä voi valita useamman. */
 export interface Suodatin {
   haku: string;
-  pelaajia: number | null;
-  kesto: Kestoluokka | null;
-  tyyli: Tyyli | null;
+  /** peli sopii kaikille valituille määrille: iltaa voi suunnitella, vaikka osallistujat eivät ole vielä varmoja */
+  pelaajia: number[];
+  /** jokin valituista riittää */
+  kesto: Kestoluokka[];
+  /** jokin valituista riittää */
+  tyyli: Tyyli[];
   lukematta: boolean;
 }
-export const TYHJA: Suodatin = { haku: '', pelaajia: null, kesto: null, tyyli: null, lukematta: false };
-/** Montako rajausta on päällä hakusanan lisäksi. */
-export const rajauksia = (s: Suodatin) => [s.pelaajia, s.kesto, s.tyyli, s.lukematta].filter(Boolean).length;
+export const TYHJA: Suodatin = { haku: '', pelaajia: [], kesto: [], tyyli: [], lukematta: false };
+/** Montako valintaa on päällä hakusanan lisäksi. */
+export const rajauksia = (s: Suodatin) => s.pelaajia.length + s.kesto.length + s.tyyli.length + Number(s.lukematta);
 
 const siisti = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Hakusanat, joilla pelin löytää nimen ja kuvauksen lisäksi: vanhat nimet ja tunnetut esikuvat. */
@@ -51,10 +55,10 @@ export function suodata(sivu: Exclude<Valikko, 'kokoelma'>, s: Suodatin, tapa: T
   const sanat = siisti(s.haku).split(/\s+/).filter(Boolean);
   return (sivu === 'kaikki' ? LEIRIPELIT : KATEGORIAN_PELIT[sivu]).filter((m) => {
     if (s.lukematta && !LUKEMATTA.includes(m)) return false;
-    if (s.tyyli && !TYYLIT[s.tyyli].includes(m)) return false;
-    if (s.pelaajia && tarvitaanSivulla(m, sivu, tapa) > s.pelaajia) return false;
+    if (s.tyyli.length && !s.tyyli.some((x) => TYYLIT[x].includes(m))) return false;
+    if (s.pelaajia.some((n) => tarvitaanSivulla(m, sivu, tapa) > n)) return false;
     const min = kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }]);
-    if (s.kesto && (min <= KESTOT[s.kesto][0] || min > KESTOT[s.kesto][1])) return false;
+    if (s.kesto.length && !s.kesto.some((k) => min > KESTOT[k][0] && min <= KESTOT[k][1])) return false;
     if (!sanat.length) return true;
     const teksti = siisti([t.modes[m].name, t.kuvaukset[m], MUUT_NIMET[m] ?? '', ...KATEGORIAT.filter((k) => KATEGORIAN_PELIT[k].includes(m)).map((k) => t.kategoriat[k].nimi)].join(' '));
     return sanat.every((x) => teksti.includes(x));

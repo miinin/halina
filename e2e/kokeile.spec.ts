@@ -78,10 +78,20 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await page.getByRole('tab', { name: 'Kaikki vastaan kaikki' }).click();
   const rajaa = page.getByRole('button', { name: 'Rajaa' });
   if (await rajaa.isVisible()) await rajaa.click();
+  await expect(page.getByTestId('lukematta')).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('lukematta').click();
+  await expect(page.getByTestId('lukematta')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-kortti=harakka]')).toBeVisible();
   await expect(page.locator('[data-kortti=sutkaus]')).toHaveCount(0);
   await page.getByTestId('lukematta').click();
+  await expect(page.locator('[data-kortti=sutkaus]')).toBeVisible();
+  // pelaajamääriä voi valita useita: näkyvät pelit sopivat niille kaikille
+  await page.getByRole('button', { name: '6 pelaajaa tai enemmän' }).click();
+  await expect(page.locator('[data-kortti=sutkaus]')).toBeVisible();
+  await page.getByRole('button', { name: '2 pelaajaa', exact: true }).click();
+  await expect(page.getByRole('button', { name: '6 pelaajaa tai enemmän' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-kortti=sutkaus]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Poista valinnat' }).click();
   await expect(page.locator('[data-kortti=sutkaus]')).toBeVisible();
   await page.getByRole('button', { name: /^Huijari joukossa/ }).click();
   const linkki = page.getByTestId('kokeile');

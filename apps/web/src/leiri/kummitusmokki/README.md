@@ -9,3 +9,5 @@
 | `ovi-auki.png` | sama ovi auki, ulkona yö | korkeus 800 |
 | `kummitus.png` | kummitus oikealle katsoen, läpinäkyvä tausta | korkeus 800 |
 | `este.png` | laudoilla ja lukolla suljettu tie | korkeus 800 |
+
+Läpinäkyvän taustan sijasta käy myös tasainen pinkki (#FF00FF): skripti poistaa sen.

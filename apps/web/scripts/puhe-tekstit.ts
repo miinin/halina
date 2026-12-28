@@ -5,7 +5,7 @@
  *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
  */
 import { writeFileSync } from 'node:fs';
-import { AIKUISTEN_KYSYMYKSET, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEEN_OHJE, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
+import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEEN_OHJE, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
@@ -44,7 +44,7 @@ for (const x of L.porukka) {
   else lisaa('porukka', x.prompt);
   if (x.lapsi) lisaa('porukka', x.laji === 'moni' ? `Oletko ${x.prompt}?` : `${x.prompt} ${x.options!.join('. ')}.`);
 }
-for (const x of [KATSO_RUUTUA, 'Katsokaa ruutua.', 'Vihje näkyy ruudulla.', 'Vihjeet näkyvät ruudulla.', 'Mitä ruudulla näkyvä pelaaja vastasi?', 'Yksi vastaus näkyy ruudulla. Kuka vastasi näin?', 'Vaihtoehdot näkyvät ruudulla. Mikä niistä on oikea?', 'Ketju aukeaa. Katsokaa ruutua!', 'Valitkaa A, B tai C.', 'Mikä asia sopii sykkivän merkin kohdalle?', 'Keksikää tästä sanasta vihje.', 'Sinä selität.', 'Kysy muilta esimerkiksi näin.', 'Sano arvauksesi ääneen!', 'Mikä on salainen sääntö?', 'Ensin painetaan tämä.', 'Heti sen jälkeen tämä.', 'Sinun kuvasi on tämä.', 'Muuten leikkaa alin johto.', 'Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Suolatkaa salaa yksi muki!', 'Ulko-ovi aukesi! Juoskaa!', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
+for (const x of [KATSO_RUUTUA, KIERTO, 'Katsokaa ruutua.', 'Vihje näkyy ruudulla.', 'Vihjeet näkyvät ruudulla.', 'Mitä ruudulla näkyvä pelaaja vastasi?', 'Yksi vastaus näkyy ruudulla. Kuka vastasi näin?', 'Vaihtoehdot näkyvät ruudulla. Mikä niistä on oikea?', 'Ketju aukeaa. Katsokaa ruutua!', 'Valitkaa A, B tai C.', 'Mikä asia sopii sykkivän merkin kohdalle?', 'Keksikää tästä sanasta vihje.', 'Sinä selität.', 'Kysy muilta esimerkiksi näin.', 'Sano arvauksesi ääneen!', 'Mikä on salainen sääntö?', 'Ensin painetaan tämä.', 'Heti sen jälkeen tämä.', 'Sinun kuvasi on tämä.', 'Muuten leikkaa alin johto.', 'Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Suolatkaa salaa yksi muki!', 'Ulko-ovi aukesi! Juoskaa!', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
 for (const x of Object.values(KOKEEN_OHJE)) {
   if (x.yhdessa) lisaa('vakio', x.yhdessa);
   if (x.kids) lisaa('vakio', `Lapset: ${x.kids}`);
