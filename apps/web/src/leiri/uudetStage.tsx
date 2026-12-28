@@ -71,7 +71,7 @@ function Valhe({ c }: { c: C }) {
 
 // ---------- rikkinäinen puhelin ----------
 
-/** Ketju aukeaa kohta kerrallaan vetäjän tahtiin: uusin kohta on isoin, ja vanhat siirtyvät sen viereen. */
+/** Ketju aukeaa kohta kerrallaan vetäjän tahtiin: uusin kohta on isoin ja vanhat siirtyvät sen viereen. */
 function Ketju({ c }: { c: C }) {
   const { v } = c;
   const reveal = v.kind === 'l-puhelin-reveal';
@@ -115,12 +115,12 @@ const Askeleet = ({ askel, pituus }: { askel: number; pituus: number }) => (
 
 // ---------- vakooja ----------
 
-/** Nauhan pari päällekkäisiä kuvia. Korkeus on puolet laatikosta, ja leveys seuraa kuvan muotoa. */
+/** Nauhan pari päällekkäisiä kuvia. Korkeus on puolet laatikosta ja leveys seuraa kuvan muotoa. */
 const nauhakuva = (reveal: boolean) => `${reveal ? 'h-[calc(50cqh-3px)]' : 'h-[calc(36.5cqh-6px)]'} rounded-lg`;
 
 /**
  * Kuvat liukuvat hitaasti ohi kahtena rivinä. Nauha on noin kahden ruudun levyinen, joten kuvat ovat kokonaisia ja
- * isoja, ja jokainen paikka tulee näkyviin noin puolessa minuutissa. Koko luettelo on aina myös puhelimissa.
+ * isoja ja jokainen paikka tulee näkyviin noin puolessa minuutissa. Koko luettelo on aina myös puhelimissa.
  * Jos koneen animaatiot on kytketty pois, kaikki paikat näkyvät yhtä aikaa pienempinä.
  */
 function Vakooja({ c }: { c: C }) {
@@ -296,7 +296,7 @@ function Susi({ c }: { c: C }) {
     case 'l-susi-paiva':
       return (<><Otsikko>Kuka on ihmissusi?</Otsikko><Ohje>Jutelkaa ensin ja äänestäkää sitten. Eniten ääniä saanut viedään saunan taakse. Sieltä saa veikata, mutta ei puhua.</Ohje><Kyla c={c} /></>);
     case 'l-susi-tuomio':
-      return (<><Paljastui rooli={v.tuomittu ? v.rooli : undefined} /><Otsikko>{v.tuomittu ? <><span className="text-accent">{nimi(v.tuomittu)}</span> viedään saunan taakse</> : 'Kukaan ei joudu saunan taakse'}</Otsikko><Ohje>{v.tuomittu ? <>{roolina(v.rooli)}{v.rooli === 'narri' && ' Juuri sitä narri halusi, ja peli jatkuu!'}</> : 'Äänet menivät tasan tai kukaan ei saanut ääniä.'}</Ohje><Kyla c={c} /></>);
+      return (<><Paljastui rooli={v.tuomittu ? v.rooli : undefined} /><Otsikko>{v.tuomittu ? <><span className="text-accent">{nimi(v.tuomittu)}</span> viedään saunan taakse</> : 'Kukaan ei joudu saunan taakse'}</Otsikko><Ohje>{v.tuomittu ? <>{roolina(v.rooli)}{v.rooli === 'narri' && ' Juuri sitä narri halusi ja peli jatkuu!'}</> : 'Äänet menivät tasan tai kukaan ei saanut ääniä.'}</Ohje><Kyla c={c} /></>);
     default:
       return (<><Otsikko>{v.voitto === 'mokki' ? 'Mökki voitti!' : 'Ihmissudet voittivat!'}</Otsikko>{v.narriVoitti && <Pilleri>Myös mökin narri voitti: muut äänestivät hänet saunan taakse.</Pilleri>}<Kyla c={c} /></>);
   }
@@ -357,7 +357,7 @@ function Peite({ c }: { c: C }) {
   );
 }
 
-/** Musta kortti: huone pimenee hetkeksi, ja kortti kääntyy keskelle ruutua. */
+/** Musta kortti: huone pimenee hetkeksi ja kortti kääntyy keskelle ruutua. */
 export function MustaKortti({ text, pic, kuva }: { text: string; pic?: string; /** Koodikuvat: kuvakortti sanan tilalla */ kuva?: PoydanKortti }) {
   const ohi = useAskelet(1, 0, 1700);
   if (ohi) return null;

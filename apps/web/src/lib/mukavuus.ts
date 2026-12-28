@@ -22,7 +22,7 @@ export function useHereilla() {
   }, []);
 }
 
-/** Lyhyt värähdys puhelimessa, kun on oma vuoro. iPhone ei tue tätä, ja se ohitetaan hiljaa. */
+/** Lyhyt värähdys puhelimessa, kun on oma vuoro. iPhone ei tue tätä ja se ohitetaan hiljaa. */
 export function varise(kuvio: number | number[]) {
   if (AUTOMAATTI) return;
   try {

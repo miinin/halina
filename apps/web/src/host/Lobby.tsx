@@ -137,7 +137,7 @@ export function Lobby({
       const vaki = players.map(([u, p]) => `${u}${p.lapsi ? '*' : ''}`).sort().join();
       siirrot = erot(jaaLeirit(ctrl.roster, jako.siemen, asetus));
       if (!Object.keys(siirrot).length) jako.asetettu = vaki;
-      // jako oli jo voimassa samoille pelaajille: joku vaihtoi tiimiä puhelimestaan, ja valinta jää voimaan
+      // jako oli jo voimassa samoille pelaajille: joku vaihtoi tiimiä puhelimestaan ja valinta jää voimaan
       else if (jako.asetettu === vaki) jako.lukossa = true;
     }
     if (jako.lukossa) siirrot = erot(sijoitaUudet(ctrl.roster));

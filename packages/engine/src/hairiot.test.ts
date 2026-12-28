@@ -6,7 +6,7 @@ import {
 import { LEIRI, pack } from './testiapu.ts';
 
 /**
- * Oikea ilta ei ole siisti: puhelimet sammuvat, joku lähtee tai poistetaan, joku tulee kesken, ja vastauksia puuttuu.
+ * Oikea ilta ei ole siisti: puhelimet sammuvat, joku lähtee tai poistetaan, joku tulee kesken ja vastauksia puuttuu.
  * Pelataan jokaista peliä niin, että kaikkea tätä tapahtuu satunnaisesti joka vaiheessa.
  */
 const ROSKAA: unknown[] = [null, true, '', 'x', -1, 999, '0', '1', [], {}, { s: '', n: 1 }, [25, 62], NaN, '<b>', 'a'.repeat(500)];
@@ -33,7 +33,7 @@ function kaaos(mode: ModeId, n: number, seed: number, yksin: boolean) {
     // isännän sivu päivittyy: tila kulkee tekstinä
     g = JSON.parse(JSON.stringify(g));
 
-    // 2. vastaukset: osa puuttuu, osa on roskaa, ja poistuneelta voi jäädä vastaus
+    // 2. vastaukset: osa puuttuu, osa on roskaa ja poistuneelta voi jäädä vastaus
     const inputs: Record<string, TimedInput> = {};
     if (g.phase?.input) {
       const key = answerKey(g);

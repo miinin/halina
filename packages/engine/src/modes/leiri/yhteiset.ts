@@ -49,7 +49,7 @@ export function osuus(ctx: RoundContext, team: string, ok: (uid: Uid) => boolean
 export const pisteet = (share: number, full = TAYSI) => Math.round((share * full) / 10) * 10;
 
 /**
- * Pisteet läheisyydestä: täsmälleen oikeasta 100, ja jokainen askel kauemmas vähentää pisteitä. `raja` on ero, jolla ei saa enää mitään.
+ * Pisteet läheisyydestä: täsmälleen oikeasta 100 ja jokainen askel kauemmas vähentää pisteitä. `raja` on ero, jolla ei saa enää mitään.
  * Käyrä on loiva osuman lähellä, joten vähän sivuun osunut saa vielä hyvin.
  */
 export const lahipisteet = (ero: number, raja: number): number => Math.round(TAYSI * Math.max(0, 1 - Math.abs(ero) / raja) ** 1.5);
@@ -66,7 +66,7 @@ export function tulosrivit(ctx: RoundContext, deltas: Record<string, number>, no
   return mukana(ctx).map((t) => ({ team: t.id, points: deltas[t.id] ?? 0, ...(notes[t.id] ? { note: notes[t.id] } : {}) }));
 }
 
-/** Lisäpisteet: tehtävän ainoa paras, ja putki eli peräkkäiset kerrat parhaiden joukossa (20, 40, 60, enintään 80). */
+/** Lisäpisteet: tehtävän ainoa paras ja putki eli peräkkäiset kerrat parhaiden joukossa (20, 40, 60, enintään 80). */
 export const YKSIN_PARAS = 50;
 export const PUTKI = 20;
 const PUTKI_KATTO = 80;
@@ -77,7 +77,7 @@ export const onTupla = (mode: string | undefined, index: unknown, total: unknown
 
 /**
  * Tehtävän lopulliset pisteet: eloa ja eroja tiimien välille ilman, että nopeus ratkaisee.
- * Ainoa paras saa lisää, putki kasvaa, ja pelin viimeinen tehtävä on tuplana. Jos kaikki saivat yhtä paljon,
+ * Ainoa paras saa lisää, putki kasvaa ja pelin viimeinen tehtävä on tuplana. Jos kaikki saivat yhtä paljon,
  * kukaan ei erottunut: putket säilyvät, mutta lisiä ei tule. Muuttaa `deltas`-pisteet paikallaan.
  */
 export function tehtavanTulos(

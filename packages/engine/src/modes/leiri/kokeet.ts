@@ -2,7 +2,7 @@ import type { Kuva, Rng, Uid } from '../../types.ts';
 import { isInt, normalizeText } from '../../util.ts';
 
 /**
- * Kummitusmökin kokeet. Väärin vastannut tiimi joutuu kokeeseen, ja koe vaihtuu joka kerralla. Lapsi ja aikuinen katsovat
+ * Kummitusmökin kokeet. Väärin vastannut tiimi joutuu kokeeseen ja koe vaihtuu joka kerralla. Lapsi ja aikuinen katsovat
  * samaa esitystä, mutta aikuisen tehtävä on vaikeampi. Osa kokeista vaatii lukemista, joten ne tulevat vain aikuisille.
  */
 export const KOKEET = ['arkku', 'polku', 'lepakot', 'mukit', 'kaapit', 'piilo', 'kaato', 'noppa', 'silmat', 'purkki', 'vene', 'sana', 'viesti', 'saannot'] as const;
@@ -15,10 +15,10 @@ export const ARKKUJA = 5;
 export const POLKU = { kids: 3, adults: 6 } as const;
 export const MUKEJA = 6;
 export const KAAPPEJA = 9;
-/** Näin monta kaappia on pakko avata, ja enintään näin monta saa avata. */
+/** Näin monta kaappia on pakko avata ja enintään näin monta saa avata. */
 export const KAAPIT = { pakko: 2, enintaan: 4 } as const;
 
-/** Kaakaomuki: näin täynnä sen pitää vähintään olla. Sata on reuna, ja yli kaatunut on aina liikaa. */
+/** Kaakaomuki: näin täynnä sen pitää vähintään olla. Sata on reuna ja yli kaatunut on aina liikaa. */
 export const KAATO = { kids: 70, adults: 88, enintaan: 130 } as const;
 export const NOPPA_RAJA = 21;
 const NOPPIA = 21;
@@ -38,15 +38,15 @@ export interface Saantoruutu extends Kuva {
 export type Koe =
   /** Iso kummitus menee yhteen arkkuun ja pieni toiseen. Lapsi seuraa isoa, aikuinen molempia. */
   | { laji: 'arkku'; alku: [number, number]; vaihdot: [number, number][]; loppu: [number, number] }
-  /** Kummitus käy ikkunoissa, ja reitti toistetaan. */
+  /** Kummitus käy ikkunoissa ja reitti toistetaan. */
   | { laji: 'polku'; jono: number[] }
   /** Lepakoita lentää sisään (+) ja ulos (−), välillä juoksee hiiri (0). Aikuinen laskee lepakot, lapsi hiiret. */
   | { laji: 'lepakot'; tapahtumat: number[]; vaihtoehdot: { kids: number[]; adults: number[] }; oikea: { kids: number; adults: number } }
   /** Turvassa olevat tiimit ja kummitus suolaavat kaakaomukeja. */
   | { laji: 'mukit'; suolatut: number[]; suolaajat: Record<number, string[]> }
-  /** Kaapeissa piilee kaksi kummitusta. Kaksi on avattava, ja jatkamalla voi voittaa askelia. */
+  /** Kaapeissa piilee kaksi kummitusta. Kaksi on avattava ja jatkamalla voi voittaa askelia. */
   | { laji: 'kaapit'; aaveet: number[] }
-  /** Kokeessa olevat piiloutuvat, ja turvassa olevat ja kummitus etsivät yhtä aikaa. `etsityt` selviää vastauksista. */
+  /** Kokeessa olevat piiloutuvat ja turvassa olevat ja kummitus etsivät yhtä aikaa. `etsityt` selviää vastauksista. */
   | { laji: 'piilo'; kummitus: number[]; etsityt: number[] }
   /** Kaada muki mahdollisimman täyteen muttei yli. `vauhti` = prosenttia sekunnissa. */
   | { laji: 'kaato'; vauhti: number }
@@ -79,15 +79,15 @@ PAKOREITTI|Tätä te etsitte juuri nyt
 UKKONEN|Kuuluu aina, kun sähköt katkeavat
 KELLOTAULU|Näyttää puolta yötä
 VERHOTANKO|Siinä roikkuu se, minkä takana joku seisoo
-MUOTOKUVA|Seinällä, ja silmät seuraavat
+MUOTOKUVA|Seinällä ja silmät seuraavat
 KOPUTUS|Kuuluu ovelta, vaikka ketään ei ole
 PUUJALKA|Merirosvon askel ei ole hiljainen
 AMULETTI|Kaulassa suojelemassa pahalta`.split('\n').map((r) => r.split('|') as [string, string]);
 
-/** Kummituksen viestit: näkyvät hetken, ja ne kirjoitetaan muistista. Vastauksen enimmäispituus on 60 merkkiä. */
+/** Kummituksen viestit: näkyvät hetken ja ne kirjoitetaan muistista. Vastauksen enimmäispituus on 60 merkkiä. */
 export const VIESTIT = `Kolme märkää villasukkaa vaeltaa vintillä keskiyöllä.
 Seitsemäs porras narisee, mutta kahdeksas puree.
-Joku söi kinkun, ja se joku katsoo nyt teitä.
+Joku söi kinkun ja se joku katsoo nyt teitä.
 Vihreä nojatuoli valehtelee aina keskiviikkoisin.
 Kellarissa asuu Pertti, eikä Pertti pidä vieraista.
 Neljä mustaa kissaa pelaa korttia lukitussa kylmiössä.
@@ -174,7 +174,7 @@ function uudetSaannot(rng: Rng): Koe {
     const ruudut = rng.shuffle(RUUDUT).slice(0, 9).map((r, paikka): Ruutu => ({ ...r, luku: luvut[paikka], paikka }));
     const saannot = rng.shuffle(SAANNOT.map((x) => rng.pick(x)));
     const sallitut = ruudut.filter((r) => saannot.every(([, ok]) => ok(r)));
-    // jokaisen säännön pitää vaikuttaa, ja valittavaa pitää jäädä
+    // jokaisen säännön pitää vaikuttaa ja valittavaa pitää jäädä
     if (sallitut.length < 1 || sallitut.length > 4 || saannot.some((_, i) => ruudut.filter((r) => saannot.every(([, ok], j) => j === i || ok(r))).length === sallitut.length)) continue;
     const poikkeus = rng.pick(ruudut.filter((r) => !sallitut.includes(r)));
     return {
@@ -240,7 +240,7 @@ export function uusiKoe(rng: Rng, kaytetyt: string[], t: Koetilanne): Koe {
 }
 
 /**
- * Mukit suolataan: jokainen turvassa oleva valitsee yhden, ja kummitus suolaa niin, että suolaisia on ainakin kaksi.
+ * Mukit suolataan: jokainen turvassa oleva valitsee yhden ja kummitus suolaa niin, että suolaisia on ainakin kaksi.
  * Puhtaita jää aina vähintään kaksi: jos suolattuja olisi enemmän, vähiten valitut jäävät suolaamatta.
  */
 export function suolaa(rng: Rng, valinnat: [uid: string, muki: number][]): { suolatut: number[]; suolaajat: Record<number, string[]> } {
@@ -323,7 +323,7 @@ export function kokeenTulokset(k: Koe, vastaus: (u: Uid) => unknown, t: Koetilan
   const uids = Object.values(t.tiimit).flat();
   const kelvot = (x: Uid[]) => x.map((u) => vastaus(u)).filter((r): r is number => kelpaaKokeeseen(k, r, false));
   if (k.laji === 'piilo') {
-    // turvassa olevat valitsevat etsittävät paikat; kummitus etsii aina yhdestä, ja kolmesta, jos kukaan muu ei etsi
+    // turvassa olevat valitsevat etsittävät paikat; kummitus etsii aina yhdestä ja kolmesta, jos kukaan muu ei etsi
     const haut = kelvot(t.turvassa);
     const suosio = (x: number) => haut.filter((y) => y === x).length;
     const omat = [...new Set(haut)].sort((a, b) => suosio(b) - suosio(a)).slice(0, 3);
@@ -380,5 +380,5 @@ export const KOKEEN_OHJE: Record<KoeLaji, { yhdessa?: string; kids?: string; adu
   vene: { yhdessa: 'Valitkaa vene puhumatta. Jos kaikki tulevat samaan veneeseen, kaikki pääsevät pakoon. Muuten täydempi vene uppoaa.' },
   saannot: { yhdessa: 'Lukekaa säännöt tarkasti ja valitkaa kaikki sallitut ruudut.' },
   sana: { yhdessa: 'Kummitus sotki kirjaimet. Mikä sana tästä pitäisi tulla?' },
-  viesti: { yhdessa: 'Lukekaa kummituksen viesti. Se katoaa pian, ja teidän pitää kirjoittaa se muistista.' },
+  viesti: { yhdessa: 'Lukekaa kummituksen viesti. Se katoaa pian ja teidän pitää kirjoittaa se muistista.' },
 };

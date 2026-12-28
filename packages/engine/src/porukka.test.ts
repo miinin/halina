@@ -6,7 +6,7 @@ const tila = (g: GameState) => g.modeState as { kyselyt: Record<string, PorukkaI
 const kysely = (seed = 1, l?: number[]) => asti(createGame({ seed, plan: [{ mode: 'porukka', count: 12 }], pack, players: pelaajat(l), aikuiset: true }), 'l-porukka-kysely');
 
 describe('Meidän porukan visa', () => {
-  it('jokainen saa omat kysymykset, lapsi vain valmiita vaihtoehtoja, ja yhteiset ovat kaikille samat', () => {
+  it('jokainen saa omat kysymykset, lapsi vain valmiita vaihtoehtoja ja yhteiset ovat kaikille samat', () => {
     for (let seed = 1; seed <= 15; seed++) {
       const g = kysely(seed);
       const k = tila(g).kyselyt;
@@ -53,7 +53,7 @@ describe('Meidän porukan visa', () => {
     expect([kierroksia(12, 10), kierroksia(8, 10), kierroksia(12, 3), kierroksia(12, 5), kierroksia(18, 3)]).toEqual([1, 1, 3, 2, 3]);
   });
 
-  it('ohitettu vastaus ei tule visaan, ja nimettömästä kysytään vain, jos vastaajia on vähintään kolme', () => {
+  it('ohitettu vastaus ei tule visaan ja nimettömästä kysytään vain, jos vastaajia on vähintään kolme', () => {
     const valinta: PorukkaItem = { id: 'a', laji: 'valinta', prompt: 'A?', options: ['x', 'y'] };
     const teksti: PorukkaItem = { id: 'b', laji: 'teksti', prompt: 'B?' };
     const moni: PorukkaItem = { id: 'c', laji: 'moni', prompt: 'valehdellut ikäsi', muista: 'valehdellut ikänsä' };
@@ -83,7 +83,7 @@ describe('Meidän porukan visa', () => {
   });
 });
 
-it('Meidän porukan visan kysymykset: vaihtoehdot ovat eri ja mahtuvat nappiin, ja lapsille riittää omia', () => {
+it('Meidän porukan visan kysymykset: vaihtoehdot ovat eri ja mahtuvat nappiin ja lapsille riittää omia', () => {
   const { porukka } = pack.leiri!;
   expect(new Set(porukka.map((x) => x.prompt)).size).toBe(porukka.length);
   for (const x of porukka) {

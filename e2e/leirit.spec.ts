@@ -54,7 +54,7 @@ async function vastaa(p: Page, n: number) {
     await p.getByRole('button', { name: 'Lähetä' }).click({ timeout: 800 });
     return;
   }
-  // Kummitusmökin kokeet: viesti muistista, ja reitti tai arkut, joista valitaan monta ennen lukitsemista
+  // Kummitusmökin kokeet: viesti muistista ja reitti tai arkut, joista valitaan monta ennen lukitsemista
   const viesti = p.getByLabel('Viesti muistista');
   if (await viesti.count()) await viesti.fill(`Vastaus ${n}`, { timeout: 800 });
   const kesken = p.locator('main button[disabled]').filter({ hasText: /^Lukitse (reitti|arkut|ruudut)/ });

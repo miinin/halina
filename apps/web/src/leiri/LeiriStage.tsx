@@ -20,7 +20,7 @@ export function LeiriStage({ view, game, aika, syotteet }: { view: V; game: Game
   // leirittömissä peleissä nimet ovat kaikilla samanvärisiä: leirit eivät vaikuta mihinkään
   const mode = game.plan[game.roundIndex]?.mode;
   const c: C = { v: view, g: game, leirit: mode && !tarvitseeLeirit(mode) ? {} : leiritOf(game.teams), aika, syotteet };
-  // koko ruudun kuvat: ei reunoja, ja pisteet näkyvät ylälaidan palkissa
+  // koko ruudun kuvat: ei reunoja ja pisteet näkyvät ylälaidan palkissa
   if (onTaysi(view)) return <UudetNakyma {...c} />;
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -222,7 +222,7 @@ const Kohtamerkki = () => <span aria-hidden className="mr-1 inline-block h-5 w-5
 
 type Merkki = { uid: string; team: string; at: [number, number]; km: number };
 
-/** Lopussa kartta lähenee oikeaan paikkaan, ja viivat kertovat, kuinka kauas kukin osui. Koko liike kestää alle puolitoista sekuntia. */
+/** Lopussa kartta lähenee oikeaan paikkaan ja viivat kertovat, kuinka kauas kukin osui. Koko liike kestää alle puolitoista sekuntia. */
 function Karttatehtava({ c: { v, g, leirit } }: { c: C }) {
   const reveal = v.kind === 'l-kartta-reveal';
   const pysty = v.map === 'suomi';
@@ -271,7 +271,7 @@ function Karttatehtava({ c: { v, g, leirit } }: { c: C }) {
 
 // ---------- lähimmäs ----------
 
-/** Oikea luku juoksee ylös noin sekunnissa. Se ohittaa pienemmät arvaukset, ja lopuksi lähin jää valoon. */
+/** Oikea luku juoksee ylös noin sekunnissa. Se ohittaa pienemmät arvaukset ja lopuksi lähin jää valoon. */
 function LahinTulos({ c: { v, g, leirit } }: { c: C }) {
   const arvaukset = (v.arvaukset as { uid: string; n: number }[]).slice().sort((a, b) => a.n - b.n);
   const [nyt, setNyt] = useState<number | null>(useAnimaatiot() ? 0 : null);
@@ -409,7 +409,7 @@ function Nakyma(c: C) {
       return (
         <>
           <Otsikko>Montako askelta?</Otsikko>
-          <Ohje>Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta, ja tiimin enemmistö päättää. Jos kaksi tiimiä valitsee saman määrän, kummitus kuulee askeleet, ja ne jäävät paikalleen.</Ohje>
+          <Ohje>Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta ja tiimin enemmistö päättää. Jos kaksi tiimiä valitsee saman määrän, kummitus kuulee askeleet ja ne jäävät paikalleen.</Ohje>
           <div className="flex flex-wrap justify-center gap-3">
             {(v.oikein as string[]).map((id) => (
               <div key={id} className="lasi px-5 py-2 text-center">
@@ -453,7 +453,7 @@ function Nakyma(c: C) {
       return (
         <>
           <Otsikko>{jaNimet(v.voittajat, leirit)} {v.ulkona ? 'pääsivät ulos!' : 'pääsivät pisimmälle!'}</Otsikko>
-          <Ohje>{v.ulkona ? 'Ovi narahti auki, ja kummitus jäi mökkiin.' : 'Aamu koitti, ja kummitus katosi.'}</Ohje>
+          <Ohje>{v.ulkona ? 'Ovi narahti auki ja kummitus jäi mökkiin.' : 'Aamu koitti ja kummitus katosi.'}</Ohje>
         </>
       );
 

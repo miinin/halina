@@ -98,7 +98,7 @@ function Paikat({ paikat, valittu, onValitse }: { paikat: Paikka[]; valittu?: un
           ))}
         </ul>
       ) : (
-        // kuva on kokonainen (3:4), ja sen koko tulee siitä, että kaikki rivit mahtuvat ruutuun
+        // kuva on kokonainen (3:4) ja sen koko tulee siitä, että kaikki rivit mahtuvat ruutuun
         <div className="min-h-88 shrink grow basis-0 [container-type:size]">
         <div className="grid h-full place-content-center gap-1.5" style={{ gridTemplateColumns: `repeat(${sarakkeita}, min(${(100 / sarakkeita).toFixed(2)}cqw - 0.375rem, (${(100 / riveja).toFixed(2)}cqh - 0.375rem) * 0.75))` }}>
           {paikat.map((p) => (
@@ -138,7 +138,7 @@ function Vakooja({ c }: { c: LeiriCtx }) {
     else if (secret?.paikka) haeKuva(String(secret.paikka));
   }, [secret?.paikka, vakooja]);
   const sulje = () => setAuki(null);
-  // jokaisella laitteella on eri kysymykset, ja ne pysyvät samoina koko kierroksen
+  // jokaisella laitteella on eri kysymykset ja ne pysyvät samoina koko kierroksen
   const siemen = [...c.uid].reduce((a, x) => a + x.charCodeAt(0), v.index * 5);
   // vakooja voi arvata milloin vain, muut vain katsovat paikkoja
   const arvaus = v.kind === 'l-vakooja-guess' ? c.minun : vakooja && v.kind !== 'l-vakooja-reveal';
@@ -179,7 +179,7 @@ function Vakooja({ c }: { c: LeiriCtx }) {
     );
   }
   const luku = v.kind === 'l-vakooja-read';
-  // suljettu kortti on kaikilla samanlainen, ja avattu täyttää aina koko ruudun
+  // suljettu kortti on kaikilla samanlainen ja avattu täyttää aina koko ruudun
   const kortti = (
     <button type="button" onClick={() => setAuki('oma')} className={`kortti flex w-full items-center justify-center gap-2.5 p-3 text-center ${luku ? 'min-h-60 flex-1 flex-col matala:min-h-44' : 'min-h-16'}`}>
       <Ikoni n="padlock" className={luku ? 'h-16 w-16' : 'h-8 w-8 shrink-0'} />

@@ -4,7 +4,7 @@ import { TEEMAT } from './maisema.tsx';
 import { korttitausta } from './taustat.ts';
 
 /**
- * Pelin tunnus: yksi siluetti murretulla pohjavärillä. Kaikissa on sama vaaleus ja kylläisyys, ja vain sävy vaihtuu, joten
+ * Pelin tunnus: yksi siluetti murretulla pohjavärillä. Kaikissa on sama vaaleus ja kylläisyys ja vain sävy vaihtuu, joten
  * valikko pysyy rauhallisena mutta pelit erottuvat toisistaan.
  *
  * Jos kansiossa logot/ on pelin tunnuksen niminen kuva (esim. logot/vakooja.webp), sitä käytetään siluetin tilalla.

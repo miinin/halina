@@ -184,7 +184,7 @@ const potyt = (etu: string, r: string) => rivit(etu, r, ([prompt, truth, talon],
 
 const saannot = (etu: string, r: string) => rivit(etu, r, ([laji, pic, text, esim, helppo], id): SaantoItem => ({ id, laji: laji as SaantoItem['laji'], pic, text, esim, ...(helppo === '*' ? { helppo: true } : {}) }));
 
-/** Meidän porukan visa (porukka.ts). Taso L sopii lapsellekin, ja R on mukana vain ilman lapsia. */
+/** Meidän porukan visa (porukka.ts). Taso L sopii lapsellekin ja R on mukana vain ilman lapsia. */
 const porukat = (etu: string, r: string, f: (k: string[]) => Pick<PorukkaItem, 'laji' | 'prompt' | 'options' | 'muista'>) =>
   rivit(etu, r.replace(/\n+/g, '\n'), ([taso, ...k], id): PorukkaItem => ({ id, ...f(k), ...(taso === 'L' ? { lapsi: true as const } : taso === 'R' ? { teema: 'aikuiset' as const } : {}) }));
 
@@ -265,7 +265,7 @@ export const leiriPerus: LeiriContent = {
     { id: 'u3', prompt: 'Mitä ei kannata ottaa mukaan saunaan?' },
     { id: 'u4', prompt: 'Uusi olympialaji, jonka meidän perhe voittaisi' },
     { id: 'u5', prompt: 'Mitä lohikäärme tilaa ravintolassa?' },
-    { id: 'u6', prompt: 'Avasit jääkaapin, ja siellä olikin…' },
+    { id: 'u6', prompt: 'Avasit jääkaapin ja siellä olikin…' },
     { id: 'u7', prompt: 'Mitä kissa ajattelee, kun se tuijottaa seinää?' },
     { id: 'u8', prompt: 'Maailman huonoin keksintö' },
     { id: 'u9', prompt: 'Mitä naapuri luulee meidän tekevän juuri nyt?' },

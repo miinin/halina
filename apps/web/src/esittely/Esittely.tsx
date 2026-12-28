@@ -15,7 +15,7 @@ export const kohtauksenKesto = (teksti: string) => Math.max(6, 2.5 + teksti.leng
 const ASKEL_MS = 100;
 
 /**
- * Pelin esittely koko ruudulla: kohtaukset vaihtuvat itsestään, teksti luetaan ääneen, ja esitystä voi selata tai pysäyttää.
+ * Pelin esittely koko ruudulla: kohtaukset vaihtuvat itsestään, teksti luetaan ääneen ja esitystä voi selata tai pysäyttää.
  * Avataan aina pyynnöstä: aulasta, pelin alkuruudusta tai vetäjän puhelimesta.
  */
 export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: () => void; /** vetäjän puhelin: −1 = edellinen, 1 = seuraava kohta */ kuuntele?: (fn: (suunta: 1 | -1) => void) => (() => void) | void }) {

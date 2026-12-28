@@ -11,13 +11,13 @@ describe('sisältö', () => {
     }
   });
 
-  it('sanapelien sanat ovat eri sanoja ja eri kuvia, ja jokaiselle sanalle ja paikalle on kuva', () => {
+  it('sanapelien sanat ovat eri sanoja ja eri kuvia ja jokaiselle sanalle ja paikalle on kuva', () => {
     const { sanat, paikat, poty } = leiriPerus;
     expect(new Set(sanat.map((x) => x.text)).size).toBe(sanat.length);
     expect(new Set(sanat.map((x) => x.pic)).size).toBe(sanat.length);
     expect(sanat.length).toBeGreaterThan(300);
     expect(new Set(paikat.map((x) => x.nimi)).size).toBe(paikat.length);
-    // kierrokselle arvotaan 20 paikkaa myös ilman paikallisia, ja jokaisesta on kuva
+    // kierrokselle arvotaan 20 paikkaa myös ilman paikallisia ja jokaisesta on kuva
     expect(paikat.filter((x) => !x.paikallinen).length).toBeGreaterThanOrEqual(20);
     for (const p of paikat) expect(existsSync(new URL(`../../../apps/web/src/assets/paikat/${p.id.replace('paikka-', '')}.webp`, import.meta.url)), p.nimi).toBe(true);
     const url = new URL('../../../apps/web/src/leiri/ikonit.json', import.meta.url);
@@ -31,7 +31,7 @@ describe('sisältö', () => {
     }
   });
 
-  it('Suurennuslasi: jokaisella lähikuvalla on tiedosto ja lähde, ja jokainen tiedosto on käytössä', () => {
+  it('Suurennuslasi: jokaisella lähikuvalla on tiedosto ja lähde ja jokainen tiedosto on käytössä', () => {
     const kansio = new URL('../../../apps/web/src/assets/lahikuvat/', import.meta.url);
     const lahteet = readFileSync(new URL('LAHTEET.md', kansio), 'utf8');
     const tunnukset = leiriPerus.suurennus.flatMap((x) => (x.kuva ? [x.kuva] : []));
@@ -40,7 +40,7 @@ describe('sisältö', () => {
     for (const x of tunnukset) expect(lahteet, x).toMatch(new RegExp(`\\| ${x}\\.webp \\| https://\\S+ \\|.*(CC0|Public domain)`));
   });
 
-  it('Salainen sääntö: säännöt ja kuvat ovat eri, mahtuvat nappiin, ja joka lajia riittää', () => {
+  it('Salainen sääntö: säännöt ja kuvat ovat eri, mahtuvat nappiin ja joka lajia riittää', () => {
     const { saannot } = leiriPerus;
     const ikonit = JSON.parse(readFileSync(new URL('../../../apps/web/src/leiri/ikonit.json', import.meta.url), 'utf8')) as Record<string, string>;
     expect(new Set(saannot.map((x) => x.text)).size).toBe(saannot.length);
@@ -57,7 +57,7 @@ describe('sisältö', () => {
     expect(saannot.filter((x) => x.helppo && !x.teema).length).toBeGreaterThanOrEqual(20);
   });
 
-  it('vain aikuisille: rivejä on tarpeeksi, ja lapsille jää silti runsaasti', () => {
+  it('vain aikuisille: rivejä on tarpeeksi ja lapsille jää silti runsaasti', () => {
     for (const k of ['eniten', 'mittari', 'sutkaus', 'huijari', 'piirra', 'poty', 'saannot'] as const) {
       expect(leiriPerus[k].filter((x) => x.teema === 'aikuiset').length, k).toBeGreaterThanOrEqual(12);
     }

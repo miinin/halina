@@ -65,7 +65,7 @@ describe('leiripelit', () => {
     expect(kysymykset(true)).toContain('"teema"');
   });
 
-  it('oma paketti on mukana vain päällä ollessaan, ja silloin joka toinen tehtävä tulee siitä', () => {
+  it('oma paketti on mukana vain päällä ollessaan ja silloin joka toinen tehtävä tulee siitä', () => {
     const pelit = LEIRIPELIT.map((mode) => ({ mode, count: 2 }));
     const teemat = (omaPaketti: boolean) =>
       createGame({ seed: 5, plan: pelit, pack, players: pelaajat(), omaPaketti }).questions.flatMap((q) => (q.items ?? []) as { teema?: string }[]).map((x) => x.teema);
@@ -129,7 +129,7 @@ describe('pisteet ja säännöt', () => {
     expect(laita(g, (u) => (u.startsWith('lapset') ? oikea(g, u) : (oikea(g, u) + 1) % 4)).teamScores).toEqual({ lapset: 150 + YKSIN_PARAS, miehet: 0, naiset: 0 });
   });
 
-  it('harakka: temput vaihtelevat, ja vastaus selviää vertaamalla pöytiä', () => {
+  it('harakka: temput vaihtelevat ja vastaus selviää vertaamalla pöytiä', () => {
     const nahty = new Set<string>();
     for (let seed = 1; seed < 15; seed++) {
       const q = (asti(peli([{ mode: 'harakka', count: 4 }], seed), 'l-harakka-ask').modeState as any).q as any[];
@@ -151,7 +151,7 @@ describe('pisteet ja säännöt', () => {
         }
         if (t.laji === 'vaihto') {
           expect(jalkeen.filter((n) => !ennen.includes(n))).toEqual([oikea]);
-          // muut pysyvät paikoillaan, ja harhat ovat yhä pöydällä
+          // muut pysyvät paikoillaan ja harhat ovat yhä pöydällä
           expect(t.after.filter((x: any, i: number) => x.n !== t.items[i].n)).toHaveLength(1);
           for (const o of t.options) expect(jalkeen).toContain(o.n);
         }
@@ -165,7 +165,7 @@ describe('pisteet ja säännöt', () => {
     expect([...nahty].sort()).toEqual(['kaksi', 'siirto', 'vaihto', 'vie']);
   });
 
-  it('kartta: oikea paikka antaa täydet, ja lasten kolmesta alueesta yksi on oikea', () => {
+  it('kartta: oikea paikka antaa täydet ja lasten kolmesta alueesta yksi on oikea', () => {
     for (let seed = 1; seed < 30; seed++) {
       const g = asti(peli([{ mode: 'kartta', count: 1 }], seed), 'l-kartta-question');
       const q = (g.modeState as any).q[0];
@@ -179,7 +179,7 @@ describe('pisteet ja säännöt', () => {
     expect(Math.round(etaisyysKm([24.94, 60.17], [25.47, 65.01]))).toBeLessThan(545);
   });
 
-  it('lähimmäs: pisteitä saa sitä enemmän, mitä lähempänä arvaus on, ja lisäksi oikeasta veikkauksesta', () => {
+  it('lähimmäs: pisteitä saa sitä enemmän, mitä lähempänä arvaus on ja lisäksi oikeasta veikkauksesta', () => {
     let g = asti(peli([{ mode: 'lahin', count: 1 }]), 'l-lahin-guess');
     const a = (g.modeState as any).q[0].answer;
     const q = (g.modeState as any).q[0];
@@ -203,7 +203,7 @@ describe('pisteet ja säännöt', () => {
     expect(validateInput(g, 'lapset0', oma).ok).toBe(true);
   });
 
-  it('suurennuslasi: kuva loittonee ajassa, ja aikaisin lukittu oikea vastaus antaa eniten', () => {
+  it('suurennuslasi: kuva loittonee ajassa ja aikaisin lukittu oikea vastaus antaa eniten', () => {
     let g = asti(peli([{ mode: 'suurennus', count: 1 }]), 'l-suurennus');
     expect(g.phase!.durationMs).toBe(SUURENNUS_MS);
     expect(expectedResponders(g)).toHaveLength(6);
@@ -282,7 +282,7 @@ describe('pisteet ja säännöt', () => {
     expect(g.phase!.view.arvaajat).toEqual(Object.keys(g.players).sort());
   });
 
-  it('pisteet läheisyydestä: täysosuma 100, ja jokainen askel kauemmas vähentää', () => {
+  it('pisteet läheisyydestä: täysosuma 100 ja jokainen askel kauemmas vähentää', () => {
     for (const f of [mittariPisteet, (e: number) => lahinPisteet(200 + e, { answer: 200, max: 500 })]) {
       expect(f(0)).toBe(100);
       for (let e = 1; e <= 30; e++) expect(f(e), String(e)).toBeLessThanOrEqual(f(e - 1));
@@ -293,7 +293,7 @@ describe('pisteet ja säännöt', () => {
     expect(lahinPisteet(1e9, { answer: 5, max: 10 })).toBe(0);
   });
 
-  it('luokat: jokainen peli on jossakin luokassa, ja luokka sopii pelin tapaan', () => {
+  it('luokat: jokainen peli on jossakin luokassa ja luokka sopii pelin tapaan', () => {
     expect([...LEIRIPELIT].sort()).toEqual(Object.keys(MODES).sort());
     for (const k of KATEGORIAT) expect(new Set(KATEGORIAN_PELIT[k]).size).toBe(KATEGORIAN_PELIT[k].length);
     for (const m of KATEGORIAN_PELIT.yhteistyo) expect(MODES[m].yhteistulos, m).toBeTruthy();
@@ -303,7 +303,7 @@ describe('pisteet ja säännöt', () => {
     expect(ohjelmanTapa([{ mode: 'pommi', count: 1 }], 'tiimi')).toBe('yksin');
   });
 
-  it('yksin: tiimipelit toimivat jokainen itsekseen, ja tulokset ovat henkilökohtaisia', () => {
+  it('yksin: tiimipelit toimivat jokainen itsekseen ja tulokset ovat henkilökohtaisia', () => {
     for (const mode of KATEGORIAN_PELIT.yksin) {
       for (const l of [[pelaajiaVahintaan(mode, 'yksin')], [4, 4, 3]]) {
         const players = pelaajat(l);
@@ -326,7 +326,7 @@ describe('pisteet ja säännöt', () => {
     expect(loppuun(g).g.phase!.view.henkilot).toHaveLength(4);
   });
 
-  it('kokoelmat: jokaisessa on eri pelejä, tapa sopii peleihin, ja kokoelman tunnistaa ohjelmasta', () => {
+  it('kokoelmat: jokaisessa on eri pelejä, tapa sopii peleihin ja kokoelman tunnistaa ohjelmasta', () => {
     for (const x of PLAN_TEMPLATES) {
       expect(new Set(x.plan.map((p) => p.mode)).size, x.id).toBe(x.plan.length);
       expect(ohjelmanTapa(x.plan, x.tapa), x.id).toBe(x.tapa);
@@ -351,7 +351,7 @@ describe('pisteet ja säännöt', () => {
     expect(eri.phase!.view.valitut).toEqual([]);
   });
 
-  it('saunamittari: kohta näkyy vain vihjeen antajalle, ja hyvä vihje palkitsee antajankin', () => {
+  it('saunamittari: kohta näkyy vain vihjeen antajalle ja hyvä vihje palkitsee antajankin', () => {
     let g = asti(peli([{ mode: 'mittari', count: 1 }]), 'l-mittari-clue');
     const q = (g.modeState as any).q[0];
     expect(g.phase!.secrets).toEqual({ [q.uid]: { kohta: q.kohta } });
@@ -378,7 +378,7 @@ describe('pisteet ja säännöt', () => {
     expect(nahty.filter((x) => x.phase?.name === 'place').every((x) => (x.modeState as any).q[(x.modeState as any).i].tavaroille !== false)).toBe(true);
   });
 
-  it('saunamittarin tavarakierros: mitä lähempänä keskiarvoa, sitä enemmän, ja kaikki samaa mieltä = kaikille täydet', () => {
+  it('saunamittarin tavarakierros: mitä lähempänä keskiarvoa, sitä enemmän ja kaikki samaa mieltä = kaikille täydet', () => {
     const g = asti(peli([{ mode: 'mittari', count: 1 }]), 'l-keskitie-place');
     expect(expectedResponders(g)).toHaveLength(6);
     const ero = (r: GameState) => Object.fromEntries(LEIRI.map((t) => [t, r.teamScores[t] - g.teamScores[t]]));
@@ -401,7 +401,7 @@ describe('pisteet ja säännöt', () => {
     const { nahty } = loppuun(peli([{ mode: 'mittari', count: 12 }], 1, iso));
     const antajat = nahty.filter((x) => x.phase?.name === 'clue').map((x) => Object.keys(x.phase!.secrets!)[0]);
     expect(new Set(antajat).size).toBe(12);
-    // sutkaus: kaikki kirjoittavat, ja vaihtoehtoja on enemmän kuin aakkosia A–G
+    // sutkaus: kaikki kirjoittavat ja vaihtoehtoja on enemmän kuin aakkosia A–G
     const s = asti(peli([{ mode: 'sutkaus', count: 1 }], 1, iso), 'l-sutkaus-write');
     expect(expectedResponders(s)).toHaveLength(12);
     const ids = (laita(s, (u) => `vastaus ${u}`).phase!.view.options as { id: string }[]).map((o) => o.id);
@@ -471,7 +471,7 @@ describe('lisäpisteet', () => {
   const s = () => ({ i: 0, q: [1, 2, 3, 4], putki: undefined as Record<string, number> | undefined });
   const p = (tila: ReturnType<typeof s>, d: Record<string, number>, mode = 'tasovisa') => Object.fromEntries(tehtavanTulos(ctx, mode, tila, d).map((r) => [r.team, r.points]));
 
-  it('ainoa paras saa lisää, putki kasvaa, ja viimeinen tehtävä on tuplana', () => {
+  it('ainoa paras saa lisää, putki kasvaa ja viimeinen tehtävä on tuplana', () => {
     const t = s();
     expect(p(t, { lapset: 100, miehet: 50, naiset: 0 })).toEqual({ lapset: 150, miehet: 50, naiset: 0 });
     t.i = 1;

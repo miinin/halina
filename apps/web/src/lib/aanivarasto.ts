@@ -2,7 +2,7 @@ import { aanenOsoite } from './valmiitAanet.ts';
 
 /**
  * Kertojan äänitteet muistissa. Äänite haetaan kokonaan ennen soittamista ja tärkeänä: muuten selain asettaa sen jonon
- * viimeiseksi, ja se odottaa kymmenien valikkokuvien latautumista.
+ * viimeiseksi ja se odottaa kymmenien valikkokuvien latautumista.
  */
 const MUISTISSA = 80;
 const haut = new Map<string, Promise<Blob | null>>();
@@ -10,7 +10,7 @@ const valmiit = new Map<string, Blob>();
 
 export const muistissa = (avain: string): Blob | undefined => valmiit.get(avain);
 
-/** Hakee äänitteen muistiin. Ratkeaa aina; null = ei saatu, ja seuraava pyyntö yrittää uudelleen. */
+/** Hakee äänitteen muistiin. Ratkeaa aina; null = ei saatu ja seuraava pyyntö yrittää uudelleen. */
 export function lataaAani(avain: string): Promise<Blob | null> {
   const vanha = haut.get(avain);
   if (vanha) return vanha;

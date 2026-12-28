@@ -30,7 +30,7 @@ describe('pelien haku ja rajaukset', () => {
     expect(suodata('tiimi', { ...TYHJA, pelaajia: [3] })).not.toContain('sutkaus');
     expect(suodata('kaikki', { ...TYHJA, pelaajia: [6] })).toHaveLength(VALIKOSSA.length);
   });
-  it('kestoluokat jakavat pelit ilman päällekkäisyyttä, ja jokaisessa on pelejä', () => {
+  it('kestoluokat jakavat pelit ilman päällekkäisyyttä ja jokaisessa on pelejä', () => {
     const k = (['lyhyt', 'keski', 'pitka'] as const).map((kesto) => suodata('kaikki', { ...TYHJA, kesto: [kesto] }));
     expect(k.flat().sort()).toEqual([...VALIKOSSA].sort());
     for (const x of k) expect(x.length).toBeGreaterThan(2);

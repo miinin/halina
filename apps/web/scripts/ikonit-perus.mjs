@@ -1,5 +1,5 @@
 // Poimii ikonit.json-tiedostosta ne kuvat, joiden nimi on sovelluksen omassa koodissa (valikot, roolit, vaiheet):
-// ne ovat sivulla heti, ja tehtävien kuvat ladataan taustalla. Aja aina, kun koodiin tulee uusi kuva.
+// ne ovat sivulla heti ja tehtävien kuvat ladataan taustalla. Aja aina, kun koodiin tulee uusi kuva.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

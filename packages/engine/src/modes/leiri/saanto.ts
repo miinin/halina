@@ -3,9 +3,9 @@ import type { GameMode, RoundContext, SaantoItem, Uid } from '../../types.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, lapsena, lomittain, osallistujat, vaihe, valinta } from './yhteiset.ts';
 
 /**
- * Salainen sääntö: yksi arvaa, ja kaikki muut näkevät puhelimestaan saman säännön ("Vastaa kuin vasemmalla puolella istuva").
- * Sääntö koskee vain vastausten sisältöä, joten yksi vastaus kuulostaa vielä tavalliselta, ja arvaajan pitää verrata
- * useita vastauksia. Arvaaja sanoo arvauksensa ääneen, ja vastaajat merkitsevät puhelimestaan, osuiko se. Vaihtoehdot
+ * Salainen sääntö: yksi arvaa ja kaikki muut näkevät puhelimestaan saman säännön ("Vastaa kuin vasemmalla puolella istuva").
+ * Sääntö koskee vain vastausten sisältöä, joten yksi vastaus kuulostaa vielä tavalliselta ja arvaajan pitää verrata
+ * useita vastauksia. Arvaaja sanoo arvauksensa ääneen ja vastaajat merkitsevät puhelimestaan, osuiko se. Vaihtoehdot
  * paljastaisivat liikaa, joten ne saa näkyviin vain pyytämällä, jos ei keksi mitään.
  * Yhteispeli: lasketaan, montako sääntöä arvataan yhdessä.
  */
@@ -104,7 +104,7 @@ export const saanto: GameMode<SaantoState> = {
   /** Arvaus on vaihtoehdon numero tai { n, uid }, jossa uid kertoo, kenen vastaus paljasti säännön. */
   validateInput(s, phase, raw, p, ctx) {
     if (phase.input === 'ready') return raw === true ? hyvaksy(true) : hylkaa('invalid');
-    // vastaajat arvostelevat ääneen sanotun arvauksen, ja arvaaja voi palata kysymään tai pyytää vaihtoehdot
+    // vastaajat arvostelevat ääneen sanotun arvauksen ja arvaaja voi palata kysymään tai pyytää vaihtoehdot
     if (phase.input === 'choice') return (p.uid === s.arvaaja ? ['lisaa', 'vaihtoehdot', 'odotan'] : ['oikein', 'vaarin']).includes(raw as string) ? hyvaksy(raw) : hylkaa('invalid');
     if (phase.input !== 'mc') return hylkaa('no-input');
     if (!raw || typeof raw !== 'object') return valinta(raw, s.options.length);

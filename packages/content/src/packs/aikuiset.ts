@@ -24,7 +24,7 @@ pettäisi veroissa paljon ja nukkuisi hyvin?
 pärjäisi vankilassa parhaiten?
 johtaisi vankilaa kolmen viikon päästä?
 liittyisi lahkoon, jos siellä olisi hyvä ruoka?
-perustaisi lahkon, ja me kaikki liittyisimme?
+perustaisi lahkon ja me kaikki liittyisimme?
 päätyisi vahingossa rahanpesijäksi?
 ilmiantaisi meidät ensimmäisenä, jos saisi siitä alennuksen tuomioon?
 ei lähtisi mukaan ryöstöön mutta haluaisi osuuden?
@@ -36,7 +36,7 @@ keksisi sairaan sukulaisen, jotta pääsisi pois juhlista?
 on juuri nyt mieluummin kotona?
 irtisanoutuisi sähköpostilla kello kolme yöllä?
 unohtaisi vastata vain lähettäjälle ja vastaisi koko firmalle?
-saisi potkut ensimmäisenä päivänä, ja ihan syystä?
+saisi potkut ensimmäisenä päivänä ja ihan syystä?
 ei ole tehnyt töissä mitään kahteen viikkoon, eikä kukaan ole huomannut?
 osaa näyttää kiireiseltä tekemättä mitään?
 käyttäisi palaverissa sanaa synergia ihan tosissaan?
@@ -73,18 +73,18 @@ huutokauppaisi muiden tavaroita kahden siiderin jälkeen?
 tunnustaisi kaiken jo ennen kuin saunaolut on auki?
 muistaisi seuraavana aamuna kaiken, mitä muut sanoivat?
 käyttäisi muiden humalatunnustuksia hyväkseen vielä kesällä?
-tekisi krapulassa elämänsä suurimman päätöksen, ja se olisi pizza?
+tekisi krapulassa elämänsä suurimman päätöksen ja se olisi pizza?
 ei selviäisi siitä, että hänen hakuhistoriansa luettaisiin ääneen?
 maksaisi eniten siitä, ettei hänen viestejään luettaisi tässä ääneen?
 olisi kiusallisin deittiohjelmassa?
 kirjoittaisi deittiprofiiliin olevansa spontaani ja varaisi tapaamisen kuukauden päähän?
 ihastuisi huijariin ja lähettäisi tälle vielä matkarahat?
 huijaisi huijaria puhelimessa kaksi tuntia ihan huvikseen?
-jäisi puhelinmyyjän uhriksi, ja nyt kaikilla on lehti?
+jäisi puhelinmyyjän uhriksi ja nyt kaikilla on lehti?
 haastaisi jonkun käräjille oravasta?
 olisi pahin pomo?
 olisi pahin naapuri?
-olisi pahin kämppis, ja miksi?
+olisi pahin kämppis ja miksi?
 on muuttunut eniten omaksi vanhemmakseen?
 sanoo yhä useammin ”ennen oli paremmin”?
 murtuisi, jos puhelin otettaisiin viikoksi pois?
@@ -164,10 +164,10 @@ Hankin tämän terapian sijaan|Tämän takia tarvitaan terapiaa
 export const SUTKAUS_RIVIT = `
 Mitä pomosi kirjoittaisi sinusta, jos suosituskirjeessä pitäisi olla rehellinen?
 Huonoin mahdollinen vastaus kysymykseen: missä näet itsesi viiden vuoden päästä?
-Heräsit pikkujoulujen jälkeen, ja puhelimessa oli 14 viestiä. Mitä ensimmäisessä luki?
-Heräsit baari-illan jälkeen, ja keittiössä seisoi…
+Heräsit pikkujoulujen jälkeen ja puhelimessa oli 14 viestiä. Mitä ensimmäisessä luki?
+Heräsit baari-illan jälkeen ja keittiössä seisoi…
 Kolmen siiderin jälkeen tilasit netistä jotain. Mitä kuljettaja kantaa nyt sisään?
-Lupasit eilen baarissa jotain, ja nyt ne odottavat ovella. Mitä lupasit?
+Lupasit eilen baarissa jotain ja nyt ne odottavat ovella. Mitä lupasit?
 Mitä krapulainen lentokapteeni ei saa sanoa kuulutuksessa?
 Miten salaat krapulan anopin sunnuntailounaalla?
 Maailman huonoin krapularuoka
@@ -237,7 +237,7 @@ kasi|wine-glass|Nosta käsi, jos olet ostanut baari-illan jälkeen netistä jota
 kasi|wine-glass|Nosta käsi, jos olet soittanut baarista puhelun, jota kaduit aamulla
 kasi|wine-glass|Nosta käsi, jos olet kehunut viiniä, josta et tiennyt mitään
 kasi|coffee-mug|Nosta käsi, jos olet istunut palaverissa krapulassa ja esittänyt virkeää
-kasi|coffee-mug|Nosta käsi, jos olet vannonut: en enää ikinä, ja pitänyt lupauksen viikon
+kasi|coffee-mug|Nosta käsi, jos olet vannonut: en enää ikinä. Ja pitänyt lupauksen viikon
 kasi|microphone|Nosta käsi, jos olet laulanut karaokea, eikä sitä pyydetty uudelleen
 kasi|laptop|Nosta käsi, jos olet hakenut uutta työtä työajalla
 kasi|laptop|Nosta käsi, jos olet näyttänyt kiireiseltä tekemättä mitään
@@ -369,14 +369,14 @@ export const SAANNOT_RIVIT = `
 kenen|laptop|Vastaa kuin pomosi vastaisi|Otetaan tämä vielä työn alle ensi viikolla.
 kenen|house|Vastaa kuin kysyjän vihainen naapuri|Olet kuullut kaiken seinän läpi.
 kenen|vote|Vastaa kuin vaaleissa oleva poliitikko|Lupaa paljon, mutta älä sano mitään.
-totuus|wine-glass|Vastaa kuin olisit nukkunut kaksi tuntia|Valo sattuu, ja kysymys on liian pitkä.
+totuus|wine-glass|Vastaa kuin olisit nukkunut kaksi tuntia|Valo sattuu ja kysymys on liian pitkä.
 totuus|money-stack|Vastaa kuin yrittäisit myydä jotain|Kaikki on tarjouksessa, mutta vain tänään.
 totuus|smartphone|Vastaa kuin kirjoittaisit deittiprofiilia|Olet spontaani ja rakastat metsää.
 logiikka|sofa|Käännä kaikki parisuhderiidaksi|Kyse ei ole tiskeistä vaan periaatteesta.
 logiikka|hand-saw|Vastaa kuin olisi kysytty remontista|Miten voit? Budjetti ylittyi jo maanantaina.
 logiikka|scales|Vastaa niin, ettei sitä voi käyttää oikeudessa|En muista, en ollut siellä, kysykää asianajajalta.
-maailma|handcuffs|Vastaa kuin istuisit vankilassa|Ruoka on kello viisi, ja pihalle pääsee tunniksi.
-maailma|candle-light|Vastaa kuin olisit lahkon johtaja|Kaikkeen on yksi vastaus, ja se maksaa.
+maailma|handcuffs|Vastaa kuin istuisit vankilassa|Ruoka on kello viisi ja pihalle pääsee tunniksi.
+maailma|candle-light|Vastaa kuin olisit lahkon johtaja|Kaikkeen on yksi vastaus ja se maksaa.
 maailma|suitcase|Vastaa kuin olisit todistajansuojelussa|Nimesi on uusi, etkä ole ikinä käynyt siellä.
-maailma|calendar|Vastaa kuin olisit juuri jäänyt eläkkeelle|Maanantai on lauantai, ja kiire on muiden.
+maailma|calendar|Vastaa kuin olisit juuri jäänyt eläkkeelle|Maanantai on lauantai ja kiire on muiden.
 `;

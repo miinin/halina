@@ -36,7 +36,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
       });
       expect(s.virhe, peli).toBeNull();
       if (s.stage === 'podium') break;
-      // koko sivu mahtuu ikkunaan, ja pelin valinnat puhelimen ruudulle
+      // koko sivu mahtuu ikkunaan ja pelin valinnat puhelimen ruudulle
       await expect.poll(() => ruudunYli(p), { message: `${peli}: puhelinta pitää vierittää`, timeout: 2000 }).toBe(0);
       expect(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight), `${peli}: sivua pitää vierittää`).toBeLessThanOrEqual(1);
       await p.evaluate((input) => {
@@ -71,7 +71,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
 test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await page.goto('/host');
   await expect(page.getByTestId('room-code')).toBeVisible();
-  // asetukset ovat rattaan takana, ja sääntöjen lukeminen ei riipu kysymysten lukemisesta
+  // asetukset ovat rattaan takana ja sääntöjen lukeminen ei riipu kysymysten lukemisesta
   await page.getByTestId('asetukset').click();
   await page.getByText('Lue kysymykset ja tehtävät ääneen').click();
   await expect(page.getByTestId('puhe')).not.toBeChecked();
@@ -102,7 +102,7 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await expect(linkki).toHaveAttribute('href', '/kokeile?peli=huijari&kierroksia=4');
 });
 
-test('esittely avautuu vain pyynnöstä, ja sitä voi selata ja sulkea', async ({ page }) => {
+test('esittely avautuu vain pyynnöstä ja sitä voi selata ja sulkea', async ({ page }) => {
   await page.goto('/kokeile');
   await expect(page.getByTestId('esittelyruutu')).toHaveCount(0);
   await page.locator('[data-esittely=vakooja]').first().click();

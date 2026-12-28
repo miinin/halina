@@ -49,7 +49,7 @@ const Arkku = ({ auki }: { auki: boolean }) => (
   </div>
 );
 
-/** Iso ja pieni kummitus menevät arkkuihin, ja arkut vaihtavat paikkoja. Kirjaimet ilmestyvät vasta, kun liike on ohi. */
+/** Iso ja pieni kummitus menevät arkkuihin ja arkut vaihtavat paikkoja. Kirjaimet ilmestyvät vasta, kun liike on ohi. */
 function Arkkukoe({ alku, vaihdot, pieni }: { alku: [number, number]; vaihdot: [number, number][]; pieni: boolean }) {
   // 0 = odotus, 1 = kummitukset laskeutuvat arkkuihin, 2 = kannet kiinni, sitten vaihdot
   const n = useAskel([ALKU, ...ARKKU, ...vaihdot.map(() => ARKKU_VAIHTO)]);
@@ -100,7 +100,7 @@ function Polkukoe({ jono }: { jono: number[] }) {
   return <Seina nakyvissa={n > 0 && n % 2 === 1 ? jono[(n - 1) / 2] : undefined} />;
 }
 
-/** Lepakoita lentää mökkiin vasemmalta ja ulos oikealle, ja välillä lattialla juoksee hiiri. */
+/** Lepakoita lentää mökkiin vasemmalta ja ulos oikealle ja välillä lattialla juoksee hiiri. */
 function Lepakkokoe({ tapahtumat }: { tapahtumat: number[] }) {
   const n = useAskel([ALKU, ...tapahtumat.map(() => LENTO)]);
   const nyt = n > 0 ? tapahtumat[n - 1] : undefined;
@@ -242,7 +242,7 @@ function Tehtavat({ v }: { v: V }) {
     lepakot: [['Lapset', 'Montako hiirtä juoksee ohi?'], ['Aikuiset', 'Montako lepakkoa jää mökkiin?']],
     mukit: [[null, 'Valitkaa puhelimesta muki, josta juotte. Osassa on suolaa!']],
     kaapit: [[null, `Avatkaa ainakin ${KAAPIT.pakko} kaappia. Kahdessa piilee kummitus. Kolmannesta kaapista saa yhden askeleen ja neljännestä vielä toisen, jos uskallatte jatkaa.`]],
-    piilo: [[null, 'Valitkaa puhelimesta piilopaikka. Turvassa olevat tiimit etsivät samaan aikaan, ja kummitus auttaa.']],
+    piilo: [[null, 'Valitkaa puhelimesta piilopaikka. Turvassa olevat tiimit etsivät samaan aikaan ja kummitus auttaa.']],
     kaato: [['Lapset', `Vähintään ${KAATO.kids} %, mutta ei yli`], ['Aikuiset', `Vähintään ${KAATO.adults} %, mutta ei yli`]],
     noppa: [[null, `Kummitus sai ${v.tavoite}. Heittäkää vähintään saman verran, mutta enintään ${NOPPA_RAJA}. Tasan ${NOPPA_RAJA} antaa askeleen.`]],
     silmat: [[null, 'Montako olentoa pimeässä on? Aikuisilla riittää lähelle osuva arvio.']],

@@ -223,11 +223,11 @@ Mitä norjalainen Rjukan rakensi vuorelle, koska talvella kaupunkiin ei paista a
 Mitä eräs tanskalainen tähtitieteilijä Tyko Brahe menetti kaksintaistelussa?|Nenänsä|Hattunsa;Peruukkinsa;Kaukoputkensa
 Mitä Tyko Brahen hirven kerrotaan tehneen illallisilla?|Juoneen liikaa olutta|Nukahtaneen soppaan;Purreen kuningasta;Tanssineen pöydällä
 Kuka valittiin Islannissa Reykjavikin pormestariksi vuonna 2010?|Koomikko|Kalastaja;Lammas;Jalkapallotuomari
-Mitä Ruotsissa pystytetään Gävlen torille joka joulu, ja mitä sille usein käy?|Olkipukki, joka poltetaan|Lumiukko, joka sulaa;Kuusi, joka kaatuu;Juusto, joka syödään
+Mitä Ruotsissa pystytetään Gävlen torille joka joulu ja mitä sille usein käy?|Olkipukki, joka poltetaan|Lumiukko, joka sulaa;Kuusi, joka kaatuu;Juusto, joka syödään
 Mitä koirat tekevät useammin, kun ihminen katsoo?|Liikuttavat kulmiaan|Räpyttävät korviaan;Nuolevat nenäänsä;Istuvat suorassa
 Mistä varis tunnistaa vielä vuosien päästä ihmisen, joka kiusasi sitä?|Kasvoista|Äänestä;Kengistä;Autosta
 Mitä jotkin mustekalat tekevät kaloille välillä ihan ilman näkyvää syytä?|Lyövät niitä|Kutittavat niitä;Vinkkaavat niille;Varastavat niiden suomuja
-Mitä simpanssit laittoivat Sambiassa korvaansa, ja pian muutkin matkivat?|Ruohonkorren|Banaaninkuoren;Kiven;Kukan
+Mitä simpanssit laittoivat Sambiassa korvaansa ja pian muutkin matkivat?|Ruohonkorren|Banaaninkuoren;Kiven;Kukan
 Minkä nimen ruotsalaisvanhemmat yrittivät antaa lapselleen vastalauseeksi vuonna 1996?|43 merkin sekamelskan|Pelkän pisteen;Kuninkaan puhelinnumeron;Nimen Älä
 Mitä kaupunki Hollannissa rakensi oraville tien yli?|Oman sillan|Suojatien;Köysiradan;Liikennevalot
 Kuka hoiti vaihteita Etelä-Afrikan rautateillä 1880-luvulla ja sai palkaksi muun muassa olutta?|Paviaani|Papukaija;Kameli;Kummitus
@@ -314,14 +314,14 @@ logiikka|water-drop|Liitä vastaus jotenkin veteen|Meri, sauna, sade, suihku: ke
 logiikka|snowflake-1|Valitse aina kylmin mahdollinen vastaus|Lomalle pohjoiseen, ruoaksi jäätelöä.
 logiikka|full-pizza|Vastauksessasi on aina jotain pyöreää|Pallo, pitsa, rengas tai kello käy.
 maailma|old-lantern|Vastaa kuin eläisit sata vuotta sitten|Ei puhelimia eikä autoja, mutta hevonen on.
-maailma|vintage-robot|Vastaa kuin eläisit sadan vuoden päästä|Robotti hoitaa sen, ja lomalla käydään kuussa.
+maailma|vintage-robot|Vastaa kuin eläisit sadan vuoden päästä|Robotti hoitaa sen ja lomalla käydään kuussa.
 maailma|kid-slide|Vastaa kuin olisit viisivuotias|Mitä viisivuotias tekisi, osaisi tai haluaisi?
-maailma|cuckoo-clock|Vastaa kuin olisit satavuotias|Olet nähnyt kaiken, ja ennen kaikki oli paremmin.
+maailma|cuckoo-clock|Vastaa kuin olisit satavuotias|Olet nähnyt kaiken ja ennen kaikki oli paremmin.
 maailma|sunset|Vastaa kuin nyt olisi keskikesä|On lämmin, uidaan ja syödään mansikoita.|*
-maailma|astronaut-helmet|Vastaa kuin olisit avaruudessa|Kaikki leijuu, ja maa näkyy ikkunasta.|*
+maailma|astronaut-helmet|Vastaa kuin olisit avaruudessa|Kaikki leijuu ja maa näkyy ikkunasta.|*
 maailma|money-stack|Vastaa kuin olisit upporikas|Hinta ei ole sinulle koskaan ongelma.
 maailma|wallet|Vastaa kuin sinulla ei olisi yhtään rahaa|Kaikki pitää tehdä ilmaiseksi tai lainata.
-maailma|island|Vastaa kuin asuisit autiolla saarella|Seurana ovat linnut, ja ruoka on kalaa.|*
+maailma|island|Vastaa kuin asuisit autiolla saarella|Seurana ovat linnut ja ruoka on kalaa.|*
 maailma|pirate-hat|Vastaa kuin olisit merirosvo|Asut laivassa ja etsit aarretta.|*
 maailma|king|Vastaa kuin olisit kuningas tai kuningatar|Palvelijat tekevät työt linnassasi.|*
 maailma|shield|Vastaa kuin olisit supersankari|Pelastat ihmisiä, mutta et saa paljastua.|*
@@ -332,6 +332,6 @@ maailma|ufo|Vastaa kuin olisit toiselta planeetalta|Ihmisten tavat ovat sinulle 
 maailma|dinosaur-rex|Vastaa kuin olisit dinosaurus|Olet iso, nälkäinen ja miljoonia vuosia vanha.|*
 maailma|bear-head|Vastaa kuin olisit karhu|Nukut talven ja syöt marjoja ja hunajaa.|*
 maailma|sleepy|Vastaa kuin olisit nukkunut koko vuoden|Et tiedä mitään siitä, mitä on tapahtunut.
-maailma|mouse|Vastaa kuin olisit hiiren kokoinen|Kaikki on valtavaa, ja kissa on vaarallinen.|*
+maailma|mouse|Vastaa kuin olisit hiiren kokoinen|Kaikki on valtavaa ja kissa on vaarallinen.|*
 maailma|suitcase|Vastaa kuin lähtisit juuri nyt pois|Ei ehdi, juna menee, puhutaan kun palaat.
 `;

@@ -93,7 +93,7 @@ const omaTiimi = (p: Player, i: number): Team => ({ id: p.uid, name: p.name, col
 /** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */
 const YHDISTETYT: Record<string, ModeId> = { yliali: 'lahin', keskitie: 'mittari' };
 
-/** Korjaa vanhan ohjelman: yhdistetyt pelit vaihdetaan, tuntemattomat jätetään pois, ja peräkkäiset samat yhdistetään. */
+/** Korjaa vanhan ohjelman: yhdistetyt pelit vaihdetaan, tuntemattomat jätetään pois ja peräkkäiset samat yhdistetään. */
 export function korjaaOhjelma(plan: readonly PlanItem[]): PlanItem[] {
   const out: PlanItem[] = [];
   for (const x of plan) {
@@ -133,7 +133,7 @@ export interface GameState {
   /** leirin pisteet kierroksittain */
   teamRounds: Record<string, { round: number; mode: ModeId; points: number }[]>;
   apu?: Apu;
-  /** jokainen pelaa itse: tiiminä on aina yksi pelaaja, ja tulokset ovat henkilökohtaisia */
+  /** jokainen pelaa itse: tiiminä on aina yksi pelaaja ja tulokset ovat henkilökohtaisia */
   yksin?: boolean;
   /** leirittömien pelien henkilökohtaiset pisteet */
   omat?: Record<Uid, number>;
@@ -483,7 +483,7 @@ export function henkiloRanking(g: GameState): HenkiloRow[] {
   return rows.map((r) => ({ ...r, rank: 1 + rows.filter((o) => o.score > r.score).length }));
 }
 
-/** Leirittömien pelien tulokset: omat pisteet, jos niitä jaettiin, ja yhteispelien tulokset. */
+/** Leirittömien pelien tulokset: omat pisteet, jos niitä jaettiin ja yhteispelien tulokset. */
 function leirittomatTulokset(g: GameState, pelit: ModeId[], yhteiset: Yhteistulos[]) {
   return { ...(pelit.some((m) => !onYhteispeli(m)) ? { henkilot: henkiloRanking(g) } : {}), ...(yhteiset.length ? { yhteiset } : {}) };
 }
@@ -680,7 +680,7 @@ export function advance(game: GameState, inputs: Record<Uid, TimedInput> = {}): 
     const p = currentMode(g)!.nextPhase(g.modeState, ctxOf(g));
     phase = p === 'round-end' ? finishRound(g) : p;
   }
-  // leirittömän pelin omat pisteet kulkevat näkymässä: puhelin näyttää ne ylälaidassa, ja tulosruutu kertoo, mitä juuri tuli
+  // leirittömän pelin omat pisteet kulkevat näkymässä: puhelin näyttää ne ylälaidassa ja tulosruutu kertoo, mitä juuri tuli
   const nyt = g.stage === 'round' ? g.plan[g.roundIndex].mode : null;
   if (nyt && (g.yksin || onLeiriton(nyt)) && !onYhteispeli(nyt)) phase = { ...phase, view: { ...phase.view, pisteet: { ...g.omat }, ...(Object.keys(saivat).length ? { saivat } : {}) } };
   g.phase = scaled(g, phase);
@@ -719,7 +719,7 @@ export function syncPlayers(
     else g.players[uid] = { uid, name: r.name, avatar: r.avatar, connected: r.connected, score: 0, alive: true, ...(r.team ? { team: r.team } : {}), ...(r.lapsi !== undefined ? { lapsi: r.lapsi } : {}) };
   }
   if (g.yksin) {
-    // kesken pelin tullut saa oman paikkansa, ja nimen muutos näkyy heti
+    // kesken pelin tullut saa oman paikkansa ja nimen muutos näkyy heti
     for (const p of Object.values(g.players)) {
       const oma = g.teams.find((x) => x.id === p.uid);
       if (oma) oma.name = p.name;

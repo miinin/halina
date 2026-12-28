@@ -59,7 +59,7 @@ function piirraVeto(x: CanvasRenderingContext2D, v: Veto) {
   x.stroke();
 }
 
-/** Vedot kankaalla. Uusi veto piirretään entisten päälle, ja vasta kumoaminen aloittaa alusta. */
+/** Vedot kankaalla. Uusi veto piirretään entisten päälle ja vasta kumoaminen aloittaa alusta. */
 function Kangas({ vedot, className = '', style }: { vedot: Veto[]; className?: string; style?: CSSProperties }) {
   const kangas = useRef<HTMLCanvasElement>(null);
   const valmiit = useRef<Veto[]>([]);

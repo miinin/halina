@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import perus from './ikonit-perus.json';
 
 /**
- * Siluettikuvat. Valikoiden ja pelien omat kuvat ovat mukana heti, ja tehtävien kuvat (yli megatavu) ladataan
+ * Siluettikuvat. Valikoiden ja pelien omat kuvat ovat mukana heti ja tehtävien kuvat (yli megatavu) ladataan
  * taustalla, jotta sivu avautuu odottamatta niitä.
  */
 let kuvat: Record<string, string> = perus;

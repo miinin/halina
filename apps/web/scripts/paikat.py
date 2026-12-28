@@ -62,7 +62,7 @@ def q(x0, y0, a0, x1, y1, a1):
 
 
 def tarkka(*pisteet):
-    """Kuva koskettaa kyltin omia viivoja: alue rajataan tarkasti sen ympäri, ja kaikki alueen sisältä poistetaan."""
+    """Kuva koskettaa kyltin omia viivoja: alue rajataan tarkasti sen ympäri ja kaikki alueen sisältä poistetaan."""
     return tuple(pisteet)
 
 
@@ -142,7 +142,7 @@ def reunassa(ero: np.ndarray, sisa: np.ndarray) -> np.ndarray:
 
 def poista_alue(k: Image.Image, alue: list | tuple, kynnys: float = 16, sieto: float = 55, kaikki: bool = False, vari=None, lisaksi: list | None = None) -> None:
     """
-    Poistaa kuvan alueelta: pohjan väri jatkuu ympäriltä, ja oma rakeisuus palautetaan täytön päälle. Alueen reunaa
+    Poistaa kuvan alueelta: pohjan väri jatkuu ympäriltä ja oma rakeisuus palautetaan täytön päälle. Alueen reunaa
     koskettavat osat jätetään, joten alue saa ulottua kirjainten ja kyltin reunan päälle, kunhan kuva on kokonaan sen sisällä.
     kaikki = koko alue täytetään. lisaksi = alue, jolta poistetaan sinertävä vesi, vaikka se koskee reunaa.
     """
@@ -192,7 +192,7 @@ def ilman_pikkukuvia(k: Image.Image, t: str) -> Image.Image:
         ala = [(740, 178), (720, 170), (660, 156), (580, 146), (460, 139), (340, 143), (260, 157), (200, 168), (156, 180), (154, 160)]
         poista_alue(k, yla + ala, sieto=48, lisaksi=yla[4:11] + [(745, 122), (754, 154), (752, 188), (660, 164), (460, 146), (260, 164), (148, 188), (150, 158), (170, 140)])
     if t == 'yleinensauna':
-        # höyry nousi kyltin yläreunan yli: taivas täytetään, ja reuna jatkuu viereisestä kohdasta
+        # höyry nousi kyltin yläreunan yli: taivas täytetään ja reuna jatkuu viereisestä kohdasta
         poista_alue(k, [(438, 22), (500, 22), (500, 51), (438, 50)], sieto=30, kaikki=True)
         for i in range(58):
             k.paste(k.crop((380 + i, 45, 381 + i, 60)), (440 + i, 45 - round(1.6 * (1 - i / 58))))

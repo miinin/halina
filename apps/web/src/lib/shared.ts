@@ -104,7 +104,7 @@ export interface AulaRow {
   ehdotukset?: string;
   /** peli, jonka esittely on auki televisiossa */
   esittely?: string;
-  /** kuuluuko ison näytön ääni, ja jos ei, miksi */
+  /** kuuluuko ison näytön ääni ja jos ei, miksi */
   aani?: 'ok' | 'estetty' | 'pois' | 'ei-kertojaa';
 }
 
@@ -142,7 +142,7 @@ export interface PublicPhase {
   audience: Audience;
   /** tiimit, kun peli on käynnissä */
   teams?: Team[];
-  /** jokainen pelaa itse: tiiminä on aina yksi pelaaja, ja tiimin tunnus on pelaajan tunnus */
+  /** jokainen pelaa itse: tiiminä on aina yksi pelaaja ja tiimin tunnus on pelaajan tunnus */
   yksin?: boolean;
 }
 

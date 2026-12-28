@@ -61,7 +61,7 @@ test('kymmenen puhelinta: nukkuva puhelin pääsee takaisin, eikä peli jää ju
   await kirjoita(unikeko, 'Unikeko');
   if (kuvat) await host.screenshot({ path: `${kuvat}/hairiot-vihje.png` });
 
-  // lapsi tulee mukaan kesken pelin, ja joku lähtee: muiden vastattua peli jatkuu silti
+  // lapsi tulee mukaan kesken pelin ja joku lähtee: muiden vastattua peli jatkuu silti
   sivut.set('Eetu', await (async () => {
     const p = await (await browser.newContext({ viewport: PIENI, isMobile: true, hasTouch: true })).newPage();
     p.on('pageerror', (e) => errors.push(`Eetu: ${e.message}`));

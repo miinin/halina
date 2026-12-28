@@ -14,7 +14,7 @@ describe('piirros', () => {
     expect(onPiirros(s)).toBe(true);
     expect(pura(s)).toEqual(vedot);
   });
-  it('täyttö on aina yksi piste, ja vanhat piirrokset kelpaavat', () => {
+  it('täyttö on aina yksi piste ja vanhat piirrokset kelpaavat', () => {
     expect(pakkaa([{ c: 1, p: [[1, 1], [2, 2]], t: 'taytto' }])).toBe('B0101');
     expect(onPiirros('0aabbccdd;30102')).toBe(true);
     for (const huono of ['', 'B01010202', '9aabb', 'i0101', '0aab', '0aabb;', 'Aaabb;<svg>']) expect(onPiirros(huono), huono).toBe(false);

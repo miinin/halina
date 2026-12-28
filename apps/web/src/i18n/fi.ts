@@ -10,25 +10,25 @@ export const fi = {
     tasovisa: { name: 'Sukupolvien visa', rule: 'Sama aihe, mutta jokainen saa oman tasonsa kysymyksen. Jos aikuiset eivät tiedä, lapset saavat lisäpisteitä.' },
     suurennus: { name: 'Suurennuslasi', rule: 'Mikä lähikuvassa on? Kuva loittonee koko ajan. Mitä aiemmin lukitsette oikean vastauksen, sitä enemmän pisteitä.' },
     kartta: { name: 'Kartalla', rule: 'Merkitkää paikka kartalle. Mitä lähempänä, sitä enemmän pisteitä. Lapset valitsevat kolmesta alueesta.' },
-    lahin: { name: 'Lähimmäs', rule: 'Arvatkaa luku salaa. Mitä lähemmäs osutte, sitä enemmän pisteitä. Sitten veikataan, kuka osui lähimmäksi, ja oikeasta veikkauksesta saa lisää. Lapset arvaavat kapeammalta väliltä.' },
+    lahin: { name: 'Lähimmäs', rule: 'Arvatkaa luku salaa. Mitä lähemmäs osutte, sitä enemmän pisteitä. Sitten veikataan, kuka osui lähimmäksi. Oikeasta veikkauksesta saa lisää. Lapset arvaavat kapeammalta väliltä.' },
     sutkaus: { name: 'Sanasota', rule: 'Kirjoittakaa hauskin vastaus. Kaikki äänestävät, mutta omaa ei voi valita.' },
     eniten: { name: 'Kuka meistä?', rule: 'Äänestäkää, kuka meistä sopii väitteeseen parhaiten. Pisteet saa, kun on samaa mieltä enemmistön kanssa.' },
-    mittari: { name: 'Saunamittari', rule: 'Yksi näkee salaisen kohdan asteikolla ja antaa siitä vihjeen ääneen tai kirjoittaen. Muut vetävät mittarin siihen kohtaan, johon vihje heidän mielestään kuuluu. Mitä lähempänä, sitä enemmän pisteitä. Välillä tulee tavarakierros: kaikki laittavat saman tavaran mittariin, ja pisteitä saa sitä enemmän, mitä lähempänä muita on.' },
+    mittari: { name: 'Saunamittari', rule: 'Yksi näkee salaisen kohdan asteikolla ja antaa siitä vihjeen ääneen tai kirjoittaen. Muut vetävät mittarin siihen kohtaan, johon vihje heidän mielestään kuuluu. Mitä lähempänä, sitä enemmän pisteitä. Välillä tulee tavarakierros: kaikki laittavat saman tavaran mittariin ja pisteitä saa sitä enemmän, mitä lähempänä muita on.' },
     huijari: { name: 'Huijari joukossa', rule: 'Kaikki saavat saman tehtävän, paitsi yksi. Kuka vain matkii muita?' },
-    kummitus: { name: 'Kummitusmökki', rule: 'Paetkaa mökistä! Tiimi selviää kysymyksestä, kun yli puolet sen laitteista vastaa oikein. Selvinneet tiimit valitsevat salaa 1–3 askelta, ja tiimin enemmistö päättää. Saman määrän valinneet jäävät paikalleen. Muut kummitus nappaa kiinni, ja edessä on koe. Lopuksi juostaan ulos.' },
+    kummitus: { name: 'Kummitusmökki', rule: 'Paetkaa mökistä! Tiimi selviää kysymyksestä, kun yli puolet sen laitteista vastaa oikein. Selvinneet tiimit valitsevat salaa 1–3 askelta ja tiimin enemmistö päättää. Saman määrän valinneet jäävät paikalleen. Muut kummitus nappaa kiinni ja edessä on koe. Lopuksi juostaan ulos.' },
     vakooja: { name: 'Kaksoisagentti', rule: 'Jokainen pelaa itse. Kaikki paitsi vakooja näkevät puhelimestaan saman paikan. Kysykää toisiltanne paikasta ja vastatkaa varovasti. Lopuksi äänestetään, kuka on vakooja. Vakooja saa arvata paikan milloin vain, mutta vain kerran. Kaikki paikat näkyvät televisiossa ja puhelimessa.' },
     porukka: { name: 'Meidän porukan visa', rule: 'Ensin jokainen vastaa puhelimestaan muutamaan kysymykseen itsestään. Vastauksista tehdään visa: mitä joku vastasi, kuka vastasi näin ja kuinka moni on tehnyt saman. Pisteitä saa oikeista arvauksista ja siitä, että muut tuntevat sinut.' },
-    potypuhe: { name: 'Pötypuhetta', rule: 'Outoon kysymykseen on yksi oikea vastaus. Jokainen keksii siihen uskottavan väärän, ja sitten etsitään oikea. Pisteitä saa oikeasta vastauksesta ja siitä, että muut uskovat oman keksinnön.' },
-    puhelin: { name: 'Rikkinäinen puhelin', rule: 'Jokainen keksii lauseen. Seuraava piirtää sen, seuraava kuvailee piirroksen ja seuraava piirtää taas kuvauksen. Lopuksi ketjut avataan televisiossa kohta kerrallaan, ja hauskin kohta saa pisteet.' },
-    peitesanat: { name: 'Koodinimet', rule: 'Tiimit jakautuvat kahteen puoleen. Vihjeen antaja näkee puhelimestaan, mitkä sanat ovat oman puolen, ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki sanansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
-    koodikuvat: { name: 'Koodikuvat', rule: 'Koodinimet kuvilla: tiimit jakautuvat kahteen puoleen, ja pöydällä on 20 kuvaa. Vihjeen antaja näkee puhelimestaan, mitkä kuvat ovat oman puolen, ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki kuvansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
-    koodipari: { name: 'Koodipari', rule: 'Koodinimet yhteispelinä, jo kahdelle. Ensin äänestetään, pelataanko sanoilla vai kuvilla. Pelaajat jakautuvat kahdelle puolelle, ja kummallakin puolella on oma karttansa samoista 20 kortista. Puolet antavat toisilleen vihjeitä vuorotellen, ja vihjeen antajien kartta ratkaisee, osuiko arvaus. Etsikää yhdessä 12 vihreää korttia kahdeksassa vuorossa. Musta kortti päättää pelin heti. Kun vuorot loppuvat, voitte vielä arvata ilman vihjeitä, kunnes tulee ensimmäinen virhe.' },
-    samavihje: { name: 'Ykkösvihje', rule: 'Yksi arvaa, ja muut kirjoittavat hänelle yhden sanan vihjeen salaisesta sanasta. Samanlaiset vihjeet poistuvat ennen kuin arvaaja näkee ne. Tämä on yhteispeli: laskette, montako sanaa saatte yhdessä oikein.' },
-    ihmissusi: { name: 'Susijahti', rule: 'Puhelin jakaa salaiset roolit, ja televisio johtaa peliä. Yöllä jokainen valitsee puhelimestaan jonkun, päivällä jutellaan ja äänestetään, kuka on ihmissusi. Saunan taakse viedytkin saavat yhä veikata. Isolla porukalla mukaan tulevat kaksoset, narri ja utelias naapuri. Tarvitaan vähintään kuusi laitetta.' },
-    pommi: { name: 'Pommi saunassa', rule: 'Pommissa on kuusi kohtaa, ja kaikki tekevät koko ajan jotain. Joka toinen kohta on koko porukan yhteinen tehtävä, joka toisessa puretaan laitteita pareittain: toinen näkee laitteen, toinen ohjeen. Pommi puretaan vain puhumalla, ja aika käy. Kolmesta virheestä pamahtaa. Tämä on yhteispeli: kaikki voittavat tai häviävät yhdessä.' },
-    aalto: { name: 'Ajatustenlukija', rule: 'Parit arvotaan, ja kumpikin kirjoittaa yhtä aikaa jonkin sanan. Sitten kumpikin yrittää keksiä sanan, joka on kahden edellisen välissä, kunnes pari kirjoittaa saman sanan. Jos pelaajia on pariton määrä, yksi vuorollaan pitää taukoa. Mitä vähemmillä yrityksillä osuu, sitä enemmän pisteitä. Puhua ei saa.' },
-    kolme: { name: 'Kierroksilla', rule: 'Samat sanat pelataan kolmesti: ensin selitetään vapaasti, sitten yhdellä sanalla ja lopuksi esittäen. Yksi selittää, ja kaikki muut arvaavat ääneen. Kun aika loppuu, seuraava jatkaa samasta pakasta. Jos pakka tyhjenee kesken vuoron, sama selittäjä jatkaa seuraavaa kierrosta jäljellä olevalla ajalla. Tämä on yhteispeli: monessako vuorossa saatte pakan tyhjäksi?' },
-    saanto: { name: 'Salainen sääntö', rule: 'Yksi arvaa, ja muut näkevät puhelimestaan salaisen säännön, esimerkiksi: vastaa niin kuin vasemmalla istuva vastaisi. Arvaaja kysyy muilta mitä tahansa, ja jokainen vastaa tavalliseen tapaan mutta sääntöä noudattaen. Sääntö löytyy vastauksia vertaamalla. Arvaaja sanoo arvauksensa ääneen, ja muut merkitsevät, osuiko se. Tämä on yhteispeli: montako sääntöä saatte yhdessä selville?' },
+    potypuhe: { name: 'Pötypuhetta', rule: 'Outoon kysymykseen on yksi oikea vastaus. Jokainen keksii siihen uskottavan väärän ja sitten etsitään oikea. Pisteitä saa oikeasta vastauksesta ja siitä, että muut uskovat oman keksinnön.' },
+    puhelin: { name: 'Rikkinäinen puhelin', rule: 'Jokainen keksii lauseen. Seuraava piirtää sen, seuraava kuvailee piirroksen ja seuraava piirtää taas kuvauksen. Lopuksi ketjut avataan televisiossa kohta kerrallaan ja hauskin kohta saa pisteet.' },
+    peitesanat: { name: 'Koodinimet', rule: 'Tiimit jakautuvat kahteen puoleen. Vihjeen antaja näkee puhelimestaan oman puolen sanat ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki sanansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
+    koodikuvat: { name: 'Koodikuvat', rule: 'Koodinimet kuvilla: tiimit jakautuvat kahteen puoleen ja pöydällä on 20 kuvaa. Vihjeen antaja näkee puhelimestaan oman puolen kuvat ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki kuvansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
+    koodipari: { name: 'Koodipari', rule: 'Koodinimet yhteispelinä, jo kahdelle. Ensin äänestetään, pelataanko sanoilla vai kuvilla. Pelaajat jakautuvat kahdelle puolelle ja kummallakin puolella on oma karttansa samoista 20 kortista. Puolet antavat toisilleen vihjeitä vuorotellen ja vihjeen antajien kartta ratkaisee, osuiko arvaus. Etsikää yhdessä 12 vihreää korttia kahdeksassa vuorossa. Musta kortti päättää pelin heti. Kun vuorot loppuvat, voitte vielä arvata ilman vihjeitä, kunnes tulee ensimmäinen virhe.' },
+    samavihje: { name: 'Ykkösvihje', rule: 'Yksi arvaa ja muut kirjoittavat hänelle yhden sanan vihjeen salaisesta sanasta. Samanlaiset vihjeet poistuvat ennen kuin arvaaja näkee ne. Tämä on yhteispeli: laskette, montako sanaa saatte yhdessä oikein.' },
+    ihmissusi: { name: 'Susijahti', rule: 'Puhelin jakaa salaiset roolit ja televisio johtaa peliä. Yöllä jokainen valitsee puhelimestaan jonkun, päivällä jutellaan ja äänestetään, kuka on ihmissusi. Saunan taakse viedytkin saavat yhä veikata. Isolla porukalla mukaan tulevat kaksoset, narri ja utelias naapuri. Tarvitaan vähintään kuusi laitetta.' },
+    pommi: { name: 'Pommi saunassa', rule: 'Pommissa on kuusi kohtaa ja kaikki tekevät koko ajan jotain. Joka toinen kohta on koko porukan yhteinen tehtävä, joka toisessa puretaan laitteita pareittain: toinen näkee laitteen, toinen ohjeen. Pommi puretaan vain puhumalla ja aika käy. Kolmesta virheestä pamahtaa. Tämä on yhteispeli: kaikki voittavat tai häviävät yhdessä.' },
+    aalto: { name: 'Ajatustenlukija', rule: 'Parit arvotaan ja kumpikin kirjoittaa yhtä aikaa jonkin sanan. Sitten kumpikin yrittää keksiä sanan, joka on kahden edellisen välissä, kunnes pari kirjoittaa saman sanan. Jos pelaajia on pariton määrä, yksi vuorollaan pitää taukoa. Mitä vähemmillä yrityksillä osuu, sitä enemmän pisteitä. Puhua ei saa.' },
+    kolme: { name: 'Kierroksilla', rule: 'Samat sanat pelataan kolmesti: ensin selitetään vapaasti, sitten yhdellä sanalla ja lopuksi esittäen. Yksi selittää ja kaikki muut arvaavat ääneen. Kun aika loppuu, seuraava jatkaa samasta pakasta. Jos pakka tyhjenee kesken vuoron, sama selittäjä jatkaa seuraavaa kierrosta jäljellä olevalla ajalla. Tämä on yhteispeli: monessako vuorossa saatte pakan tyhjäksi?' },
+    saanto: { name: 'Salainen sääntö', rule: 'Yksi arvaa ja muut näkevät puhelimestaan salaisen säännön, esimerkiksi: vastaa niin kuin vasemmalla istuva vastaisi. Arvaaja kysyy muilta mitä tahansa ja jokainen vastaa tavalliseen tapaan mutta sääntöä noudattaen. Sääntö löytyy vastauksia vertaamalla. Arvaaja sanoo arvauksensa ääneen ja muut merkitsevät, osuiko se. Tämä on yhteispeli: montako sääntöä saatte yhdessä selville?' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
@@ -63,7 +63,7 @@ export const fi = {
 
   /** Pelin valinnan luokat */
   kategoriat: {
-    tiimi: { nimi: 'Joukkue vs. Joukkue', kuvaus: 'Tiimit kilpailevat toisiaan vastaan. Peli jakaa tiimit, ja niitä voi vaihtaa.' },
+    tiimi: { nimi: 'Joukkue vs. Joukkue', kuvaus: 'Tiimit kilpailevat toisiaan vastaan. Peli jakaa tiimit ja niitä voi vaihtaa.' },
     yksin: { nimi: 'Yksilöpelit', kuvaus: 'Ei tiimejä: jokainen pelaa omalla puhelimellaan ja kerää omat pisteensä.' },
     yhteistyo: { nimi: 'Yhteistyö', kuvaus: 'Kaikki ovat samalla puolella ja voittavat tai häviävät yhdessä.' },
     lapset: { nimi: 'Lastenpelit', kuvaus: 'Pienetkin pärjäävät. Aikuiset saavat omat, vaikeammat tehtävänsä.' },
@@ -71,19 +71,19 @@ export const fi = {
 
   /**
    * Valmiit kokoelmat: jokaisella on juoni. osat kertoo, mikä osa kullakin pelillä on siinä (samassa järjestyksessä
-   * kuin plans.ts: PLAN_TEMPLATES), ja loppu näkyy lopputuloksissa.
+   * kuin plans.ts: PLAN_TEMPLATES) ja loppu näkyy lopputuloksissa.
    */
   kokoelmat: {
-    aarre: { nimi: 'Aarrejahti', merkki: 'open-treasure-chest', idea: 'Vanha kartta vie aarteen jäljille. Matkalla harakka varastaa varusteita, ja lopussa odottaa kummitusmökki.', osat: ['Kartta kertoo suunnan', 'Harakka vie varusteet', 'Johtolangat suurennuslasin alla', 'Pako mökistä aarre kainalossa'], loppu: 'Aarre on löytynyt!' },
+    aarre: { nimi: 'Aarrejahti', merkki: 'open-treasure-chest', idea: 'Vanha kartta vie aarteen jäljille. Matkalla harakka varastaa varusteita ja lopussa odottaa kummitusmökki.', osat: ['Kartta kertoo suunnan', 'Harakka vie varusteet', 'Johtolangat suurennuslasin alla', 'Pako mökistä aarre kainalossa'], loppu: 'Aarre on löytynyt!' },
     sauna: { nimi: 'Saunailta', merkki: 'thermometer-hot', idea: 'Lämmitetään löylyt, jutellaan lauteilla ja nauretaan vilvoitellessa. Rento ilta, jossa ei tarvitse tietää mitään.', osat: ['Löylyt lämpenevät', 'Lauteilla jutellaan', 'Vilvoitellaan ja vitsaillaan', 'Viimeinen löyly: kuka osuu lähimmäs?'], loppu: 'Löylyt on heitetty!' },
-    valehtelijat: { nimi: 'Valehtelijoiden yö', merkki: 'domino-mask', idea: 'Valheet kasvavat illan mittaan: ensin keksitään pieni pötypuhe, ja lopussa valehtelee ihmissusi.', osat: ['Pieni valkoinen valhe', 'Huijari matkii muita', 'Vakooja hiipii joukkoon', 'Yö, jolloin ihmissusi herää'], loppu: 'Totuus paljastui aamulla!' },
-    yhdessa: { nimi: 'Samassa veneessä', merkki: 'fishing-boat', idea: 'Kukaan ei häviä toiselle. Opitaan ensin ajattelemaan samalla tavalla, ja lopuksi puretaan yhdessä pommi.', osat: ['Opitaan toistemme ajatukset', 'Selitetään yhä vähemmällä', 'Ratkaistaan salainen sääntö', 'Puretaan pommi ajoissa'], loppu: 'Kaikki pääsivät rantaan yhdessä!' },
+    valehtelijat: { nimi: 'Valehtelijoiden yö', merkki: 'domino-mask', idea: 'Valheet kasvavat illan mittaan: ensin keksitään pieni pötypuhe ja lopussa valehtelee ihmissusi.', osat: ['Pieni valkoinen valhe', 'Huijari matkii muita', 'Vakooja hiipii joukkoon', 'Yö, jolloin ihmissusi herää'], loppu: 'Totuus paljastui aamulla!' },
+    yhdessa: { nimi: 'Samassa veneessä', merkki: 'fishing-boat', idea: 'Kukaan ei häviä toiselle. Opitaan ensin ajattelemaan samalla tavalla ja lopuksi puretaan yhdessä pommi.', osat: ['Opitaan toistemme ajatukset', 'Selitetään yhä vähemmällä', 'Ratkaistaan salainen sääntö', 'Puretaan pommi ajoissa'], loppu: 'Kaikki pääsivät rantaan yhdessä!' },
     nauru: { nimi: 'Naurupaketti', merkki: 'clown', idea: 'Te keksitte kaiken itse: vastaukset, valheet ja piirrokset. Mitä hassumpi, sitä parempi.', osat: ['Kuka meistä?', 'Hauskin heitto', 'Uskottavin pötypuhe', 'Mitä lauseelle tapahtui?'], loppu: 'Vatsalihakset kiittävät!' },
     tietaja: { nimi: 'Tietäjien ilta', merkki: 'owl', idea: 'Neljä tapaa olla viisas: tietää, nähdä, muistaa kartta ja arvioida.', osat: ['Mitä tiedät?', 'Mitä näet?', 'Missä se on?', 'Kuinka paljon?'], loppu: 'Viisain on löytynyt!' },
-    pikkuvaki: { nimi: 'Pikkuväen ilta', merkki: 'kid-slide', idea: 'Kuvia, muistamista ja pieni jännitys lopuksi. Kirjoittaa ei tarvitse, ja aikuisten tehtävät ovat vaikeampia.', osat: ['Mitä harakka vei?', 'Mikä kuvassa on?', 'Kuka meistä?', 'Karkuun kummitusta!'], loppu: 'Hienosti pelattu, pikkuväki!' },
+    pikkuvaki: { nimi: 'Pikkuväen ilta', merkki: 'kid-slide', idea: 'Kuvia, muistamista ja pieni jännitys lopuksi. Kirjoittaa ei tarvitse ja aikuisten tehtävät ovat vaikeampia.', osat: ['Mitä harakka vei?', 'Mikä kuvassa on?', 'Kuka meistä?', 'Karkuun kummitusta!'], loppu: 'Hienosti pelattu, pikkuväki!' },
     vartti: { nimi: 'Vartti ennen ruokaa', merkki: 'cooking-pot', idea: 'Kolme nopeaa peliä, kun ruoka on uunissa.', osat: ['Alkupala: tunnista kuva', 'Pääruoka: kuka meistä?', 'Jälkiruoka: osu lähimmäs'], loppu: 'Ruoka on valmis!' },
     kahdestaan: { nimi: 'Kahden kesken', merkki: 'candle-light', idea: 'Neljä peliä, jotka toimivat jo kahdella pelaajalla. Lopuksi selitetään samat sanat kolmesti, yhä vähemmällä.', osat: ['Ajattelemmeko samoin?', 'Kaukomatka kartalla', 'Kumpi arvaa lähimmäs?', 'Yhteinen sanapakka'], loppu: 'Hyvin meni teiltä kahdelta!' },
-    ottelu: { nimi: 'Kymmenottelu', merkki: 'laurels-trophy', idea: 'Koko illan turnaus: kymmenen lajia, ja jokainen vaatii eri taitoa. Tiimi pysyy samana alusta loppuun.', osat: ['Muisti', 'Ihmistuntemus', 'Tieto', 'Huumori', 'Arviointi', 'Vihjeet', 'Tarkka silmä', 'Pokerinaama', 'Suunnistus', 'Rohkeus'], loppu: 'Kymmenottelu on ratkennut!' },
+    ottelu: { nimi: 'Kymmenottelu', merkki: 'laurels-trophy', idea: 'Koko illan turnaus: kymmenen lajia ja jokainen vaatii eri taitoa. Tiimi pysyy samana alusta loppuun.', osat: ['Muisti', 'Ihmistuntemus', 'Tieto', 'Huumori', 'Arviointi', 'Vihjeet', 'Tarkka silmä', 'Pokerinaama', 'Suunnistus', 'Rohkeus'], loppu: 'Kymmenottelu on ratkennut!' },
   } satisfies Record<KokoelmaId, { nimi: string; merkki: string; idea: string; osat: string[]; loppu: string }>,
 
   /** Yhteispelien tuloksen nimi: luvun edellä */
@@ -98,8 +98,8 @@ export const fi = {
   /** Lisäpisteet: samat säännöt kaikissa tehtävä kerrallaan etenevissä peleissä */
   lisapisteet: {
     tupla: 'Tuplapisteet!',
-    ohje: 'Yksin paras saa 50 lisää, putki kasvattaa pisteitä, ja viimeinen tehtävä on tuplana.',
-    ohjeHuijari: 'Yksin paras saa 50 lisää, ja putki kasvattaa pisteitä.',
+    ohje: 'Yksin paras saa 50 lisää, putki kasvattaa pisteitä ja viimeinen tehtävä on tuplana.',
+    ohjeHuijari: 'Yksin paras saa 50 lisää ja putki kasvattaa pisteitä.',
   },
 
   /** Pelin alkuruutu: kolme vaihetta kuvina. Luetaan ääneen. */
@@ -131,26 +131,26 @@ export const fi = {
   ohjeet: {
     harakka: [['eye-target', 'Pöydällä on tavaroita. Painakaa ne mieleen.'], ['raven', 'Harakka vie, vaihtaa tai siirtää jotain.'], ['pointing', 'Valitkaa puhelimesta, mitä tapahtui.']],
     tasovisa: [['graduate-cap', 'Kaikilla on sama aihe.'], ['conversation', 'Lapsilla ja aikuisilla on omat kysymykset.'], ['trophy', 'Jos aikuiset eivät tiedä, lapset saavat lisäpisteitä.']],
-    suurennus: [['magnifying-glass', 'Näette kuvasta pienen palan, ja kuva loittonee koko ajan.'], ['padlock', 'Lukitkaa vastaus, kun tunnistatte kuvan.'], ['star-medal', 'Mitä aiemmin lukitsette oikein, sitä enemmän pisteitä.']],
+    suurennus: [['magnifying-glass', 'Näette kuvasta pienen palan ja kuva loittonee koko ajan.'], ['padlock', 'Lukitkaa vastaus, kun tunnistatte kuvan.'], ['star-medal', 'Mitä aiemmin lukitsette oikein, sitä enemmän pisteitä.']],
     kartta: [['treasure-map', 'Etsikää paikka kartalta.'], ['compass', 'Lapset valitsevat kolmesta alueesta.'], ['flag-objective', 'Mitä lähempänä, sitä enemmän pisteitä.']],
     lahin: [['abacus', 'Jokainen arvaa luvun salaa. Lapset arvaavat kapeammalta väliltä.'], ['think', 'Sitten veikataan, kuka osui lähimmäksi.'], ['bullseye', 'Mitä lähemmäs osutte, sitä enemmän pisteitä. Oikeasta veikkauksesta saa lisää.']],
     sutkaus: [['conversation', 'Saatte hassun kysymyksen.'], ['quill-ink', 'Kirjoittakaa hauskin vastaus.'], ['vote', 'Äänestäkää parasta. Omaa ei voi valita.']],
     eniten: [['conversation', 'Saatte väitteen, esimerkiksi: kuka nukahtaisi ensin?'], ['vote', 'Äänestäkää sitä, jota arvelette muidenkin äänestävän.'], ['laurels', 'Enemmistön kanssa samaa mieltä olleet saavat pisteet.']],
-    mittari: [['eye-target', 'Yksi näkee salaisen kohdan mittarissa ja keksii siihen sopivan vihjeen.'], ['thermometer-hot', 'Muut vetävät puhelimestaan mittarin siihen kohtaan. Mitä lähempänä, sitä enemmän pisteitä.'], ['scales', 'Välillä tulee tavarakierros: kaikki laittavat saman tavaran mittariin, ja pisteitä saa sitä enemmän, mitä lähempänä muita on.']],
+    mittari: [['eye-target', 'Yksi näkee salaisen kohdan mittarissa ja keksii siihen sopivan vihjeen.'], ['thermometer-hot', 'Muut vetävät puhelimestaan mittarin siihen kohtaan. Mitä lähempänä, sitä enemmän pisteitä.'], ['scales', 'Välillä tulee tavarakierros: kaikki laittavat saman tavaran mittariin ja pisteitä saa sitä enemmän, mitä lähempänä muita on.']],
     huijari: [['smartphone', 'Kaikki saavat saman salaisen tehtävän, paitsi huijari.'], ['hand', 'Tehkää tehtävä yhtä aikaa.'], ['spy', 'Äänestäkää, kuka on huijari.']],
     kummitus: [['exit-door', 'Olette lukittuna kummitusmökkiin. Ensimmäisenä ulos päässyt voittaa!'], ['footprint', 'Oikein vastanneet tiimit valitsevat salaa 1, 2 tai 3 askelta. Jos kaksi tiimiä valitsee saman määrän, ne jäävät paikalleen.'], ['ghost', 'Väärästä vastauksesta kummitus nappaa kiinni. Läpäiskää koe, tai otatte askeleen taaksepäin.'], ['run', 'Kysymysten jälkeen ovi aukeaa ja alkaa loppujuoksu: valitkaa kolmesta vaihtoehdosta kaikki, jotka sopivat aiheeseen. Jokainen oikea ratkaisu on askel.']],
     vakooja: [['smartphone', 'Jokainen pelaa itse. Kaikki näkevät puhelimestaan saman paikan, paitsi vakooja.'], ['conversation', 'Kysykää paikasta ääneen. Vastannut kysyy aina seuraavaksi, mutta ei siltä, joka juuri kysyi häneltä.'], ['spy', 'Lopuksi äänestetään vakooja. Hän voi arvata paikan milloin vain, mutta vain kerran.']],
     porukka: [['smartphone', 'Jokainen vastaa puhelimestaan kysymyksiin itsestään.'], ['think', 'Vastauksista tulee visa. Arvatkaa, kuka vastasi ja mitä.'], ['star-medal', 'Pisteitä saa oikeista arvauksista ja siitä, että muut tuntevat sinut.']],
     potypuhe: [['conversation', 'Saatte oudon kysymyksen, johon on yksi oikea vastaus.'], ['quill-ink', 'Jokainen keksii uskottavan väärän vastauksen.'], ['vote', 'Etsikää oikea. Pisteitä saa myös, kun muut uskovat teitä.']],
-    puhelin: [['quill-ink', 'Jokainen keksii hassun lauseen.'], ['paint-brush', 'Seuraava piirtää lauseen, ja sitä seuraava kuvailee pelkän piirroksen.'], ['tv', 'Lopuksi ketjut avataan kohta kerrallaan. Hauskin kohta saa pisteet.']],
+    puhelin: [['quill-ink', 'Jokainen keksii hassun lauseen.'], ['paint-brush', 'Seuraava piirtää lauseen ja sitä seuraava kuvailee pelkän piirroksen.'], ['tv', 'Lopuksi ketjut avataan kohta kerrallaan. Hauskin kohta saa pisteet.']],
     koodikuvat: [['card-random', 'Kaksi puolta etsii omia kuviaan samalta pöydältä.'], ['public-speaker', 'Vihjeen antaja sanoo yhden sanan ja luvun: moneenko korttiin vihje sopii.'], ['skull-crossed-bones', 'Varokaa mustaa korttia: sen avannut puoli häviää heti.']],
     peitesanat: [['card-random', 'Kaksi puolta etsii omia sanojaan samalta pöydältä.'], ['public-speaker', 'Vihjeen antaja sanoo yhden sanan ja luvun: moneenko korttiin vihje sopii.'], ['skull-crossed-bones', 'Varokaa mustaa korttia: sen avannut puoli häviää heti.']],
     koodipari: [['card-random', 'Kaikki pelaavat yhdessä. Kummallakin puolella on oma karttansa samoista korteista.'], ['public-speaker', 'Antakaa toisillenne vuorotellen vihje: yksi sana ja luku. Vihjeen antajien kartta ratkaisee, osuiko arvaus.'], ['skull-crossed-bones', 'Löytäkää kaikki vihreät kahdeksassa vuorossa. Musta kortti päättää pelin heti.']],
     samavihje: [['quill-ink', 'Yksi arvaa, muut kirjoittavat hänelle yhden sanan vihjeen.'], ['trash-can', 'Samanlaiset vihjeet poistuvat, joten keksikää jotain omaa.'], ['shaking-hands', 'Pelaatte yhdessä: montako sanaa saatte oikein?']],
     ihmissusi: [['smartphone', 'Puhelin kertoo salaisen roolisi. Joukossa on ihmissusi.'], ['wolf-howl', 'Yöllä kaikki valitsevat puhelimestaan jonkun ihan hiljaa.'], ['vote', 'Päivällä jutellaan ja äänestetään, kuka viedään saunan taakse.']],
-    pommi: [['time-bomb', 'Kaikilla on oma pala pommista. Ohje on aina jonkun toisen puhelimessa.'], ['conversation', 'Kertokaa ääneen, mitä näette. Puhelimia ei saa näyttää!'], ['stopwatch', 'Purkakaa kuusi kohtaa ennen kuin aika loppuu. Kolme virhettä, ja pam!']],
-    aalto: [['quill-ink', 'Parit arvotaan, ja pari kirjoittaa yhtä aikaa minkä tahansa sanan. Jos joku jää yli, hän pitää kierroksen taukoa.'], ['think', 'Sitten kumpikin miettii, mikä sana on niiden kahden välissä.'], ['sound-waves', 'Jatkakaa puhumatta, kunnes kirjoitatte saman sanan.']],
-    kolme: [['conversation', 'Yksi selittää sanoja vapaasti, ja kaikki muut arvaavat.'], ['lips', 'Toisella kierroksella samat sanat selitetään yhdellä sanalla.'], ['drama-masks', 'Kolmannella kierroksella samat sanat esitetään ilman ääntä.']],
+    pommi: [['time-bomb', 'Kaikilla on oma pala pommista. Ohje on aina jonkun toisen puhelimessa.'], ['conversation', 'Kertokaa ääneen, mitä näette. Puhelimia ei saa näyttää!'], ['stopwatch', 'Purkakaa kuusi kohtaa ennen kuin aika loppuu. Kolme virhettä ja pam!']],
+    aalto: [['quill-ink', 'Parit arvotaan ja pari kirjoittaa yhtä aikaa minkä tahansa sanan. Jos joku jää yli, hän pitää kierroksen taukoa.'], ['think', 'Sitten kumpikin miettii, mikä sana on niiden kahden välissä.'], ['sound-waves', 'Jatkakaa puhumatta, kunnes kirjoitatte saman sanan.']],
+    kolme: [['conversation', 'Yksi selittää sanoja vapaasti ja kaikki muut arvaavat.'], ['lips', 'Toisella kierroksella samat sanat selitetään yhdellä sanalla.'], ['drama-masks', 'Kolmannella kierroksella samat sanat esitetään ilman ääntä.']],
     saanto: [['secret-book', 'Yksi arvaa. Muut näkevät puhelimestaan salaisen säännön.'], ['conversation', 'Arvaaja kysyy muilta mitä vain. Kaikki vastaavat ihan tavallisesti mutta sääntöä noudattaen.'], ['think', 'Vertaa vastauksia ja sano arvauksesi ääneen. Muut merkitsevät, osuiko se. Arvauksia on kolme.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
@@ -225,7 +225,7 @@ export const fi = {
     flaggedName: 'Epäilyttävä nimi',
     plan: 'Mitä pelataan?',
     kokoelmalla: 'Kokoelmat',
-    kokoelmaOhje: 'Monta peliä peräkkäin, ja niillä on yhteinen juoni.',
+    kokoelmaOhje: 'Monta peliä peräkkäin ja niillä on yhteinen juoni.',
     valitsePeli: 'Valitse peli',
     valittu: 'Valittu',
     pelattavissa: (n: number, m: number) => (n === m ? `${m} peliä` : `${n}/${m} pelattavissa`),
@@ -385,7 +385,7 @@ export const fi = {
   /** Yksin kokeilu: peli pyörii selaimessa, botit pelaavat muiden puolesta */
   kokeile: {
     otsikko: 'Kokeile yksin',
-    ohje: 'Valitse peli. Näet rinnakkain television ja yhden puhelimen, ja botit pelaavat muiden laitteiden puolesta. Laitetta voi vaihtaa kesken pelin.',
+    ohje: 'Valitse peli. Näet rinnakkain television ja yhden puhelimen ja botit pelaavat muiden laitteiden puolesta. Laitetta voi vaihtaa kesken pelin.',
     aikuiset: 'Aikuisten tehtävät, ei lapsia',
     porukalla: 'Täällä pelaat yksin botteja vastaan. Oikeassa pelissä kaikki liittyvät omalla puhelimellaan:',
     avaaPeli: 'avaa peli televisioon',

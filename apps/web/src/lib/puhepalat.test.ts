@@ -17,7 +17,7 @@ describe('kertojan palat', () => {
     const t = 'Yö saapuu. Sulkekaa silmänne.';
     expect(jaaPaloihin(t, onko(t))).toEqual([{ teksti: t, avain: puheavain(t) }]);
   });
-  it('pelaajien nimet jäävät ruudulle, ja loput soitetaan', () => {
+  it('pelaajien nimet jäävät ruudulle ja loput soitetaan', () => {
     expect(jaaPaloihin('Kuka on huijari? Aada vai Eero. Oikea vastaus oli Eero. Mikä katosi?', onko('Kuka on huijari?', 'Mikä katosi?'))).toEqual([
       { teksti: 'Kuka on huijari?', avain: puheavain('Kuka on huijari?') },
       { teksti: 'Aada vai Eero. Oikea vastaus oli Eero.' },

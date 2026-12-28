@@ -6,8 +6,8 @@ import type { PuoliId } from './sanapelit.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, muotoile, osallistujat, samaSana, vaihe } from './yhteiset.ts';
 
 /**
- * Koodipari: Koodinimet yhteispelinä (esikuva Codenames Duet). Pelaajat ovat kahdella puolella samaa pöytää, ja kummallakin
- * puolella on oma karttansa samoista korteista. Puolet antavat vihjeitä vuorotellen, ja arvaus tarkistetaan aina vihjeen
+ * Koodipari: Koodinimet yhteispelinä (esikuva Codenames Duet). Pelaajat ovat kahdella puolella samaa pöytää ja kummallakin
+ * puolella on oma karttansa samoista korteista. Puolet antavat vihjeitä vuorotellen ja arvaus tarkistetaan aina vihjeen
  * antaneen puolen kartasta. Voitto tulee, kun kaikki vihreät on löydetty.
  *
  * Alkuperäisessä on 25 korttia: 9 vihreää ja 3 mustaa kummallekin, 15 löydettävää ja 9 vuoroa. Pöydässämme on 20 korttia,
@@ -49,7 +49,7 @@ interface PariState {
   /** puoli, jonka kartasta arvataan: se antaa vihjeen */
   vuoro: PuoliId;
   vuoroja: number;
-  /** vuorot loppuivat: vihjeitä ei enää anneta, ja yksikin virhe päättää pelin */
+  /** vuorot loppuivat: vihjeitä ei enää anneta ja yksikin virhe päättää pelin */
   rutistus: boolean;
   vihje: { s: string; n: number } | null;
   /** tällä kierroksella kirjoitetut vihjeet puolittain: aiempien avulla saa arvata myöhemminkin */
@@ -73,7 +73,7 @@ const jaljella = (s: PariState, p: PuoliId) => s.lauta.filter((k) => k[p] === 'o
 const loydetty = (s: PariState) => s.lauta.filter((k) => k.loydetty).length;
 const voiArvata = (s: PariState, i: number, arvaaja: PuoliId) => !!s.lauta[i] && !s.lauta[i].loydetty && !s.lauta[i].ohi[arvaaja];
 
-/** Laitteet kahteen puoleen: aikuiset ja lapset jakautuvat tasan, ja kummallakin puolella on aikuinen, jos aikuisia on kaksi. */
+/** Laitteet kahteen puoleen: aikuiset ja lapset jakautuvat tasan ja kummallakin puolella on aikuinen, jos aikuisia on kaksi. */
 function jaaPari(ctx: RoundContext): Record<PuoliId, Uid[]> {
   const kaikki = osallistujat(ctx);
   // nukkuvat puhelimet viimeisiksi: kummallakin puolella on silloin joku hereillä
@@ -123,7 +123,7 @@ export const koodipari: GameMode<PariState> = {
     const arvausvaihe = (eka: boolean) => {
       s.stage = 'arvaa';
       s.jatkuu = false;
-      const say = !eka ? '' : s.rutistus ? 'Vuorot loppuivat. Nyt arvataan ilman vihjeitä, ja yksikin virhe päättää pelin.' : s.vihje?.s ? 'Lukekaa vihje ääneen!' : 'Kuunnelkaa vihje!';
+      const say = !eka ? '' : s.rutistus ? 'Vuorot loppuivat. Nyt arvataan ilman vihjeitä ja yksikin virhe päättää pelin.' : s.vihje?.s ? 'Lukekaa vihje ääneen!' : 'Kuunnelkaa vihje!';
       return vaihe('arvaa', { kind: 'l-pari-arvaa', ...base(), vihje: s.rutistus ? null : s.vihje, osumia: s.osumia, say }, { input: 'choice', audience: s.puolet[toinen(s.vuoro)], secrets: kartat() });
     };
 

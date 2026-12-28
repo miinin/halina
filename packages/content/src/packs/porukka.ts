@@ -1,5 +1,5 @@
 /**
- * Meidän porukan visa. Pelaajat vastaavat ensin kysymyksiin itsestään, ja vastauksista tehdään visa.
+ * Meidän porukan visa. Pelaajat vastaavat ensin kysymyksiin itsestään ja vastauksista tehdään visa.
  *
  * Taso: L = sopii myös lapsen vastattavaksi, A = aikuiselle, R = vain kun lapsia ei ole mukana.
  */
@@ -11,7 +11,7 @@ L|Mistä sinut todennäköisimmin yllätetään keskellä yötä?|Jääkaapilta;
 L|Mikä saa sinut suuttumaan nopeimmin?|Nälkä;Häviäminen;Odottaminen;Se, että joku käskee rauhoittua
 L|Mitä teet, kun häviät pelissä?|Vaadin uusinnan;Syytän sääntöjä;Väitän, ettei kiinnosta;Onnittelen hampaat irvessä
 L|Mikä sinusta tulisi sirkuksessa?|Pelle;Tulennielijä;Leijonankesyttäjä;Popcornin syöjä
-L|Mitä pelkäät salaa eniten?|Hämähäkkejä;Pimeää kellaria;Esiintymistä;En mitään, ja se oli valhe
+L|Mitä pelkäät salaa eniten?|Hämähäkkejä;Pimeää kellaria;Esiintymistä;En mitään ja se oli valhe
 L|Mitä et ikinä jakaisi kenenkään kanssa?|Viimeistä suklaapalaa;Hammasharjaa;Tyynyä;Salaisinta salaisuutta
 L|Mitä tekisit, jos saisit päättää kaikesta yhden päivän?|Karkkia joka aterialla;Kukaan ei saisi komennella;Siivouskielto kaikille;Kaikki nukkumaan kahdeksalta
 L|Mitä löytyy, jos taskusi tyhjennetään juuri nyt?|Roskia;Puhelin ja murusia;Jotain, mitä etsin eilen;Ei mitään, ei ole taskuja
@@ -43,7 +43,7 @@ A|Mitä teet, kun vieraat eivät ymmärrä lähteä?|Haukottelen näyttävästi;
 A|Mitä teet, kun saat hirveän lahjan?|Kehun liikaa;Kyselen kuittia;Annan sen joskus eteenpäin;Naamani paljastaa kaiken
 A|Mistä sinut tunnistaa lentokentällä?|Kolme laukkua liikaa;Paikalla neljä tuntia etuajassa;Juoksen portille;Riitelen turvatarkastuksessa
 A|Mitä tekisit, jos löytäisit satasen kadulta?|Taskuun ja ripeästi pois;Huutelisin omistajaa kuiskaten;Veisin poliisille;Tarjoaisin kaikille kahvit
-A|Mikä on oikea syy, kun myöhästyt?|En päässyt sängystä;Vaihdoin vaatteet viidesti;Lähdin silloin, kun piti olla perillä;En myöhästy, ja siitä muistutan
+A|Mikä on oikea syy, kun myöhästyt?|En päässyt sängystä;Vaihdoin vaatteet viidesti;Lähdin silloin, kun piti olla perillä;En myöhästy ja siitä muistutan
 A|Mitä ajattelet, kun joku sanoo "pitäisi nähdä useammin"?|Niin pitäisi;Emme tule näkemään;Järjestä sinä;Juurihan me nähtiin
 A|Mitä sinulle tapahtuu Ikeassa?|Eksyn;Riitelen;Ostan kaksisataa kynttilää;Olen jo lihapullilla
 A|Mitä teet, kun kukaan ei näe?|Tanssin;Puhun itsekseni;Syön suoraan paketista;Nukahdan sohvalle
@@ -157,7 +157,7 @@ R|lähettänyt humalassa viestin, jota häpeät yhä|lähettänyt humalassa vies
 R|esittänyt sairasta krapulan takia
 `;
 
-/** taso|kysymys: vastaus kirjoitetaan omin sanoin, ja muut arvaavat kirjoittajan */
+/** taso|kysymys: vastaus kirjoitetaan omin sanoin ja muut arvaavat kirjoittajan */
 export const OMIN_SANOIN_RIVIT = `
 A|Mikä biisi soi päässäsi, vaikka et kehtaa myöntää sitä?
 A|Mitä et suostuisi syömään edes tonnilla?

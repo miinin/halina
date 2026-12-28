@@ -28,7 +28,7 @@ describe('peli jatkuu itsestään', () => {
     setAutomaatti(false);
     expect(jatketaanko(tila({}), 15_001)).toBe(false);
   });
-  it('tauko säilyttää jäljellä olevan ajan, ja tauon jälkeen on aina hetki aikaa', () => {
+  it('tauko säilyttää jäljellä olevan ajan ja tauon jälkeen on aina hetki aikaa', () => {
     const t = tauolle(tila({}), 5000);
     expect(t).toEqual({ paused: true, remainingMs: 10_000 });
     expect(tauolta(tila(t), 100_000)).toMatchObject({ paused: false, jatkuu: 110_000, deadline: 0, startedAt: 1000 });

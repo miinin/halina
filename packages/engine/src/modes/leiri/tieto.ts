@@ -60,7 +60,7 @@ interface HarakkaState {
   putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
-/** Katseluaika: 6 tavaraa 10 s, 8 tavaraa 12 s, ja sekunti lisää jokaista tavaraa kohti. */
+/** Katseluaika: 6 tavaraa 10 s, 8 tavaraa 12 s ja sekunti lisää jokaista tavaraa kohti. */
 export const harakanAika = (tavaroita: number) => (tavaroita + 4) * 1000;
 /** Pöydällä on 6, 8, 10… tavaraa. */
 const poytaKoko = (i: number) => Math.min(6 + i * 2, 14);
@@ -360,7 +360,7 @@ interface LahinState {
 }
 
 /**
- * Lasten haarukka: neljäsosa aikuisten asteikosta, pyöreät rajat, ja oikea vastaus jossain sen sisällä
+ * Lasten haarukka: neljäsosa aikuisten asteikosta, pyöreät rajat ja oikea vastaus jossain sen sisällä
  * (ei aina keskellä). Näin lapset arvaavat paljon pienemmältä väliltä.
  */
 export function lastenHaarukka(answer: number, max: number, rng: Rng): [number, number] {

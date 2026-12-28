@@ -3,9 +3,9 @@ import type { GameMode, Rng, RoundContext, TimedInput, Uid } from '../../types.t
 import { arvo, hylkaa, hyvaksy, kaikkiLaitteet, lapsena, vaihe } from './yhteiset.ts';
 
 /**
- * Pommi saunassa: kuusi vaihetta, ja jokaisessa on kaikilla tekemistä yhtä aikaa. Joka toinen vaihe on koko porukan
+ * Pommi saunassa: kuusi vaihetta ja jokaisessa on kaikilla tekemistä yhtä aikaa. Joka toinen vaihe on koko porukan
  * yhteinen tehtävä, jossa jokaisen puhelimessa on oma palansa. Joka toisessa pelaajat ovat pareittain omien
- * laitteidensa kimpussa: toinen näkee laitteen, toisella on ohjeet, ja osat vaihtuvat. Kaikki voittavat tai häviävät
+ * laitteidensa kimpussa: toinen näkee laitteen, toisella on ohjeet ja osat vaihtuvat. Kaikki voittavat tai häviävät
  * yhdessä. Tehtävät ja ohjeet arvotaan joka pommiin, joten niitä ei voi opetella ulkoa.
  */
 
@@ -320,7 +320,7 @@ export const pommi: GameMode<PommiState> = {
       if (++s.k >= POMMI_MODUULEJA) s.loppu = 'purettu';
       else teeVaihe(s, ctx);
     } else {
-      // virheestä menee aikaa, ja sama tehtävä arvotaan uudelleen
+      // virheestä menee aikaa ja sama tehtävä arvotaan uudelleen
       s.aika = Math.max(0, s.aika - VIRHE_MS);
       if (++s.virheet >= POMMI_VIRHEITA || s.aika <= 0) s.loppu = 'pamahti';
       else if (s.laji !== 'laite') teeVaihe(s, ctx);

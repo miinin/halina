@@ -109,7 +109,7 @@ export function tauolta(s: StateRow, now: number): Pick<StateRow, 'paused' | 're
 }
 
 let puheLoppui = 0;
-/** Onko aika siirtyä eteenpäin. Kertojaa ei keskeytetä, ja puheen jälkeen on hetki hengähtää. */
+/** Onko aika siirtyä eteenpäin. Kertojaa ei keskeytetä ja puheen jälkeen on hetki hengähtää. */
 export function jatketaanko(s: StateRow, now: number): boolean {
   if (puhuuko()) puheLoppui = Date.now();
   return paalla && !!s.jatkuu && !s.paused && now >= s.jatkuu && Date.now() - puheLoppui > 2500;

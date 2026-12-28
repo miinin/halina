@@ -61,7 +61,7 @@ const Kulma = ({ laji }: { laji: Karttalaji }) => (
   </span>
 );
 /**
- * Antajan kortti: sisältö pysyy täysikokoisena ja kirkkaana, ja puoli näkyy vain hiusviivasta ja himmeästä hehkusta. Käyttäjä on pyytänyt kevennystä kahdesti: älä vahvista.
+ * Antajan kortti: sisältö pysyy täysikokoisena ja kirkkaana ja puoli näkyy vain hiusviivasta ja himmeästä hehkusta. Käyttäjä on pyytänyt kevennystä kahdesti: älä vahvista.
  * Kulman pieni merkki kertoo saman niille, jotka eivät erota vihreää ja punaista.
  * Palauttaa null, kun korttia ei piirretä kartalle.
  */

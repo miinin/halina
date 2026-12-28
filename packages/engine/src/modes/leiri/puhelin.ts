@@ -6,7 +6,7 @@ import { botinOmaAani, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, muotoile, om
 
 /**
  * Rikkinäinen puhelin: jokainen aloittaa ketjun lauseella, seuraava piirtää sen, seuraava kuvailee piirroksen
- * ja niin edelleen. Lopuksi ketjut avataan telkkarissa kohta kerrallaan, ja jokaisesta äänestetään paras kohta.
+ * ja niin edelleen. Lopuksi ketjut avataan telkkarissa kohta kerrallaan ja jokaisesta äänestetään paras kohta.
  */
 
 /** ketjun pisin pituus */

@@ -47,7 +47,7 @@ export function Hahmo({ h, ilme = 'hymy', vari, className = '' }: { h: HahmoId; 
     const maski = `url("${asu}") center / 100% 100% no-repeat`;
     return (
       <span role="img" aria-label={v.nimi} className={`relative inline-block shrink-0 ${className}`}>
-        {/* paita on kuvassa harmaa, ja väri kerrotaan sen päälle */}
+        {/* paita on kuvassa harmaa ja väri kerrotaan sen päälle */}
         <span className={`relative isolate block h-full ${ilme === 'puhuu' ? 'puhuja' : ''}`}>
           <img src={src} alt="" draggable={false} className="block h-full w-auto max-w-none" />
           <span className="absolute inset-0 mix-blend-multiply" style={{ background: c, mask: maski, WebkitMask: maski }} />

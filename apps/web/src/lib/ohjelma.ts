@@ -41,7 +41,7 @@ export const kategorianTapa = (k: Valikko, nyt: Tapa): Tapa => (k === 'tiimi' ? 
 
 export const EHDOTUKSIA = 3;
 /**
- * Kolme peliä seuraavaksi: samasta luokasta kuin äsken pelattu, ensin ne, joita ei ole tänään pelattu, ja sitten ne,
+ * Kolme peliä seuraavaksi: samasta luokasta kuin äsken pelattu, ensin ne, joita ei ole tänään pelattu ja sitten ne,
  * joista on eniten aikaa. pelatut on aikajärjestyksessä, viimeisin lopussa. Äsken pelattua ei ehdoteta.
  */
 export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0, kategoria: Kategoria = 'tiimi', tapa: Tapa = 'tiimi'): PlanItem[] {

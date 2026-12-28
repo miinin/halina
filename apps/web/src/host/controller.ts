@@ -86,7 +86,7 @@ export interface HostLike {
   pause(minRemaining?: number): Promise<void>;
   resume(): Promise<void>;
   rematch(): Promise<void>;
-  /** lopputuloksissa ehdotetut pelit, ja suoraan ohjelmaan siirtyminen (ei Kokeile-tilassa) */
+  /** lopputuloksissa ehdotetut pelit ja suoraan ohjelmaan siirtyminen (ei Kokeile-tilassa) */
   ehdotukset?: PlanItem[];
   pelaa?(plan: PlanItem[]): Promise<void>;
   /** aula aloittaa tämän heti, kun se on mahdollista */

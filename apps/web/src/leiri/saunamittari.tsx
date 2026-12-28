@@ -18,7 +18,7 @@ const H = 456;
 const kohdalla = (n: number) => Y0 + (100 - n) * K;
 const rajaa = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
-/** Nimilaput vuorotellen putken kummallekin puolelle. Päällekkäiset siirtyvät, ja viiva osoittaa oikeaan kohtaan. */
+/** Nimilaput vuorotellen putken kummallekin puolelle. Päällekkäiset siirtyvät ja viiva osoittaa oikeaan kohtaan. */
 function asettele(viisarit: Viisari[]) {
   const laput = [...viisarit].sort((a, b) => b.n - a.n).map((v, i) => ({ ...v, oikea: i % 2 === 0, y: kohdalla(v.n) }));
   for (const oikea of [true, false]) {

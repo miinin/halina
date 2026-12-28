@@ -73,7 +73,7 @@ Jalkapallo|P|Mitä kenttäpelaaja ei saa käyttää jalkapallossa?|Käsiä;Jalko
 Moottoriurheilu|P|Minkä lipun heiluttaminen tarkoittaa, että kilpa on ohi?|Ruutulipun;Keltaisen lipun;Punaisen lipun;Sinisen lipun|checkered-flag;#f2c200;#d33a2c;#2b5fd9|V|Kuka voitti Formula 1 -mestaruudet 1998 ja 1999?|Mika Häkkinen;Keke Rosberg;Kimi Räikkönen;Mika Salo
 Juoksu|P|Kuka näistä juoksee nopeimmin?|Hevonen;Possu;Lammas;Kana|horse-head;pig;sheep;chicken|I|Mikä oli Paavo Nurmen lempinimi?|Lentävä suomalainen;Turun tuuli;Rautajalka;Suomen nuoli
 Keksinnöt|S|Mikä näistä keksittiin ensimmäisenä?|Polkupyörä;Tietokone;Kännykkä;Televisio||I|Kuka sai patentin puhelimelle vuonna 1876?|Alexander Graham Bell;Thomas Edison;Nikola Tesla;Guglielmo Marconi
-Oudot hoidot|P|Mitä laitetaan polveen, kun se menee leikissä rikki?|Laastari;Ketsuppia;Hiekkaa;Hilloa||V|Mitä muinaiset egyptiläiset laittoivat haavoihin, ja se oikeasti auttoi?|Hunajaa;Kissankarvoja;Hiekkaa;Kultapölyä
+Oudot hoidot|P|Mitä laitetaan polveen, kun se menee leikissä rikki?|Laastari;Ketsuppia;Hiekkaa;Hilloa||V|Mitä muinaiset egyptiläiset laittoivat haavoihin ja se oikeasti auttoi?|Hunajaa;Kissankarvoja;Hiekkaa;Kultapölyä
 Hampaat|P|Kenellä on suussa eniten hampaita?|Krokotiililla;Kanalla;Vauvalla;Sammakolla|croc-jaws;chicken;baby-face;frog|V|Kenellä on suussaan tuhansia pikkuruisia hampaita?|Etanalla;Kanalla;Kilpikonnalla;Muurahaiskarhulla
 Vaatteet|P|Mikä vaate suojaa kaulaa tuulelta?|Kaulahuivi;Lapaset;Villasukat;Pipo||I|Mikä Marimekon kuosi on täynnä isoja kukkia?|Unikko;Räsymatto;Tasaraita;Kivet
 Sauna|S|Mikä näistä ei kuulu saunaan?|Jääkaappi;Kiuas;Lauteet;Löylykauha||I|Kumpi sana on käytössä erityisesti Itä-Suomessa?|Vasta;Vihta
@@ -164,7 +164,7 @@ Olympialaiset|S|Kuinka usein kesäolympialaiset pidetään?|Neljän vuoden väle
 Ralli|S|Kuka istuu rallissa kuljettajan vieressä?|Kartanlukija;Mekaanikko;Tuomari;Valmentaja||V|Kuka voitti rallin maailmanmestaruuden neljä kertaa peräkkäin 1990-luvulla?|Tommi Mäkinen;Juha Kankkunen;Marcus Grönholm;Ari Vatanen
 Hedelmät|P|Mikä näistä on tosi hapan?|Sitruuna;Banaani;Mansikka;Päärynä|lemon;banana;strawberry;pear|V|Mikä hedelmä kasvaa kaktuksessa ja on sisältä usein pinkki?|Lohikäärmehedelmä;Kiivi;Mango;Papaija
 Vihannekset|P|Mikä näistä on oranssi?|Porkkana;Parsakaali;Peruna;Kurkku||I|Mikä on maa-artisokka?|Juures;Kurkku;Sieni;Kaali
-Pizza|S|Pizzassa on 8 palaa, ja syöt niistä 2. Montako jää?|6;4;5;7||V|Mistä kaupungista pizza margherita on kotoisin?|Napolista;Roomasta;Milanosta;Venetsiasta
+Pizza|S|Pizzassa on 8 palaa ja syöt niistä 2. Montako jää?|6;4;5;7||V|Mistä kaupungista pizza margherita on kotoisin?|Napolista;Roomasta;Milanosta;Venetsiasta
 Jäätelö|P|Mikä jäätelömaku on ruskea?|Suklaa;Mansikka;Vanilja;Pistaasi|#80532f;#f59ab5;#f7f3ea;#9bc26b|V|Mitä sorbetissa ei ole, toisin kuin tavallisessa jäätelössä?|Maitoa tai kermaa;Sokeria;Hedelmää;Vettä
 Karkit|S|Jaat 10 karkkia tasan kaverin kanssa. Montako saat?|5;10;4;6||V|Mikä aine antaa salmiakille sen maun?|Ammoniumkloridi;Natriumkloridi;Sitruunahappo;Kofeiini
 Leipä|P|Mistä viljasta tumma ruisleipä tehdään?|Rukiista;Vehnästä;Riisistä;Maissista||I|Mikä on Oululaisen tunnetuin ruisleipä?|Reissumies;Jälkiuunileipä;Ruispala;Hapankorppu
@@ -286,7 +286,7 @@ Ravintolat|P|Kuka tuo ruoan pöytään ravintolassa?|Tarjoilija;Lentäjä;Postin
 Leivän kummat|S|Mitä leivänpaahdin tekee, kun leipä on valmis?|Ponnauttaa sen ylös;Syö sen itse;Soittaa mummolle;Voitelee sen||I|Miksi reikäleivässä oli reikä?|Jotta leivät sai ripustettua orteen;Jotta voi valuisi läpi;Jotta leipä olisi halvempi;Jotta hiiri mahtuisi pakoon
 Kokkaus|S|Missä pannukakku paistetaan?|Uunissa;Mikrossa;Leivänpaahtimessa;Grillissä||V|Mitä ruokaohjeen al dente tarkoittaa?|Että pastaan jää purutuntumaa;Että ruoka on ylikypsää;Että ruoka on raakaa;Että ruoka uppopaistetaan
 Koulukuri|P|Mitä koulureppuun ei kannata laittaa?|Avattua jogurttia;Kynää;Kirjaa;Pipoa||I|Minne tuhma oppilas komennettiin ennen seisomaan?|Nurkkaan;Katolle;Pulpetin alle;Pihan kaivolle
-Huono matikka|S|Sinulla on kolme karkkia, ja joku vie niistä kaksi. Mitä jää?|Yksi karkki ja riita;Viisi karkkia;Kaksi karkkia;Kolme karkkia||V|Miksi kolmasosapaunan hampurilaisen kerrotaan floppaavan Amerikassa 1980-luvulla?|Neljäsosaa luultiin isommaksi;Se ei mahtunut suuhun;Se maistui kalalta;Se oli liian halpa
+Huono matikka|S|Sinulla on kolme karkkia ja joku vie niistä kaksi. Mitä jää?|Yksi karkki ja riita;Viisi karkkia;Kaksi karkkia;Kolme karkkia||V|Miksi kolmasosapaunan hampurilaisen kerrotaan floppaavan Amerikassa 1980-luvulla?|Neljäsosaa luultiin isommaksi;Se ei mahtunut suuhun;Se maistui kalalta;Se oli liian halpa
 Riidan ratkaisu|P|Mikä voittaa sakset, kun pelataan kiveä, paperia ja saksia?|Kivi;Paperi;Toiset sakset;Kynä|stone-pile;notebook;scissors;pencil|V|Millä kaksi huutokauppajättiä ratkaisi vuonna 2005, kumpi saa myydä miljoonien taulut?|Kivi, paperi, sakset -pelillä;Shakilla;Miekkailulla;Tikanheitolla
 Viikonpäivät|S|Mitä päivää Karvinen-kissa inhoaa?|Maanantaita;Lauantaita;Sunnuntaita;Perjantaita||V|Minkä jumalan mukaan englannin torstai, Thursday, on saanut nimensä?|Thorin;Odinin;Zeuksen;Poseidonin
 Nimijutut|S|Kuka Frankenstein oikeastaan oli?|Hirviön tekijä;Hirviö itse;Hirviön koira;Hirviön naapuri||I|Kenen mukaan juhannus on saanut nimensä?|Johannes Kastajan;Pyhän Henrikin;Mikkelin;Pyhän Annan
@@ -487,7 +487,7 @@ Helsinki|P|Mikä näistä rakennuksista on kirkko?|Kirkko;Linna;Majakka;Tuulimyl
 Ompelu|P|Millä nappi ommellaan kiinni?|Neulalla;Hakaneulalla;Paperiliittimellä;Saksilla|sewing-needle;safety-pin;paper-clip;scissors|I|Mitä tarkoittaa harsiminen?|Väliaikaista ompelemista pitkin pistoin;Sauman silittämistä auki;Kankaan leikkaamista vinoon;Vanhan sauman purkamista
 Muumilaakso|S|Kuka on Muumipeikon paras ystävä, joka lähtee syksyllä etelään?|Nuuskamuikkunen;Haisuli;Hemuli;Mörkö||V|Missä kaupungissa on Muumimuseo?|Tampereella;Naantalissa;Helsingissä;Turussa
 Ruotsi|S|Mitä kieltä Ruotsissa puhutaan?|Ruotsia;Ranskaa;Japania;Espanjaa||V|Ruotsin sana smultron tarkoittaa suomeksi ____.|metsämansikkaa;mustikkaa;voileipää;pientä kahvikuppia
-Puhelimet|S|Millä lähetetään tekstiviesti?|Puhelimella;Kynällä;Postikortilla;Radiolla||V|Maailman ensimmäinen tekstiviesti lähetettiin vuonna 1992, ja se kuului: ____.|Merry Christmas;Hello world;Testi testi;Can you hear me
+Puhelimet|S|Millä lähetetään tekstiviesti?|Puhelimella;Kynällä;Postikortilla;Radiolla||V|Maailman ensimmäinen tekstiviesti lähetettiin vuonna 1992 ja se kuului: ____.|Merry Christmas;Hello world;Testi testi;Can you hear me
 Outoja lemmikkejä|P|Mikä näistä ei sovi kerrostaloon?|Norsu;Kissa;Kultakala;Hamsteri|elephant;cat;clownfish;mouse|V|Mitä eläintä taiteilija Salvador Dalí ulkoilutti Pariisissa?|Muurahaiskarhua;Krokotiilia;Kenguruja;Riikinkukkoa
 Oudot lait|S|Mitä kirjastossa ei saa tehdä?|Huutaa;Lukea;Istua;Kuiskata||V|Mitä Singaporessa kiellettiin myymästä vuonna 1992?|Purukumia;Sateenvarjoja;Ilmapalloja;Aurinkolaseja
 Varkaat|P|Kuka varastaa jäätelön kädestä torilla?|Lokki;Etana;Lehmä;Siili|seagull;snail;cow;hedgehog|V|Mikä maalaus varastettiin Louvresta vuonna 1911 yksinkertaisesti takin alla?|Mona Lisa;Huuto;Yövartio;Auringonkukat
@@ -1021,7 +1021,7 @@ lion|Leijona on kasvissyöjä mutta ei kerro
 tiger-head|Tiikeri piiloutuu seeprojen sekaan
 wolf-howl|Susi ulvoo karaokessa
 bull|Härkä posliinikaupan kassalla
-donkey|Aasi kieltäytyy, ja koko kylä odottaa
+donkey|Aasi kieltäytyy ja koko kylä odottaa
 parrot-head|Papukaija paljastaa salaisuuden vieraille
 vulture|Korppikotka odottaa pizzalähettiä
 chicken|Kana munii neliskanttisen munan
@@ -1100,7 +1100,7 @@ matryoshka-dolls|Isoäidin sisällä on pienempi isoäiti
 dinosaur-rex|T. rex yrittää taputtaa käsiään
 dinosaur-rex|Dinosaurus löytää väärän vuosisadan
 triceratops-head|Dinosaurus parturissa sarvien kanssa
-dinosaur-egg|Muna kuoriutui, ja sisällä oli setä
+dinosaur-egg|Muna kuoriutui ja sisällä oli setä
 moai|Kivipatsas saa hihityskohtauksen
 stone-bust|Patsas karkaa jalustaltaan kahville
 stone-sphere|Mies pakenee jättimäistä lihapullaa
@@ -1392,7 +1392,7 @@ Punahilkka teki lastensuojeluilmoituksen. Kenestä?
 Kolme porsasta kirjoitti vakuutusyhtiölle. Mitä kirjeessä lukee?
 Mitä susi sanoo puolustuksekseen oikeudessa?
 Tuhkimon sisarpuoli kertoo oman puolensa. Mitä hän sanoo?
-Prinssi suuteli sammakkoa, ja sammakko sanoi…
+Prinssi suuteli sammakkoa ja sammakko sanoi…
 Lumikin seitsemän kääpiötä sai kahdeksannen. Mikä sen nimi on?
 Peikko antaa haastattelun sillan alta. Mikä sitä suututtaa?
 Hammaskeiju lopetti. Mikä meni liian pitkälle?
@@ -1470,7 +1470,7 @@ Opettaja luki lappusi ääneen. Mitä siinä luki?
 Rehtori puhuu väärään mikrofoniin. Mitä koko koulu kuulee?
 Uusi oppiaine, josta olisi oikeasti hyötyä
 Mikä puuttuu jokaisesta käyttöohjeesta?
-Ikean uusi tuote. Mikä sen nimi on, ja mitä se tekee väärin?
+Ikean uusi tuote. Mikä sen nimi on ja mitä se tekee väärin?
 Hyllyn kokoamisesta jäi yli yksi osa. Mikä se oli?
 Pakettiauto toi väärän paketin. Mitä siinä oli?
 Tekoäly alkoi vastata liian rehellisesti. Mitä se sanoi sinulle?
@@ -2248,7 +2248,7 @@ ilme|cow|Tee ilme, jolla lehmä katsoo ohi ajavaa junaa
 ilme|vampire-dracula|Tee ilme, kun vampyyri puree vahingossa valkosipulia
 ilme|crown|Tee ilme, kun kuningas huomaa olevansa pyjamassa
 ilme|pool-dive|Tee ilme, kun olet jo ilmassa ja vesi näyttääkin jääkylmältä
-ilme|chili-pepper|Tee ilme, kun sanoit, ettei chili ole tulista, ja nyt se on
+ilme|chili-pepper|Tee ilme: väitit, ettei chili ole tulista. Nyt se on
 ilme|bed|Tee ilme, kun joku avaa verhot kello seitsemän lauantaina
 ilme|toothbrush|Tee ilme, kun huomaat käyttäneesi väärää hammasharjaa
 ilme|gorilla|Tee ilme, kun gorilla ottaa sinua kädestä
@@ -2340,11 +2340,11 @@ eksyisi navigaattorin kanssa?
 riitelisi navigaattorin kanssa ääneen?
 paljastaisi ryöstösuunnitelman poliisille ihan vahingossa?
 olisi ryöstöporukan johtaja?
-ajaisi pakoautoa, ja pysähtyisi silti keltaisiin valoihin?
+ajaisi pakoautoa ja pysähtyisi silti keltaisiin valoihin?
 kertoisi poliisille kaiken jo ennen kuin kysytään?
 kestäisi kuulustelussa pisimpään?
 keksisi alibin, joka kaatuu ensimmäiseen kysymykseen?
-päätyisi iltapäivälehden etusivulle, ja mistä syystä?
+päätyisi iltapäivälehden etusivulle ja mistä syystä?
 voittaisi miljoonan ja hukkaisi kupongin?
 voittaisi lotossa eikä kertoisi meille?
 käyttäisi lottovoiton viikossa?
@@ -2382,7 +2382,7 @@ söisi vanhentunutta jogurttia ja sanoisi, että hyvää se vielä on?
 tunnistaisi kaupan karkkihyllyn silmät kiinni?
 ostaisi mainoksesta porakoneen, vaikka kotona on jo kolme?
 menisi ostamaan maitoa ja palaisi grillin kanssa?
-kokoaisi hyllyn ilman ohjeita, ja kolme ruuvia jäisi yli?
+kokoaisi hyllyn ilman ohjeita ja kolme ruuvia jäisi yli?
 korjaisi vesihanan niin hyvin, että putkimies pitäisi kutsua kahdesti?
 korjaisi kaiken ilmastointiteipillä?
 sanoisi ”ei siihen putkimiestä tarvita” juuri ennen tulvaa?
@@ -2390,7 +2390,7 @@ lukisi käyttöohjeen vasta, kun laite savuaa?
 painaisi punaista nappia, jossa lukee ÄLÄ PAINA?
 kysyisi viidennen kerran, mikä wifin salasana on?
 käyttäisi salasanana omaa nimeään ja numeroa yksi?
-lähettäisi viestin väärälle ihmiselle, ja juuri siitä ihmisestä?
+lähettäisi viestin väärälle ihmiselle ja juuri siitä ihmisestä?
 vastaisi viestiin kolmen viikon päästä kuin mitään ei olisi tapahtunut?
 soittaisi puhelun, jonka olisi voinut hoitaa yhdellä viestillä?
 puhuisi puhelimessa niin kovaa, ettei puhelinta tarvittaisi?
@@ -2454,7 +2454,7 @@ tietää kaikki kylän juorut, mutta ei tietenkään juorua?
 aloittaisi lauseen ”en halua puhua pahaa, mutta”?
 lupaisi olla kertomatta ja kertoisi vain kolmelle?
 keksisi juorun ja uskoisi siihen lopulta itsekin?
-kertoisi saman tarinan kolmatta kertaa, ja joka kerralla eri lopulla?
+kertoisi saman tarinan kolmatta kertaa ja joka kerralla eri lopulla?
 keskeyttäisi tarinan kertoakseen paremman?
 korjaisi muiden kielioppia kesken tunteikkaan puheen?
 nauraisi vitsille kohteliaasti ja kysyisi, mikä siinä oli hauskaa?
@@ -2497,9 +2497,9 @@ varaisi rantatuolin pyyhkeellä kello kuudelta aamulla?
 ottaisi hotelliaamiaiselta eväät koko päiväksi?
 palaisi etelästä punaisena kuin rapu ja sanoisi, ettei polttanut?
 pakkaisi viikonlopuksi kuudet kengät?
-pakkaisi viikoksi pelkän hammasharjan, ja sekin unohtuisi?
+pakkaisi viikoksi pelkän hammasharjan ja sekin unohtuisi?
 olisi lentokentällä neljä tuntia etuajassa?
-juoksisi lentokoneeseen viimeisenä, ja vielä väärään?
+juoksisi lentokoneeseen viimeisenä ja vielä väärään?
 taputtaisi lentokoneen laskeutuessa?
 veisi molemmat käsinojat lentokoneessa?
 pyytäisi viisi kertaa pysähtymään vessaan, eikä vielä ole päästy pihasta?
@@ -2543,7 +2543,7 @@ sanoisi ”ihana lahja” ja vaihtaisi sen seuraavana päivänä?
 unohtaisi lahjan kotiin, joka ikinen kerta?
 unohtaisi omat synttärinsä?
 muistuttaisi omista synttäreistään kuukausia etukäteen?
-valehtelisi ikänsä, ja kumpaan suuntaan?
+valehtelisi ikänsä ja kumpaan suuntaan?
 kestäisi yllätysjuhlat ilman sydämentykytyksiä?
 pettyisi, ellei yllätysjuhlia tulisikaan?
 hurmaisi kaikki ja unohtaisi, miksi tuli?
@@ -2604,7 +2604,7 @@ kiittäisi tekoälyä varmuuden vuoksi, jos robotit joskus ottavat vallan?
 yhtyisi robottien puolelle ensimmäisenä?
 saisi robotinkin menettämään hermonsa?
 suuttuisi, jos joku istuisi hänen paikalleen?
-tietää täsmälleen, kuka söi viimeisen jäätelön, ja vaikenee?
+tietää täsmälleen viimeisen jäätelön syöjän ja vaikenee?
 piilottaisi hyvät karkit pakastepussiin, jossa lukee parsakaali?
 nuolisi kakkukapulan ennen kuin muut ehtivät edes kysyä?
 sekoittaisi sokerin ja suolan ja tarjoilisi silti?
@@ -2618,7 +2618,7 @@ rikkoisi maljakon ja liimaisi sen kasaan väärinpäin?
 kaataisi maalipurkin ja keksisi, että se on taidetta?
 maalaisi itsensä nurkkaan?
 sahaisi oksaa, jolla itse istuu?
-kiipeäisi puuhun hakemaan kissaa, ja molemmat pitäisi hakea alas?
+kiipeäisi puuhun hakemaan kissaa ja molemmat pitäisi hakea alas?
 soittaisi palokunnan hakemaan itseään?
 jäisi kiinni pulkkamäessä lapsen pulkan varastamisesta?
 lähtisi pulkkamäkeen aikuisena ilman lasta tekosyyksi?
@@ -2685,7 +2685,7 @@ syö tänään vielä jotain, mitä lupasi olla syömättä?
 *paketoisi lahjan niin, että siihen menee koko teippirulla?
 *riitelisi kuusen suoruudesta puoli tuntia?
 *kaataisi joulukuusen kissaa syyttäen?
-*joutuisi tuhmien listalle, ja miksi?
+*joutuisi tuhmien listalle ja miksi?
 *löytäisi riisipuurosta mantelin ja nielaisisi sen vahingossa?
 *vetäisi joululaulussa korkeimman kohdan täysillä ohi?
 `;
@@ -2908,7 +2908,7 @@ Mukava askel paljain jaloin|Pahempi kuin lego jalan alla
 Keskikokoinen ongelma|Koko kylän ongelma|-
 Pieni tylsistyminen|Aivot sulavat korvista|-
 Tylsempi kuin kuivuva maali|Jännempi kuin arvonta|-
-Reilu voitto|Huijaus, ja kaikki näkivät|-
+Reilu voitto|Huijaus ja kaikki näkivät|-
 Hyvä häviäjä|Laudan kaataja|-
 Rohkeaa|Typerää|-
 Hyvä neuvo|Neuvo, jonka seuraaja löytyy puusta|-

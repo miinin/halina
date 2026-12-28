@@ -38,7 +38,7 @@ describe('kummitusmökki', () => {
       g = laita(g, (u) => (u.startsWith('naiset') ? (ok(u) + 1) % 3 : ok(u)));
       expect(g.phase!.view).toMatchObject({ kokeessa: ['naiset'], oikein: ['lapset', 'miehet'] });
       g = advance(g);
-      // tasatilanteen ratkaisee vuorossa oleva laite, ja vuoro kiertää: nyt lapset1 ja miehet1
+      // tasatilanteen ratkaisee vuorossa oleva laite ja vuoro kiertää: nyt lapset1 ja miehet1
       expect(tila(g).valitsijat).toEqual({ lapset: 'lapset1', miehet: 'miehet1' });
       g = laita(g, (u) => ({ lapset0: 0, lapset1: 1, miehet0: 2, miehet1: 2 })[u]);
       expect(g.phase!.view).toMatchObject({ liikkui: { lapset: 2, miehet: 3 }, pos: { lapset: 2, miehet: 3, naiset: 1 } });
@@ -68,7 +68,7 @@ describe('kummitusmökki', () => {
     expect(r.phase!.view.tiesivat).not.toContain('miehet1');
   });
 
-  it('arkut: loppupaikat vastaavat näytettyjä vaihtoja, ja iso kummitus liikkuu lapsille harvoin', () => {
+  it('arkut: loppupaikat vastaavat näytettyjä vaihtoja ja iso kummitus liikkuu lapsille harvoin', () => {
     for (const lapsia of [true, false]) for (const k of kokeita('arkku', lapsia)) {
       const arkut = [0, 1, 2, 3, 4].map((x) => k.alku.indexOf(x));
       let ison = 0;
@@ -97,7 +97,7 @@ describe('kummitusmökki', () => {
     }
   });
 
-  it('lepakot: mökissä on aina lepakoita, ja vastaus on niiden summa', () => {
+  it('lepakot: mökissä on aina lepakoita ja vastaus on niiden summa', () => {
     for (const k of kokeita('lepakot', true)) {
       let n = 0;
       for (const x of k.tapahtumat) expect((n += x)).toBeGreaterThan(0);
@@ -131,7 +131,7 @@ describe('kummitusmökki', () => {
     expect(kokeenTulos(k, [0, 1, 7], false)).toBe(-1);
   });
 
-  it('piilosilla: etsitystä paikasta jää kiinni, ja kummitus etsii aina', () => {
+  it('piilosilla: etsitystä paikasta jää kiinni ja kummitus etsii aina', () => {
     const t = tilanne(false);
     const tulos = (v: Record<string, number>) => {
       const k: Extract<Koe, { laji: 'piilo' }> = { laji: 'piilo', kummitus: [8, 7, 6], etsityt: [] };
@@ -167,7 +167,7 @@ describe('kummitusmökki', () => {
     }
   });
 
-  it('tarkat säännöt: poikkeus on mukana, ja vain täsmälleen oikeat ruudut kelpaavat', () => {
+  it('tarkat säännöt: poikkeus on mukana ja vain täsmälleen oikeat ruudut kelpaavat', () => {
     for (const k of kokeita('saannot', false, 60)) {
       const poikkeus = Number(/Numero (\d)/.exec(k.saannot.at(-1)!)![1]);
       expect(k.oikeat.map((i) => k.ruudut[i].luku)).toContain(poikkeus);
@@ -207,7 +207,7 @@ describe('kummitusmökki', () => {
     }
   });
 
-  it('ovi on lukossa kysymysten ajan, ja loppujuoksussa jokainen oikea on askel', () => {
+  it('ovi on lukossa kysymysten ajan ja loppujuoksussa jokainen oikea on askel', () => {
     for (let seed = 1; seed <= 25; seed++) {
       const { nahty } = loppuun(kummitus(seed), botit);
       const nakymat = nahty.map((x) => x.phase?.view).filter((v) => v?.pos) as Record<string, any>[];
@@ -230,7 +230,7 @@ describe('kummitusmökki', () => {
     for (const t of Object.keys(pos)) expect((g.phase!.view.pos as Record<string, number>)[t]).toBe(Math.min(maali(4), pos[t] + (t === karki ? 2 : 3)));
   });
 
-  it('loppujuoksun aiheissa on kolme vaihtoehtoa, joista ainakin yksi sopii, ja kuvat ovat olemassa', () => {
+  it('loppujuoksun aiheissa on kolme vaihtoehtoa, joista ainakin yksi sopii ja kuvat ovat olemassa', () => {
     for (let seed = 1; seed <= 60; seed++) for (const { kids, adults } of juoksuaiheet(createRng({ rngState: seed }), 6)) for (const a of [kids, adults]) {
       expect(new Set(a.items.map((x) => x.n)).size).toBe(3);
       expect(a.oikein).toHaveLength(3);

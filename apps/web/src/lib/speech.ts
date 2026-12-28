@@ -6,7 +6,7 @@ import { aanenOsoite, kuunteleValmiita, luetteloLadattu, onValmis, valmiitaOn } 
 
 /**
  * Ääneen lukeminen kertojan valmiilla äänitteillä. Pelissä on vain yksi ääni: laitteen omaa puhesynteesiä ei käytetä.
- * Pelaajien nimistä ja vastauksista ei ole äänitteitä, joten ne näkyvät ruudulla, ja kertoja vain ohjaa katsomaan sitä.
+ * Pelaajien nimistä ja vastauksista ei ole äänitteitä, joten ne näkyvät ruudulla ja kertoja vain ohjaa katsomaan sitä.
  */
 export const KATSO_RUUTUA = 'Katsokaa ruutua!';
 
@@ -113,7 +113,7 @@ export function speak(text: string | undefined, force = false, laji: Puhelaji = 
     estetty = { text, at: Date.now(), laji };
   };
   const aloita = () => vuoro === viimeisin && soita(aanitteet(text), 0, vuoro, esta, force);
-  // luettelo on yleensä jo ladattu, ja silloin aloitetaan heti: puhelin sallii äänen vain suoraan napin painalluksesta
+  // luettelo on yleensä jo ladattu ja silloin aloitetaan heti: puhelin sallii äänen vain suoraan napin painalluksesta
   if (valmiitaOn()) aloita();
   else void luetteloLadattu.then(aloita);
 }

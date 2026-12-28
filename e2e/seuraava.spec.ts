@@ -10,7 +10,7 @@ async function loppuun(host: Page) {
   }), { intervals: [80], timeout: 30_000 }).toBe('podium');
 }
 
-test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella', async ({ browser }) => {
+test('lopputuloksista suoraan seuraavaan peliin ja paluu yhdellä napautuksella', async ({ browser }) => {
   test.setTimeout(120_000);
   const kuvat = process.env.KUVAT;
   const errors: string[] = [];
@@ -50,7 +50,7 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   await veera.getByRole('button', { name: 'Sama uudestaan' }).click();
   await expect.poll(async () => (await tila()).stage).not.toBe('podium');
   expect((await tila()).mode).toBe(toinen);
-  // Kaikki pelit vie valintaan, ja tiimipelin jälkeen ehdotetaan tiimipelejä: tiimit pysyvät samoina
+  // Kaikki pelit vie valintaan ja tiimipelin jälkeen ehdotetaan tiimipelejä: tiimit pysyvät samoina
   await loppuun(host);
   await veera.getByRole('button', { name: 'Kaikki pelit' }).click();
   await veera.getByRole('tab', { name: 'Joukkue vs. Joukkue' }).click();
@@ -66,7 +66,7 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   expect(new Set(roster.map((r) => r.team)).size).toBeGreaterThan(1);
   expect(await tiimit()).toEqual(ennen);
 
-  // iso näyttö päivitetään kesken pelin: peli jatkuu, ja Sama uudestaan toimii sen jälkeenkin
+  // iso näyttö päivitetään kesken pelin: peli jatkuu ja Sama uudestaan toimii sen jälkeenkin
   const kesken = (await tila()).mode;
   await host.reload();
   await host.getByRole('button', { name: `Jatka huonetta ${code}` }).click();

@@ -82,8 +82,8 @@ export const mittariPisteet = (ero: number): number => lahipisteet(ero, 40);
 const BOTTIVIHJEET: [number, string][] = [[20, 'Jääkaappi'], [40, 'Kevätilta'], [60, 'Lämmin pulla'], [80, 'Juhannuskokko'], [101, 'Laava']];
 
 /**
- * Saunamittarissa on kaksi kierrostyyppiä. Vihjekierroksella yksi näkee salaisen kohdan ja antaa vihjeen, ja muut arvaavat.
- * Kun jokainen leiri on antanut vihjeen, tulee tavarakierros: kaikki sijoittavat saman tavaran asteikolle, ja pisteet saa
+ * Saunamittarissa on kaksi kierrostyyppiä. Vihjekierroksella yksi näkee salaisen kohdan ja antaa vihjeen ja muut arvaavat.
+ * Kun jokainen leiri on antanut vihjeen, tulee tavarakierros: kaikki sijoittavat saman tavaran asteikolle ja pisteet saa
  * osumalla lähelle kaikkien keskiarvoa (oikeaa vastausta ei ole). Kummassakin joka aste lähempänä tuo lisää pisteitä.
  */
 type MittariKohta = MittariItem & ({ laji: 'vihje'; star: string; uid: Uid; kohta: number } | { laji: 'tavara'; esine: Kuva });

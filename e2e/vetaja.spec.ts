@@ -10,7 +10,7 @@ async function ruudulla(p: Page, nimi: RegExp) {
   expect(b.y + b.height).toBeLessThanOrEqual(h);
 }
 
-test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browser }) => {
+test('yksinpeli alkaa pelkillä nimillä ja nimen voi korjata', async ({ browser }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   const { host, code, tila } = await avaaHost(browser, errors);
@@ -37,7 +37,7 @@ test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browse
   for (const p of [aino, pekka]) await expect(p.getByText(/tiimi|leiri/i).filter({ visible: true })).toHaveCount(0);
   await expect(host.getByLabel(/^Tiimi:/)).toHaveCount(0);
 
-  // vetäjä valitsee Vakoojan paikat puhelimestaan, ja valinta näkyy televisiossa
+  // vetäjä valitsee Vakoojan paikat puhelimestaan ja valinta näkyy televisiossa
   await veera.evaluate(() => scrollTo(0, 0));
   await veera.getByRole('button', { name: /^Vakoojan paikat/ }).click();
   const paikat = veera.getByRole('dialog', { name: 'Vakoojan paikat' });
@@ -55,7 +55,7 @@ test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browse
   await expect(host.getByTestId('esittelyruutu')).toHaveCount(0);
   await expect(pekka.getByText('Kaksoisagentti')).toBeVisible();
 
-  // oman nimen vaihto, ja vetäjä korjaa toisen nimen
+  // oman nimen vaihto ja vetäjä korjaa toisen nimen
   await aino.getByRole('button', { name: 'Muuta tietoja: Ano' }).click();
   await aino.getByLabel('Nimimerkki').fill('Aino');
   await aino.getByRole('button', { name: 'Tallenna' }).click();
@@ -73,7 +73,7 @@ test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browse
 
   await veera.getByRole('button', { name: /^Aloita/ }).click();
   await expect.poll(async () => (await tila()).mode).toBe('vakooja');
-  // pois jätetyt eivät tule peliin, ja kierrokselle arvotaan 20 paikkaa
+  // pois jätetyt eivät tule peliin ja kierrokselle arvotaan 20 paikkaa
   const pois = await host.evaluate(() => (window as any).__halinaHost.game.paikatPois as string[]);
   expect(pois).toHaveLength(6);
   const ruudukko = () => host.evaluate(() => (((window as any).__halinaHost.game.phase?.view.paikat ?? []) as { id: string }[]).map((p) => p.id));
@@ -90,7 +90,7 @@ test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browse
   expect(errors).toEqual([]);
 });
 
-test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa tiimit', async ({ browser }) => {
+test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({ browser }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   const { host, code, tila } = await avaaHost(browser, errors);
@@ -117,11 +117,11 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa tiimit', async (
   expect((await leirit()).Veera).toBe((await leirit()).Pekka);
   expect((await leirit()).Aino).not.toBe((await leirit()).Veera);
 
-  // vetäjä siirtää Pekan omaan leiriinsä, ja siirto pysyy
+  // vetäjä siirtää Pekan omaan leiriinsä ja siirto pysyy
   await veera.getByRole('button', { name: /2 tiimiä valmiina/ }).click();
   await veera.getByLabel('Tiimi: Pekka').selectOption('vihrea');
   await expect.poll(async () => (await leirit()).Pekka).toBe('vihrea');
-  // vanhan leirin kortti häipyy, ja jäljelle jää yksi
+  // vanhan leirin kortti häipyy ja jäljelle jää yksi
   await expect(host.getByLabel('Tiimi: Pekka')).toHaveCount(1);
   await expect(host.getByLabel('Tiimi: Pekka')).toHaveValue('vihrea');
   await veera.waitForTimeout(500);
@@ -173,7 +173,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa tiimit', async (
   await jatka.click();
   await expect.poll(async () => (await tila()).step).not.toBe(ennen);
   expect((await siirtyma()).itsestaan).toBe(false);
-  // seuraavaan tulokseen, ja sieltä peli jatkuu itse. Juuri vaihtunutta ruutua ei voi ohittaa vahingossa.
+  // seuraavaan tulokseen ja sieltä peli jatkuu itse. Juuri vaihtunutta ruutua ei voi ohittaa vahingossa.
   await expect.poll(async () => { if (!(await siirtyma()).jatkuu) await host.evaluate(() => (window as any).__halinaHost.next()); return (await siirtyma()).jatkuu; }).toBeGreaterThan(0);
   const tulos = (await tila()).step;
   await expect.poll(async () => { if ((await tila()).step === tulos) await aikaTayteen(); return (await tila()).step; }).not.toBe(tulos);
@@ -186,7 +186,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa tiimit', async (
   await veera.getByRole('button', { name: 'Varmasti?' }).click();
   await expect.poll(async () => (await tila()).stage).toBe('lobby');
 
-  // tehtävän voi antaa toiselle puhelimesta, ja iso näyttö voi ottaa sen takaisin
+  // tehtävän voi antaa toiselle puhelimesta ja iso näyttö voi ottaa sen takaisin
   await veera.getByRole('button', { name: 'Pelaajat (4)' }).click();
   await veera.getByLabel(/Anna vetäjän tehtävä/).selectOption({ label: 'Pekka' });
   await veera.getByRole('button', { name: 'Siirrä', exact: true }).click();

@@ -2,9 +2,9 @@
 
 Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.app ohjaa sinne).
 
-Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
+Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelit** ovat neljässä luokassa, ja sama peli voi olla useammassa. Liittymiseen riittää nimi, ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa ja Kierroksilla-pelissä.
+**Pelit** ovat neljässä luokassa ja sama peli voi olla useammassa. Liittymiseen riittää nimi ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa ja Kierroksilla-pelissä.
 
 - **Joukkue vs. Joukkue:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Koodinimet, Koodikuvat, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
 - **Yksilöpelit:** Kaksoisagentti, Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
@@ -13,12 +13,12 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 
 Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä saa sitä enemmän, mitä lähempänä vastaus on.
 
-**Lisäpisteet:** tehtävän yksin paras saa 50 lisää, ja se, joka on parhaiden joukossa monta kertaa peräkkäin, saa kasvavan putkilisän (+20, +40, enintään +80). Tietopelien, Saunamittarin, Lähimmäksen, Kuka meistä -pelin ja Sanasodan viimeinen tehtävä on tuplana. Huijarissa on lisäpisteet mutta ei tuplaa. Nopeus ei vaikuta. Säännöt: `packages/engine/src/modes/leiri/yhteiset.ts`.
+**Lisäpisteet:** tehtävän yksin paras saa 50 lisää ja se, joka on parhaiden joukossa monta kertaa peräkkäin, saa kasvavan putkilisän (+20, +40, enintään +80). Tietopelien, Saunamittarin, Lähimmäksen, Kuka meistä -pelin ja Sanasodan viimeinen tehtävä on tuplana. Huijarissa on lisäpisteet mutta ei tuplaa. Nopeus ei vaikuta. Säännöt: `packages/engine/src/modes/leiri/yhteiset.ts`.
 
 **Illan muistot:** lopputuloksissa jaetaan enintään neljä kunniamainintaa siitä, mitä pelissä oikeasti tapahtui (esimerkiksi Uskottavin satuilija tai Purkumestari). Ne eivät vaikuta pisteisiin. Laskenta: `packages/engine/src/muistot.ts`.
-**Animaatiot:** paljastukset kestävät noin sekunnin, ja oikea vastaus näkyy aina omassa vihreäreunaisessa kortissaan. Animaatiot saa pois aulasta, television ohjauspalkista tai vetäjän puhelimesta kesken pelinkin.
+**Animaatiot:** paljastukset kestävät noin sekunnin ja oikea vastaus näkyy aina omassa vihreäreunaisessa kortissaan. Animaatiot saa pois aulasta, television ohjauspalkista tai vetäjän puhelimesta kesken pelinkin.
 
-**Esittelyt:** jokaisella pelillä on animaatio, joka kertoo idean, kuka näkee mitä, mitä tehdään, mitä vältetään ja mistä saa pisteitä. Se avataan pyynnöstä aulasta tai pelin alkuruudusta, ja vetäjä voi selata sitä puhelimestaan. Kohtaukset: `apps/web/src/esittely/kohtaukset.tsx`.
+**Esittelyt:** jokaisella pelillä on animaatio, joka kertoo idean, kuka näkee mitä, mitä tehdään, mitä vältetään ja mistä saa pisteitä. Se avataan pyynnöstä aulasta tai pelin alkuruudusta ja vetäjä voi selata sitä puhelimestaan. Kohtaukset: `apps/web/src/esittely/kohtaukset.tsx`.
 **Vakoojan paikat:** vetäjä valitsee, mitkä paikat ovat mukana (paikalliset saa pois yhdellä napilla). Joka kierrokselle arvotaan niistä 20.
 **Oma paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/oma.ts`.
 
@@ -26,8 +26,8 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
 **Ääneen lukeminen:** koneääni lukee pelien säännöt ja esittelyt sekä kysymykset. Niillä on omat, toisistaan riippumattomat kytkimensä asetuksissa (ratas) aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.
-**Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; aloitusnappi, pelaajat ja asetukset ovat aina näkyvässä alapalkissa. Isoa näyttöä voi ohjata myös suoraan. Oman nimen voi vaihtaa milloin vain puhelimen yläreunasta, ja vetäjä voi korjata muidenkin nimet.
-**Pelin valinta:** valitaan luokka, peli ja kierrosmäärä. Pelit, joihin pelaajat eivät riitä, ovat himmeinä ja kertovat, montako tarvitaan. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. **Kokoelma** on monta peliä peräkkäin, ja niillä on yhteinen juoni: esimerkiksi Aarrejahdissa kartta kertoo suunnan, harakka vie varusteet, johtolangat tutkitaan suurennuslasilla ja lopuksi paetaan kummitusmökistä. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
+**Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; aloitusnappi, pelaajat ja asetukset ovat aina näkyvässä alapalkissa. Isoa näyttöä voi ohjata myös suoraan. Oman nimen voi vaihtaa milloin vain puhelimen yläreunasta ja vetäjä voi korjata muidenkin nimet.
+**Pelin valinta:** valitaan luokka, peli ja kierrosmäärä. Pelit, joihin pelaajat eivät riitä, ovat himmeinä ja kertovat, montako tarvitaan. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. **Kokoelma** on monta peliä peräkkäin ja niillä on yhteinen juoni: esimerkiksi Aarrejahdissa kartta kertoo suunnan, harakka vie varusteet, johtolangat tutkitaan suurennuslasilla ja lopuksi paetaan kummitusmökistä. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
 
@@ -50,14 +50,14 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 
 ## Pelaaminen
 
-- Peli ehdottaa tiimejä (`apps/web/src/lib/joukkueet.ts`): lapset omaansa, jos niin on valittu, ja muut suunnilleen yhtä suuriin. Käsin tehty siirto lukitsee jaon, ja myöhässä tulleet sijoitetaan sopivaan tiimiin.
+- Peli ehdottaa tiimejä (`apps/web/src/lib/joukkueet.ts`): lapset omaansa, jos niin on valittu ja muut suunnilleen yhtä suuriin. Käsin tehty siirto lukitsee jaon ja myöhässä tulleet sijoitetaan sopivaan tiimiin.
 - Vastausvaihe päättyy, kun kaikki ovat vastanneet. Muuten peli etenee isännän **Jatka**-napista, välilyönnistä tai oikeasta nuolesta.
 - Iso näyttö lukee tekstit ääneen, jos selaimessa on suomenkielinen ääni (Windowsissa varmin on Edge). Lasten laitteissa on lisäksi **Kuuntele**-nappi.
-- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts`, `leiri-lisaa.ts` ja `uudet.ts` (sanapelit, Pötypuhe ja Salaisen säännön säännöt) sekä `packages/content/src/paikat.ts` (Vakoojan paikat). Yksi rivi on yksi tehtävä. Host muistaa selaimessaan, mitä on jo näytetty, ja tarjoaa uudet tehtävät ensin.
+- Sisältö on tiedostoissa `packages/content/src/packs/leiri.ts`, `leiri-lisaa.ts` ja `uudet.ts` (sanapelit, Pötypuhe ja Salaisen säännön säännöt) sekä `packages/content/src/paikat.ts` (Vakoojan paikat). Yksi rivi on yksi tehtävä. Host muistaa selaimessaan, mitä on jo näytetty ja tarjoaa uudet tehtävät ensin.
 - Samalla laitteella voi pelata kaksi: nimi "Anni+Eetu" näkyy Kuka meistä? -pelissä kahtena henkilönä.
 - Joulutehtävät (`teema: 'joulu'`) ovat mukana vain, kun jouluteema valitaan aulassa.
 - Repo on julkinen: perheen nimiä tai tarinoita ei kirjoiteta siihen.
-- Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx`, ja pelien omat näyttämöt ovat tiedostossa `nayttamot.tsx`.
+- Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx` ja pelien omat näyttämöt ovat tiedostossa `nayttamot.tsx`.
 - Suurennuslasin valokuvat ovat kansiossa `apps/web/src/assets/lahikuvat` (neliö, enintään 900 px, webp) ja niiden vaihtoehdot tiedostossa `packages/content/src/packs/lahikuvat.ts`. Vain CC0- tai public domain -kuvia; lähde kirjataan tiedostoon [LAHTEET.md](apps/web/src/assets/lahikuvat/LAHTEET.md). Testi tarkistaa, että kuva, rivi ja lähde löytyvät.
 - Vakoojan paikkojen ja vakoojan oman kortin kuvat laitetaan kansioon `apps/web/src/assets/paikat`. Alkuperäiset pienennetään komennolla `python apps/web/scripts/paikat.py`. Tiedostonimet ja ohje: [LUEMINUT.md](apps/web/src/assets/paikat/LUEMINUT.md). Puuttuvan kuvan tilalla näkyy siluetti.
 - Koodikuvat-pelin kuvat tuodaan kansiosta `pelit/koodikuvat/` komennolla `python apps/web/scripts/koodikuvat.py`. Peli tulee valikkoon itsestään, kun kuvia on 20. Ohje: [LUEMINUT.md](apps/web/src/assets/koodikuvat/LUEMINUT.md).
@@ -84,7 +84,7 @@ tools/bots/          bottipelaajat
 firebase/            database.rules.json + sääntötestit
 ```
 
-Hostin selain on pelin ainoa tuomari: se ajaa moottoria, ja Firebase Realtime Database vain välittää tilan. Oikeat vastaukset ovat vain `hostOnly`-puussa, jota pelaajat eivät voi lukea. Uusi peli lisätään yhtenä moduulina `packages/engine/src/modes/leiri/` ja rekisteröidään `MODES`-tauluun.
+Hostin selain on pelin ainoa tuomari: se ajaa moottoria ja Firebase Realtime Database vain välittää tilan. Oikeat vastaukset ovat vain `hostOnly`-puussa, jota pelaajat eivät voi lukea. Uusi peli lisätään yhtenä moduulina `packages/engine/src/modes/leiri/` ja rekisteröidään `MODES`-tauluun.
 
 ## Julkaisu Firebaseen
 

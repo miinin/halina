@@ -2,7 +2,7 @@ import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { setMuted, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 
-/** Aulan yläreunassa: äänet puuttuvat, ja miten ne saa päälle. */
+/** Aulan yläreunassa: äänet puuttuvat ja miten ne saa päälle. */
 export function AaniIlmoitus() {
   const mykistetty = useMykistetty();
   const estetty = useAanetEstetty();

@@ -46,7 +46,7 @@ export function LeirinNimi({ leiri, tallenna }: { leiri: Team; tallenna: (nimi: 
 export function OmaLeiri({ leiri, uid, players, nimea, joukkueet, vaihda }: { leiri: Team; uid: string; players: Record<string, PlayerRow>; nimea: (nimi: string) => void; joukkueet?: Joukkueet | null; vaihda?: (id: string) => void }) {
   const [auki, setAuki] = useState(false);
   const koko = (id: string) => Object.values(players).filter((p) => p.team === id).length;
-  // tiimit, joissa on pelaajia, ja yksi uusi
+  // tiimit, joissa on pelaajia ja yksi uusi
   const tyhja = VARIT.find((v) => !koko(v.id));
   const muut = VARIT.filter((v) => v.id !== leiri.id && (koko(v.id) || v === tyhja));
   const kaverit = Object.entries(players).filter(([u, p]) => p.team === leiri.id && u !== uid).map(([, p]) => p.name);

@@ -234,7 +234,7 @@ function Vaihe(c: LeiriCtx) {
         return (
           <>
             <Kehote>Montako askelta otatte?</Kehote>
-            <p className="text-center text-white/80">Neuvotelkaa hiljaa: tiimin enemmistö päättää{valitsija ? `, ja tasatilanteessa ratkaisee ${players[valitsija]?.name}` : ''}. Jos toinen tiimi valitsee saman määrän, kummitus kuulee teidät, ettekä liiku.</p>
+            <p className="text-center text-white/80">Neuvotelkaa hiljaa: tiimin enemmistö päättää{valitsija ? ` ja tasatilanteessa ratkaisee ${players[valitsija]?.name}` : ''}. Jos toinen tiimi valitsee saman määrän, kummitus kuulee teidät, ettekä liiku.</p>
             <div className="grid gap-3">
               {[1, 2, 3].map((n, i) => (
                 <Nappi key={n} paa disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)}>
@@ -252,7 +252,7 @@ function Vaihe(c: LeiriCtx) {
       const n = (v.liikkui as Record<string, number>)[me.team ?? ''];
       return n
         ? <Iso><Merkki n="run" />{n === 1 ? 'Etenitte askeleen!' : `Etenitte ${n} askelta!`}</Iso>
-        : <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Toinen tiimi valitsi saman.<div className="text-lg font-normal">Kummitus kuuli teidät, ja jäätte paikallenne.</div></Iso>;
+        : <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Toinen tiimi valitsi saman.<div className="text-lg font-normal">Kummitus kuuli teidät ja jäätte paikallenne.</div></Iso>;
     }
     case 'l-koe':
       return c.minun ? <KoePlayer c={c} lapsi={lapsi} /> : <Iso><Merkki n="old-lantern" />Olette turvassa. Katsokaa, miten muiden käy!</Iso>;

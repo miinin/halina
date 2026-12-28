@@ -227,7 +227,7 @@ export function PariPuhelin({ c }: { c: LeiriCtx }) {
       <p className="line-clamp-2 text-center text-sm text-white/85">{aiemmat.length ? <>Aiemmat vihjeet: <b>{aiemmat.map((x) => `${x.s} ${x.n}`).join(', ')}</b></> : 'Sopikaa yhdessä. Eniten ääniä saanut kortti avataan.'}</p>
       {poyta(undefined, (i) => c.send(String(i)))}
       {v.rutistus
-        ? <p className="text-center font-bold">Vihjeitä ei enää tule, ja yksikin virhe päättää pelin.</p>
+        ? <p className="text-center font-bold">Vihjeitä ei enää tule ja yksikin virhe päättää pelin.</p>
         : <Nappi disabled={!c.canAnswer || !v.osumia} valittu={c.sent === 'ohi'} onClick={() => c.send('ohi')}>{v.osumia ? 'Lopeta vuoro' : 'Arvatkaa ainakin yksi'}</Nappi>}
     </>
   );

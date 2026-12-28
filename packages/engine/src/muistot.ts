@@ -1,7 +1,7 @@
 import type { GameStats, Player, RoundContext, Uid } from './types.ts';
 
 /**
- * Illan muistot: pieniä kunniamainintoja lopputuloksiin. Pelit kirjaavat onnistumisia `teko`-funktiolla, ja lopussa
+ * Illan muistot: pieniä kunniamainintoja lopputuloksiin. Pelit kirjaavat onnistumisia `teko`-funktiolla ja lopussa
  * jokaisesta teosta palkitaan se, joka onnistui useimmin. Kaikki muistot ovat myönteisiä: huonoimmasta ei kerrota.
  */
 
@@ -48,7 +48,7 @@ export function teko(ctx: Pick<RoundContext, 'stats'>, id: MuistoId, uid: Uid, n
   if (n > (s[uid]?.n ?? 0)) s[uid] = { n, teksti };
 }
 
-/** Lopputuloksissa näytettävät muistot: enintään `max`, ja sama pelaaja saa toisen vasta, kun muille ei riitä. */
+/** Lopputuloksissa näytettävät muistot: enintään `max` ja sama pelaaja saa toisen vasta, kun muille ei riitä. */
 export function muistot(stats: GameStats, players: Record<Uid, Player>, max = 4): Muisto[] {
   const kaikki = (Object.keys(MUISTOT) as MuistoId[]).flatMap((id): Muisto[] => {
     const rivit = Object.entries(stats.teot?.[id] ?? {}).filter(([u]) => players[u]);

@@ -57,13 +57,13 @@ const OTSIKOT: Record<Sivu['laji'], { nimi: string; merkki: string }> = {
   johdot: { nimi: 'Johtoja', merkki: 'plug' }, kuvat: { nimi: 'Neljä kuvaa', merkki: 'strawberry' }, taulukko: { nimi: 'Valo ja eläin', merkki: 'duck' }, koodi: { nimi: 'Kolme valoa', merkki: 'traffic-lights-red' },
 };
 
-/** Neuvojan ohjeet: ensin kysytään, millainen laite on, ja vain sen ohje aukeaa. Kellon käydessä ei tarvitse vierittää. */
+/** Neuvojan ohjeet: ensin kysytään, millainen laite on ja vain sen ohje aukeaa. Kellon käydessä ei tarvitse vierittää. */
 function Ohjeet({ sivut, kuka }: { sivut: Sivu[]; kuka: string }) {
   const [auki, setAuki] = useState(0);
   const [avattu, setAvattu] = useState(sivut.length < 2);
   return (
     <>
-      <Kehote>{avattu ? `Kysy, mitä ${kuka} näkee, ja neuvo!` : `Kysy: mitä ${kuka} näkee laitteessa?`}</Kehote>
+      <Kehote>{avattu ? `Kysy, mitä ${kuka} näkee. Neuvo sitten!` : `Kysy: mitä ${kuka} näkee laitteessa?`}</Kehote>
       {sivut.length > 1 && (
         <div role="tablist" aria-label="Ohjeet" className="grid grid-cols-2 gap-2">
           {sivut.map((s, i) => (
@@ -132,7 +132,7 @@ const Kerro = ({ children, otsikko = 'Kerro tämä muille' }: { children: ReactN
 
 function Yhteinen({ c, pala, lapsi }: { c: LeiriCtx; pala: Pala; lapsi: boolean }) {
   const lahetetty = c.sent !== undefined && c.sent !== null;
-  // painallus lähtee heti sormen osuessa, ja vain kerran: aika ratkaisee
+  // painallus lähtee heti sormen osuessa ja vain kerran: aika ratkaisee
   const painoi = useRef(false);
   const paina = () => {
     if (painoi.current) return;
@@ -219,7 +219,7 @@ function PommiNakyma({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   if (v.kind === 'l-pommi-valmis')
     return (
       <>
-        <Iso><Kuva n="pommi" ikoni="time-bomb" className="h-40 w-auto" ikoniin="h-20 w-20" />Kohta puretaan pommi!<span className="text-lg font-normal text-white/85">Älä näytä puhelintasi. Kerro ääneen, mitä näet, ja kuuntele muita.</span></Iso>
+        <Iso><Kuva n="pommi" ikoni="time-bomb" className="h-40 w-auto" ikoniin="h-20 w-20" />Kohta puretaan pommi!<span className="text-lg font-normal text-white/85">Älä näytä puhelintasi. Kerro ääneen, mitä näet. Kuuntele myös muita.</span></Iso>
         <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Valmis</Nappi>
       </>
     );

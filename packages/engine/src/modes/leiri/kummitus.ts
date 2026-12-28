@@ -8,9 +8,9 @@ import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, laitteet, mukana, osuus, pi
 
 /**
  * Pako kummitusmökistä. Tiimi vastaa oikein, kun yli puolet sen laitteista tietää. Oikein vastanneet tiimit valitsevat salaa 1–3 askelta: saman määrän valinneet kuulee kummitus,
- * ja ne jäävät paikalleen. Väärästä kummitus nappaa kiinni, ja tiimi joutuu kokeeseen (kokeet.ts): epäonnistunut palaa
- * askeleen. Ulko-ovi aukeaa vasta kysymysten jälkeen, ja silloin alkaa loppujuoksu: joka kierroksella päätetään
- * kolmesta vaihtoehdosta, sopivatko ne aiheeseen, ja jokainen oikea on askel. Kärki näkee vaihtoehdoista vain kaksi,
+ * ja ne jäävät paikalleen. Väärästä kummitus nappaa kiinni ja tiimi joutuu kokeeseen (kokeet.ts): epäonnistunut palaa
+ * askeleen. Ulko-ovi aukeaa vasta kysymysten jälkeen ja silloin alkaa loppujuoksu: joka kierroksella päätetään
+ * kolmesta vaihtoehdosta, sopivatko ne aiheeseen ja jokainen oikea on askel. Kärki näkee vaihtoehdoista vain kaksi,
  * joten perässä tulevat voivat saada sen kiinni. Ensimmäisenä ulos päässyt voittaa.
  */
 export const maali = (kysymyksia: number) => Math.max(7, Math.round(kysymyksia * 0.8) + 4);

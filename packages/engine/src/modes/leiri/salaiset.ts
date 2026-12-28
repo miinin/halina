@@ -135,7 +135,7 @@ export const vakooja: GameMode<VakoojaState> = {
 // ---------- Susijahti ----------
 
 /**
- * Isossa porukassa on lisää rooleja: kaksoset tuntevat toisensa, narri yrittää päästä äänestyksellä saunan taakse, ja naapuri
+ * Isossa porukassa on lisää rooleja: kaksoset tuntevat toisensa, narri yrittää päästä äänestyksellä saunan taakse ja naapuri
  * näkee, liikkuiko hänen vahtimansa pelaaja yöllä.
  */
 export type Rooli = 'susi' | 'tietaja' | 'tonttu' | 'kaksonen' | 'narri' | 'naapuri' | 'mokkilainen';
@@ -184,20 +184,20 @@ export function ihmissusiRoolit(n: number): Rooli[] {
   return [...roolit, ...Array<Rooli>(n - roolit.length).fill('mokkilainen')];
 }
 
-/** Kertojan repliikit: lyhyitä, ja joka yönä vähän erilaiset. */
+/** Kertojan repliikit: lyhyitä ja joka yönä vähän erilaiset. */
 export const KERTOJA = {
-  ekaYo: ['Aurinko laskee järven taakse, ja mökki hiljenee. Katsokaa nyt puhelimianne, eikä sanaakaan.', 'Tulee yö. Joku mökissä ei olekaan se, joksi häntä luullaan. Katsokaa puhelimianne aivan hiljaa.'],
+  ekaYo: ['Aurinko laskee järven taakse ja mökki hiljenee. Katsokaa nyt puhelimianne, eikä sanaakaan.', 'Tulee yö. Joku mökissä ei olekaan se, joksi häntä luullaan. Katsokaa puhelimianne aivan hiljaa.'],
   yo: ['Yö laskeutuu taas. Lattia narisee jossakin. Katsokaa puhelimianne aivan hiljaa.', 'Valot sammuvat. Pihalta kuuluu askelia. Nyt kaikki hiljaa.', 'Kuu nousee metsän ylle. Silmät puhelimeen, eikä sanaakaan.'],
-  uhri: ['Aamu valkenee, ja yksi sänky on tyhjä.', 'Kahvi tuoksuu, mutta joku puuttuu pöydästä.', 'Ovi on raollaan, ja pihalla on suuria tassunjälkiä.'],
+  uhri: ['Aamu valkenee ja yksi sänky on tyhjä.', 'Kahvi tuoksuu, mutta joku puuttuu pöydästä.', 'Ovi on raollaan ja pihalla on suuria tassunjälkiä.'],
   pelastui: ['Aamu valkenee. Ovessa on raapimisjälkiä, mutta saunatonttu oli vahdissa.', 'Joku yritti yöllä sisään, mutta saunatonttu piti oven kiinni.'],
   rauha: ['Aamu valkenee. Kaikki ovat tallella, mutta joukossa on ihmissusi.', 'Yö oli epäilyttävän hiljainen. Ihmissusi istuu silti aamupalalla kanssanne.'],
   paiva: ['Kuka on ihmissusi? Keskustelkaa ja äänestäkää.', 'Joku teistä valehtelee. Kuka? Keskustelkaa ja äänestäkää.'],
-  tasan: ['Mökki ei päässyt yksimielisyyteen. Kukaan ei joudu saunan taakse.', 'Äänet menivät ristiin, ja ihmissusi hymyilee. Kukaan ei joudu saunan taakse.'],
+  tasan: ['Mökki ei päässyt yksimielisyyteen. Kukaan ei joudu saunan taakse.', 'Äänet menivät ristiin ja ihmissusi hymyilee. Kukaan ei joudu saunan taakse.'],
   pakeni: 'Katsokaa ruudulta, kuka löytyi saunan takaa.',
   tuomio: 'Mökki on päättänyt.',
   lahtee: 'Katsokaa ruudulta, kuka viedään saunan taakse.',
-  mokki: 'Ulvonta on vaiennut. Kaikki ihmissudet löytyivät, ja mökki on turvassa!',
-  sudet: 'Kuu nousee, ja ulvonta kaikuu järven yli. Ihmissudet voittivat!',
+  mokki: 'Ulvonta on vaiennut. Kaikki ihmissudet löytyivät ja mökki on turvassa!',
+  sudet: 'Kuu nousee ja ulvonta kaikuu järven yli. Ihmissudet voittivat!',
   osui: 'Ja hän oli ihmissusi!',
   narri: 'Ja hän oli narri, joka halusi juuri tätä!',
   ohi: ['Mutta hän ei ollut ihmissusi.', 'Hän oli syytön. Ihmissusi on yhä joukossanne.'],
@@ -218,7 +218,7 @@ function roolikortit(s: SusiState, nakyNyt = false): PhaseSpec['secrets'] {
       u,
       {
         rooli: s.roolit[u],
-        // sudet tuntevat toisensa, ja niin tuntevat kaksosetkin
+        // sudet tuntevat toisensa ja niin tuntevat kaksosetkin
         ...(s.roolit[u] === 'susi' || s.roolit[u] === 'kaksonen' ? { kaverit: s.jono.filter((x) => x !== u && s.roolit[x] === s.roolit[u]) } : {}),
         ...(nakyNyt && s.roolit[u] === 'naapuri' && s.vahti && s.elossa.includes(u) ? { vahti: s.vahti } : {}),
         ...(nakyNyt && s.roolit[u] === 'tietaja' && s.naky && s.elossa.includes(u) ? { naky: s.naky } : {}),

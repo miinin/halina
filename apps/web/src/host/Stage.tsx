@@ -63,7 +63,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   // näissä kello on ruudun pääasia, joten samaa aikaa ei näytetä palkkina toiseen kertaan
   const isoKello = view.kind === 'l-pommi-purku' || view.kind === 'l-kolme-selita';
   const loppuu = view.kind === 'l-pommi-purku' && !!s && !s.paused && remaining < 30_000;
-  // koko ruudun kuvat: kaikki tieto yhteen palkkiin, ja kuvat pysyvät paikallaan vaiheesta toiseen
+  // koko ruudun kuvat: kaikki tieto yhteen palkkiin ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
   const maisema: MaisemaId = mode && onLeiripeli(mode) && g.stage !== 'podium' && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
   return (

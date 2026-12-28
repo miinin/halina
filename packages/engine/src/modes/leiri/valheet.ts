@@ -5,7 +5,7 @@ import { laskeAanet, siisti, tunnus } from './luovat.ts';
 import { botinOmaAani, bottiavain, hylkaa, kaikkiLaitteet, muotoile, omaAani, omatKohdat, osallistujat, pisteet, sama, samaSana, TAYSI, vaihe, type OmaVaihtoehto } from './yhteiset.ts';
 
 /**
- * Pötypuhetta: jokainen keksii uskottavan valheen, ja oikea vastaus pitää löytää joukosta.
+ * Pötypuhetta: jokainen keksii uskottavan valheen ja oikea vastaus pitää löytää joukosta.
  * Jokainen laite saa omat pisteensä oikean löytämisestä ja siitä, että muut uskovat oman valheen.
  */
 

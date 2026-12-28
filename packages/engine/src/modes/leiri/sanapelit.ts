@@ -347,7 +347,7 @@ interface AaltoState {
   stage: 'start' | 'sana' | 'reveal';
   yritys: number;
   parit: AaltoPari[];
-  /** laite, joka jäi tällä kierroksella ilman paria, ja aiemmat tauot laitteittain */
+  /** laite, joka jäi tällä kierroksella ilman paria ja aiemmat tauot laitteittain */
   tauolla: Uid | null;
   tauot: Record<Uid, number>;
 }

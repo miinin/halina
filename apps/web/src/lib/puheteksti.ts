@@ -129,7 +129,7 @@ const LUKU = String.raw`\d{1,3}(?:[  ]\d{3})+(?!\d)|\d+`;
 export function puheeksi(teksti: string): string {
   let s = teksti.replace(/\p{Extended_Pictographic}(?<!\d)|\uFE0F|\u00AD/gu, '').replace(/[”“"«»]/g, '');
   for (const [mista, mihin] of AANTAMINEN) s = s.replace(mista, mihin);
-  // täydennettävä kohta kuuluu piippauksena, ja kerroin 1:____ luetaan suhteena
+  // täydennettävä kohta kuuluu piippauksena ja kerroin 1:____ luetaan suhteena
   s = s.replace(/(\d):(?=_{2,}|\d)/g, '$1 vastaan ').replace(/_{2,}/g, 'piip');
   // laskut
   s = s.replace(/(?<=\d) ?\+ ?(?=\d)/g, ' plus ').replace(/(^|[\s(])[−-](?=\d)/g, '$1miinus ').replace(/\+/g, ' ja ');

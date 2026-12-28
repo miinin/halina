@@ -5,7 +5,7 @@ import { siisti } from './luovat.ts';
 import { bottiavain, hylkaa, hyvaksy, lahipisteet, lapsena, muotoile, osallistujat, pisteet, PUOLIKAS, vaihe, valinta } from './yhteiset.ts';
 
 /**
- * Meidän porukan visa. Ensin jokainen vastaa puhelimestaan muutamaan kysymykseen itsestään, ja vastauksista tehdään visa:
+ * Meidän porukan visa. Ensin jokainen vastaa puhelimestaan muutamaan kysymykseen itsestään ja vastauksista tehdään visa:
  * mitä hän vastasi, kuka vastasi näin ja kuinka moni on tehnyt saman. Jokainen on kohteena yhtä monta kertaa ja saa
  * itsekin pisteitä, kun muut tuntevat hänet.
  */
@@ -37,7 +37,7 @@ interface PorukkaState {
 /** Montako kertaa jokainen on kohteena: visan pituus ei saa jättää ketään ilman. */
 export const kierroksia = (maara: number, pelaajia: number): number => Math.min(3, Math.max(1, Math.round((maara - YHTEISIA) / Math.max(1, pelaajia))));
 
-/** Jokaiselle eri kysymykset. Lapsi saa vain valmiita vaihtoehtoja, ja aikuisilla vuorottelevat valinta ja oma teksti. */
+/** Jokaiselle eri kysymykset. Lapsi saa vain valmiita vaihtoehtoja ja aikuisilla vuorottelevat valinta ja oma teksti. */
 function jaaKysymykset(s: PorukkaState, ctx: RoundContext, uids: Uid[]): Record<Uid, PorukkaItem[]> {
   const ota = (laji: PorukkaItem['laji'], lapsi: boolean): PorukkaItem | undefined => {
     // lapselle sopivat säästetään lapsille niin kauan kuin muita riittää
@@ -56,7 +56,7 @@ function jaaKysymykset(s: PorukkaState, ctx: RoundContext, uids: Uid[]): Record<
   }));
 }
 
-/** Vastauksista visa. Jokaisen kierroksen kohteet ovat eri järjestyksessä, ja yhteiset kysymykset tulevat väleihin. */
+/** Vastauksista visa. Jokaisen kierroksen kohteet ovat eri järjestyksessä ja yhteiset kysymykset tulevat väleihin. */
 export function teeVisa(kyselyt: Record<Uid, PorukkaItem[]>, vastaukset: Record<Uid, unknown[]>, maara: number, rng: Rng, lapsiaMukana = false): Visakohta[] {
   const uids = Object.keys(vastaukset).filter((u) => kyselyt[u]);
   const teema = (x: PorukkaItem) => (x.teema ? { teema: x.teema } : {});

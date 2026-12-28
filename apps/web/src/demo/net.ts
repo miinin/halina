@@ -6,7 +6,7 @@
  *   (viestit voivat kadota, myöhään liittyvä saa tilan seuraavalla kierroksella).
  * - Pelaajat eivät lähetä viestejä vaan pitävät omaa `presence`-tilaansa ajan tasalla:
  *   {cid, name, avatar, inp: {s: vaihe, v: vastaus}}. Presence toimii myös pelkillä
- *   katseluoikeuksilla, ja alusta jakaa sen uusille ja uudelleen yhdistäville.
+ *   katseluoikeuksilla ja alusta jakaa sen uusille ja uudelleen yhdistäville.
  */
 import type { PlayerRow, StateRow } from '../lib/shared.ts';
 

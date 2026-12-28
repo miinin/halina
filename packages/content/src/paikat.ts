@@ -3,7 +3,7 @@ import type { PaikkaItem } from '@halina/engine';
 /**
  * Vakoojan paikat omassa tiedostossaan, jotta vetäjän puhelin saa luettelon lataamatta koko pelin sisältöä.
  * Tunnus | varakuva | nimi | * jos paikka on paikallinen (Etelä-Karjalasta): ne saa valinnassa pois yhdellä napilla.
- * Vetäjä valitsee, mitkä paikat ovat mukana, ja niistä arvotaan joka kierrokselle 20. Kuva haetaan tunnuksella kansiosta
+ * Vetäjä valitsee, mitkä paikat ovat mukana ja niistä arvotaan joka kierrokselle 20. Kuva haetaan tunnuksella kansiosta
  * apps/web/src/assets/paikat (esim. kummakivi.webp); jos kuvaa ei ole, näytetään varakuva.
  */
 export const PAIKAT_RIVIT = `

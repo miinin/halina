@@ -10,7 +10,7 @@ const koot = (jako: Record<string, string>) => {
 };
 
 describe('leirien jako', () => {
-  it('lapset ja aikuiset omiin leireihinsä, ja leirejä on aina vähintään kaksi', () => {
+  it('lapset ja aikuiset omiin leireihinsä ja leirejä on aina vähintään kaksi', () => {
     for (let l = 0; l <= 8; l++)
       for (let a = 0; a <= 10; a++) {
         const p = vaki(l, a);

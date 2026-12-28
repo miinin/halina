@@ -51,7 +51,7 @@ function arpa(uid: string, siemen: number): number {
  * Valmis jako: lapset omaan leiriinsä ja aikuiset niin moneen leiriin, että leirit ovat suunnilleen samankokoisia
  * eikä aikuisia jää turhaan yksin.
  * Jos lapsia tai aikuisia ei ole lainkaan, kaikki jaetaan tasan.
- * Määrän voi toivoa itse (0 = peli päättää), ja lapset voi jakaa omaan tiimiinsä sijasta tasan kaikkiin.
+ * Määrän voi toivoa itse (0 = peli päättää) ja lapset voi jakaa omaan tiimiinsä sijasta tasan kaikkiin.
  */
 export function jaaLeirit(pelaajat: Record<string, Leirilainen>, siemen: number, { maara = 0, lapsetOmaan = true }: { maara?: number; lapsetOmaan?: boolean } = {}): Record<string, string> {
   const uids = Object.keys(pelaajat).sort((a, b) => arpa(a, siemen) - arpa(b, siemen) || (a < b ? -1 : 1));
@@ -61,7 +61,7 @@ export function jaaLeirit(pelaajat: Record<string, Leirilainen>, siemen: number,
   const ryhmat: { uids: string[]; leireja: number }[] = [];
   const toive = maara ? Math.max(2, Math.min(VARIT.length, uids.length, maara)) : 0;
   if (!lapsetOmaan) {
-    // lapset ensin vuorotellen joka tiimiin, ja aikuiset jatkavat siitä, mihin lapset jäivät
+    // lapset ensin vuorotellen joka tiimiin ja aikuiset jatkavat siitä, mihin lapset jäivät
     ryhmat.push({ uids: [...lapset, ...muut], leireja: toive || (uids.length === 3 || uids.length >= 6 ? 3 : 2) });
   } else if (lapset.length && muut.length && toive) {
     const omia = Math.max(1, Math.min(lapset.length, toive - 1, Math.max(toive - muut.length, Math.round((toive * lapset.length) / uids.length))));
