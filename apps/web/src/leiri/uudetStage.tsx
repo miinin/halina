@@ -258,7 +258,7 @@ function Kyla({ c }: { c: C }) {
           <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-55' : ''}`} style={{ background: '#fff1dc' }}>
             {roolit ? <Kuva n={roolit[u]} ikoni={ROOLIT[roolit[u]].kuva} className="h-20 w-24 @3xl:h-32 @3xl:w-36" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" /> : <Kuva n={poissa ? 'sauna' : 'mokki'} ikoni={poissa ? 'heat-haze' : 'wood-cabin'} className="h-14 w-auto @3xl:h-20" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" />}
             <span className="text-lg leading-tight font-extrabold @3xl:text-2xl">{g.players[u]?.name}</span>
-            {roolit ? <span className={`font-bold @3xl:text-xl ${roolit[u] === 'susi' ? 'rounded-full bg-bad px-3 text-white' : ''}`}>{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold @3xl:text-lg">{[poissa && 'saunassa', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
+            {roolit ? <span className={`font-bold @3xl:text-xl ${roolit[u] === 'susi' ? 'rounded-full bg-bad px-3 text-white' : ''}`}>{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold @3xl:text-lg">{[poissa && 'saunan takana', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
           </div>
         );
       })}
@@ -269,7 +269,7 @@ function Kyla({ c }: { c: C }) {
 /** Montako mitäkin salaista roolia: kerrotaan alussa, jotta uudet roolit eivät tule yllätyksenä. */
 const roolilista = (mukana: Rooli[]) => mukana.filter((r) => r !== 'susi' && r !== 'mokkilainen').map((r) => ({ tietaja: 'tietäjä', tonttu: 'saunatonttu', kaksonen: 'kaksi kaksosta', narri: 'mökin narri', naapuri: 'utelias naapuri' })[r as 'narri']);
 
-/** Saunaan lähteneen rooli isona kuvana. */
+/** Saunan taakse viedyn rooli isona kuvana. */
 const Paljastui = ({ rooli }: { rooli?: Rooli }) => rooli ? <Kuva key={rooli} n={rooli} ikoni={ROOLIT[rooli].kuva} className="h-32 w-auto drop-shadow-2xl @3xl:h-52" ikoniin="h-20 w-20 @3xl:h-28 @3xl:w-28" /> : null;
 
 function Susi({ c }: { c: C }) {
@@ -287,17 +287,17 @@ function Susi({ c }: { c: C }) {
       return (
         <>
           <Paljastui rooli={v.uhri ? v.rooli : v.pelastui ? 'tonttu' : undefined} />
-          <Otsikko>{v.uhri ? <><span className="text-accent">{nimi(v.uhri)}</span> pakeni yöllä saunaan!</> : v.pelastui ? 'Saunatonttu pelasti jonkun!' : 'Kaikki ovat tallella'}</Otsikko>
+          <Otsikko>{v.uhri ? <><span className="text-accent">{nimi(v.uhri)}</span> löytyi aamulla saunan takaa!</> : v.pelastui ? 'Saunatonttu pelasti jonkun!' : 'Kaikki ovat tallella'}</Otsikko>
           <Ohje>{v.uhri ? roolina(v.rooli) : v.pelastui ? 'Ihmissusi yritti sisään, mutta ovi pysyi kiinni.' : 'Mutta joukossa on ihmissusi. Katsokaa yön viesti puhelimesta.'}</Ohje>
           <Kyla c={c} />
         </>
       );
     case 'l-susi-paiva':
-      return (<><Otsikko>Kuka on ihmissusi?</Otsikko><Ohje>Jutelkaa ensin ja äänestäkää sitten. Eniten ääniä saanut lähtee saunaan. Saunasta saa veikata, mutta ei puhua.</Ohje><Kyla c={c} /></>);
+      return (<><Otsikko>Kuka on ihmissusi?</Otsikko><Ohje>Jutelkaa ensin ja äänestäkää sitten. Eniten ääniä saanut viedään saunan taakse. Sieltä saa veikata, mutta ei puhua.</Ohje><Kyla c={c} /></>);
     case 'l-susi-tuomio':
-      return (<><Paljastui rooli={v.tuomittu ? v.rooli : undefined} /><Otsikko>{v.tuomittu ? <><span className="text-accent">{nimi(v.tuomittu)}</span> lähtee saunaan</> : 'Kukaan ei lähde saunaan'}</Otsikko><Ohje>{v.tuomittu ? <>{roolina(v.rooli)}{v.rooli === 'narri' && ' Juuri sitä narri halusi, ja peli jatkuu!'}</> : 'Äänet menivät tasan tai kukaan ei saanut ääniä.'}</Ohje><Kyla c={c} /></>);
+      return (<><Paljastui rooli={v.tuomittu ? v.rooli : undefined} /><Otsikko>{v.tuomittu ? <><span className="text-accent">{nimi(v.tuomittu)}</span> viedään saunan taakse</> : 'Kukaan ei joudu saunan taakse'}</Otsikko><Ohje>{v.tuomittu ? <>{roolina(v.rooli)}{v.rooli === 'narri' && ' Juuri sitä narri halusi, ja peli jatkuu!'}</> : 'Äänet menivät tasan tai kukaan ei saanut ääniä.'}</Ohje><Kyla c={c} /></>);
     default:
-      return (<><Otsikko>{v.voitto === 'mokki' ? 'Mökki voitti!' : 'Ihmissudet voittivat!'}</Otsikko>{v.narriVoitti && <Pilleri>Myös mökin narri voitti: hän pääsi saunaan muiden äänillä.</Pilleri>}<Kyla c={c} /></>);
+      return (<><Otsikko>{v.voitto === 'mokki' ? 'Mökki voitti!' : 'Ihmissudet voittivat!'}</Otsikko>{v.narriVoitti && <Pilleri>Myös mökin narri voitti: muut äänestivät hänet saunan taakse.</Pilleri>}<Kyla c={c} /></>);
   }
 }
 

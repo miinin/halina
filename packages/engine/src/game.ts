@@ -77,7 +77,7 @@ export const pelaajiaVahintaan = (m: ModeId, tapa: Tapa = 'tiimi'): number => (m
 export const vainLeirittomia = (plan: readonly PlanItem[]): boolean => plan.length > 0 && plan.every((x) => onLeiriton(x.mode));
 
 /** Yksin pelattaessa jokainen pelaaja on oma tiiminsä: samat pelit toimivat sellaisinaan. Tiimin tunnus on pelaajan tunnus. */
-const YKSIN_VARIT = ['#ffb931', '#58cbe0', '#ff7f95', '#8bd36b', '#c59bff', '#ff9b57', '#6fb1ff', '#e6d36a', '#5fd6b0', '#f2a0d8', '#b9c98a', '#d8a27c'];
+const YKSIN_VARIT = ['#ffb931', '#58cbe0', '#ff7f95', '#8bd36b', '#ff9b57', '#e8dcc0', '#6fb1ff', '#e6d36a', '#5fd6b0', '#f2a0d8', '#b9c98a', '#d8a27c'];
 const omaTiimi = (p: Player, i: number): Team => ({ id: p.uid, name: p.name, color: YKSIN_VARIT[i % YKSIN_VARIT.length], level: p.lapsi ? 'kids' : 'adults' });
 
 /** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */

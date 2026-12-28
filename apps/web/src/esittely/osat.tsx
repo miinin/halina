@@ -16,7 +16,7 @@ export const VAKI: Record<HahmoId, { nimi: string; vari: string; iho: string; tu
   onni: { nimi: 'Onni', vari: '#58cbe0', iho: '#f6d3b0', tukka: '#d9a441', lapsi: true },
   mikko: { nimi: 'Mikko', vari: '#8bd36b', iho: '#e8b48c', tukka: '#2f2118' },
   ritva: { nimi: 'Ritva', vari: '#ff7f95', iho: '#f3cdb0', tukka: '#e4e6ea' },
-  susanna: { nimi: 'Susanna', vari: '#c59bff', iho: '#d9a27a', tukka: '#8c3b22' },
+  susanna: { nimi: 'Susanna', vari: '#ff9b57', iho: '#d9a27a', tukka: '#8c3b22' },
 };
 
 const TUKKA: Record<HahmoId, ReactNode> = {
@@ -77,7 +77,7 @@ export function Hahmo({ h, ilme = 'hymy', kasi = false, vari, className = '' }: 
       <g fill={v.tukka}>{TUKKA[h]}</g>
       <g fill="#20150f"><circle cx="48" cy="54" r="4.2" /><circle cx="72" cy="54" r="4.2" /></g>
       {(ilme === 'huoli' || ilme === 'juoni') && <path d={ilme === 'huoli' ? 'M42 45l11-3M78 45l-11-3' : 'M41 42l12 4M79 42l-12 4'} stroke="#20150f" strokeWidth="3.5" strokeLinecap="round" />}
-      {h === 'ritva' && <g fill="none" stroke="#5b4a5f" strokeWidth="3"><circle cx="48" cy="54" r="10" /><circle cx="72" cy="54" r="10" /><path d="M58 54h4" /></g>}
+      {h === 'ritva' && <g fill="none" stroke="#4d4a48" strokeWidth="3"><circle cx="48" cy="54" r="10" /><circle cx="72" cy="54" r="10" /><path d="M58 54h4" /></g>}
       <g stroke="#20150f" strokeLinecap="round">{SUU[ilme]}</g>
     </svg>
   );

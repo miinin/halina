@@ -121,22 +121,22 @@ h2 {
   background: linear-gradient(180deg, #fffaf0, var(--color-paperi));
   color: var(--color-muste);
   border-radius: 1.25rem;
-  box-shadow: 0 12px 28px rgb(10 4 24 / 0.42), inset 0 1px 0 #fff;
+  box-shadow: 0 12px 28px rgb(4 14 24 / 0.42), inset 0 1px 0 #fff;
 }
 .lasi {
-  background: rgb(18 10 36 / 0.62);
+  background: rgb(9 24 38 / 0.66);
   border-radius: 1.25rem;
 }
 .varjo {
-  text-shadow: 0 2px 14px rgb(12 5 28 / 0.55), 0 1px 2px rgb(12 5 28 / 0.5);
+  text-shadow: 0 2px 14px rgb(4 14 24 / 0.55), 0 1px 2px rgb(4 14 24 / 0.5);
 }
 .nappi {
-  box-shadow: 0 5px 0 rgb(12 5 28 / 0.35);
+  box-shadow: 0 5px 0 rgb(4 14 24 / 0.35);
   transition: transform 0.08s, box-shadow 0.08s;
 }
 .nappi:not(:disabled):active {
   transform: translateY(4px);
-  box-shadow: 0 1px 0 rgb(12 5 28 / 0.35);
+  box-shadow: 0 1px 0 rgb(4 14 24 / 0.35);
 }
 
 .tuike { animation: tuike 3.6s ease-in-out infinite; }

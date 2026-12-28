@@ -313,7 +313,7 @@ describe('Susijahti', () => {
     expect(vahtii(tietaja)).toEqual({ uid: tietaja, liikkui: true });
     expect(vahtii(a)).toEqual({ uid: a, liikkui: false });
   });
-  it('narri voittaa vain päästessään saunaan äänestyksellä', () => {
+  it('narri voittaa vain, jos hänet äänestetään saunan taakse', () => {
     let g = laitaYo(alku(3, [3, 3, 2]));
     const [narri] = kuka(g, 'narri');
     g = laita(advance(g), (u) => (u === narri ? 'ohi' : narri));

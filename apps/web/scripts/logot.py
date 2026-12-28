@@ -5,7 +5,7 @@ Läpinäkyvät reunat rajataan pois. Aja uudelleen aina, kun kansioon tulee uusi
 """
 import difflib, re, unicodedata
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 J = Path(__file__).resolve().parents[3]
 siisti = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode())
@@ -32,6 +32,11 @@ for f in sorted((J / 'pelit').glob('*.*'), key=lambda f: f.stat().st_mtime):  # 
     print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 print('siluetti vielä:', ', '.join(v for k, v in pelit.items() if not (ulos / f'{k}.webp').exists() and f"  {k}: [[" in fi))
 
+# Kokoelmien logot: pelit/kokoelmat/<tunnus>.png (aarre, sauna, ...) -> logot/kokoelma-<tunnus>.webp. Ilman kuvaa peli näyttää koosteen pelien logoista.
+for f in sorted((J / 'pelit/kokoelmat').glob('*.*')):
+    i = Image.open(f).convert('RGBA'); b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox(); i = i.crop(b).convert('RGBa'); i.thumbnail((430, 430), Image.LANCZOS)
+    i.convert('RGBA').save(ulos / f'kokoelma-{f.stem}.webp', quality=78, method=6); print(f.name, '-> kokoelma', i.size)
+
 def pinkki_pois(i):
     """Tasainen pinkki tausta (#FF00FF) läpinäkyväksi; reunojen pinkki sävy pois."""
     import numpy as np
@@ -56,6 +61,20 @@ def kehys_pois(i):
     y = max(reuna(a[:, int(w * k)]) for k in kohdat) + vara; al = h - max(reuna(a[:, int(w * k)][::-1]) for k in kohdat) - vara
     return i.crop((v, y, o, al))
 
+def ilman_luumua(i):
+    """Luumunvärinen seinä lämpimän vihertävän ruskeaksi: käyttäjä ei pidä violetista. Valot ja varjot säilyvät."""
+    import numpy as np
+    a = np.asarray(i.convert('RGB')).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    w = (np.clip((b - .86 * g) / (.1 * g + 1), 0, 1) * np.clip((r - g) / (.12 * g + 1), 0, 1))[..., None]
+    # lampun hehku on vaaleampi ja punaisempi kuin muu seinä: seinän alue lampun ympärillä, varjostin ja jalka pois lukien
+    k = Image.new('L', i.size); d = ImageDraw.Draw(k); u = i.width / 960
+    d.polygon([(x * u, y * u) for x, y in ((112, 60), (400, 60), (400, 420), (268, 420), (268, 372), (338, 354), (300, 345), (222, 352), (196, 362), (128, 278), (112, 284))], fill=255)
+    k = k.filter(ImageFilter.GaussianBlur(3 * u)); d = ImageDraw.Draw(k)
+    d.polygon([(x * u, y * u) for x, y in ((172, 181), (217, 181), (234, 243), (154, 243))], fill=0); d.rectangle([189 * u, 240 * u, 200 * u, 362 * u], fill=0); d.rectangle([209 * u, 240 * u, 212 * u, 270 * u], fill=0); d.rectangle([244 * u, 330 * u, 288 * u, 358 * u], fill=0)
+    hehku = np.asarray(k)[..., None] / 255 * np.clip((r - g) / (.08 * g + 1), 0, 1)[..., None]
+    w = np.maximum(w, hehku)
+    valo = (.35 * r + .5 * g + .15 * b)[..., None]
+    return Image.fromarray(np.clip(a * (1 - w) + valo * np.array([1.0, .98, .74]) * w, 0, 255).round().astype('uint8'))
 def pienenna(i, w=1920, h=1080):
     """Täyttää 16:9-ruudun ja rajaa ylimenevän pois."""
     k = max(w / i.width, h / i.height); i = i.resize((round(i.width * k), round(i.height * k)), Image.LANCZOS)
@@ -76,6 +95,7 @@ for f in sorted((J / 'pelit/taustat').glob('*.*')):
     if f.stem not in (*pelit, 'aula'):
         print('TUNTEMATON', f.name); continue
     i = pienenna(kehys_pois(Image.open(f).convert('RGB')))
+    if f.stem == 'porukka': i = ilman_luumua(i)
     for nimi, k in [(f.stem, i)] + ([('ihmissusi-paiva', aamu(i))] if f.stem == 'ihmissusi' else []):
         kohde = J / f'apps/web/src/leiri/taustat/{nimi}.webp'; kohde.parent.mkdir(exist_ok=True)
         k.save(kohde, quality=74, method=6); print(f.name, '->', kohde.name, k.size, kohde.stat().st_size // 1024, 'kt')

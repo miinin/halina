@@ -7,7 +7,7 @@ export const ROOLIT: Record<Rooli, { nimi: string; kuva: string; ohje: string }>
   susi: { nimi: 'Ihmissusi', kuva: 'werewolf', ohje: 'Esitä tavallista mökkiläistä. Voitat, jos muut eivät löydä sinua.' },
   kaksonen: { nimi: 'Kaksonen', kuva: 'shaking-hands', ohje: 'Mökissä on kaksi kaksosta, ja te tunnette toisenne. Voit siis luottaa häneen.' },
   naapuri: { nimi: 'Utelias naapuri', kuva: 'spyglass', ohje: 'Vahdit joka yö yhtä pelaajaa ja saat aamulla tietää, liikkuiko hän yöllä.' },
-  narri: { nimi: 'Mökin narri', kuva: 'clown', ohje: 'Olet yksin omalla puolellasi. Voitat, jos muut äänestävät sinut saunaan!' },
+  narri: { nimi: 'Mökin narri', kuva: 'clown', ohje: 'Olet yksin omalla puolellasi. Voitat, jos muut äänestävät sinut saunan taakse!' },
   tietaja: { nimi: 'Tietäjä', kuva: 'crystal-ball', ohje: 'Saat joka yö tietää yhdestä pelaajasta, onko hän ihmissusi.' },
   tonttu: { nimi: 'Saunatonttu', kuva: 'shield', ohje: 'Suojelet joka yö yhtä pelaajaa ihmissudelta. Voit valita myös itsesi.' },
   mokkilainen: { nimi: 'Mökkiläinen', kuva: 'wood-cabin', ohje: 'Etsi ihmissusi puhumalla ja äänestämällä.' },

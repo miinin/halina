@@ -55,7 +55,7 @@ const Keila = ({ x, leveys = 330, vari = '#fff3c9' }: { x: number; leveys?: numb
 );
 
 const Kirjahylly = ({ x, leveys = 200, runko = '#3b2416' }: { x: number; leveys?: number; runko?: string }) => {
-  const varit = ['#a8472f', '#2f6f73', '#c08a35', '#5d4a7a', '#7d9155', '#8c3a4d', '#305b80'];
+  const varit = ['#a8472f', '#2f6f73', '#c08a35', '#4a6a7a', '#7d9155', '#8c3a4d', '#305b80'];
   return (
     <g transform={`translate(${x} 0)`}>
       <rect y="-10" width={leveys} height="740" fill={runko} />
@@ -251,7 +251,7 @@ export const NAYTTAMOT: Partial<Record<LeiriModeId, Lavaste>> = {
       <>
         <Laudat vari="#5b4038" rako="#432e28" />
         <Molemmin>
-          {([[34, 84, 128, 100, '#d9b77e'], [186, 58, 88, 112, '#c98f7a'], [52, 222, 96, 124, '#8fa9a4'], [174, 208, 116, 90, '#b8a3c0'], [36, 388, 132, 96, '#c9a98a']] as const).map(([x, y, w, h, v], i) => (
+          {([[34, 84, 128, 100, '#d9b77e'], [186, 58, 88, 112, '#c98f7a'], [52, 222, 96, 124, '#8fa9a4'], [174, 208, 116, 90, '#a9b4a0'], [36, 388, 132, 96, '#c9a98a']] as const).map(([x, y, w, h, v], i) => (
             <g key={i} transform={`rotate(${[-3, 2, 1, -2, 2][i]} ${x + w / 2} ${y})`}>
               <rect x={x} y={y} width={w} height={h} rx="4" fill="#2c1d18" /><rect x={x + 9} y={y + 9} width={w - 18} height={h - 18} fill={v} opacity=".75" />
               <g fill="#3a2822" opacity=".7">{toista(1 + (i % 3), (k) => { const cx = x + w / 2 + (k - (i % 3) / 2) * 30; return <g key={k}><circle cx={cx} cy={y + h * 0.48} r="11" /><path d={`M${cx - 18} ${y + h - 9}a18 22 0 0 1 36 0z`} /></g>; })}</g>

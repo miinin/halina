@@ -246,7 +246,7 @@ function Roolikortti({ c, tiivis = false }: { c: LeiriCtx; tiivis?: boolean }) {
 }
 
 const YOTEHTAVA: Record<Rooli, string> = {
-  susi: 'Kenet ajat saunaan?',
+  susi: 'Kenet viet saunan taakse?',
   tietaja: 'Kenestä haluat tietää?',
   tonttu: 'Ketä suojelet tänä yönä?',
   naapuri: 'Ketä vahdit tänä yönä?',
@@ -266,7 +266,7 @@ function Susi({ c }: { c: LeiriCtx }) {
     case 'l-susi-roolit':
       return (<><Kehote>Oma rooli</Kehote><Roolikortti c={c} /><Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Katsoin, valmis</Nappi></>);
     case 'l-susi-yo':
-      if (!c.minun) return <Iso><Merkki n="heat-haze" oma="sauna" />Olet saunassa<Pieni>Muut valitsevat hiljaa.</Pieni></Iso>;
+      if (!c.minun) return <Iso><Merkki n="heat-haze" oma="sauna" />Olet saunan takana<Pieni>Muut valitsevat hiljaa.</Pieni></Iso>;
       return (
         <>
           <Kehote>{YOTEHTAVA[rooli]}</Kehote>
@@ -277,7 +277,7 @@ function Susi({ c }: { c: LeiriCtx }) {
     case 'l-susi-paiva':
       return (
         <>
-          <Kehote>{saunassa ? 'Olet saunassa: veikkaa, kuka on ihmissusi' : 'Kuka lähtee saunaan?'}</Kehote>
+          <Kehote>{saunassa ? 'Olet saunan takana: veikkaa, kuka on ihmissusi' : 'Kuka viedään saunan taakse?'}</Kehote>
           <Vihje>{saunassa ? 'Veikkaus ei ratkaise äänestystä, mutta osuma tuo sinulle pisteitä. Älä puhu muille!' : 'Jutelkaa ensin. Äänen voi vaihtaa, kunnes kaikki ovat äänestäneet.'}</Vihje>
           <Pelaajat c={c} uids={elossa} lisa={<Nappi disabled={!c.canAnswer} valittu={c.sent === 'ohi'} onClick={() => c.send('ohi')}>En tiedä</Nappi>} />
           <Roolikortti c={c} tiivis />
@@ -299,7 +299,7 @@ function Susi({ c }: { c: LeiriCtx }) {
       );
     }
     case 'l-susi-tuomio':
-      return <Iso><Merkki n={v.tuomittu ? 'heat-haze' : 'wood-cabin'} oma={v.tuomittu ? 'sauna' : 'mokki'} />{v.tuomittu === uid ? 'Sinä lähdet saunaan' : v.tuomittu ? `${c.players[v.tuomittu]?.name} lähtee saunaan` : 'Kukaan ei lähde saunaan'}</Iso>;
+      return <Iso><Merkki n={v.tuomittu ? 'heat-haze' : 'wood-cabin'} oma={v.tuomittu ? 'sauna' : 'mokki'} />{v.tuomittu === uid ? 'Sinut viedään saunan taakse!' : v.tuomittu ? `${c.players[v.tuomittu]?.name} viedään saunan taakse` : 'Kukaan ei joudu saunan taakse'}</Iso>;
     default:
       return <Iso><Merkki n="tv" />Katsokaa televisiota</Iso>;
   }

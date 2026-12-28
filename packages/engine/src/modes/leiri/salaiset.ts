@@ -135,7 +135,7 @@ export const vakooja: GameMode<VakoojaState> = {
 // ---------- Susijahti ----------
 
 /**
- * Isossa porukassa on lisää rooleja: kaksoset tuntevat toisensa, narri yrittää päästä saunaan äänestyksellä, ja naapuri
+ * Isossa porukassa on lisää rooleja: kaksoset tuntevat toisensa, narri yrittää päästä äänestyksellä saunan taakse, ja naapuri
  * näkee, liikkuiko hänen vahtimansa pelaaja yöllä.
  */
 export type Rooli = 'susi' | 'tietaja' | 'tonttu' | 'kaksonen' | 'narri' | 'naapuri' | 'mokkilainen';
@@ -165,7 +165,7 @@ interface SusiState {
   naky: { uid: Uid; susi: boolean } | null;
   /** naapurin viimeisin havainto */
   vahti: { uid: Uid; liikkui: boolean } | null;
-  /** narri pääsi saunaan mökin äänillä */
+  /** narri vietiin saunan taakse mökin äänillä */
   narriVoitti: boolean;
   aanet: Record<Uid, Uid[]>;
   tuomittu: Uid | null;
@@ -192,10 +192,10 @@ export const KERTOJA = {
   pelastui: ['Aamu valkenee. Ovessa on raapimisjälkiä, mutta saunatonttu oli vahdissa.', 'Joku yritti yöllä sisään, mutta saunatonttu piti oven kiinni.'],
   rauha: ['Aamu valkenee. Kaikki ovat tallella, mutta joukossa on ihmissusi.', 'Yö oli epäilyttävän hiljainen. Ihmissusi istuu silti aamupalalla kanssanne.'],
   paiva: ['Kuka on ihmissusi? Keskustelkaa ja äänestäkää.', 'Joku teistä valehtelee. Kuka? Keskustelkaa ja äänestäkää.'],
-  tasan: ['Mökki ei päässyt yksimielisyyteen. Kukaan ei lähde saunaan.', 'Äänet menivät ristiin, ja ihmissusi hymyilee. Kukaan ei lähde saunaan.'],
-  pakeni: 'Katsokaa ruudulta, kuka pakeni yöllä saunaan.',
+  tasan: ['Mökki ei päässyt yksimielisyyteen. Kukaan ei joudu saunan taakse.', 'Äänet menivät ristiin, ja ihmissusi hymyilee. Kukaan ei joudu saunan taakse.'],
+  pakeni: 'Katsokaa ruudulta, kuka löytyi saunan takaa.',
   tuomio: 'Mökki on päättänyt.',
-  lahtee: 'Katsokaa ruudulta, kuka lähtee saunaan.',
+  lahtee: 'Katsokaa ruudulta, kuka viedään saunan taakse.',
   mokki: 'Ulvonta on vaiennut. Kaikki ihmissudet löytyivät, ja mökki on turvassa!',
   sudet: 'Kuu nousee, ja ulvonta kaikuu järven yli. Ihmissudet voittivat!',
   osui: 'Ja hän oli ihmissusi!',
@@ -258,7 +258,7 @@ export const ihmissusi: GameMode<SusiState> = {
       s.stage = 'paiva';
       s.aanet = {};
       s.tuomittu = null;
-      // saunaan lähteneetkin veikkaavat: ääni ei vaikuta tulokseen, mutta osuma tuo pisteitä
+      // saunan taakse viedytkin veikkaavat: ääni ei vaikuta tulokseen, mutta osuma tuo pisteitä
       return vaihe('paiva', { kind: 'l-susi-paiva', ...base(), say: ctx.rng.pick(KERTOJA.paiva) }, { input: 'vote', audience: s.jono, secrets: roolikortit(s) });
     }
     if (s.stage === 'paiva') {
@@ -347,7 +347,7 @@ export const ihmissusi: GameMode<SusiState> = {
         deltas: Object.fromEntries(s.jono.map((u) => {
           const susi = s.roolit[u] === 'susi';
           const [osumat, n] = s.vainu[u] ?? [0, 1];
-          // narri pelaa omaan piikkiinsä: hän voittaa vain päästessään saunaan äänestyksellä
+          // narri pelaa omaan piikkiinsä: hän voittaa vain, jos hänet äänestetään saunan taakse
           if (s.roolit[u] === 'narri') return [u, s.narriVoitti ? VOITTO : 0];
           return [u, (susi === (s.voitto === 'sudet') ? VOITTO + (susi ? TAYSI : 0) : 0) + pisteet(osumat / n, VAINU)];
         })),

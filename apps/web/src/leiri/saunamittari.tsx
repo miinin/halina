@@ -98,7 +98,7 @@ export function Saunamittari({
       className={`relative flex min-h-0 flex-col items-center overflow-hidden rounded-[1.75rem] ${leve ? 'gap-1 px-4 py-3' : 'gap-1 p-2.5'} ${className}`}
       style={{
         background: 'repeating-linear-gradient(91deg, rgb(61 35 16 / .16) 0 2px, transparent 2px 23px, rgb(61 35 16 / .09) 23px 24px, transparent 24px 61px), linear-gradient(180deg, #d9a066, #a86a37)',
-        boxShadow: 'inset 0 3px 0 rgb(255 236 205 / .5), inset 0 -8px 16px rgb(61 35 16 / .35), 0 14px 30px rgb(10 4 24 / .45)',
+        boxShadow: 'inset 0 3px 0 rgb(255 236 205 / .5), inset 0 -8px 16px rgb(61 35 16 / .35), 0 14px 30px rgb(4 14 24 / .45)',
       }}
     >
       {['top-3 left-3', 'top-3 right-3', 'bottom-3 left-3', 'bottom-3 right-3'].map((x) => <span key={x} aria-hidden className={`absolute ${x} h-3 w-3 rounded-full bg-[#5a3417] shadow-[inset_0_1px_2px_#000,0_1px_0_rgb(255_236_205/.5)]`} />)}

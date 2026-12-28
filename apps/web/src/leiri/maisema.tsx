@@ -36,7 +36,7 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   mittari: { taivas: ['#15242f', '#a3432f', '#ffb469'], valo: '#ffe6b8', x: 320, y: 420, tumma: '#1c0c0e', piirre: 'jarvi', merkki: 'thermometer-hot' },
   vakooja: { taivas: ['#0c2430', '#2f6072', '#c9b98a'], valo: '#fbf0cf', x: 980, y: 190, tumma: '#081820', vuoret: true, piirre: 'tulikarpaset', merkki: 'spy' },
   potypuhe: { taivas: ['#59242a', '#d9803f', '#ffe08a'], valo: '#fff7d0', x: 350, y: 390, tumma: '#2a1012', piirre: 'linnut', merkki: 'lips' },
-  porukka: { taivas: ['#2a2233', '#8a4f4a', '#f0bf8a'], valo: '#ffeccb', x: 640, y: 395, tumma: '#1a1118', piirre: 'linnut', merkki: 'photo-camera' },
+  porukka: { taivas: ['#33261f', '#8a4f4a', '#f0bf8a'], valo: '#ffeccb', x: 640, y: 395, tumma: '#1a1310', piirre: 'linnut', merkki: 'photo-camera' },
   puhelin: { taivas: ['#123a4a', '#3c93a0', '#ffd0a0'], valo: '#fff1dc', x: 930, y: 400, tumma: '#0b232d', vuoret: true, piirre: 'linnut', merkki: 'paint-brush' },
   peitesanat: { taivas: ['#10283a', '#b4533f', '#f6bd84'], valo: '#ffedc9', x: 640, y: 395, tumma: '#0d1a25', vuoret: true, piirre: 'linnut', merkki: 'domino-mask' },
   samavihje: { taivas: ['#0f3a35', '#4d9a78', '#ffe4a0'], valo: '#fffbe0', x: 960, y: 400, tumma: '#0a2320', piirre: 'linnut', merkki: 'talk' },

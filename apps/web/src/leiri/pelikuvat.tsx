@@ -11,10 +11,11 @@ import { korttitausta } from './taustat.ts';
  */
 const LOGOT = Object.fromEntries(Object.entries(import.meta.glob<string>('./logot/*.{webp,png,svg,jpg}', { eager: true, query: '?url', import: 'default' })).map(([k, url]) => [k.replace(/^.*\/|\.\w+$/g, ''), url]));
 
+/** Ei violettia (sävyt 260–345): käyttäjä ei pidä siitä. */
 const SAVY: Record<LeiriModeId, number> = {
-  mittari: 38, eniten: 82, sutkaus: 18, huijari: 300, peitesanat: 252, lahin: 4, kummitus: 282, harakka: 222, tasovisa: 172,
-  suurennus: 145, kartta: 112, vakooja: 62, ihmissusi: 262, potypuhe: 350, puhelin: 200, aalto: 235, saanto: 325, samavihje: 158,
-  pommi: 28, kolme: 98, porukka: 48,
+  mittari: 38, eniten: 82, sutkaus: 24, huijari: 195, peitesanat: 250, lahin: 135, kummitus: 225, harakka: 170, tasovisa: 62,
+  suurennus: 145, kartta: 112, vakooja: 72, ihmissusi: 242, potypuhe: 30, puhelin: 200, aalto: 232, saanto: 160, samavihje: 122,
+  pommi: 36, kolme: 98, porukka: 50,
 };
 
 /** Siluetti murretulla pohjalla; täyttää kehyksensä. */
@@ -34,6 +35,32 @@ export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
 
 /** Pelin logo kortin laidassa: yksivärinen pohja pelin omalla sävyllä, jotta tarra erottuu selvästi. Täyttää kehyksensä. */
 export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: `oklch(0.43 0.065 ${SAVY[m]})` }}><PeliKuva m={m} /></span>;
+
+/** Koosteen paikat prosentteina: [vasen, ylä, koko, kallistus] */
+const KOOSTE: Record<number, [number, number, number, number][]> = {
+  1: [[8, 8, 84, 0]],
+  2: [[2, 6, 58, -5], [40, 38, 58, 5]],
+  3: [[23, 0, 54, 0], [0, 45, 54, -6], [46, 45, 54, 6]],
+  4: [[0, 0, 53, -6], [47, 0, 53, 6], [0, 47, 53, 6], [47, 47, 53, -6]],
+  5: [[0, 0, 46, -6], [54, 0, 46, 6], [0, 54, 46, 6], [54, 54, 46, -6], [25, 25, 50, 0]],
+};
+/** Kokoelman kuva: oma logo (logot/kokoelma-<tunnus>.webp) tai kooste kokoelman pelien logoista. Täyttää kehyksensä. */
+export const KokoelmaKuva = ({ id, pelit }: { id?: string; pelit: readonly LeiriModeId[] }) => {
+  const oma = id && LOGOT[`kokoelma-${id}`];
+  const m = [...new Set(pelit)].slice(0, 5);
+  return (
+    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={{ background: `oklch(0.38 0.045 ${SAVY[m[0]] ?? 225})` }}>
+      {oma ? <img src={oma} alt="" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" /> : (
+        <span className="relative block aspect-square w-full max-w-36">
+          {m.map((x, i) => {
+            const [left, top, koko, kulma] = KOOSTE[m.length][i];
+            return <span key={x} className="absolute" style={{ left: `${left}%`, top: `${top}%`, width: `${koko}%`, height: `${koko}%`, rotate: `${kulma}deg` }}><PeliTunnus m={x} className="h-full w-full" /></span>;
+          })}
+        </span>
+      )}
+    </span>
+  );
+};
 
 /** Pelikortin tekstiosan tausta: pelin oma kohtaus tummennettuna. Ei liiku. Vanhempi tarvitsee luokat `relative isolate overflow-hidden`. */
 export const PeliTausta = ({ m, himmea = false }: { m: LeiriModeId; himmea?: boolean }) => {
