@@ -10,11 +10,12 @@ import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
 import { puheavain } from '../src/lib/puhepalat.ts';
+import { puheeksi } from '../src/lib/puheteksti.ts';
 
 const L = BUILTIN_PACKS[0].leiri!;
-const rivit = new Map<string, { teksti: string; ryhma: string; kertoja?: boolean }>();
+const rivit = new Map<string, { teksti: string; puhe: string; ryhma: string; kertoja?: boolean }>();
 const lisaa = (ryhma: string, teksti: string, kertoja = false) => {
-  if (teksti) rivit.set(puheavain(teksti), { teksti, ryhma, ...(kertoja ? { kertoja } : {}) });
+  if (teksti) rivit.set(puheavain(teksti), { teksti, puhe: puheeksi(teksti), ryhma, ...(kertoja ? { kertoja } : {}) });
 };
 
 for (const m of LEIRIPELIT as LeiriModeId[]) {

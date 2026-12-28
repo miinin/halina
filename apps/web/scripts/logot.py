@@ -3,7 +3,7 @@
 Tiedoston nimi on pelin nimi ilman välejä ja ääkkösiä (vakoojamokissa.png) tai suoraan pelin tunnus (vakooja.png).
 Läpinäkyvät reunat rajataan pois. Aja uudelleen aina, kun kansioon tulee uusi kuva: python apps/web/scripts/logot.py
 """
-import re, sys, unicodedata
+import difflib, re, unicodedata
 from pathlib import Path
 from PIL import Image
 
@@ -12,10 +12,11 @@ siisti = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lowe
 fi = (J / 'apps/web/src/i18n/fi.ts').read_text(encoding='utf8')
 pelit = {k: v for k, v in re.findall(r"^    (\w+): \{ name: '([^']+)', rule:", fi, re.M)}
 nimet = {siisti(v): k for k, v in pelit.items()} | {k: k for k in pelit}
-nimet |= {'entieda1': 'samavihje', 'entieda2': 'sutkaus'}  # taulu ja numero 1: yksi vihjesana; hanskat: kaksi vastausta vastakkain
+nimet |= {'entieda1': 'samavihje', 'entieda2': 'sutkaus', 'entieda6': 'eniten'}  # nimettömät: vihjesanat, kaksi vastausta vastakkain, kaikki osoittavat yhtä
 ulos = J / 'apps/web/src/leiri/logot'
 for f in sorted((J / 'pelit').glob('*.*')):
-    m = nimet.get(siisti(f.stem))
+    lahin = difflib.get_close_matches(siisti(f.stem), nimet, 1, 0.85)  # pieni kirjoitusvirhe ei haittaa
+    m = nimet[lahin[0]] if lahin else None
     if not m:
         print('TUNTEMATON', f.name); continue
     kohde = ulos / f'{m}.webp'
