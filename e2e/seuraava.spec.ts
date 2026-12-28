@@ -21,15 +21,15 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   await expect.poll(async () => new Set(Object.values((await tila()).roster).map((r) => r.avatar)).size).toBe(4);
 
   await veera.getByRole('tab', { name: 'Kaikki vastaan kaikki' }).click();
-  await veera.getByRole('button', { name: /^Vakooja mökissä/ }).click();
-  await veera.getByRole('button', { name: 'Aloita: Vakooja mökissä' }).click();
+  await veera.getByRole('button', { name: /^Kaksoisagentti/ }).click();
+  await veera.getByRole('button', { name: 'Aloita: Kaksoisagentti' }).click();
   await expect.poll(async () => (await tila()).stage).not.toBe('lobby');
   await loppuun(host);
 
   // kolme ehdotusta, eikä äsken pelattua
   const ehdotukset = veera.getByRole('region', { name: 'Mitä pelataan seuraavaksi?' });
   await expect(ehdotukset.getByRole('button')).toHaveCount(3);
-  await expect(ehdotukset.getByText('Vakooja mökissä')).toHaveCount(0);
+  await expect(ehdotukset.getByText('Kaksoisagentti')).toHaveCount(0);
   await expect(veera.getByRole('button', { name: 'Sama uudestaan' })).toBeVisible();
   if (kuvat) {
     await host.waitForTimeout(2500);

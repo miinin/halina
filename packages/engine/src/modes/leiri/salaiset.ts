@@ -3,7 +3,7 @@ import type { GameMode, PaikkaItem, PhaseSpec, RoundContext, Uid } from '../../t
 import { laskeAanet } from './luovat.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, osallistujat, pisteet, TAYSI, vaihe } from './yhteiset.ts';
 
-// ---------- Vakooja mökissä ----------
+// ---------- Kaksoisagentti ----------
 
 /** Montako paikkaa kierrokselle arvotaan. Jos vetäjä on valinnut vähemmän, kaikki valitut ovat mukana. */
 export const PAIKKOJA = 20;
@@ -154,7 +154,7 @@ export const vakooja: GameMode<VakoojaState> = {
   }),
 };
 
-// ---------- Mökin ihmissusi ----------
+// ---------- Susijahti ----------
 
 /**
  * Isossa porukassa on lisää rooleja: kaksoset tuntevat toisensa, narri yrittää päästä saunaan äänestyksellä, ja naapuri

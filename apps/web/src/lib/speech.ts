@@ -88,7 +88,7 @@ let estetty: { text: string; at: number; tapa: Puhetapa; laji: Puhelaji } | null
 
 /** Mitä luetaan: säännöillä ja esittelyillä on eri kytkin kuin kysymyksillä. */
 export type Puhelaji = 'ohje' | 'kysymys';
-/** kertoja: hitaampi ja matalampi ääni (Mökin ihmissusi) */
+/** kertoja: hitaampi ja matalampi ääni (Susijahti) */
 export type Puhetapa = 'tavallinen' | 'kertoja';
 
 /** Yksi soitin kaikille äänille: puhelin sallii äänen vain soittimelle, jota on kerran käytetty napista. */

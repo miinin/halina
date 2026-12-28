@@ -136,7 +136,7 @@ const puhu = (ctx: RoundContext, q: Tasokysymys) => {
 const valmistele = (ctx: RoundInit): Tasokysymys[] =>
   ((ctx.questions.items ?? []) as VisaItem[]).slice(0, ctx.count).map((v) => ({ topic: v.topic, kids: lapsenJarjestys(v.kids), adults: sekoita(v.adults, ctx.rng) }));
 
-// ---------- Kolmen tason visa ----------
+// ---------- Sukupolvien visa ----------
 
 interface VisaState {
   q: Tasokysymys[];

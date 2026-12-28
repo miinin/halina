@@ -20,7 +20,7 @@ describe('leiripelit', () => {
       });
       expect(g.stage).toBe('podium');
       expect(g.skipped).toEqual([]);
-      // poikkeukset: Suurennuslasin kuva loittonee ajassa, pommi tikittää ja Kolmessa kierroksessa selitetään aikaa vastaan
+      // poikkeukset: Suurennuslasin kuva loittonee ajassa, pommi tikittää ja Kierroksilla-pelissä selitetään aikaa vastaan
       const ajassa = ['l-suurennus', 'l-pommi-purku', 'l-kolme-selita'];
       for (const x of nahty) if (x.phase?.input && !ajassa.includes(String(x.phase.view.kind))) expect(x.phase.durationMs).toBe(0);
       expect([...Object.values({ ...g.teamScores, ...g.omat }), ...(g.yhteiset ?? []).map((x) => x.max)].some((n) => n > 0)).toBe(true);
@@ -76,8 +76,8 @@ describe('leiripelit', () => {
     // jokaisessa leiripelissä on paketin sisältöä
     for (const mode of LEIRIPELIT) {
       const items = createGame({ seed: 7, plan: [{ mode, count: 2 }], pack, players: pelaajat(), omaPaketti: true }).questions[0].items as { teema?: string }[] | undefined;
-      // paikat ovat kaikille samat: niihin ei ole paketin omaa sisältöä
-      if (items?.length && mode !== 'vakooja') expect(items.some((x) => x.teema === 'omaPaketti'), mode).toBe(true);
+      // paikat ja porukan visan kysymykset ovat kaikille samat: niihin ei ole paketin omaa sisältöä
+      if (items?.length && mode !== 'vakooja' && mode !== 'porukka') expect(items.some((x) => x.teema === 'omaPaketti'), mode).toBe(true);
     }
     // visassa ensimmäiset kysymykset vuorottelevat
     const visa = createGame({ seed: 9, plan: [{ mode: 'tasovisa', count: 6 }], pack, players: pelaajat(), omaPaketti: true }).questions[0].items as { teema?: string }[];

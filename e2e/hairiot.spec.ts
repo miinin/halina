@@ -21,8 +21,8 @@ test('kymmenen puhelinta: nukkuva puhelin pääsee takaisin, eikä peli jää ju
 
   const veera = sivut.get('Veera')!;
   await veera.getByRole('tab', { name: 'Yhteistyö' }).click();
-  await veera.getByRole('button', { name: /^Sama vihje/ }).click();
-  await veera.getByRole('button', { name: 'Aloita: Sama vihje' }).click();
+  await veera.getByRole('button', { name: /^Ykkösvihje/ }).click();
+  await veera.getByRole('button', { name: 'Aloita: Ykkösvihje' }).click();
   const vaihe = () => host.evaluate(() => (window as any).__halinaHost.game?.phase?.view.kind as string | undefined);
   const eteen = (kind: string) => expect.poll(async () => {
     const nyt = await vaihe();

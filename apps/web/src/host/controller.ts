@@ -477,7 +477,7 @@ export class HostController implements HostLike {
     for (const [uid, inp] of Object.entries(this.inputs)) {
       const v = validateInput(g, uid, inp.value);
       const reason = v.ok ? '' : v.reason;
-      // kesken oleva vuoro (Kolme kierrosta) kelpaa mutta ei ole vielä vastaus
+      // kesken oleva vuoro (Kierroksilla) kelpaa mutta ei ole vielä vastaus
       if (onValmis(g, uid, inp.value)) answered[uid] = true;
       if ((this.feedbackSent[uid] ?? '') !== reason) {
         this.feedbackSent[uid] = reason;

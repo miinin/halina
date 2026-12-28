@@ -7,6 +7,7 @@ import { Kuvakortti, Nimi, Ohje, Otsikko, Pilleri, Rasti, Tehtava, Vastaus, type
 import { Ikoni, Laite } from './osat.tsx';
 import { Piirros } from './piirto.tsx';
 import { Pommi } from './pommiStage.tsx';
+import { PorukkaTv } from './porukka.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
 import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
 
@@ -176,7 +177,7 @@ function Epailyt({ c: { v, g } }: { c: C }) {
 export const onTaysi = (v: C['v']) => typeof v.kind === 'string' && v.kind.startsWith('l-vakooja');
 export function VakoojaOtsikko({ c }: { c: C }) {
   const { v, g } = c;
-  if (v.kind !== 'l-vakooja-reveal') return <span className="varjo font-display text-lg font-extrabold @3xl:text-xl">Vakooja mökissä{v.total > 1 ? <span className="ml-3 font-sans text-base font-semibold text-white/75">Kierros {v.index + 1}/{v.total}</span> : null}</span>;
+  if (v.kind !== 'l-vakooja-reveal') return <span className="varjo font-display text-lg font-extrabold @3xl:text-xl">Kaksoisagentti{v.total > 1 ? <span className="ml-3 font-sans text-base font-semibold text-white/75">Kierros {v.index + 1}/{v.total}</span> : null}</span>;
   // samat pisteet saaneet yhteen: rivi pysyy lyhyenä isollakin porukalla
   const saivat = Object.entries((v.saivat ?? {}) as Record<string, number>).filter(([u, n]) => n > 0 && g.players[u]);
   const summat = [...new Set(saivat.map(([, n]) => n))].sort((a, b) => b - a);
@@ -406,7 +407,7 @@ function Aalto({ c }: { c: C }) {
   const monta = parit.length > 4;
   return (
     <>
-      <Otsikko pieni>{reveal ? 'Samalla aallolla' : v.yritys === 1 ? 'Kirjoittakaa mikä tahansa sana' : 'Mikä sana on näiden välissä?'}</Otsikko>
+      <Otsikko pieni>{reveal ? 'Näin ajatukset kulkivat' : v.yritys === 1 ? 'Kirjoittakaa mikä tahansa sana' : 'Mikä sana on näiden välissä?'}</Otsikko>
       <div className={`grid w-full max-w-7xl gap-3 ${parit.length === 1 ? '' : parit.length === 2 || parit.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}>
         {parit.map((r, i) => {
           const viime = r.sanat[r.sanat.length - 1];
@@ -539,6 +540,7 @@ export function UudetNakyma(c: C) {
           </Tehtava>
         </>
       );
+    case 'porukka': return <PorukkaTv c={c} />;
     case 'vakooja': return <Vakooja c={c} />;
     case 'susi': return <Susi c={c} />;
     case 'pommi': return <Pommi c={c} />;

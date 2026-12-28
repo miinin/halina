@@ -4,16 +4,16 @@ Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.ap
 
 Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä, ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelit** ovat neljässä luokassa, ja sama peli voi olla useammassa. Liittymiseen riittää nimi, ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa ja Kolmessa kierroksessa.
+**Pelit** ovat neljässä luokassa, ja sama peli voi olla useammassa. Liittymiseen riittää nimi, ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa ja Kierroksilla-pelissä.
 
-- **Tiimipelit:** Saunamittari, Kuka meistä?, Heitto, Huijari joukossa, Peitesanat, Lähimmäs, Kummitusmökki, Harakka vei!, Kolmen tason visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
-- **Kaikki vastaan kaikki:** Vakooja mökissä, Mökin ihmissusi (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Samalla aallolla ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
-- **Yhteistyöpelit:** Salainen sääntö, Sama vihje, Pommi saunassa ja Kolme kierrosta.
+- **Tiimipelit:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Koodinimet, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
+- **Kaikki vastaan kaikki:** Kaksoisagentti, Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
+- **Yhteistyöpelit:** Salainen sääntö, Ykkösvihje, Pommi saunassa ja Kierroksilla.
 - **Lastenpelit:** pelit, joissa pienetkin pärjäävät.
 
 Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä saa sitä enemmän, mitä lähempänä vastaus on.
 
-**Lisäpisteet:** tehtävän yksin paras saa 50 lisää, ja se, joka on parhaiden joukossa monta kertaa peräkkäin, saa kasvavan putkilisän (+20, +40, enintään +80). Tietopelien, Saunamittarin, Lähimmäksen, Kuka meistä -pelin ja Heiton viimeinen tehtävä on tuplana. Huijarissa on lisäpisteet mutta ei tuplaa. Nopeus ei vaikuta. Säännöt: `packages/engine/src/modes/leiri/yhteiset.ts`.
+**Lisäpisteet:** tehtävän yksin paras saa 50 lisää, ja se, joka on parhaiden joukossa monta kertaa peräkkäin, saa kasvavan putkilisän (+20, +40, enintään +80). Tietopelien, Saunamittarin, Lähimmäksen, Kuka meistä -pelin ja Sanasodan viimeinen tehtävä on tuplana. Huijarissa on lisäpisteet mutta ei tuplaa. Nopeus ei vaikuta. Säännöt: `packages/engine/src/modes/leiri/yhteiset.ts`.
 
 **Illan muistot:** lopputuloksissa jaetaan enintään neljä kunniamainintaa siitä, mitä pelissä oikeasti tapahtui (esimerkiksi Uskottavin satuilija tai Purkumestari). Ne eivät vaikuta pisteisiin. Laskenta: `packages/engine/src/muistot.ts`.
 **Animaatiot:** paljastukset kestävät noin sekunnin, ja oikea vastaus näkyy aina omassa vihreäreunaisessa kortissaan. Animaatiot saa pois aulasta, television ohjauspalkista tai vetäjän puhelimesta kesken pelinkin.

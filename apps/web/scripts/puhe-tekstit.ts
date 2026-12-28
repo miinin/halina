@@ -36,7 +36,13 @@ for (const x of L.kartta) lisaa('kartta', `Missä on ${x.name}?`);
 for (const x of L.lahin) lisaa('lahin', x.prompt);
 for (const x of L.poty) lisaa('poty', x.prompt);
 for (const x of L.huijari) lisaa('huijari', x.task);
-for (const x of ['Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Mihin arkkuun kummitus menee?', 'Missä ikkunassa kummitus ei käy?', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
+for (const x of L.porukka) {
+  // kuinka moni -kysymys kuuluu televisiosta, muut myös lapsen puhelimesta vaihtoehtoineen
+  if (x.laji === 'moni') lisaa('porukka', `Kuinka moni teistä on ${x.muista ?? x.prompt}?`);
+  else lisaa('porukka', x.prompt);
+  if (x.lapsi) lisaa('porukka', x.laji === 'moni' ? `Oletko ${x.prompt}?` : `${x.prompt} ${x.options!.join('. ')}.`);
+}
+for (const x of ['Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Mihin arkkuun kummitus menee?', 'Missä ikkunassa kummitus ei käy?', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
 for (const x of Object.values(KERTOJA).flat()) lisaa('kertoja', x, true);
 const ryhmat: Record<string, [number, number]> = {};
 for (const x of rivit.values()) { const r = (ryhmat[x.ryhma] ??= [0, 0]); r[0]++; r[1] += x.teksti.length; }

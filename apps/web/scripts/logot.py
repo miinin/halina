@@ -1,6 +1,6 @@
 """Pelien logot: pelit/<pelin nimi>.png -> apps/web/src/leiri/logot/<tunnus>.webp
 
-Tiedoston nimi on pelin nimi ilman välejä ja ääkkösiä (vakoojamokissa.png) tai suoraan pelin tunnus (vakooja.png).
+Tiedoston nimi on pelin nimi ilman välejä ja ääkkösiä (kaksoisagentti.png) tai suoraan pelin tunnus (vakooja.png).
 Läpinäkyvät reunat rajataan pois. Aja uudelleen aina, kun kansioon tulee uusi kuva: python apps/web/scripts/logot.py
 """
 import difflib, re, unicodedata
@@ -13,6 +13,8 @@ fi = (J / 'apps/web/src/i18n/fi.ts').read_text(encoding='utf8')
 pelit = {k: v for k, v in re.findall(r"^    (\w+): \{ name: '([^']+)', rule:", fi, re.M)}
 nimet = {siisti(v): k for k, v in pelit.items()} | {k: k for k in pelit}
 nimet |= {'werewolf': 'ihmissusi', 'mindmeld': 'aalto', 'spyfall': 'vakooja', 'codenames': 'peitesanat', 'justone': 'samavihje'}  # esikuvien nimetkin kelpaavat
+# ja pelien vanhat nimet (ennen 28.12.2026)
+nimet |= {'vakoojamokissa': 'vakooja', 'heitto': 'sutkaus', 'kolmentasonvisa': 'tasovisa', 'kolmekierrosta': 'kolme', 'mokinihmissusi': 'ihmissusi', 'samallaaallolla': 'aalto'}
 ulos = J / 'apps/web/src/leiri/logot'
 for f in sorted((J / 'pelit').glob('*.*'), key=lambda f: f.stat().st_mtime):  # samasta pelistä jää voimaan uusin
     lahin = difflib.get_close_matches(siisti(f.stem), nimet, 1, 0.85)  # pieni kirjoitusvirhe ei haittaa

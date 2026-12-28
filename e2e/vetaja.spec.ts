@@ -27,8 +27,8 @@ test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browse
   const susi = veera.locator('[data-kortti=ihmissusi]');
   await expect(susi).toHaveAttribute('data-himmea', 'true');
   await expect(susi).toContainText('Tarvitaan 6 pelaajaa, nyt 3');
-  await veera.getByRole('button', { name: /^Vakooja mökissä/ }).click({ timeout: 10_000 });
-  await expect(veera.getByRole('button', { name: 'Aloita: Vakooja mökissä' })).toBeEnabled();
+  await veera.getByRole('button', { name: /^Kaksoisagentti/ }).click({ timeout: 10_000 });
+  await expect(veera.getByRole('button', { name: 'Aloita: Kaksoisagentti' })).toBeEnabled();
   await ruudulla(veera, /^Aloita/);
   await veera.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await ruudulla(veera, /^Aloita/);
@@ -53,7 +53,7 @@ test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browse
   await expect(host.getByText('Muut näkevät puhelimestaan kuvan')).toBeVisible();
   await veera.getByRole('button', { name: 'Sulje esittely' }).click();
   await expect(host.getByTestId('esittelyruutu')).toHaveCount(0);
-  await expect(pekka.getByText('Vakooja mökissä')).toBeVisible();
+  await expect(pekka.getByText('Kaksoisagentti')).toBeVisible();
 
   // oman nimen vaihto, ja vetäjä korjaa toisen nimen
   await aino.getByRole('button', { name: 'Muuta tietoja: Ano' }).click();

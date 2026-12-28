@@ -5,12 +5,13 @@ import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nappi, Nousu } from './osat.tsx';
 import { Piirros, Piirtoalusta } from './piirto.tsx';
 import { Pommi } from './pommiPlayer.tsx';
+import { PorukkaPuhelin } from './porukka.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KOLME_OSAT, KORTIN_VARIT, ROOLIT, type Rooli } from './uudet.ts';
 
 /** Vaiheet, joissa lähetetty vastaus on välitieto tai lopullinen: "voitte vielä vaihtaa" ei pidä paikkaansa. */
-export const KESKEN = ['l-kolme-selita', 'l-pommi-purku'];
+export const KESKEN = ['l-kolme-selita', 'l-pommi-purku', 'l-porukka-kysely'];
 
 const Pieni = ({ children }: { children: ReactNode }) => <div className="text-lg font-normal text-white/85">{children}</div>;
 const Vihje = ({ children }: { children: ReactNode }) => <p className="text-center text-white/80 matala:text-sm">{children}</p>;
@@ -717,6 +718,7 @@ export function UusiVaihe(c: LeiriCtx) {
   switch (laji) {
     case 'valhe': return <Valhe c={c} lapsi={lapsi} />;
     case 'puhelin': return <Puhelin c={c} lapsi={lapsi} />;
+    case 'porukka': return <PorukkaPuhelin c={c} lapsi={lapsi} />;
     case 'vakooja': return <Vakooja c={c} />;
     case 'susi': return <Susi c={c} />;
     case 'pommi': return <Pommi c={c} lapsi={lapsi} />;

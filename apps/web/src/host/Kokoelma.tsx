@@ -12,7 +12,7 @@ import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat
 import { kategorianTapa, type Valinta } from '../lib/ohjelma.ts';
 import type { Valikko } from '../lib/shared.ts';
 
-/** Kolmessa kierroksessa luku on sanojen määrä: kierroksia on aina kolme. */
+/** Kierroksilla-pelissä luku on sanojen määrä: kierroksia on aina kolme. */
 export const maaranNimi = (m: ModeId) => (m === 'kolme' ? t.host.sanoja : t.host.kierroksia);
 const ARVONTA = [3, 5, 8, 10];
 const VALIKOT: Valikko[] = [...KATEGORIAT, 'kokoelma'];

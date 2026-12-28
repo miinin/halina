@@ -259,6 +259,25 @@ export const NAYTTAMOT: Partial<Record<LeiriModeId, Lavaste>> = {
       </>
     ),
   },
+  // olohuone, jonka seinällä on koko porukan valokuvat
+  porukka: {
+    sisa: true,
+    piirra: () => (
+      <>
+        <Laudat vari="#5b4038" rako="#432e28" />
+        <Molemmin>
+          {([[34, 84, 128, 100, '#d9b77e'], [186, 58, 88, 112, '#c98f7a'], [52, 222, 96, 124, '#8fa9a4'], [174, 208, 116, 90, '#b8a3c0'], [36, 388, 132, 96, '#c9a98a']] as const).map(([x, y, w, h, v], i) => (
+            <g key={i} transform={`rotate(${[-3, 2, 1, -2, 2][i]} ${x + w / 2} ${y})`}>
+              <rect x={x} y={y} width={w} height={h} rx="4" fill="#2c1d18" /><rect x={x + 9} y={y + 9} width={w - 18} height={h - 18} fill={v} opacity=".75" />
+              <g fill="#3a2822" opacity=".7">{toista(1 + (i % 3), (k) => { const cx = x + w / 2 + (k - (i % 3) / 2) * 30; return <g key={k}><circle cx={cx} cy={y + h * 0.48} r="11" /><path d={`M${cx - 18} ${y + h - 9}a18 22 0 0 1 36 0z`} /></g>; })}</g>
+            </g>
+          ))}
+        </Molemmin>
+        <Lattia vari="#3f2a22" rako="#2c1c16" y={622} />
+        <ellipse cx="640" cy="684" rx="470" ry="44" fill="#7a4a44" opacity=".7" />
+      </>
+    ),
+  },
   // puhelinlinja kylien välillä
   puhelin: {
     piirra: () => (

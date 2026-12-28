@@ -12,7 +12,7 @@ import { botinOmaAani, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, muotoile, om
 /** ketjun pisin pituus */
 export const PUHELIN_MAX = 5;
 /** parhaan kohdan täydet pisteet yhdestä ketjusta (ketjuja on yhtä monta kuin laitteita) */
-const KETJU_PISTEET = 60;
+const KETJU_PISTEET = 100;
 
 export interface Linkki {
   laji: 'lause' | 'kuva';

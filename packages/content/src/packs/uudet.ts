@@ -1,6 +1,6 @@
 /**
- * Joulukuun 2026 uusien pelien sisältö riveinä: Vakooja mökissä, Pötypuhetta, Salainen sääntö ja sanapelit
- * (Peitesanat, Sama vihje, Kolme kierrosta). Säännöt ovat samat kuin tiedostossa leiri-lisaa.ts.
+ * Joulukuun 2026 uusien pelien sisältö riveinä: Kaksoisagentti, Pötypuhetta, Salainen sääntö ja sanapelit
+ * (Koodinimet, Ykkösvihje, Kierroksilla). Säännöt ovat samat kuin tiedostossa leiri-lisaa.ts.
  * Rikkinäisen puhelimen aiheet ovat tiedostoissa leiri-lisaa.ts ja oma.ts (PIIRRA_RIVIT).
  */
 

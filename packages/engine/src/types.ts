@@ -21,7 +21,8 @@ export type LeiriModeId =
   | 'pommi'
   | 'aalto'
   | 'kolme'
-  | 'saanto';
+  | 'saanto'
+  | 'porukka';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -139,12 +140,12 @@ export interface HuijariItem extends Teemallinen {
   pic: string;
 }
 
-/** Kuvallinen sana sanapeleihin (Peitesanat, Sama vihje, Kolme kierrosta) */
+/** Kuvallinen sana sanapeleihin (Koodinimet, Ykkösvihje, Kierroksilla) */
 export interface SanaItem extends Teemallinen {
   text: string;
   pic: string;
 }
-/** Vakooja mökissä: paikka. Valokuva haetaan tunnuksella, `pic` on varakuva. */
+/** Kaksoisagentti: paikka. Valokuva haetaan tunnuksella, `pic` on varakuva. */
 export interface PaikkaItem extends Teemallinen {
   /** paikka pelaajien omilta seuduilta: ne saa valinnassa pois kerralla */
   paikallinen?: boolean;
@@ -169,11 +170,24 @@ export interface PotyItem extends Teemallinen {
   talon: string[];
 }
 
+/** Meidän porukan visa: kysymys, johon pelaaja vastaa itsestään */
+export interface PorukkaItem extends Teemallinen {
+  /** valinta = valmiit vaihtoehdot, moni = kyllä vai ei (nimettömänä), teksti = omin sanoin */
+  laji: 'valinta' | 'moni' | 'teksti';
+  prompt: string;
+  options?: string[];
+  /** sama asia muista kerrottuna: "kuinka moni on valehdellut ikänsä" */
+  muista?: string;
+  /** sopii myös lapsen vastattavaksi */
+  lapsi?: true;
+}
+
 export interface LeiriContent {
   sanat: SanaItem[];
   paikat: PaikkaItem[];
   poty: PotyItem[];
   saannot: SaantoItem[];
+  porukka: PorukkaItem[];
   esineet: Kuva[];
   visa: VisaItem[];
   suurennus: SuurennusItem[];

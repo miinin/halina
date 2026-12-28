@@ -3,8 +3,9 @@ import * as A from './aikuiset.ts';
 import * as L from './leiri-lisaa.ts';
 import { LAHIKUVAT } from './lahikuvat.ts';
 import * as M from './oma.ts';
+import * as P from './porukka.ts';
 import * as U from './uudet.ts';
-import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, PaikkaItem, PotyItem, SaantoItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
+import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, PaikkaItem, PorukkaItem, PotyItem, SaantoItem, SanaItem, SuurennusItem, VisaItem } from '@halina/engine';
 
 /**
  * Leiripelien sisältö. Ympärivuotinen; `teema: 'joulu'` on mukana vain, kun jouluteema on päällä.
@@ -136,7 +137,7 @@ const KARTTA: KarttaItem[] = [
 const luku = (id: string, prompt: string, unit: string, answer: number, max: number): LahinItem => ({ id, prompt, unit, answer, max });
 const LAHIN: LahinItem[] = [
   luku('l-stadion', 'Montako metriä korkea on Helsingin olympiastadionin torni?', 'm', 72, 300),
-  { ...luku('l-joulu', 'Montako yötä on juhannusaatosta 2026 jouluaattoon 2026?', 'yötä', 188, 365), teema: 'joulu' },
+  { ...luku('l-joulu', 'Montako yötä on juhannusaatosta jouluaattoon suunnilleen?', 'yötä', 185, 365), teema: 'joulu' },
 ];
 
 // ---------- laaja sisältö riveistä (leiri-lisaa.ts) ----------
@@ -182,6 +183,10 @@ const potyt = (etu: string, r: string) => rivit(etu, r, ([prompt, truth, talon],
 
 const saannot = (etu: string, r: string) => rivit(etu, r, ([laji, pic, text, esim, helppo], id): SaantoItem => ({ id, laji: laji as SaantoItem['laji'], pic, text, esim, ...(helppo === '*' ? { helppo: true } : {}) }));
 
+/** Meidän porukan visa (porukka.ts). Taso L sopii lapsellekin, ja R on mukana vain ilman lapsia. */
+const porukat = (etu: string, r: string, f: (k: string[]) => Pick<PorukkaItem, 'laji' | 'prompt' | 'options' | 'muista'>) =>
+  rivit(etu, r.replace(/\n+/g, '\n'), ([taso, ...k], id): PorukkaItem => ({ id, ...f(k), ...(taso === 'L' ? { lapsi: true as const } : taso === 'R' ? { teema: 'aikuiset' as const } : {}) }));
+
 /** Sanapelien sanat: omat rivit, tavarat ja Suurennuslasin kuvat. Jokainen sana ja kuva on listassa kerran. */
 const sana = ({ e, n }: Kuva): SanaItem => ({ id: tunnus('s', n), text: n, pic: e });
 function eriSanat(lista: SanaItem[]): SanaItem[] {
@@ -210,6 +215,11 @@ export const leiriPerus: LeiriContent = {
   paikat: PAIKAT,
   poty: [...potyt('q', U.POTY_RIVIT), ...aikuisille(potyt('aiq', A.POTY_RIVIT)), ...omaPaketti(potyt('miq', U.POTY_OMA))],
   saannot: [...saannot('o', U.SAANNOT_RIVIT), ...aikuisille(saannot('aio', A.SAANNOT_RIVIT)), ...omaPaketti(saannot('mio', U.SAANNOT_OMA))],
+  porukka: [
+    ...porukat('pv', P.VALINTA_RIVIT, ([prompt, o]) => ({ laji: 'valinta', prompt, options: o.split(';') })),
+    ...porukat('pm', P.MONI_RIVIT, ([prompt, muista]) => ({ laji: 'moni', prompt, ...(muista ? { muista } : {}) })),
+    ...porukat('pt', P.OMIN_SANOIN_RIVIT, ([prompt]) => ({ laji: 'teksti', prompt })),
+  ],
   eniten: [...LISAA.eniten, ...aikuisille(AIKUISET.eniten), ...OMA.eniten],
   mittari: [...LISAA.mittari, ...aikuisille(AIKUISET.mittari), ...OMA.mittari],
   visa: [...VISA, ...LISAA.visa, ...OMA.visa],

@@ -6,7 +6,7 @@ import {
   arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, laitteet, lapsena, mukana, muotoile, osallistujat, samaSana, TAYSI, vaihe,
 } from './yhteiset.ts';
 
-// ---------- Peitesanat ----------
+// ---------- Koodinimet ----------
 
 export type Vari = 'a' | 'b' | 'ei' | 'musta';
 export type PuoliId = 'a' | 'b';
@@ -193,7 +193,7 @@ export const peitesanat: GameMode<PeiteState> = {
   }),
 };
 
-// ---------- Sama vihje ----------
+// ---------- Ykkösvihje ----------
 
 interface SamaVihjeState {
   q: SanaItem[];
@@ -293,7 +293,7 @@ export const samavihje: GameMode<SamaVihjeState> = {
   }),
 };
 
-// ---------- Samalla aallolla ----------
+// ---------- Ajatustenlukija ----------
 
 export const AALTO_YRITYKSIA = 7;
 /** Pisteet sen mukaan, monennellako yrityksellä sanat osuivat yhteen */
@@ -396,7 +396,7 @@ export const aalto: GameMode<AaltoState> = {
   }),
 };
 
-// ---------- Kolme kierrosta ----------
+// ---------- Kierroksilla ----------
 
 export const KOLME_MS = { adults: 60_000, kids: 90_000 };
 /** vuoroja enintään yhdessä osassa, jos sanoja ei arvata */

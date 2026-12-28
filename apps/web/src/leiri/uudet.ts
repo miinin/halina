@@ -22,5 +22,5 @@ export const KOLME_OSAT = [
   { nimi: 'Esitä', kuva: 'drama-masks', saanto: 'Esitä sana ilman ääntä.' },
 ];
 
-/** Peitesanojen kortit, jotka eivät ole kummankaan puolen */
+/** Koodinimien kortit, jotka eivät ole kummankaan puolen */
 export const KORTIN_VARIT: Record<string, string> = { ei: '#d8cbb4', musta: '#0c1216' };

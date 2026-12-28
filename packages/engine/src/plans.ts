@@ -43,10 +43,10 @@ export const kokoelmaOf = (plan: readonly PlanItem[]): PlanTemplate | undefined 
 export const ohjelmanPelaajat = (plan: readonly PlanItem[], tapa: Tapa): number =>
   Math.max(2, ...plan.map((x) => pelaajiaVahintaan(x.mode, ohjelmanTapa(plan, tapa))));
 
-/** Karkea kesto minuutteina kierrosta kohti (Kolmessa kierroksessa sanaa kohti). */
+/** Karkea kesto minuutteina kierrosta kohti (Kierroksilla-pelissä sanaa kohti). */
 const KESTO: Record<ModeId, number> = {
   harakka: 1.5, tasovisa: 1, suurennus: 1, kummitus: 1.8, sutkaus: 2.5, kartta: 1.3, lahin: 1.5, huijari: 2, eniten: 1, mittari: 1.8,
-  vakooja: 7, potypuhe: 3, puhelin: 9, peitesanat: 12, samavihje: 1.5, ihmissusi: 15, pommi: 5, aalto: 3, kolme: 1.3, saanto: 5,
+  vakooja: 7, porukka: 0.6, potypuhe: 3, puhelin: 9, peitesanat: 12, samavihje: 1.5, ihmissusi: 15, pommi: 5, aalto: 3, kolme: 1.3, saanto: 5,
 };
 /** Arvio kestosta viiden minuutin tarkkuudella, ohjeineen. */
 export const kestoArvio = (plan: readonly PlanItem[]): number => Math.max(5, Math.round(plan.reduce((a, x) => a + 1 + KESTO[x.mode] * x.count, 0) / 5) * 5);
@@ -72,6 +72,7 @@ export const DEFAULT_COUNTS: Record<ModeId, number> = {
   aalto: 3,
   kolme: 9,
   saanto: 3,
+  porukka: 12,
 };
 
 /**
@@ -82,13 +83,15 @@ export const PITUUDET: Record<ModeId, [number, number, number]> = {
   harakka: [1, 2, 3], tasovisa: [3, 5, 8], suurennus: [2, 3, 5], kummitus: [4, 5, 8], sutkaus: [1, 2, 4], kartta: [2, 3, 5],
   lahin: [2, 3, 5], huijari: [2, 3, 5], eniten: [3, 4, 8], mittari: [3, 6, 9],
   vakooja: [1, 3, 6], potypuhe: [2, 3, 5], puhelin: [1, 2, 3], peitesanat: [1, 2, 3], samavihje: [3, 6, 9], ihmissusi: [1, 2, 3], pommi: [1, 3, 6],
-  // Kolmessa kierroksessa luku on sanojen määrä: samat sanat pelataan aina kolmesti
-  // Samalla aallolla vähintään kaksi kierrosta: ensimmäisellä tauolla ollut pääsee varmasti pelaamaan
+  // Kierroksilla-pelissä luku on sanojen määrä: samat sanat pelataan aina kolmesti
+  // Ajatustenlukija vähintään kaksi kierrosta: ensimmäisellä tauolla ollut pääsee varmasti pelaamaan
   aalto: [2, 3, 5], kolme: [6, 9, 12], saanto: [2, 3, 6],
+  // luku on suuntaa antava: jokainen on aina kohteena yhtä monta kertaa
+  porukka: [8, 12, 18],
 };
 
 /** Rauhalliset ja vauhdikkaat pelit vuorottelevat arvotussa illassa. */
-const RAUHALLISET: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'samavihje', 'aalto', 'saanto', 'potypuhe'];
+const RAUHALLISET: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'samavihje', 'aalto', 'saanto', 'potypuhe', 'porukka'];
 /** Näistä yksi päättää arvotun illan, jos pelejä on vähintään neljä: pako, viimeinen yö tai viimeinen pommi. */
 const LOPETUKSET: ModeId[] = ['kummitus', 'ihmissusi', 'pommi'];
 

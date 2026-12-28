@@ -470,7 +470,7 @@ Vesi|P|Kuka näistä asuu suolaisessa meressä?|Meritähti;Sammakko;Majava;Kulta
 Liikenne|P|Mitä keltainen liikennevalo tarkoittaa?|Valmistaudu;Mene;Odota tunti;Saa juosta||I|Mikä muuttui Ruotsin liikenteessä syyskuussa 1967?|Siirryttiin oikealle puolelle;Turvavyöstä tuli pakollinen;Raitiovaunut kiellettiin;Ajokortti-ikä nousi
 Musiikki|P|Mitä näistä soitetaan puhaltamalla?|Trumpetti;Rumpu;Kitara;Piano|trumpet;drum;guitar;grand-piano|I|Minkä yhtyeen kappale on Satisfaction?|The Rolling Stones;The Beatles;The Who;The Kinks
 Ruoka|P|Kuka tekee hunajaa?|Mehiläinen;Ampiainen;Perhonen;Muurahainen|bee;wasp-sting;butterfly;ant|V|Mikä on painoonsa nähden maailman kallein mauste?|Sahrami;Vanilja;Kardemumma;Kaneli
-Televisio|S|Mitä kaukosäätimellä ei voi tehdä?|Ottaa kuvia;Vaihtaa kanavaa;Säätää ääntä;Sammuttaa television||I|Mikä näkyi televisiossa ennen, kun ohjelmat olivat päättyneet?|Virityskuva;Uutiset uusintana;Mainoskatko;Ohjelmatiedot
+Televisio|S|Mitä kaukosäätimellä ei voi tehdä?|Ottaa kuvia;Vaihtaa kanavaa;Säätää ääntä;Sammuttaa television||I|Mitä televisiosta piti Suomessa maksaa vuoteen 2012 asti?|Lupamaksua;Kanavaveroa;Antennivuokraa;Kaukosäädinmaksua
 Koulu|S|Mitä kuuluu heti, kun kello soi välitunnille?|Tuolien kolinaa ja huutoa;Kuorsausta;Lehmän ammuntaa;Ei yhtään mitään||V|Mitä virtuaalilemmikkiä hoidettiin 1990-luvulla avaimenperässä?|Tamagotchia;Furbya;Pokémonia;Neopetsiä
 Keho|S|Mikä elin pumppaa verta?|Sydän;Keuhkot;Maksa;Munuaiset||V|Mikä on ihmisen suurin elin?|Iho;Maksa;Aivot;Keuhkot
 Suomi|P|Minkä värinen on Suomen lipun pohja?|Valkoinen;Sininen;Keltainen;Punainen|#f7f3ea;#2f6fd0;#f2c230;#e2483d|I|Minkä kilpailun Armi Kuusela voitti vuonna 1952?|Miss Universum;Euroviisut;Olympiakultaa hiihdossa;Syksyn Sävelen
@@ -1904,7 +1904,7 @@ Montako senttiä leveä oli maailman suurin lumihiutale, jos vanhaan ennätyksee
 Montako metriä korkea oli maailman korkein lumiukko suunnilleen?|m|37|200
 Montako metriä korkea oli maailman korkein hiekkalinna suunnilleen?|m|21|100
 Montako metriä korkea oli maailman korkein Lego-palikoista tehty torni suunnilleen?|m|35|200
-Montako kiloa painoi maailman raskain kurpitsa suunnilleen?|kg|1250|5000
+Montako kiloa painoi maailman raskain kurpitsa suunnilleen?|kg|1430|5000
 Montako senttiä pitkä oli kaikkien aikojen pisin ihminen?|cm|272|500
 Montako senttiä pitkät olivat maailman pisimmät viikset?|cm|429|1500
 Montako senttiä pitkät olivat maailman pisimmät mitatut hiukset suunnilleen?|cm|560|2000
@@ -1912,7 +1912,7 @@ Montako senttiä pitkät olivat ennätysnaisen kaikki kymmenen kynttä yhteensä
 Montako vuotta kesti maailman pisin hikka?|vuotta|68|100
 Montako vuorokautta pisimpään valvonut koululainen oli hereillä?|vuorokautta|11|50
 Montako T-paitaa maailmanennätysmies puki päällekkäin?|paitaa|260|1000
-Montako lusikkaa ennätysmies sai pysymään ihollaan yhtä aikaa suunnilleen?|lusikkaa|88|400
+Montako lusikkaa ennätysmies sai pysymään ihollaan yhtä aikaa suunnilleen?|lusikkaa|96|400
 Montako hodaria maailmanmestari söi kymmenessä minuutissa ennätyskisassaan vuonna 2021?|hodaria|76|200
 Montako kertaa paperin on saanut taitettua puoliksi ennätysyrityksessä?|kertaa|12|100
 Montako vuorokautta kesti maailman pisin Monopoli-peli?|vuorokautta|70|365
@@ -1957,7 +1957,7 @@ Montako Lego-palikkaa voi pinota päällekkäin ennen kuin alin murtuu suunnille
 Montako kiloa painaa täyteen lastattu jumbojetti lähtiessään suunnilleen?|kg|400000|1500000
 Montako sekuntia Formula 1 -tallilta kuluu neljän renkaan vaihtoon suunnilleen?|sekuntia|2|60
 Montako kiloa Formula 1 -kuljettaja voi laihtua yhden kisan aikana suunnilleen?|kg|3|25
-Montako kilometriä tunnissa kiekko lentää jääkiekon kovimmassa laukauksessa suunnilleen?|km/h|175|500
+Montako kilometriä tunnissa kiekko lentää NHL:n taitokisojen kovimmassa laukauksessa suunnilleen?|km/h|175|500
 Montako kilometriä tunnissa pallo lentää tenniksen kovimmassa syötössä suunnilleen?|km/h|263|700
 Montako metriä pitkä on lentomäen virallinen maailmanennätys suunnilleen?|m|254|600
 Montako kiloa painaa huippusumopainija suunnilleen?|kg|160|500

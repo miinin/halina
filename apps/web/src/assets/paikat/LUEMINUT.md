@@ -1,4 +1,4 @@
-# Vakooja mökissä: paikkojen kuvat
+# Kaksoisagentti: paikkojen kuvat
 
 Peli käyttää tämän kansion kuvia. Puuttuvan kuvan tilalla näkyy siluetti, joten kuvia voi lisätä yksi kerrallaan.
 

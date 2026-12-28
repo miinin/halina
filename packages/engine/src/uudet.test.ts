@@ -19,7 +19,7 @@ describe('sanojen vertailu', () => {
   });
 });
 
-describe('Vakooja mökissä', () => {
+describe('Kaksoisagentti', () => {
   it('paikat näkyvät ruudulla joka vaiheessa, eikä näkymä kerro oikeaa ennen loppua', () => {
     const { nahty } = loppuun(peli([{ mode: 'vakooja', count: 2 }]));
     const vaiheet = nahty.filter((x) => String(x.phase!.view.kind).startsWith('l-vakooja'));
@@ -201,7 +201,7 @@ describe('Rikkinäinen puhelin', () => {
   });
 });
 
-describe('Peitesanat', () => {
+describe('Koodinimet', () => {
   const alku = (seed = 1, l?: number[]) => asti(peli([{ mode: 'peitesanat', count: 1 }], seed, l), 'l-peite-vihje');
   it('värit näkee vain vihjeen antaja', () => {
     const g = alku();
@@ -253,7 +253,7 @@ describe('Peitesanat', () => {
   });
 });
 
-describe('Sama vihje', () => {
+describe('Ykkösvihje', () => {
   it('samat vihjeet poistuvat, sana ei näy arvaajalle eikä telkkarissa', () => {
     const g = asti(peli([{ mode: 'samavihje', count: 1 }]), 'l-samavihje-clue');
     const { arvaaja } = tila(g);
@@ -284,7 +284,7 @@ describe('Sama vihje', () => {
   });
 });
 
-describe('Mökin ihmissusi', () => {
+describe('Susijahti', () => {
   const alku = (seed = 1, l?: number[]) => asti(peli([{ mode: 'ihmissusi', count: 1 }], seed, l), 'l-susi-yo');
   const kuka = (g: GameState, r: string) => Object.keys(tila(g).roolit).filter((u) => tila(g).roolit[u] === r);
   it('roolit ovat salaisia ja niitä on oikea määrä', () => {
@@ -537,7 +537,7 @@ describe('illan muistot', () => {
   });
 });
 
-describe('Samalla aallolla', () => {
+describe('Ajatustenlukija', () => {
   it('sama sana päättää parin pelin, ja kumpikin saa pisteet', () => {
     let g = asti(peli([{ mode: 'aalto', count: 1 }]), 'l-aalto-sana');
     // yhden kirjaimen ero olisi kirjoitusvirhe, joten sanojen pitää erota selvästi
@@ -574,7 +574,7 @@ describe('Samalla aallolla', () => {
   });
 });
 
-describe('Kolme kierrosta', () => {
+describe('Kierroksilla', () => {
   it('samat sanat pelataan kolmesti, ja kesken oleva vuoro ei päätä vaihetta', () => {
     let g = asti(peli([{ mode: 'kolme', count: 6 }]), 'l-kolme-selita');
     const { uid } = tila(g);
@@ -702,7 +702,7 @@ describe('Salainen sääntö', () => {
   });
 });
 
-it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paitsi Peitesanoissa)', () => {
+it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paitsi Koodinimissä)', () => {
   for (const mode of LEIRIPELIT.filter(onLeiriton)) {
     const { g } = loppuun(peli([{ mode, count: 1 }]));
     expect(g.teamScores, mode).toEqual({ lapset: 0, miehet: 0, naiset: 0 });
@@ -715,7 +715,7 @@ it('uudet pelit: leirien pisteet eivät muutu, ja yksikin leiri riittää (paits
 
 it('yhden hengen leirit: uudet pelit toimivat kahdella ja kolmella laitteella', () => {
   for (const l of [[1, 1, 0], [1, 1, 1], [3, 0, 1]]) {
-    for (const mode of ['vakooja', 'potypuhe', 'puhelin', 'peitesanat', 'samavihje', 'pommi', 'aalto', 'kolme', 'saanto'] as const) {
+    for (const mode of ['vakooja', 'porukka', 'potypuhe', 'puhelin', 'peitesanat', 'samavihje', 'pommi', 'aalto', 'kolme', 'saanto'] as const) {
       for (let seed = 1; seed < 5; seed++) expect(loppuun(createGame({ seed, plan: [{ mode, count: 2 }], pack, players: pelaajat(l) })).g.stage, `${mode} ${l}`).toBe('podium');
     }
   }

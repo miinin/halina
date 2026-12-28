@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 /** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
 // kahtena iltana, jotta ne voi ajaa rinnakkain
-const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi'], 'Muut pelit B': ['puhelin', 'aalto', 'samavihje', 'kolme'] };
+const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme'] };
 const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, ...Object.entries(MUUT).map(([kokoelma, x]) => ({ kokoelma, peleja: x.length, tiimit: false }))];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
@@ -25,6 +25,26 @@ async function vastaa(p: Page, n: number) {
     const pisteita = Number(await alusta.getAttribute('data-pisteita', { timeout: 800 }));
     if (pisteita < 6) throw new Error('VIIVA KATKESI');
     await p.getByRole('button', { name: 'Valmis!' }).click({ timeout: 800 });
+    return;
+  }
+  // Kaksoisagentin avoin paikkaruutu peittää napit: joka toisella kerralla se suljetaan
+  const ruutu = p.getByRole('dialog');
+  if (Math.random() < 0.5) for (let i = 0; i < 3 && (await ruutu.count()); i++) {
+    const sulje = ruutu.last().getByRole('button', { name: 'Sulje' });
+    await ((await sulje.count()) ? sulje : ruutu.last()).click({ timeout: 800 });
+  }
+  // Meidän porukan visan kysely: kysymykset tulevat puhelimeen yksi kerrallaan
+  const kysymys = p.getByRole('img', { name: /^Kysymys \d+\/\d+$/ });
+  if (await kysymys.count()) {
+    for (let i = 0; i < 9 && (await kysymys.count()); i++) {
+      const nyt = await kysymys.getAttribute('aria-label', { timeout: 800 });
+      const oma = p.getByLabel('Oma vastaus');
+      if (await oma.count()) {
+        await oma.fill(`Vastaus ${n} ${i}`, { timeout: 800 });
+        await p.getByRole('button', { name: 'Seuraava' }).click({ timeout: 800 });
+      } else await p.locator('main .grid button').first().click({ timeout: 800 });
+      await expect(p.getByRole('img', { name: nyt!, exact: true })).toHaveCount(0, { timeout: 2000 });
+    }
     return;
   }
   const teksti = p.locator('main input:not([type])');
@@ -48,7 +68,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   const host = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
   host.on('pageerror', (e) => errors.push(e.message));
   await host.addInitScript((k) => localStorage.setItem('halina.kokoelmat', k), JSON.stringify(Object.entries(MUUT).map(([nimi, x]) => ({ nimi, tapa: 'yksin', plan: x.map((mode) => ({ mode, count: mode === 'kolme' ? 2 : 1 })) }))));
-  // aikarajalliset pelit (Pommi, Kolme kierrosta) nopeutettuina: muuten ilta kestäisi yli kymmenen minuuttia
+  // aikarajalliset pelit (Pommi, Kierroksilla) nopeutettuina: muuten ilta kestäisi yli kymmenen minuuttia
   await host.goto('/host?speed=0.2');
   const code = (await host.getByTestId('room-code').textContent())!.trim();
 

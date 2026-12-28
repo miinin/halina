@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
  * ja testi vastaa omankin laitteen puolesta (__leiri.vastaaHeti) ja painaa Jatka-nappia.
  */
-const PELEJA = 20;
+const PELEJA = 21;
 
 test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const errors: string[] = [];
@@ -90,7 +90,7 @@ test('esittely avautuu vain pyynnöstä, ja sitä voi selata ja sulkea', async (
   await page.goto('/kokeile');
   await expect(page.getByTestId('esittelyruutu')).toHaveCount(0);
   await page.locator('[data-esittely=vakooja]').first().click();
-  const ruutu = page.getByRole('dialog', { name: /^Vakooja mökissä/ });
+  const ruutu = page.getByRole('dialog', { name: /^Kaksoisagentti/ });
   await expect(ruutu.getByText('Kaikki ovat samassa paikassa')).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(ruutu.getByText('Muut näkevät puhelimestaan kuvan')).toBeVisible();

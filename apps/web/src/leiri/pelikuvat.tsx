@@ -13,7 +13,7 @@ const LOGOT = Object.fromEntries(Object.entries(import.meta.glob<string>('./logo
 const SAVY: Record<LeiriModeId, number> = {
   mittari: 38, eniten: 82, sutkaus: 18, huijari: 300, peitesanat: 252, lahin: 4, kummitus: 282, harakka: 222, tasovisa: 172,
   suurennus: 145, kartta: 112, vakooja: 62, ihmissusi: 262, potypuhe: 350, puhelin: 200, aalto: 235, saanto: 325, samavihje: 158,
-  pommi: 28, kolme: 98,
+  pommi: 28, kolme: 98, porukka: 48,
 };
 
 /** Siluetti murretulla pohjalla; täyttää kehyksensä. */
