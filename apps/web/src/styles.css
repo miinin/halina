@@ -127,6 +127,11 @@ h2 {
   background: rgb(9 24 38 / 0.66);
   border-radius: 1.25rem;
 }
+/* pelikortin korostus osoitettaessa: reuna, varjo ja lämmin hehku. Mikään ei liiku eikä zoomaa, koska se aiheuttaa pahaa oloa. */
+.pelikortti { transition: box-shadow 0.15s; }
+@media (hover: hover) {
+  .pelikortti:hover { box-shadow: 0 0 0 3px #ffd98a, 0 0 30px 4px rgb(255 185 49 / 0.45), 0 16px 34px rgb(0 0 0 / 0.65); }
+}
 .varjo {
   text-shadow: 0 2px 14px rgb(4 14 24 / 0.55), 0 1px 2px rgb(4 14 24 / 0.5);
 }

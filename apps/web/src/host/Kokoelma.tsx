@@ -66,7 +66,7 @@ function Kortti({ merkki, tausta, nimi, kuvaus, valittu, himmea, onValitse, tied
   merkki: ReactNode; /** tekstiosan taustakuva */ tausta?: ReactNode; nimi: string; kuvaus: string; valittu: boolean; himmea: boolean; onValitse: () => void; tiedot: ReactNode; children?: ReactNode; id: string;
 }) {
   return (
-    <li data-kortti={id} data-himmea={himmea || undefined} className={`relative overflow-hidden rounded-2xl ${valittu ? 'col-span-full bg-[#22303b] ring-3 ring-accent' : himmea ? 'bg-[#18232c]' : 'bg-[#1b2731] hover:ring-2 hover:ring-white/70'}`}>
+    <li data-kortti={id} data-himmea={himmea || undefined} className={`relative overflow-hidden rounded-2xl ${valittu ? 'col-span-full bg-[#22303b] ring-3 ring-accent' : himmea ? 'pelikortti bg-[#18232c]' : 'pelikortti bg-[#1b2731]'}`}>
       <button type="button" aria-pressed={valittu} onClick={onValitse} className={`flex w-full items-stretch text-left ${valittu ? 'min-h-40' : 'h-full min-h-28'}`}>
         <span className={`relative block shrink-0 ${valittu ? 'w-28 @xl:w-44' : 'w-24 @xl:w-32'} ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
         <span className="relative isolate flex min-w-0 flex-1 items-center">

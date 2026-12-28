@@ -118,7 +118,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
         </div>
         <ul className="grid gap-4 lg:grid-cols-2 min-[100rem]:grid-cols-3">
           {pelit.map((m) => (
-            <li key={m} className="flex min-h-48 overflow-hidden rounded-2xl bg-[#1b2731] shadow-xl">
+            <li key={m} className="pelikortti flex min-h-48 overflow-hidden rounded-2xl bg-[#1b2731] shadow-xl">
               <span className="relative w-24 shrink-0 sm:w-44"><span className="absolute inset-0"><PeliLogo m={m} /></span></span>
               <div className="relative isolate flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden p-4 sm:px-5">
                 <PeliTausta m={m} />
