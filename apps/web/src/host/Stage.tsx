@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { expectedResponders, LUKKO, nukkuvat, kokoelmaOf, onLeiripeli, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
@@ -103,16 +103,15 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
         )}
         {!taysi && !isoKello && s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
         {s?.paused && (
-          <div className="absolute inset-x-0 top-28 z-20 mx-auto w-fit rounded-2xl bg-accent px-8 py-3 text-xl font-black text-muste shadow-xl @3xl:text-3xl">
+          <div className="absolute inset-x-0 top-28 z-20 mx-auto flex w-fit items-center gap-3 rounded-2xl bg-accent px-8 py-3 text-xl font-black text-muste shadow-xl @3xl:text-3xl">
             <Icon.pause /> {t.common.paused}
           </div>
         )}
         {view.kind === 'l-peite-reveal' && view.viime?.vari === 'musta' && <MustaKortti key={step} text={view.viime.text} pic={(view.lauta as { text: string; pic: string }[]).find((k) => k.text === view.viime.text)?.pic} />}
-        <AnimatePresence mode="wait">
-          <motion.section key={taysi ? `taysi-${view.index}` : ruutu} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.22 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
+          {/* vanhan ruudun poistumista ei odoteta: nopeasti vaihtuvat vaiheet voisivat jättää sen näkyviin */}
+          <motion.section key={taysi ? `taysi-${view.index}` : ruutu} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
             <View {...ctx} />
           </motion.section>
-        </AnimatePresence>
         {/* sama käytävä koko pelin ajan: hahmot kävelevät vaiheesta toiseen */}
         {mode === 'kummitus' && view.pos && view.kind !== 'l-koe' && view.kind !== 'l-koe-ansa' && <Kaytava lukko={/^l-(ovi|juoksu|pako)/.test(view.kind) ? undefined : view.maali - LUKKO} pos={view.pos} maali={view.maali} leirit={leiritOf(g.teams)} napatut={view.kokeessa ?? []} className="-mx-8" korkeus={`calc(var(--tvh, 1vh) * ${view.kind === 'l-pako-loppu' || view.kind === 'l-ovi' ? 34 : view.kind === 'l-askel' || view.kind === 'l-askel-reveal' ? 23 : 15})`} />}
         {!taysi && g.phase?.input && view.kind !== 'l-saanto-arvaus' && <Answered ctrl={ctrl} />}

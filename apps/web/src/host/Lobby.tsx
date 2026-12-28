@@ -187,6 +187,14 @@ export function Lobby({
   useEffect(() => {
     ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, aikuiset, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani });
   }, [ctrl, valinta, plan, joulu, omaPaketti, aikuiset, paikatPois, tiimiAvain, voiko, nappi, puhe, aani]);
+  // vetäjä painoi Aloita juuri, kun tiimejä vielä jaettiin: peli alkaa heti jaon jälkeen, eikä painallus katoa
+  const [pyydetty, setPyydetty] = useState(0);
+  useEffect(() => {
+    if (!pyydetty || !voiko) return;
+    setPyydetty(0);
+    if (Date.now() - pyydetty < 5000) aloita();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pyydetty, voiko]);
   const tuoreet = useRef({ voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit });
   tuoreet.current = { voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit };
   useEffect(
@@ -206,7 +214,10 @@ export function Lobby({
           if (a) tuoreet.current.jaaUudelleen(a);
         }
         else if (k.tyyppi === 'jaa') tuoreet.current.jaaUudelleen();
-        else if (k.tyyppi === 'aloita' && tuoreet.current.voiko) tuoreet.current.aloita();
+        else if (k.tyyppi === 'aloita') {
+          if (tuoreet.current.voiko) tuoreet.current.aloita();
+          else setPyydetty(Date.now());
+        }
       }),
     [ctrl],
   );

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import type { LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
@@ -98,9 +98,7 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
             </ol>
           </header>
           <div className="relative h-[460px] shrink-0" aria-hidden>
-            <AnimatePresence mode="wait">
-              <motion.div key={i} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.28 }} className="absolute inset-x-6 inset-y-2">{nyt.kuva(Math.min(1, aika / kesto))}</motion.div>
-            </AnimatePresence>
+              <motion.div key={i} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.28 }} className="absolute inset-x-6 inset-y-2">{nyt.kuva(Math.min(1, aika / kesto))}</motion.div>
           </div>
           <p aria-live="polite" className="mx-7 grid h-[98px] shrink-0 place-items-center rounded-3xl bg-[#0b171f]/90 px-8 text-center text-[1.72rem] leading-[1.18] font-bold text-balance">{nyt.teksti}</p>
           <footer className="flex flex-1 items-center gap-3 px-7">

@@ -270,9 +270,9 @@ export function VetajaPalkki({ ohjaus, state, leiri, now }: { ohjaus: VetajaOhja
               <>
                 <Button variant={state.input ? 'ghost' : 'primary'} className="relative isolate min-h-14 min-w-0 flex-1 overflow-hidden whitespace-nowrap matala:min-h-12" disabled={painettu === state.stepKey || (suojassa && !!state.itsestaan)} onClick={eteenpain}>
                   <JatkoTaytto state={state} now={now} paalla={aula?.automaatti !== false} />
-                  <Icon.play /> <span>{state.input ? t.vetaja.jatkaNyt : t.host.continue}</span>
+                  {!state.input && <Icon.play />} <span>{state.input ? t.vetaja.jatkaNyt : t.host.continue}</span>
                 </Button>
-                <button type="button" className={`${pieni} ${state.paused ? '!bg-accent !text-ink' : ''}`} aria-pressed={state.paused} aria-label={state.paused ? t.host.tauoltaPois : t.host.pause} onClick={() => laheta(state.paused ? 'jatkaTauko' : 'tauko')}>{state.paused ? <Icon.play /> : <Icon.pause />}</button>
+                <button type="button" className={`${pieni} ${state.paused ? '!bg-accent !text-ink' : ''}`} aria-pressed={state.paused} aria-label={state.paused ? t.host.tauoltaPois : t.host.pause} onClick={() => laheta(state.paused ? 'jatkaTauko' : 'tauko')}><Icon.pause /></button>
               </>
             ) : (
               <>

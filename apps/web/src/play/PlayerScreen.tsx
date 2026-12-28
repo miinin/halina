@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { kokoelmaOf, onLeiripeli, onLeiriton, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
@@ -191,13 +191,12 @@ export function PlayerScreen({
       )}
       {/* --alapalkki: vetäjän palkin mitattu korkeus, jotta sisältö ja tarttuvat napit eivät jää sen alle */}
       <main className={`flex flex-1 flex-col gap-4 px-4 py-4 matala:gap-2.5 matala:py-2.5 ${palkki ? '!pb-[calc(var(--alapalkki,5rem)+0.75rem)]' : ''}`}>
-        <AnimatePresence mode="wait">
+          {/* uusi näkymä tulee heti: vanhan poistumista ei odoteta, koska nopeasti vaihtuvat vaiheet jättivät puhelimen vanhaan ruutuun */}
           <motion.div
             // kysymysvuoron vaihtuminen ei saa sulkea avattua kuvaa
             key={view.kind === 'l-vakooja-ask' ? `vakooja-${view.index}` : step}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -30 }}
             transition={{ duration: 0.2 }}
             className="flex flex-1 flex-col gap-4 matala:gap-2.5"
           >
@@ -221,7 +220,6 @@ export function PlayerScreen({
               <PhaseBody {...ctx} />
             )}
           </motion.div>
-        </AnimatePresence>
         {odotettavat && (
           <p role="status" className="text-center text-sm text-white/75">
             {odotettavat.length
