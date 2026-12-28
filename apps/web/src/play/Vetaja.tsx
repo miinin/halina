@@ -7,6 +7,7 @@ import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
+import { AsetusOsa, AsetusRivi } from '../host/Asetukset.tsx';
 import { Kokoelma, Merkki } from '../host/Kokoelma.tsx';
 import { TiimiValinta } from '../host/Tiimit.tsx';
 import type { AulaRow, KomentoTyyppi, PlayerRow, StateRow } from '../lib/shared.ts';
@@ -81,12 +82,6 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
   const leireja = leirejaTarvitaan(aula);
   const leirit = leireja ? pelaavat(joukkueet, Object.values(players)) : [];
   const lapsia = jarjestys.some(([, p]) => p.lapsi);
-  const ruutu = (tila: boolean, muuta: (v: boolean) => void, teksti: string, ohje?: string, lukossa = false) => (
-    <label className="flex min-h-11 items-center gap-3 font-bold">
-      <input type="checkbox" checked={tila} disabled={lukossa} onChange={(e) => muuta(e.target.checked)} className="h-5 w-5 shrink-0" />
-      <span>{teksti}{ohje && <span className="block text-sm font-normal text-white/70">{ohje}</span>}</span>
-    </label>
-  );
   const rivi = ([u, p]: [string, PlayerRow]) => (
     <li key={u} className={`flex items-center gap-2 ${p.connected === false ? 'opacity-50' : ''}`}>
       <button type="button" onClick={() => setMuokattava(u)} aria-label={t.vetaja.muokkaa(p.name)} className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg bg-white/8 px-2.5 text-left font-bold">
@@ -164,13 +159,19 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
       )}
       {auki === 'asetukset' && aula && (
         <Arkki otsikko={t.vetaja.asetukset} sulje={() => setAuki(null)}>
-          {ruutu(!!aula.omaPaketti, (v) => laheta('omaPaketti', v ? '1' : '0'), t.host.omaPaketti, t.host.omaPakettiInfo)}
-          {ruutu(aula.aikuiset !== false && !lapsia, (v) => laheta('aikuiset', v ? '1' : '0'), t.host.aikuiset, lapsia ? t.host.aikuisetLapsia : t.host.aikuisetInfo, lapsia)}
-          {ruutu(aula.joulu, (v) => laheta('joulu', v ? '1' : '0'), t.host.christmas)}
-          {ruutu(aula.aani !== 'pois', (v) => laheta('aanet', v ? '1' : '0'), t.host.aanetPaalla)}
-          {ruutu(aula.puhe, (v) => laheta('puhe', v ? '1' : '0'), t.host.puhe(aula.puhe), aula.aani === 'ei-suomea' ? t.host.eiSuomea : undefined)}
-          {aula.puhe && ruutu(aula.ohjeet !== false, (v) => laheta('ohjeet', v ? '1' : '0'), t.host.ohjeetAaneen, t.host.ohjeetItse)}
-          {ruutu(aula.animaatiot !== false, (v) => laheta('animaatiot', v ? '1' : '0'), t.host.animaatiotPaalla, t.host.animaatiotInfo)}
+          <AsetusOsa otsikko={t.asetukset.aanet}>
+            <AsetusRivi tila={aula.ohjeet !== false} muuta={(v) => laheta('ohjeet', v ? '1' : '0')} teksti={t.host.ohjeetAaneen} ohje={aula.aani === 'ei-suomea' ? t.host.eiSuomea : t.host.ohjeetItse} />
+            <AsetusRivi tila={aula.puhe} muuta={(v) => laheta('puhe', v ? '1' : '0')} teksti={t.host.puhe} />
+            <AsetusRivi tila={aula.aani !== 'pois'} muuta={(v) => laheta('aanet', v ? '1' : '0')} teksti={t.host.aanetPaalla} ohje={t.asetukset.aanetInfo} />
+          </AsetusOsa>
+          <AsetusOsa otsikko={t.asetukset.tehtavat}>
+            <AsetusRivi tila={!!aula.omaPaketti} muuta={(v) => laheta('omaPaketti', v ? '1' : '0')} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} />
+            <AsetusRivi tila={aula.aikuiset !== false && !lapsia} lukossa={lapsia} muuta={(v) => laheta('aikuiset', v ? '1' : '0')} teksti={t.host.aikuiset} ohje={lapsia ? t.host.aikuisetLapsia : t.host.aikuisetInfo} />
+            <AsetusRivi tila={!!aula.joulu} muuta={(v) => laheta('joulu', v ? '1' : '0')} teksti={t.host.christmas} ohje={t.host.christmasInfo} />
+          </AsetusOsa>
+          <AsetusOsa otsikko={t.asetukset.naytto}>
+            <AsetusRivi tila={aula.animaatiot !== false} muuta={(v) => laheta('animaatiot', v ? '1' : '0')} teksti={t.host.animaatiotPaalla} ohje={t.host.animaatiotInfo} />
+          </AsetusOsa>
         </Arkki>
       )}
       {muokattava && players[muokattava] && (
@@ -273,11 +274,11 @@ export function VetajaPalkki({ ohjaus, state, leiri }: { ohjaus: VetajaOhjaus; s
                 <button type="button" className={pieni} disabled={state.paused || painettu === state.stepKey} onClick={eteenpain} aria-label={t.host.skip}><Icon.skip /></button>
               </>
             )}
-            {leiri && puhe && (
+            {leiri && (
               <button type="button" className={pieni} onClick={() => laheta('lue')} aria-label={t.host.readAgain}><Icon.repeat /></button>
             )}
             {leiri && (
-              <button type="button" className={pieni} aria-pressed={puhe} onClick={() => laheta('puhe', puhe ? '0' : '1')} aria-label={t.host.puhe(puhe)}>
+              <button type="button" className={pieni} aria-pressed={puhe} onClick={() => laheta('puhe', puhe ? '0' : '1')} aria-label={t.host.puhe}>
                 {puhe ? <Icon.sound /> : <Icon.mute />}
               </button>
             )}

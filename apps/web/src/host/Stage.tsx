@@ -49,7 +49,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
 
   const step = s?.stepKey;
   useEffect(() => {
-    if (leiri) speak(sanottava(view), false, puhetapa(view));
+    if (leiri) speak(sanottava(view), false, puhetapa(view), view.kind === 'intro' && ohjeetOn() ? 'ohje' : 'kysymys');
     // luetaan kerran vaihetta kohti
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, leiri]);
@@ -127,11 +127,11 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
 export const puhetapa = (view: V): Puhetapa => (String(view.kind).startsWith('l-susi') ? 'kertoja' : 'tavallinen');
 
 /** Teksti, jonka iso näyttö lukee ääneen leiri-illassa: vain pelin ohje ja kysymykset, ei tuloksia eikä tilannetta. */
-export function sanottava(view: V): string {
+export function sanottava(view: V, pyydetty = false): string {
   if (view.kind === 'intro') {
     const m = t.modes[view.mode as keyof typeof t.modes];
-    // vetäjä voi lukea ohjeet itse: kone sanoo silloin vain pelin nimen
-    if (!ohjeetOn()) return `${m.name}.`;
+    // ohjeet voi lukea myös itse: kone sanoo silloin vain pelin nimen
+    if (!pyydetty && !ohjeetOn()) return `${m.name}.`;
     const ohje = onLeiripeli(view.mode) ? t.ohjeet[view.mode as LeiriModeId].map((x) => x[1]).join(' ') : m.rule;
     return `${m.name}. ${ohje}`;
   }

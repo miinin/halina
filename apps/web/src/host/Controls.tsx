@@ -6,7 +6,7 @@ import { setMuted, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { setOhjeet, setPuhe, speak, stopSpeaking, useOhjeet, usePuhe } from '../lib/speech.ts';
-import { setAnimaatiot, useAnimaatiokytkin } from '../lib/animaatiot.ts';
+import { AsetusIkkuna, LaitteenAsetukset } from './Asetukset.tsx';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { puhetapa, sanottava } from './Stage.tsx';
 import { onTaysi } from '../leiri/uudetStage.tsx';
@@ -17,15 +17,13 @@ const PALUU_S = 60;
 
 const lue = (ctrl: HostController) => {
   const v = (ctrl.game?.phase?.view ?? {}) as Record<string, any>;
-  speak(sanottava(v), true, puhetapa(v));
+  speak(sanottava(v, true), true, puhetapa(v));
 };
 
 export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl: HostController; navClass?: string }) {
   const muted = useMykistetty();
   const estetty = useAanetEstetty();
-  const puhe = usePuhe();
-  const ohjeet = useOhjeet();
-  const animaatiot = useAnimaatiokytkin();
+  const [asetukset, setAsetukset] = useState(false);
   const koko = useKokoNaytto();
   const [modOpen, setModOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -118,7 +116,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
                 <Icon.skip /> {t.host.skip}
               </Button>
             )}
-            {leiri && puhe && (
+            {leiri && (
               <Button variant="ghost" onClick={() => lue(ctrl)}>
                 <Icon.sound /> {t.host.readAgain}
               </Button>
@@ -158,25 +156,8 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
         <div className="ml-auto flex gap-2">
           {/* mikä tahansa napautus avaa äänet; nappi kertoo, että sellainen tarvitaan */}
           {estetty && !muted && <Button className="text-lg"><Icon.sound /> {t.host.aanetNappi}</Button>}
-          {leiri && !podium && (
-            <Button
-              variant="ghost"
-              aria-pressed={puhe}
-              onClick={() => setPuhe(!puhe)}
-            >
-              {puhe ? <Icon.sound /> : <Icon.mute />} {t.host.puhe(puhe)}
-            </Button>
-          )}
-          {leiri && puhe && !podium && (
-            <Button variant="ghost" aria-pressed={ohjeet} onClick={() => setOhjeet(!ohjeet)}>
-              {t.host.saannot(ohjeet)}
-            </Button>
-          )}
-          {leiri && !podium && (
-            <Button variant="ghost" aria-pressed={animaatiot} onClick={() => setAnimaatiot(!animaatiot)}>
-              {t.host.animaatiot(animaatiot)}
-            </Button>
-          )}
+          <Button variant="ghost" onClick={() => setAsetukset(true)}><Icon.settings /> {t.vetaja.asetukset}</Button>
+          {asetukset && <AsetusIkkuna sulje={() => setAsetukset(false)}><LaitteenAsetukset /></AsetusIkkuna>}
           {document.fullscreenEnabled && (
             <Button variant="ghost" onClick={vaihdaKokoNaytto} aria-label={koko ? t.host.exitFullscreen : t.host.fullscreen}>
               {koko ? <Icon.exitFullscreen /> : <Icon.fullscreen />}

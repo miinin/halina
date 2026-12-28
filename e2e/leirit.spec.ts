@@ -5,8 +5,9 @@ import { expect, test, type Page } from '@playwright/test';
  * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
  */
 /** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
-const MUUT = ['vakooja', 'saanto', 'potypuhe', 'puhelin', 'aalto', 'samavihje', 'pommi', 'kolme'];
-const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, { kokoelma: 'Muut pelit', peleja: MUUT.length, tiimit: false }];
+// kahtena iltana, jotta ne voi ajaa rinnakkain
+const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi'], 'Muut pelit B': ['puhelin', 'aalto', 'samavihje', 'kolme'] };
+const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, ...Object.entries(MUUT).map(([kokoelma, x]) => ({ kokoelma, peleja: x.length, tiimit: false }))];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
 async function vastaa(p: Page, n: number) {
@@ -46,7 +47,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   const errors: string[] = [];
   const host = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
   host.on('pageerror', (e) => errors.push(e.message));
-  await host.addInitScript((k) => localStorage.setItem('halina.kokoelmat', k), JSON.stringify([{ nimi: 'Muut pelit', tapa: 'yksin', plan: MUUT.map((mode) => ({ mode, count: mode === 'kolme' ? 2 : 1 })) }]));
+  await host.addInitScript((k) => localStorage.setItem('halina.kokoelmat', k), JSON.stringify(Object.entries(MUUT).map(([nimi, x]) => ({ nimi, tapa: 'yksin', plan: x.map((mode) => ({ mode, count: mode === 'kolme' ? 2 : 1 })) }))));
   // aikarajalliset pelit (Pommi, Kolme kierrosta) nopeutettuina: muuten ilta kestäisi yli kymmenen minuuttia
   await host.goto('/host?speed=0.2');
   const code = (await host.getByTestId('room-code').textContent())!.trim();
@@ -93,6 +94,8 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   let painettu = 0;
   let vastattu = '';
   let vastausaika = 0;
+  let vaihe = '';
+  let vaiheAlkoi = 0;
   while (Date.now() < loppu) {
     const s = await host.evaluate(() => {
       const h = (window as any).__halinaHost;
@@ -100,11 +103,19 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
     });
     expect(s.virhe).toBeNull();
     if (s.stage === 'podium') break;
+    // jumittunut vaihe kaataa testin heti eikä vasta vartin päästä
+    if (s.step !== vaihe) [vaihe, vaiheAlkoi] = [s.step, Date.now()];
+    if (Date.now() - vaiheAlkoi > 45_000) await host.screenshot({ path: test.info().outputPath('jumi.png') });
+    expect(Date.now() - vaiheAlkoi, `${s.mode} ${s.kind} jumissa`).toBeLessThan(45_000);
     if (s.mode && !nahdyt.has(s.mode)) {
       nahdyt.add(s.mode);
       console.log(`${s.mode} alkoi ${Math.round((Date.now() - alku) / 1000)} s`);
     }
-    if (s.kind === 'l-puhelin-piirra') for (const p of laitteet) if (await p.getByText('Piirrä tämä').count()) salaiset.add((await p.locator('main .bg-accent').first().innerText()).trim());
+    if (s.kind === 'l-puhelin-piirra') for (const p of laitteet) if (await p.getByText('Piirrä tämä').count()) {
+      // vaihe voi vaihtua kesken lukemisen: silloin teksti jää väliin
+      const teksti = await p.locator('main .bg-accent').first().innerText({ timeout: 800 }).catch(() => '');
+      if (teksti) salaiset.add(teksti.trim());
+    }
     if (s.input) {
       // vastataan kerran vaihetta kohti: jatkuva vaihtelu lykkäisi vaiheen loppua (kaikkien vastattua odotetaan hetki)
       if (s.step !== vastattu || Date.now() - vastausaika > 3000) {
@@ -123,7 +134,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   }
   await expect(host.getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!|yhdessä!|yhteispeli!/ })).toBeVisible();
   expect(nahdyt.size).toBe(peleja);
-  if (!tiimit) expect(salaiset.size).toBeGreaterThan(0);
+  if (nahdyt.has('puhelin')) expect(salaiset.size).toBeGreaterThan(0);
   expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([]);
   for (const p of laitteet) await expect(p.getByText(tiimit ? /(Tontut|Turkoosit|Pinkit): \d\./ : /(Anni\+Eetu|Onni|Isä|Äiti): \d\./)).toBeVisible();
   expect(errors).toEqual([]);

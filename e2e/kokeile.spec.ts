@@ -23,8 +23,8 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const pelaa = async (p: Page) => {
   for (let x = jono.shift(); x; x = jono.shift()) {
     const [peli, itse] = x;
-    if (itse) await p.locator(`#yksin [data-peli=${peli}]`).click();
-    else await p.locator(`[data-peli=${peli}]`).first().click();
+    await p.locator(`[data-luokka=${itse ? 'yksin' : 'kaikki'}]`).click();
+    await p.locator(`[data-peli=${peli}]`).click();
     await expect(p.getByTestId('tv')).toBeVisible();
     await expect(p.getByTestId('puhelin')).toBeVisible();
     const loppu = Date.now() + 90_000;
@@ -67,10 +67,20 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
 test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await page.goto('/host');
   await expect(page.getByTestId('room-code')).toBeVisible();
-  // ääneen lukemisen kytkimet näkyvät heti, ennen kuin peliä on valittu
-  await expect(page.getByText(/^Ääneen lukeminen/)).toBeVisible();
-  await expect(page.getByText('Koneääni lukee myös pelien säännöt')).toBeVisible();
-  await page.getByRole('tab', { name: 'Yksinpelit' }).click();
+  // asetukset ovat rattaan takana, ja sääntöjen lukeminen ei riipu kysymysten lukemisesta
+  await page.getByTestId('asetukset').click();
+  await page.getByText('Lue kysymykset ja tehtävät ääneen').click();
+  await expect(page.getByTestId('puhe')).not.toBeChecked();
+  await expect(page.getByTestId('ohjeet')).toBeChecked();
+  await expect(page.getByTestId('ohjeet')).toBeEnabled();
+  await page.getByRole('button', { name: 'Valmis' }).click();
+  // ilman lukutaitoa pelattavat voi rajata esiin
+  await page.getByRole('tab', { name: 'Kaikki vastaan kaikki' }).click();
+  await page.getByTestId('lukematta').click();
+  await expect(page.locator('[data-kortti=harakka]')).toBeVisible();
+  await expect(page.locator('[data-kortti=sutkaus]')).toHaveCount(0);
+  await page.getByTestId('lukematta').click();
+  await expect(page.locator('[data-kortti=sutkaus]')).toBeVisible();
   await page.getByRole('button', { name: /^Huijari joukossa/ }).click();
   const linkki = page.getByTestId('kokeile');
   await expect(linkki).toHaveAttribute('href', '/kokeile?peli=huijari&kierroksia=3');

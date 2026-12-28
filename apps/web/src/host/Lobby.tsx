@@ -14,12 +14,11 @@ import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
 import { TiimiValinta } from './Tiimit.tsx';
-import { setAnimaatiot, useAnimaatiokytkin } from '../lib/animaatiot.ts';
-import { setOhjeet, setPuhe, speak, useOhjeet, usePuhe, useSuomiAani } from '../lib/speech.ts';
-import { setMuted, sfx, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
+import { useOhjeet, usePuhe, useSuomiAani } from '../lib/speech.ts';
+import { useAanetEstetty, useMykistetty } from '../lib/sound.ts';
+import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from './Asetukset.tsx';
 import { Ikoni, Teltta } from '../leiri/osat.tsx';
 import { Logo } from '../components/Logo.tsx';
-import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, VARIT } from '../lib/joukkueet.ts';
 
 const MIN_TO_START = 2;
@@ -95,18 +94,19 @@ export function Lobby({
   };
   const puhe = usePuhe();
   const ohjeet = useOhjeet();
-  const animaatiot = useAnimaatiokytkin();
   const mykistetty = useMykistetty();
   const estetty = useAanetEstetty();
   const suomi = useSuomiAani();
-  const aani = mykistetty ? 'pois' : estetty ? 'estetty' : puhe && !suomi ? 'ei-suomea' : 'ok';
-  const koko = useKokoNaytto();
+  const aani = mykistetty ? 'pois' : estetty ? 'estetty' : (puhe || ohjeet) && !suomi ? 'ei-suomea' : 'ok';
   const [nahdyt, setNahdyt] = useState(() => lueNahdyt().length);
   const [qr, setQr] = useState('');
   const url = joinUrl(ctrl.code);
   const players = Object.entries(ctrl.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const n = players.length;
   const lapsia = players.some(([, p]) => p.lapsi);
+  const [asetukset, setAsetukset] = useState(false);
+  // asetukset ovat rattaan takana, joten tehtäviin vaikuttavat valinnat kerrotaan otsikon vieressä
+  const mukana = [omaPaketti && t.host.omaPaketti, aikuiset && !lapsia && t.host.aikuiset.toLowerCase(), joulu && t.host.christmas.toLowerCase()].filter(Boolean) as string[];
   // tiimejä tarvitaan vain, kun pelataan tiimeinä: muuten niistä ei puhuta
   const yksin = ohjelmanTapa(plan, valinta.tapa) === 'yksin';
   const leireja = !yksin && plan.some((x) => tarvitseeLeirit(x.mode));
@@ -329,68 +329,41 @@ export function Lobby({
         </div>
       </section>
 
-      <section className="flex flex-col gap-5 lasi p-6">
-        <h2 className="text-2xl font-black">{t.host.plan}</h2>
-        <Kokoelma valinta={valinta} aseta={setValinta} pelaajia={n} leirit={leireja ? leirit : undefined} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} />
-
-        <label className="flex items-center gap-2 font-bold">
-          <input type="checkbox" checked={omaPaketti} onChange={(e) => setOmaPaketti(e.target.checked)} className="h-5 w-5" data-testid="omaPaketti" />
-          <span>{t.host.omaPaketti}<span className="block text-sm font-normal text-white/70">{t.host.omaPakettiInfo}</span></span>
-        </label>
-        <label className={`flex items-center gap-2 font-bold ${lapsia ? 'opacity-60' : ''}`}>
-          <input type="checkbox" checked={aikuiset && !lapsia} disabled={lapsia} onChange={(e) => setAikuiset(e.target.checked)} className="h-5 w-5" data-testid="aikuiset" />
-          <span>{t.host.aikuiset}<span className="block text-sm font-normal text-white/70">{lapsia ? t.host.aikuisetLapsia : t.host.aikuisetInfo}</span></span>
-        </label>
-        <label className="flex items-center gap-2 font-bold">
-          <input type="checkbox" checked={joulu} onChange={(e) => setJoulu(e.target.checked)} className="h-5 w-5" />
-          {t.host.christmas}
-        </label>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 font-bold">
-            <input type="checkbox" checked={!mykistetty} onChange={(e) => setMuted(!e.target.checked)} className="h-5 w-5" />
-            {t.host.aanetPaalla}
-          </label>
-          <button type="button" disabled={mykistetty} onClick={() => { sfx.reveal(); setTimeout(() => speak(t.host.aaniKoe, true), 700); }} className="rounded-xl bg-white/10 px-3.5 py-2 font-bold hover:bg-white/20 disabled:opacity-40">{t.host.kokeileAanta}</button>
+      <section className="flex flex-col gap-4 lasi p-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h2 className="font-display text-3xl font-extrabold">{t.host.plan}</h2>
+          {mukana.length > 0 && <p className="text-white/80">{t.host.mukana} <b className="text-white">{mukana.join(', ')}</b></p>}
+          <AsetusNappi onClick={() => setAsetukset(true)} className="ml-auto" />
         </div>
-        {/* ääneen lukeminen näkyy aina, myös ennen pelin valintaa */}
-        <label className="flex items-center gap-2 font-bold">
-          <input type="checkbox" checked={puhe} onChange={(e) => setPuhe(e.target.checked)} className="h-5 w-5" />
-          {t.host.puhe(puhe)}
-        </label>
-        {puhe && !suomi && <p className="-mt-3 pl-7 text-sm font-semibold text-accent2">{t.host.eiSuomea}</p>}
-        {puhe && (
-          <label className="-mt-3 flex items-center gap-2 pl-7 font-bold">
-            <input type="checkbox" checked={ohjeet} onChange={(e) => setOhjeet(e.target.checked)} className="h-5 w-5" />
-            <span>{t.host.ohjeetAaneen}<span className="block text-sm font-normal text-white/70">{t.host.ohjeetItse}</span></span>
-          </label>
-        )}
-        <label className="flex items-center gap-2 font-bold">
-          <input type="checkbox" checked={animaatiot} onChange={(e) => setAnimaatiot(e.target.checked)} className="h-5 w-5" />
-          <span>{t.host.animaatiotPaalla}<span className="block text-sm font-normal text-white/70">{t.host.animaatiotInfo}</span></span>
-        </label>
-        {document.fullscreenEnabled && !koko && (
-          <Button variant="ghost" onClick={vaihdaKokoNaytto} className="self-start">
-            <Icon.fullscreen /> {t.host.fullscreen} (F)
-          </Button>
-        )}
-        {nahdyt > 0 && (
-          <p className="text-sm text-white/75">
-            {t.host.seen(nahdyt)}{' '}
-            <button type="button" className="underline" onClick={() => { unohdaNahdyt(); setNahdyt(0); }}>{t.host.forgetSeen}</button>
-          </p>
-        )}
-        {extraSettings}
-        {showSpeed && (
-          <label className="flex items-center gap-2 text-sm text-white/60">
-            {t.host.speed}
-            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="rounded bg-ink2 px-2 py-1" data-testid="speed">
-              {[1, 0.5, 0.25, 0.1].map((s) => (
-                <option key={s} value={s}>
-                  ×{1 / s}
-                </option>
-              ))}
-            </select>
-          </label>
+        <Kokoelma valinta={valinta} aseta={setValinta} pelaajia={n} leirit={leireja ? leirit : undefined} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} />
+        {asetukset && (
+          <AsetusIkkuna sulje={() => setAsetukset(false)}>
+            <LaitteenAsetukset />
+            <AsetusOsa otsikko={t.asetukset.tehtavat}>
+              <AsetusRivi tila={omaPaketti} muuta={setOmaPaketti} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} testid="omaPaketti" />
+              <AsetusRivi tila={aikuiset && !lapsia} lukossa={lapsia} muuta={setAikuiset} teksti={t.host.aikuiset} ohje={lapsia ? t.host.aikuisetLapsia : t.host.aikuisetInfo} testid="aikuiset" />
+              <AsetusRivi tila={joulu} muuta={setJoulu} teksti={t.host.christmas} ohje={t.host.christmasInfo} />
+            </AsetusOsa>
+            {nahdyt > 0 && (
+              <AsetusOsa otsikko={t.asetukset.muisti}>
+                <p className="text-white/85">{t.host.seen(nahdyt)}</p>
+                <button type="button" className="min-h-11 self-start rounded-xl bg-white/12 px-4 font-bold hover:bg-white/20" onClick={() => { unohdaNahdyt(); setNahdyt(0); }}>{t.host.forgetSeen}</button>
+              </AsetusOsa>
+            )}
+            {extraSettings}
+            {showSpeed && (
+              <label className="flex items-center gap-2 text-sm text-white/60">
+                {t.host.speed}
+                <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="rounded bg-ink2 px-2 py-1" data-testid="speed">
+                  {[1, 0.5, 0.25, 0.1].map((s) => (
+                    <option key={s} value={s}>
+                      ×{1 / s}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </AsetusIkkuna>
         )}
 
         {/* aloitusnappi pysyy näkyvissä, vaikka pelilista olisi pitkä */}

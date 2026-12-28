@@ -26,7 +26,7 @@ let puhe = (() => {
   }
 })();
 
-/** Ääneen lukeminen päällä tällä laitteella. Pois päältä mitään ei lueta, ei edes napista. */
+/** Luetaanko pelien kysymykset ja tehtävät ääneen tällä laitteella. Säännöillä on oma kytkimensä. */
 export function puheOn() {
   return puhe;
 }
@@ -55,7 +55,7 @@ export function usePuhe(): boolean {
   return useSyncExternalStore(kuunteleePuhe, puheOn);
 }
 
-/** Lukeeko koneääni myös pelien ohjeet. Pois päältä vetäjä lukee ohjeet itse, ja kone sanoo vain pelin nimen. */
+/** Luetaanko pelien säännöt ja esittelyt ääneen. Ei riipu kysymysten lukemisesta. */
 const OHJEET = 'halina.ohjeet';
 let ohjeet = (() => {
   try {
@@ -81,18 +81,21 @@ export function useOhjeet(): boolean {
 
 let viimeisin = 0;
 /** teksti, jonka selain esti: luetaan, kun lupa tulee */
-let estetty: { text: string; at: number; tapa: Puhetapa } | null = null;
+let estetty: { text: string; at: number; tapa: Puhetapa; laji: Puhelaji } | null = null;
 
+/** Mitä luetaan: säännöillä ja esittelyillä on eri kytkin kuin kysymyksillä. */
+export type Puhelaji = 'ohje' | 'kysymys';
 /** kertoja: hitaampi ja matalampi ääni (Mökin ihmissusi) */
 export type Puhetapa = 'tavallinen' | 'kertoja';
 
-export function speak(text: string | undefined, force = false, tapa: Puhetapa = 'tavallinen') {
-  if (AUTOMAATTI || !synth || !text || !puhe || (!force && isMuted())) return;
+/** force = pyydetty napista: luetaan aina, olivatpa kytkimet missä asennossa tahansa. */
+export function speak(text: string | undefined, force = false, tapa: Puhetapa = 'tavallinen', laji: Puhelaji = 'kysymys') {
+  if (AUTOMAATTI || !synth || !text || (!force && (isMuted() || !(laji === 'ohje' ? ohjeet : puhe)))) return;
   const vuoro = ++viimeisin;
   const voice = finnishVoice();
   if (!voice) {
     // äänet latautuvat sivun avaamisen jälkeen: ensimmäinen teksti odottaa niitä
-    if (!synth.getVoices().length) synth.addEventListener('voiceschanged', () => vuoro === viimeisin && finnishVoice() && speak(text, force, tapa), { once: true });
+    if (!synth.getVoices().length) synth.addEventListener('voiceschanged', () => vuoro === viimeisin && finnishVoice() && speak(text, force, tapa, laji), { once: true });
     return;
   }
   // turha keskeytys voi Chromessa hukata myös uuden tekstin
@@ -103,7 +106,7 @@ export function speak(text: string | undefined, force = false, tapa: Puhetapa = 
   u.rate = tapa === 'kertoja' ? 0.82 : 0.95;
   u.pitch = tapa === 'kertoja' ? 0.7 : 1;
   u.onerror = (e) => {
-    if (e.error === 'not-allowed') estetty = { text, at: Date.now(), tapa };
+    if (e.error === 'not-allowed') estetty = { text, at: Date.now(), tapa, laji };
   };
   synth.speak(u);
 }
@@ -112,7 +115,7 @@ export function speak(text: string | undefined, force = false, tapa: Puhetapa = 
 export function puheSallittu() {
   const e = estetty;
   estetty = null;
-  if (e && Date.now() - e.at < 60_000) speak(e.text, false, e.tapa);
+  if (e && Date.now() - e.at < 60_000) speak(e.text, false, e.tapa, e.laji);
 }
 
 /** Onko laitteessa suomenkielinen ääni. Ilman sitä puhetta ei kuulu lainkaan. */

@@ -44,6 +44,11 @@ export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
   yhteistyo: ['saanto', 'samavihje', 'pommi', 'kolme'],
   lapset: ['harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme'],
 };
+/**
+ * Pelit, joissa pärjää lukematta: tehtävät luetaan ääneen, vastaukset ovat kuvia, värejä tai nimiä, eikä mitään tarvitse
+ * kirjoittaa. Valikossa näillä on oma merkkinsä ja suodattimensa.
+ */
+export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'huijari', 'kolme'];
 export const LEIRIPELIT: LeiriModeId[] = [...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]))];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 

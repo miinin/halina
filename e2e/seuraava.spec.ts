@@ -20,7 +20,7 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   const [aino] = await Promise.all([liity(browser, errors, code, 'Aino', { lapsi: true }), liity(browser, errors, code, 'Pekka'), liity(browser, errors, code, 'Ritva')]);
   await expect.poll(async () => new Set(Object.values((await tila()).roster).map((r) => r.avatar)).size).toBe(4);
 
-  await veera.getByRole('tab', { name: 'Yksinpelit' }).click();
+  await veera.getByRole('tab', { name: 'Kaikki vastaan kaikki' }).click();
   await veera.getByRole('button', { name: /^Vakooja mökissä/ }).click();
   await veera.getByRole('button', { name: 'Aloita: Vakooja mökissä' }).click();
   await expect.poll(async () => (await tila()).stage).not.toBe('lobby');

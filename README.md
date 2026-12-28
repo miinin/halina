@@ -7,7 +7,7 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 **Pelit** ovat neljässä luokassa, ja sama peli voi olla useammassa. Liittymiseen riittää nimi, ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa ja Kolmessa kierroksessa.
 
 - **Tiimipelit:** Saunamittari, Kuka meistä?, Heitto, Huijari joukossa, Peitesanat, Lähimmäs, Kummitusmökki, Harakka vei!, Kolmen tason visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
-- **Yksinpelit:** Vakooja mökissä, Mökin ihmissusi (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Samalla aallolla ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
+- **Kaikki vastaan kaikki:** Vakooja mökissä, Mökin ihmissusi (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Samalla aallolla ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
 - **Yhteistyöpelit:** Salainen sääntö, Sama vihje, Pommi saunassa ja Kolme kierrosta.
 - **Lastenpelit:** pelit, joissa pienetkin pärjäävät.
 
@@ -24,7 +24,7 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 
 **Vain aikuisille:** aulan valinnalla päälle tai pois. Rajummat tehtävät tulevat mukaan vain, jos yhdelläkään laitteella ei pelaa lapsi. Jos lapsi liittyy kesken pelin, ne poistuvat tulevista tehtävistä. Sisältö: `packages/content/src/packs/aikuiset.ts`. Sisällön linja: ei seksiä, kuolemaa, vakavia sairauksia eikä avioeroja, eikä vessahuumoria. Kiusoittelu kohdistuu tekoihin ja tapoihin, ei ulkonäköön tai rahaan.
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
-**Ääneen lukeminen:** koneääni lukee kysymykset ja halutessa pelien säännöt. Kytkimet ovat aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
+**Ääneen lukeminen:** koneääni lukee pelien säännöt ja esittelyt sekä kysymykset. Niillä on omat, toisistaan riippumattomat kytkimensä asetuksissa (ratas) aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; aloitusnappi, pelaajat ja asetukset ovat aina näkyvässä alapalkissa. Isoa näyttöä voi ohjata myös suoraan. Oman nimen voi vaihtaa milloin vain puhelimen yläreunasta, ja vetäjä voi korjata muidenkin nimet.
 **Pelin valinta:** valitaan luokka, peli ja kierrosmäärä. Pelit, joihin pelaajat eivät riitä, ovat himmeinä ja kertovat, montako tarvitaan. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. **Kokoelma** on monta peliä peräkkäin, ja niillä on yhteinen juoni: esimerkiksi Aarrejahdissa kartta kertoo suunnan, harakka vie varusteet, johtolangat tutkitaan suurennuslasilla ja lopuksi paetaan kummitusmökistä. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
