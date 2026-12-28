@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Team } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
-import { Teltta } from '../leiri/osat.tsx';
+import { Paita } from '../leiri/osat.tsx';
 import { joukkue, NIMI_MAX, VARIT, type Joukkueet } from '../lib/joukkueet.ts';
 import type { PlayerRow } from '../lib/shared.ts';
 
@@ -26,7 +26,7 @@ export function LeirinNimi({ leiri, tallenna }: { leiri: Team; tallenna: (nimi: 
         (document.activeElement as HTMLElement | null)?.blur();
       }}
     >
-      <Teltta color={leiri.color} size={32} />
+      <Paita color={leiri.color} size={32} />
       <input
         value={nimi}
         maxLength={NIMI_MAX}
@@ -63,7 +63,7 @@ export function OmaLeiri({ leiri, uid, players, nimea, joukkueet, vaihda }: { le
           {muut.map((v) => (
             <li key={v.id}>
               <button type="button" onClick={() => { vaihda(v.id); setAuki(false); }} className="flex min-h-12 w-full items-center gap-2.5 rounded-xl bg-white/10 px-3 text-left font-bold">
-                <Teltta color={v.color} size={28} />
+                <Paita color={v.color} size={28} />
                 <span className="min-w-0 flex-1 truncate" style={{ color: v.color }}>{koko(v.id) ? joukkue(v.id, joukkueet).name : `${t.play.uusiTiimi}: ${v.nimi}`}</span>
                 {koko(v.id) > 0 && <span className="truncate text-sm font-normal text-white/75">{Object.values(players).filter((p) => p.team === v.id).map((p) => p.name).join(', ')}</span>}
               </button>

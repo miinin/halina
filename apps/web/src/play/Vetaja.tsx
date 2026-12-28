@@ -7,7 +7,7 @@ import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { JatkoTaytto, useSuoja } from '../components/Jatko.tsx';
-import { Ikoni, Teltta } from '../leiri/osat.tsx';
+import { Ikoni, Paita } from '../leiri/osat.tsx';
 import { AsetusOsa, AsetusRivi } from '../host/Asetukset.tsx';
 import { Kokoelma, Merkki } from '../host/Kokoelma.tsx';
 import { TiimiValinta } from '../host/Tiimit.tsx';
@@ -113,7 +113,7 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
           {aula?.aani === 'estetty' && <p role="status" className="flex items-center gap-2 rounded-xl bg-accent2 px-3 py-1.5 text-sm leading-snug font-bold text-ink"><Icon.mute /> {t.vetaja.aanetEstetty}</p>}
           {leirit.length > 1 && (
             <button type="button" onClick={() => setAuki('pelaajat')} className="flex min-h-11 items-center gap-2 rounded-xl bg-white/8 px-3 text-left text-sm matala:min-h-9">
-              <span className="flex shrink-0">{leirit.map((l) => <Teltta key={l.id} color={l.color} size={24} />)}</span>
+              <span className="flex shrink-0">{leirit.map((l) => <Paita key={l.id} color={l.color} size={24} />)}</span>
               <span className="min-w-0 flex-1 leading-tight font-semibold">{aula?.tiimit?.viimeksi === 'on' ? t.vetaja.leiritSamat(leirit.length) : t.vetaja.leiritValmiit(leirit.length)}</span>
               <span className="shrink-0 font-bold underline underline-offset-4">{t.vetaja.katsoLeirit}</span>
             </button>

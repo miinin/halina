@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { kokoelmaOf, onLeiripeli, onLeiriton, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
-import { Ikoni, Ilotulitus, Teltta } from '../leiri/osat.tsx';
+import { Ikoni, Ilotulitus, Paita } from '../leiri/osat.tsx';
 import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
 import { PeliTunnus } from '../leiri/pelikuvat.tsx';
 import { AVATARS, parsePhase, type AulaRow, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
@@ -146,7 +146,7 @@ export function PlayerScreen({
     <div className={`relative isolate mx-auto flex max-w-md flex-col overflow-x-clip ${kiintea ? 'h-(--korkeus)' : 'min-h-(--korkeus)'} ${iso ? 'matala-ruutu' : ''}`} style={{ ['--korkeus' as string]: `calc(var(--ruutu, 100dvh) / ${iso ? 1.15 : 1})`, ...(iso ? { zoom: 1.15 } : {}) } as CSSProperties}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
       <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 matala:py-1.5 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
-        {oma && (!yksin || puoli) ? <Teltta color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
+        {oma && (!yksin || puoli) ? <Paita color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
         <button type="button" disabled={!muokkaaMinua} onClick={() => setTiedot(true)} aria-label={muokkaaMinua ? t.play.muutaTietoja(me.name) : undefined} className="min-h-11 min-w-0 flex-1 text-left">
           <span className="flex items-center gap-1.5 font-bold"><span className="truncate">{me.name}</span>{muokkaaMinua && <span className="shrink-0 text-white/60 [&_svg]:h-4 [&_svg]:w-4"><Icon.edit /></span>}</span>
           <span className="block truncate text-sm text-white/60">{yhdessa ? t.play.yhdessa : yksin && !puoli ? t.play.yksin : oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</span>
@@ -340,7 +340,7 @@ function PhaseBody(ctx: Ctx) {
       return (
         <Big>
           {view.kind === 'podium' && leiri.rank === 1 && <Ilotulitus varit={[leiri.color, '#fff1c4']} koko={0.8} />}
-          <Teltta color={leiri.color} size={120} />
+          <Paita color={leiri.color} size={120} />
           <div className="text-4xl font-black">{leiri.name}: {leiri.rank}.</div>
           {view.kind === 'scoreboard' && <Delta n={leiri.delta} className="text-2xl" />}
           <div className="text-5xl font-black tabular-nums">{ctx.me.score.toLocaleString('fi-FI')}</div>

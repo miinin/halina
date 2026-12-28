@@ -18,7 +18,7 @@ import { TiimiValinta } from './Tiimit.tsx';
 import { useOhjeet, usePuhe, useKertoja } from '../lib/speech.ts';
 import { useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from './Asetukset.tsx';
-import { Ikoni, Teltta } from '../leiri/osat.tsx';
+import { Ikoni, Paita } from '../leiri/osat.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, VARIT } from '../lib/joukkueet.ts';
 
@@ -277,7 +277,7 @@ export function Lobby({
                   {leireja && <div className="mb-2 flex flex-wrap items-center gap-2 pl-2">
                     {l ? (
                       <>
-                        <Teltta color={l.color} size={30} />
+                        <Paita color={l.color} size={30} />
                         <span className="text-xl font-extrabold" style={{ color: l.color }}>{l.name}</span>
                         {isSuspicious(l.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
                       </>

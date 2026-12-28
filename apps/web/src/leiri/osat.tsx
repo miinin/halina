@@ -37,15 +37,13 @@ export function Ikoni({ n, className = 'h-10 w-10', style }: { n: string; classN
   );
 }
 
-export function Teltta({ color, size = 28 }: { color: string; size?: number }) {
+/** Tiimin tunnus: pelipaita tiimin värissä, vaaleat kaulus ja hihansuut. */
+export function Paita({ color, size = 28 }: { color: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
-      <path d="M32 8V2" stroke="#fff6e6" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M32 2l10 3.5L32 9Z" fill="#fff6e6" />
-      <path d="M32 9 61 57H3Z" fill={color} />
-      <path d="M32 9 61 57H43Z" fill="#000" opacity=".22" />
-      <path d="M32 24 43 57H21Z" fill="#12222e" />
-      <path d="M32 24 21 57h5Z" fill="#fff" opacity=".28" />
+      <path d="M23 7c2 6 16 6 18 0l7 2.5 14 11-7.500 12L48 29v27c0 1.700-1.300 3-3 3H19c-1.700 0-3-1.300-3-3V29l-6.500 3.500L2 20.500l14-11Z" fill={color} />
+      <path d="M32 11.500c4.500 0 8-1.700 9-4.500l7 2.5 14 11-7.500 12L48 29v27c0 1.700-1.300 3-3 3H32Z" fill="#000" opacity=".16" />
+      <path d="M23 7c2 6 16 6 18 0M6 17.500l7.500 12M58 17.500l-7.500 12" fill="none" stroke="#fff6e6" strokeWidth="3.500" strokeLinecap="round" />
     </svg>
   );
 }
