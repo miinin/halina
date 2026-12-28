@@ -112,7 +112,7 @@ const Askeleet = ({ askel, pituus }: { askel: number; pituus: number }) => (
 // ---------- vakooja ----------
 
 /** Nauhan pari päällekkäisiä kuvia. Korkeus on puolet laatikosta, ja leveys seuraa kuvan muotoa. */
-const NAUHAKUVA = 'h-[calc(50cqh-3px)] rounded-lg';
+const nauhakuva = (reveal: boolean) => `${reveal ? 'h-[calc(50cqh-3px)]' : 'h-[calc(36.5cqh-6px)]'} rounded-lg`;
 
 /**
  * Kuvat liukuvat hitaasti ohi kahtena rivinä. Nauha on noin kahden ruudun levyinen, joten kuvat ovat kokonaisia ja
@@ -128,18 +128,19 @@ function Vakooja({ c }: { c: C }) {
   const oikea = reveal && paikat.find((p) => p.id === v.paikka);
   const arvaus = reveal && v.arvaus !== v.paikka && paikat.find((p) => p.id === v.arvaus);
   return (
-    <div className="relative isolate -mx-1.5 min-h-0 flex-1 overflow-hidden [container-type:size]">
-      <div className={`h-full transition-opacity duration-700 ${reveal ? 'opacity-25' : ''}`}>
+    <div className="relative isolate -mx-1.5 flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden [container-type:size]">
+      <div className={`min-h-0 flex-1 transition-opacity duration-700 ${reveal ? 'opacity-25' : ''}`}>
         {paikallaan ? (
-          <div className="grid h-full grid-cols-8 content-center justify-items-center gap-1">{paikat.map((p) => <PaikkaKuva key={p.id} p={p} className="h-[calc(33.3cqh-4px)] rounded-md" />)}</div>
+          <div className="grid h-full grid-cols-8 content-center justify-items-center gap-1">{paikat.map((p) => <PaikkaKuva key={p.id} p={p} className="h-[calc(24.3cqh-4px)] rounded-md" />)}</div>
         ) : (
           <div className="kuvanauha flex w-max" data-testid="kuvanauha">
             {[0, 1].map((k) => parit.map((x, i) => (
-              <div key={`${k}-${i}`} aria-hidden={k > 0} className="flex flex-col gap-1.5 pr-1.5">{x.map((p) => <PaikkaKuva key={p.id} p={p} className={NAUHAKUVA} />)}</div>
+              <div key={`${k}-${i}`} aria-hidden={k > 0} className="flex flex-col gap-1.5 pr-1.5">{x.map((p) => <PaikkaKuva key={p.id} p={p} className={nauhakuva(reveal)} />)}</div>
             )))}
           </div>
         )}
       </div>
+      {!reveal && <VakoojaPalkki c={c} />}
       {oikea && (
         <div className="absolute inset-0 flex items-end justify-center gap-[4cqw] pb-[2cqh]">
           {Object.keys(v.aanet ?? {}).length > 0 && <Epailyt c={c} />}
@@ -175,34 +176,52 @@ function Epailyt({ c: { v, g } }: { c: C }) {
 export const onTaysi = (v: C['v']) => typeof v.kind === 'string' && v.kind.startsWith('l-vakooja');
 export function VakoojaOtsikko({ c }: { c: C }) {
   const { v, g } = c;
-  // yksinpeli: nimet ilman leirien värejä
-  const nimi = (u: string) => <span className="rounded-full bg-paperi px-3.5 py-0.5 text-muste [text-shadow:none]">{g.players[u]?.name}</span>;
+  if (v.kind !== 'l-vakooja-reveal') return <span className="varjo font-display text-lg font-extrabold @3xl:text-xl">Vakooja mökissä{v.total > 1 ? <span className="ml-3 font-sans text-base font-semibold text-white/75">Kierros {v.index + 1}/{v.total}</span> : null}</span>;
   // samat pisteet saaneet yhteen: rivi pysyy lyhyenä isollakin porukalla
   const saivat = Object.entries((v.saivat ?? {}) as Record<string, number>).filter(([u, n]) => n > 0 && g.players[u]);
   const summat = [...new Set(saivat.map(([, n]) => n))].sort((a, b) => b - a);
-  const otsikko: Record<string, ReactNode> = {
-    'l-vakooja-read': 'Katsokaa puhelimesta salaa, missä olette',
-    'l-vakooja-ask': <>{nimi(v.aloittaa)} aloittaa: kysy joltakulta paikasta!</>,
-    'l-vakooja-vote': 'Kuka on vakooja?',
-    'l-vakooja-guess': <>{nimi(v.vakooja)} on vakooja{v.kiinni ? ' ja jäi kiinni' : ' ja pääsi pakoon'}! Missä muut ovat?</>,
-    'l-vakooja-reveal': <>Vakooja {g.players[v.vakooja]?.name} {v.kesken ? 'keskeytti pelin ja ' : ''}{v.arvaus === v.paikka ? 'arvasi paikan oikein!' : v.arvaus ? 'arvasi paikan väärin' : 'ei arvannut paikkaa'}</>,
-  };
-  const ohje: Record<string, string> = {
-    'l-vakooja-read': 'Yksi teistä on vakooja, joka ei tiedä paikkaa. Vakooja saa arvata sen milloin vain.',
-    'l-vakooja-ask': 'Vastannut kysyy seuraavaksi. Vastatkaa niin, että muut uskovat teitä mutta vakooja ei arvaa paikkaa.',
-    'l-vakooja-vote': 'Äänestäkää puhelimesta. Vakoojakin äänestää, ettei paljastu.',
-    'l-vakooja-guess': 'Vakooja valitsee paikan puhelimestaan. Älkää paljastako sitä!',
-  };
   return (
     <div className="flex min-w-0 flex-col">
-      <h1 className="varjo flex flex-wrap items-center gap-x-2 text-xl leading-tight font-extrabold @3xl:text-[1.7rem]">{otsikko[v.kind]}</h1>
-      {v.saivat ? (
-        <div className="mt-0.5 flex flex-wrap gap-x-5 text-sm leading-tight font-bold @3xl:text-lg">
-          {summat.length ? summat.map((n) => <span key={n} className="varjo"><span className="text-accent">+{n}</span> {saivat.filter(([, x]) => x === n).map(([u]) => g.players[u].name).join(', ')}</span>) : <span className="varjo">Kukaan ei saanut pisteitä.</span>}
-        </div>
-      ) : (
-        <p className="varjo text-sm leading-tight font-medium text-white/90 @3xl:text-lg">{ohje[v.kind]}</p>
-      )}
+      <h1 className="varjo flex flex-wrap items-center gap-x-2 text-xl leading-tight font-extrabold @3xl:text-[1.7rem]">
+        Vakooja {g.players[v.vakooja]?.name} {v.kesken ? 'keskeytti pelin ja ' : ''}{v.arvaus === v.paikka ? 'arvasi paikan oikein!' : v.arvaus ? 'arvasi paikan väärin' : 'ei arvannut paikkaa'}
+      </h1>
+      <div className="mt-0.5 flex flex-wrap gap-x-5 text-sm leading-tight font-bold @3xl:text-lg">
+        {summat.length ? summat.map((n) => <span key={n} className="varjo"><span className="text-accent">+{n}</span> {saivat.filter(([, x]) => x === n).map(([u]) => g.players[u].name).join(', ')}</span>) : <span className="varjo">Kukaan ei saanut pisteitä.</span>}
+      </div>
+    </div>
+  );
+}
+
+/** Pelaajan nimi niin isona, että sen lukee sohvan toisesta päästä. */
+const Nimilaatta = ({ rooli, nimi, paa = false }: { rooli: string; nimi: string; paa?: boolean }) => (
+  <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }} className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl px-[2cqw] py-[1.2cqh] text-center ${paa ? 'bg-accent text-muste' : 'bg-paperi text-muste'}`}>
+    <span className="text-[3.6cqh] leading-none font-bold tracking-wide uppercase opacity-75">{rooli}</span>
+    <span className={`mt-[0.8cqh] max-w-full truncate font-extrabold ${nimi.length > 12 ? 'text-[8cqh]' : 'text-[11cqh]'} leading-[1.1]`}>{nimi}</span>
+  </motion.div>
+);
+
+/** Kuvien alla koko ruudun levyinen palkki: mitä nyt tehdään ja kenen vuoro on. */
+function VakoojaPalkki({ c: { v, g } }: { c: C }) {
+  const nimi = (u: string) => g.players[u]?.name ?? '';
+  const palkki = 'flex h-[27cqh] shrink-0 items-stretch gap-[1.4cqw] rounded-2xl bg-[#0f1b24] p-[1.4cqh]';
+  if (v.kind === 'l-vakooja-ask')
+    return (
+      <div className={palkki} data-testid="vuoro">
+        <Nimilaatta key={`k-${v.kysyy}`} paa rooli="Kysyy" nimi={nimi(v.kysyy)} />
+        <svg aria-hidden viewBox="0 0 48 48" className="h-[9cqh] w-[9cqh] shrink-0 self-center" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 24h34M27 10l14 14-14 14" /></svg>
+        {v.vastaa ? <Nimilaatta key={`v-${v.vastaa}`} rooli="Vastaa" nimi={nimi(v.vastaa)} /> : <span className="grid flex-1 place-items-center rounded-2xl border-3 border-dashed border-white/35 px-[2cqw] text-center text-[4.6cqh] leading-tight font-bold">Valitse puhelimesta, keneltä kysyt</span>}
+        <p className="w-[21cqw] self-center text-[3.4cqh] leading-snug font-semibold text-white/85">{v.vastaa ? <>Seuraavaksi kysyy <b className="text-white">{nimi(v.vastaa)}</b>. Älkää paljastako paikkaa vakoojalle!</> : 'Kysy paikasta mitä vain. Älkää paljastako sitä vakoojalle!'}</p>
+      </div>
+    );
+  const [otsikko, ohje] = {
+    'l-vakooja-read': ['Katsokaa salaa, missä olette', 'Yksi teistä on vakooja, joka ei tiedä paikkaa. Hän saa arvata sen milloin vain.'],
+    'l-vakooja-vote': ['Kuka on vakooja?', 'Äänestäkää puhelimesta. Vakoojakin äänestää, ettei paljastu.'],
+    'l-vakooja-guess': [`${nimi(v.vakooja)} on vakooja${v.kiinni ? ' ja jäi kiinni' : ' ja pääsi pakoon'}!`, `${nimi(v.vakooja)} arvaa nyt puhelimestaan, missä muut ovat. Älkää paljastako sitä!`],
+  }[v.kind as string] ?? ['', ''];
+  return (
+    <div className={`${palkki} flex-col !justify-center !gap-[1.4cqh] text-center`}>
+      <h1 className="text-[9cqh] leading-none font-extrabold">{otsikko}</h1>
+      <p className="text-[4cqh] leading-tight font-semibold text-white/85">{ohje}</p>
     </div>
   );
 }

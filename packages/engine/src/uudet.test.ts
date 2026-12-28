@@ -104,6 +104,28 @@ describe('Vakooja mökissä', () => {
       expect(tila(uusi)).toMatchObject({ kesken: false, arvaus: null, pisteet: {} });
     }
   });
+  it('kysymysvuoro näkyy kaikille ja siirtyy napautuksella vastaajalle', () => {
+    const g = asti(peli([{ mode: 'vakooja', count: 1 }]), 'l-vakooja-ask');
+    const uids = Object.keys(g.players);
+    const a = nakyma(g).kysyy as string;
+    expect(uids).toContain(a);
+    expect(nakyma(g).vastaa).toBeNull();
+    const [b, c, d] = uids.filter((u) => u !== a);
+    expect(validateInput(g, a, { kysyn: a }).ok).toBe(false);
+    expect(validateInput(g, a, { kysyn: 'ei-ole' }).ok).toBe(false);
+    expect(isPhaseComplete(g, { [a]: { kysyn: b } })).toBe(true);
+    // valmiiksi ilmoittautuneet muistetaan, vaikka vuoro vaihtuu
+    const g2 = advance(g, { [a]: { value: { kysyn: b }, ms: 5 }, [d]: { value: true, ms: 1 } });
+    expect(nakyma(g2)).toMatchObject({ kind: 'l-vakooja-ask', kysyy: a, vastaa: b, valmiit: [d] });
+    expect(tila(g2).vakooja).toBe(tila(g).vakooja);
+    // vastannut kysyy seuraavaksi, mutta vuoron voi ottaa myös joku muu
+    const g3 = advance(g2, { [b]: { value: { kysyn: c }, ms: 5 } });
+    expect(nakyma(g3)).toMatchObject({ kysyy: b, vastaa: c, valmiit: [d] });
+    expect(nakyma(advance(g3, { [d]: { value: { kysyn: a }, ms: 5 } }))).toMatchObject({ kysyy: d, vastaa: a });
+    expect(nakyma(advance(g3, Object.fromEntries(uids.map((u) => [u, { value: true, ms: 0 }])))).kind).toBe('l-vakooja-vote');
+    // kysymyksiä kysytään vain kysymysvaiheessa
+    expect(validateInput(asti(peli([{ mode: 'vakooja', count: 1 }]), 'l-vakooja-vote'), a, { kysyn: b }).ok).toBe(false);
+  });
   it('on yksinpeli: leirejä ei tarvita, ja lopussa on pelaajien tulokset', () => {
     const { g } = loppuun(peli([{ mode: 'vakooja', count: 2 }], 3, [4]));
     expect(g.skipped).toEqual([]);

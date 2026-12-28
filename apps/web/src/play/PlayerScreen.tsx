@@ -123,6 +123,8 @@ export function PlayerScreen({
   // värähdys, kun vastausvuoro alkaa; pidempi, kun vuoro on vain muutamalla (esim. vihjeen antaja)
   useEffect(() => {
     if (!canAnswer) return;
+    // Vakoojan kysymysvuoro: vain se tuntee värähdyksen, jolta kysytään
+    if (view.kind === 'l-vakooja-ask' && view.vastaa) return void (view.vastaa === uid && varise([90, 70, 90]));
     varise(Array.isArray(audience) && audience.length * 2 < Object.keys(players).length ? [90, 70, 90] : 60);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
@@ -190,7 +192,8 @@ export function PlayerScreen({
       <main className={`flex flex-1 flex-col gap-4 px-4 py-4 matala:gap-2.5 matala:py-2.5 ${palkki ? '!pb-[calc(var(--alapalkki,5rem)+0.75rem)]' : ''}`}>
         <AnimatePresence mode="wait">
           <motion.div
-            key={step}
+            // kysymysvuoron vaihtuminen ei saa sulkea avattua kuvaa
+            key={view.kind === 'l-vakooja-ask' ? `vakooja-${view.index}` : step}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -30 }}

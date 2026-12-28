@@ -18,7 +18,11 @@ interface VakoojaState {
   paikka: PaikkaItem | null;
   ruudukko: { id: string; nimi: string; pic: string }[];
   vakooja: Uid;
-  aloittaa: Uid;
+  /** kuka kysyy ja kuka vastaa; vastaaja puuttuu, kunnes kysyjä on valinnut hänet. Vastannut kysyy seuraavaksi. */
+  kysyy: Uid;
+  vastaa: Uid | null;
+  /** valmiina äänestämään; säilyy, vaikka kysymysvuoro vaihtuu */
+  valmiit: Uid[];
   aanet: Record<Uid, Uid[]>;
   kiinni: boolean;
   arvaus: string | null;
@@ -32,6 +36,11 @@ const pikaArvaus = (raw: unknown): string | null => {
   const a = raw && typeof raw === 'object' ? (raw as { arvaus?: unknown }).arvaus : null;
   return typeof a === 'string' ? a : null;
 };
+/** Kysymysvuoro: lähettäjä kysyy tältä pelaajalta. */
+const kohde = (raw: unknown): Uid | null => {
+  const a = raw && typeof raw === 'object' ? (raw as { kysyn?: unknown }).kysyn : null;
+  return typeof a === 'string' ? a : null;
+};
 /**
  * Yksinpeli: jokainen laite saa omat pisteensä. Vakooja voi keskeyttää milloin vain ja arvata paikan: oikeasta hän saa
  * täydet 200 pistettä, väärästä kaikki muut saavat 100.
@@ -41,7 +50,7 @@ export const vakooja: GameMode<VakoojaState> = {
   minPlayers: 3,
   leiri: { pool: 'paikat', take: () => 999 },
   init: (ctx) => ({
-    pool: [...((ctx.questions.items ?? []) as PaikkaItem[])], n: ctx.count, i: -1, stage: 'start', paikka: null, ruudukko: [], vakooja: '', aloittaa: '',
+    pool: [...((ctx.questions.items ?? []) as PaikkaItem[])], n: ctx.count, i: -1, stage: 'start', paikka: null, ruudukko: [], vakooja: '', kysyy: '', vastaa: null, valmiit: [],
     aanet: {}, kiinni: false, arvaus: null, kesken: false, pisteet: {},
   }),
   nextPhase(s, ctx) {
@@ -58,7 +67,7 @@ export const vakooja: GameMode<VakoojaState> = {
     }
     if (s.stage === 'read') {
       s.stage = 'ask';
-      return vaihe('ask', { kind: 'l-vakooja-ask', ...base(), aloittaa: s.aloittaa }, { input: 'ready', audience: kaikki, secrets: kortit() });
+      return vaihe('ask', { kind: 'l-vakooja-ask', ...base(), kysyy: s.kysyy, vastaa: s.vastaa, valmiit: s.valmiit }, { input: 'ready', audience: kaikki, secrets: kortit() });
     }
     if (s.stage === 'ask') {
       s.stage = 'vote';
@@ -78,17 +87,22 @@ export const vakooja: GameMode<VakoojaState> = {
     s.ruudukko = [s.paikka, ...muut].map(({ id, nimi, pic }) => ({ id, nimi, pic })).sort((a, b) => a.nimi.localeCompare(b.nimi, 'fi'));
     // puhdas arvonta: jos vuoro kiertäisi, edellinen vakooja olisi varmasti syytön
     s.vakooja = ctx.rng.pick(uids);
-    s.aloittaa = ctx.rng.pick(uids);
+    s.kysyy = ctx.rng.pick(uids);
+    s.vastaa = null;
+    s.valmiit = [];
     s.aanet = {};
     s.kiinni = false;
     s.arvaus = null;
     s.pisteet = {};
     return vaihe('read', { kind: 'l-vakooja-read', ...base() }, { input: 'ready', audience: kaikki, secrets: kortit() });
   },
-  ratkaisee: (_s, _phase, value) => pikaArvaus(value) !== null,
+  ratkaisee: (_s, _phase, value) => pikaArvaus(value) !== null || kohde(value) !== null,
   validateInput(s, phase, raw, p, ctx) {
     const pika = pikaArvaus(raw);
     if (pika !== null) return p.uid === s.vakooja && phase.input !== 'choice' && s.ruudukko.some((x) => x.id === pika) ? hyvaksy({ arvaus: pika }) : hylkaa('invalid');
+    // kuka tahansa saa ottaa vuoron, jos se jäi merkitsemättä: peli ei jää odottamaan yhtä puhelinta
+    const u = kohde(raw);
+    if (u !== null) return phase.name === 'ask' && u !== p.uid && ctx.players[u]?.team ? hyvaksy({ kysyn: u }) : hylkaa('invalid');
     if (phase.input === 'ready') return raw === true ? hyvaksy(true) : hylkaa('invalid');
     if (phase.input === 'vote') return raw === p.uid ? hylkaa('self-vote') : typeof raw === 'string' && ctx.players[raw]?.team ? hyvaksy(raw) : hylkaa('invalid');
     if (phase.input === 'choice') return s.ruudukko.some((x) => x.id === raw) ? hyvaksy(raw) : hylkaa('invalid');
@@ -102,6 +116,17 @@ export const vakooja: GameMode<VakoojaState> = {
       const muut = kaikkiLaitteet(ctx).filter((u) => u !== s.vakooja);
       s.pisteet = pika === s.paikka!.id ? { [s.vakooja]: 2 * TAYSI } : Object.fromEntries(muut.map((u) => [u, TAYSI]));
       return { deltas: { ...s.pisteet } };
+    }
+    if (phase.name === 'ask') {
+      s.valmiit = [...new Set([...s.valmiit, ...Object.keys(inputs).filter((u) => arvo(inputs, u) === true)])];
+      const kysyja = Object.keys(inputs).filter((u) => kohde(arvo(inputs, u)) !== null).sort((a, b) => inputs[a].ms - inputs[b].ms)[0];
+      if (kysyja) {
+        s.kysyy = kysyja;
+        s.vastaa = kohde(arvo(inputs, kysyja));
+        // sama vaihe jatkuu uudella vuorolla
+        s.stage = 'read';
+      }
+      return { deltas: {} };
     }
     if (phase.name === 'vote') {
       // vakoojakin äänestää, ettei puuttuva vastaus paljasta, mutta ääntä ei lasketa

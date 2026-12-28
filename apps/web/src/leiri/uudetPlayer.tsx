@@ -103,6 +103,42 @@ function Paikat({ paikat, valittu, onValitse }: { paikat: Paikka[]; valittu?: un
   );
 }
 
+/**
+ * Kenen vuoro on. Kysyjä napauttaa sitä, jolta kysyy, ja nimet näkyvät heti televisiossa. Vastannut kysyy seuraavaksi.
+ * Jos joku unohtaa napauttaa, vuoron voi ottaa kuka tahansa.
+ */
+function Kysymysvuoro({ c }: { c: LeiriCtx }) {
+  const { view: v } = c;
+  const [otan, setOtan] = useState(false);
+  // valmiiksi ilmoittautunut pysyy valmiina, vaikka vuoro vaihtuu
+  const valmis = (v.valmiit as string[] | undefined)?.includes(c.uid) && c.sent === undefined && c.canAnswer;
+  useEffect(() => { if (valmis) c.send(true); }, [valmis]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setOtan(false), [v.kysyy, v.vastaa]);
+  const nimi = (u: string) => c.players[u]?.name;
+  const aloitan = v.kysyy === c.uid && !v.vastaa;
+  const vastaan = v.vastaa === c.uid;
+  const muut = Object.keys(c.players).filter((u) => u !== c.uid && c.players[u].team && c.players[u].connected !== false);
+  const nimet = (
+    <div className="grid grid-cols-2 gap-2.5">
+      {muut.map((u) => <Nappi key={u} paa disabled={!c.canAnswer} onClick={() => c.send({ kysyn: u })} className="!px-2">{nimi(u)}</Nappi>)}
+    </div>
+  );
+  if (aloitan || vastaan)
+    return (
+      <section data-testid="oma-vuoro" className="flex flex-col gap-3 rounded-2xl bg-[#0f1b24]/85 p-4 ring-3 ring-accent">
+        <h2 className="text-center text-2xl leading-tight font-extrabold">{vastaan ? `${nimi(v.kysyy)} kysyy sinulta` : 'Sinä kysyt ensin!'}</h2>
+        <p className="text-center leading-snug font-semibold text-white/85">{vastaan ? 'Vastaa ääneen. Sitten on sinun vuorosi kysyä. Keneltä kysyt?' : 'Keneltä kysyt? Napauta nimeä ja kysy ääneen.'}</p>
+        {nimet}
+      </section>
+    );
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl bg-black/30 p-4 text-center">
+      <h2 className="text-2xl leading-tight font-extrabold">{nimi(v.kysyy)} kysyy{v.vastaa ? `, ${nimi(v.vastaa)} vastaa` : ''}</h2>
+      {otan ? <><p className="font-semibold text-white/85">Keneltä kysyt?</p>{nimet}</> : <button type="button" disabled={!c.canAnswer} onClick={() => setOtan(true)} className="min-h-11 font-semibold text-white/80 underline underline-offset-4">Vuoro on minulla</button>}
+    </section>
+  );
+}
+
 function Vakooja({ c }: { c: LeiriCtx }) {
   const { view: v, secret } = c;
   const paikat = v.paikat as Paikka[];
@@ -201,13 +237,13 @@ function Vakooja({ c }: { c: LeiriCtx }) {
   if (v.kind === 'l-vakooja-ask')
     return (
       <>
-        <Kehote>{v.aloittaa === c.uid ? 'Sinä aloitat: kysy joltakulta!' : 'Kysykää vuorotellen toisiltanne'}</Kehote>
+        <Kysymysvuoro c={c} />
         <div className="grid grid-cols-2 gap-2.5">{kortti}{kaikki}</div>
         <div className="flex flex-1 flex-col justify-center gap-3 rounded-2xl bg-black/30 p-4">
           <span className="text-sm font-bold text-white/75">Kysy esimerkiksi</span>
           {[0, 4, 8].map((k) => <span key={k} className="text-xl leading-tight font-semibold">{KYSYMYKSIA[(siemen + k) % KYSYMYKSIA.length]}</span>)}
         </div>
-        <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Valmis äänestämään</Nappi>
+        <Nappi paa={v.vastaa !== c.uid && !(v.kysyy === c.uid && !v.vastaa)} disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Valmis äänestämään</Nappi>
         {ruudut}
       </>
     );
