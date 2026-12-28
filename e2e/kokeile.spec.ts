@@ -79,7 +79,7 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await expect(page.getByTestId('ohjeet')).toBeEnabled();
   await page.getByRole('button', { name: 'Valmis' }).click();
   // haku ja rajaukset: ilman lukutaitoa pelattavat, pelaajamäärä ja hakusana
-  await page.getByRole('tab', { name: 'Kaikki vastaan kaikki' }).click();
+  await page.getByRole('tab', { name: 'Yksilöpelit' }).click();
   const rajaa = page.getByRole('button', { name: 'Rajaa' });
   if (await rajaa.isVisible()) await rajaa.click();
   await expect(page.getByTestId('lukematta')).toHaveAttribute('aria-pressed', 'false');

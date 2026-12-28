@@ -13,7 +13,7 @@ const LOGOT = Object.fromEntries(Object.entries(import.meta.glob<string>('./logo
 
 /** Ei violettia (sävyt 260–345): käyttäjä ei pidä siitä. */
 const SAVY: Record<LeiriModeId, number> = {
-  mittari: 38, eniten: 82, sutkaus: 24, huijari: 195, peitesanat: 250, koodikuvat: 185, koodipari: 70, lahin: 135, kummitus: 225, harakka: 170, tasovisa: 62,
+  mittari: 38, eniten: 82, sutkaus: 24, huijari: 195, /* koodipelit ovat samaa perhettä: sama pohja */ peitesanat: 82, koodikuvat: 82, koodipari: 82, lahin: 135, kummitus: 225, harakka: 170, tasovisa: 62,
   suurennus: 145, kartta: 112, vakooja: 72, ihmissusi: 242, potypuhe: 30, puhelin: 200, aalto: 232, saanto: 160, samavihje: 122,
   pommi: 36, kolme: 98, porukka: 50,
 };

@@ -1,4 +1,4 @@
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, LEIRIPELIT, LUKEMATTA, onValikossa, pelaajiaVahintaan, tapaValittavissa, type LeiriModeId, type Tapa } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onValikossa, pelaajiaVahintaan, tapaValittavissa, type LeiriModeId, type Tapa } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { kategorianTapa } from './ohjelma.ts';
 import type { Valikko } from './shared.ts';
@@ -49,6 +49,12 @@ export function pelinTapa(m: LeiriModeId, sivu: Valikko, nyt: Tapa, pelaajia = 0
 /** Pienin pelaajamäärä valikon sivulla: Kaikki-sivulla riittää, että peli onnistuu jommallakummalla tavalla. */
 export const tarvitaanSivulla = (m: LeiriModeId, sivu: Valikko, nyt: Tapa): number =>
   sivu === 'kaikki' && tapaValittavissa(m) ? Math.min(pelaajiaVahintaan(m, 'tiimi'), pelaajiaVahintaan(m, 'yksin')) : pelaajiaVahintaan(m, kategorianTapa(sivu, nyt));
+
+/** Koodipelit omaksi ryhmäkseen ensimmäisen paikalle, muut yksitellen. Yksinäinen koodipeli on tavallinen kortti. */
+export function perheittain(pelit: LeiriModeId[]): LeiriModeId[][] {
+  const perhe = pelit.filter((m) => KOODIPELIT.includes(m));
+  return pelit.flatMap((m) => (!perhe.includes(m) ? [[m]] : m === perhe[0] ? [perhe] : []));
+}
 
 /** Valikon sivun pelit rajattuina, siinä järjestyksessä kuin ne näytetään. */
 export function suodata(sivu: Exclude<Valikko, 'kokoelma'>, s: Suodatin, tapa: Tapa = 'tiimi', /** myös pelit, joista puuttuu vielä sisältöä (Kokeile-sivu) */ kaikki = false): LeiriModeId[] {

@@ -22,7 +22,7 @@ test('yksinpeli alkaa pelkillä nimillä, ja nimen voi korjata', async ({ browse
   // aloitusnappi näkyy pienessäkin puhelimessa sivun ylä- ja alalaidassa
   await expect(veera.getByRole('button', { name: 'Valitse peli' })).toBeDisabled();
   await ruudulla(veera, /^Valitse peli$/);
-  await veera.getByRole('tab', { name: 'Kaikki vastaan kaikki' }).click();
+  await veera.getByRole('tab', { name: 'Yksilöpelit' }).click();
   // ihmissusi tarvitsee kuusi pelaajaa: kortti on himmeä ja kertoo, montako puuttuu
   const susi = veera.locator('[data-kortti=ihmissusi]');
   await expect(susi).toHaveAttribute('data-himmea', 'true');
@@ -104,7 +104,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta, ja peli jakaa tiimit', async (
   await expect(host.getByText(/Veera on vetäjä ja ohjaa peliä puhelimestaan/)).toBeVisible();
 
   // yksi peli ja sen kierrosmäärä
-  await veera.getByRole('tab', { name: 'Tiimipelit' }).click({ timeout: 10_000 });
+  await veera.getByRole('tab', { name: 'Joukkue vs. Joukkue' }).click({ timeout: 10_000 });
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
   await expect(veera.getByRole('button', { name: /^Saunamittari/ })).toHaveAttribute('aria-pressed', 'true');
   await veera.getByRole('button', { name: 'Enemmän kierroksia' }).click({ timeout: 10_000 });

@@ -20,7 +20,7 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   const [aino] = await Promise.all([liity(browser, errors, code, 'Aino', { lapsi: true }), liity(browser, errors, code, 'Pekka'), liity(browser, errors, code, 'Ritva')]);
   await expect.poll(async () => new Set(Object.values((await tila()).roster).map((r) => r.avatar)).size).toBe(4);
 
-  await veera.getByRole('tab', { name: 'Kaikki vastaan kaikki' }).click();
+  await veera.getByRole('tab', { name: 'Yksilöpelit' }).click();
   await veera.getByRole('button', { name: /^Kaksoisagentti/ }).click();
   await veera.getByRole('button', { name: 'Aloita: Kaksoisagentti' }).click();
   await expect.poll(async () => (await tila()).stage).not.toBe('lobby');
@@ -53,7 +53,7 @@ test('lopputuloksista suoraan seuraavaan peliin, ja paluu yhdellä napautuksella
   // Kaikki pelit vie valintaan, ja tiimipelin jälkeen ehdotetaan tiimipelejä: tiimit pysyvät samoina
   await loppuun(host);
   await veera.getByRole('button', { name: 'Kaikki pelit' }).click();
-  await veera.getByRole('tab', { name: 'Tiimipelit' }).click();
+  await veera.getByRole('tab', { name: 'Joukkue vs. Joukkue' }).click();
   await veera.getByRole('button', { name: /^Harakka vei/ }).click();
   await veera.getByRole('button', { name: 'Aloita: Harakka vei!' }).click();
   await expect.poll(async () => (await tila()).mode).toBe('harakka');

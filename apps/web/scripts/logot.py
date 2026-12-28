@@ -2,8 +2,9 @@
 
 Tiedoston nimi on pelin nimi ilman välejä ja ääkkösiä (kaksoisagentti.png) tai suoraan pelin tunnus (vakooja.png).
 Läpinäkyvät reunat rajataan pois. Aja uudelleen aina, kun kansioon tulee uusi kuva: python apps/web/scripts/logot.py
+Vain uudet ja muuttuneet kuvat tehdään. Jos skripti itse muuttuu, tee kaikki uudelleen: logot.py --kaikki
 """
-import difflib, re, unicodedata
+import difflib, re, sys, unicodedata
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -12,16 +13,18 @@ siisti = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lowe
 fi = (J / 'apps/web/src/i18n/fi.ts').read_text(encoding='utf8')
 pelit = {k: v for k, v in re.findall(r"^    (\w+): \{ name: '([^']+)', rule:", fi, re.M)}
 nimet = {siisti(v): k for k, v in pelit.items()} | {k: k for k in pelit}
-nimet |= {'werewolf': 'ihmissusi', 'mindmeld': 'aalto', 'spyfall': 'vakooja', 'codenames': 'peitesanat', 'justone': 'samavihje'}  # esikuvien nimetkin kelpaavat
+nimet |= {'werewolf': 'ihmissusi', 'mindmeld': 'aalto', 'spyfall': 'vakooja', 'codenames': 'peitesanat', 'peitekuvat': 'koodikuvat', 'peitepari': 'koodipari', 'justone': 'samavihje'}  # esikuvien nimetkin kelpaavat
 # ja pelien vanhat nimet (ennen 28.12.2026)
 nimet |= {'vakoojamokissa': 'vakooja', 'heitto': 'sutkaus', 'kolmentasonvisa': 'tasovisa', 'kolmekierrosta': 'kolme', 'mokinihmissusi': 'ihmissusi', 'samallaaallolla': 'aalto'}
 ulos = J / 'apps/web/src/leiri/logot'
+valmis = lambda kohde, *lahteet: '--kaikki' not in sys.argv and kohde.exists() and all(kohde.stat().st_mtime >= f.stat().st_mtime for f in lahteet)
 for f in sorted((J / 'pelit').glob('*.*'), key=lambda f: f.stat().st_mtime):  # samasta pelistä jää voimaan uusin
     lahin = difflib.get_close_matches(siisti(f.stem), nimet, 1, 0.85)  # pieni kirjoitusvirhe ei haittaa
     m = nimet[lahin[0]] if lahin else None
     if not m:
         print('TUNTEMATON', f.name); continue
     kohde = ulos / f'{m}.webp'
+    if valmis(kohde, f): continue
     try:
         i = Image.open(f).convert('RGBA'); i.load()
     except Exception as e:
@@ -34,6 +37,7 @@ print('siluetti vielä:', ', '.join(v for k, v in pelit.items() if not (ulos / f
 
 # Kokoelmien logot: pelit/kokoelmat/<tunnus>.png (aarre, sauna, ...) -> logot/kokoelma-<tunnus>.webp. Ilman kuvaa peli näyttää koosteen pelien logoista.
 for f in sorted((J / 'pelit/kokoelmat').glob('*.*')):
+    if valmis(ulos / f'kokoelma-{f.stem}.webp', f): continue
     i = Image.open(f).convert('RGBA'); b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox(); i = i.crop(b).convert('RGBa'); i.thumbnail((430, 430), Image.LANCZOS)
     i.convert('RGBA').save(ulos / f'kokoelma-{f.stem}.webp', quality=78, method=6); print(f.name, '-> kokoelma', i.size)
 
@@ -94,6 +98,7 @@ def aamu(i):
 for f in sorted((J / 'pelit/taustat').glob('*.*')):
     if f.stem not in (*pelit, 'aula'):
         print('TUNTEMATON', f.name); continue
+    if valmis(J / f'apps/web/src/leiri/taustat/{f.stem}.webp', f): continue
     i = pienenna(kehys_pois(Image.open(f).convert('RGB')))
     if f.stem == 'porukka': i = ilman_luumua(i)
     for nimi, k in [(f.stem, i)] + ([('ihmissusi-paiva', aamu(i))] if f.stem == 'ihmissusi' else []):
@@ -114,7 +119,8 @@ VAKI = {'aino': 'aino', 'onni': 'onni', 'mikko': 'mikko', 'ritva': 'ritva', 'sus
 def vaki(nimi):
     """Esittelyn hahmo: kaikki ilmeet samaan kokoon ja kohtaan pään mukaan, vihreä paita harmaaksi ja erilliseksi maskiksi."""
     import numpy as np
-    osat = []
+    osat = []; lahteet = list((J / 'pelit/kuvat').glob(f'{VAKI[nimi]}-*.png'))
+    if lahteet and valmis(J / f'apps/web/src/leiri/kuvat/{nimi}-perus.webp', *lahteet): return
     for ilme in ('perus', 'ilo', 'huoli', 'juoni'):
         f = J / f'pelit/kuvat/{VAKI[nimi]}-{ilme}.png'
         if not f.exists(): return
@@ -156,13 +162,14 @@ def hahmot(tiedostot):
             kohde = J / f'apps/web/src/leiri/kummitusmokki/{nimi}{loppu}.webp'
             Image.fromarray(x.round().astype('uint8'), 'RGBA').save(kohde, quality=80, method=6); print(kohde.name, k.size, kohde.stat().st_size // 1024, 'kt')
 kaikki = {f.stem: f for f in (J / 'pelit/kummitus').glob('*.*')}
-if 'hahmo1' in kaikki and 'hahmo2' in kaikki: hahmot({'hahmo': kaikki['hahmo1'], 'hahmo-pelkaa': kaikki['hahmo2']})
+if 'hahmo1' in kaikki and 'hahmo2' in kaikki and not valmis(J / 'apps/web/src/leiri/kummitusmokki/hahmo.webp', kaikki['hahmo1'], kaikki['hahmo2']): hahmot({'hahmo': kaikki['hahmo1'], 'hahmo-pelkaa': kaikki['hahmo2']})
 
 # Hahmot ja esineet: pelit/kuvat/<nimi>.png, läpinäkyvä tausta. Roolit rajataan leveydeltään, jotta kasvot ovat saman kokoiset.
 for nimi in VAKI: vaki(nimi)
 for f in sorted((J / 'pelit/kuvat').glob('*.*')):
     if f.stem.split('-')[0] in VAKI.values(): continue
     kohde = J / f'apps/web/src/leiri/kuvat/{f.stem}.webp'; kohde.parent.mkdir(exist_ok=True)
+    if valmis({'voitto': J / 'apps/web/src/leiri/taustat/voitto.webp', 'vene': kohde.with_name('vene-sininen.webp')}.get(f.stem, kohde), f): continue
     if f.stem == 'voitto':
         kohde = J / 'apps/web/src/leiri/taustat/voitto.webp'; i = pienenna(kehys_pois(Image.open(f).convert('RGB'))); laatu = 74
     else:
@@ -178,7 +185,7 @@ for f in sorted((J / 'pelit/kuvat').glob('*.*')):
 pienet = J / 'apps/web/src/leiri/taustat/pieni'; pienet.mkdir(parents=True, exist_ok=True)
 for m in pelit:
     lahde = {'vakooja': J / 'apps/web/src/assets/paikat/rautatieasema.webp', 'kummitus': J / 'apps/web/src/leiri/kummitusmokki/tausta.webp'}.get(m, J / f'apps/web/src/leiri/taustat/{m}.webp')
-    if not lahde.exists(): continue
+    if not lahde.exists() or valmis(pienet / f'{m}.webp', lahde): continue
     i = Image.open(lahde).convert('RGB')
     if m == 'vakooja': i = i.crop((0, round(i.height * .36), i.width, round(i.height * .36) + round(i.width * 9 / 16)))
     pienenna(i, 640, 360).save(pienet / f'{m}.webp', quality=72, method=6)
@@ -190,6 +197,7 @@ for f in sorted((J / 'pelit/kummitus').glob('*.*')):
     if f.stem not in ('tausta', 'ovi', 'ovi-auki', 'kummitus', 'este'):
         print('TUNTEMATON', f.name); continue
     kohde = J / f'apps/web/src/leiri/kummitusmokki/{f.stem}.webp'
+    if valmis(kohde, f): continue
     i = Image.open(f)
     if f.stem == 'tausta': i = i.convert('RGB'); i.thumbnail((1920, 1080), Image.LANCZOS)
     else:

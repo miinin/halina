@@ -6,8 +6,8 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 
 **Pelit** ovat neljässä luokassa, ja sama peli voi olla useammassa. Liittymiseen riittää nimi, ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa ja Kierroksilla-pelissä.
 
-- **Tiimipelit:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Koodinimet, Koodikuvat, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
-- **Kaikki vastaan kaikki:** Kaksoisagentti, Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
+- **Joukkue vs. Joukkue:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Koodinimet, Koodikuvat, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
+- **Yksilöpelit:** Kaksoisagentti, Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
 - **Yhteistyöpelit:** Salainen sääntö, Ykkösvihje, Pommi saunassa ja Kierroksilla.
 - **Lastenpelit:** pelit, joissa pienetkin pärjäävät.
 

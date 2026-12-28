@@ -52,7 +52,9 @@ export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
  * tai kirjoittaa.
  */
 export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kartta', 'koodikuvat'];
-export const LEIRIPELIT: LeiriModeId[] = [...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]))];
+/** Saman pelin muunnelmat. Valikko näyttää ne aina peräkkäin ja samassa kehyksessä. */
+export const KOODIPELIT: LeiriModeId[] = ['peitesanat', 'koodikuvat', 'koodipari'];
+export const LEIRIPELIT: LeiriModeId[] = [...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]).flatMap((m) => (KOODIPELIT.includes(m) ? KOODIPELIT : [m])))];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
 /** Näkyykö peli valikossa. Koodikuvat tulee mukaan itsestään, kun kuvia on yhteen pöytään. */

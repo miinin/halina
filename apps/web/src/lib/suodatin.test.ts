@@ -1,6 +1,6 @@
 import { LEIRIPELIT, onValikossa, pelaajiaVahintaan } from '@halina/engine';
 import { describe, expect, it } from 'vitest';
-import { pelinTapa, rajauksia, suodata, TYHJA, TYYLIT } from './suodatin.ts';
+import { pelinTapa, perheittain, rajauksia, suodata, TYHJA, TYYLIT } from './suodatin.ts';
 
 // Koodikuvat tulee valikkoon vasta, kun kuvia on tarpeeksi
 const VALIKOSSA = LEIRIPELIT.filter(onValikossa);
@@ -16,6 +16,13 @@ describe('pelien haku ja rajaukset', () => {
     expect(hae('codenames')).toEqual((['peitesanat', 'koodikuvat', 'koodipari'] as const).filter(onValikossa));
     expect(suodata('kaikki', { ...TYHJA, haku: 'koodikuvat' }, 'tiimi', true)).toEqual(['koodikuvat', 'koodipari']);
     expect(hae('kissa ja koira')).toEqual([]);
+  });
+  it('koodipelit ovat aina peräkkäin ja samassa ryhmässä', () => {
+    const i = LEIRIPELIT.indexOf('peitesanat');
+    expect(LEIRIPELIT.slice(i, i + 3)).toEqual(['peitesanat', 'koodikuvat', 'koodipari']);
+    const r = perheittain(['mittari', 'peitesanat', 'lahin', 'koodipari', 'pommi']);
+    expect(r).toEqual([['mittari'], ['peitesanat', 'koodipari'], ['lahin'], ['pommi']]);
+    expect(perheittain(['koodipari', 'saanto'])).toEqual([['koodipari'], ['saanto']]);
   });
   it('pelaajamäärä: kahdelle ei tarjota Sanasotaa, kolmelle tarjotaan', () => {
     expect(suodata('kaikki', { ...TYHJA, pelaajia: [2] })).not.toContain('sutkaus');

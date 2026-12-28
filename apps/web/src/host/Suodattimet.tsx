@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { KATEGORIAT } from '@halina/engine';
+import { KATEGORIAT, type LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import type { Valikko } from '../lib/shared.ts';
@@ -23,7 +23,7 @@ export function Luokat({ valikot = VALIKOT, sivu, aseta, maara }: { valikot?: Va
       {valikot.map((x) => {
         const on = sivu === x;
         return (
-          <button key={x} type="button" role="tab" aria-selected={on} aria-label={valikonNimi(x)} data-luokka={x} onClick={() => aseta(x)} className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-center text-sm leading-tight font-bold transition-colors @xl:text-base [&_svg]:h-7 [&_svg]:w-7 ${on ? 'bg-accent text-muste' : 'bg-white/8 text-white/90 hover:bg-white/14 [&_svg]:text-accent'}`}>
+          <button key={x} type="button" role="tab" aria-selected={on} aria-label={valikonNimi(x)} data-luokka={x} onClick={() => aseta(x)} className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-center text-sm leading-tight font-bold transition-colors @xl:text-base [&_svg]:h-9 [&_svg]:w-auto ${on ? 'bg-accent text-muste' : 'bg-white/8 text-white/90 hover:bg-white/14 [&_svg]:text-accent'}`}>
             {MERKIT[x]()}
             <span className="text-balance">{valikonNimi(x)} <span className={`font-semibold ${on ? 'opacity-70' : 'text-white/55'}`}>{maara(x)}</span></span>
           </button>
@@ -32,6 +32,14 @@ export function Luokat({ valikot = VALIKOT, sivu, aseta, maara }: { valikot?: Va
     </div>
   );
 }
+
+/** Saman pelin muunnelmat yhdessä kehyksessä. Kaksi peliä vie kaksi saraketta, kolme koko rivin. */
+export const Koodiperhe = ({ pelit, valittu = false, leveys, ruudukko, children }: { pelit: LeiriModeId[]; /** jokin perheen peli on auki: kehys koko rivin levyiseksi */ valittu?: boolean; leveys: string; ruudukko: string; children: ReactNode }) => (
+  <li data-perhe="koodi" className={`rounded-[1.35rem] bg-[#c79a4b]/16 p-2 ring-2 ring-[#d9b36a]/60 ring-inset ${pelit.length > 2 || valittu ? 'col-span-full' : leveys}`}>
+    <p className="flex flex-wrap items-center gap-x-2 px-2 pt-0.5 pb-2 leading-tight text-[#f0d6a0] [&_svg]:h-5 [&_svg]:w-5"><Icon.avain /><b className="text-lg">{t.koodipelit.nimi}</b><span className="text-[0.95rem] text-white/80">{pelit.includes('koodipari') ? t.koodipelit.kuvaus : t.koodipelit.kuvausTiimi}</span></p>
+    <ul aria-label={t.koodipelit.nimi} className={`grid gap-3 ${pelit.length > 2 ? ruudukko : 'grid-cols-1 @xl:grid-cols-2'}`}>{children}</ul>
+  </li>
+);
 
 /**
  * Valintanappi. Valittu on täynnä korostusväriä ja saa väkäsen, valitsematon on pelkkä ääriviiva: ero näkyy muodostakin,

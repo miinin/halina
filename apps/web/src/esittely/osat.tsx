@@ -36,9 +36,8 @@ const SUU: Record<Ilme, ReactNode> = {
 };
 
 const KUVAILME = { hymy: 'perus', puhuu: 'perus', mietti: 'perus', ilo: 'ilo', huoli: 'huoli', juoni: 'juoni' } as const satisfies Record<Ilme, string>;
-const IHO = '#f8cfac';
 
-export function Hahmo({ h, ilme = 'hymy', kasi = false, vari, className = '' }: { h: HahmoId; ilme?: Ilme; kasi?: boolean; vari?: string; className?: string }) {
+export function Hahmo({ h, ilme = 'hymy', vari, className = '' }: { h: HahmoId; ilme?: Ilme; vari?: string; className?: string }) {
   const v = VAKI[h];
   const c = vari ?? v.vari;
   const kuva = KUVAILME[ilme];
@@ -48,13 +47,6 @@ export function Hahmo({ h, ilme = 'hymy', kasi = false, vari, className = '' }: 
     const maski = `url("${asu}") center / 100% 100% no-repeat`;
     return (
       <span role="img" aria-label={v.nimi} className={`relative inline-block shrink-0 ${className}`}>
-        {/* nostettu käsi nousee hartian takaa */}
-        <motion.svg viewBox="0 0 40 90" aria-hidden className="absolute -top-[4%] -right-[9%] h-[70%] overflow-visible" initial={false} animate={{ y: kasi ? '0%' : '70%', opacity: kasi ? 1 : 0 }} transition={{ type: 'spring', stiffness: 190, damping: 16 }} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 88 19 44" stroke="#1d1512" strokeWidth="21" /><path d="M12 88 19 44" stroke={c} strokeWidth="17" />
-          <g stroke="#1d1512" strokeWidth="8.5"><path d="M14 28 11 13M20 26V8M26 28 30 12M29 34 37 25" /></g>
-          <circle cx="20" cy="33" r="11" fill={IHO} stroke="#1d1512" strokeWidth="2" />
-          <g stroke={IHO} strokeWidth="5"><path d="M14 28 11 13M20 26V8M26 28 30 12M29 34 37 25" /></g>
-        </motion.svg>
         {/* paita on kuvassa harmaa, ja väri kerrotaan sen päälle */}
         <span className={`relative isolate block h-full ${ilme === 'puhuu' ? 'puhuja' : ''}`}>
           <img src={src} alt="" draggable={false} className="block h-full w-auto max-w-none" />
@@ -65,11 +57,6 @@ export function Hahmo({ h, ilme = 'hymy', kasi = false, vari, className = '' }: 
   }
   return (
     <svg viewBox="0 -6 120 150" className={`overflow-visible ${className}`} role="img" aria-label={v.nimi}>
-      {/* nostettu käsi nousee vartalon takaa */}
-      <motion.g initial={false} animate={{ y: kasi ? 0 : 95, opacity: kasi ? 1 : 0 }} transition={{ type: 'spring', stiffness: 190, damping: 16 }}>
-        <path d="M98 128L108 58" stroke={c} strokeWidth="18" strokeLinecap="round" />
-        <circle cx="110" cy="42" r="11.5" fill={v.iho} />
-      </motion.g>
       <path d="M10 146c0-38 18-52 50-52s50 14 50 52Z" fill={c} />
       <path d="M44 94q16 18 32 0v-14H44Z" fill={v.iho} />
       <path d="M40 95q20 22 40 0" fill="none" stroke="#000" strokeOpacity=".16" strokeWidth="5" />
@@ -82,6 +69,35 @@ export function Hahmo({ h, ilme = 'hymy', kasi = false, vari, className = '' }: 
     </svg>
   );
 }
+
+/** Kipinäkehä hahmon takana: säteet lentävät ulospäin ja sammuvat. */
+const Kipinat = ({ vari }: { vari: string }) => (
+  <svg viewBox="-100 -100 200 200" aria-hidden className="absolute top-[36%] left-1/2 h-[15em] w-[15em] -translate-x-1/2 -translate-y-1/2 overflow-visible">
+    {Array.from({ length: 14 }, (_, i) => (
+      <g key={i} transform={`rotate(${(i - 6.5) * 17})`}>
+        <motion.path d={i % 2 ? 'M0 -58V-72' : 'M0 -62V-84'} stroke={i % 2 ? '#fff1c4' : vari} strokeWidth="6" strokeLinecap="round" initial={{ y: 34, opacity: 0 }} animate={{ y: [34, 0, -10], opacity: [0, 1, 0] }} transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 0.5, ease: 'easeOut' }} />
+      </g>
+    ))}
+  </svg>
+);
+
+/** Raketit [x, y, koko, viive] kohtausalueen koordinaateissa. Jokin on aina auki. */
+const RAKETIT = [[205, 95, 1.1, 0], [1030, 80, 1.2, 0.35], [445, 55, 0.95, 0.8], [800, 60, 1, 1.15], [70, 330, 0.8, 1.5], [1165, 330, 0.8, 1.85], [616, 40, 1.25, 2.2]] as const;
+const VARIT = ['#ffb931', '#58cbe0', '#fff1c4', '#ff8a5c'];
+/** Ilotulitus koko kohtauksen takana. */
+export const Raketit = () => (
+  <svg viewBox="0 0 1232 444" aria-hidden className="absolute inset-0 h-full w-full overflow-visible">
+    {RAKETIT.map(([x, y, koko, viive], r) => (
+      <g key={r} transform={`translate(${x} ${y}) scale(${koko})`}>
+        {Array.from({ length: 16 }, (_, i) => (
+          <g key={i} transform={`rotate(${i * 22.5})`}>
+            <motion.path d={i % 2 ? 'M0 -62V-84' : 'M0 -78V-122'} stroke={i % 2 ? '#fff6dc' : VARIT[r % VARIT.length]} strokeWidth={i % 2 ? 5 : 7} strokeLinecap="round" initial={{ y: 70, opacity: 0 }} animate={{ y: [70, 0, -14], opacity: [0, 1, 0] }} transition={{ duration: 1.7, delay: viive, repeat: Infinity, repeatDelay: 0.9, times: [0, 0.45, 1], ease: 'easeOut' }} />
+          </g>
+        ))}
+      </g>
+    ))}
+  </svg>
+);
 
 /** Ilmestyy pienellä ponnahduksella. */
 export const Esiin = ({ children, className = '', viive = 0 }: { children: ReactNode; className?: string; viive?: number }) => (
@@ -143,7 +159,10 @@ export interface PelaajaTiedot {
   sanoo?: ReactNode;
   ajattelee?: ReactNode;
   ilme?: Ilme;
-  kasi?: boolean;
+  /** kipinöitä pään ympärillä, kun jokin onnistuu */
+  juhla?: boolean;
+  /** esittää sanaa ilman ääntä: keinuu puolelta toiselle */
+  esittaa?: boolean;
   /** tiimin väri oman värin sijaan */
   vari?: string;
   korosta?: boolean;
@@ -156,7 +175,7 @@ export interface PelaajaTiedot {
   rooli?: ReactNode;
 }
 
-export function Pelaaja({ h, puhelin, sanoo, ajattelee, ilme, kasi, vari, korosta, lukossa, himmea, merkki, pisteet, rooli }: PelaajaTiedot) {
+export function Pelaaja({ h, puhelin, sanoo, ajattelee, ilme, juhla, esittaa, vari, korosta, lukossa, himmea, merkki, pisteet, rooli }: PelaajaTiedot) {
   const v = VAKI[h];
   return (
     <div className={`flex items-end justify-center gap-[.5em] transition-opacity duration-500 ${himmea ? 'opacity-35' : ''}`}>
@@ -165,11 +184,12 @@ export function Pelaaja({ h, puhelin, sanoo, ajattelee, ilme, kasi, vari, korost
         <div className="mb-[.55em] flex min-h-0 w-[13em] flex-1 items-end justify-center">
           {sanoo ? <Kupla key={String(sanoo)}>{sanoo}</Kupla> : ajattelee ? <Kupla ajatus>{ajattelee}</Kupla> : null}
         </div>
-        <div className="relative">
-          <Hahmo h={h} vari={vari} kasi={kasi} ilme={ilme ?? (sanoo ? 'puhuu' : ajattelee ? 'mietti' : 'hymy')} className={v.lapsi ? 'h-[6.6em] w-auto' : 'h-[8em] w-auto'} />
+        <motion.div className="relative" style={{ transformOrigin: '50% 100%' }} animate={{ rotate: esittaa ? [0, -9, 9, -9, 9, 0] : 0 }} transition={esittaa ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}>
+          {juhla && <Kipinat vari={vari ?? v.vari} />}
+          <Hahmo h={h} vari={vari} ilme={ilme ?? (sanoo ? 'puhuu' : ajattelee ? 'mietti' : 'hymy')} className={v.lapsi ? 'h-[6.6em] w-auto' : 'h-[8em] w-auto'} />
           {merkki && <Esiin className="absolute -top-[.4em] -right-[2.1em] grid h-[2.8em] w-[2.8em] place-items-center rounded-full bg-paperi text-muste shadow-lg"><Ikoni n={merkki} className="h-[2em] w-[2em]" /></Esiin>}
           {pisteet !== undefined && pisteet !== null && <Esiin className={`absolute -top-[2em] left-1/2 -translate-x-1/2 rounded-full px-[.7em] py-[.1em] font-display text-[1.35em] font-extrabold ${pisteet ? 'bg-accent text-muste' : 'bg-black/60 text-white/80'}`}>{pisteet ? `+${pisteet}` : '0'}</Esiin>}
-        </div>
+        </motion.div>
         <span className="z-10 -mt-[.5em] rounded-full bg-black/65 px-[.75em] py-[.1em] text-[1.05em] font-extrabold whitespace-nowrap">{v.nimi}{rooli && <span className="font-semibold text-accent"> {rooli}</span>}</span>
       </div>
     </div>

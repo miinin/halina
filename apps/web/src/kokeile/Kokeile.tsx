@@ -10,8 +10,8 @@ import { Logo } from '../components/Logo.tsx';
 import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
 import { Kokoelma } from '../host/Kokoelma.tsx';
-import { Haku, Luokat, Pikatiedot, useSuodatin, VALIKOT } from '../host/Suodattimet.tsx';
-import { suodata } from '../lib/suodatin.ts';
+import { Haku, Koodiperhe, Luokat, Pikatiedot, useSuodatin, VALIKOT } from '../host/Suodattimet.tsx';
+import { perheittain, suodata } from '../lib/suodatin.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from '../host/Asetukset.tsx';
 import { PeliLogo, PeliTausta } from '../leiri/pelikuvat.tsx';
 import { useHostSounds } from '../host/sounds.ts';
@@ -93,6 +93,21 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const pelit = suodata(luokka, rajaus, 'tiimi', !onMuut);
   // jokainen peli on listassa kerran; pelitapa tulee valitusta luokasta tai pelin ensimmäisestä luokasta
   const tapaOf = (m: LeiriModeId) => KATEGORIAN_TAPA[luokka === 'kaikki' ? KATEGORIAT.find((k) => KATEGORIAN_PELIT[k].includes(m))! : luokka];
+  const kortti = (m: LeiriModeId) => (
+    <li key={m} className="pelikortti flex min-h-48 overflow-hidden rounded-2xl bg-[#1b2731] shadow-xl">
+      <span className="relative w-24 shrink-0 sm:w-44"><span className="absolute inset-0"><PeliLogo m={m} /></span></span>
+      <div className="relative isolate flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden p-4 sm:px-5">
+        <PeliTausta m={m} />
+        <h2 className="font-sans text-xl leading-tight font-bold">{t.modes[m].name}</h2>
+        <p className="flex-1 text-[0.95rem] leading-snug text-white/80">{t.kuvaukset[m]}{!onValikossa(m) && <b className="block text-accent">{t.kokeile.kuviaPuuttuu(KOODIKUVAT.length, PEITE_KORTTEJA)}</b>}</p>
+        <Pikatiedot tarvitaan={pelaajiaVahintaan(m, tapaOf(m))} kesto={kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }])} lukematta={LUKEMATTA.includes(m)} />
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" data-peli={m} aria-label={`${t.kokeile.pelaaPeli}: ${t.modes[m].name}`} onClick={() => yksi(m, tapaOf(m))} className="flex min-h-11 items-center gap-2 rounded-xl bg-paperi px-4 font-bold text-muste hover:brightness-95"><Icon.play /> {t.kokeile.pelaaPeli}</button>
+          <button type="button" data-esittely={m} aria-label={`${t.host.katsoEsittely}: ${t.modes[m].name}`} onClick={() => setEsittely(m)} className="flex min-h-11 items-center gap-2 rounded-xl bg-white/12 px-4 font-bold hover:bg-white/22"><Ikoni n="film-projector" className="h-5 w-5" /> {t.kokeile.esittely}</button>
+        </div>
+      </div>
+    </li>
+  );
   return (
     <main className="relative isolate min-h-full">
       {/* maisema on koko sivun takana ja pysyy paikallaan, kun pelejä selataan */}
@@ -102,9 +117,9 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           {onMuut ? null : (
             <a href="/" className="varjo self-start text-sm font-bold text-white/85 underline underline-offset-4">← {t.appName}</a>
           )}
-          <div className="flex items-center gap-4">
-            <Logo className="h-16 w-auto md:h-20" />
-            <h1 className="varjo font-display text-4xl leading-tight font-extrabold md:text-5xl">{t.kokeile.otsikko}</h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Logo className="h-12 w-auto md:h-20" />
+            <h1 className="varjo font-display text-2xl leading-tight font-extrabold md:text-5xl">{t.kokeile.otsikko}</h1>
             <span className="ml-auto rounded-xl bg-black/35"><AsetusNappi onClick={() => setAsetukset(true)} /></span>
           </div>
           <p className="varjo max-w-2xl text-lg font-medium">{t.kokeile.ohje}</p>
@@ -118,21 +133,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           <p className="text-white/85">{luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
         </div>
         <ul className="grid gap-4 lg:grid-cols-2 min-[100rem]:grid-cols-3">
-          {pelit.map((m) => (
-            <li key={m} className="pelikortti flex min-h-48 overflow-hidden rounded-2xl bg-[#1b2731] shadow-xl">
-              <span className="relative w-24 shrink-0 sm:w-44"><span className="absolute inset-0"><PeliLogo m={m} /></span></span>
-              <div className="relative isolate flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden p-4 sm:px-5">
-                <PeliTausta m={m} />
-                <h2 className="font-sans text-xl leading-tight font-bold">{t.modes[m].name}</h2>
-                <p className="flex-1 text-[0.95rem] leading-snug text-white/80">{t.kuvaukset[m]}{!onValikossa(m) && <b className="block text-accent">{t.kokeile.kuviaPuuttuu(KOODIKUVAT.length, PEITE_KORTTEJA)}</b>}</p>
-                <Pikatiedot tarvitaan={pelaajiaVahintaan(m, tapaOf(m))} kesto={kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }])} lukematta={LUKEMATTA.includes(m)} />
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" data-peli={m} aria-label={`${t.kokeile.pelaaPeli}: ${t.modes[m].name}`} onClick={() => yksi(m, tapaOf(m))} className="flex min-h-11 items-center gap-2 rounded-xl bg-paperi px-4 font-bold text-muste hover:brightness-95"><Icon.play /> {t.kokeile.pelaaPeli}</button>
-                  <button type="button" data-esittely={m} aria-label={`${t.host.katsoEsittely}: ${t.modes[m].name}`} onClick={() => setEsittely(m)} className="flex min-h-11 items-center gap-2 rounded-xl bg-white/12 px-4 font-bold hover:bg-white/22"><Ikoni n="film-projector" className="h-5 w-5" /> {t.kokeile.esittely}</button>
-                </div>
-              </div>
-            </li>
-          ))}
+          {perheittain(pelit).map((r) => (r.length > 1 ? <Koodiperhe key="koodi" pelit={r} leveys="lg:col-span-2" ruudukko="xl:grid-cols-3">{r.map(kortti)}</Koodiperhe> : kortti(r[0])))}
         </ul>
         <OmaIlta onStart={(v) => aloita('oma', v.plan, v.tapa)} />
         <p className="varjo mt-8 text-white/85">

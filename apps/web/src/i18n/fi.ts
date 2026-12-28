@@ -50,7 +50,7 @@ export const fi = {
     peitesanat: 'Kaksi puolta kilpailee: yksi vihje, monta sanaa.',
     koodikuvat: 'Koodinimet hassuilla kuvilla: yksi vihje, monta kuvaa.',
     koodipari: 'Koodinimet yhteispelinä: kaksi karttaa, yhteinen voitto.',
-    samavihje: 'Kirjoita vihje, jota kukaan muu ei keksi.',
+    samavihje: 'Yksi arvaa sanan muiden vihjeistä. Samat vihjeet katoavat.',
     ihmissusi: 'Salaiset roolit: löytäkää ihmissusi ennen aamua.',
     pommi: 'Kaikki purkavat yhtä aikaa, vain puhumalla.',
     aalto: 'Pari etsii samaa sanaa puhumatta.',
@@ -58,13 +58,16 @@ export const fi = {
     saanto: 'Muut noudattavat samaa sääntöä. Päättele se vastauksista.',
   } satisfies Record<ModeId, string>,
 
+  /** Pelit, jotka ovat saman pelin muunnelmia: valikossa samassa kehyksessä */
+  koodipelit: { nimi: 'Koodipelit', kuvaus: 'Sama idea sanoilla, kuvilla tai yhteispelinä.', kuvausTiimi: 'Sama peli sanoilla tai kuvilla.' },
+
   /** Pelin valinnan luokat */
   kategoriat: {
-    tiimi: { nimi: 'Tiimipelit', kuvaus: 'Tiimit kilpailevat toisiaan vastaan. Peli jakaa tiimit, ja niitä voi vaihtaa.', merkki: 'shaking-hands' },
-    yksin: { nimi: 'Kaikki vastaan kaikki', kuvaus: 'Ei tiimejä: jokainen pelaa omalla puhelimellaan ja kerää omat pisteensä.', merkki: 'crown' },
-    yhteistyo: { nimi: 'Yhteistyö', kuvaus: 'Kaikki ovat samalla puolella ja voittavat tai häviävät yhdessä.', merkki: 'high-five' },
-    lapset: { nimi: 'Lastenpelit', kuvaus: 'Pienetkin pärjäävät. Aikuiset saavat omat, vaikeammat tehtävänsä.', merkki: 'kid-slide' },
-  } satisfies Record<Kategoria, { nimi: string; kuvaus: string; merkki: string }>,
+    tiimi: { nimi: 'Joukkue vs. Joukkue', kuvaus: 'Tiimit kilpailevat toisiaan vastaan. Peli jakaa tiimit, ja niitä voi vaihtaa.' },
+    yksin: { nimi: 'Yksilöpelit', kuvaus: 'Ei tiimejä: jokainen pelaa omalla puhelimellaan ja kerää omat pisteensä.' },
+    yhteistyo: { nimi: 'Yhteistyö', kuvaus: 'Kaikki ovat samalla puolella ja voittavat tai häviävät yhdessä.' },
+    lapset: { nimi: 'Lastenpelit', kuvaus: 'Pienetkin pärjäävät. Aikuiset saavat omat, vaikeammat tehtävänsä.' },
+  } satisfies Record<Kategoria, { nimi: string; kuvaus: string }>,
 
   /**
    * Valmiit kokoelmat: jokaisella on juoni. osat kertoo, mikä osa kullakin pelillä on siinä (samassa järjestyksessä
