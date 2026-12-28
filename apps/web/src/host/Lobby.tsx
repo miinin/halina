@@ -7,6 +7,7 @@ import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Button } from '../components/ui.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
+import { esilataaTaustat } from '../leiri/taustat.ts';
 import { ALKUVALINTA, lueValinta, type Valinta } from '../lib/ohjelma.ts';
 import type { TiimiAsetus } from '../lib/shared.ts';
 import { lueNahdyt, luePaikatPois, lueTunnukset, talletaPaikatPois, unohdaNahdyt } from '../lib/muisti.ts';
@@ -167,6 +168,7 @@ export function Lobby({
   };
   // tehtävät ladataan aulan aikana, joten peli alkaa odottamatta
   useEffect(() => void sisalto().catch(() => {}), []);
+  useEffect(() => void esilataaTaustat(), []);
   // lopputuloksissa valittu peli alkaa heti, kun leirit on jaettu; jos se ei voi alkaa, se jää valituksi
   useEffect(() => {
     if (!ctrl.odottava || jaossa) return;

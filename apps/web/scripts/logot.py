@@ -44,8 +44,64 @@ def pinkki_pois(i):
     vari = np.where(pinkkia[..., None] > 0.06, vari - liika * np.array([1, 0, 1]), a)
     return Image.fromarray(np.dstack([vari, peitto * 255]).round().astype('uint8'), 'RGBA')
 
+def kehys_pois(i):
+    """Kuvatekoäly piirtää joskus taustan ympärille vaalean kehyksen ja mustan viivan: rajataan kuva niiden sisäpuolelle."""
+    import numpy as np
+    a = np.asarray(i.convert('RGB')).astype(int); h, w = a.shape[:2]
+    if a[3, 3].min() < 160: return i
+    reuna = lambda viiva: next(k for k, v in enumerate(viiva) if abs(v - viiva[3]).max() > 60)
+    # neljä mittausta sivua kohti, koska viiva on käsin piirretyn epätasainen
+    kohdat = (.2, .4, .6, .8); vara = round(w * .009)
+    v = max(reuna(a[int(h * k)]) for k in kohdat) + vara; o = w - max(reuna(a[int(h * k)][::-1]) for k in kohdat) - vara
+    y = max(reuna(a[:, int(w * k)]) for k in kohdat) + vara; al = h - max(reuna(a[:, int(w * k)][::-1]) for k in kohdat) - vara
+    return i.crop((v, y, o, al))
+
+def pienenna(i, w=1920, h=1080):
+    """Täyttää 16:9-ruudun ja rajaa ylimenevän pois."""
+    k = max(w / i.width, h / i.height); i = i.resize((round(i.width * k), round(i.height * k)), Image.LANCZOS)
+    v, y = (i.width - w) // 2, (i.height - h) // 2
+    return i.crop((v, y, v + w, y + h))
+
+def aamu(i):
+    """Susijahdin päivä: sama kylä aamun valossa."""
+    import numpy as np
+    a = (np.asarray(i).astype(float) / 255) ** .58; y = np.linspace(0, 1, a.shape[0])  # varjot aukeavat
+    # ylhäällä vaalea sini, metsän takana persikka, alhaalla kasteinen vihreä
+    savy = np.stack([np.interp(y, [0, .5, .72, 1], x) for x in ([.80, 1.42, 1.18, 1.02], [.98, 1.06, 1.08, 1.12], [1.16, .74, .74, .70])], 1)[:, None, :]
+    a = np.clip(a * savy, 0, 1); harmaa = a.mean(2, keepdims=True)
+    return Image.fromarray((np.clip(harmaa + (a - harmaa) * 1.25, 0, 1) * 255).round().astype('uint8'))
+
+# Pelien taustat: pelit/taustat/<pelin tunnus>.png tai .jpeg (aula = valikko ja lopputulokset)
+for f in sorted((J / 'pelit/taustat').glob('*.*')):
+    if f.stem not in (*pelit, 'aula'):
+        print('TUNTEMATON', f.name); continue
+    i = pienenna(kehys_pois(Image.open(f).convert('RGB')))
+    for nimi, k in [(f.stem, i)] + ([('ihmissusi-paiva', aamu(i))] if f.stem == 'ihmissusi' else []):
+        kohde = J / f'apps/web/src/leiri/taustat/{nimi}.webp'; kohde.parent.mkdir(exist_ok=True)
+        k.save(kohde, quality=74, method=6); print(f.name, '->', kohde.name, k.size, kohde.stat().st_size // 1024, 'kt')
+
+def hahmot(tiedostot):
+    """Vihreäasuinen hahmo kahdeksi kuvaksi: harmaa-asuinen hahmo ja asun muoto, jonka peli värjää tiimin värillä."""
+    import numpy as np
+    kuvat = [Image.open(f).convert('RGBA') for f in tiedostot.values()]
+    laatikot = [k.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox() for k in kuvat]
+    yhteinen = (min(b[0] for b in laatikot), min(b[1] for b in laatikot), max(b[2] for b in laatikot), max(b[3] for b in laatikot))
+    for nimi, k in zip(tiedostot, kuvat):
+        k = k.crop(yhteinen).convert('RGBa'); k.thumbnail((640, 560), Image.LANCZOS); a = np.asarray(k.convert('RGBA')).astype(float)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        vihrea = np.clip((g - np.maximum(r, b)) / np.maximum(g, 1) * 2.2, 0, 1)
+        vihrea[g - np.maximum(r, b) < 14] = 0
+        harmaa = np.clip(g / 178 * 235, 0, 255)[..., None].repeat(3, 2)
+        v = vihrea[..., None]; ulos = np.dstack([a[..., :3] * (1 - v) + harmaa * v, a[..., 3]])
+        for loppu, x in (('', ulos), ('-asu', np.dstack([np.full(a.shape[:2] + (3,), 255.), vihrea * a[..., 3]]))):
+            kohde = J / f'apps/web/src/leiri/kummitusmokki/{nimi}{loppu}.webp'
+            Image.fromarray(x.round().astype('uint8'), 'RGBA').save(kohde, quality=80, method=6); print(kohde.name, k.size, kohde.stat().st_size // 1024, 'kt')
+kaikki = {f.stem: f for f in (J / 'pelit/kummitus').glob('*.*')}
+if 'hahmo1' in kaikki and 'hahmo2' in kaikki: hahmot({'hahmo': kaikki['hahmo1'], 'hahmo-pelkaa': kaikki['hahmo2']})
+
 # Kummitusmökin omat kuvat: pelit/kummitus/<nimi>.png (nimet kansion kummitusmokki README:ssä)
 for f in sorted((J / 'pelit/kummitus').glob('*.*')):
+    if f.stem in ('hahmo1', 'hahmo2'): continue
     if f.stem not in ('tausta', 'ovi', 'ovi-auki', 'kummitus', 'este'):
         print('TUNTEMATON', f.name); continue
     kohde = J / f'apps/web/src/leiri/kummitusmokki/{f.stem}.webp'

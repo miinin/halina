@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import type { LeiriModeId } from '@halina/engine';
 import { NAYTTAMOT } from './nayttamot.tsx';
+import { taustakuva } from './taustat.ts';
 
 /**
  * Pelien maisemat: jokaisella pelillä on oma kerroksellinen iltamaisemansa. Kaikki piirretään koodilla
@@ -135,6 +136,21 @@ const TAHDET = pisteet(77, 70, 330);
 const KARPASET = pisteet(13, 16, 660, 430);
 const PISARAT = pisteet(29, 60, 720);
 
+const Karpaset = () => (
+  <g fill="#ffe58a">
+    {KARPASET.map((s, i) => (
+      <circle key={i} cx={s.x} cy={s.y} r={2 + s.s * 2.4} className="karpanen" style={{ animationDelay: `${-s.d * 9}s`, animationDuration: `${6 + s.s * 6}s` }} />
+    ))}
+  </g>
+);
+const Sade = () => (
+  <g stroke="#c9d6ee" strokeWidth="1.6" strokeLinecap="round" opacity=".35" className="sade">
+    {PISARAT.map((s, i) => (
+      <path key={i} d={`M${s.x.toFixed(0)} ${s.y.toFixed(0)}l-9 ${26 + s.s * 20}M${s.x.toFixed(0)} ${(s.y - 720).toFixed(0)}l-9 ${26 + s.s * 20}`} />
+    ))}
+  </g>
+);
+
 /** Koko ruudun maisema. `aurinko={false}` jättää valon pois, kun tunnuskuva piirretään sen paikalle. */
 /** Ihmissuden päivä: sama kylä aamun valossa. */
 const PAIVA: Teema = { ...TEEMAT.ihmissusi, taivas: ['#3f7fa6', '#93c4d4', '#ffe2b0'], valo: '#fff6d8', x: 960, y: 210, tumma: '#1d3a3a', piirre: 'linnut' };
@@ -142,6 +158,7 @@ const PAIVA: Teema = { ...TEEMAT.ihmissusi, taivas: ['#3f7fa6', '#93c4d4', '#ffe
 export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false }: { id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
   const t = paiva ? PAIVA : TEEMAT[id];
   const lavaste = NAYTTAMOT[id as LeiriModeId];
+  const kuva = (paiva && taustakuva(`${id}-paiva`)) || taustakuva(id === 'leiri' ? 'aula' : id);
   const p = polku(id);
   const k = (a: number) => sekoitus(sekoitus(t.taivas[2], t.taivas[1], 0.65), t.tumma, a);
   const g = `m-${id}${paiva ? '-p' : ''}`;
@@ -164,7 +181,12 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
           <stop offset="1" stopColor={t.taivas[2]} stopOpacity=".28" />
         </linearGradient>
       </defs>
-      {lavaste?.sisa ? lavaste.piirra(t) : (<>
+      {kuva ? (<>
+        <rect width={W} height="720" fill={sekoitus(t.taivas[0], t.tumma, 0.5)} />
+        <image href={kuva} width={W} height="720" preserveAspectRatio="xMidYMid slice" />
+        {!lavaste?.sisa && (id === 'leiri' || id === 'samavihje' || t.piirre === 'tulikarpaset') && <Karpaset />}
+        {t.piirre === 'sade' && <Sade />}
+      </>) : lavaste?.sisa ? lavaste.piirra(t) : (<>
       <rect width={W} height="720" fill={`url(#${g}-t)`} />
       {yo && (
         <g fill="#fff">
@@ -218,22 +240,10 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
           <path d="M480 262q9-9 17 0q8-9 17 0" />
         </g>
       )}
-      {t.piirre === 'tulikarpaset' && (
-        <g fill="#ffe58a">
-          {KARPASET.map((s, i) => (
-            <circle key={i} cx={s.x} cy={s.y} r={2 + s.s * 2.4} className="karpanen" style={{ animationDelay: `${-s.d * 9}s`, animationDuration: `${6 + s.s * 6}s` }} />
-          ))}
-        </g>
-      )}
+      {t.piirre === 'tulikarpaset' && <Karpaset />}
       <path d={lavaste ? p.h4 : p.h4 + p.m4} fill={k(0.94)} />
       {lavaste?.piirra({ tumma: t.tumma, valo: t.valo, paiva })}
-      {t.piirre === 'sade' && (
-        <g stroke="#c9d6ee" strokeWidth="1.6" strokeLinecap="round" opacity=".35" className="sade">
-          {PISARAT.map((s, i) => (
-            <path key={i} d={`M${s.x.toFixed(0)} ${s.y.toFixed(0)}l-9 ${26 + s.s * 20}M${s.x.toFixed(0)} ${(s.y - 720).toFixed(0)}l-9 ${26 + s.s * 20}`} />
-          ))}
-        </g>
-      )}
+      {t.piirre === 'sade' && <Sade />}
       </>)}
       {himmea > 0 && <rect width={W} height="720" fill={t.tumma} opacity={himmea} className="himmennys" />}
     </svg>

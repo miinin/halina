@@ -9,7 +9,7 @@ const lahikuvat = readdirSync(new URL('./src/assets/lahikuvat/', import.meta.url
 const osaLahikuvista: Plugin = {
   name: 'osa-lahikuvista',
   enforce: 'pre',
-  load: (id) => (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 5 ? "export default ''" : null),
+  load: (id) => /[\\/]leiri[\\/]taustat[\\/][^\\/]+\.webp/.test(id) ? "export default ''" : (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 5 ? "export default ''" : null),
 };
 
 /** Selaindemo: yksi itsenäinen HTML-tiedosto ilman Firebasea (scripts/build-demo.mjs inlinettaa). */

@@ -4,7 +4,7 @@ import { memo, useId } from 'react';
  * Kummitusmökin kuvat: pimeä hirsieteinen, kummitus, ulko-ovi, este ja hiipijät.
  * Käyttäjän omat kuvat (kansio kummitusmokki/) korvaavat piirroksen, kun ne ovat olemassa.
  */
-type Kuva = 'tausta' | 'ovi' | 'ovi-auki' | 'kummitus' | 'este';
+type Kuva = 'tausta' | 'ovi' | 'ovi-auki' | 'kummitus' | 'este' | 'hahmo' | 'hahmo-asu' | 'hahmo-pelkaa' | 'hahmo-pelkaa-asu';
 const tiedostot = import.meta.glob('./kummitusmokki/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const oma = (n: Kuva): string | undefined => tiedostot[`./kummitusmokki/${n}.webp`];
 const OmaKuva = ({ src }: { src: string }) => <img src={src} alt="" draggable={false} className="block h-full w-auto max-w-none" />;
@@ -168,6 +168,22 @@ export function Este() {
 /** Yöpaitainen hiiviskelijä tiimin värissä, lyhty kädessä. */
 export function Hiipija({ color, pelkaa }: { color: string; pelkaa: boolean }) {
   const id = useId();
+  const kuva = oma(pelkaa ? 'hahmo-pelkaa' : 'hahmo');
+  const asu = oma(pelkaa ? 'hahmo-pelkaa-asu' : 'hahmo-asu');
+  if (kuva && asu) {
+    const maski = `url("${asu}") center / 100% 100% no-repeat`;
+    return (
+      <span aria-hidden className="relative isolate block h-full" style={{ aspectRatio: '410 / 560' }}>
+        <span className="absolute -bottom-[2%] left-[6%] h-[7%] w-[62%] rounded-full bg-black/45 blur-[3px]" />
+        <span className="lepatus absolute top-[4%] left-[45%] aspect-square h-[62%] rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(255 217 138 / .6), rgb(255 185 90 / .2) 50%, transparent)' }} />
+        {/* asu on kuvassa harmaa: tiimin väri kerrotaan sen päälle, jolloin laskokset ja ääriviivat säilyvät */}
+        <span className="absolute inset-0 isolate">
+          <img src={kuva} alt="" draggable={false} className="h-full w-full max-w-none" />
+          <span className="absolute inset-0 mix-blend-multiply" style={{ background: color, mask: maski, WebkitMask: maski }} />
+        </span>
+      </span>
+    );
+  }
   return (
     <svg viewBox="0 0 110 132" className="block h-full w-auto overflow-visible" aria-hidden strokeLinejoin="round">
       <defs>

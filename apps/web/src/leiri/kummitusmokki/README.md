@@ -8,6 +8,7 @@
 | `ovi.png` | suljettu ulko-ovi, läpinäkyvä tausta | korkeus 800 |
 | `ovi-auki.png` | sama ovi auki, ulkona yö | korkeus 800 |
 | `kummitus.png` | kummitus oikealle katsoen, läpinäkyvä tausta | korkeus 800 |
+| `hahmo1.png`, `hahmo2.png` | hiiviskelijä rohkeana ja säikähtäneenä, asu kirkkaan vihreä: peli värjää sen tiimin väriseksi | korkeus 800 |
 | `este.png` | laudoilla ja lukolla suljettu tie | korkeus 800 |
 
 Läpinäkyvän taustan sijasta käy myös tasainen pinkki (#FF00FF): skripti poistaa sen.
