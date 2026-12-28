@@ -3,6 +3,7 @@ import { luettele, POMMI_VARIT, type YhteinenLaji } from '@halina/engine';
 import { Kello } from './uudetStage.tsx';
 import { Ohje, Otsikko, Rasti, Tehtava, type C } from './palikat.tsx';
 import { Ikoni } from './osat.tsx';
+import { Kuva } from './kuvat.tsx';
 import { VARI_PARTITIIVI } from './uudet.ts';
 
 function PommiTila({ c }: { c: C }) {
@@ -53,7 +54,7 @@ function Laitteet({ c }: { c: C }) {
 export function Pommi({ c }: { c: C }) {
   const { v } = c;
   if (v.kind === 'l-pommi-valmis')
-    return <Tehtava kuva="time-bomb" otsikko="Saunassa tikittää pommi!">Purkakaa {v.maara} kohtaa pelkästään puhumalla. Kaikilla on koko ajan tekemistä: ohje on aina jonkun toisen puhelimessa. Aikaa on {Math.round(v.aika / 60)} minuuttia.</Tehtava>;
+    return <Tehtava kuva="time-bomb" oma="pommi" otsikko="Saunassa tikittää pommi!">Purkakaa {v.maara} kohtaa pelkästään puhumalla. Kaikilla on koko ajan tekemistä: ohje on aina jonkun toisen puhelimessa. Aikaa on {Math.round(v.aika / 60)} minuuttia.</Tehtava>;
   if (v.kind === 'l-pommi-purku') {
     const jaljella = (c.aika?.kesto ?? 0) - (c.aika?.kulunut ?? 0);
     const laite = v.laji === 'laite';
@@ -61,7 +62,7 @@ export function Pommi({ c }: { c: C }) {
     return (
       <>
         <div className="flex items-center gap-8 @3xl:gap-14">
-          <motion.div key={jaljella < 30_000 ? 'loppu' : 'alku'} animate={{ scale: [1, 1.09, 1] }} transition={{ duration: jaljella < 10_000 ? 0.35 : jaljella < 30_000 ? 0.55 : 1, repeat: Infinity }}><Ikoni n="time-bomb" className="h-24 w-24 text-[#ffd98a] @3xl:h-40 @3xl:w-40" /></motion.div>
+          <motion.div key={jaljella < 30_000 ? 'loppu' : 'alku'} animate={{ scale: [1, 1.09, 1] }} transition={{ duration: jaljella < 10_000 ? 0.35 : jaljella < 30_000 ? 0.55 : 1, repeat: Infinity }}><Kuva n="pommi" ikoni="time-bomb" className="h-28 w-auto @3xl:h-48" ikoniin="h-24 w-24 text-[#ffd98a] @3xl:h-40 @3xl:w-40" /></motion.div>
           <Kello c={c} iso />
           <PommiTila c={c} />
         </div>
@@ -79,7 +80,7 @@ export function Pommi({ c }: { c: C }) {
   }
   return (
     <>
-      <motion.div initial={{ scale: v.purettu ? 0.7 : 2.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.35 }}><Ikoni n={v.purettu ? 'party-popper' : 'mushroom-cloud'} className={`h-32 w-32 @3xl:h-48 @3xl:w-48 ${v.purettu ? 'text-good' : 'text-accent2'}`} /></motion.div>
+      <motion.div initial={{ scale: v.purettu ? 0.7 : 2.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.35 }}><Kuva n={v.purettu ? 'pommi-purettu' : 'pommi-rajahti'} ikoni={v.purettu ? 'party-popper' : 'mushroom-cloud'} className="h-44 w-auto drop-shadow-2xl @3xl:h-80" ikoniin={`h-32 w-32 @3xl:h-48 @3xl:w-48 ${v.purettu ? 'text-good' : 'text-accent2'}`} /></motion.div>
       <Otsikko>{v.purettu ? 'Pommi purettu, sauna pelastui!' : 'Pam! Kiuas lensi järveen.'}</Otsikko>
       <PommiTila c={c} />
       <Ohje>{v.purettu ? `Aikaa jäi ${v.aika} sekuntia.` : 'Seuraavalla kerralla onnistuu!'}</Ohje>

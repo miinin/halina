@@ -155,10 +155,10 @@ const Sade = () => (
 /** Ihmissuden päivä: sama kylä aamun valossa. */
 const PAIVA: Teema = { ...TEEMAT.ihmissusi, taivas: ['#3f7fa6', '#93c4d4', '#ffe2b0'], valo: '#fff6d8', x: 960, y: 210, tumma: '#1d3a3a', piirre: 'linnut' };
 
-export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false }: { id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
+export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false, voitto = false }: { /** lopputulokset: ilotulitus järvellä */ voitto?: boolean; id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
   const t = paiva ? PAIVA : TEEMAT[id];
   const lavaste = NAYTTAMOT[id as LeiriModeId];
-  const kuva = (paiva && taustakuva(`${id}-paiva`)) || taustakuva(id === 'leiri' ? 'aula' : id);
+  const kuva = (voitto && taustakuva('voitto')) || (paiva && taustakuva(`${id}-paiva`)) || taustakuva(id === 'leiri' ? 'aula' : id);
   const p = polku(id);
   const k = (a: number) => sekoitus(sekoitus(t.taivas[2], t.taivas[1], 0.65), t.tumma, a);
   const g = `m-${id}${paiva ? '-p' : ''}`;

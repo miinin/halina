@@ -10,6 +10,7 @@ import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './p
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { Kuvio, PuhelinPoyta, type PoydanKortti } from './koodinimet.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
+import { Kuva } from './kuvat.tsx';
 
 /** Vaiheet, joissa lähetetty vastaus on välitieto tai lopullinen: "voitte vielä vaihtaa" ei pidä paikkaansa. */
 export const KESKEN = ['l-kolme-selita', 'l-pommi-purku', 'l-porukka-kysely'];
@@ -237,7 +238,7 @@ function Roolikortti({ c, tiivis = false }: { c: LeiriCtx; tiivis?: boolean }) {
   const kaverit = (c.secret?.kaverit ?? []) as string[];
   return (
     <Piilokortti nimi="oma rooli" tiivis={tiivis}>
-      <Ikoni n={r.kuva} className={tiivis ? 'h-12 w-12' : 'h-24 w-24 matala:h-16 matala:w-16'} />
+      <Kuva n={rooli} ikoni={r.kuva} className={tiivis ? 'h-28 w-auto' : 'h-52 w-auto matala:h-32'} ikoniin={tiivis ? 'h-12 w-12' : 'h-24 w-24 matala:h-16 matala:w-16'} />
       <span className="text-2xl font-extrabold">{r.nimi}</span>
       <span className="leading-snug">{r.ohje}{kaverit.length > 0 && ` ${rooli === 'kaksonen' ? 'Kaksosesi' : 'Toinen ihmissusi'}: ${luettele(kaverit.map((u) => c.players[u]?.name))}.`}</span>
     </Piilokortti>
@@ -290,9 +291,9 @@ function Susi({ c }: { c: LeiriCtx }) {
         <>
           <Kehote>Huomenta! Yön viesti sinulle</Kehote>
           <Piilokortti nimi="viesti">
-            {naky ? <><Ikoni n={naky.susi ? 'werewolf' : 'wood-cabin'} className="h-20 w-20" /><span className="text-2xl font-extrabold">{c.players[naky.uid]?.name} {naky.susi ? 'on ihmissusi!' : 'ei ole ihmissusi'}</span><span>Mieti, miten kerrot tästä paljastumatta.</span></>
+            {naky ? <>{naky.susi ? <Kuva n="susi" ikoni="werewolf" className="h-36 w-auto" ikoniin="h-20 w-20" /> : <Ikoni n="wood-cabin" className="h-20 w-20" />}<span className="text-2xl font-extrabold">{c.players[naky.uid]?.name} {naky.susi ? 'on ihmissusi!' : 'ei ole ihmissusi'}</span><span>Mieti, miten kerrot tästä paljastumatta.</span></>
               : vahti ? <><Ikoni n={vahti.liikkui ? 'running-shoe' : 'night-sleep'} className="h-20 w-20" /><span className="text-2xl font-extrabold">{c.players[vahti.uid]?.name} {vahti.liikkui ? 'liikkui yöllä!' : 'nukkui koko yön'}</span><span>{vahti.liikkui ? 'Liikkeellä ovat ihmissusi, tietäjä ja saunatonttu.' : 'Hän ei siis ole ihmissusi, tietäjä eikä saunatonttu.'}</span></>
-              : <><Ikoni n={ROOLIT[rooli].kuva} className="h-20 w-20" /><span className="text-2xl font-extrabold">{ROOLIT[rooli].nimi}</span><span>Yöllä ei tullut uutta tietoa.</span></>}
+              : <><Kuva n={rooli} ikoni={ROOLIT[rooli].kuva} className="h-36 w-auto" ikoniin="h-20 w-20" /><span className="text-2xl font-extrabold">{ROOLIT[rooli].nimi}</span><span>Yöllä ei tullut uutta tietoa.</span></>}
           </Piilokortti>
         </>
       );
@@ -684,6 +685,7 @@ export function UusiVaihe(c: LeiriCtx) {
     const sain = (c.view.saivat as Record<string, number>)[c.uid] ?? 0;
     return <Iso><div className={`font-display text-7xl font-black tabular-nums ${sain ? 'text-good' : 'text-white/50'}`}>+<Nousu n={sain} /></div>{sain ? 'Hienoa!' : 'Tällä kertaa ei pisteitä'}</Iso>;
   }
+  if (c.view.kind === 'l-pommi-reveal') return <Iso><Kuva n={c.view.purettu ? 'pommi-purettu' : 'pommi-rajahti'} ikoni={c.view.purettu ? 'party-popper' : 'mushroom-cloud'} className="h-48 w-auto" ikoniin="h-20 w-20" />{yhteinen(c.view)}</Iso>;
   if (['pommi', 'samavihje', 'kolme', 'saanto'].includes(laji) && String(c.view.kind).endsWith('-reveal')) return <Iso><Merkki n={c.view.purettu === false || c.view.oikein === false ? 'shaking-hands' : 'party-popper'} />{yhteinen(c.view)}</Iso>;
   switch (laji) {
     case 'valhe': return <Valhe c={c} lapsi={lapsi} />;

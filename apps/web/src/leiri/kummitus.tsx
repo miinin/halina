@@ -31,7 +31,7 @@ export function Kaytava({ pos, maali, leirit, napatut = [], lukko, korkeus, clas
       <div className="absolute bottom-[31%] h-[82%] -translate-x-1/2" style={{ left: `${kohta(maali)}%` }}><UlkoOvi auki={lukko === undefined} /></div>
       {lukko !== undefined && <div className="absolute bottom-[24%] h-[60%] -translate-x-1/2" style={{ left: `${((lukko + 1) / n) * 100}%` }}><Este /></div>}
       {/* häntä ei leikkaudu reunaan: keskikohta on vähintään puolen kuvan päässä siitä. Lähdössä kummitus leijuu päiden yllä. */}
-      <div className="absolute h-[76%] -translate-x-1/2 transition-[left,bottom] delay-150 duration-800 ease-in-out" style={{ left: `max(calc(${korkeus} * 0.4), ${haamu}%)`, bottom: alussa ? '70%' : '34%' }}><Haamu className="aspect-square h-full" /></div>
+      <div className="absolute h-[76%] -translate-x-1/2 transition-[left,bottom] delay-150 duration-800 ease-in-out" style={{ left: `max(calc(${korkeus} * 0.4), ${haamu}%)`, bottom: alussa ? '70%' : '34%' }}><Haamu nappaa={napatut.length > 0} className="aspect-square h-full" /></div>
       {tiimit.map((t) => {
         // samalla laatalla olevat asettuvat vierekkäin
         const samat = tiimit.filter((x) => pos[x] === pos[t]);

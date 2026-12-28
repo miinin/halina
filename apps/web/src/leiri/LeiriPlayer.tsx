@@ -1,3 +1,4 @@
+import { Kuva as OmaKuva } from './kuvat.tsx';
 import { useState } from 'react';
 import { lapsenKysymys, onLapsi, type Kuva } from '@halina/engine';
 import { AnsaPlayer, JuoksuPlayer, KoePlayer } from './kokeetPlayer.tsx';
@@ -216,7 +217,7 @@ function Vaihe(c: LeiriCtx) {
       // vain kummitusmökissä: muissa peleissä tulosrivi näytetään ylempänä
       const kiinni = (v.kokeessa as string[] | undefined)?.includes(me.team ?? '');
       return kiinni
-        ? <Iso><Merkki n="ghost" />Kummitus nappasi teidät!<div className="text-lg font-normal">Seuraavaksi koe. Katsokaa tarkasti televisiota.</div></Iso>
+        ? <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Kummitus nappasi teidät!<div className="text-lg font-normal">Seuraavaksi koe. Katsokaa tarkasti televisiota.</div></Iso>
         : <Iso><Merkki n="run" />Oikein!<div className="text-lg font-normal">Seuraavaksi valitsette, montako askelta otatte.</div></Iso>;
     }
     case 'l-askel': {
@@ -243,7 +244,7 @@ function Vaihe(c: LeiriCtx) {
       const n = (v.liikkui as Record<string, number>)[me.team ?? ''];
       return n
         ? <Iso><Merkki n="run" />{n === 1 ? 'Etenitte askeleen!' : `Etenitte ${n} askelta!`}</Iso>
-        : <Iso><Merkki n="ghost" />Toinen tiimi valitsi saman.<div className="text-lg font-normal">Kummitus kuuli teidät, ja jäätte paikallenne.</div></Iso>;
+        : <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Toinen tiimi valitsi saman.<div className="text-lg font-normal">Kummitus kuuli teidät, ja jäätte paikallenne.</div></Iso>;
     }
     case 'l-koe':
       return c.minun ? <KoePlayer c={c} lapsi={lapsi} /> : <Iso><Merkki n="old-lantern" />Olette turvassa. Katsokaa, miten muiden käy!</Iso>;
@@ -251,7 +252,7 @@ function Vaihe(c: LeiriCtx) {
       if (v.koe?.laji === 'piilo' && !(me.team! in v.selvisi)) return <Iso><Merkki n="flashlight" />Löytyikö ketään? Katsokaa televisiota.</Iso>;
       const n = (v.selvisi as Record<string, number>)[me.team ?? ''];
       if (n === undefined) return katso;
-      return n < 0 ? <Iso><Merkki n="ghost" />Kummitus voitti. Askel taaksepäin.</Iso> : <Iso><Merkki n="run" />{n ? `Pääsitte pakoon ja etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : 'Pääsitte pakoon!'}</Iso>;
+      return n < 0 ? <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Kummitus voitti. Askel taaksepäin.</Iso> : <Iso><Merkki n="run" />{n ? `Pääsitte pakoon ja etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : 'Pääsitte pakoon!'}</Iso>;
     }
     case 'l-koe-ansa':
       return <AnsaPlayer c={c} />;

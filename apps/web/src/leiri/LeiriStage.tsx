@@ -338,7 +338,7 @@ function Nakyma(c: C) {
       return (
         <>
           <div className="varjo flex items-center gap-3 text-center font-display text-xl font-extrabold @3xl:text-4xl">
-            {napattu.length > 0 && <Haamu className="h-12 w-12" />}
+            {napattu.length > 0 && <Haamu nappaa className="-my-4 h-16 w-20 @3xl:h-24 @3xl:w-28" />}
             {napattu.length > 0 ? `Kummitus nappasi: ${jaNimet(napattu, leirit)}` : v.kummitus && v.oikein?.length ? `Oikein: ${jaNimet(v.oikein, leirit)}` : v.topic}
           </div>
           {!(lapsia && aikuisia) ? <YhteinenKysymys tiivis={v.kummitus} q={lapsia ? v.kids : v.adults} correct={lapsia ? ok?.kids : ok?.adults} /> : <div className="grid w-full max-w-[100rem] gap-4 @3xl:grid-cols-2">

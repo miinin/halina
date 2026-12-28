@@ -7,6 +7,7 @@ import { PaikkaKuva } from '../leiri/paikat.tsx';
 import { Saunamittari } from '../leiri/saunamittari.tsx';
 import { KorttiPinta } from '../leiri/koodinimet.tsx';
 import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
+import { Kuva, omaKuva } from '../leiri/kuvat.tsx';
 import { Esiin, Hahmo, Huone, Kirjoitus, Kupla, Laatta, Lahikuva, Lista, Nuolioikealle, Pelaaja, Puhelin, Rivi, Ruutu, Sormi, Tulos, Tv, TvTeksti, VAKI, Vertaa, type PelaajaTiedot } from './osat.tsx';
 
 /** Kohtauksen aihe. Samat aiheet samassa järjestyksessä jokaisessa pelissä, jotta esittelyä on helppo seurata. */
@@ -81,7 +82,7 @@ const paikka = (id: string, nimi: string, pic: string) => ({ id: `paikka-${id}`,
 const ZOO = paikka('elaintarha', 'Eläintarha', 'elephant');
 const PAIKAT = [ZOO, paikka('kirpputori', 'Kirpputori', 'price-tag'), paikka('teatteri', 'Teatteri', 'theater-curtains'), paikka('sairaala', 'Sairaala', 'hospital'), paikka('lentokentta', 'Lentokenttä', 'airplane'), paikka('uimahalli', 'Uimahalli', 'pool-dive'), paikka('sukellusvene', 'Sukellusvene', 'submarine'), paikka('paloasema', 'Paloasema', 'fire-extinguisher')];
 const Zoo = () => <PaikkaKuva p={ZOO} className="w-full rounded-[.4em]" />;
-const Rooliruutu = ({ r }: { r: Rooli }) => <Ruutu kuva={ROOLIT[r].kuva} vari="#ffd98a">{ROOLIT[r].nimi}</Ruutu>;
+const Rooliruutu = ({ r }: { r: Rooli }) => <Ruutu kuva={omaKuva(r) ? undefined : ROOLIT[r].kuva} vari="#ffd98a">{omaKuva(r) && <img src={omaKuva(r)} alt="" className="mx-auto h-[5.5em] w-auto" />}{ROOLIT[r].nimi}</Ruutu>;
 
 /** Pommin johdot: purkajan näkymä. */
 const Johdot = ({ leikattu }: { leikattu?: number }) => (
@@ -261,7 +262,7 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
   ],
 
   ihmissusi: [
-    s(I, 'Mökkiin on hiipinyt ihmissusi, joka näyttää aivan tavalliselta pelaajalta. Löytäkää hänet ajoissa!', (k) => <Rivi vali="gap-8">{(['aino', 'mikko', 'ritva', 'onni', 'sanna'] as const).map((h) => <div key={h} className="flex flex-col items-center gap-2"><span className="grid h-28 place-items-center">{k > 0.5 && h === 'ritva' && <Esiin><Ikoni n="werewolf" className="h-28 w-28 text-[#ffd98a]" /></Esiin>}</span><Hahmo h={h} ilme={h === 'ritva' ? 'juoni' : 'hymy'} className="h-44" /></div>)}</Rivi>),
+    s(I, 'Mökkiin on hiipinyt ihmissusi, joka näyttää aivan tavalliselta pelaajalta. Löytäkää hänet ajoissa!', (k) => <Rivi vali="gap-8">{(['aino', 'mikko', 'ritva', 'onni', 'sanna'] as const).map((h) => <div key={h} className="flex flex-col items-center gap-2"><span className="grid h-28 place-items-center">{k > 0.5 && h === 'ritva' && <Esiin><Kuva n="susi" ikoni="werewolf" className="h-32 w-auto" ikoniin="h-28 w-28 text-[#ffd98a]" /></Esiin>}</span><Hahmo h={h} ilme={h === 'ritva' ? 'juoni' : 'hymy'} className="h-44" /></div>)}</Rivi>),
     s(N, 'Puhelin kertoo salaisen roolin. Tietäjä saa yöllä tietää, onko joku ihmissusi, ja saunatonttu suojelee yhtä pelaajaa.', () => <Rivi vali="gap-6">{([['mikko', 'mokkilainen'], ['aino', 'tietaja'], ['onni', 'tonttu'], ['ritva', 'susi']] as const).map(([h, r]) => <div key={h} className="text-[14.6px]"><Pelaaja h={h} korosta={r === 'susi'} puhelin={<Rooliruutu r={r} />} /></div>)}</Rivi>),
     s(T, 'Yöllä kaikki ovat hiljaa ja valitsevat puhelimestaan yhden pelaajan. Kukaan ei voi nähdä, kuka on susi.', (k) => <Huone mode="ihmissusi" tv={<TvTeksti kuva="wolf-howl">Yö. Olkaa aivan hiljaa.</TvTeksti>} vaki={([['aino', ['Mikko', 'Onni', 'Ritva'], 2], ['mikko', ['Aino', 'Onni', 'Ritva'], 1], ['ritva', ['Aino', 'Mikko', 'Onni'], 1], ['onni', ['Aino', 'Mikko', 'Ritva'], 0]] as const).map(([h, r, v]) => ({ h, puhelin: <Kysely rivit={[...r]} valittu={k > 0.45 ? v : undefined} />, ilme: 'mietti' }))} />),
     s(T, 'Aamulla televisio kertoo, kuka pakeni saunaan. Sitten keskustellaan ja äänestetään, kuka on ihmissusi.', (k) => <Huone mode="ihmissusi" tv={<TvTeksti kuva={k < 0.45 ? 'sunrise' : 'vote'}>{k < 0.45 ? 'Mikko pakeni saunaan!' : 'Kuka on ihmissusi?'}</TvTeksti>} vaki={[{ h: 'aino', sanoo: k > 0.5 ? 'Ritva on epäilyttävän hiljaa.' : undefined }, { h: 'mikko', himmea: true, merkki: 'heat-haze' }, { h: 'ritva', ilme: 'juoni', sanoo: k > 0.7 ? 'Minäkö? Onnihan se on!' : undefined }, { h: 'onni', ilme: 'huoli' }]} />),
@@ -270,7 +271,7 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
   ],
 
   pommi: [
-    s(I, 'Saunassa tikittää pommi! Purkakaa se yhdessä pelkästään puhumalla, ennen kuin aika loppuu.', () => <Rivi vali="gap-12"><Hahmo h="aino" ilme="huoli" className="h-44" /><motion.div animate={{ rotate: [-4, 4, -4], scale: [1, 1.05, 1] }} transition={{ duration: 0.8, repeat: Infinity }}><Ikoni n="time-bomb" className="h-72 w-72 text-[#ffd98a]" /></motion.div><Hahmo h="mikko" ilme="huoli" className="h-56" /></Rivi>),
+    s(I, 'Saunassa tikittää pommi! Purkakaa se yhdessä pelkästään puhumalla, ennen kuin aika loppuu.', () => <Rivi vali="gap-12"><Hahmo h="aino" ilme="huoli" className="h-44" /><motion.div animate={{ rotate: [-4, 4, -4], scale: [1, 1.05, 1] }} transition={{ duration: 0.8, repeat: Infinity }}><Kuva n="pommi" ikoni="time-bomb" className="h-80 w-auto" ikoniin="h-72 w-72 text-[#ffd98a]" /></motion.div><Hahmo h="mikko" ilme="huoli" className="h-56" /></Rivi>),
     s(N, 'Joka toisessa kohdassa puretaan laitteita pareittain. Toinen näkee laitteen, ja toisella on ohje.', () => <Huone mode="pommi" tv={<><TvTeksti kuva="stopwatch" /><span className="varjo font-display text-[4em]">4:32</span></>} vaki={[{ h: 'aino', korosta: true, rooli: 'purkaa', puhelin: <Johdot /> }, { h: 'mikko', rooli: 'neuvoo', puhelin: <Ruutu kuva="open-book">Ohje: johdot</Ruutu> }, { h: 'ritva', korosta: true, rooli: 'purkaa', puhelin: <Ruutu kuva="owl">Neljä kuvaa</Ruutu> }, { h: 'onni', rooli: 'neuvoo', puhelin: <Ruutu kuva="open-book">Ohje: kuvat</Ruutu> }]} />),
     s(T, 'Purkaja kertoo, mitä näkee. Pari etsii oikean ohjeen ja sanoo, mitä pitää tehdä.', (k) => <Huone vaki={[{ h: 'aino', puhelin: <Johdot leikattu={k > 0.75 ? 3 : undefined} />, korosta: true, sanoo: k < 0.4 ? 'Neljä johtoa, kaksi keltaista!' : k > 0.75 ? 'Leikattu!' : undefined }, { h: 'mikko', puhelin: <Ruutu kuva="open-book">Kaksi keltaista? Leikkaa viimeinen keltainen.</Ruutu>, sanoo: k > 0.4 && k < 0.75 ? 'Leikkaa viimeinen keltainen!' : undefined }]} />),
     s(T, 'Joka toinen kohta on koko porukan yhteinen. Esimerkiksi oman vivun väri näkyy aina jonkun toisen puhelimessa.', (k) => <Huone mode="pommi" tv={<TvTeksti kuva="lever">Kääntäkää vivut oikeille väreille</TvTeksti>} vaki={([['aino', 'Mikko: sininen', 'Mikko, sininen!'], ['mikko', 'Ritva: punainen', undefined], ['ritva', 'Onni: vihreä', 'Onni, vihreä!'], ['onni', 'Aino: keltainen', undefined]] as const).map(([h, x, puhe], i) => ({ h, korosta: true, puhelin: <Ruutu kuva="lever">{x}</Ruutu>, sanoo: puhe && (i < 2 ? k < 0.5 : k >= 0.5) ? puhe : undefined }))} />),

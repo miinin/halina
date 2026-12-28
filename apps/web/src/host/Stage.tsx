@@ -69,7 +69,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
     <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
       {leiri && (
         <div className="absolute inset-0 -z-10 overflow-hidden" data-loppuu={loppuu || undefined}>
-          <Maisema key={maisema} id={maisema} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.34 : maisema === 'kummitus' ? 0.12 : 0.5} />
+          <Maisema key={maisema} id={maisema} voitto={g.stage === 'podium'} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.34 : maisema === 'kummitus' ? 0.12 : 0.5} />
           {loppuu && <div className="halytys absolute inset-0" />}
         </div>
       )}

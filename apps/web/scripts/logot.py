@@ -99,6 +99,16 @@ def hahmot(tiedostot):
 kaikki = {f.stem: f for f in (J / 'pelit/kummitus').glob('*.*')}
 if 'hahmo1' in kaikki and 'hahmo2' in kaikki: hahmot({'hahmo': kaikki['hahmo1'], 'hahmo-pelkaa': kaikki['hahmo2']})
 
+# Hahmot ja esineet: pelit/kuvat/<nimi>.png, läpinäkyvä tausta. Roolit rajataan leveydeltään, jotta kasvot ovat saman kokoiset.
+for f in sorted((J / 'pelit/kuvat').glob('*.*')):
+    kohde = J / f'apps/web/src/leiri/kuvat/{f.stem}.webp'; kohde.parent.mkdir(exist_ok=True)
+    if f.stem == 'voitto':
+        kohde = J / 'apps/web/src/leiri/taustat/voitto.webp'; i = pienenna(kehys_pois(Image.open(f).convert('RGB'))); laatu = 74
+    else:
+        i = Image.open(f).convert('RGBA'); b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox(); laatu = 80
+        i = i.crop(b).convert('RGBa'); i.thumbnail((480, 480), Image.LANCZOS); i = i.convert('RGBA')
+    i.save(kohde, quality=laatu, method=6); print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
+
 # Kummitusmökin omat kuvat: pelit/kummitus/<nimi>.png (nimet kansion kummitusmokki README:ssä)
 for f in sorted((J / 'pelit/kummitus').glob('*.*')):
     if f.stem in ('hahmo1', 'hahmo2'): continue

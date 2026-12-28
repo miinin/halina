@@ -11,6 +11,7 @@ import { PorukkaTv } from './porukka.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
 import { Kuvio, TvPoyta } from './koodinimet.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
+import { Kuva } from './kuvat.tsx';
 
 /** Joulukuun 2026 uusien pelien iso näyttö. Koko: 1280 × 720, josta otsikko ja vastanneet vievät noin 170. */
 
@@ -255,7 +256,7 @@ function Kyla({ c }: { c: C }) {
         const aania = ((v.aanet?.[u] ?? []) as string[]).length;
         return (
           <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-55' : ''}`} style={{ background: '#fff1dc' }}>
-            <Ikoni n={roolit ? ROOLIT[roolit[u]].kuva : poissa ? 'heat-haze' : 'wood-cabin'} className="h-10 w-10 @3xl:h-12 @3xl:w-12" />
+            {roolit ? <Kuva n={roolit[u]} ikoni={ROOLIT[roolit[u]].kuva} className="h-20 w-24 @3xl:h-32 @3xl:w-36" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" /> : <Ikoni n={poissa ? 'heat-haze' : 'wood-cabin'} className="h-10 w-10 @3xl:h-12 @3xl:w-12" />}
             <span className="text-lg leading-tight font-extrabold @3xl:text-2xl">{g.players[u]?.name}</span>
             {roolit ? <span className={`font-bold @3xl:text-xl ${roolit[u] === 'susi' ? 'rounded-full bg-bad px-3 text-white' : ''}`}>{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold @3xl:text-lg">{[poissa && 'saunassa', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
           </div>
@@ -268,6 +269,9 @@ function Kyla({ c }: { c: C }) {
 /** Montako mitäkin salaista roolia: kerrotaan alussa, jotta uudet roolit eivät tule yllätyksenä. */
 const roolilista = (mukana: Rooli[]) => mukana.filter((r) => r !== 'susi' && r !== 'mokkilainen').map((r) => ({ tietaja: 'tietäjä', tonttu: 'saunatonttu', kaksonen: 'kaksi kaksosta', narri: 'mökin narri', naapuri: 'utelias naapuri' })[r as 'narri']);
 
+/** Saunaan lähteneen rooli isona kuvana. */
+const Paljastui = ({ rooli }: { rooli?: Rooli }) => rooli ? <Kuva key={rooli} n={rooli} ikoni={ROOLIT[rooli].kuva} className="h-32 w-auto drop-shadow-2xl @3xl:h-52" ikoniin="h-20 w-20 @3xl:h-28 @3xl:w-28" /> : null;
+
 function Susi({ c }: { c: C }) {
   const { v } = c;
   const roolina = (r: Rooli) => <>Rooli oli <b className="text-accent">{ROOLIT[r].nimi.toLocaleLowerCase('fi')}</b>.</>;
@@ -275,13 +279,14 @@ function Susi({ c }: { c: C }) {
   switch (v.kind) {
     case 'l-susi-roolit': {
       const muut = roolilista(v.mukana ?? ['tietaja', 'tonttu']);
-      return <Tehtava kuva="werewolf" otsikko="Katsokaa roolinne salaa">Joukossa on {v.susia === 1 ? 'yksi ihmissusi' : `${v.susia} ihmissutta`}{muut.length > 0 && <>, {muut.slice(0, -1).join(', ')}{muut.length > 1 ? ' ja ' : ''}{muut.at(-1)}</>}. Älkää näyttäkö puhelinta kenellekään.</Tehtava>;
+      return <Tehtava kuva="werewolf" oma="susi" otsikko="Katsokaa roolinne salaa">Joukossa on {v.susia === 1 ? 'yksi ihmissusi' : `${v.susia} ihmissutta`}{muut.length > 0 && <>, {muut.slice(0, -1).join(', ')}{muut.length > 1 ? ' ja ' : ''}{muut.at(-1)}</>}. Älkää näyttäkö puhelinta kenellekään.</Tehtava>;
     }
     case 'l-susi-yo':
       return (<><Ikoni n="wolf-howl" className="h-32 w-32 text-white/90 @3xl:h-44 @3xl:w-44" /><Otsikko>Yö {v.yo}</Otsikko><Ohje>Kaikki valitsevat puhelimesta, ihan hiljaa. Pitäkää ruutu piilossa.</Ohje><Kyla c={c} /></>);
     case 'l-susi-aamu':
       return (
         <>
+          <Paljastui rooli={v.uhri ? v.rooli : v.pelastui ? 'tonttu' : undefined} />
           <Otsikko>{v.uhri ? <><span className="text-accent">{nimi(v.uhri)}</span> pakeni yöllä saunaan!</> : v.pelastui ? 'Saunatonttu pelasti jonkun!' : 'Kaikki ovat tallella'}</Otsikko>
           <Ohje>{v.uhri ? roolina(v.rooli) : v.pelastui ? 'Ihmissusi yritti sisään, mutta ovi pysyi kiinni.' : 'Mutta joukossa on ihmissusi. Katsokaa yön viesti puhelimesta.'}</Ohje>
           <Kyla c={c} />
@@ -290,7 +295,7 @@ function Susi({ c }: { c: C }) {
     case 'l-susi-paiva':
       return (<><Otsikko>Kuka on ihmissusi?</Otsikko><Ohje>Jutelkaa ensin ja äänestäkää sitten. Eniten ääniä saanut lähtee saunaan. Saunasta saa veikata, mutta ei puhua.</Ohje><Kyla c={c} /></>);
     case 'l-susi-tuomio':
-      return (<><Otsikko>{v.tuomittu ? <><span className="text-accent">{nimi(v.tuomittu)}</span> lähtee saunaan</> : 'Kukaan ei lähde saunaan'}</Otsikko><Ohje>{v.tuomittu ? <>{roolina(v.rooli)}{v.rooli === 'narri' && ' Juuri sitä narri halusi, ja peli jatkuu!'}</> : 'Äänet menivät tasan tai kukaan ei saanut ääniä.'}</Ohje><Kyla c={c} /></>);
+      return (<><Paljastui rooli={v.tuomittu ? v.rooli : undefined} /><Otsikko>{v.tuomittu ? <><span className="text-accent">{nimi(v.tuomittu)}</span> lähtee saunaan</> : 'Kukaan ei lähde saunaan'}</Otsikko><Ohje>{v.tuomittu ? <>{roolina(v.rooli)}{v.rooli === 'narri' && ' Juuri sitä narri halusi, ja peli jatkuu!'}</> : 'Äänet menivät tasan tai kukaan ei saanut ääniä.'}</Ohje><Kyla c={c} /></>);
     default:
       return (<><Otsikko>{v.voitto === 'mokki' ? 'Mökki voitti!' : 'Ihmissudet voittivat!'}</Otsikko>{v.narriVoitti && <Pilleri>Myös mökin narri voitti: hän pääsi saunaan muiden äänillä.</Pilleri>}<Kyla c={c} /></>);
   }

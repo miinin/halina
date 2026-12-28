@@ -3,6 +3,7 @@ import { luettele, POMMI_VARIT, type Moduuli, type Pala, type Sivu } from '@hali
 import { Ikoni, Nappi } from './osat.tsx';
 import { Iso, Kehote, Kuuntele, Merkki, type LeiriCtx } from './puhelinosat.tsx';
 import { VARI_PARTITIIVI } from './uudet.ts';
+import { Kuva } from './kuvat.tsx';
 
 const Vihje = ({ children }: { children: ReactNode }) => <p className="text-center text-white/80 matala:text-sm">{children}</p>;
 
@@ -218,7 +219,7 @@ function PommiNakyma({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   if (v.kind === 'l-pommi-valmis')
     return (
       <>
-        <Iso><Merkki n="time-bomb" />Kohta puretaan pommi!<span className="text-lg font-normal text-white/85">Älä näytä puhelintasi. Kerro ääneen, mitä näet, ja kuuntele muita.</span></Iso>
+        <Iso><Kuva n="pommi" ikoni="time-bomb" className="h-40 w-auto" ikoniin="h-20 w-20" />Kohta puretaan pommi!<span className="text-lg font-normal text-white/85">Älä näytä puhelintasi. Kerro ääneen, mitä näet, ja kuuntele muita.</span></Iso>
         <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Valmis</Nappi>
       </>
     );

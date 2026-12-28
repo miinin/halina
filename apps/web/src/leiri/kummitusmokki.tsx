@@ -1,4 +1,5 @@
 import { memo, useId } from 'react';
+import { omaKuva } from './kuvat.tsx';
 
 /**
  * Kummitusmökin kuvat: pimeä hirsieteinen, kummitus, ulko-ovi, este ja hiipijät.
@@ -98,9 +99,9 @@ export const Eteinen = memo(function Eteinen() {
 });
 
 /** Kummitus: hehku on väriliuku, joten sillä ei ole reunoja, joihin se leikkautuisi. */
-export function Haamu({ className = '' }: { className?: string }) {
+export function Haamu({ className = '', nappaa = false }: { className?: string; /** syöksyy kädet levällään */ nappaa?: boolean }) {
   const id = useId();
-  const src = oma('kummitus');
+  const src = (nappaa && omaKuva('kummitus-nappaa')) || oma('kummitus');
   if (src) return <span className={`haamu inline-grid place-items-center ${className}`}><img src={src} alt="" draggable={false} className="h-full w-full object-contain" /></span>;
   return (
     <span className={`haamu inline-block ${className}`}>
