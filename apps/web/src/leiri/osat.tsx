@@ -4,6 +4,7 @@ import { useAnimaatiot } from '../lib/animaatiot.ts';
 import { LEIRIT, type Player, type Team } from '@halina/engine';
 import maps from '@halina/content/maps.json';
 import { useIkonit } from './kuvavarasto.ts';
+import { VARIT, type Paitamalli } from '../lib/joukkueet.ts';
 
 // ---------- leirit ----------
 
@@ -37,13 +38,25 @@ export function Ikoni({ n, className = 'h-10 w-10', style }: { n: string; classN
   );
 }
 
-/** Tiimin tunnus: pelipaita tiimin värissä, vaaleat kaulus ja hihansuut. */
+const PAITA = 'M23 7c2 6 16 6 18 0l7 2.5 14 11-7.500 12L48 29v27c0 1.700-1.300 3-3 3H19c-1.700 0-3-1.300-3-3V29l-6.500 3.500L2 20.500l14-11Z';
+
+/** Tiimien paitakuvat (scripts/paidat.py). Selaindemossa niitä ei ole. */
+const PAITAKUVAT = Object.fromEntries(Object.entries(import.meta.glob<string>('./paidat/*.webp', { eager: true, query: '?url', import: 'default' })).map(([k, url]) => [k.replace(/^.*\/|\.\w+$/g, ''), url]));
+
+/** Tiimin tunnus: pelipaita. Tiimin väristä tunnistetaan sen paita; muu väri (yksinpelaaja) saa piirretyn yksivärisen. */
 export function Paita({ color, size = 28 }: { color: string; size?: number }) {
+  const v = VARIT.find((x) => x.color === color);
+  if (v && PAITAKUVAT[v.id]) return <img src={PAITAKUVAT[v.id]} alt="" aria-hidden width={size} height={size} draggable={false} className="shrink-0" />;
+  const p: Paitamalli = v?.paita ?? { runko: color, reunus: '#fff6e6' };
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
-      <path d="M23 7c2 6 16 6 18 0l7 2.5 14 11-7.500 12L48 29v27c0 1.700-1.300 3-3 3H19c-1.700 0-3-1.300-3-3V29l-6.500 3.500L2 20.500l14-11Z" fill={color} />
-      <path d="M32 11.500c4.500 0 8-1.700 9-4.500l7 2.5 14 11-7.500 12L48 29v27c0 1.700-1.300 3-3 3H32Z" fill="#000" opacity=".16" />
-      <path d="M23 7c2 6 16 6 18 0M6 17.500l7.500 12M58 17.500l-7.500 12" fill="none" stroke="#fff6e6" strokeWidth="3.500" strokeLinecap="round" />
+      <path d={PAITA} fill={p.runko} />
+      {p.raidat && <path d="M19 10h6v49h-6zM29 12h6v47h-6zM39 10h6v49h-6z" fill={p.raidat} />}
+      {p.hihat && <path d="M16 9.500 2 20.500l7.500 12L16 29ZM48 9.500l14 11-7.500 12L48 29Z" fill={p.hihat} />}
+      <path d="M32 11.500c4.500 0 8-1.700 9-4.500l7 2.5 14 11-7.500 12L48 29v27c0 1.700-1.300 3-3 3H32Z" fill="#000" opacity=".14" />
+      {/* ohut ääriviiva erottaa tummankin paidan taustasta */}
+      <path d={PAITA} fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.500" strokeLinejoin="round" />
+      <path d="M23 7c2 6 16 6 18 0M6 17.500l7.500 12M58 17.500l-7.500 12" fill="none" stroke={p.reunus} strokeWidth="3.500" strokeLinecap="round" />
     </svg>
   );
 }

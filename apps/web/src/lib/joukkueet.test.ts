@@ -55,10 +55,10 @@ describe('leirien jako', () => {
   });
   it('myöhässä tullut menee sopivaan leiriin, eikä muita siirretä', () => {
     const p = { ...vaki(2, 3) };
-    for (const [u, x] of Object.entries({ l0: 'keltainen', l1: 'keltainen', a0: 'pinkki', a1: 'pinkki', a2: 'turkoosi' })) p[u] = { ...p[u], team: x };
-    expect(sijoitaUudet({ ...p, uusi: { lapsi: true } })).toEqual({ uusi: 'keltainen' });
-    expect(sijoitaUudet({ ...p, uusi: { lapsi: false } })).toEqual({ uusi: 'turkoosi' });
-    expect(sijoitaUudet({ a: { team: 'pinkki' }, b: {} })).toEqual({ b: 'keltainen' });
+    for (const [u, x] of Object.entries({ l0: 'punainen', l1: 'punainen', a0: 'sininen', a1: 'sininen', a2: 'keltainen' })) p[u] = { ...p[u], team: x };
+    expect(sijoitaUudet({ ...p, uusi: { lapsi: true } })).toEqual({ uusi: 'punainen' });
+    expect(sijoitaUudet({ ...p, uusi: { lapsi: false } })).toEqual({ uusi: 'keltainen' });
+    expect(sijoitaUudet({ a: { team: 'pinkki' }, b: {} })).toEqual({ b: 'punainen' });
     expect(sijoitaUudet(p)).toEqual({});
   });
   it('lasten leiri on se, jossa yli puolet on lapsia', () => {

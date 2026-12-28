@@ -120,18 +120,18 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
 
   // vetäjä siirtää Pekan omaan leiriinsä ja siirto pysyy
   await veera.getByRole('button', { name: /2 tiimiä valmiina/ }).click();
-  await veera.getByLabel('Tiimi: Pekka').selectOption('vihrea');
-  await expect.poll(async () => (await leirit()).Pekka).toBe('vihrea');
+  await veera.getByLabel('Tiimi: Pekka').selectOption('valkoinen');
+  await expect.poll(async () => (await leirit()).Pekka).toBe('valkoinen');
   // vanhan leirin kortti häipyy ja jäljelle jää yksi
   await expect(host.getByLabel('Tiimi: Pekka')).toHaveCount(1);
-  await expect(host.getByLabel('Tiimi: Pekka')).toHaveValue('vihrea');
+  await expect(host.getByLabel('Tiimi: Pekka')).toHaveValue('valkoinen');
   await veera.waitForTimeout(500);
-  expect((await leirit()).Pekka).toBe('vihrea');
+  expect((await leirit()).Pekka).toBe('valkoinen');
   await veera.getByRole('button', { name: 'Sulje', exact: true }).click();
   // oman tiimin voi vaihtaa myös omasta puhelimesta
   await pekka.getByRole('button', { name: 'Vaihda tiimiä' }).click();
-  await pekka.getByRole('button', { name: /^Uusi tiimi/ }).click();
-  await expect.poll(async () => (await leirit()).Pekka).not.toBe('vihrea');
+  await pekka.getByRole('button', { name: /^Uusi tiimi/ }).first().click();
+  await expect.poll(async () => (await leirit()).Pekka).not.toBe('valkoinen');
   // myöhässä tullut lapsi menee lasten tiimiin
   const eetu = await liity(browser, errors, code, 'Eetu', { lapsi: true });
   await expect.poll(async () => (await leirit()).Eetu).toBe((await leirit()).Aino);

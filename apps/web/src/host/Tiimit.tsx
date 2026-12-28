@@ -1,6 +1,6 @@
 import { t } from '../i18n/fi.ts';
 import { Ikoni } from '../leiri/osat.tsx';
-import { VARIT } from '../lib/joukkueet.ts';
+import { TIIMEJA_ENINTAAN } from '../lib/joukkueet.ts';
 import type { TiimiAsetus } from '../lib/shared.ts';
 
 /** Tiimien jako: samat kuin viimeksi tai uusi arvonta. Sama televisiossa ja vetäjän puhelimessa. */
@@ -33,7 +33,7 @@ export function TiimiValinta({ asetus, tiimeja, pelaajia, lapsia, onSamat, onArv
           {t.host.tiimeja}
           <button type="button" className={askel} disabled={tiimeja <= 2} onClick={() => muuta(tiimeja - 1)} aria-label={t.host.vahemmanTiimeja}>−</button>
           <output aria-live="polite" className="w-6 text-center text-2xl font-black tabular-nums">{tiimeja}</output>
-          <button type="button" className={askel} disabled={tiimeja >= Math.min(VARIT.length, pelaajia)} onClick={() => muuta(tiimeja + 1)} aria-label={t.host.enemmanTiimeja}>+</button>
+          <button type="button" className={askel} disabled={tiimeja >= Math.min(TIIMEJA_ENINTAAN, pelaajia)} onClick={() => muuta(tiimeja + 1)} aria-label={t.host.enemmanTiimeja}>+</button>
         </span>
         {lapsia && (
           <label className="flex min-h-11 items-center gap-2 font-bold">

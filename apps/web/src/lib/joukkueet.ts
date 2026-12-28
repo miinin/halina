@@ -7,14 +7,26 @@ export interface JoukkueRow {
 }
 export type Joukkueet = Record<string, JoukkueRow>;
 
-/** Tiimien värit. Nimen tiimi päättää itse. */
-export const VARIT = [
-  { id: 'keltainen', nimi: 'Keltaiset', color: '#ffb931' },
-  { id: 'pinkki', nimi: 'Pinkit', color: '#ff7f95' },
-  { id: 'turkoosi', nimi: 'Turkoosit', color: '#58cbe0' },
-  { id: 'vihrea', nimi: 'Vihreät', color: '#8bd36b' },
-  { id: 'sininen', nimi: 'Siniset', color: '#5a9cf0' },
-] as const;
+/** Pelipaidan värit. color on tiimin väri teksteissä ja palkeissa, joten se on vaalea myös tummalla paidalla. */
+export interface Paitamalli {
+  runko: string;
+  /** kaulus ja hihansuut */
+  reunus: string;
+  hihat?: string;
+  raidat?: string;
+}
+/** Tiimien paidat suurseurojen tyyliin. Nimen tiimi päättää itse. Jako käyttää niitä tässä järjestyksessä. */
+export const VARIT: readonly { id: string; nimi: string; color: string; paita: Paitamalli }[] = [
+  { id: 'punainen', nimi: 'Punaiset', color: '#ff6259', paita: { runko: '#d8202c', hihat: '#f7f4ee', reunus: '#f7f4ee' } },
+  { id: 'sininen', nimi: 'Siniset', color: '#6f9bff', paita: { runko: '#173a8f', reunus: '#ffffff' } },
+  { id: 'keltainen', nimi: 'Keltaiset', color: '#ffd23f', paita: { runko: '#fdd200', reunus: '#161616' } },
+  { id: 'valkoinen', nimi: 'Valkoiset', color: '#ece8dc', paita: { runko: '#f7f5ef', reunus: '#c3a041' } },
+  { id: 'vaaleansininen', nimi: 'Vaaleansiniset', color: '#86d3f4', paita: { runko: '#86c9ee', reunus: '#ffffff' } },
+  { id: 'pinkki', nimi: 'Pinkit', color: '#ffacd0', paita: { runko: '#f6a5c6', reunus: '#1b1b1f' } },
+  { id: 'blaugrana', nimi: 'Blaugranat', color: '#d8678f', paita: { runko: '#1d4a93', raidat: '#a3093f', reunus: '#edbb1a' } },
+];
+/** Näin moneen tiimiin peli jakaa enintään. Paitoja on enemmän, jotta jokainen saa mieleisensä. */
+export const TIIMEJA_ENINTAAN = 5;
 
 export const NIMI_MAX = 20;
 export const onVari = (id: string | undefined): id is string => VARIT.some((v) => v.id === id);
@@ -59,7 +71,7 @@ export function jaaLeirit(pelaajat: Record<string, Leirilainen>, siemen: number,
   const lapset = uids.filter((u) => pelaajat[u].lapsi);
   const muut = uids.filter((u) => !pelaajat[u].lapsi);
   const ryhmat: { uids: string[]; leireja: number }[] = [];
-  const toive = maara ? Math.max(2, Math.min(VARIT.length, uids.length, maara)) : 0;
+  const toive = maara ? Math.max(2, Math.min(TIIMEJA_ENINTAAN, uids.length, maara)) : 0;
   if (!lapsetOmaan) {
     // lapset ensin vuorotellen joka tiimiin ja aikuiset jatkavat siitä, mihin lapset jäivät
     ryhmat.push({ uids: [...lapset, ...muut], leireja: toive || (uids.length === 3 || uids.length >= 6 ? 3 : 2) });

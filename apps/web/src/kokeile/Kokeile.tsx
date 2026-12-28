@@ -32,11 +32,11 @@ import { Esittely } from '../esittely/Esittely.tsx';
 
 /** Esimerkkitiimit: lapset ja kaksi aikuistiimiä. ?leireja=5 lisää kaksi. ?tapa=yksin pelaa ilman tiimejä. */
 const ESIMERKIT: { id: string; nimi: string; taso: Level; laitteet: string[] }[] = [
-  { id: 'keltainen', nimi: 'Tontut', taso: 'kids', laitteet: ['Aino+Eetu', 'Siiri+Onni'] },
-  { id: 'turkoosi', nimi: 'Porot', taso: 'adults', laitteet: ['Mikko', 'Pentti+Juha'] },
-  { id: 'pinkki', nimi: 'Lumihiutaleet', taso: 'adults', laitteet: ['Susanna', 'Ritva+Laura'] },
-  { id: 'vihrea', nimi: 'Kuuset', taso: 'adults', laitteet: ['Ville', 'Kaisa'] },
-  { id: 'sininen', nimi: 'Revontulet', taso: 'kids', laitteet: ['Lumi', 'Elias+Ella'] },
+  { id: 'punainen', nimi: 'Tontut', taso: 'kids', laitteet: ['Aino+Eetu', 'Siiri+Onni'] },
+  { id: 'sininen', nimi: 'Porot', taso: 'adults', laitteet: ['Mikko', 'Pentti+Juha'] },
+  { id: 'valkoinen', nimi: 'Lumihiutaleet', taso: 'adults', laitteet: ['Susanna', 'Ritva+Laura'] },
+  { id: 'keltainen', nimi: 'Kuuset', taso: 'adults', laitteet: ['Ville', 'Kaisa'] },
+  { id: 'vaaleansininen', nimi: 'Revontulet', taso: 'kids', laitteet: ['Lumi', 'Elias+Ella'] },
 ];
 const haku = new URLSearchParams(location.search);
 const MUKANA = ESIMERKIT.slice(0, Math.min(5, Math.max(2, Number(haku.get('leireja')) || 3)));

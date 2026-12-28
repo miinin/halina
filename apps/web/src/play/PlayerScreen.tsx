@@ -146,7 +146,7 @@ export function PlayerScreen({
     <div className={`relative isolate mx-auto flex max-w-md flex-col overflow-x-clip ${kiintea ? 'h-(--korkeus)' : 'min-h-(--korkeus)'} ${iso ? 'matala-ruutu' : ''}`} style={{ ['--korkeus' as string]: `calc(var(--ruutu, 100dvh) / ${iso ? 1.15 : 1})`, ...(iso ? { zoom: 1.15 } : {}) } as CSSProperties}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
       <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 matala:py-1.5 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
-        {oma && (!yksin || puoli) ? <Paita color={oma.color} size={38} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
+        {oma && (!yksin || puoli) ? <Paita color={oma.color} size={44} /> : <Avatar id={me.avatar} name={me.name} size="md" ghost={!me.alive} />}
         <button type="button" disabled={!muokkaaMinua} onClick={() => setTiedot(true)} aria-label={muokkaaMinua ? t.play.muutaTietoja(me.name) : undefined} className="min-h-11 min-w-0 flex-1 text-left">
           <span className="flex items-center gap-1.5 font-bold"><span className="truncate">{me.name}</span>{muokkaaMinua && <span className="shrink-0 text-white/60 [&_svg]:h-4 [&_svg]:w-4"><Icon.edit /></span>}</span>
           <span className="block truncate text-sm text-white/60">{yhdessa ? t.play.yhdessa : yksin && !puoli ? t.play.yksin : oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</span>
