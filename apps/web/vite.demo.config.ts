@@ -9,7 +9,8 @@ const lahikuvat = readdirSync(new URL('./src/assets/lahikuvat/', import.meta.url
 const osaLahikuvista: Plugin = {
   name: 'osa-lahikuvista',
   enforce: 'pre',
-  load: (id) => /[\\/]leiri[\\/]((taustat|kuvat)[\\/](pieni[\\/])?|logot[\\/]kokoelma-)[^\\/]+\.webp|[\\/]assets[\\/]koodikuvat[\\/][^\\/]+\.webp/.test(id) ? "export default ''" : (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 5 ? "export default ''" : null),
+  // Koodikuvien kuvat eivät mahdu demoon: tyhjä lista piilottaa pelin sen valikosta
+  load: (id) => /[\\/]engine[\\/]src[\\/]koodikuvat\.ts/.test(id) ? 'export const KOODIKUVAT = []' : /[\\/]leiri[\\/]((taustat|kuvat)[\\/](pieni[\\/])?|logot[\\/]kokoelma-)[^\\/]+\.webp|[\\/]assets[\\/]koodikuvat[\\/][^\\/]+\.webp/.test(id) ? "export default ''" : (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 5 ? "export default ''" : null),
 };
 
 /** Selaindemo: yksi itsenäinen HTML-tiedosto ilman Firebasea (scripts/build-demo.mjs inlinettaa). */

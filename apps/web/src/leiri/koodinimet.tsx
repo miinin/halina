@@ -79,14 +79,14 @@ export function KorttiPinta({ k, merkki, varit, antaja, valittu = false }: { k: 
  */
 export function KuvaPinta({ k, merkki, varit, antaja, valittu = false }: Parameters<typeof KorttiPinta>[0]) {
   const puoli = merkki === 'a' || merkki === 'b' ? varit[merkki] : null;
-  const himmea = !!antaja && merkki !== antaja;
+  const himmea = !!antaja && merkki !== antaja && merkki !== 'musta';
   const kehys = merkki === 'musta' ? MUSTA : (puoli ?? NEUTRAALI);
   return (
     <div className="absolute inset-0 [container-type:inline-size]">
       <div className={`absolute inset-0 grid place-items-center overflow-hidden rounded-[9cqw] ${antaja && k.auki ? 'opacity-25' : ''} ${valittu ? 'outline-4 outline-accent' : ''}`} style={{ background: merkki ? kehys : '#fff6e6', color: merkki === 'musta' ? '#fff' : '#14222d', boxShadow: merkki === 'musta' ? 'inset 0 0 0 3cqw #e5484d' : undefined }}>
         {merkki && k.auki ? <Kuvio m={merkki} className={`h-[52cqw] w-[52cqw] ${merkki === 'ei' ? 'text-white/70' : ''}`} /> : (
-          <span className={`grid place-items-center overflow-hidden ${merkki ? 'h-[80cqw] w-[80cqw] rounded-[6cqw]' : 'h-[96cqw] w-[96cqw]'}`} style={merkki ? { background: himmea ? '#a9a69c' : '#fff6e6' } : undefined}>
-            <Koodikuva k={k} className={himmea ? 'opacity-55' : ''} />
+          <span className={`grid place-items-center overflow-hidden ${merkki ? 'h-[80cqw] w-[80cqw] rounded-[6cqw]' : 'h-[96cqw] w-[96cqw]'}`} style={merkki ? { background: himmea ? '#bdb9ad' : '#fff6e6' } : undefined}>
+            <Koodikuva k={k} className={himmea ? 'opacity-75' : ''} />
           </span>
         )}
         {merkki && merkki !== 'ei' && !k.auki && (
