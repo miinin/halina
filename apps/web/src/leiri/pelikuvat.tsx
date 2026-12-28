@@ -34,7 +34,9 @@ export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
 /** Kortin pohja pelin omalla sävyllä: ylhäältä vaalea, alhaalta tumma. Keskikohta on sen verran tumma, että tarran valkoinen reuna erottuu. */
-const pohja = (savy: number, k = 1) => `linear-gradient(to bottom, oklch(0.64 ${0.078 * k} ${savy}), oklch(0.44 ${0.07 * k} ${savy}) 48%, oklch(0.24 ${0.045 * k} ${savy}))`;
+export const pohja = (savy: number, k = 1) => `linear-gradient(to bottom, oklch(0.64 ${0.078 * k} ${savy}), oklch(0.44 ${0.07 * k} ${savy}) 48%, oklch(0.24 ${0.045 * k} ${savy}))`;
+/** Valikon luokan tarrakuva (scripts/luokkakuvat.py). Kahdella luokalla se on jonkin kokoelman logo. Selaindemossa kuvaa ei ole. */
+export const luokkakuva = (luokka: string): string | undefined => LOGOT[({ yhteistyo: 'kokoelma-yhdessa', kokoelma: 'kokoelma-aarre' } as Record<string, string>)[luokka] ?? `luokka-${luokka}`] || undefined;
 /** Pelin logo kortin laidassa. Täyttää kehyksensä. */
 export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: pohja(SAVY[m]) }}><PeliKuva m={m} /></span>;
 

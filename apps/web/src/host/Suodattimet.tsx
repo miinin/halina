@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { KATEGORIAT, type LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
+import { luokkakuva, pohja } from '../leiri/pelikuvat.tsx';
 import type { Valikko } from '../lib/shared.ts';
 import { KESTOT, PELAAJIA, rajauksia, TYHJA, TYYLIT, type Kestoluokka, type Suodatin, type Tyyli } from '../lib/suodatin.ts';
 
@@ -14,18 +15,25 @@ export function useSuodatin(): [Suodatin, (s: Suodatin) => void] {
 
 export const VALIKOT: Valikko[] = ['kaikki', ...KATEGORIAT, 'kokoelma'];
 const MERKIT: Record<Valikko, () => ReactNode> = { kaikki: Icon.kaikki, tiimi: Icon.tiimi, yksin: Icon.yksin, yhteistyo: Icon.yhteistyo, lapset: Icon.lapset, kokoelma: Icon.kokoelma };
+/** Luokan korttipohjan sävy. Ei violettia. */
+const LUOKAN_SAVY: Record<Valikko, number> = { kaikki: 245, tiimi: 35, yksin: 85, yhteistyo: 205, lapset: 145, kokoelma: 65 };
 export const valikonNimi = (x: Valikko) => (x === 'kaikki' ? t.host.kaikkiPelit : x === 'kokoelma' ? t.host.kokoelmalla : t.kategoriat[x].nimi);
 
-/** Pelien luokat: merkki, nimi ja montako peliä luokassa on juuri nyt. */
+/** Pelien luokat: tarrakuva, nimi ja montako peliä luokassa on juuri nyt. */
 export function Luokat({ valikot = VALIKOT, sivu, aseta, maara }: { valikot?: Valikko[]; sivu: Valikko; aseta: (x: Valikko) => void; maara: (x: Valikko) => number }) {
   return (
     <div role="tablist" aria-label={t.host.plan} className={`grid grid-cols-3 gap-1.5 ${valikot.length > 5 ? '@3xl:grid-cols-6' : '@3xl:grid-cols-5'}`}>
       {valikot.map((x) => {
         const on = sivu === x;
+        const kuva = luokkakuva(x);
         return (
-          <button key={x} type="button" role="tab" aria-selected={on} aria-label={valikonNimi(x)} data-luokka={x} onClick={() => aseta(x)} className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-center text-sm leading-tight font-bold transition-colors @xl:text-base [&_svg]:h-9 [&_svg]:w-auto ${on ? 'bg-accent text-muste' : 'bg-white/8 text-white/90 hover:bg-white/14 [&_svg]:text-accent'}`}>
-            {MERKIT[x]()}
-            <span className="text-balance">{valikonNimi(x)} <span className={`font-semibold ${on ? 'opacity-70' : 'text-white/55'}`}>{maara(x)}</span></span>
+          <button key={x} type="button" role="tab" aria-selected={on} aria-label={valikonNimi(x)} data-luokka={x} onClick={() => aseta(x)} style={{ background: pohja(LUOKAN_SAVY[x], on ? 1.25 : 0.7) }} className={`pelikortti flex min-h-20 flex-col items-center overflow-hidden rounded-2xl text-center text-sm leading-tight font-bold @xl:text-base ${on ? 'ring-3 ring-accent' : ''}`}>
+            <span aria-hidden className="grid w-full flex-1 place-items-center px-1.5 pt-2 pb-1">
+              {kuva ? <img src={kuva} alt="" draggable={false} className="h-14 w-full object-contain drop-shadow-[0_3px_4px_rgb(0_0_0/0.45)] @xl:h-[4.5rem]" /> : <span className="py-1 text-accent [&_svg]:h-9 [&_svg]:w-auto">{MERKIT[x]()}</span>}
+            </span>
+            <span className={`flex min-h-11 w-full items-center justify-center px-1 py-1 ${on ? 'bg-accent text-muste' : 'bg-black/35 text-white'}`}>
+              <span className="text-balance">{valikonNimi(x)} <span className={`font-semibold ${on ? 'opacity-70' : 'text-white/60'}`}>{maara(x)}</span></span>
+            </span>
           </button>
         );
       })}
