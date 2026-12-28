@@ -33,12 +33,12 @@ export const koodikuva = (id: string | undefined): string | undefined => TIEDOST
 /** Kuva tai siluetti, jos kuvaa ei ole vielä tehty. Täyttää kehyksensä. */
 export const Koodikuva = ({ k, className = '' }: { k: Pick<PoydanKortti, 'pic' | 'kuva'>; className?: string }) => {
   const src = koodikuva(k.kuva);
-  return src ? <img src={src} alt="" draggable={false} decoding="async" className={`h-full w-full object-contain ${className}`} /> : <span className={`grid h-full w-full place-items-center text-[#182c3b] ${className}`}><Ikoni n={k.pic} className={`h-[58%] w-[58%] ${k.pic === 'photo-camera' ? 'opacity-25' : ''}`} /></span>;
+  return src ? <img src={src} alt="" draggable={false} decoding="async" className={`h-full w-full object-contain ${className}`} /> : <span className={`grid h-full w-full place-items-center text-[#35251a] ${className}`}><Ikoni n={k.pic} className={`h-[58%] w-[58%] ${k.pic === 'photo-camera' ? 'opacity-25' : ''}`} /></span>;
 };
 
-/** Kortin etupuoli: hillitty kivenharmaa liukuväri, keskeltä vaaleampi, jotta kuva erottuu. Lähes valkoinen pohja häikäisi (käyttäjä 28.12.2026). */
-export const KORTTIPOHJA = 'radial-gradient(circle at 50% 40%, #d3cdc0, #958f83)';
-const NEUTRAALI = '#46535b';
+/** Kortin etupuoli: lämmin vaaleanruskea liukuväri, keskeltä vaaleampi, jotta kuva erottuu. Lähes valkoinen häikäisi ja harmaa tuntui kylmältä (käyttäjä 28.12.2026). */
+export const KORTTIPOHJA = 'radial-gradient(circle at 50% 40%, #e8d4b2, #bb996f)';
+const NEUTRAALI = '#5d4b3b';
 /** Puolen väri isona pintana: tummennettuna, jotta pöytä ei huuda ja kuvat pääsevät esiin. */
 export const himmea = (vari: string) => `color-mix(in oklab, ${vari} 74%, #17222a)`;
 const MUSTA = '#0a0d10';
@@ -70,7 +70,7 @@ function antajanKortti(merkki: Merkki | null, antaja: 'a' | 'b' | undefined, auk
   const laji = merkki === 'musta' ? 'musta' : merkki === 'ei' ? null : merkki === antaja ? 'oma' : 'vihu';
   return (
     <div className="absolute inset-0 [container-type:inline-size]" data-kartta={laji ?? 'ei'}>
-      <div className={`absolute inset-0 overflow-hidden ${sade}`} style={{ background: laji === 'musta' ? KARTTAVARI.musta : KORTTIPOHJA, color: laji === 'musta' ? '#fff' : '#182c3b' }}>{sisalto}</div>
+      <div className={`absolute inset-0 overflow-hidden ${sade}`} style={{ background: laji === 'musta' ? KARTTAVARI.musta : KORTTIPOHJA, color: laji === 'musta' ? '#fff' : '#35251a' }}>{sisalto}</div>
       {laji && <div className={`pointer-events-none absolute inset-0 ${sade}`} style={{ boxShadow: laji === 'musta' ? 'inset 0 0 0 1px rgb(255 255 255 / .35)' : `inset 0 0 0 1.5px ${KARTTAVARI[laji]}, 0 0 6px 0 ${KARTTAVARI[laji]}99` }} />}
       {laji && <Kulma laji={laji} />}
     </div>
@@ -86,7 +86,7 @@ export function KorttiPinta({ k, merkki, varit, antaja, valittu = false }: { k: 
   ));
   if (kartalla) return kartalla;
   const tyyli = !merkki
-    ? { background: KORTTIPOHJA, color: '#182c3b' }
+    ? { background: KORTTIPOHJA, color: '#35251a' }
     : merkki === 'musta'
       ? { background: MUSTA, color: '#fff', boxShadow: 'inset 0 0 0 2.6cqw #e5484d' }
       : merkki === 'ei' ? { background: NEUTRAALI, color: 'rgb(255 255 255 / .85)' } : { background: himmea(puoli!), color: '#101c25' };
