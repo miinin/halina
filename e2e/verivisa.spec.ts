@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KELLARIKOKEET } from '@halina/engine';
-import { avaaHost, liity, PIENI, ruudunYli } from './apu.ts';
+import { avaaHost, liity, lyhenna, PIENI, ruudunYli } from './apu.ts';
 
 /** Verivisa (K-18): lapsi estää pelin, aikuiset pelaavat sen läpi omilla puhelimillaan ja jokainen kellarikoe mahtuu pieneen puhelimeen. */
 
@@ -46,9 +46,10 @@ test('lapsi estää pelin ja aikuiset pelaavat sen läpi', async ({ browser }) =
   await host.getByRole('button', { name: 'Jatketaan iltaa' }).click();
   await expect(host.locator('[data-kortti]').first()).toHaveAttribute('data-kortti', 'verivisa');
   await host.locator('[data-kortti=verivisa] button').first().click();
-  const vahemman = host.getByRole('button', { name: 'Vähemmän kierroksia' });
-  while (await vahemman.isEnabled()) await vahemman.click();
-  for (let i = 0; i < 2; i++) await host.getByRole('button', { name: 'Enemmän kierroksia' }).click();
+  // pituus on aina sama, joten sitä ei kysytä
+  await expect(host.locator('[data-valittu=verivisa]')).toBeVisible();
+  await expect(host.getByRole('button', { name: /kierroksia$/ })).toHaveCount(0);
+  await lyhenna(host, 3);
   await host.getByRole('button', { name: /^Aloita/ }).first().click();
 
   const ylitykset = new Set<string>();

@@ -66,6 +66,19 @@ export const DEFAULT_COUNTS: Record<ModeId, number> = {
 export const MAX_KIERROKSIA = 30;
 export const rajaaKierrokset = (n: number): number => Math.max(1, Math.min(MAX_KIERROKSIA, Math.round(n) || 1));
 
+/**
+ * Pelit, joilla on oma alkunsa ja loppunsa: pituus on sovitettu valmiiksi, joten sitä ei kysytä vetäjältä.
+ * Kummitusmökissä ja Verivisassa luku on kysymysten määrä ennen loppupakoa, Meidän porukan visa laskee pituutensa
+ * pelaajamäärästä ja Kierroksilla-pelissä samat sanat pelataan aina kolmesti.
+ */
+export const VAKIOMITTAISET: readonly ModeId[] = ['kummitus', 'verivisa', 'porukka', 'kolme'];
+export const onVakiomittainen = (m: ModeId): boolean => VAKIOMITTAISET.includes(m);
+/** Vakiomittaisille pelille oikea pituus: valmiissa kokoelmassa kokoelman oma, muuten tavallinen. */
+export function vakiomitat(plan: readonly PlanItem[]): PlanItem[] {
+  const malli = kokoelmaOf(plan)?.plan;
+  return plan.map((x, i) => (onVakiomittainen(x.mode) ? { ...x, count: malli?.[i].count ?? DEFAULT_COUNTS[x.mode] } : x));
+}
+
 /** Rauhalliset ja vauhdikkaat pelit vuorottelevat arvotussa illassa. */
 const RAUHALLISET: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'samavihje', 'aalto', 'saanto', 'potypuhe', 'porukka'];
 /** Näistä yksi päättää arvotun illan, jos pelejä on vähintään neljä: pako, viimeinen yö tai viimeinen pommi. */

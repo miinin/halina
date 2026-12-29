@@ -16,6 +16,13 @@ export async function avaaHost(browser: Browser, errors: string[]) {
   return { host, code, tila };
 }
 
+/** Lyhentää aloitettavat pelit: kaikissa peleissä kierrosmäärää ei voi valita valikosta. */
+export const lyhenna = (host: Page, enintaan: number, omat: Record<string, number> = {}) => host.evaluate(([enintaan, omat]) => {
+  const h = (window as any).__halinaHost;
+  const aloita = h.start.bind(h);
+  h.start = (plan: { mode: string; count: number }[], ...muut: unknown[]) => aloita(plan.map((x) => ({ ...x, count: Math.min(x.count, omat[x.mode] ?? enintaan) })), ...muut);
+}, [enintaan, omat] as const);
+
 /** Pelissä puhelinta ei tarvitse vierittää: palauttaa, montako pikseliä sisältöä jää ruudun ulkopuolelle. */
 export const ruudunYli = (p: Page) => p.evaluate(() => {
   const m = document.querySelector<HTMLElement>('[data-testid=puhelin] [data-paaalue]') ?? document.querySelector<HTMLElement>('main[data-koko]');

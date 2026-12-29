@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, onK18, ohjelmanTapa, onValikossa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset,
-  tapaValittavissa, vaatiiTiimit, type Kategoria, type LeiriModeId, type ModeId, type PlanItem, type Tapa, type Team,
+  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, onK18, ohjelmanTapa, onVakiomittainen, onValikossa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset,
+  tapaValittavissa, vaatiiTiimit, vakiomitat, type Kategoria, type LeiriModeId, type ModeId, type PlanItem, type Tapa, type Team,
 } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
@@ -15,8 +15,6 @@ import type { Valikko } from '../lib/shared.ts';
 import { avatunYmparilla, pelinTapa, perheittain, suodata, tarvitaanSivulla } from '../lib/suodatin.ts';
 import { Haku, Pikatiedot, useSuodatin, valikonNimi } from './Suodattimet.tsx';
 
-/** Kierroksilla-pelissä luku on sanojen määrä: kierroksia on aina kolme. */
-export const maaranNimi = (m: ModeId) => (m === 'kolme' ? t.host.sanoja : t.host.kierroksia);
 const ARVONTA = [3, 5, 8, 10];
 /** Television aloitusnappi. valmis = sillä voi aloittaa; muuten se vain kertoo, mitä puuttuu. */
 type Aloitus = { nappi: ReactNode; valmis: boolean };
@@ -47,7 +45,7 @@ const Askellin = ({ nimi, arvo, vahenna, lisaa }: { nimi: string; arvo?: number;
   </div>
 );
 const Kierrokset = ({ item, aseta }: { item: PlanItem; aseta: (n: number) => void }) => (
-  <Askellin nimi={maaranNimi(item.mode)} arvo={item.count} vahenna={item.count > 1 ? () => aseta(item.count - 1) : undefined} lisaa={item.count < MAX_KIERROKSIA ? () => aseta(item.count + 1) : undefined} />
+  <Askellin nimi={t.host.kierroksia} arvo={item.count} vahenna={item.count > 1 ? () => aseta(item.count - 1) : undefined} lisaa={item.count < MAX_KIERROKSIA ? () => aseta(item.count + 1) : undefined} />
 );
 
 /** Tiimeinä vai jokainen itse. */
@@ -99,6 +97,8 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = fal
   vaiheet: ReactNode; toiminnot?: ReactNode; este?: ReactNode; alaosa?: ReactNode; children: ReactNode;
 }) {
   const ref = useRef<HTMLLIElement>(null);
+  // ilman säätimiä napit nousevat niiden paikalle kuvan viereen, ettei siihen jää tyhjää
+  const saatimia = Children.toArray(children).length > 0;
   // avattu kortti tuodaan näkyviin; ruudukon sarakemäärä on mitattu vasta ensimmäisen piirron jälkeen
   useEffect(() => {
     const kehys = requestAnimationFrame(() => {
@@ -126,9 +126,9 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = fal
           <div className="flex flex-wrap items-center gap-x-4">{tiedot}{este && <div className="mt-2">{este}</div>}</div>
           {kuvaus && <p className="mt-2 leading-snug text-white/75">{kuvaus}</p>}
         </div>
-        <div className="mx-4 flex flex-col divide-y divide-white/10 border-t border-white/10 [grid-area:saadot] @xl:ml-0 @xl:self-end @6xl:mr-0 @6xl:mb-5 @6xl:flex-row @6xl:flex-wrap @6xl:items-end @6xl:gap-x-7 @6xl:gap-y-3 @6xl:divide-y-0 @6xl:border-t-0">{children}</div>
+        {saatimia && <div className="mx-4 flex flex-col divide-y divide-white/10 border-t border-white/10 [grid-area:saadot] @xl:ml-0 @xl:self-end @6xl:mr-0 @6xl:mb-5 @6xl:flex-row @6xl:flex-wrap @6xl:items-end @6xl:gap-x-7 @6xl:gap-y-3 @6xl:divide-y-0 @6xl:border-t-0">{children}</div>}
         <div className="px-4 [grid-area:vaiheet] @6xl:self-center @6xl:pr-6 @6xl:pl-0">{vaiheet}</div>
-        {toiminnot && <div className="flex flex-wrap gap-2 px-4 [grid-area:napit] @6xl:mb-5 @6xl:items-end @6xl:justify-end @6xl:self-end @6xl:pr-6 @6xl:pl-0">{toiminnot}</div>}
+        {toiminnot && <div className={`flex flex-wrap gap-2 px-4 [grid-area:napit] @6xl:mb-5 @6xl:items-end @6xl:justify-end @6xl:self-end @6xl:pr-6 @6xl:pl-0 ${saatimia ? '' : '@xl:self-end @xl:pl-0 @xl:[grid-area:saadot] @6xl:[grid-area:napit]'}`}>{toiminnot}</div>}
       </div>
       {alaosa && <div className="px-4 pb-4 @6xl:pt-4">{alaosa}</div>}
     </li>
@@ -255,7 +255,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
         )}
       >
         {(sivulla === 'lapset' || sivulla === 'kaikki') && tapaValittavissa(m) && <TapaValinta tapa={valinta.tapa} aseta={(tapa) => aseta({ ...valinta, tapa })} />}
-        <Kierrokset item={item} aseta={(n) => aseta({ ...valinta, plan: [{ ...item, count: rajaaKierrokset(n) }] })} />
+        {!onVakiomittainen(m) && <Kierrokset item={item} aseta={(n) => aseta({ ...valinta, plan: [{ ...item, count: rajaaKierrokset(n) }] })} />}
         {epatasan(item, leirit) && <p className="basis-full py-2 text-sm text-white/75 @6xl:py-0">{t.host.turnsNote}</p>}
       </Avattu>
     );
@@ -308,11 +308,12 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat, auki, sulje, vali
   const [ruudukko, sarakkeita] = useSarakkeet();
   const monta = valinta.kategoria === 'kokoelma' && plan.length > 0;
   const valmis = monta ? kokoelmaOf(plan) : undefined;
-  const muuta = (p: PlanItem[], tapa = valinta.tapa) => aseta({ plan: p, tapa, kategoria: 'kokoelma' });
+  const muuta = (p: PlanItem[], tapa = valinta.tapa) => aseta({ plan: vakiomitat(p), tapa, kategoria: 'kokoelma' });
   const oma = monta && !valmis;
   const samat = (p: PlanItem[]) => p.length === plan.length && p.every((x, i) => x.mode === plan[i].mode);
   const omaValittu = oma ? omat.find((x) => samat(x.plan)) : undefined;
   const tapaVapaa = (p: readonly PlanItem[]) => p.some((x) => tapaValittavissa(x.mode)) && !p.some((x) => vaatiiTiimit(x.mode));
+  const saadettavat = plan.filter((x) => !onVakiomittainen(x.mode));
   const kaikkiin = (d: number) => muuta(plan.map((x) => ({ ...x, count: rajaaKierrokset(x.count + d) })));
   const tiedot = (p: PlanItem[], tapa: Tapa, avattuna = false) => {
     const tarvitaan = ohjelmanPelaajat(p, tapa);
@@ -352,7 +353,7 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat, auki, sulje, vali
       alaosa={muokkaus && <Muokkain plan={plan} muuta={(p) => muuta(p)} tapa={valinta.tapa} pelaajia={pelaajia} leirit={leirit} tallenna={(nimi) => setOmat(tallennaKokoelma(nimi, kopio(plan), valinta.tapa))} />}
     >
       {tapaVapaa(plan) && <TapaValinta tapa={valinta.tapa} aseta={(tapa) => muuta(plan, tapa)} />}
-      <Askellin nimi={t.host.allLength} vahenna={plan.some((x) => x.count > 1) ? () => kaikkiin(-1) : undefined} lisaa={() => kaikkiin(1)} />
+      {saadettavat.length > 0 && <Askellin nimi={t.host.allLength} vahenna={saadettavat.some((x) => x.count > 1) ? () => kaikkiin(-1) : undefined} lisaa={() => kaikkiin(1)} />}
       {omaValittu && <div className="py-2"><button type="button" onClick={() => setOmat(poistaKokoelma(omaValittu.nimi))} className="min-h-11 font-bold underline underline-offset-4">{t.host.remove} {omaValittu.nimi}</button></div>}
     </Avattu>
   );
@@ -403,12 +404,14 @@ function Muokkain({ plan, muuta, tapa, pelaajia, leirit, tallenna }: { plan: Pla
                 {puuttuu(tarvitaan, pelaajia) && <span className="block text-sm text-accent">{t.host.puuttuuPelaajia(tarvitaan, pelaajia!)}</span>}
                 {epatasan(item, leirit) && <span className="block text-xs font-normal text-white/70">{t.host.turnsNote}</span>}
               </span>
-              <input
-                type="number" min={1} max={MAX_KIERROKSIA} value={item.count}
-                onChange={(e) => edit(i, rajaaKierrokset(Number(e.target.value)))}
-                aria-label={`${maaranNimi(item.mode)}: ${t.modes[item.mode].name}`}
-                className="h-10 w-14 rounded-lg bg-ink2 px-1 text-center font-bold text-white"
-              />
+              {!onVakiomittainen(item.mode) && (
+                <input
+                  type="number" min={1} max={MAX_KIERROKSIA} value={item.count}
+                  onChange={(e) => edit(i, rajaaKierrokset(Number(e.target.value)))}
+                  aria-label={`${t.host.kierroksia}: ${t.modes[item.mode].name}`}
+                  className="h-10 w-14 rounded-lg bg-ink2 px-1 text-center font-bold text-white"
+                />
+              )}
               <span className="flex">
                 <button type="button" disabled={i === 0} onClick={() => siirra(i, -1)} aria-label={t.host.moveUp} className={nuoli}><Nuoli ylos className="h-4 w-4" /></button>
                 <button type="button" disabled={i === plan.length - 1} onClick={() => siirra(i, 1)} aria-label={t.host.moveDown} className={nuoli}><Nuoli ylos={false} className="h-4 w-4" /></button>

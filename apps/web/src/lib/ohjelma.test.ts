@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AIKUISTEN_PELIT, aikuistenKarki, KATEGORIAN_PELIT } from '@halina/engine';
+import { AIKUISTEN_PELIT, aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, onVakiomittainen, PLAN_TEMPLATES, vakiomitat } from '@halina/engine';
 import { ehdota, ehdotusLuokka, luePlan, lueValinta } from './ohjelma.ts';
 import { lueUni, vapaaVari } from './shared.ts';
 
@@ -40,6 +40,21 @@ describe('seuraavan pelin ehdotukset', () => {
     expect(lueValinta('{"plan":3}')).toBeNull();
     expect(lueValinta('{"plan":[{"mode":"pommi","count":2}],"tapa":"x","kategoria":"yhteistyo"}')).toEqual({ plan: [{ mode: 'pommi', count: 2 }], tapa: 'tiimi', kategoria: 'yhteistyo' });
     expect(luePlan('[{"mode":"olematon","count":2},{"mode":"pommi","count":99}]')).toEqual([{ mode: 'pommi', count: 30 }]);
+  });
+});
+
+describe('vakiomittaiset pelit', () => {
+  it('pituutta ei voi muuttaa: outo määrä korjautuu, muiden pelien määrä säilyy', () => {
+    expect(luePlan('[{"mode":"verivisa","count":1},{"mode":"kolme","count":30},{"mode":"mittari","count":9}]')).toEqual([
+      { mode: 'verivisa', count: DEFAULT_COUNTS.verivisa }, { mode: 'kolme', count: DEFAULT_COUNTS.kolme }, { mode: 'mittari', count: 9 },
+    ]);
+  });
+  it('valmiin kokoelman oma pituus säilyy, vaikka muiden pelien kierroksia muutetaan', () => {
+    for (const { plan } of PLAN_TEMPLATES) {
+      expect(luePlan(JSON.stringify(plan))).toEqual(plan);
+      const pidempi = vakiomitat(plan.map((x) => ({ ...x, count: x.count + 1 })));
+      pidempi.forEach((x, i) => expect(x.count).toBe(plan[i].count + (onVakiomittainen(x.mode) ? 0 : 1)));
+    }
   });
 });
 

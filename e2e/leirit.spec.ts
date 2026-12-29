@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ruudunYli } from './apu.ts';
+import { lyhenna, ruudunYli } from './apu.ts';
 
 /**
  * Host ja neljä laitetta pelaavat kaikki pelit läpi: tiimeinä (Kymmenottelu) ja jokainen itse (oma kokoelma muista peleistä). Laitteet käyttävät oikeaa käyttöliittymää:
@@ -84,6 +84,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   // aikarajalliset pelit (Pommi, Kierroksilla) nopeutettuina: muuten ilta kestäisi yli kymmenen minuuttia
   await host.goto('/host?speed=0.2');
   const code = (await host.getByTestId('room-code').textContent())!.trim();
+  await lyhenna(host, 1, { kolme: 2 });
 
   // ensimmäisenä liittynyt on vetäjä: muut liittyvät vasta hänen jälkeensä, jotta vetäjä on aina sama
   let vetajaMukana = () => {};
@@ -97,7 +98,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
       p.setDefaultNavigationTimeout(120_000);
       p.on('pageerror', (e) => errors.push(`${nimi}: ${e.message}`));
       await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
-      await p.getByLabel('Nimimerkki').fill(nimi);
+      await p.getByLabel('Nimimerkki').fill(nimi, { timeout: 120_000 });
       if (lapsi) await p.getByLabel(/Lapsi pelaa/).check();
       if (i) await vetaja;
       await p.getByRole('button', { name: 'Mukaan!' }).click({ timeout: 10_000 });

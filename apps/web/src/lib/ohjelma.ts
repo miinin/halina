@@ -1,4 +1,4 @@
-import { aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onK18, onValikossa, onYhteispeli, pelaajiaVahintaan, rajaaKierrokset, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
+import { aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onK18, onValikossa, onYhteispeli, pelaajiaVahintaan, rajaaKierrokset, vakiomitat, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
 import type { Valikko } from './shared.ts';
 
 /** Verkon yli tullut ohjelma: vain tunnetut pelit ja järkevät määrät. Null, jos ohjelmaa ei voi lukea. */
@@ -12,7 +12,7 @@ export function luePlan(arvo: string | undefined): PlanItem[] | null {
 function siistiPlan(v: unknown): PlanItem[] | null {
   if (!Array.isArray(v) || v.length > 24) return null;
   const p = korjaaOhjelma(v.filter((x) => typeof x?.mode === 'string' && Number.isInteger(x?.count)) as PlanItem[]);
-  return p.map((x) => ({ mode: x.mode, count: rajaaKierrokset(x.count) }));
+  return vakiomitat(p.map((x) => ({ mode: x.mode, count: rajaaKierrokset(x.count) })));
 }
 
 /** Aulassa valittu ohjelma: pelit, tapa ja välilehti, jolta valinta tehtiin. */
