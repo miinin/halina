@@ -11,7 +11,7 @@ const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi'], 'Muut
 const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, ...Object.entries(MUUT).map(([kokoelma, x]) => ({ kokoelma, peleja: x.length, tiimit: false }))];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
-async function vastaa(p: Page, n: number) {
+async function vastaa(p: Page, n: number, yritys = 1) {
   const alusta = p.getByTestId('piirtoalusta');
   if (await alusta.count()) {
     const b = await alusta.boundingBox();
@@ -28,9 +28,13 @@ async function vastaa(p: Page, n: number) {
     await p.getByRole('button', { name: 'Valmis!' }).click({ timeout: 800 });
     return;
   }
-  // Kaksoisagentin avoin paikkaruutu peittää napit: joka toisella kerralla se suljetaan
+  // Kaksoisagentin avoin paikkaruutu peittää napit. Kahdella ensimmäisellä yrityksellä paikkoja myös tutkitaan, sitten vastataan.
+  const tutkitaan = yritys < 3;
   const ruutu = p.getByRole('dialog');
-  if (Math.random() < 0.5) for (let i = 0; i < 3 && (await ruutu.count()); i++) {
+  // vakoojan arvausvaiheesta pääsee eteenpäin vain avoimen paikan napista, joten sitä ei suljeta
+  const arvaa = ruutu.getByRole('button', { name: 'Arvaa tämä' });
+  if (!tutkitaan && (await arvaa.count())) return void (await arvaa.first().click({ timeout: 800 }));
+  if (!tutkitaan || Math.random() < 0.5) for (let i = 0; i < 3 && (await ruutu.count()); i++) {
     const sulje = ruutu.last().getByRole('button', { name: 'Sulje' });
     await ((await sulje.count()) ? sulje : ruutu.last()).click({ timeout: 800 });
   }
@@ -66,7 +70,7 @@ async function vastaa(p: Page, n: number) {
   if (await kartta.count()) await kartta.click({ timeout: 800, position: { x: 90, y: 60 } });
   const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Emme keksi|Luettu|[Vv]almis|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
   if (await lukitse.count()) return void (await lukitse.first().click({ timeout: 800 }));
-  const napit = p.locator('main button:not([disabled])').filter({ hasNotText: /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ });
+  const napit = p.locator('main button:not([disabled])').filter({ hasNotText: tutkitaan ? /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ : /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa|Kaikki paikat/ });
   const k = await napit.count();
   if (k) await napit.nth(Math.floor(Math.random() * k)).click({ timeout: 800 });
 }
@@ -134,6 +138,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   let edellinen = '';
   let painettu = 0;
   let vastattu = '';
+  let yritys = 0;
   let vastausaika = 0;
   let vaihe = '';
   let vaiheAlkoi = 0;
@@ -146,7 +151,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
     if (s.stage === 'podium') break;
     // jumittunut vaihe kaataa testin heti eikä vasta vartin päästä
     if (s.step !== vaihe) [vaihe, vaiheAlkoi] = [s.step, Date.now()];
-    if (Date.now() - vaiheAlkoi > 45_000) await host.screenshot({ path: test.info().outputPath('jumi.png') });
+    if (Date.now() - vaiheAlkoi > 45_000) await Promise.all([host, ...laitteet].map((p, i) => p.screenshot({ path: test.info().outputPath(`jumi-${i}.png`) })));
     expect(Date.now() - vaiheAlkoi, `${s.mode} ${s.kind} jumissa`).toBeLessThan(45_000);
     if (s.mode && !nahdyt.has(s.mode)) {
       nahdyt.add(s.mode);
@@ -160,13 +165,14 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
     if (s.input) {
       // vastataan kerran vaihetta kohti: jatkuva vaihtelu lykkäisi vaiheen loppua (kaikkien vastattua odotetaan hetki)
       if (s.step !== vastattu || Date.now() - vastausaika > 3000) {
+        yritys = s.step === vastattu ? yritys + 1 : 1;
         vastattu = s.step;
         await host.waitForTimeout(300);
         for (const [i, p] of laitteet.entries()) {
           const yli = await ruudunYli(p);
           if (yli) ylitykset.add(`${s.kind} ${LAITTEET[i][0]}: ${yli} px`);
         }
-        await Promise.all(laitteet.map((p) => vastaa(p, ++n).catch((e: Error) => void (e.message === 'VIIVA KATKESI' && errors.push(e.message)))));
+        await Promise.all(laitteet.map((p) => vastaa(p, ++n, yritys).catch((e: Error) => void (e.message === 'VIIVA KATKESI' && errors.push(e.message)))));
         vastausaika = Date.now();
       } else await host.waitForTimeout(100);
     } else if (s.step !== edellinen || Date.now() - painettu > 1500) {

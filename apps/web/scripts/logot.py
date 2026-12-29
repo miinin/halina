@@ -108,6 +108,12 @@ for f in sorted((J / 'pelit/taustat').glob('*.*'), key=lambda f: (f.stem == 'man
         kohde = J / f'apps/web/src/leiri/taustat/{nimi}.webp'; kohde.parent.mkdir(exist_ok=True)
         k.save(kohde, quality=74, method=6); print(f.name, '->', kohde.name, k.size, kohde.stat().st_size // 1024, 'kt')
 
+# puhelimessa näkyy vain keskiosa: kevyt pystykuva (paikka maisemassa: PYSTYKUVA tiedostossa src/leiri/taustat.ts)
+leiri = J / 'apps/web/src/leiri/taustat/mansikkaniemi.webp'; pysty = leiri.with_name('mansikkaniemi-pysty.webp')
+if leiri.exists() and not valmis(pysty, leiri):
+    i = Image.open(leiri).convert('RGB'); i.crop((630, 0, 1290, 1080)).save(pysty, quality=62, method=6)
+    print('->', pysty.name, pysty.stat().st_size // 1024, 'kt')
+
 def varita(kuva, vari):
     """Vaihtaa vihreän värin toiseksi. Varjot ja ääriviivat säilyvät."""
     import numpy as np

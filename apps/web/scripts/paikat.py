@@ -273,5 +273,11 @@ for f in sorted((JUURI / 'vakooja').iterdir()):
         k = keskita(k, *SIIRROT[t])
     k.save(ULOS / f'{t}.webp', quality=76, method=6)
     print(f'{t}.webp', k.size, (ULOS / f'{t}.webp').stat().st_size // 1024, 'kt')
+# luetteloihin ja television kuvanauhaan riittää pienempi kuva
+(ULOS / 'pieni').mkdir(exist_ok=True)
+for iso in ULOS.glob('*.webp'):
+    pieni = ULOS / 'pieni' / iso.name
+    if not pieni.exists() or pieni.stat().st_mtime < iso.stat().st_mtime:
+        Image.open(iso).convert('RGB').resize((432, 576), Image.LANCZOS).save(pieni, quality=68, method=6)
 puuttuu = [t for t in TUNNUKSET if not (ULOS / f'{t}.webp').exists()]
 print(len(TUNNUKSET) - len(puuttuu), '/', len(TUNNUKSET), 'kuvaa. Puuttuu:', ', '.join(puuttuu) or 'ei mitään')

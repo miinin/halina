@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity, PIENI, luokka, ruudunYli } from './apu.ts';
+import { avaaHost, liity, PIENI, PUHELIN, luokka, ruudunYli } from './apu.ts';
 
 /** Ohittaa vaiheet lopputuloksiin asti. */
 async function loppuun(host: Page) {
@@ -135,5 +135,30 @@ test('palkintojenjako: sija näkyy puhelimessa ja vetäjä voi ohittaa', async (
   await host.waitForTimeout(700);
   await host.keyboard.press('Space');
   await expect.poll(async () => (await tila()).stage, { timeout: 2500 }).toBe('podium');
+  expect(errors).toEqual([]);
+});
+
+test('puhelin hakee vain tarvitsemansa kuvat ja loput voi ladata valmiiksi', async ({ browser }) => {
+  const errors: string[] = [];
+  const { host, code } = await avaaHost(browser, errors);
+  const haut: string[] = [];
+  const cx = await browser.newContext({ viewport: PUHELIN, isMobile: true, hasTouch: true });
+  cx.on('request', (r) => haut.push(new URL(r.url()).pathname));
+  const p = await cx.newPage();
+  await p.goto(`/play?code=${code}&devPlayer=Veera`);
+  await p.getByLabel('Nimimerkki').fill('Veera');
+  await p.getByRole('button', { name: 'Mukaan!' }).click();
+  await p.getByText('Olet vetäjä').waitFor();
+  await host.evaluate(() => (window as any).__halinaHost.pelaa([{ mode: 'mittari', count: 1 }]));
+  // valikon ja pelin siluetit tulevat yksitellen, ei koko varastoa eikä karttoja
+  await expect.poll(() => haut.filter((x) => /\/ikonit-\w+\/[\w-]+\.txt$/.test(x)).length).toBeGreaterThan(0);
+  expect(haut.filter((x) => /leiri\/ikonit\.json|maps\.json|assets\/lahikuvat\/.*webp$/.test(x))).toEqual([]);
+  await p.getByRole('button', { name: 'Ohje' }).click();
+  await p.getByRole('button', { name: /^Lataa kuvat valmiiksi/ }).click();
+  await expect(p.getByText('Kuvat ovat valmiina tässä puhelimessa.')).toBeVisible({ timeout: 30_000 });
+  // uusi käynti muistaa latauksen
+  await p.reload();
+  await p.getByRole('button', { name: 'Ohje' }).click();
+  await expect(p.getByText('Kuvat ovat valmiina tässä puhelimessa.')).toBeVisible();
   expect(errors).toEqual([]);
 });

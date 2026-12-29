@@ -138,11 +138,11 @@ function Vakooja({ c }: { c: C }) {
     <div className="relative isolate -mx-1.5 flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden [container-type:size]">
       <div className={`min-h-0 flex-1 transition-opacity duration-700 ${reveal ? 'opacity-25' : ''}`}>
         {paikallaan ? (
-          <div className="grid h-full grid-cols-8 content-center justify-items-center gap-1">{paikat.map((p) => <PaikkaKuva key={p.id} p={p} className="h-[calc(24.3cqh-4px)] rounded-md" />)}</div>
+          <div className="grid h-full grid-cols-8 content-center justify-items-center gap-1">{paikat.map((p) => <PaikkaKuva key={p.id} p={p} pieni className="h-[calc(24.3cqh-4px)] rounded-md" />)}</div>
         ) : (
           <div className="kuvanauha flex w-max" data-testid="kuvanauha">
             {[0, 1].map((k) => parit.map((x, i) => (
-              <div key={`${k}-${i}`} aria-hidden={k > 0} className="flex flex-col gap-1.5 pr-1.5">{x.map((p) => <PaikkaKuva key={p.id} p={p} className={nauhakuva(reveal)} />)}</div>
+              <div key={`${k}-${i}`} aria-hidden={k > 0} className="flex flex-col gap-1.5 pr-1.5">{x.map((p) => <PaikkaKuva key={p.id} p={p} pieni className={nauhakuva(reveal)} />)}</div>
             )))}
           </div>
         )}

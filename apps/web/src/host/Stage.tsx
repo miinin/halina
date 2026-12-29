@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { expectedResponders, LUKKO, nukkuvat, kokoelmaOf, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import type { PoydanKortti } from '../leiri/koodinimet.tsx';
@@ -191,7 +191,7 @@ function View(ctx: StageCtx) {
   const { view } = ctx;
   const s = ctx.ctrl.state;
   if (typeof view.kind === 'string' && view.kind.startsWith('l-'))
-    return <LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} syotteet={ctx.ctrl.inputs} />;
+    return <Suspense fallback={null}><LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} syotteet={ctx.ctrl.inputs} /></Suspense>;
   if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} plan={ctx.ctrl.game!.plan} />;
   const kokoelma = kokoelmaOf(ctx.ctrl.game!.plan);
   if (view.kind === 'palkinnot') return <Palkintojenjako view={view as never} kulunut={ctx.elapsed} kesto={s?.durationMs ?? 0} otsikko={kokoelma ? t.kokoelmat[kokoelma.id].nimi : undefined} />;

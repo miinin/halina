@@ -5,7 +5,7 @@ import type { OmaIltaMuisto, Uni } from '../lib/shared.ts';
 import { Avatar, Button, Pop } from '../components/ui.tsx';
 import { Kuva } from './kuvat.tsx';
 import { Ikoni } from './osat.tsx';
-import { taustakuva } from './taustat.ts';
+import { PYSTYKUVA, taustakuva, usePysty } from './taustat.ts';
 
 /** Lapset nukkumaan: hyvän yön toivotus televisiossa ja lapsen omassa puhelimessa. */
 
@@ -14,7 +14,8 @@ const TAHDET = [[492, 34], [530, 92], [566, 20], [598, 128], [548, 168], [636, 5
 
 /** Mansikkaniemi kuutamolla: sama järvikuva yön väreissä. */
 export function YoMaisema({ himmea = 0, kuu: [kx, ky] = [905, 118] }: { himmea?: number; /** kuun paikka kuvassa */ kuu?: readonly [number, number] }) {
-  const kuva = taustakuva('mansikkaniemi');
+  const pysty = usePysty() ? taustakuva('mansikkaniemi-pysty') : undefined;
+  const kuva = pysty ?? taustakuva('mansikkaniemi');
   return (
     <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
       <defs>
@@ -22,7 +23,7 @@ export function YoMaisema({ himmea = 0, kuu: [kx, ky] = [905, 118] }: { himmea?:
         <radialGradient id="yo-kuu"><stop offset="0" stopColor="#fff3cf" stopOpacity=".5" /><stop offset=".4" stopColor="#fff3cf" stopOpacity=".14" /><stop offset="1" stopColor="#fff3cf" stopOpacity="0" /></radialGradient>
       </defs>
       <rect width="1280" height="720" fill="#10253a" />
-      {kuva && <image href={kuva} width="1280" height="720" preserveAspectRatio="xMidYMid slice" style={{ filter: 'saturate(.5) brightness(.62)' }} />}
+      {kuva && <image href={kuva} {...(pysty ? PYSTYKUVA : { width: 1280, height: 720 })} preserveAspectRatio="xMidYMid slice" style={{ filter: 'saturate(.5) brightness(.62)' }} />}
       <rect width="1280" height="720" fill="url(#yo-taivas)" style={{ mixBlendMode: 'multiply' }} opacity=".92" />
       <rect width="1280" height="720" fill="#0d2540" opacity=".28" />
       <g fill="#fff6df">{TAHDET.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.2 + (i % 3) * 0.7} opacity={0.9 - (i % 4) * 0.12} className={i % 3 ? undefined : 'tuike'} style={{ animationDelay: `${-i * 0.7}s` }} />)}</g>

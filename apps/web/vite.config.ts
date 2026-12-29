@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { networkInterfaces } from 'node:os';
+import { ikonipalat } from './scripts/ikonipalat.ts';
 import { omaPaketti } from './scripts/omapaketti.ts';
 
 /** dev:lan – hostin QR-koodi osoittaa koneen LAN-IP:hen */
@@ -23,7 +24,7 @@ const versio = (): Plugin => ({
 });
 
 export default defineConfig(({ command }) => ({
-  plugins: [react(), tailwindcss(), versio()],
+  plugins: [react(), tailwindcss(), versio(), ikonipalat()],
   // valmiit tiedostot eivät ole lähdekoodia: niiden muutos lataisi avoimet sivut uudelleen kesken testien
   server: { port: 5173, strictPort: true, watch: { ignored: ['**/dist/**', '**/dist-demo/**'] } },
   // dist-demo/ sisältää valmiin HTML-tiedoston, jota riippuvuushaku ei saa lukea

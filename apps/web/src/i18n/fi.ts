@@ -606,6 +606,15 @@ export const fi = {
     lisaa: 'Lue lisää',
   },
 
+  /** kuvien lataus valmiiksi puhelimeen */
+  esilataus: {
+    lataa: 'Lataa kuvat valmiiksi',
+    ohje: 'Hyödyksi, jos verkko on hidas. Ilman tätä kuvat tulevat sitä mukaa, kun peli tarvitsee niitä.',
+    koko: (mt: number) => `${mt} Mt`,
+    kesken: 'Ladataan kuvia',
+    katkesi: 'Lataus katkesi. Jatka latausta',
+    valmis: 'Kuvat ovat valmiina tässä puhelimessa.',
+  },
   play: {
     joined: 'Olet mukana!',
     waitStart: 'Peli alkaa kohta.',

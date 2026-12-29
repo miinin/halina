@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import '../leiri/televisionkuvat.ts';
 import { t } from '../i18n/fi.ts';
 import { AVATAR_IDS } from '../lib/shared.ts';
 import { normalizeCode, randomCode } from '../lib/codes.ts';

@@ -63,7 +63,7 @@ function Valitsin({ pois: alussa, aseta, sulje }: PaikkaValinta & { sulje: () =>
             return (
               <li key={p.id}>
                 <button type="button" aria-pressed={on} aria-label={p.nimi} onClick={() => setPois(on ? [...pois, p.id] : pois.filter((x) => x !== p.id))} className={`relative block w-full overflow-hidden rounded-xl text-left ${on ? 'ring-3 ring-accent' : ''}`}>
-                  <PaikkaKuva p={p} laiska koriste className={`w-full ${on ? '' : 'opacity-35 grayscale'}`} />
+                  <PaikkaKuva p={p} pieni laiska koriste className={`w-full ${on ? '' : 'opacity-35 grayscale'}`} />
                   <span className={`absolute right-1.5 bottom-1.5 grid h-8 w-8 place-items-center rounded-full border-2 border-white ${on ? 'bg-accent text-muste' : 'bg-black/60'}`}>{on && <Icon.check />}</span>
                 </button>
                 <span className={`mt-1 mb-1.5 block text-center text-sm leading-tight font-bold hyphens-auto ${on ? '' : 'text-white/60'}`} lang="fi">{p.nimi}{p.paikallinen && <span className="block text-xs font-normal text-white/65">{t.host.paikallinen}</span>}</span>

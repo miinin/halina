@@ -11,13 +11,13 @@ const osaLahikuvista: Plugin = {
   name: 'osa-lahikuvista',
   enforce: 'pre',
   // Koodikuvien kuvat eivät mahdu demoon: tyhjä lista piilottaa pelin sen valikosta
-  load: (id) => /[\\/]engine[\\/]src[\\/]koodikuvat\.ts/.test(id) ? 'export const KOODIKUVAT = []' : /[\\/]leiri[\\/]((taustat|kuvat|paidat)[\\/](pieni[\\/])?|logot[\\/](kokoelma|luokka)-)[^\\/]+\.webp|[\\/]assets[\\/](koodikuvat|hahmot([\\/]pieni)?)[\\/][^\\/]+\.webp/.test(id) ? "export default ''" : (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 6 ? "export default ''" : null),
+  load: (id) => /[\\/]engine[\\/]src[\\/]koodikuvat\.ts/.test(id) ? 'export const KOODIKUVAT = []' : /[\\/]leiri[\\/]((taustat|kuvat|paidat)[\\/](pieni[\\/])?|logot[\\/](kokoelma|luokka)-)[^\\/]+\.webp|[\\/]assets[\\/](koodikuvat|hahmot([\\/]pieni)?|paikat[\\/]pieni)[\\/][^\\/]+\.webp/.test(id) ? "export default ''" : (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 6 ? "export default ''" : null),
 };
 
 /** Selaindemo: yksi itsenäinen HTML-tiedosto ilman Firebasea (scripts/build-demo.mjs inlinettaa). */
 export default defineConfig({
   plugins: [osaLahikuvista, react(), tailwindcss()],
-  define: { ...omaPaketti(), __LAN_ORIGIN__: '""' },
+  define: { ...omaPaketti(), __IKONIT__: '""', __LAN_ORIGIN__: '""' },
   build: {
     outDir: 'dist-demo',
     emptyOutDir: true,

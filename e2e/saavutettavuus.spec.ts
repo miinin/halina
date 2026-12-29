@@ -44,7 +44,7 @@ test('sivut, aula ja ikkunat', async ({ browser }) => {
   await tarkista(host, 'tyhjä aula');
   const anni = await liity(browser, errors, code, 'Anni');
   const eetu = await liity(browser, errors, code, 'Eetu', { lapsi: true });
-  await expect(eetu.getByText('Muut mukana (1)')).toBeVisible();
+  await expect(eetu.getByRole('heading', { name: 'Muut mukana (1)' })).toBeVisible();
   await host.locator('[data-kortti=mittari] button').first().click();
   await tarkista(host, 'aula, peli valittu');
   await tarkista(anni, 'vetäjän aula');

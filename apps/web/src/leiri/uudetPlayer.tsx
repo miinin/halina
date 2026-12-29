@@ -110,7 +110,7 @@ function Paikat({ paikat, valittu, onValitse }: { paikat: Paikka[]; valittu?: un
           {paikat.map((p) => (
             <li key={p.id} className="grid max-h-16">
               <button type="button" aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`flex min-h-10 w-full min-w-0 items-center gap-2 rounded-xl bg-black/35 px-2 text-left leading-tight font-bold hyphens-auto matala:min-h-9 matala:text-[0.95rem] ${valittu === p.id ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
-                <PaikkaKuva p={p} laiska koriste className="w-7 rounded-sm" /><span className="min-w-0 break-words">{p.nimi.replace('huutokauppa', '\u00adhuutokauppa')}</span>
+                <PaikkaKuva p={p} pieni laiska koriste className="w-7 rounded-sm" /><span className="min-w-0 break-words">{p.nimi.replace('huutokauppa', '\u00adhuutokauppa')}</span>
               </button>
             </li>
           ))}
@@ -121,7 +121,7 @@ function Paikat({ paikat, valittu, onValitse }: { paikat: Paikka[]; valittu?: un
         <div className="grid h-full place-content-center gap-1.5" style={{ gridTemplateColumns: `repeat(${sarakkeita}, min(${(100 / sarakkeita).toFixed(2)}cqw - 0.375rem, (${(100 / riveja).toFixed(2)}cqh - 0.375rem) * 0.75))` }}>
           {paikat.map((p) => (
             <button key={p.id} type="button" aria-label={p.nimi} aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`rounded-xl ${valittu === p.id ? 'outline-4 outline-accent' : ''}`}>
-              <PaikkaKuva p={p} laiska koriste className="w-full rounded-lg" />
+              <PaikkaKuva p={p} pieni laiska koriste className="w-full rounded-lg" />
             </button>
           ))}
         </div>

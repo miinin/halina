@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { LeiriModeId } from '@halina/engine';
 import { NAYTTAMOT } from './nayttamot.tsx';
-import { taustakuva } from './taustat.ts';
+import { PYSTYKUVA, taustakuva, usePysty } from './taustat.ts';
 
 /**
  * Pelien maisemat: jokaisella pelillä on oma kerroksellinen iltamaisemansa. Kaikki piirretään koodilla
@@ -161,6 +161,8 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
   const t = paiva ? PAIVA : TEEMAT[id];
   const lavaste = NAYTTAMOT[id as LeiriModeId];
   const kuva = (voitto && taustakuva('voitto')) || (paiva && taustakuva(`${id}-paiva`)) || taustakuva(id === 'leiri' ? 'mansikkaniemi' : id);
+  // pystyssä puhelimessa näkyy vain kuvan keskiosa, joten siitä on oma kevyt tiedosto
+  const pysty = usePysty() && !takana && kuva && kuva === taustakuva('mansikkaniemi') ? taustakuva('mansikkaniemi-pysty') : undefined;
   const p = polku(id);
   const k = (a: number) => sekoitus(sekoitus(t.taivas[2], t.taivas[1], 0.65), t.tumma, a);
   const g = `m-${id}${paiva ? '-p' : ''}`;
@@ -188,6 +190,7 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
         {/* pehmennetty kuva on vähän ruutua isompi, jotta sumennus ei näy reunoissa */}
         {takana
           ? <image href={kuva} x={-24} y={-14} width={W + 48} height="748" preserveAspectRatio="xMidYMid slice" style={{ filter: 'blur(3px) saturate(0.62) brightness(0.62)' }} />
+          : pysty ? <image href={pysty} {...PYSTYKUVA} />
           : <image href={kuva} width={W} height="720" preserveAspectRatio="xMidYMid slice" />}
         {!takana && !lavaste?.sisa && (id === 'leiri' || id === 'samavihje' || t.piirre === 'tulikarpaset') && <Karpaset />}
         {t.piirre === 'sade' && <Sade />}

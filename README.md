@@ -66,6 +66,7 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - Koodikuvat-pelin kuvat tuodaan kansiosta `pelit/koodikuvat/` komennolla `python apps/web/scripts/koodikuvat.py`. Peli tulee valikkoon itsestään, kun kuvia on 20. Ohje: [LUEMINUT.md](apps/web/src/assets/koodikuvat/LUEMINUT.md).
 - Pelaajien hahmot tuodaan kansiosta `pelit/hahmot/` komennolla `python apps/web/scripts/hahmot.py`. Nimet ovat tiedostossa `apps/web/src/lib/hahmot.ts`. Hahmot ja niiden valinta tulevat näkyviin, kun kaikilla 20 hahmolla on kuva. Siihen asti pelaajan merkkinä on nimikirjain.
 - Karttadata (`packages/content/src/maps.json`) on tehty Natural Earthin vapaasta aineistosta (world-atlas 2.0.2).
+- Puhelin lataa vain ne kuvat, joita se näyttää: siluetit tulevat yksitellen (`scripts/ikonipalat.ts`, `src/leiri/kuvavarasto.ts`) ja kartat vasta karttapelissä. Hitaan verkon varalta kuvat voi ladata valmiiksi aulasta tai ohjeesta (`src/lib/esilataus.ts`). Televisio hakee aulassa vain valitun pelin maiseman.
 - Kaikkia pelejä voi kokeilla yhdellä koneella osoitteessa /kokeile. Sama näkymä on myös erillisenä tiedostona: `npm run build:demo` → `apps/web/dist-demo/halina-demo.html`.
 - Lähimmäs-pelin luvut ovat arvioitavia (korkeuksia, painoja, matkoja), eivät ulkoa opeteltavia faktoja.
 

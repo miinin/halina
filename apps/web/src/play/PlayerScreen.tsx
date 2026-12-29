@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { kokoelmaOf, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
+import { lataaKartat } from '../leiri/kartat.ts';
+import { Esilataus } from './Esilataus.tsx';
 import { Ikoni, Ilotulitus, Paita } from '../leiri/osat.tsx';
 import { PuhelinTausta, TEEMAT } from '../leiri/maisema.tsx';
 import { PeliTunnus } from '../leiri/pelikuvat.tsx';
@@ -117,6 +119,8 @@ export function PlayerScreen({
       : t.play.kaikkiVastasivat
     : undefined;
   const palkki = !!vetaja;
+  // kartat haetaan jo pelin ohjeiden aikana
+  useEffect(() => void (state.mode === 'kartta' && lataaKartat()), [state.mode]);
   const [tiedot, setTiedot] = useState(false);
   const [ohje, setOhje] = useState(false);
   const [iso, setIso] = useState(isoTeksti());
@@ -197,6 +201,7 @@ export function PlayerScreen({
             <p className="text-white/80">{state.mode ? t.modes[state.mode as keyof typeof t.modes]?.rule : t.play.noHelp}</p>
           )}
           <AsetusRivi tila={iso} muuta={(v) => { asetaIsoTeksti(v); setIso(v); }} teksti={t.play.bigText} />
+          <Esilataus />
           {vetaja && aula && !aulassa && (
             <AsetusRivi tila={aula.animaatiot !== false} muuta={(v) => vetaja.laheta('animaatiot', v ? '1' : '0')} teksti={t.host.animaatiotPaalla} />
           )}
@@ -230,7 +235,7 @@ export function PlayerScreen({
             {view.kind === 'lobby' && vetaja ? (
               <VetajaAula ohjaus={vetaja} players={players} joukkueet={joukkueet} />
             ) : String(view.kind).startsWith('l-') ? (
-              <LeiriPlayer
+              <Suspense fallback={null}><LeiriPlayer
                 uid={uid}
                 me={me}
                 players={players}
@@ -243,7 +248,7 @@ export function PlayerScreen({
                 send={send}
                 error={error}
                 odotus={odotus}
-              />
+              /></Suspense>
             ) : (
               <PhaseBody {...ctx} />
             )}
@@ -328,6 +333,8 @@ function PhaseBody(ctx: Ctx) {
           )}
           {/* odottaessa näkee, ketkä ovat jo mukana */}
           {!(ctx.omaLeiri && ctx.muokkaaLeiria) && <Mukana uid={ctx.uid} players={ctx.players} />}
+          {/* hidas verkko: kuvat voi ladata valmiiksi odottaessa */}
+          <Esilataus hiljaa />
           {ctx.omaLeiri && ctx.muokkaaLeiria && (
             <div className="mt-2 w-full">
               <OmaLeiri leiri={ctx.omaLeiri} uid={ctx.uid} players={ctx.players} nimea={(nimi) => ctx.muokkaaLeiria!({ nimi })} joukkueet={ctx.joukkueet} vaihda={ctx.valitseLeiri} />

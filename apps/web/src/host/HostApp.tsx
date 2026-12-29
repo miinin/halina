@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import '../leiri/televisionkuvat.ts';
 import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';

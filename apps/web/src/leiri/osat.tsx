@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as 
 import { animate, motion } from 'motion/react';
 import { useAnimaatiot } from '../lib/animaatiot.ts';
 import { LEIRIT, type Player, type Team } from '@halina/engine';
-import maps from '@halina/content/maps.json';
+import { kartta } from './kartat.ts';
 import { useIkonit } from './kuvavarasto.ts';
 import { VARIT, type Paitamalli } from '../lib/joukkueet.ts';
 
@@ -19,7 +19,7 @@ export const leiritOf = (teams: Team[] | undefined): Leirit => Object.fromEntrie
  * Kuvat: game-icons.net, CC BY 3.0.
  */
 export function Ikoni({ n, className = 'h-10 w-10', style }: { n: string; className?: string; style?: CSSProperties }) {
-  const kuvat = useIkonit();
+  const kuvat = useIkonit(n);
   const nimet = n.split(' ');
   const kuva = (x: string, i: number, c: string) =>
     x.startsWith('#') ? (
@@ -81,20 +81,9 @@ export function Laite({ p, leirit, children, big = false, odottaa = false }: { p
 
 // ---------- kartta ----------
 
-interface KarttaData {
-  w: number;
-  h: number;
-  lon0: number;
-  lat1: number;
-  kx: number;
-  ky: number;
-  paths: { d: string; fi?: boolean }[];
-}
-const MAPS = maps as Record<string, KarttaData>;
-
-export const karttaKoko = (map: string): [number, number] => [MAPS[map].w, MAPS[map].h];
+export const karttaKoko = (map: string): [number, number] => [kartta(map).w, kartta(map).h];
 export function karttaPiste(map: string, [lon, lat]: [number, number]): [number, number] {
-  const m = MAPS[map];
+  const m = kartta(map);
   return [(lon - m.lon0) * m.kx, (m.lat1 - lat) * m.ky];
 }
 
@@ -109,7 +98,7 @@ export function Kartta({
   className?: string;
   style?: CSSProperties;
 }) {
-  const m = MAPS[map];
+  const m = kartta(map);
   const svg = useRef<SVGSVGElement>(null);
   const [cx, cy] = center && zoom > 1 ? karttaPiste(map, center) : [m.w / 2, m.h / 2];
   const w = m.w / zoom;
