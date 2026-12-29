@@ -25,10 +25,10 @@ export const Tunnus = ({ n, savy, vahva = true }: { n: string; savy: number; vah
   </span>
 );
 
-export const PeliKuva = ({ m }: { m: LeiriModeId }) =>
+export const PeliKuva = ({ m, vali = 'p-[6%]' }: { m: LeiriModeId; vali?: string }) =>
   LOGOT[m] ? (
     // tarra sellaisenaan: valkoinen reuna erottaa sen taustasta, joten omaa pohjaa ei tarvita
-    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]">
+    <span aria-hidden className={`grid h-full w-full place-items-center ${vali}`}>
       <img src={LOGOT[m]} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" />
     </span>
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
@@ -51,7 +51,7 @@ export const runko = (h: number) => (h === 65 ? 'oklch(0.37 0.078 42)' : `oklch(
 /** Valikon luokan tarrakuva (scripts/luokkakuvat.py). Kahdella luokalla se on jonkin kokoelman logo. Selaindemossa kuvaa ei ole. */
 export const luokkakuva = (luokka: string): string | undefined => LOGOT[({ yhteistyo: 'kokoelma-yhdessa', kokoelma: 'kokoelma-aarre' } as Record<string, string>)[luokka] ?? `luokka-${luokka}`] || undefined;
 /** Pelin logo kortin laidassa. Täyttää kehyksensä. */
-export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: kuvapohja(savy(m)) }}><PeliKuva m={m} /></span>;
+export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: kuvapohja(savy(m)) }}><PeliKuva m={m} vali="p-2" /></span>;
 
 /** Koosteen paikat prosentteina: [vasen, ylä, koko, kallistus] */
 const KOOSTE: Record<number, [number, number, number, number][]> = {
@@ -66,9 +66,9 @@ export const KokoelmaKuva = ({ id, pelit, pohjaton = false }: { id?: string; pel
   const oma = id && LOGOT[`kokoelma-${id}`];
   const m = [...new Set(pelit)].slice(0, 5);
   return (
-    <span aria-hidden className="grid h-full w-full place-items-center p-[6%]" style={pohjaton ? undefined : { background: kuvapohja(savy(id ?? m[0] ?? '')) }}>
+    <span aria-hidden className={`grid h-full w-full place-items-center ${pohjaton ? 'p-[6%]' : 'p-2'}`} style={pohjaton ? undefined : { background: kuvapohja(savy(id ?? m[0] ?? '')) }}>
       {oma ? <img src={oma} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" /> : (
-        <span className="relative block aspect-square w-full max-w-36">
+        <span className="relative block aspect-square h-full max-w-full">
           {m.map((x, i) => {
             const [left, top, koko, kulma] = KOOSTE[m.length][i];
             return <span key={x} className="absolute" style={{ left: `${left}%`, top: `${top}%`, width: `${koko}%`, height: `${koko}%`, rotate: `${kulma}deg` }}><PeliTunnus m={x} className="h-full w-full" /></span>;

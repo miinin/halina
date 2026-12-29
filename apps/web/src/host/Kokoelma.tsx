@@ -22,8 +22,8 @@ const ARVONTA = [3, 5, 8, 10];
 type Aloitus = { nappi: ReactNode; valmis: boolean };
 const kopio = (p: readonly PlanItem[]) => p.map((x) => ({ ...x }));
 const toiminto = 'flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2 font-bold hover:bg-white/18 disabled:opacity-40';
-/** Asetusrivi avatussa kortissa: nimi vasemmalla, säädin oikealla. */
-const rivi = 'flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2';
+/** Asetus avatussa kortissa: nimi vasemmalla ja säädin oikealla, leveällä näytöllä nimi säätimen päällä. */
+const rivi = 'flex min-h-15 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 @6xl:flex-col @6xl:items-start @6xl:py-0';
 const askel = 'grid h-11 w-11 place-items-center rounded-full text-2xl font-black hover:bg-white/15 disabled:opacity-25';
 
 /** Himmennys alkaa vasta, kun pelaajia on kaksi: tyhjässä aulassa kaikki olisi himmeänä. */
@@ -70,13 +70,32 @@ const Tiedot = ({ tarvitaan, kesto, pelaajia, himmea, lukematta = false }: { tar
 
 const perheessa = (m: LeiriModeId) => KOODIPELIT.includes(m);
 
+/** Pelin kulku numeroituina vaiheina rinnakkain: samat vaiheet kuin pelin alussa. */
+const Vaiheet = ({ m }: { m: LeiriModeId }) => {
+  const vaiheet = t.ohjeet[m];
+  return (
+    <ol className={`grid gap-x-6 gap-y-3 ${vaiheet.length > 3 ? '@xl:grid-cols-2 @7xl:grid-cols-4' : '@xl:grid-cols-3'}`}>
+      {vaiheet.map(([, teksti], i) => (
+        <li key={i} className="flex gap-3 leading-snug text-white/90 @7xl:text-lg @7xl:leading-snug">
+          <span aria-hidden className="font-display text-3xl leading-[0.9] font-extrabold" style={{ color: `oklch(0.8 0.09 ${savy(m)})` }}>{i + 1}</span>
+          <span className="min-w-0">{teksti}</span>
+        </li>
+      ))}
+    </ol>
+  );
+};
+
 /**
- * Valittu peli tai kokoelma suurennettuna omalla rivillään. Ylhäällä nimi ja oikeassa yläkulmassa sulkunappi, niiden
- * alla vierekkäin kansikuva esittelyineen ja säätimet, alimpana koko leveydellä kuvaus. Kapealla näytöllä allekkain.
+ * Valittu peli tai kokoelma suurennettuna omalla rivillään, sulkunappi oikeassa yläkulmassa. Asettelu täyttää kortin
+ * joka leveydellä:
+ *  - leveä: kuva koko korkeudelta vasemmalla, oikealla nimi, vaiheet rinnakkain ja alarivissä säätimet ja napit
+ *  - keskileveä: kuva ja sen vieressä nimi ja säätimet, vaiheet ja napit niiden alla koko leveydellä
+ *  - puhelin: kaikki allekkain
+ * Kuva on vähintään 16:9 ja venyy sisällön korkuiseksi, joten kummallekaan puolelle ei jää tyhjää.
  */
-function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = false, sulje, toiminnot, este, alaosa, children }: {
+function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = false, sulje, vaiheet, toiminnot, este, alaosa, children }: {
   id: string; kuva?: string; merkki: ReactNode; nimi: string; iskulause?: string; kuvaus?: string; tiedot: ReactNode; perhe?: boolean; sulje: () => void;
-  toiminnot?: ReactNode; este?: ReactNode; alaosa?: ReactNode; children: ReactNode;
+  vaiheet: ReactNode; toiminnot?: ReactNode; este?: ReactNode; alaosa?: ReactNode; children: ReactNode;
 }) {
   const ref = useRef<HTMLLIElement>(null);
   // avattu kortti tuodaan näkyviin; ruudukon sarakemäärä on mitattu vasta ensimmäisen piirron jälkeen
@@ -88,34 +107,28 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = fal
     return () => cancelAnimationFrame(kehys);
   }, [id]);
   return (
-    <li ref={ref} data-valittu={id} aria-label={nimi} style={{ background: runko(savy(id)) }} className="col-span-full flex scroll-mt-3 scroll-mb-24 flex-col gap-3 rounded-3xl p-3 ring-2 ring-accent @xl:p-4">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-2xl leading-tight font-extrabold wrap-break-word @xl:text-3xl">{nimi}</h3>
-          {iskulause && <p className="mt-1 text-lg leading-snug text-white/90">{iskulause}</p>}
-          {tiedot}
+    <li ref={ref} data-valittu={id} aria-label={nimi} style={{ background: runko(savy(id)) }} className="relative col-span-full scroll-mt-3 scroll-mb-24 overflow-hidden rounded-3xl ring-2 ring-accent">
+      <button type="button" onClick={sulje} aria-label={t.host.suljeKortti} className="absolute top-3 right-3 z-10 flex min-h-11 items-center gap-1.5 rounded-full bg-paperi pr-4 pl-3 font-bold text-muste shadow-lg hover:brightness-95">
+        <Icon.close /> {t.host.sulje}
+      </button>
+      <div className="grid gap-x-6 gap-y-3 pb-4 [grid-template-areas:'kuva''nimi''saadot''vaiheet''napit'] @xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @xl:grid-rows-[auto_1fr] @xl:gap-y-4 @xl:[grid-template-areas:'kuva_nimi''kuva_saadot''vaiheet_vaiheet''napit_napit'] @6xl:grid-cols-[min(38%,46rem)_auto_minmax(0,1fr)] @6xl:grid-rows-[auto_1fr_auto] @6xl:gap-y-5 @6xl:pb-0 @6xl:[grid-template-areas:'kuva_nimi_nimi''kuva_vaiheet_vaiheet''kuva_saadot_napit']">
+        <div className="relative overflow-hidden [grid-area:kuva] @xl:rounded-br-2xl @6xl:rounded-none" style={{ background: kuvapohja(savy(id)) }}>
+          <span aria-hidden className="block aspect-video w-full" />
+          {kuva && <img src={kuva} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover brightness-[0.72]" />}
+          <span className="absolute inset-0 p-[4%] drop-shadow-[0_10px_18px_rgb(0_0_0/0.5)]">{merkki}</span>
+          {perhe && <Koodinauha />}
         </div>
-        <button type="button" onClick={sulje} aria-label={t.host.suljeKortti} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-paperi pr-4 pl-3 font-bold text-muste shadow-lg hover:brightness-95">
-          <Icon.close /> {t.host.sulje}
-        </button>
+        <div className="px-4 [grid-area:nimi] @xl:pt-4 @xl:pl-0 @6xl:pt-5">
+          <h3 className="font-display text-2xl leading-tight font-extrabold wrap-break-word @xl:pr-26 @3xl:text-3xl @7xl:text-4xl">{nimi}</h3>
+          {iskulause && <p className="mt-1 text-lg leading-snug text-white/90 @xl:pr-26 @7xl:text-xl">{iskulause}</p>}
+          <div className="flex flex-wrap items-center gap-x-4">{tiedot}{este && <div className="mt-2">{este}</div>}</div>
+          {kuvaus && <p className="mt-2 leading-snug text-white/75">{kuvaus}</p>}
+        </div>
+        <div className="mx-4 flex flex-col divide-y divide-white/10 border-t border-white/10 [grid-area:saadot] @xl:ml-0 @xl:self-end @6xl:mr-0 @6xl:mb-5 @6xl:flex-row @6xl:flex-wrap @6xl:items-end @6xl:gap-x-7 @6xl:gap-y-3 @6xl:divide-y-0 @6xl:border-t-0">{children}</div>
+        <div className="px-4 [grid-area:vaiheet] @6xl:self-center @6xl:pr-6 @6xl:pl-0">{vaiheet}</div>
+        {toiminnot && <div className="flex flex-wrap gap-2 px-4 [grid-area:napit] @6xl:mb-5 @6xl:items-end @6xl:justify-end @6xl:self-end @6xl:pr-6 @6xl:pl-0">{toiminnot}</div>}
       </div>
-      <div className="grid grid-cols-1 gap-x-6 gap-y-3 @xl:grid-cols-2 @xl:items-start">
-        <div className="contents @xl:flex @xl:flex-col @xl:gap-3">
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl" style={{ background: kuvapohja(savy(id)) }}>
-            {kuva && <img src={kuva} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover brightness-[0.72]" />}
-            <span className="absolute inset-0 p-[4%] drop-shadow-[0_10px_18px_rgb(0_0_0/0.5)]">{merkki}</span>
-            {perhe && <Koodinauha />}
-          </div>
-          {toiminnot && <div className="flex flex-wrap gap-2">{toiminnot}</div>}
-        </div>
-        <div className="contents @xl:flex @xl:flex-col @xl:gap-3">
-          <div className="flex flex-col divide-y divide-white/10 border-t border-white/10">{children}</div>
-          {este}
-        </div>
-      </div>
-      {alaosa}
-      {/* kapealla näytöllä säätimet ovat ennen pitkää kuvausta */}
-      {kuvaus && <p className="leading-relaxed text-white/75">{kuvaus}</p>}
+      {alaosa && <div className="px-4 pb-4 @6xl:pt-4">{alaosa}</div>}
     </li>
   );
 }
@@ -221,8 +234,8 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
     const tarvitaan = pelaajiaVahintaan(m, ohjelmanTapa(plan, valinta.tapa));
     return (
       <Avattu
-        key={`auki-${m}`} id={m} kuva={kansikuva(m)} merkki={<PeliKuva m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} kuvaus={t.modes[m].rule} perhe={perheessa(m)} sulje={sulje} este={este}
-        tiedot={<Tiedot tarvitaan={tarvitaan} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={puuttuu(tarvitaan, pelaajia)} lukematta={LUKEMATTA.includes(m)} />}
+        key={`auki-${m}`} id={m} kuva={kansikuva(m)} merkki={<PeliKuva m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} vaiheet={<Vaiheet m={m} />} perhe={perheessa(m)} sulje={sulje} este={este}
+        tiedot={<Tiedot tarvitaan={tarvitaan} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={!este && puuttuu(tarvitaan, pelaajia)} lukematta={LUKEMATTA.includes(m)} />}
         toiminnot={(
           <>
             {esittely && <button type="button" data-testid="esittely" onClick={() => esittely(m)} className={toiminto}><Icon.play /> {esittelyTeksti}</button>}
@@ -235,7 +248,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
       >
         {(sivulla === 'lapset' || sivulla === 'kaikki') && tapaValittavissa(m) && <TapaValinta tapa={valinta.tapa} aseta={(tapa) => aseta({ ...valinta, tapa })} />}
         <Kierrokset item={item} aseta={(n) => aseta({ ...valinta, plan: [{ ...item, count: rajaaKierrokset(n) }] })} />
-        {epatasan(item, leirit) && <p className="py-2 text-sm text-white/75">{t.host.turnsNote}</p>}
+        {epatasan(item, leirit) && <p className="basis-full py-2 text-sm text-white/75 @6xl:py-0">{t.host.turnsNote}</p>}
       </Avattu>
     );
   };
@@ -253,11 +266,13 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
 
 // ---------- kokoelmat ----------
 
+/** Sarakkeet pelien määrän mukaan, ettei viimeinen peli jää yksin riville. */
+const VAAKARIVI: Record<number, string> = { 3: '@xl:grid-cols-3', 4: '@xl:grid-cols-2 @7xl:grid-cols-4' };
 /** Kokoelman osat järjestyksessä: mikä osa kullakin pelillä on tarinassa. */
 export const Juoni = ({ plan, nyt, vaaka = false }: { plan: readonly PlanItem[]; nyt?: number; vaaka?: boolean }) => {
   const k = kokoelmaOf(plan);
   return (
-    <ol className={vaaka ? 'grid grid-cols-1 gap-x-4 @xl:grid-cols-2 @4xl:grid-cols-4' : 'flex flex-col'}>
+    <ol className={!vaaka ? 'flex flex-col' : `grid gap-x-4 ${VAAKARIVI[plan.length] ?? 'grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]'}`}>
       {plan.map((x, i) => (
         <li key={i} className={`relative flex items-center gap-3 py-1.5 ${nyt !== undefined && i !== nyt ? 'opacity-60' : ''}`}>
           {i > 0 && !vaaka && <span aria-hidden className="absolute -top-2 left-6 h-4 w-0.5 bg-white/35" />}
@@ -290,10 +305,10 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat, auki, sulje, vali
   const omaValittu = oma ? omat.find((x) => samat(x.plan)) : undefined;
   const tapaVapaa = (p: readonly PlanItem[]) => p.some((x) => tapaValittavissa(x.mode)) && !p.some((x) => vaatiiTiimit(x.mode));
   const kaikkiin = (d: number) => muuta(plan.map((x) => ({ ...x, count: rajaaKierrokset(x.count + d) })));
-  const tiedot = (p: PlanItem[], tapa: Tapa) => {
+  const tiedot = (p: PlanItem[], tapa: Tapa, avattuna = false) => {
     const tarvitaan = ohjelmanPelaajat(p, tapa);
     const himmea = puuttuu(tarvitaan, pelaajia);
-    return { himmea, tiedot: <Tiedot tarvitaan={tarvitaan} kesto={kestoArvio(p)} pelaajia={pelaajia} himmea={himmea} /> };
+    return { himmea, tiedot: <Tiedot tarvitaan={tarvitaan} kesto={kestoArvio(p)} pelaajia={pelaajia} himmea={himmea && !(avattuna && este)} /> };
   };
   const rivit = PLAN_TEMPLATES.map((x) => {
     const on = valmis?.id === x.id;
@@ -314,7 +329,7 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat, auki, sulje, vali
   // tallentamattomalla kokoelmalla ei ole omaa korttia: se avautuu listan loppuun
   const suurena = auki && monta && (
     <Avattu
-      key="auki" id={valmis?.id ?? (omaValittu ? `oma-${omaValittu.nimi}` : 'oma')} kuva={kansikuva()} sulje={sulje} tiedot={tiedot(plan, valinta.tapa).tiedot} este={este}
+      key="auki" id={valmis?.id ?? (omaValittu ? `oma-${omaValittu.nimi}` : 'oma')} kuva={kansikuva()} sulje={sulje} tiedot={tiedot(plan, valinta.tapa, true).tiedot} este={este}
       merkki={<KokoelmaKuva id={valmis?.id} pelit={plan.map((p) => p.mode)} pohjaton />}
       nimi={valmis ? t.kokoelmat[valmis.id].nimi : omaValittu ? omaValittu.nimi : `${t.host.tamaKokoelma}: ${t.host.pelia(plan.length)}`}
       iskulause={valmis ? t.kokoelmat[valmis.id].iskulause : undefined} kuvaus={valmis ? t.kokoelmat[valmis.id].idea : undefined}
@@ -324,12 +339,8 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat, auki, sulje, vali
           {paikat && plan.some((x) => x.mode === 'vakooja') && <PaikkaNappi {...paikat} />}
         </>
       )}
-      alaosa={(
-        <>
-          <Juoni plan={plan} vaaka />
-          {muokkaus && <Muokkain plan={plan} muuta={(p) => muuta(p)} tapa={valinta.tapa} pelaajia={pelaajia} leirit={leirit} tallenna={(nimi) => setOmat(tallennaKokoelma(nimi, kopio(plan), valinta.tapa))} />}
-        </>
-      )}
+      vaiheet={<Juoni plan={plan} vaaka />}
+      alaosa={muokkaus && <Muokkain plan={plan} muuta={(p) => muuta(p)} tapa={valinta.tapa} pelaajia={pelaajia} leirit={leirit} tallenna={(nimi) => setOmat(tallennaKokoelma(nimi, kopio(plan), valinta.tapa))} />}
     >
       {tapaVapaa(plan) && <TapaValinta tapa={valinta.tapa} aseta={(tapa) => muuta(plan, tapa)} />}
       <Askellin nimi={t.host.allLength} vahenna={plan.some((x) => x.count > 1) ? () => kaikkiin(-1) : undefined} lisaa={() => kaikkiin(1)} />

@@ -27,7 +27,7 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
     <li style={{ background: runko(savy(id)) }} data-kortti={id} data-himmea={himmea || undefined} data-perhe={perhe ? 'koodi' : undefined} className={`pelikortti relative flex flex-col overflow-hidden rounded-2xl ${valittu ? 'ring-3 ring-accent' : ''} ${himmea ? 'saturate-[0.45]' : ''}`}>
       <Kuori {...(onValitse ? { type: 'button' as const, 'aria-pressed': valittu, onClick: onValitse } : {})} className="flex w-full flex-1 flex-col text-center">
         {perhe && <Koodinauha />}
-        <span className={`relative block h-32 w-full ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
+        <span className={`relative block aspect-[7/5] min-h-32 w-full ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
         <span className="flex w-full flex-1 flex-col items-center px-2.5 pt-2.5 pb-3">
           <span className={`block text-lg leading-tight font-bold text-balance ${himmea ? 'opacity-55' : ''}`}>{nimi}</span>
           <span className={`mt-1 line-clamp-3 text-sm leading-snug text-balance text-white/80 ${himmea ? 'opacity-55' : ''}`}>{iskulause}</span>
@@ -45,7 +45,7 @@ export const Koodinauha = () => (
 );
 
 /** Julisteiden ruudukko: sarakkeet tilan mukaan. Vanhempi on @container. */
-export const JULISTERUUDUKKO = 'grid grid-cols-2 gap-3 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-6';
+export const JULISTERUUDUKKO = 'grid grid-cols-2 gap-3 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-6 @[96rem]:grid-cols-8 @[132rem]:grid-cols-10';
 
 /** Montako saraketta ruudukossa on juuri nyt. Palautettu ref annetaan ruudukolle. */
 export function useSarakkeet(): [(el: HTMLElement | null) => void, number] {

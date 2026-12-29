@@ -233,7 +233,7 @@ export function Lobby({
   const aloitus = !plan.length ? undefined : { valmis: voiko, nappi: voiko ? (
     <div className="rounded-2xl bg-ink2 shadow-[0_-12px_30px_rgba(0,0,0,.35)]"><Button className="w-full text-2xl" onClick={aloita}>{nappi}</Button></div>
   ) : (
-    <p className="mx-auto w-fit rounded-full bg-[#0b141b] px-6 py-3 text-center text-lg font-bold text-white/90 shadow-[0_6px_24px_rgba(0,0,0,.55)]">{nappi}</p>
+    <p className="w-fit rounded-full bg-black/35 px-3.5 py-1 font-bold text-white/90">{nappi}</p>
   ) };
 
   return (
