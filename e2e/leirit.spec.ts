@@ -188,6 +188,6 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   expect(nahdyt.size).toBe(peleja);
   if (nahdyt.has('puhelin')) expect(salaiset.size).toBeGreaterThan(0);
   expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([]);
-  for (const p of laitteet) await expect(p.getByText(tiimit ? /(Tontut|Keltaiset|Pinkit): \d\./ : /(Anni\+Eetu|Onni|Isä|Äiti): \d\./)).toBeVisible();
+  for (const p of laitteet) await expect(p.getByText(tiimit ? /^(Tontut|Keltaiset|Pinkit): \d\.$/ : /^(Anni\+Eetu|Onni|Isä|Äiti): \d\.$/)).toBeVisible();
   expect(errors).toEqual([]);
 });
