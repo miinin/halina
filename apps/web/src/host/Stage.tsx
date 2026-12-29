@@ -67,11 +67,15 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   // koko ruudun kuvat: kaikki tieto yhteen palkkiin ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
   const maisema: MaisemaId = mode && onLeiripeli(mode) && !onLoppu(g.stage) && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
+  // Verivisa: oma paletti ja kolme paikkaa. Tekstit ovat tummien kuvien päällä, joten himmennystä tarvitaan vähän.
+  const noir = maisema === 'verivisa';
+  const kohtaus = !noir ? undefined : intro || view.kind === 'l-veri-alku' ? 'motelli' : /^l-veri-(ansa|koe|aanestys|tulos)/.test(view.kind) ? 'kellari' : undefined;
+  const noirHimmea = intro ? 0.5 : view.kind === 'l-veri-alku' ? 0.35 : view.kind === 'l-veri-loppu' ? 0.45 : 0.4;
   return (
-    <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
+    <div className={`@container relative isolate flex min-h-0 flex-1 flex-col ${noir ? 'noir' : ''}`}>
       {leiri && (
         <div className="absolute inset-0 -z-10 overflow-hidden" data-loppuu={loppuu || undefined}>
-          <Maisema key={maisema} id={maisema} voitto={onLoppu(g.stage)} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.42 : maisema === 'kummitus' ? 0.12 : 0.5} />
+          <Maisema key={maisema} id={maisema} kohtaus={kohtaus} voitto={onLoppu(g.stage)} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.42 : noir ? noirHimmea : maisema === 'kummitus' ? 0.12 : 0.5} />
           {loppuu && <div className="halytys absolute inset-0" />}
         </div>
       )}
@@ -85,10 +89,10 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
           </header>
         ) : (
         <header className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-white/80 @3xl:text-lg">
-          <span className="flex items-center gap-2 font-display text-base font-extrabold text-white @3xl:text-xl"><Logo className="h-7 w-auto @3xl:h-9" />{t.appName}</span>
+          {!noir && <span className="flex items-center gap-2 font-display text-base font-extrabold text-white @3xl:text-xl"><Logo className="h-7 w-auto @3xl:h-9" />{t.appName}</span>}
           {mode && !onLoppu(g.stage) && !intro && (
             <span>
-              <span className="text-white">{t.modes[mode].name}</span>
+              <span className={noir ? 'font-display text-2xl leading-none text-accent @3xl:text-3xl' : 'text-white'}>{t.modes[mode].name}</span>
               {typeof view.index === 'number' && <span className="ml-3 text-white/85">{view.index + 1}/{view.total}</span>}
               {onTupla(mode, view.index, view.total) && <span data-testid="tupla" className="ml-3 inline-block rounded-full bg-accent px-3 text-muste">{t.lisapisteet.tupla}</span>}
             </span>
@@ -116,7 +120,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
           </motion.section>
         {/* sama käytävä koko pelin ajan: hahmot kävelevät vaiheesta toiseen */}
         {mode === 'kummitus' && view.pos && view.kind !== 'l-koe' && view.kind !== 'l-koe-ansa' && <Kaytava lukko={/^l-(ovi|juoksu|pako)/.test(view.kind) ? undefined : view.maali - LUKKO} pos={view.pos} maali={view.maali} leirit={leiritOf(g.teams)} napatut={view.kokeessa ?? []} className="-mx-8" korkeus={`calc(var(--tvh, 1vh) * ${view.kind === 'l-pako-loppu' || view.kind === 'l-ovi' ? 34 : view.kind === 'l-askel' || view.kind === 'l-askel-reveal' ? 23 : 15})`} />}
-        {!taysi && g.phase?.input && view.kind !== 'l-saanto-arvaus' && <Answered ctrl={ctrl} />}
+        {!taysi && g.phase?.input && view.kind !== 'l-saanto-arvaus' && (!noir || nukkuvat(g).length > 0) && <Answered ctrl={ctrl} />}
         {/* ennen pelin alkua: nukkuvan puhelimen omistaja jäisi ulos salaisista rooleista ja ketjuista */}
         {intro && poissa.length > 0 && <div><Nukkuvat uids={poissa} players={g.players} /></div>}
       </Paaalue>

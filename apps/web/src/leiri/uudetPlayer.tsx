@@ -15,6 +15,7 @@ import { Kuvio, OMA_VARI, PuhelinPoyta, Rasti, VIHU_VARI, VihjeKentta, type Poyd
 import { PariPuhelin } from './koodipari.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
+import { VeriPuhelin } from './verivisaPlayer.tsx';
 
 /** Vaiheet, joissa lähetetty vastaus on välitieto tai lopullinen: "voitte vielä vaihtaa" ei pidä paikkaansa. */
 export const KESKEN = ['l-kolme-selita', 'l-pommi-purku', 'l-porukka-kysely'];
@@ -687,6 +688,7 @@ const yhteinen = (v: LeiriCtx['view']): string =>
 
 /** Joulukuun 2026 uusien pelien puhelinnäkymät. */
 export function UusiVaihe(c: LeiriCtx) {
+  if (String(c.view.kind).startsWith('l-veri-')) return <VeriPuhelin c={c} />;
   const lapsi = onLapsi(c.me, c.teams);
   const laji = String(c.view.kind).split('-')[1];
   const vastaus = omaVastaus(c, lapsi);

@@ -49,6 +49,10 @@ export function vertaa(v: V, uid: string, lapsi: boolean, nimi: (uid: string) =>
       const x = (i: number): Vastattu => ({ teksti: q.options[i], ...(q.pics ? { kuva: q.pics[i] } : {}) });
       return { ...perus, kysymys: q.prompt, oikea: x(v.correct[taso]), oma: vastaus === undefined ? null : x(vastaus), osui: vastaus === v.correct[taso] };
     }
+    case 'l-veri-vastaus': {
+      const o = v.options as string[];
+      return { ...perus, kysymys: v.prompt, oikea: { teksti: o[v.correct] }, oma: vastaus === undefined ? null : { teksti: o[vastaus] }, osui: vastaus === v.correct };
+    }
     case 'l-lahin-reveal': {
       const arvaukset = (v.arvaukset ?? []) as { uid: string; n: number }[];
       const oma = arvaukset.find((x) => x.uid === uid);

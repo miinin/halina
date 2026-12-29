@@ -7,7 +7,7 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 **Pelit** ovat neljässä luokassa ja sama peli voi olla useammassa. Liittymiseen riittää nimi ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa ja Kierroksilla-pelissä.
 
 - **Joukkue vs. Joukkue:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Koodinimet, Koodikuvat, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
-- **Yksilöpelit:** Kaksoisagentti, Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
+- **Yksilöpelit:** Verivisa (K-18), Kaksoisagentti, Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
 - **Yhteistyöpelit:** Salainen sääntö, Ykkösvihje, Pommi saunassa ja Kierroksilla.
 - **Lastenpelit:** pelit, joissa pienetkin pärjäävät.
 
@@ -22,7 +22,14 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 **Vakoojan paikat:** vetäjä valitsee, mitkä paikat ovat mukana (paikalliset saa pois yhdellä napilla). Joka kierrokselle arvotaan niistä 20.
 **Oma paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Paketti ei ole julkisessa koodissa: tiedosto `packages/content/src/packs/oma.ts` on vain omalla koneella ja julkaisu lukee sen salaisuudesta `OMA_PAKETTI`. Muutoksen jälkeen: `node tools/paketti.mjs --pakkaa | gh secret set OMA_PAKETTI`. Ilman pakettia peli toimii muuten samoin.
 
-**Vain aikuisille:** aulan valinnalla päälle tai pois. Rajummat tehtävät tulevat mukaan vain, jos yhdelläkään laitteella ei pelaa lapsi. Jos lapsi liittyy kesken pelin, ne poistuvat tulevista tehtävistä. Sisältö: `packages/content/src/packs/aikuiset.ts`. Sisällön linja: ei seksiä, kuolemaa, vakavia sairauksia eikä avioeroja, eikä vessahuumoria. Kiusoittelu kohdistuu tekoihin ja tapoihin, ei ulkonäköön tai rahaan.
+**Vain aikuisille:** aulan valinnalla päälle tai pois. Rajummat tehtävät tulevat mukaan vain, jos yhdelläkään laitteella ei pelaa lapsi. Jos lapsi liittyy kesken pelin, ne poistuvat tulevista tehtävistä. Sisältö: `packages/content/src/packs/aikuiset.ts`. Sisällön linja (Verivisaa lukuun ottamatta): ei seksiä, kuolemaa, vakavia sairauksia eikä avioeroja, eikä vessahuumoria. Kiusoittelu kohdistuu tekoihin ja tapoihin, ei ulkonäköön tai rahaan.
+**Verivisa (K-18):** kauhuvisa vain aikuisille, Kummitusmökin raaempi sisar. Väärin vastannut joutuu motellin kellariin Isännän kokeeseen (16 erilaista), jossa voi menettää sormen tai hengen. Menetetty sormi vie yhden vastausvaihtoehdon koko pelin ajaksi. Kuollut jatkaa aaveena ja voi loppupaossa ohittaa elävän ja viedä hänen ruumiinsa. Vain yksi pääsee ulos.
+
+- Peli ei ala, jos yhdelläkin laitteella pelaa lapsi, eikä sitä tarjota ehdotuksissa. Kesken pelin liittynyt lapsi ei näe pelistä mitään. Ikärajan pelit: `K18` tiedostossa `packages/engine/src/game.ts`.
+- Pelin kulku: `packages/engine/src/modes/leiri/verivisa.ts`, kokeet: `kellari.ts`, repliikit ja kokeiden aineisto: `veritekstit.ts`, kysymykset: `packages/content/src/packs/veri.ts`. Näkymät: `apps/web/src/leiri/verivisaStage.tsx` ja `verivisaPlayer.tsx`.
+- Kuvat on mallinnettu ja renderöity itse (`apps/web/src/leiri/verivisa/`), joten niissä ei ole ulkopuolisten oikeuksia.
+- Sisällön linja: tyylitelty kauhu on sallittu. Ei sairauksia, itsemurhia, hautajaisia, seksiä eikä oikeita tuoreita tai suomalaisia rikoksia.
+
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.
 **Ääneen lukeminen:** koneääni lukee pelien säännöt ja esittelyt sekä kysymykset. Niillä on omat, toisistaan riippumattomat kytkimensä asetuksissa (ratas) aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.

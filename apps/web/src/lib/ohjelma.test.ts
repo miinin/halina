@@ -15,6 +15,12 @@ describe('seuraavan pelin ehdotukset', () => {
     expect(ehdota(yksin, 8, 0, 'yksin', 'yksin').map((x) => x.mode)).toEqual(yksin.slice(0, 3));
     expect(ehdota(['kartta'], 4).every((x) => (KATEGORIAN_PELIT.tiimi as string[]).includes(x.mode))).toBe(true);
   });
+  it('K-18-peliä ei ehdoteta, kun mukana on lapsi', () => {
+    const muut = KATEGORIAN_PELIT.yksin.filter((m) => m !== 'verivisa');
+    // muut on jo pelattu, joten pelaamaton Verivisa olisi ehdotuksista ensimmäinen
+    expect(ehdota(muut, 8, 0, 'yksin', 'yksin')[0].mode).toBe('verivisa');
+    expect(ehdota(muut, 8, 0, 'yksin', 'yksin', false, true).map((x) => x.mode)).not.toContain('verivisa');
+  });
   it('yhteistyöpelien loputtua ehdotetaan yksinpelejä', () => {
     const e = ehdota(['pommi'], 2, 0, 'yhteistyo', 'yksin').map((x) => x.mode);
     expect(e).toHaveLength(3);

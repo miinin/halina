@@ -24,7 +24,8 @@ export type LeiriModeId =
   | 'aalto'
   | 'kolme'
   | 'saanto'
-  | 'porukka';
+  | 'porukka'
+  | 'verivisa';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -98,6 +99,15 @@ export interface VisaItem extends Teemallinen {
   vaikeus?: { kids: number; adults: number };
   kids: LevelQuestion;
   adults: LevelQuestion;
+}
+/** Verivisan (K-18) kysymys: neljä vaihtoehtoa, joista jokaista vastaa yksi sormi */
+export interface VeriItem extends Teemallinen {
+  topic: string;
+  prompt: string;
+  options: string[];
+  correct: number;
+  /** 1–3: peli etenee helpoimmasta vaikeimpaan */
+  vaikeus: number;
 }
 export interface SuurennusItem extends Teemallinen, Kuva {
   /** oikean lähikuvan tunnus (web: assets/lahikuvat); ilman sitä suurennetaan piirroskuvaa */
@@ -197,6 +207,7 @@ export interface LeiriContent {
   porukka: PorukkaItem[];
   esineet: Kuva[];
   visa: VisaItem[];
+  veri: VeriItem[];
   suurennus: SuurennusItem[];
   piirra: PiirraItem[];
   sutkaus: SutkausItem[];
@@ -292,8 +303,8 @@ export interface Resolution {
 }
 
 export type Ika = 'kids' | 'adults';
-/** visakysymykset tai muistitehtävät (Kummitusmökin kokeet ja Harakan pöytä) */
-export type TaitoLaji = 'tieto' | 'muisti';
+/** visakysymykset, muistitehtävät (Kummitusmökin kokeet ja Harakan pöytä) tai Verivisan kellari */
+export type TaitoLaji = 'tieto' | 'muisti' | 'kellari';
 export interface Taito {
   /** −2 = helpoin, 0 = tavallinen, 2 = vaikein */
   taso: number;

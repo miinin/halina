@@ -4,6 +4,9 @@ export { VARALLA, lapsenJarjestys, lapsenKysymys, harakka, type HarakkaLaji, tas
 export { kummitus, maali, LUKKO } from './kummitus.ts';
 export { mittaa, taitotaso, TASO_ENINTAAN } from './taito.ts';
 export { ARKKUJA, KAAPIT, KAAPPEJA, kokeenOhje, KOKEIDEN_OHJEET, KOKEET, KAATO, KAATO_ENINTAAN, LASTEN_KOKEET, MITATTAVAT, MUKEJA, NOPPA_RAJA, noppasumma, PIILOT, POLKU, VIESTIT, type Koe, type KoeLaji } from './kokeet.ts';
+export { VERI, vaki, verivisa, pakojarjestys, juokse, type Pako } from './verivisa.ts';
+export { KELLARIKOKEET, KELLARIN_OHJEET, KELLARIRAHAT, KELLARITEKSTI, kellarinOhje, KIELTAYTYY, kylttiteksti, SORMIA, VALEJA, type Kellarikoe, type Kellarilaji, type Kohtalo } from './kellari.ts';
+export { ISANTA, VERIAIHEET } from './veritekstit.ts';
 export { AIKUISTEN_KYSYMYKSET, LASTEN_AIHEET, lapsenAihe, type Juoksuaihe } from './juoksu.ts';
 export { eniten, mittari, mittariPisteet, mittarinKohdat, henkilot, type Henkilo } from './mielipiteet.ts';
 export { sutkaus, huijari } from './luovat.ts';

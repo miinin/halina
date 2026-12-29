@@ -15,7 +15,7 @@ const LOGOT = Object.fromEntries(Object.entries(import.meta.glob<string>('./logo
 const SAVY: Record<LeiriModeId, number> = {
   mittari: 38, eniten: 82, sutkaus: 24, huijari: 195, /* koodipelit ovat samaa perhettä: sama pohja */ peitesanat: 82, koodikuvat: 82, koodipari: 82, lahin: 135, kummitus: 225, harakka: 170, tasovisa: 62,
   suurennus: 145, kartta: 112, vakooja: 72, ihmissusi: 242, potypuhe: 30, puhelin: 200, aalto: 232, saanto: 160, samavihje: 122,
-  pommi: 36, kolme: 98, porukka: 50,
+  pommi: 36, kolme: 98, porukka: 50, verivisa: 22,
 };
 
 /** Siluetti murretulla pohjalla; täyttää kehyksensä. */
@@ -40,14 +40,17 @@ export const PeliKuva = ({ m, vali = 'p-[6%]' }: { m: LeiriModeId; vali?: string
 const SAVYT = [232, 22, 65, 152, 196];
 const JARJESTYS = 'mittari eniten sutkaus huijari peitesanat lahin kummitus harakka tasovisa suurennus kartta vakooja porukka ihmissusi potypuhe puhelin samavihje pommi aalto kolme saanto'.split(' ');
 const KOKOELMAT = 'aarre sauna valehtelijat yhdessa nauru tietaja pikkuvaki vartti kahdestaan ottelu'.split(' ');
+/** Verivisan (K-18) kortti on tumma: se erottuu perheen peleistä jo värillään. */
+const VERI = 21;
 export const savy = (tunnus: string) => {
+  if (tunnus === 'verivisa') return VERI;
   const nimi = tunnus.startsWith('koodi') ? 'peitesanat' : tunnus;
   return SAVYT[Math.max(0, JARJESTYS.indexOf(nimi), KOKOELMAT.indexOf(nimi)) % SAVYT.length];
 };
 /** Tarran takana pehmeä liukuväri, ylhäältä vaalea. */
-export const kuvapohja = (h: number) => (h === 65 ? 'linear-gradient(180deg, oklch(0.7 0.098 58), oklch(0.5 0.105 46))' : `linear-gradient(180deg, oklch(0.68 0.07 ${h}), oklch(0.47 0.072 ${h}))`);
+export const kuvapohja = (h: number) => (h === VERI ? 'radial-gradient(circle at 50% 45%, #7d1a12, #2a0b08 62%, #120706)' : h === 65 ? 'linear-gradient(180deg, oklch(0.7 0.098 58), oklch(0.5 0.105 46))' : `linear-gradient(180deg, oklch(0.68 0.07 ${h}), oklch(0.47 0.072 ${h}))`);
 /** Kortin tekstiosa samaa sävyä syvänä ja hillittynä. Oranssi on muita vahvempi, koska hillittynä se näyttäisi ruskealta. */
-export const runko = (h: number) => (h === 65 ? 'oklch(0.37 0.078 42)' : `oklch(0.32 0.043 ${h})`);
+export const runko = (h: number) => (h === VERI ? '#1c0f0c' : h === 65 ? 'oklch(0.37 0.078 42)' : `oklch(0.32 0.043 ${h})`);
 /** Valikon luokan tarrakuva (scripts/luokkakuvat.py). Kahdella luokalla se on jonkin kokoelman logo. Selaindemossa kuvaa ei ole. */
 export const luokkakuva = (luokka: string): string | undefined => LOGOT[({ yhteistyo: 'kokoelma-yhdessa', kokoelma: 'kokoelma-aarre' } as Record<string, string>)[luokka] ?? `luokka-${luokka}`] || undefined;
 /** Pelin logo kortin laidassa. Täyttää kehyksensä. */

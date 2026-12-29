@@ -35,6 +35,15 @@ function pelinAani(kind: string, v: Record<string, any>): boolean {
     case 'l-susi-yo': sfx.ulvonta(); return true;
     case 'l-susi-aamu': sfx.aamu(); return true;
     case 'l-koe': case 'l-ovi': sfx.kummitus(); return true;
+    case 'l-veri-alku': case 'l-veri-ansa': case 'l-veri-koe': case 'l-veri-ovi': sfx.kauhu(); return true;
+    case 'l-veri-vastaus': v.kellarissa?.length ? sfx.doom() : sfx.oikein(); return true;
+    case 'l-veri-tulos': {
+      const kohtalot = Object.values((v.kohtalot ?? {}) as Record<string, { elossa: boolean; sormi?: number }>);
+      kohtalot.some((k) => !k.elossa || k.sormi !== undefined) ? sfx.isku() : sfx.ilo();
+      return true;
+    }
+    case 'l-veri-pako-tulos': v.vaihdot?.length ? sfx.kauhu() : sfx.whoosh(); return true;
+    case 'l-veri-loppu': sfx.fanfare(); return true;
     case 'l-harakka-ask': sfx.raakunta(); return true;
     case 'l-puhelin-avaus': sfx.pop(); return true;
     default: return false;

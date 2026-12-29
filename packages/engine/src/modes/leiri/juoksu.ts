@@ -65,23 +65,33 @@ export const LASTEN_AIHEET: Juoksuaihe[] = LAPSET.split('\n').map((r) => {
   const osat = x.split(';').map((y) => /^([+-])(\S+) (.+)$/.exec(y)!);
   return { prompt, items: osat.map((o) => ({ e: o[2], n: o[3] })), oikein: osat.map((o) => o[1] === '+') };
 });
-const AIKUISTEN_AIHEET = AIKUISET.split('\n').map((r) => {
+export interface Aihevarasto {
+  prompt: string;
+  hyvat: string[];
+  huonot: string[];
+}
+/** Rivit muodossa kysymys|sopiva;sopiva;sopiva|sopimaton;sopimaton;sopimaton */
+export const aihevarasto = (rivit: readonly string[]): Aihevarasto[] => rivit.map((r) => {
   const [prompt, a, b] = r.split('|');
   return { prompt, hyvat: a.split(';'), huonot: b.split(';') };
 });
+const AIKUISTEN_AIHEET = aihevarasto(AIKUISET.split('\n'));
 export const AIKUISTEN_KYSYMYKSET: readonly string[] = AIKUISTEN_AIHEET.map((x) => x.prompt);
 
-/** Kierrosten aiheet pelin alussa: aikuisten vaihtoehdoista sopii yhdestä kolmeen. */
-export function juoksuaiheet(rng: Rng, n: number): { kids: Juoksuaihe; adults: Juoksuaihe }[] {
-  const lapset = rng.shuffle(LASTEN_AIHEET);
-  return rng.shuffle(AIKUISTEN_AIHEET).slice(0, n).map((x, i) => {
+/** Arpoo aiheet ja niiden kolme vaihtoehtoa: sopivia on yhdestä kolmeen. */
+export const arvoAiheet = (rng: Rng, varasto: readonly Aihevarasto[], n: number): Juoksuaihe[] =>
+  rng.shuffle(varasto).slice(0, n).map((x) => {
     const hyvia = rng.pick([1, 1, 2, 2, 2, 3]);
     const osat = rng.shuffle([
       ...rng.shuffle(x.hyvat).slice(0, hyvia).map((s) => [s, true] as const),
       ...rng.shuffle(x.huonot).slice(0, 3 - hyvia).map((s) => [s, false] as const),
     ]);
-    return { kids: lapset[i], adults: { prompt: x.prompt, items: osat.map(([s]) => ({ e: '', n: s })), oikein: osat.map(([, o]) => o) } };
+    return { prompt: x.prompt, items: osat.map(([s]) => ({ e: '', n: s })), oikein: osat.map(([, o]) => o) };
   });
+/** Kierrosten aiheet pelin alussa. */
+export function juoksuaiheet(rng: Rng, n: number): { kids: Juoksuaihe; adults: Juoksuaihe }[] {
+  const lapset = rng.shuffle(LASTEN_AIHEET);
+  return arvoAiheet(rng, AIKUISTEN_AIHEET, n).map((adults, i) => ({ kids: lapset[i], adults }));
 }
 /** Lapselle luetaan myös vaihtoehdot. */
 export const lapsenAihe = (a: Pick<Juoksuaihe, 'prompt' | 'items'>): string => `${a.prompt} ${a.items.map((x) => x.n).join(', ')}.`;

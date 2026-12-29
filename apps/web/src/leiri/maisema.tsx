@@ -48,6 +48,7 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   pommi: { taivas: ['#1d0f10', '#8e2f20', '#ffa04d'], valo: '#ffe0a0', x: 340, y: 420, tumma: '#170a0a', piirre: 'jarvi', merkki: 'time-bomb' },
   aalto: { taivas: ['#0b2d4a', '#3a86a8', '#cfeedd'], valo: '#f8fff0', x: 900, y: 400, tumma: '#08202f', piirre: 'jarvi', merkki: 'sound-waves' },
   kolme: { taivas: ['#2b3a1c', '#96963c', '#ffdf90'], valo: '#fff8d2', x: 620, y: 400, tumma: '#18210f', vuoret: true, piirre: 'linnut', merkki: 'card-pick' },
+  verivisa: { taivas: ['#0a0706', '#1d0e0b', '#3a130d'], valo: '#ffd7a0', x: 640, y: 250, tumma: '#060403', piirre: 'tahdet', merkki: 'deer-head' },
   saanto: { taivas: ['#10303a', '#5a8f7a', '#ffc98f'], valo: '#fff3d0', x: 330, y: 400, tumma: '#0a2028', vuoret: true, piirre: 'tulikarpaset', merkki: 'secret-book' },
 };
 
@@ -159,12 +160,12 @@ const Sade = () => (
 /** Ihmissuden päivä: sama kylä aamun valossa. */
 const PAIVA: Teema = { ...TEEMAT.ihmissusi, taivas: ['#3f7fa6', '#93c4d4', '#ffe2b0'], valo: '#fff6d8', x: 960, y: 210, tumma: '#1d3a3a', piirre: 'linnut' };
 
-export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false, voitto = false, takana = false }: { /** lopputulokset: ilotulitus järvellä */ voitto?: boolean; /** kuvan päällä on paljon sisältöä: kuva pehmenee, tummuu ja haalistuu, jotta se ei vie huomiota */ takana?: boolean; id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
+export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false, voitto = false, takana = false, kohtaus }: { /** saman pelin toinen tausta: taustat/<peli>-<kohtaus>.webp */ kohtaus?: string; /** lopputulokset: ilotulitus järvellä */ voitto?: boolean; /** kuvan päällä on paljon sisältöä: kuva pehmenee, tummuu ja haalistuu, jotta se ei vie huomiota */ takana?: boolean; id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
   const t = paiva ? PAIVA : TEEMAT[id];
   const lavaste = NAYTTAMOT[id as LeiriModeId];
   const { hamara, talvi } = useIlta();
   const kapea = usePysty();
-  const omaKuva = (voitto && taustakuva('voitto')) || (paiva && taustakuva(`${id}-paiva`)) || (id !== 'leiri' && taustakuva(id));
+  const omaKuva = (voitto && taustakuva('voitto')) || (paiva && taustakuva(`${id}-paiva`)) || (kohtaus && taustakuva(`${id}-${kohtaus}`)) || (id !== 'leiri' && taustakuva(id));
   // Mansikkaniemi elää illan mukana; pystyssä puhelimessa siitä näkyy vain keskiosa, joten sille on oma kevyt tiedosto
   const { kuva, pysty } = omaKuva ? { kuva: omaKuva, pysty: false } : id === 'leiri' ? mansikkaniemi(talvi, kapea && !takana) : { kuva: undefined, pysty: false };
   const p = polku(id);
@@ -272,6 +273,7 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
 export const PuhelinTausta = memo(function PuhelinTausta({ id }: { id: MaisemaId }) {
   const t = TEEMAT[id];
   const reuna = polku(id);
+  if (id === 'verivisa') return <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(120% 60% at 50% 100%, #3b0f0a, transparent), linear-gradient(180deg, #0b0807, #170d0a)' }} />;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" style={{ background: `linear-gradient(180deg, ${sekoitus(t.taivas[0], t.tumma, 0.35)}, ${sekoitus(t.taivas[1], t.tumma, 0.5)} 75%, ${sekoitus(t.taivas[2], t.tumma, 0.5)})` }}>
       <svg viewBox="250 420 560 300" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-56 w-full">

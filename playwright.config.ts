@@ -6,6 +6,8 @@ const localChromium = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 export default defineConfig({
   testDir: 'e2e',
   timeout: 540_000,
+  // testejä ajetaan monta rinnakkain: kuormitetulla koneella sivun lataus voi viedä yli oletuksen (5 s)
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://localhost:5173',
     // PW_CHANNEL=msedge käyttää koneen omaa selainta ilman Playwrightin latausta

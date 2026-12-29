@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ARKKUJA, KAAPIT, KAAPPEJA, KAATO_ENINTAAN, kokeenOhje, lapsenAihe, MUKEJA, NOPPA_RAJA, noppasumma, type Juoksuaihe, type KoeLaji } from '@halina/engine';
 import { kokeenKesto } from './kokeet.tsx';
 import { Kuva, LEPAKKO, omaKuva, PIILOKUVAT } from './kuvat.tsx';
@@ -162,12 +162,11 @@ function Piilo({ c }: { c: LeiriCtx }) {
   );
 }
 
-/** Kaadetaan pitämällä nappia pohjassa. Kaato kiihtyy hieman, eikä pintaa näe vaahdon alta. */
-function Kaato({ c, lapsi }: Osa) {
-  const [n, setN] = useState(typeof c.sent === 'number' ? c.sent : 0);
+/** Määrä kasvaa, kun nappia pidetään pohjassa, ja vauhti kiihtyy hieman. */
+export function useKaato(vauhti: number, alussa: number) {
+  const [n, setN] = useState(alussa);
   const [kaataa, setKaataa] = useState(false);
   const alku = useRef(0);
-  const vauhti = c.view.vauhti as number;
   useEffect(() => {
     if (!kaataa) return;
     alku.current = performance.now();
@@ -181,6 +180,11 @@ function Kaato({ c, lapsi }: Osa) {
     });
     return () => cancelAnimationFrame(id);
   }, [kaataa, vauhti]);
+  return { n, kaataa, setKaataa };
+}
+/** Kaadetaan pitämällä nappia pohjassa. Pintaa ei näe vaahdon alta. */
+function Kaato({ c, lapsi }: Osa) {
+  const { n, kaataa, setKaataa } = useKaato(c.view.vauhti as number, typeof c.sent === 'number' ? c.sent : 0);
   const lukittu = typeof c.sent === 'number';
   const kaada = !c.canAnswer || lukittu ? undefined : () => setKaataa(true);
   const lopeta = () => setKaataa(false);
@@ -198,7 +202,8 @@ function Kaato({ c, lapsi }: Osa) {
   );
 }
 
-function Noppapeli({ c }: { c: LeiriCtx }) {
+/** Verivisassa jokainen pelaa itse: ohje ja noppa ovat omat. */
+export function Noppapeli({ c, ohje, noppa = (x) => <Noppa n={x} className="h-14 w-14 matala:h-10 matala:w-10" /> }: { c: LeiriCtx; ohje?: string; noppa?: (n: number) => ReactNode }) {
   const nopat = (c.secret?.nopat ?? []) as number[];
   const lukittu = typeof c.sent === 'number';
   const [n, setN] = useState(lukittu ? (c.sent as number) : 0);
@@ -210,9 +215,9 @@ function Noppapeli({ c }: { c: LeiriCtx }) {
   };
   return (
     <>
-      <Kehote>{summa > NOPPA_RAJA ? 'Yli meni!' : lukittu ? 'Tulos on lukittu.' : `Kummitus sai ${c.view.tavoite}. Heittäkää vähintään saman verran, enintään ${NOPPA_RAJA}.`}</Kehote>
+      <Kehote>{summa > NOPPA_RAJA ? 'Yli meni!' : lukittu ? 'Tulos on lukittu.' : (ohje ?? `Kummitus sai ${c.view.tavoite}. Heittäkää vähintään saman verran, enintään ${NOPPA_RAJA}.`)}</Kehote>
       <div className="grid place-items-center font-display text-8xl font-extrabold text-accent matala:text-6xl">{summa}</div>
-      <div className="flex min-h-16 flex-1 flex-wrap content-start justify-center gap-2">{nopat.slice(0, n).map((x, i) => <Noppa key={i} n={x} className="h-14 w-14 matala:h-10 matala:w-10" />)}</div>
+      <div className="flex min-h-16 flex-1 flex-wrap content-start justify-center gap-2">{nopat.slice(0, n).map((x, i) => <span key={i}>{noppa(x)}</span>)}</div>
       {!lukittu && (
         <div className="grid gap-3">
           <Nappi disabled={!c.canAnswer || summa >= NOPPA_RAJA} onClick={heita} className="min-h-20 !text-xl matala:min-h-14">Heitä noppaa</Nappi>
@@ -244,7 +249,7 @@ function Silmat({ c, lapsi }: Osa) {
   );
 }
 
-function Saannot({ c }: { c: LeiriCtx }) {
+export function Saannot({ c }: { c: LeiriCtx }) {
   const [x, setX] = useState<number[]>(Array.isArray(c.sent) ? (c.sent as number[]) : []);
   return (
     <>
@@ -259,7 +264,7 @@ function Saannot({ c }: { c: LeiriCtx }) {
   );
 }
 
-function Sana({ c }: { c: LeiriCtx }) {
+export function Sana({ c, luovuta = 'Emme keksi' }: { c: LeiriCtx; luovuta?: string }) {
   const kirjaimet = [...(c.view.kirjaimet as string)];
   const [x, setX] = useState<number[]>([]);
   const sana = x.map((i) => kirjaimet[i]).join('');
@@ -272,18 +277,18 @@ function Sana({ c }: { c: LeiriCtx }) {
       </div>
       <div className="grid grid-cols-2 gap-2">
         <Nappi disabled={!c.canAnswer || !x.length} onClick={() => setX(x.slice(0, -1))}>Kumoa</Nappi>
-        <Nappi disabled={!c.canAnswer} valittu={c.sent === ''} onClick={() => c.send('')}>Emme keksi</Nappi>
+        <Nappi disabled={!c.canAnswer} valittu={c.sent === ''} onClick={() => c.send('')}>{luovuta}</Nappi>
       </div>
       <Nappi paa disabled={!c.canAnswer || x.length !== kirjaimet.length} onClick={() => c.send(sana)}>Lukitse sana</Nappi>
     </>
   );
 }
 
-function Viesti({ c }: { c: LeiriCtx }) {
+export function Viesti({ c, otsikko = 'Mitä viestissä luki?' }: { c: LeiriCtx; otsikko?: string }) {
   const [x, setX] = useState(typeof c.sent === 'string' ? c.sent : '');
   return (
     <>
-      <Kehote>Mitä viestissä luki?</Kehote>
+      <Kehote>{otsikko}</Kehote>
       <textarea value={x} onChange={(e) => setX(e.target.value.replace(/\n/g, ' ').slice(0, 60))} maxLength={60} rows={3} aria-label="Viesti muistista" disabled={!c.canAnswer} autoComplete="off" className="rounded-xl bg-paperi p-4 text-xl font-bold text-muste shadow-xl" />
       <p className="text-center text-white/75">Pienet kirjoitusvirheet eivät haittaa.</p>
       <Nappi paa disabled={!c.canAnswer || !x.trim()} onClick={() => c.send(x.trim())}>Lukitse viesti</Nappi>

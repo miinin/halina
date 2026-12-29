@@ -5,6 +5,7 @@ import { lapsenKysymys, onLapsi, type Kuva } from '@halina/engine';
 import { AnsaPlayer, JuoksuPlayer, KoePlayer } from './kokeetPlayer.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KESKEN, UusiVaihe } from './uudetPlayer.tsx';
+import { VERI_KERRASTA } from './verivisaPlayer.tsx';
 import { JuoksuVertailu, omaVastaus, Tulosruutu } from './omavastaus.tsx';
 import { Ikoni, Kartta, karttaKoko, karttaPiste, leiritOf, Nappi, Nasta } from './osat.tsx';
 import { Saunamittari } from './saunamittari.tsx';
@@ -14,14 +15,16 @@ const MITTARIN_KORKEUS = 'shrink-0 grow basis-0 !min-h-64 max-h-[34rem]';
 
 /** Pelien puhelinnäkymä. Lapsi pärjää ilman kirjoittamista. */
 export function LeiriPlayer(c: LeiriCtx) {
-  const kuittaus = c.minun && c.sent !== undefined && c.sent !== null && !c.error && !KESKEN.includes(c.view.kind) && !['kaapit', 'kaato', 'noppa'].includes(c.view.laji);
+  const kuittaus = c.minun && c.sent !== undefined && c.sent !== null && !c.error && !KESKEN.includes(c.view.kind) && !['kaapit', 'kaato', 'noppa', ...VERI_KERRASTA].includes(c.view.laji);
+  // Verivisassa jokainen pelaa itse
+  const yksin = String(c.view.kind).startsWith('l-veri-');
   return (
     <div className="flex flex-1 flex-col gap-4 matala:gap-2.5">
       <Vaihe {...c} />
       {c.error && <p className="rounded-xl bg-bad/25 p-3 text-center font-bold">{c.error}</p>}
       {(kuittaus || c.odotus) && (
         <p className="text-center leading-snug font-semibold text-good">
-          {kuittaus && (c.sent === true ? 'Valmis! ' : 'Lähetetty. Voitte vielä vaihtaa. ')}
+          {kuittaus && (c.sent === true ? 'Valmis! ' : yksin ? 'Lähetetty. Voit vielä vaihtaa. ' : 'Lähetetty. Voitte vielä vaihtaa. ')}
           {c.odotus && <span role="status" className="text-sm font-normal text-white/75">{c.odotus}</span>}
         </p>
       )}

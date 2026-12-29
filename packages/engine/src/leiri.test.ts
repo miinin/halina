@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { leiriPerus } from '../../content/src/packs/leiri.ts';
-import { asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } from './testiapu.ts';
+import { aikuisina, asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 import {
-  onLapsi,
+  onK18, onLapsi,
   advance, answerKey, onTupla, tehtavanTulos, YKSIN_PARAS, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, lahinPisteet, kokoelmaOf, ohjelmanTapa, pelaajiaVahintaan, syncPlayers, tapaValittavissa, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
   teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
@@ -59,7 +59,7 @@ describe('leiripelit', () => {
       teams.forEach((tm, i) => { for (let k = 0; k < 2; k++) players[`${tm.id}-${k}`] = { uid: `${tm.id}-${k}`, name: `P${i}${k}`, avatar: 'fox', score: 0, alive: true, connected: true, team: tm.id }; });
       for (const mode of LEIRIPELIT) {
         for (let seed = 1; seed <= 4; seed++) {
-          const { g } = loppuun(createGame({ seed, plan: [{ mode, count: 3 }], pack, players, teams }));
+          const { g } = loppuun(createGame({ seed, plan: [{ mode, count: 3 }], pack, players: onK18(mode) ? aikuisina(players) : players, teams }));
           expect(g.stage, `${mode} ${tasot}`).toBe('podium');
           expect(g.skipped, `${mode} ${tasot}`).toEqual(Object.keys(players).length < MODES[mode].minPlayers ? [0] : []);
           expect(Object.keys(g.teamScores).sort()).toEqual(teams.map((x) => x.id));
@@ -100,8 +100,8 @@ describe('leiripelit', () => {
     // jokaisessa leiripelissä on paketin sisältöä
     for (const mode of LEIRIPELIT) {
       const items = createGame({ seed: 7, plan: [{ mode, count: 2 }], pack, players: pelaajat(), omaPaketti: true }).questions[0].items as { teema?: string }[] | undefined;
-      // paikat, koodikuvat ja porukan visan kysymykset ovat kaikille samat: niihin ei ole paketin omaa sisältöä
-      if (items?.length && mode !== 'vakooja' && mode !== 'porukka' && mode !== 'koodikuvat') expect(items.some((x) => x.teema === 'omaPaketti'), mode).toBe(true);
+      // paikat, koodikuvat, Verivisan ja porukan visan kysymykset ovat kaikille samat: niihin ei ole paketin omaa sisältöä
+      if (items?.length && mode !== 'vakooja' && mode !== 'porukka' && mode !== 'koodikuvat' && mode !== 'verivisa') expect(items.some((x) => x.teema === 'omaPaketti'), mode).toBe(true);
     }
     // visassa ensimmäiset kysymykset vuorottelevat
     const visa = createGame({ seed: 9, plan: [{ mode: 'tasovisa', count: 6 }], pack, players: pelaajat(), omaPaketti: true }).questions[0].items as { teema?: string }[];

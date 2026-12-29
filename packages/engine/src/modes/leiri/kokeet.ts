@@ -13,7 +13,7 @@ export const LASTEN_KOKEET: readonly KoeLaji[] = KOKEET.filter((x) => !['sana', 
 /** Mitatut kokeet: niiden tulos kertoo taidosta. Muissa ratkaisee onni tai toisten valinta. */
 export const MITATTAVAT: readonly KoeLaji[] = ['arkku', 'polku', 'lepakot', 'kaato', 'silmat', 'saannot', 'sana', 'viesti'];
 /** Mukautuvan vaikeuden viisi porrasta helpoimmasta vaikeimpaan; keskimmäinen on tavallinen (taito.ts). */
-const porras = <T>(portaat: readonly [T, T, T, T, T], taso: number): T => portaat[taso + 2];
+export const porras = <T>(portaat: readonly [T, T, T, T, T], taso: number): T => portaat[taso + 2];
 
 export const ARKKUJA = 5;
 /** Reitin ikkunat. Lapsi toistaa jonosta vain alun. */
@@ -27,7 +27,7 @@ export const KAAPIT = { pakko: 2, enintaan: 4 } as const;
 export const KAATO: Record<Ika, readonly [number, number, number, number, number]> = { kids: [55, 63, 70, 77, 84], adults: [76, 82, 88, 91, 94] };
 export const KAATO_ENINTAAN = 130;
 export const NOPPA_RAJA = 21;
-const NOPPIA = 21;
+export const NOPPIA = 21;
 /** Näin suuren osan silmäparien arvio saa heittää. */
 const SILMAT_VIRHE = [0.25, 0.2, 0.15, 0.12, 0.1] as const;
 /** Lasten vaihtoehtojen väli */
@@ -106,7 +106,7 @@ Lainasin hammasharjaasi, terveisin sängyn alta.
 Tuulikaapin saappaat kävelivät yöllä naapuriin.
 Yhdeksän harmaata hiirtä äänesti teidät ulos.`.split('\n');
 
-type Tasot = Record<Ika, number>;
+export type Tasot = Record<Ika, number>;
 
 function uusiArkku(rng: Rng, lapsia: boolean, vaikeus: number, taso: Tasot): Koe {
   const [a, b] = rng.shuffle([0, 1, 2, 3, 4]);
@@ -139,7 +139,7 @@ function vaihtoehdot(rng: Rng, oikea: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => alku + i);
 }
 
-function uusiLepakot(rng: Rng, taso: Tasot): Koe {
+export function uusiLepakot(rng: Rng, taso: Tasot): Extract<Koe, { laji: 'lepakot' }> {
   const lepakot = [3 + rng.int(4)];
   let n = lepakot[0];
   while (lepakot.length < 7 + taso.adults) {
@@ -157,11 +157,12 @@ function uusiLepakot(rng: Rng, taso: Tasot): Koe {
   return { laji: 'lepakot', tapahtumat, oikea: { kids: hiiria, adults: n }, vaihtoehdot: { kids: [0, 1, 2, 3].map((x) => vahiten + x), adults: vaihtoehdot(rng, n, 6) } };
 }
 
-function uusiSana(rng: Rng, kaytetyt: string[], taso: number): Koe {
-  const uudet = SANAT.filter(([x]) => !kaytetyt.includes(x));
+/** Sekoitettu sana, jota ei ole vielä nähty. */
+export function uusiSana(rng: Rng, kaytetyt: string[], taso: number, sanat: readonly [string, string][] = SANAT): Extract<Koe, { laji: 'sana' }> {
+  const uudet = sanat.filter(([x]) => !kaytetyt.includes(x));
   // lyhyt sana on helpompi selvittää kuin pitkä
   const sopivat = uudet.filter(([x]) => (taso < 0 ? x.length < 9 : taso > 0 ? x.length > 9 : true));
-  const [sana, vihje] = rng.pick(sopivat.length ? sopivat : uudet);
+  const [sana, vihje] = rng.pick(sopivat.length ? sopivat : uudet.length ? uudet : sanat);
   let kirjaimet = sana;
   while (kirjaimet === sana) kirjaimet = rng.shuffle([...sana]).join('');
   return { laji: 'sana', sana, vihje, kirjaimet };
@@ -181,29 +182,33 @@ const RUUDUT: readonly (Kuva & { elain?: true; lentaa?: true; ruoka?: true })[] 
   { e: 'pumpkin', n: 'Kurpitsa', ruoka: true }, { e: 'cheese-wedge', n: 'Juusto', ruoka: true }, { e: 'mushroom', n: 'Sieni', ruoka: true }, { e: 'banana', n: 'Banaani', ruoka: true },
   { e: 'key', n: 'Avain' }, { e: 'umbrella', n: 'Sateenvarjo' }, { e: 'old-lantern', n: 'Lyhty' }, { e: 'crystal-ball', n: 'Kristallipallo' }, { e: 'broom', n: 'Luuta' },
 ];
-type Ruutu = (typeof RUUDUT)[number] & { luku: number; paikka: number };
+/** Ryhmä vaihtoehtoisia kieltoja: jokaisesta ryhmästä tulee mukaan enintään yksi. */
+export type Saantoryhma<R> = readonly (readonly [string, (r: R & { luku: number; paikka: number }) => boolean])[];
+type Ruutu = (typeof RUUDUT)[number];
 /** Kaksi tai kolme kieltoa ja lopuksi poikkeus, joka kumoaa ne. */
-const SAANNOT: readonly (readonly [string, (r: Ruutu) => boolean])[][] = [
+const SAANNOT: readonly Saantoryhma<Ruutu>[] = [
   [['Valitkaa vain parillisia numeroita.', (r) => r.luku % 2 === 0], ['Valitkaa vain parittomia numeroita.', (r) => r.luku % 2 === 1], ['Älkää valitko numeroa, joka on suurempi kuin 6.', (r) => r.luku <= 6], ['Älkää valitko numeroa, joka on pienempi kuin 4.', (r) => r.luku >= 4]],
   [['Älkää valitko mitään, mikä osaa lentää.', (r) => !r.lentaa], ['Älkää valitko ruokaa.', (r) => !r.ruoka], ['Älkää valitko esineitä.', (r) => !!(r.elain || r.ruoka)], ['Älkää valitko eläimiä.', (r) => !r.elain]],
   [['Älkää koskeko ylimpään riviin.', (r) => r.paikka > 2], ['Älkää koskeko alimpaan riviin.', (r) => r.paikka < 6], ['Älkää koskeko nurkkiin.', (r) => ![0, 2, 6, 8].includes(r.paikka)], ['Älkää koskeko keskimmäiseen ruutuun.', (r) => r.paikka !== 4]],
 ];
-function uudetSaannot(rng: Rng, taso: number): Koe {
+export function saantotehtava<R extends Kuva>(rng: Rng, kaikki: readonly R[], ryhmat: readonly Saantoryhma<R>[], maara: number, sallittuja: number, poikkeusteksti: (luku: number) => string): Extract<Koe, { laji: 'saannot' }> {
   for (;;) {
     const luvut = rng.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    const ruudut = rng.shuffle(RUUDUT).slice(0, 9).map((r, paikka): Ruutu => ({ ...r, luku: luvut[paikka], paikka }));
-    const saannot = rng.shuffle(SAANNOT.map((x) => rng.pick(x))).slice(0, taso < 0 ? 2 : 3);
+    const ruudut = rng.shuffle(kaikki).slice(0, 9).map((r, paikka) => ({ ...r, luku: luvut[paikka], paikka }));
+    const saannot = rng.shuffle(ryhmat.map((x) => rng.pick(x))).slice(0, maara);
     const sallitut = ruudut.filter((r) => saannot.every(([, ok]) => ok(r)));
     // jokaisen säännön pitää vaikuttaa ja valittavaa pitää jäädä
-    if (sallitut.length < (taso > 0 ? 2 : 1) || sallitut.length > 4 || saannot.some((_, i) => ruudut.filter((r) => saannot.every(([, ok], j) => j === i || ok(r))).length === sallitut.length)) continue;
+    if (sallitut.length < sallittuja || sallitut.length > 4 || saannot.some((_, i) => ruudut.filter((r) => saannot.every(([, ok], j) => j === i || ok(r))).length === sallitut.length)) continue;
     const poikkeus = rng.pick(ruudut.filter((r) => !sallitut.includes(r)));
     return {
       laji: 'saannot', ruudut: ruudut.map(({ e, n, luku }) => ({ e, n, luku })),
-      saannot: [...saannot.map(([x]) => x), `Numero ${poikkeus.luku} on valittava, vaikka muut säännöt kieltäisivät sen.`],
+      saannot: [...saannot.map(([x]) => x), poikkeusteksti(poikkeus.luku)],
       oikeat: [...sallitut, poikkeus].map((r) => r.paikka).sort((a, b) => a - b),
     };
   }
 }
+const uudetSaannot = (rng: Rng, taso: number): Koe =>
+  saantotehtava(rng, RUUDUT, SAANNOT, taso < 0 ? 2 : 3, taso > 0 ? 2 : 1, (n) => `Numero ${n} on valittava, vaikka muut säännöt kieltäisivät sen.`);
 
 export interface Koetilanne {
   /** kokeessa olevat laitteet tiimeittäin */
@@ -251,7 +256,7 @@ export function uusiKoe(rng: Rng, kaytetyt: string[], t: Koetilanne): Koe {
     case 'saannot': return uudetSaannot(rng, taso.adults);
     case 'sana': {
       const k = uusiSana(rng, kaytetyt, taso.adults);
-      if (k.laji === 'sana') kaytetyt.push(k.sana);
+      kaytetyt.push(k.sana);
       return k;
     }
     case 'viesti': {
@@ -276,7 +281,7 @@ export function suolaa(rng: Rng, valinnat: [uid: string, muki: number][]): { suo
 }
 
 /** Muutosten määrä kahden tekstin välillä. */
-function etaisyys(a: string, b: string): number {
+export function etaisyys(a: string, b: string): number {
   let rivi = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const uusi = [i];
@@ -285,8 +290,8 @@ function etaisyys(a: string, b: string): number {
   }
   return rivi[b.length];
 }
-const samat = (a: readonly number[], b: readonly number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
-const lukuja = (raw: unknown, n: number): raw is number[] => Array.isArray(raw) && raw.every((x) => isInt(x) && x >= 0 && x < n) && new Set(raw).size === raw.length;
+export const samat = (a: readonly number[], b: readonly number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+export const lukuja = (raw: unknown, n: number): raw is number[] => Array.isArray(raw) && raw.every((x) => isInt(x) && x >= 0 && x < n) && new Set(raw).size === raw.length;
 
 /** Kelpaako vastaus kokeeseen (oikeellisuudesta riippumatta). */
 export function kelpaaKokeeseen(k: Koe, raw: unknown, lapsi: boolean): boolean {

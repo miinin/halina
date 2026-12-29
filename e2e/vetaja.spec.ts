@@ -139,7 +139,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await pekka.getByLabel('Tiimin nimi').fill('Porot');
   await pekka.getByLabel('Tiimin nimi').press('Enter');
   await expect(host.locator('span', { hasText: /^Porot$/ })).toBeVisible();
-  await expect(eetu.getByText(/myös: Aino/)).toBeVisible();
+  await expect(eetu.getByText('Tiimissä myös: Aino', { exact: true })).toBeVisible();
 
   // kokoelma ja ääneen lukeminen vaihtuvat isolla näytöllä
   await veera.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });

@@ -50,6 +50,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
           pelaajia={Object.keys(players).length}
           leirit={leirejaTarvitaan(aula) ? pelaavat(joukkueet, Object.values(players)) : undefined}
           karkeen={!!aula.nukkumassa && !Object.values(players).some((p) => p.lapsi)}
+          lapsia={Object.values(players).some((p) => p.lapsi)}
         />
       ) : (
         <p className="text-center text-white/75">{t.vetaja.odotetaan}</p>

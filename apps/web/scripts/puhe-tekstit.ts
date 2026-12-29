@@ -5,7 +5,7 @@
  *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
  */
 import { writeFileSync } from 'node:fs';
-import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
+import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANTA, KELLARIN_OHJEET, VERIAIHEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
@@ -51,6 +51,10 @@ for (const x of KOKEIDEN_OHJEET) {
   if (x.kids) lisaa('vakio', `Lapset: ${x.kids}`);
   if (x.adults) lisaa('vakio', `Aikuiset: ${x.adults}`);
 }
+// Verivisa: Isännän repliikit, kokeiden ohjeet, kysymykset ja loppupaon aiheet
+for (const x of [...Object.values(ISANTA).flat(), ...KELLARIN_OHJEET]) lisaa('veri', x);
+for (const x of L.veri) lisaa('veri', x.prompt);
+for (const x of VERIAIHEET) lisaa('veri', x.split('|')[0]);
 for (const x of KOLME_OSAT) lisaa('vakio', x.saanto);
 for (const x of Object.values(KYSY).flat()) lisaa('vakio', x);
 for (const x of POMMI_VARIT) {

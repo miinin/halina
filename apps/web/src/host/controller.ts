@@ -16,6 +16,7 @@ import {
   stepKey,
   LEIRIPELIT,
   type LeiriModeId,
+  onK18,
   validateInput,
   type GameState,
   type ModeId,
@@ -791,17 +792,24 @@ export class HostController implements HostLike {
 
   async rematch() {
     if (!this.game || !this.pack) return;
+    // lapsi on tullut mukaan: K-18-peli ei ala uudestaan, vaan aula kertoo syyn
+    if (this.lapsia() && this.game.plan.some((x) => onK18(x.mode))) return this.pelaa(this.game.plan);
     const players = pelaajiksi(this.roster);
     const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, this.teemat, lueNahdyt());
     this.game = fresh;
     await this.next();
   }
 
+  private lapsia(): boolean {
+    return Object.values(this.roster).some((p) => p.lapsi);
+  }
+
   private uudetEhdotukset(g: GameState): PlanItem[] {
     const { kategoria, tapa } = this.luokka;
     const { pelatut } = this.ilta;
-    const karkeen = Object.keys(this.nukkumassa).length > 0 && !Object.values(this.roster).some((p) => p.lapsi);
-    return ehdota(pelatut, Object.keys(this.roster).length, g.seed, ehdotusLuokka(kategoria, pelatut.at(-1), tapa), tapa, karkeen);
+    const lapsia = this.lapsia();
+    const karkeen = Object.keys(this.nukkumassa).length > 0 && !lapsia;
+    return ehdota(pelatut, Object.keys(this.roster).length, g.seed, ehdotusLuokka(kategoria, pelatut.at(-1), tapa), tapa, karkeen, lapsia);
   }
 
   /** Lopputuloksista suoraan seuraavaan peliin: aula jakaa tarvittaessa tiimit ja aloittaa. */

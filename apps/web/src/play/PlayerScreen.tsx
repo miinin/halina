@@ -139,6 +139,9 @@ export function PlayerScreen({
   const esittely = aula?.esittely && onLeiripeli(aula.esittely as ModeId) ? (aula.esittely as LeiriModeId) : null;
   const pisteet = yksin ? (henkilot?.find((x) => x.uid === uid)?.score ?? (view.pisteet as Record<string, number> | undefined)?.[uid] ?? 0) : me.score;
 
+  // Verivisassa pisteet jaetaan vasta lopussa: siihen asti näkyy raha
+  const raha = (view.vaki as { uid: string; raha: number }[] | undefined)?.find((x) => x.uid === uid)?.raha;
+
   // pelissä näkymä on täsmälleen ruudun korkuinen, eikä mitään tarvitse vierittää; vain vetäjän pelilista saa jatkua ruudun alle
   const kiintea = !(aulassa && vetaja);
   const ruutu = useRef<HTMLElement>(null);
@@ -169,7 +172,7 @@ export function PlayerScreen({
   }, [step]);
 
   return (
-    <div className={`relative isolate mx-auto flex max-w-md flex-col overflow-x-clip ${kiintea ? 'h-(--korkeus)' : 'min-h-(--korkeus)'} ${iso ? 'matala-ruutu' : ''}`} style={{ ['--korkeus' as string]: `calc(var(--ruutu, 100dvh) / ${iso ? 1.15 : 1})`, ...(iso ? { zoom: 1.15 } : {}) } as CSSProperties}>
+    <div className={`relative isolate mx-auto flex max-w-md flex-col overflow-x-clip ${raha === undefined && peli !== 'verivisa' ? '' : 'noir'} ${kiintea ? 'h-(--korkeus)' : 'min-h-(--korkeus)'} ${iso ? 'matala-ruutu' : ''}`} style={{ ['--korkeus' as string]: `calc(var(--ruutu, 100dvh) / ${iso ? 1.15 : 1})`, ...(iso ? { zoom: 1.15 } : {}) } as CSSProperties}>
       {teams && <PuhelinTausta id={state.mode && state.stage !== 'scoreboard' && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : 'leiri'} />}
       <header className={`sticky top-0 z-10 flex items-center gap-3 px-4 py-3 matala:py-1.5 ${teams ? 'bg-black/35 backdrop-blur-md' : 'bg-ink/80 backdrop-blur'}`}>
         <h1 className="sr-only">{peli ? t.modes[peli].name : t.appName}</h1>
@@ -181,8 +184,8 @@ export function PlayerScreen({
         </button>
         {!yhdessa && !aulassa && (
           <div className="text-right">
-            <div className="text-xs text-white/75">{oma && !yksin ? t.play.teamScore : t.play.yourScore}</div>
-            <div className="text-2xl font-black tabular-nums">{pisteet.toLocaleString('fi-FI')}</div>
+            <div className="text-xs text-white/75">{raha !== undefined ? t.play.rahaa : oma && !yksin ? t.play.teamScore : t.play.yourScore}</div>
+            <div className="text-2xl font-black tabular-nums">{(raha ?? pisteet).toLocaleString('fi-FI')}{raha !== undefined && ' €'}</div>
           </div>
         )}
         <button type="button" onClick={() => setOhje(true)} aria-label={t.play.help} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/12 text-white/90">

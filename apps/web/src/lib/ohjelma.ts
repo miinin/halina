@@ -1,4 +1,4 @@
-import { aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onValikossa, onYhteispeli, pelaajiaVahintaan, rajaaKierrokset, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
+import { aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onK18, onValikossa, onYhteispeli, pelaajiaVahintaan, rajaaKierrokset, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
 import type { Valikko } from './shared.ts';
 
 /** Verkon yli tullut ohjelma: vain tunnetut pelit ja järkevät määrät. Null, jos ohjelmaa ei voi lukea. */
@@ -44,14 +44,14 @@ export const EHDOTUKSIA = 3;
  * Kolme peliä seuraavaksi: samasta luokasta kuin äsken pelattu, ensin ne, joita ei ole tänään pelattu ja sitten ne,
  * joista on eniten aikaa. pelatut on aikajärjestyksessä, viimeisin lopussa. Äsken pelattua ei ehdoteta.
  */
-export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0, kategoria: Kategoria = 'tiimi', tapa: Tapa = 'tiimi', /** lapset ovat nukkumassa: aikuisten pelit ensin */ karkeen = false): PlanItem[] {
+export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0, kategoria: Kategoria = 'tiimi', tapa: Tapa = 'tiimi', /** lapset ovat nukkumassa: aikuisten pelit ensin */ karkeen = false, /** K-18-peliä ei ehdoteta */ lapsia = false): PlanItem[] {
   const viimeksi = pelatut[pelatut.length - 1];
   const jarjesta = (k: Kategoria): ModeId[] => {
     const pelit = KATEGORIAN_PELIT[k];
     const alku = Math.abs(siemen) % pelit.length;
     // siemen vaihtaa aloituskohtaa, jotta samat kolme eivät ole aina ensimmäisinä
     return [...pelit.slice(alku), ...pelit.slice(0, alku)]
-      .filter((m) => onValikossa(m) && m !== viimeksi && pelaajiaVahintaan(m, kategorianTapa(k, tapa)) <= pelaajia)
+      .filter((m) => onValikossa(m) && m !== viimeksi && !(lapsia && onK18(m)) && pelaajiaVahintaan(m, kategorianTapa(k, tapa)) <= pelaajia)
       .sort((a, b) => pelatut.lastIndexOf(a) - pelatut.lastIndexOf(b));
   };
   // yhteistyöpelejä on vähän: jos ne loppuvat kesken, täydennetään yksinpeleillä

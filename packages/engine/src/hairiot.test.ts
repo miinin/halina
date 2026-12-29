@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  advance, answerKey, botAnswer, createGame, createRng, expectedResponders, inAudience, LEIRIPELIT, nukkuvat, pelaajiaVahintaan, removePlayer, syncPlayers, vaatiiTiimit, validateInput,
+  advance, answerKey, botAnswer, createGame, createRng, expectedResponders, inAudience, LEIRIPELIT, nukkuvat, onK18, pelaajiaVahintaan, removePlayer, syncPlayers, vaatiiTiimit, validateInput,
   type GameState, type ModeId, type Player, type TimedInput,
 } from './index.ts';
 import { LEIRI, pack } from './testiapu.ts';
@@ -13,7 +13,7 @@ const ROSKAA: unknown[] = [null, true, '', 'x', -1, 999, '0', '1', [], {}, { s: 
 
 function kaaos(mode: ModeId, n: number, seed: number, yksin: boolean) {
   const r = createRng({ rngState: seed * 7919 + n });
-  const uusi = (i: number): Player => ({ uid: `u${i}`, name: r.int(4) ? `Nimi ${i}` : `A${i}+B${i}`, avatar: 'fox', score: 0, alive: true, connected: true, team: yksin ? undefined : LEIRI[i % 3], ...(r.int(3) ? {} : { lapsi: !!r.int(2) }) });
+  const uusi = (i: number): Player => ({ uid: `u${i}`, name: r.int(4) ? `Nimi ${i}` : `A${i}+B${i}`, avatar: 'fox', score: 0, alive: true, connected: true, team: yksin ? undefined : LEIRI[i % 3], ...(onK18(mode) ? { lapsi: false } : r.int(3) ? {} : { lapsi: !!r.int(2) }) });
   let i = n;
   const players = Object.fromEntries(Array.from({ length: n }, (_, k) => uusi(k)).map((p) => [p.uid, p]));
   let g: GameState = createGame({ seed, plan: [{ mode, count: 1 + r.int(4) }, { mode, count: 1 }], pack, players, yksin, aikuiset: !!r.int(2), omaPaketti: !!r.int(2) });

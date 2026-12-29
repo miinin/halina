@@ -69,8 +69,24 @@ describe('sisältö', () => {
   it('sisällön sävy: ei kuolemaa, vakavia sairauksia eikä vessahuumoria', () => {
     // Vompatin kuutiot ovat ainoa sallittu poikkeus
     const kielletty = /(?<![a-zäö])(kuoli(?![a-zäö])|kuollu|kuolema|kuollessa|hautaj|syöpä|itsemurh|murha|piere|pieru|kakka|kakal|pissa|paska|räkä|uloste|oksen)/i;
-    const rivit = Object.values(leiriPerus).flatMap((v) => (Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : []));
+    // Verivisa on K-18 ja kertoo murhista: sillä on omat rajansa alempana
+    const rivit = Object.entries(leiriPerus).filter(([k]) => k !== 'veri').map(([, v]) => v).flatMap((v) => (Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : []));
     expect(rivit.filter((x) => kielletty.test(x) && !/Vompatti|Kuollutmeri/.test(x))).toEqual([]);
+  });
+
+  it('Verivisa: kysymyksiä riittää, vaihtoehdot mahtuvat ja rajat pitävät', () => {
+    const { veri } = leiriPerus;
+    expect(veri.length).toBeGreaterThanOrEqual(140);
+    for (const v of [1, 2, 3]) expect(veri.filter((x) => x.vaikeus === v).length).toBeGreaterThanOrEqual(25);
+    for (const x of veri) {
+      expect(new Set(x.options).size, x.prompt).toBe(4);
+      expect(x.prompt.length, x.prompt).toBeLessThanOrEqual(90);
+      expect(x.prompt, x.prompt).toMatch(/\?$/);
+      for (const o of x.options) expect(o.length, o).toBeLessThanOrEqual(30);
+    }
+    expect(new Set(veri.map((x) => x.prompt)).size).toBe(veri.length);
+    const kielletty = /(hautaj|syöpä|syövä|itsemurh|hirtt|hirsipuu|rutto|tauti|sairau|alkoholist|avioero|seksi|joulupuk|, ja )/i;
+    expect(veri.filter((x) => kielletty.test(JSON.stringify(x)))).toEqual([]);
   });
 
   it('tunnukset ovat yksilöllisiä jokaisessa sisällössä', () => {

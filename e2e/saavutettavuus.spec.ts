@@ -73,7 +73,7 @@ test('sivut, aula ja ikkunat', async ({ browser }) => {
   expect(errors).toEqual([]);
 });
 
-for (const peli of ['mittari', 'peitesanat', 'vakooja', 'kartta']) {
+for (const peli of ['mittari', 'peitesanat', 'vakooja', 'kartta', 'verivisa']) {
   test(`peli: ${peli}`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 1500, height: 950 });

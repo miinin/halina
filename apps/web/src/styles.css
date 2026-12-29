@@ -139,6 +139,35 @@ h2 {
 .varjo {
   text-shadow: 0 2px 14px rgb(4 14 24 / 0.55), 0 1px 2px rgb(4 14 24 / 0.5);
 }
+.kirjoituskone { font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400; }
+.verikirjain { font-family: 'Rubik Wet Paint', 'Anton', sans-serif; font-weight: 400; }
+
+/**
+ * Verivisa (K-18): sama peli, toinen maailma. Kaikki värit ja kulmat tulevat muuttujista, joten alue vaihtaa ulkoasunsa
+ * yhdellä luokalla: likainen luu, kuivunut veri ja terävät kulmat.
+ */
+.noir {
+  --color-ink: #0c0908;
+  --color-ink2: #1d1512;
+  --color-line: #3a2a24;
+  --color-paper: #efe6d4;
+  --color-paperi: #e8dcc3;
+  --color-muste: #17110e;
+  --color-accent: #ff5a3d;
+  --color-accent2: #ff8a6a;
+  --color-good: #a9c977;
+  --color-bad: #d8281c;
+  --font-display: 'Anton', 'Figtree', sans-serif;
+  --radius-lg: 0.2rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.3rem;
+  --radius-3xl: 0.375rem;
+  color: var(--color-paper);
+  font-synthesis: none;
+}
+.noir .font-display { font-weight: 400; letter-spacing: 0.012em; }
+.noir .kortti { background: linear-gradient(180deg, #ece1c9, #d9caa9); border-radius: 0.3rem; box-shadow: 0 12px 28px rgb(0 0 0 / 0.55); }
+.noir .lasi { background: rgb(12 8 7 / 0.8); border-radius: 0.3rem; }
 .nappi {
   box-shadow: 0 5px 0 rgb(4 14 24 / 0.35);
   transition: transform 0.08s, box-shadow 0.08s;

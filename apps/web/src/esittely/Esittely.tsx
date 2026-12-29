@@ -84,7 +84,7 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
   const nappi = 'flex h-14 items-center justify-center gap-2 rounded-2xl px-5 text-xl font-extrabold disabled:opacity-35';
   return createPortal(
     <MotionConfig reducedMotion="user">
-      <div ref={ruutu} role="dialog" aria-modal="true" aria-label={`${t.modes[mode].name}, esittely`} tabIndex={-1} data-testid="esittelyruutu" className="fixed inset-0 z-[60] isolate overflow-hidden bg-ink text-white outline-none">
+      <div ref={ruutu} role="dialog" aria-modal="true" aria-label={`${t.modes[mode].name}, esittely`} tabIndex={-1} data-testid="esittelyruutu" className={`${mode === 'verivisa' ? 'noir ' : ''}fixed inset-0 z-[60] isolate overflow-hidden bg-ink text-white outline-none`}>
         <div className="absolute inset-0 -z-10"><Maisema id={mode} aurinko={false} himmea={0.62} /></div>
         <div className="absolute top-1/2 left-1/2 flex h-[720px] w-[1280px] flex-col" style={{ transform: `translate(-50%, -50%) scale(${k})` }}>
           <header className="flex h-[76px] shrink-0 items-center gap-4 px-7 pt-3">

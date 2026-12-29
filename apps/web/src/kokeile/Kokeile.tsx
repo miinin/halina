@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIKUVAT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIKUVAT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import '../leiri/televisionkuvat.ts';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
@@ -68,11 +68,13 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   useEffect(() => void sisalto().catch(() => {}), []);
 
   const aloita = (id: string, plan: PlanItem[], tapa: Tapa) => {
+    // vain aikuisille tarkoitetussa pelissä kaikki esimerkkipelaajat ovat aikuisia
+    const isot = aikuiset || plan.some((x) => onK18(x.mode));
     const ctrl = new DemoController({ bots: 0, code: 'YKSIN', muistaa: false });
-    ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, lapsi: !aikuiset && LEIRIT.find((l) => l.id === x.team)?.level === 'kids', avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
+    ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, lapsi: !isot && LEIRIT.find((l) => l.id === x.team)?.level === 'kids', avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
     ctrl.joukkueet = JOUKKUEET;
     const yksin = ohjelmanTapa(plan, tapa) === 'yksin';
-    void sisalto().then((pack) => ctrl.start(plan, pack, 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, aikuiset, paikatPois })).then(() => setPeli({ ctrl, id }));
+    void sisalto().then((pack) => ctrl.start(plan, pack, 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, aikuiset: isot, paikatPois })).then(() => setPeli({ ctrl, id }));
     window.scrollTo(0, 0);
   };
   const yksi = (m: ModeId, tapa: Tapa, n = kokeiluun(m)) => aloita(m, [{ mode: m, count: n }], tapa);

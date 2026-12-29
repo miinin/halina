@@ -140,6 +140,10 @@ export const sfx = {
   rajahdys: () => play([[0, 0, 1.6, 'sine', 0.7], [110, 0, 0.9, 'sawtooth', 0.16, 30]]),
   ulvonta: () => play([[290, 0, 0.7, 'sine', 0.13, 560], [560, 0.65, 1.1, 'sine', 0.13, 330], [292, 0.03, 0.7, 'triangle', 0.04, 566]]),
   kummitus: () => play([[420, 0, 0.6, 'sine', 0.1, 620], [620, 0.55, 0.9, 'sine', 0.1, 300]]),
+  /** Verivisa: matala, hieman epävireinen humina */
+  kauhu: () => play([[58, 0, 1.9, 'sawtooth', 0.09, 49], [61.5, 0, 1.9, 'sawtooth', 0.07, 51], [0, 0.1, 1.3, 'sine', 0.12]]),
+  /** kirves osuu pöytään samalla hetkellä kuin ruudulla */
+  isku: () => play([[1500, 0.6, 0.05, 'square', 0.04, 500], [0, 0.63, 0.3, 'sine', 0.7], [95, 0.63, 0.4, 'square', 0.16, 38], [58, 0.9, 1.3, 'sawtooth', 0.07, 47]]),
   aamu: () => play([[2093, 0, 0.07, 'sine', 0.06, 2600], [2093, 0.13, 0.07, 'sine', 0.06, 2600], [1760, 0.42, 0.12, 'sine', 0.06, 2349], [2349, 0.6, 0.1, 'sine', 0.06, 1900]]),
   raakunta: () => play([0, 0.13, 0.26, 0.39].map((s): Note => [620, s, 0.09, 'sawtooth', 0.06, 380])),
   fanfare: () =>

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, ohjelmanTapa, onValikossa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset,
+  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, onK18, ohjelmanTapa, onValikossa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset,
   tapaValittavissa, vaatiiTiimit, type Kategoria, type LeiriModeId, type ModeId, type PlanItem, type Tapa, type Team,
 } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nuoli } from '../leiri/osat.tsx';
 import { kansikuva, KokoelmaKuva, kuvapohja, PeliKuva, PeliLogo, runko, savy } from '../leiri/pelikuvat.tsx';
-import { Juliste, JULISTERUUDUKKO, Koodinauha, useSarakkeet } from './Juliste.tsx';
+import { Ikaraja, Juliste, JULISTERUUDUKKO, Koodinauha, useSarakkeet } from './Juliste.tsx';
 import { PaikkaNappi, type PaikkaValinta } from './Paikat.tsx';
 import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat.ts';
 import { type Valinta } from '../lib/ohjelma.ts';
@@ -63,8 +63,9 @@ const TapaValinta = ({ tapa, aseta }: { tapa: Tapa; aseta: (x: Tapa) => void }) 
 );
 
 /** Pelaajamäärä ja kesto; himmeässä kortissa se, montako pelaajaa puuttuu. */
-const Tiedot = ({ tarvitaan, kesto, pelaajia, himmea, lukematta = false }: { tarvitaan: number; kesto: number; pelaajia?: number; himmea: boolean; lukematta?: boolean }) =>
-  himmea ? (
+const Tiedot = ({ tarvitaan, kesto, pelaajia, himmea, lukematta = false, lapselta = false }: { tarvitaan: number; kesto: number; pelaajia?: number; himmea: boolean; lukematta?: boolean; /** K-18-peli ja mukana on lapsi */ lapselta?: boolean }) =>
+  lapselta ? <span className="mt-2 inline-block rounded-lg bg-black/45 px-2.5 py-1 text-sm leading-tight font-bold text-balance text-accent">{t.host.k18Lapsi}</span>
+  : himmea ? (
     <span className="mt-2 inline-block rounded-lg bg-black/45 px-2.5 py-1 text-sm leading-tight font-bold text-balance text-accent">{t.host.puuttuuPelaajia(tarvitaan, pelaajia!)}</span>
   ) : <Pikatiedot tarvitaan={tarvitaan} kesto={kesto} lukematta={lukematta} />;
 
@@ -117,6 +118,7 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = fal
           {kuva && <img src={kuva} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover brightness-[0.72]" />}
           <span className="absolute inset-0 p-[4%] drop-shadow-[0_10px_18px_rgb(0_0_0/0.5)]">{merkki}</span>
           {perhe && <Koodinauha />}
+          {onK18(id as ModeId) && <Ikaraja />}
         </div>
         <div className="px-4 [grid-area:nimi] @xl:pt-4 @xl:pl-0 @6xl:pt-5">
           <h3 className="font-display text-2xl leading-tight font-extrabold wrap-break-word @xl:pr-26 @3xl:text-3xl @7xl:text-4xl">{nimi}</h3>
@@ -137,7 +139,7 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = fal
  * Pelin valinta: luokat välilehtinä ja kokoelmat omallaan. Sama valikko on televisiossa, vetäjän puhelimessa ja Kokeile-sivulla.
  * Omat kokoelmat talletetaan tämän selaimen muistiin.
  */
-export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyTeksti = t.host.katsoEsittely, vainKokoelmat = false, paikat, aloitus, karkeen = false }: {
+export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyTeksti = t.host.katsoEsittely, vainKokoelmat = false, paikat, aloitus, karkeen = false, lapsia = false }: {
   valinta: Valinta;
   aseta: (v: Valinta) => void;
   /** puuttuu, kun pelaajamäärällä ei ole väliä (kokeilu) */
@@ -149,6 +151,8 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   vainKokoelmat?: boolean;
   /** lapset ovat nukkumassa: pelit, joissa on aikuisten tehtäviä, ensimmäisiksi */
   karkeen?: boolean;
+  /** mukana on lapsi: K-18-peliä ei voi pelata */
+  lapsia?: boolean;
   /** Vakoojan paikkojen valinta */
   paikat?: PaikkaValinta;
   /** television aloitusnappi: pelin sivulla säätimien alla, muuten ruudukon alalaidassa */
@@ -209,7 +213,8 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   const yksi = plan.length === 1 ? plan[0] : null;
   const loydetyt = suodata(sivulla, rajaus, valinta.tapa);
   const pelit = karkeen ? aikuistenKarki(loydetyt) : loydetyt;
-  const himmeat = pelit.filter((m) => puuttuu(tarve(m, sivulla), pelaajia));
+  const lapselta = (m: LeiriModeId) => lapsia && onK18(m);
+  const himmeat = pelit.filter((m) => lapselta(m) || puuttuu(tarve(m, sivulla), pelaajia));
   const valittu = yksi && valinta.kategoria === sivulla ? yksi : null;
 
   // pelit, joita ei nyt voi pelata, ovat lopussa; saman perheen pelit pysyvät vierekkäin
@@ -228,7 +233,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
       <Juliste
         key={m} id={m} m={m} merkki={<PeliLogo m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} valittu={on} himmea={himmea}
         onValitse={() => valitse(on && valinta.kategoria === sivulla, () => aseta({ plan: [item], tapa: pelitapa, kategoria: sivulla }))}
-        tiedot={<Tiedot tarvitaan={on ? pelaajiaVahintaan(m, ohjelmanTapa(plan, valinta.tapa)) : tarve(m, sivulla)} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={himmea} lukematta={LUKEMATTA.includes(m)} />}
+        tiedot={<Tiedot tarvitaan={on ? pelaajiaVahintaan(m, ohjelmanTapa(plan, valinta.tapa)) : tarve(m, sivulla)} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={himmea} lukematta={LUKEMATTA.includes(m)} lapselta={lapselta(m)} />}
       />
     );
   };
@@ -238,7 +243,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
     return (
       <Avattu
         key={`auki-${m}`} id={m} kuva={kansikuva(m)} merkki={<PeliKuva m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} vaiheet={<Vaiheet m={m} />} perhe={perheessa(m)} sulje={sulje} este={este}
-        tiedot={<Tiedot tarvitaan={tarvitaan} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={!este && puuttuu(tarvitaan, pelaajia)} lukematta={LUKEMATTA.includes(m)} />}
+        tiedot={<Tiedot tarvitaan={tarvitaan} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={!este && puuttuu(tarvitaan, pelaajia)} lukematta={LUKEMATTA.includes(m)} lapselta={!este && lapselta(m)} />}
         toiminnot={(
           <>
             {esittely && <button type="button" data-testid="esittely" onClick={() => esittely(m)} className={toiminto}><Icon.play /> {esittelyTeksti}</button>}

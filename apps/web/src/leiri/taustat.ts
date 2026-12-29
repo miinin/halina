@@ -12,7 +12,7 @@ export const taustakuva = (nimi: string): string | undefined => tiedostot[`./tau
 const ladatut = new Set<string>();
 /** Hakee valittujen pelien taustat yksi kerrallaan valmiiksi, kun aulassa odotetaan: peli alkaa ilman välähdystä. */
 export async function esilataaTaustat(pelit: readonly string[]): Promise<void> {
-  for (const src of [...pelit, ...(pelit.includes('ihmissusi') ? ['ihmissusi-paiva'] : []), ...(pelit.length ? ['voitto'] : [])].map(taustakuva)) {
+  for (const src of [...pelit, ...(pelit.includes('ihmissusi') ? ['ihmissusi-paiva'] : []), ...(pelit.includes('verivisa') ? ['verivisa-motelli', 'verivisa-kellari'] : []), ...(pelit.length ? ['voitto'] : [])].map(taustakuva)) {
     if (!src || ladatut.has(src)) continue;
     ladatut.add(src);
     const kuva = new Image();
