@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { expectedResponders, LUKKO, nukkuvat, kokoelmaOf, onLeiripeli, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
+import { expectedResponders, LUKKO, nukkuvat, kokoelmaOf, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import type { PoydanKortti } from '../leiri/koodinimet.tsx';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
@@ -12,6 +12,7 @@ import { Kaytava } from '../leiri/kummitus.tsx';
 import { Muistot } from '../leiri/muistot.tsx';
 import { HenkiloTilanne, LeiriIntro, LeiriStage, LeiriTilanne, YhteisTilanne } from '../leiri/LeiriStage.tsx';
 import { Rasti } from '../leiri/palikat.tsx';
+import { Palkintojenjako } from '../leiri/palkinnot.tsx';
 import { MustaKortti, onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
 import { ohjeetOn, speak } from '../lib/speech.ts';
 import type { HostLike as HostController } from './controller.ts';
@@ -65,12 +66,12 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   const loppuu = view.kind === 'l-pommi-purku' && !!s && !s.paused && remaining < 30_000;
   // koko ruudun kuvat: kaikki tieto yhteen palkkiin ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
-  const maisema: MaisemaId = mode && onLeiripeli(mode) && g.stage !== 'podium' && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
+  const maisema: MaisemaId = mode && onLeiripeli(mode) && !onLoppu(g.stage) && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
   return (
     <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
       {leiri && (
         <div className="absolute inset-0 -z-10 overflow-hidden" data-loppuu={loppuu || undefined}>
-          <Maisema key={maisema} id={maisema} voitto={g.stage === 'podium'} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.42 : maisema === 'kummitus' ? 0.12 : 0.5} />
+          <Maisema key={maisema} id={maisema} voitto={onLoppu(g.stage)} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.42 : maisema === 'kummitus' ? 0.12 : 0.5} />
           {loppuu && <div className="halytys absolute inset-0" />}
         </div>
       )}
@@ -85,24 +86,24 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
         ) : (
         <header className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-white/80 @3xl:text-lg">
           <span className="flex items-center gap-2 font-display text-base font-extrabold text-white @3xl:text-xl"><Logo className="h-7 w-auto @3xl:h-9" />{t.appName}</span>
-          {mode && g.stage !== 'podium' && !intro && (
+          {mode && !onLoppu(g.stage) && !intro && (
             <span>
               <span className="text-white">{t.modes[mode].name}</span>
               {typeof view.index === 'number' && <span className="ml-3 text-white/85">{view.index + 1}/{view.total}</span>}
               {onTupla(mode, view.index, view.total) && <span data-testid="tupla" className="ml-3 inline-block rounded-full bg-accent px-3 text-muste">{t.lisapisteet.tupla}</span>}
             </span>
           )}
-          {g.plan.length > 1 && g.stage !== 'podium' && (
+          {g.plan.length > 1 && !onLoppu(g.stage) && (
             <span className="ml-auto flex items-center gap-1.5" role="img" aria-label={t.common.round(g.roundIndex, g.plan.length)}>
               {g.plan.map((_, i) => (
                 <span key={i} className={`h-2.5 rounded-full transition-all ${i === g.roundIndex ? 'w-7 bg-white' : i < g.roundIndex ? 'w-2.5 bg-white/75' : 'w-2.5 bg-white/25'}`} />
               ))}
             </span>
           )}
-          <span className={`${g.plan.length > 1 && g.stage !== 'podium' ? '' : 'ml-auto'} rounded-full bg-black/35 px-4 py-1 font-display text-sm font-bold tracking-widest text-white @3xl:text-base`}>{ctrl.code}</span>
+          <span className={`${g.plan.length > 1 && !onLoppu(g.stage) ? '' : 'ml-auto'} rounded-full bg-black/35 px-4 py-1 font-display text-sm font-bold tracking-widest text-white @3xl:text-base`}>{ctrl.code}</span>
         </header>
         )}
-        {!taysi && !isoKello && s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
+        {!taysi && !isoKello && view.kind !== 'palkinnot' && s && s.durationMs > 0 && <TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} big />}
         {s?.paused && (
           <div className="absolute inset-x-0 top-28 z-20 mx-auto flex w-fit items-center gap-3 rounded-2xl bg-accent px-8 py-3 text-xl font-black text-muste shadow-xl @3xl:text-3xl">
             <Icon.pause /> {t.common.paused}
@@ -193,12 +194,13 @@ function View(ctx: StageCtx) {
     return <LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} syotteet={ctx.ctrl.inputs} />;
   if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} plan={ctx.ctrl.game!.plan} />;
   const kokoelma = kokoelmaOf(ctx.ctrl.game!.plan);
+  if (view.kind === 'palkinnot') return <Palkintojenjako view={view as never} kulunut={ctx.elapsed} kesto={s?.durationMs ?? 0} otsikko={kokoelma ? t.kokoelmat[kokoelma.id].nimi : undefined} />;
   // kokoelman tarina saa lopun lopputulosten yläpuolelle
   const loppusanat = view.kind === 'podium' && kokoelma ? <p className="varjo -mb-2 text-center text-2xl font-extrabold text-accent @3xl:text-3xl">{t.kokoelmat[kokoelma.id].nimi}: {t.kokoelmat[kokoelma.id].loppu}</p> : null;
-  const tulos = { loppu: view.kind === 'podium', peli: t.modes[ctx.ctrl.game!.plan[view.round]?.mode]?.name, next: view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name };
+  const tulos = { loppu: view.kind === 'podium', heti: !!view.juhlittu, peli: t.modes[ctx.ctrl.game!.plan[view.round]?.mode]?.name, next: view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name };
   const muistot = view.muistot ? <Muistot muistot={view.muistot} players={ctx.players} /> : undefined;
   if (view.henkilot) return <>{loppusanat}<HenkiloTilanne rows={view.henkilot} yhteiset={view.yhteiset} {...tulos} muistot={muistot} /></>;
   if (view.yhteiset) return <>{loppusanat}<YhteisTilanne rows={view.yhteiset} {...tulos} muistot={muistot} /></>;
-  if (view.teams) return <>{loppusanat}<LeiriTilanne rows={view.teams} muistot={muistot} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} /></>;
+  if (view.teams) return <>{loppusanat}<LeiriTilanne rows={view.teams} muistot={muistot} heti={!!view.juhlittu} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} /></>;
   return null;
 }

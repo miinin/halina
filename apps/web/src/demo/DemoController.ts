@@ -23,6 +23,7 @@ import {
   type TimedInput,
   type Uid,
 } from '@halina/engine';
+import { ilmanJuhlaa } from '../lib/juhla.ts';
 import type { FreeText, HostLike, RawInput, StartOptions } from '../host/controller.ts';
 import { AVATAR_IDS, julkinenVaihe, lobbyState, pelaajiksi, siistiTiedot, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { jatketaanko, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
@@ -270,7 +271,7 @@ export class DemoController implements HostLike {
     const mode = currentMode(this.game);
     for (const [uid, inp] of Object.entries(this.inputs)) if (!this.hiddenTexts.has(uid) || mode?.moderate) timed[uid] = { value: inp.value, ms: Math.max(0, inp.at - started) };
     try {
-      this.write(advance(this.game, timed), itsestaan);
+      this.write(ilmanJuhlaa(advance(this.game, timed)), itsestaan);
     } catch (e) {
       console.error(e);
       this.error = String(e);

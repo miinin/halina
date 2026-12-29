@@ -241,7 +241,7 @@ function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database;
   // puhelin on voinut olla auki edellisestä julkaisusta asti: vaihdetaan uuteen pelien välissä, ei kesken vastauksen
   const stage = state?.stage;
   useEffect(() => {
-    if (stage === 'intro' || stage === 'scoreboard' || stage === 'podium') void tarkistaVersio();
+    if (stage === 'intro' || stage === 'scoreboard' || stage === 'palkinnot' || stage === 'podium') void tarkistaVersio();
   }, [stage, state?.round]);
 
   const me = players[uid];

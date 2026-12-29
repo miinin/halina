@@ -133,6 +133,16 @@ export const fi = {
 
   /** Pelin alkuruutu: kolme vaihetta kuvina. Luetaan ääneen. */
   /** lapset nukkumaan */
+  palkinnot: {
+    otsikko: 'Palkintojenjako',
+    katso: 'Katso televisiota!',
+    ohita: 'Ohita palkintojenjako',
+    voittajaOn: 'Voittaja on…',
+    voittajatOvat: 'Voittajat ovat…',
+    voitit: 'Voitit!',
+    tiimiVoitti: 'Tiimisi voitti!',
+    sija: (n: number) => `${n}. sija`,
+  },
   yo: {
     toivotus: (nimet: string) => `Hyvää yötä, ${nimet}!`,
     lapselle: 'Järvi on tyyni ja metsäkin jo nukkuu. Kauniita unia!',

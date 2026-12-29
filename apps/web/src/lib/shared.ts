@@ -1,4 +1,4 @@
-import type { Audience, GameState, InputKind, Kategoria, Muisto, PhaseView, Player, Tapa, Team } from '@halina/engine';
+import type { Audience, GameState, InputKind, Kategoria, Muisto, PhaseView, Player, Stage, Tapa, Team } from '@halina/engine';
 
 /** Firebase-vapaat tyypit ja apurit (käytössä myös demossa). */
 /** Pelaajan tunnusväri (vanhat id:t säilyvät, jotta tallennetut valinnat toimivat). */
@@ -139,7 +139,7 @@ export interface Komento {
 /** rooms/$code/state – julkinen vaihe. view ja audience JSON-merkkijonona (RTDB hukkaa tyhjät taulukot). */
 export interface StateRow {
   stepKey: string;
-  stage: 'lobby' | 'intro' | 'round' | 'scoreboard' | 'podium';
+  stage: Stage;
   round: number;
   mode: string | null;
   phase: string;

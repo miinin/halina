@@ -61,17 +61,6 @@ export function Paita({ color, size = 28 }: { color: string; size?: number }) {
   );
 }
 
-/** Hulmuava leirilippu tilannetauluun. */
-export function Lippu({ color, voitto = false }: { color: string; voitto?: boolean }) {
-  return (
-    <svg width="132" height="84" viewBox="0 0 132 84" aria-hidden className="lippu block">
-      <path d="M2 6C28-4 46 18 72 8s40-4 58 2l-16 30 16 30c-18-6-32-10-58 0S28 60 2 72Z" fill={color} />
-      <path d="M44 8c10 4 18 4 28 0v64c-10 4-18 2-28-2Z" fill="#000" opacity=".14" />
-      {voitto && <path d="M54 22l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L54 50.7 42.8 56.6 45 44.1l-9.2-8.9 12.6-1.8Z" fill="#12222e" />}
-    </svg>
-  );
-}
-
 /** Laitteen nimi leirin värillä. */
 /** odottaa = tämä laite ei ole vielä vastannut: tumma pohja ja tiimin värinen reuna, jotta nimi erottuu yhtä hyvin kuin vastanneen */
 export function Laite({ p, leirit, children, big = false, odottaa = false }: { p: Pick<Player, 'name' | 'team'> | undefined; leirit: Leirit; children?: ReactNode; big?: boolean; odottaa?: boolean }) {

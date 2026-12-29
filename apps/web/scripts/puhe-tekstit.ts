@@ -10,6 +10,7 @@ import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
 import { KOLME_OSAT, KYSY } from '../src/leiri/uudet.ts';
+import { JUHLALAUSEET } from '../src/lib/juhla.ts';
 import { KATSO_RUUTUA } from '../src/lib/speech.ts';
 import { puheavain } from '../src/lib/puhepalat.ts';
 import { puheeksi } from '../src/lib/puheteksti.ts';
@@ -66,6 +67,7 @@ for (const x of L.piirra) lisaa('sanat', `${x.title}.`);
 for (const x of [...L.palat, ...Object.values(L.teemaApu ?? {}).flatMap((y) => y?.palat ?? [])]) lisaa('sanat', `${x}.`);
 for (const x of LASTEN_AIHEET) lisaa('vakio', `Lapset: ${lapsenAihe(x)}`);
 for (const x of AIKUISTEN_KYSYMYKSET) lisaa('vakio', `Aikuiset: ${x}`);
+for (const x of JUHLALAUSEET) lisaa('vakio', x);
 for (const x of Object.values(KERTOJA).flat()) lisaa('kertoja', x, true);
 export const PUHETEKSTIT: ReadonlyMap<string, { teksti: string }> = rivit;
 

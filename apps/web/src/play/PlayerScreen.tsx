@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { kokoelmaOf, onLeiripeli, onLeiriton, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
+import { kokoelmaOf, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { Ikoni, Ilotulitus, Paita } from '../leiri/osat.tsx';
@@ -11,6 +11,7 @@ import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
 import { useMahtuu } from '../lib/mahtuu.ts';
+import { OmaPalkinto } from '../leiri/palkinnot.tsx';
 import { OmaMuisto } from '../leiri/muistot.tsx';
 import { Avatar, Delta, Paaalue, Pop, TimerBar } from '../components/ui.tsx';
 import { AsetusRivi } from '../host/Asetukset.tsx';
@@ -102,7 +103,7 @@ export function PlayerScreen({
   const remaining = state.paused ? state.remainingMs : Math.max(0, state.deadline - now);
   const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
-  const ctx: Ctx = { uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, omaLeiri: oma, aula, muokkaaLeiria, joukkueet, valitseLeiri };
+  const ctx: Ctx = { kulunut: Math.max(0, state.durationMs - remaining), kesto: state.durationMs, uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, omaLeiri: oma, aula, muokkaaLeiria, joukkueet, valitseLeiri };
   // vastattuaan näkee, keitä vielä odotetaan
   const odotettavat = vastanneet && state.input && !KESKEN.includes(String(view.kind)) && sent !== undefined && sent !== null
     ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience.filter((u) => players[u]?.connected !== false))
@@ -122,8 +123,8 @@ export function PlayerScreen({
   // leirittömässä pelissä leiriä ei näytetä: oma väri ja omat pisteet, tai yhteispelissä ei pisteitä lainkaan
   // (pelien omissa näkymissä sama kenttä tarkoittaa muuta, esim. Kuka meistä -pelin ehdokkaita)
   const henkilot = String(view.kind).startsWith('l-') ? undefined : (view.henkilot as HenkiloRow[] | undefined);
-  const yhdessa = !henkilot && (!!view.yhteiset || (!!peli && onYhteispeli(peli) && state.stage !== 'podium'));
-  const yksin = !!henkilot || yhdessa || !!itse || (!!peli && onLeiriton(peli) && state.stage !== 'podium');
+  const yhdessa = !henkilot && (!!view.yhteiset || (!!peli && onYhteispeli(peli) && !onLoppu(state.stage)));
+  const yksin = !!henkilot || yhdessa || !!itse || (!!peli && onLeiriton(peli) && !onLoppu(state.stage));
   // Koodinimissä leiri kertoo oman puolen
   const puoli = yksin && !itse && !henkilot && !!peli && tarvitseeLeirit(peli);
   const esittely = aula?.esittely && onLeiripeli(aula.esittely as ModeId) ? (aula.esittely as LeiriModeId) : null;
@@ -208,7 +209,7 @@ export function PlayerScreen({
       {hostAway && (
         <div role="status" className="bg-accent2 px-4 py-2 text-center font-bold text-ink">{t.common.hostAway}</div>
       )}
-      {state.durationMs > 0 && (
+      {state.durationMs > 0 && state.stage !== 'palkinnot' && (
         <div className="px-4 pt-3">
           <TimerBar remainingMs={remaining} durationMs={state.durationMs} paused={state.paused} />
         </div>
@@ -257,6 +258,9 @@ export function PlayerScreen({
 }
 
 interface Ctx {
+  /** vaiheen alusta kulunut aika ja koko kesto */
+  kulunut: number;
+  kesto: number;
   uid: string;
   me: PlayerRow;
   players: Record<string, PlayerRow>;
@@ -340,6 +344,8 @@ function PhaseBody(ctx: Ctx) {
         </Big>
       );
     }
+    case 'palkinnot':
+      return <Big><OmaPalkinto view={view as never} oma={view.teams ? (ctx.me.team ?? '') : ctx.uid} kulunut={ctx.kulunut} kesto={ctx.kesto} /></Big>;
     case 'scoreboard':
     case 'podium': {
       const oma = (view.henkilot as HenkiloRow[] | undefined)?.find((x) => x.uid === ctx.uid);

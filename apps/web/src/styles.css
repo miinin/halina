@@ -160,7 +160,7 @@ h2 {
 .hamahakki { animation: hamahakki 9s ease-in-out infinite alternate; }
 .sumu { animation: sumu 26s ease-in-out infinite alternate; }
 .haamu { animation: haamu 2.6s ease-in-out infinite; }
-.lippu { transform-origin: left center; animation: lippu 2.8s ease-in-out infinite alternate; }
+.palkittu > img, .palkittu > svg { width: 100%; height: 100%; object-fit: contain; }
 .staattinen * { animation: none !important; }
 .himmennys { transition: opacity 0.6s; }
 /* Pommin viimeiset sekunnit */
@@ -181,7 +181,6 @@ h2 {
 @keyframes hamahakki { to { transform: translateY(44px); } }
 @keyframes sumu { from { transform: translateX(-60px); } to { transform: translateX(80px); } }
 @keyframes haamu { 50% { transform: translateY(-9%) rotate(3deg); } }
-@keyframes lippu { to { transform: skewY(-4deg) scaleX(0.95); } }
 
 /* ---------- saunamittari ---------- */
 /* oikea kohta ja vetokahva: aaltoileva rengas, jonka huomaa huoneen toiselta puolelta */

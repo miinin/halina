@@ -112,7 +112,13 @@ export function korjaaOhjelma(plan: readonly PlanItem[]): PlanItem[] {
 export const INTRO_MS = 10_000;
 export const SCOREBOARD_MS = 12_000;
 
-export type Stage = 'lobby' | 'intro' | 'round' | 'scoreboard' | 'podium';
+export type Stage = 'lobby' | 'intro' | 'round' | 'scoreboard' | 'palkinnot' | 'podium';
+/** Peli on pelattu: palkintojenjako tai lopputulokset. */
+export const onLoppu = (s: Stage): boolean => s === 'palkinnot' || s === 'podium';
+/** Palkintojenjaon kesto yhden pelin jälkeen ja kokoelman lopussa. Sen saa aina ohittaa. */
+export const JUHLA_MS = { peli: 5200, kokoelma: 8600 };
+/** Näin monta voittajaa mahtuu korkeimmalle askelmalle. Jos voitto menee useammalle, siirrytään suoraan tuloksiin. */
+const VOITTAJIA_ENINTAAN = 3;
 
 export interface GameState {
   version: 1;
@@ -525,18 +531,28 @@ function palkinnot(g: GameState): { muistot?: Muisto[] } {
   return m.length ? { muistot: m } : {};
 }
 
+const lopunTulokset = (g: GameState) =>
+  g.yksin || vainLeirittomia(g.plan) ? leirittomatTulokset(g, g.plan.map((x) => x.mode), g.yhteiset ?? []) : { teams: teamRanking(g) };
+
+function podium(g: GameState, juhlittu: boolean): PhaseSpec {
+  g.stage = 'podium';
+  return { name: 'podium', durationMs: 0, input: null, audience: 'all', view: { kind: 'podium', ranking: ranking(g), ...palkinnot(g), ...lopunTulokset(g), ...(juhlittu ? { juhlittu } : {}) } };
+}
+
+/** Kolmannesta ensimmäiseen. Yhteispelissä, tasapelissä ja nollatuloksessa ei ole sijoituksia, joita jakaa. */
+function palkintojenjako(g: GameState): PhaseSpec {
+  g.roundIndex = g.plan.length;
+  const tulokset = lopunTulokset(g) as { teams?: TeamRow[]; henkilot?: HenkiloRow[] };
+  const rivit: { rank: number; score: number }[] = tulokset.teams ?? tulokset.henkilot ?? [];
+  const voittajia = rivit.filter((r) => r.rank === 1 && r.score > 0).length;
+  if (!voittajia || voittajia > VOITTAJIA_ENINTAAN || voittajia === rivit.length) return podium(g, false);
+  g.stage = 'palkinnot';
+  const sijat = [3, 2, 1].filter((s) => rivit.some((r) => r.rank === s));
+  return { name: 'palkinnot', durationMs: g.plan.length > 1 ? JUHLA_MS.kokoelma : JUHLA_MS.peli, input: null, audience: 'all', view: { kind: 'palkinnot', sijat, kokoelma: g.plan.length > 1, ...tulokset } };
+}
+
 function startRound(g: GameState, idx: number): PhaseSpec {
-  if (idx < 0) {
-    g.stage = 'podium';
-    g.roundIndex = g.plan.length;
-    return {
-      name: 'podium',
-      durationMs: 0,
-      input: null,
-      audience: 'all',
-      view: { kind: 'podium', ranking: ranking(g), ...palkinnot(g), ...(g.yksin || vainLeirittomia(g.plan) ? leirittomatTulokset(g, g.plan.map((x) => x.mode), g.yhteiset ?? []) : { teams: teamRanking(g) }) },
-    };
-  }
+  if (idx < 0) return palkintojenjako(g);
   g.roundIndex = idx;
   if (!g.yksin && !vainLeirittomia(g.plan)) g.omat = {};
   g.stage = 'intro';
@@ -654,6 +670,9 @@ export function advance(game: GameState, inputs: Record<Uid, TimedInput> = {}): 
   switch (g.stage) {
     case 'lobby':
       phase = startRound(g, nextPlayable(g, 0));
+      break;
+    case 'palkinnot':
+      phase = podium(g, true);
       break;
     case 'scoreboard':
       phase = startRound(g, nextPlayable(g, g.roundIndex + 1));

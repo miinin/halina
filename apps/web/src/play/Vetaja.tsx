@@ -273,6 +273,8 @@ export function VetajaPalkki({ ohjaus, state, leiri, now }: { ohjaus: VetajaOhja
             <Button variant="ghost" className="min-h-12 min-w-0 flex-1 !px-2" disabled={painettu === state.stepKey} onClick={() => { setPainettu(state.stepKey); laheta('uusinta'); }}><Icon.repeat /> {t.vetaja.uusinta}</Button>
             <Button variant="ghost" className="min-h-12 min-w-0 flex-1 !px-2" onClick={() => laheta('lopeta')}>{t.vetaja.aulaan}</Button>
           </>
+        ) : state.stage === 'palkinnot' ? (
+          <Button className="min-h-14 min-w-0 flex-1 matala:min-h-12" disabled={painettu === state.stepKey || (suojassa && !!state.itsestaan)} onClick={eteenpain}><Icon.skip /> {t.palkinnot.ohita}</Button>
         ) : (
           <>
             {jatka ? (

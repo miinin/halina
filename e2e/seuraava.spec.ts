@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity, PIENI, luokka } from './apu.ts';
+import { avaaHost, liity, PIENI, luokka, ruudunYli } from './apu.ts';
 
 /** Ohittaa vaiheet lopputuloksiin asti. */
 async function loppuun(host: Page) {
@@ -97,5 +97,43 @@ test('lopputuloksista suoraan seuraavaan peliin ja paluu yhdellä napautuksella'
   if (kuvat) await aino.screenshot({ path: `${kuvat}/jatka.png` });
   await aino.getByRole('button', { name: 'Jatka nimellä Aino' }).click();
   await expect.poll(async () => Object.values((await uusi.tila()).roster).map((r) => [r.name, r.lapsi])).toEqual([['Aino', true]]);
+  expect(errors).toEqual([]);
+});
+
+test('palkintojenjako: sija näkyy puhelimessa ja vetäjä voi ohittaa', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  const { host, code, tila } = await avaaHost(browser, errors);
+  const veera = await liity(browser, errors, code, 'Veera', { koko: PIENI });
+  const [aino] = await Promise.all([liity(browser, errors, code, 'Aino', { lapsi: true, koko: PIENI }), liity(browser, errors, code, 'Pekka'), liity(browser, errors, code, 'Ritva'), liity(browser, errors, code, 'Olli')]);
+  await veera.getByRole('button', { name: /^Harakka/ }).click();
+  await veera.getByRole('button', { name: /^Aloita/ }).click();
+  const juhlaan = async () => {
+    await expect.poll(async () => host.evaluate(async () => {
+      const h = (window as any).__halinaHost;
+      const g = h.game;
+      if (!g || g.stage === 'palkinnot' || g.stage === 'podium') return g?.stage;
+      // lapset kolmansiksi
+      if (g.stage === 'round') g.teams.forEach((x: any, i: number) => (g.teamScores[x.id] = x.level === 'kids' ? 100 : 500 + i * 200));
+      await h.next();
+      return h.game.stage as string;
+    }), { intervals: [80], timeout: 30_000 }).toBe('palkinnot');
+  };
+  await juhlaan();
+  await expect(host.getByTestId('palkinnot')).toBeVisible();
+  await expect(aino.getByRole('heading', { name: '3. sija' })).toBeVisible();
+  expect(await ruudunYli(aino)).toBe(0);
+  await veera.getByRole('button', { name: 'Ohita palkintojenjako' }).click();
+  await expect.poll(async () => (await tila()).stage).toBe('podium');
+  await expect(host.getByTestId('palkinnot')).toHaveCount(0);
+  await expect(veera.getByRole('region', { name: 'Mitä pelataan seuraavaksi?' })).toBeVisible();
+
+  // televisiosta välilyönnillä
+  await veera.getByRole('button', { name: 'Sama uudestaan' }).click();
+  await expect.poll(async () => (await tila()).stage).toBe('intro');
+  await juhlaan();
+  await host.waitForTimeout(700);
+  await host.keyboard.press('Space');
+  await expect.poll(async () => (await tila()).stage, { timeout: 2500 }).toBe('podium');
   expect(errors).toEqual([]);
 });

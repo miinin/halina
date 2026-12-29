@@ -12,7 +12,8 @@ import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Rasti, Tehtava, Vast
 import { Lahikuva, onLahikuva } from './lahikuvat.tsx';
 import { useAnimaatiot } from '../lib/animaatiot.ts';
 import { onTaysi, UudetNakyma } from './uudetStage.tsx';
-import { Ikoni, Kartta, karttaKoko, karttaPiste, Laite, leiritOf, Lippu, Nasta, Ilotulitus, Nousu } from './osat.tsx';
+import { Ikoni, Kartta, karttaKoko, karttaPiste, Laite, leiritOf, Nasta, Ilotulitus, Nousu, Paita } from './osat.tsx';
+import { voittajatOtsikko } from './palkinnot.tsx';
 import { Saunamittari } from './saunamittari.tsx';
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
@@ -620,7 +621,7 @@ const YhteisRivi = ({ x, iso = false }: { x: Yhteistulos; iso?: boolean }) => (
 );
 
 /** Yhteispeli: ei järjestystä, vaan kaikkien yhteinen tulos. */
-export function YhteisTilanne({ rows, peli, next, loppu = false, muistot }: { rows: Yhteistulos[]; peli?: string; next?: string; loppu?: boolean; muistot?: ReactNode }) {
+export function YhteisTilanne({ rows, peli, next, loppu = false, muistot }: { heti?: boolean; rows: Yhteistulos[]; peli?: string; next?: string; loppu?: boolean; muistot?: ReactNode }) {
   return (
     <div className="relative flex flex-1 flex-col items-center justify-center gap-8 pt-2">
       {loppu && rows.some((x) => x.n > 0) && <Ilotulitus varit={['#ffb931', '#58cbe0', '#fff1c4']} koko={1.6} />}
@@ -633,13 +634,13 @@ export function YhteisTilanne({ rows, peli, next, loppu = false, muistot }: { ro
 }
 
 /** Omat pisteet: jokainen pelaaja omana rivinään. */
-export function HenkiloTilanne({ rows, yhteiset = [], peli, next, loppu = false, muistot }: { muistot?: ReactNode; rows: HenkiloRow[]; /** illan yhteispelit */ yhteiset?: Yhteistulos[]; peli?: string; next?: string; loppu?: boolean }) {
+export function HenkiloTilanne({ rows, yhteiset = [], peli, next, loppu = false, heti = false, muistot }: { /** sijoitukset nähtiin jo palkintojenjaossa: ei uutta laskentaa */ heti?: boolean; muistot?: ReactNode; rows: HenkiloRow[]; /** illan yhteispelit */ yhteiset?: Yhteistulos[]; peli?: string; next?: string; loppu?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.score));
   const voittajat = rows.filter((r) => r.rank === 1 && r.score > 0);
   const nimet = voittajat.map((r) => r.name);
   const otsikko = !loppu ? `${peli}: tulokset`
     : !nimet.length || nimet.length === rows.length || nimet.length > 4 ? 'Tasapeli!'
-    : `${nimet.length > 1 ? `${nimet.slice(0, -1).join(', ')} ja ${nimet.at(-1)}` : nimet[0]} ${nimet.length > 1 ? 'voittavat!' : 'voittaa!'}`;
+    : voittajatOtsikko(nimet, false);
   // yli seitsemän pelaajaa kahteen palstaan
   const palstat = rows.length > 7 ? 2 : 1;
   const tiivis = rows.length > 5 * palstat;
@@ -651,11 +652,11 @@ export function HenkiloTilanne({ rows, yhteiset = [], peli, next, loppu = false,
         {rows.map((r, i) => (
           <Pop key={r.uid} delay={0.1 + i * 0.07} className="flex min-w-0">
             <div className={`relative flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl bg-black/50 px-4 ${tiivis ? 'py-1' : 'py-2'} ${loppu && r.rank === 1 && r.score > 0 ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
-              <motion.span aria-hidden className="absolute inset-y-0 left-0 bg-white/12" initial={{ width: 0 }} animate={{ width: `${(r.score / max) * 100}%` }} transition={{ duration: 1.2, delay: 0.3 }} />
+              <motion.span aria-hidden className="absolute inset-y-0 left-0 bg-white/12" initial={heti ? false : { width: 0 }} animate={{ width: `${(r.score / max) * 100}%` }} transition={{ duration: 1.2, delay: 0.3 }} />
               <span className="relative w-10 shrink-0 text-right font-display text-xl font-extrabold tabular-nums text-white/80 @3xl:text-2xl">{r.rank}.</span>
               <span className="relative shrink-0"><Avatar id={r.avatar} name={r.name} size={tiivis ? 'sm' : 'md'} /></span>
               <span className="relative min-w-0 flex-1 truncate text-xl font-extrabold @3xl:text-3xl">{r.name}</span>
-              <span className="relative font-display text-2xl font-extrabold tabular-nums @3xl:text-4xl"><Nousu n={r.score} muoto={luku} kesto={1.2} /></span>
+              <span className="relative font-display text-2xl font-extrabold tabular-nums @3xl:text-4xl">{heti ? luku(r.score) : <Nousu n={r.score} muoto={luku} kesto={1.2} />}</span>
             </div>
           </Pop>
         ))}
@@ -667,27 +668,27 @@ export function HenkiloTilanne({ rows, yhteiset = [], peli, next, loppu = false,
   );
 }
 
-/** Leirien lippusalot: mitä enemmän pisteitä, sitä korkeammalle lippu nousee. */
-export function LeiriTilanne({ rows, next, loppu = false, muistot }: { rows: TeamRow[]; next?: string; loppu?: boolean; muistot?: ReactNode }) {
+/** Tiimien paidat saloissa: mitä enemmän pisteitä, sitä korkeammalle paita nousee. */
+export function LeiriTilanne({ rows, next, loppu = false, heti = false, muistot }: { heti?: boolean; rows: TeamRow[]; next?: string; loppu?: boolean; muistot?: ReactNode }) {
   const max = Math.max(1, ...rows.map((r) => r.score));
   // kolme leiriä vierekkäin väljästi; useampi mahtuu samalle riville kapeampina
   const monta = rows.length > 3;
   return (
     <div className="relative flex flex-1 flex-col justify-between gap-4 pt-2">
       {loppu && <Ilotulitus varit={rows.filter((r) => r.rank === 1).map((r) => r.color).concat('#fff1c4')} koko={1.6} />}
-      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? `${luettele(rows.filter((r) => r.rank === 1).map((r) => r.name))} voittavat!` : 'Tiimien tilanne'}</h1>
+      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? voittajatOtsikko(rows.filter((r) => r.rank === 1).map((r) => r.name), true) : 'Tiimien tilanne'}</h1>
       <div className={`mx-auto grid w-full flex-1 items-end ${monta ? 'max-w-7xl gap-3' : 'max-w-5xl gap-6'}`} style={{ gridTemplateColumns: `repeat(${Math.max(1, rows.length)}, minmax(0, 1fr))` }}>
         {[...rows].sort((a, b) => a.id.localeCompare(b.id)).map((r, i) => (
           <div key={r.id} className="flex min-w-0 flex-col items-center">
-            <div className={`relative w-full ${muistot ? 'h-[11.5rem]' : 'h-[19rem]'}`}>
+            <div className="relative w-full" style={{ height: `calc(var(--tvh, 1vh) * ${muistot ? 21 : loppu ? 48 : 36})` }}>
               <div className="absolute bottom-0 left-1/2 h-full w-2.5 -translate-x-1/2 rounded-t-full bg-gradient-to-r from-[#f4e3c8] to-[#a98d6a]" />
-              <motion.div className="absolute left-1/2" initial={{ bottom: 8 }} animate={{ bottom: 8 + (r.score / max) * (muistot ? 86 : 206) }} transition={{ duration: 1.6, delay: 0.3 + i * 0.2, ease: [0.3, 0.1, 0.2, 1] }}>
-                <Lippu color={r.color} voitto={loppu && r.rank === 1} />
+              <motion.div className="absolute left-1/2 -translate-x-1/2" initial={heti ? false : { bottom: '1%' }} animate={{ bottom: `${1 + (r.score / max) * (muistot ? 42 : 55)}%` }} transition={{ duration: 1.6, delay: 0.3 + i * 0.2, ease: [0.3, 0.1, 0.2, 1] }}>
+                <span className="palkittu block aspect-square" style={{ height: `calc(var(--tvh, 1vh) * ${muistot ? 11 : loppu ? 19 : 15})` }}><Paita color={r.color} size={200} /></span>
               </motion.div>
             </div>
             <div className="flex w-full flex-col items-center rounded-2xl bg-black/50 px-2 py-3" style={{ boxShadow: `inset 0 5px 0 ${r.color}` }}>
               <div className={`w-full text-center leading-tight font-extrabold break-words ${monta ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`} style={{ color: r.color }}>{r.name}</div>
-              <div className="font-display text-3xl font-extrabold tabular-nums @3xl:text-5xl"><Nousu n={r.score} muoto={luku} kesto={1.6} /></div>
+              <div className="font-display text-3xl font-extrabold tabular-nums @3xl:text-5xl">{heti ? luku(r.score) : <Nousu n={r.score} muoto={luku} kesto={1.6} />}</div>
               <div className="text-center text-sm font-semibold text-white/85 @3xl:text-xl">{loppu ? (r.best ? `Vahvin: ${t.modes[r.best].name}` : ' ') : `+${luku(r.delta)} viime pelistä`}</div>
             </div>
           </div>

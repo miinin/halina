@@ -36,6 +36,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
   const texts = ctrl.freeTexts();
   const flagged = texts.filter((x) => x.flagged && !x.hidden && !ctrl.reviewed.has(x.uid)).length;
   const leiri = (ctrl.game?.teams?.length ?? 0) > 0;
+  const palkinnot = s?.stage === 'palkinnot';
   // eteenpäin napilla, välilyönnillä tai nuolella, tai peli jatkuu hetken päästä itsestään
   const jatka = !!s && s.durationMs <= 0;
   // tuplana tai juuri vaiheen vaihduttua painettu Jatka ei saa hypätä vaiheen yli
@@ -102,7 +103,8 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
         </aside>
       )}
       <nav className={`${navClass} z-20 flex items-center gap-2 border-t border-line bg-ink/95 px-4 ${onTaysi(ctrl.game?.phase?.view ?? {}) ? 'py-1' : 'py-3'} backdrop-blur`}>
-        {!podium && s && (
+        {palkinnot && <Button onClick={etene} disabled={suojassa && !!s.itsestaan} className="text-lg"><Icon.skip /> {t.palkinnot.ohita}</Button>}
+        {!podium && !palkinnot && s && (
           <>
             {jatka && leiri && (
               <Button variant={s.input ? 'ghost' : 'primary'} onClick={etene} disabled={suojassa && !!s.itsestaan} className="relative isolate overflow-hidden text-lg">

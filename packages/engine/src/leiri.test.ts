@@ -27,6 +27,30 @@ describe('leiripelit', () => {
     }
   });
 
+  it('palkintojenjako ennen tuloksia: sijat kolmannesta ensimmäiseen, mutta ei tasapelissä eikä yhteispelissä', () => {
+    // viimeisen kierroksen tulos juuri ennen loppua: pisteet asetetaan käsin
+    const loppu = (pisteet: Record<string, number>, plan: PlanItem[] = [{ mode: 'harakka', count: 1 }]) => {
+      let g = asti(peli(plan), plan[0].mode === 'harakka' ? 'l-harakka-reveal' : 'l-samavihje-reveal');
+      g = { ...g, teamScores: pisteet };
+      return advance(g);
+    };
+    const juhla = loppu({ lapset: 300, miehet: 900, naiset: 600 });
+    expect(juhla.stage).toBe('palkinnot');
+    expect(juhla.phase!.view).toMatchObject({ kind: 'palkinnot', sijat: [3, 2, 1], kokoelma: false });
+    expect(juhla.phase!.durationMs).toBeGreaterThan(0);
+    const tulos = advance(juhla);
+    expect(tulos.phase!.view).toMatchObject({ kind: 'podium', juhlittu: true });
+    expect(teamRanking(tulos).map((r) => r.id)).toEqual(['miehet', 'naiset', 'lapset']);
+    // jaettu voitto: toista sijaa ei ole
+    expect(loppu({ lapset: 300, miehet: 900, naiset: 900 }).phase!.view.sijat).toEqual([3, 1]);
+    for (const p of [{ lapset: 500, miehet: 500, naiset: 500 }, { lapset: 0, miehet: 0, naiset: 0 }]) {
+      const g = loppu(p);
+      expect(g.phase!.view.kind).toBe('podium');
+      expect(g.phase!.view.juhlittu).toBeUndefined();
+    }
+    expect(loppu({}, [{ mode: 'samavihje', count: 1 }]).stage).toBe('podium');
+  });
+
   it('omat leirit: viisi leiriä tai pelkät aikuiset, kaikki pelit menevät läpi', () => {
     const kokoonpanot: Level[][] = [['kids', 'adults', 'adults', 'kids', 'adults'], ['adults', 'adults'], ['kids', 'kids', 'adults']];
     for (const tasot of kokoonpanot) {

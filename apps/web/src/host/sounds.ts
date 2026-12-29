@@ -60,6 +60,8 @@ export function useHostSounds(ctrl: HostController) {
     if (!step || step === lastStep.current) return;
     lastStep.current = step;
     if (pelinAani(kind, (ctrl.game?.phase?.view ?? {}) as Record<string, any>)) return;
+    // palkintojenjaolla on omat äänensä, eikä fanfaaria soiteta sen jälkeen toiseen kertaan
+    if (kind === 'palkinnot' || (kind === 'podium' && ctrl.game?.phase?.view.juhlittu)) return;
     if (kind === 'podium') sfx.fanfare();
     else if (kind === 'cellar' || kind === 'cellar-verdict') sfx.doom();
     else if (kind.endsWith('reveal') || kind === 'l-susi-loppu' || kind === 'duel-result' || kind === 'scoreboard') sfx.reveal();

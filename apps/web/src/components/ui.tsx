@@ -30,10 +30,11 @@ export function Avatar({
 }: {
   id: string;
   name?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** taysi = täyttää ympärillään olevan laatikon */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'taysi';
   ghost?: boolean;
 }) {
-  const box = { sm: 'h-7 w-7 text-[0.7rem]', md: 'h-9 w-9 text-sm', lg: 'h-14 w-14 text-xl', xl: 'h-20 w-20 text-3xl' }[size];
+  const box = { sm: 'h-7 w-7 text-[0.7rem]', md: 'h-9 w-9 text-sm', lg: 'h-14 w-14 text-xl', xl: 'h-20 w-20 text-3xl', taysi: '@container-[size] h-full w-full' }[size];
   const color = AVATARS[id] ?? '#7a8a99';
   return (
     <span
@@ -41,7 +42,7 @@ export function Avatar({
       className={`${box} inline-grid shrink-0 place-items-center rounded-full font-display font-extrabold leading-none tracking-tight ${ghost ? 'border-2 border-dashed text-paper/60' : ''}`}
       style={ghost ? { borderColor: color } : { background: color, color: tekstinVari(color) }}
     >
-      {initials(name)}
+      {size === 'taysi' ? <span style={{ fontSize: '38cqh' }}>{initials(name)}</span> : initials(name)}
     </span>
   );
 }

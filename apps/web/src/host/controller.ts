@@ -30,6 +30,7 @@ import {
 import { sisalto } from '../lib/sisalto.ts';
 import { serverClock } from '../lib/hooks.ts';
 import { NIMI_MAX, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
+import { ilmanJuhlaa } from '../lib/juhla.ts';
 import { ehdota, ehdotusLuokka, luePlan, type Valinta } from '../lib/ohjelma.ts';
 import { AVATAR_IDS, julkinenVaihe, lobbyState, paths, pelaajiksi, poistaHuone, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, lueUni, type OmaIltaMuisto, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow, type Uni } from '../lib/room.ts';
 import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
@@ -593,7 +594,7 @@ export class HostController implements HostLike {
     this.esittelyTauko = false;
     this.asetaEsittely(null);
     try {
-      const g = advance(this.game, this.timedInputs());
+      const g = ilmanJuhlaa(advance(this.game, this.timedInputs()));
       await this.write(g, itsestaan);
     } catch (e) {
       this.fail(e);
@@ -628,7 +629,8 @@ export class HostController implements HostLike {
     const mode = g.plan[g.roundIndex]?.mode;
     if (mode && mode !== this.ilta.pelatut.at(-1)) this.ilta.pelatut.push(mode);
     // peli päättyi: jokaiselle merkintä iltaan
-    if ((g.stage === 'scoreboard' || g.stage === 'podium') && this.game?.stage === 'round') this.kirjaaIlta(g);
+    if (this.game?.stage === 'round' && g.stage !== 'round') for (const u of Object.keys(g.players)) (this.ilta.pelaajat[u] ??= { pelit: 0, muistot: [] }).pelit++;
+    if (g.stage === 'podium' && this.game?.stage !== 'podium') this.kirjaaMuistot(g);
     updates[`${paths.hostOnly(c)}/ilta`] = JSON.stringify(this.ilta);
     if (g.stage === 'podium') {
       this.ehdotukset = this.uudetEhdotukset(g);
@@ -639,12 +641,11 @@ export class HostController implements HostLike {
     await update(ref(this.db), updates);
   }
 
-  /** Pelattu peli ja lopputuloksissa saadut muistot jokaisen omaan iltaan. */
-  private kirjaaIlta(g: GameState) {
+  /** Lopputuloksissa saadut muistot jokaisen omaan iltaan. */
+  private kirjaaMuistot(g: GameState) {
     const muistot = ((g.phase?.view.muistot ?? []) as Muisto[]);
     for (const u of Object.keys(g.players)) {
       const oma = (this.ilta.pelaajat[u] ??= { pelit: 0, muistot: [] });
-      oma.pelit++;
       for (const { uids, ...m } of muistot) if (uids.includes(u)) oma.muistot = [...oma.muistot.filter((x) => x.id !== m.id), m];
     }
   }
