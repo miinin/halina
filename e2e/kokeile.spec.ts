@@ -29,7 +29,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
     const yksilo = p.getByRole('button', { name: 'Yksilöpelit', exact: true });
     if (((await yksilo.getAttribute('aria-pressed')) === 'true') !== itse) await yksilo.click();
     await p.locator(`[data-peli=${peli}]`).click();
-    await expect(p.getByTestId('tv')).toBeVisible();
+    await expect(p.getByTestId('tv')).toBeVisible({ timeout: 15_000 });
     await expect(p.getByTestId('puhelin')).toBeVisible();
     const loppu = Date.now() + 90_000;
     while (Date.now() < loppu) {

@@ -38,7 +38,7 @@ irtisanoutuisi sähköpostilla kello kolme yöllä?
 unohtaisi vastata vain lähettäjälle ja vastaisi koko firmalle?
 saisi potkut ensimmäisenä päivänä ja ihan syystä?
 ei ole tehnyt töissä mitään kahteen viikkoon, eikä kukaan ole huomannut?
-osaa näyttää kiireiseltä tekemättä mitään?
+kävelisi töissä paperi kädessä koko päivän, eikä kukaan kysyisi mitään?
 käyttäisi palaverissa sanaa synergia ihan tosissaan?
 menisi terapiaan ja kertoisi siellä vain muiden ongelmista?
 antaisi parisuhdeneuvoja, joita ei itse ole ikinä noudattanut?
@@ -57,7 +57,7 @@ ottaisi tatuoinnin, jossa on kirjoitusvirhe?
 puolustaisi kirjoitusvirhettä tatuoinnissaan tarkoituksellisena?
 eroaisi suvun viestiryhmästä kesken jouluvalmistelujen?
 laittaisi suvun viestiryhmään jotain, mikä oli tarkoitettu yhdelle?
-on mykistänyt suvun viestiryhmän?
+lähtisi suvun viestiryhmästä ja väittäisi, että puhelin hajosi?
 lukee kaikki viestit eikä vastaa yhteenkään?
 sanoisi kampaajalle ”tosi hyvä” ja itkisi autossa?
 joisi viiniä, jonka joku kaatoi jo takaisin pulloon?

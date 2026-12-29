@@ -108,11 +108,34 @@ for f in sorted((J / 'pelit/taustat').glob('*.*'), key=lambda f: (f.stem == 'man
         kohde = J / f'apps/web/src/leiri/taustat/{nimi}.webp'; kohde.parent.mkdir(exist_ok=True)
         k.save(kohde, quality=74, method=6); print(f.name, '->', kohde.name, k.size, kohde.stat().st_size // 1024, 'kt')
 
+def talvi(kuva):
+    """Mansikkaniemi talvella: vihreä muuttuu huurteeksi. Viivat, rungot, taivas ja vesi säilyvät."""
+    import numpy as np
+    from PIL import ImageDraw, ImageFilter
+    TAIVAS = [(335, 0), (1040, 0), (1008, 110), (1026, 220), (1026, 298), (960, 300), (820, 316), (700, 340), (600, 366), (525, 408), (478, 446), (335, 446)]
+    VESI = [(150, 512), (475, 506), (560, 512), (1060, 518), (1072, 545), (1165, 568), (1120, 600), (1010, 640), (930, 655), (800, 720), (560, 720), (530, 660), (440, 622), (250, 606), (150, 600)]
+    def alue(pisteet, pehmennys):
+        m = Image.new('L', kuva.size, 0); ImageDraw.Draw(m).polygon([(x * kuva.width / 1280, y * kuva.height / 720) for x, y in pisteet], fill=255)
+        return np.asarray(m.filter(ImageFilter.GaussianBlur(pehmennys))).astype(np.float32) / 255
+    c = lambda x: np.clip(x, 0, 1)
+    a = np.asarray(kuva).astype(np.float32) / 255; r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    kirkkaus = .299 * r + .587 * g + .114 * b
+    v = c((g - b) * 9) * c((g - r + .10) * 16) * c((a.max(-1) - .13) * 9) * c((.80 - kirkkaus) * 9)
+    # taivaan ja veden edessä huurteen saavat vain tummat oksat ja kaislat
+    v *= 1 - np.maximum(alue(TAIVAS, 3), alue(VESI, 8)) * (1 - c((.44 - kirkkaus) * 9) * c((g - r + .02) * 20))
+    v = (np.asarray(Image.fromarray((v * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.9))).astype(np.float32) / 255)[..., None]
+    varjo, huurre = np.array([.19, .29, .37]), np.array([.89, .935, .965])
+    ulos = (a * (1 - v) + (varjo + (huurre - varjo) * (c((kirkkaus - .17) / .36) ** .85)[..., None]) * v) * np.array([.955, .985, 1.03])
+    return Image.fromarray((c(ulos) * 255).astype(np.uint8))
+
+leiri = J / 'apps/web/src/leiri/taustat/mansikkaniemi.webp'; talvella = leiri.with_name('mansikkaniemi-talvi.webp')
+if leiri.exists() and not valmis(talvella, leiri):
+    talvi(Image.open(leiri).convert('RGB')).save(talvella, quality=72, method=6); print('->', talvella.name, talvella.stat().st_size // 1024, 'kt')
 # puhelimessa näkyy vain keskiosa: kevyt pystykuva (paikka maisemassa: PYSTYKUVA tiedostossa src/leiri/taustat.ts)
-leiri = J / 'apps/web/src/leiri/taustat/mansikkaniemi.webp'; pysty = leiri.with_name('mansikkaniemi-pysty.webp')
-if leiri.exists() and not valmis(pysty, leiri):
-    i = Image.open(leiri).convert('RGB'); i.crop((630, 0, 1290, 1080)).save(pysty, quality=62, method=6)
-    print('->', pysty.name, pysty.stat().st_size // 1024, 'kt')
+for kuva in (leiri, talvella):
+    pysty = kuva.with_name(f'{kuva.stem}-pysty.webp')
+    if kuva.exists() and not valmis(pysty, kuva):
+        Image.open(kuva).convert('RGB').crop((630, 0, 1290, 1080)).save(pysty, quality=62, method=6); print('->', pysty.name, pysty.stat().st_size // 1024, 'kt')
 
 def varita(kuva, vari):
     """Vaihtaa vihreän värin toiseksi. Varjot ja ääriviivat säilyvät."""

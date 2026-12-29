@@ -117,7 +117,7 @@ describe('leiripelit', () => {
 
   it('visassa loistovuoro kiertää tasaisesti kaikilla ikäryhmillä', () => {
     for (const seed of [1, 2, 3, 4]) {
-      const q = peli([{ mode: 'tasovisa', count: 8 }], seed).questions[0].items as { kids: { star: string }; adults: { star: string } }[];
+      const q = (peli([{ mode: 'tasovisa', count: 8 }], seed).questions[0].items as { kids: { star: string }; adults: { star: string } }[]).slice(0, 8);
       const laske = (xs: string[]) => Object.values(xs.reduce<Record<string, number>>((m, x) => ({ ...m, [x]: (m[x] ?? 0) + 1 }), {}));
       expect(laske(q.map((x) => x.adults.star))).toEqual([4, 4]);
       expect(laske(q.map((x) => x.kids.star))).toEqual([4, 4]);
@@ -156,7 +156,9 @@ describe('pisteet ja säännöt', () => {
   it('harakka: temput vaihtelevat ja vastaus selviää vertaamalla pöytiä', () => {
     const nahty = new Set<string>();
     for (let seed = 1; seed < 15; seed++) {
-      const q = (asti(peli([{ mode: 'harakka', count: 4 }], seed), 'l-harakka-ask').modeState as any).q as any[];
+      // pöydät katetaan yksi kerrallaan: viimeisen paljastuksessa ovat kaikki neljä
+      const q = (loppuun(peli([{ mode: 'harakka', count: 4 }], seed)).nahty.findLast((x) => x.phase?.view.kind === 'l-harakka-reveal')!.modeState as any).q as any[];
+      expect(q).toHaveLength(4);
       expect(q[0].laji).toBe('vie');
       for (const t of q) {
         nahty.add(t.laji);

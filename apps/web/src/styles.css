@@ -155,6 +155,7 @@ h2 {
 .valke { animation: valke 4s ease-in-out infinite alternate; }
 .revontuli { animation: revontuli 11s ease-in-out infinite alternate; }
 .sade { animation: sade 0.9s linear infinite; }
+.ikkunavalo { transition: opacity 4s; }
 .lepatus { transform-box: fill-box; transform-origin: center; animation: lepatus 1.9s ease-in-out infinite alternate; }
 .rapsahdys { transform-box: fill-box; transform-origin: center; animation: rapsahdys 6s linear infinite; }
 .hamahakki { animation: hamahakki 9s ease-in-out infinite alternate; }

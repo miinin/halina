@@ -24,5 +24,11 @@ export async function esilataaTaustat(pelit: readonly string[]): Promise<void> {
 /** Mansikkaniemen pystykuvan paikka 1280 × 720 -maisemassa (scripts/logot.py): riittää, kun ruutu on enintään 3:5. */
 export const PYSTYKUVA = { x: 420, y: 0, width: 440, height: 720 } as const;
 const pystyssa = typeof matchMedia === 'function' ? matchMedia('(max-aspect-ratio: 3/5)') : null;
+/** Mansikkaniemen kuva vuodenajan mukaan: talvella puut ovat kuurassa. Kapealla ruudulla kuva on kevyt pystykuva. */
+export function mansikkaniemi(talvi: boolean, kapea: boolean): { kuva?: string; pysty: boolean } {
+  const nimi = talvi && taustakuva('mansikkaniemi-talvi') ? 'mansikkaniemi-talvi' : 'mansikkaniemi';
+  const pysty = kapea ? taustakuva(`${nimi}-pysty`) : undefined;
+  return { kuva: pysty ?? taustakuva(nimi), pysty: !!pysty };
+}
 /** Onko ruutu kapea ja pystyssä, kuten puhelimessa? */
 export const usePysty = () => useSyncExternalStore((f) => { pystyssa?.addEventListener('change', f); return () => pystyssa?.removeEventListener('change', f); }, () => !!pystyssa?.matches);

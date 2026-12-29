@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { asti, botit, laita, loppuun, peli } from './testiapu.ts';
-import { advance, createRng, expectedResponders, KAAPIT, KAATO, LASTEN_AIHEET, LASTEN_KOKEET, LUKKO, maali, MUKEJA, POLKU, validateInput, VIESTIT, type GameState, type Koe } from './index.ts';
+import { advance, createRng, expectedResponders, KAAPIT, LASTEN_AIHEET, LASTEN_KOKEET, LUKKO, maali, MUKEJA, POLKU, validateInput, VIESTIT, type GameState, type Koe } from './index.ts';
 import { kokeenTulokset, kokeenTulos, SANAT, suolaa, uusiKoe, type Koetilanne } from './modes/leiri/kokeet.ts';
 import { juoksuaiheet } from './modes/leiri/juoksu.ts';
 import type { KummitusState } from './modes/leiri/kummitus.ts';
@@ -87,7 +87,7 @@ describe('kummitusmökki', () => {
 
   it('reitti: aikuinen muistaa kuusi ikkunaa ja saa yhden virheen, lapsi kolme', () => {
     for (const k of kokeita('polku', true, 10)) {
-      expect(new Set(k.jono).size).toBe(POLKU.adults);
+      expect(new Set(k.jono).size).toBe(POLKU.adults[2]);
       expect(kokeenTulos(k, k.jono.slice(0, 3), true)).toBe(0);
       expect(kokeenTulos(k, [k.jono[1], k.jono[0], k.jono[2]], true)).toBe(-1);
       const muu = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((x) => !k.jono.includes(x))!;
@@ -153,9 +153,9 @@ describe('kummitusmökki', () => {
   });
 
   it('muki, noppa ja silmäparit: rajat pitävät', () => {
-    const muki: Koe = { laji: 'kaato', vauhti: 20 };
-    expect([KAATO.adults - 1, KAATO.adults, 100, 101].map((x) => kokeenTulos(muki, x, false))).toEqual([-1, 0, 0, -1]);
-    expect(kokeenTulos(muki, KAATO.kids, true)).toBe(0);
+    const muki: Koe = { laji: 'kaato', vauhti: 20, raja: { kids: 70, adults: 88 } };
+    expect([87, 88, 100, 101].map((x) => kokeenTulos(muki, x, false))).toEqual([-1, 0, 0, -1]);
+    expect(kokeenTulos(muki, 70, true)).toBe(0);
     const noppa: Koe = { laji: 'noppa', tavoite: 16, nopat: { u: [6, 6, 4, 5, 1] } };
     expect([2, 3, 4, 5].map((n) => kokeenTulos(noppa, n, false, 'u'))).toEqual([-1, 0, 1, -1]);
     for (const k of kokeita('silmat', true, 30)) {
@@ -189,7 +189,7 @@ describe('kummitusmökki', () => {
     for (const viesti of VIESTIT) {
       // tietokannan säännöt hyväksyvät enintään 60 merkkiä
       expect(viesti.length, viesti).toBeLessThanOrEqual(58);
-      const k: Koe = { laji: 'viesti', viesti };
+      const k: Koe = { laji: 'viesti', viesti, virheita: 3 };
       expect(kokeenTulos(k, viesti.toLowerCase().replace(/[.,]/g, ''), false)).toBe(0);
       expect(kokeenTulos(k, viesti.replace('i', 'o'), false)).toBe(0);
       expect(kokeenTulos(k, viesti.split(' ').slice(1).join(' '), false), viesti).toBe(-1);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ARKKUJA, KAAPIT, KAAPPEJA, KAATO, KOKEEN_OHJE, lapsenAihe, MUKEJA, NOPPA_RAJA, noppasumma, POLKU, type Juoksuaihe, type KoeLaji } from '@halina/engine';
+import { ARKKUJA, KAAPIT, KAAPPEJA, KAATO_ENINTAAN, kokeenOhje, lapsenAihe, MUKEJA, NOPPA_RAJA, noppasumma, type Juoksuaihe, type KoeLaji } from '@halina/engine';
 import { kokeenKesto } from './kokeet.tsx';
 import { Kuva, LEPAKKO, omaKuva, PIILOKUVAT } from './kuvat.tsx';
 import { Ikoni, Muki, Nappi, Noppa } from './osat.tsx';
@@ -20,7 +20,7 @@ export function KoePlayer({ c, lapsi }: Osa) {
     const id = setTimeout(() => setAuki(true), kesto);
     return () => clearTimeout(id);
   }, [kesto]);
-  const o = KOKEEN_OHJE[laji];
+  const o = kokeenOhje({ laji, pituus: v.pituus });
   const ohje = o.yhdessa ?? (lapsi ? o.kids : o.adults)!;
   if (!auki) return <Iso><Merkki n="eye-target" />Katsokaa televisiota tarkasti!<div className="text-lg font-normal">{ohje}</div>{lapsi && <Kuuntele text={`Lapset: ${ohje}`} />}</Iso>;
   switch (laji) {
@@ -85,12 +85,14 @@ function Arkut({ c, lapsi }: Osa) {
   );
 }
 
+/** Montaa ikkunaa painetaan: kahta, kolmea… */
+const MONTAA = ['kahta', 'kolmea', 'neljää', 'viittä'];
 function Polku({ c, lapsi }: Osa) {
-  const n = lapsi ? POLKU.kids : POLKU.adults;
+  const n = c.view.pituus[lapsi ? 'kids' : 'adults'] as number;
   const [x, setX] = useState<number[]>(Array.isArray(c.sent) ? (c.sent as number[]) : []);
   return (
     <>
-      <Kehote>{lapsi ? 'Missä kummitus kävi ensin? Painakaa kolmea ikkunaa.' : `Painakaa kaikki ${n} ikkunaa samassa järjestyksessä.`}</Kehote>
+      <Kehote>{lapsi ? `Missä kummitus kävi ensin? Painakaa ${MONTAA[n - 2]} ikkunaa.` : `Painakaa kaikki ${n} ikkunaa samassa järjestyksessä.`}</Kehote>
       <div className="grid grid-cols-3 gap-2.5">
         {Array.from({ length: 9 }, (_, i) => {
           const k = x.indexOf(i);
@@ -174,7 +176,7 @@ function Kaato({ c, lapsi }: Osa) {
       const dt = Math.max(0, nyt - ed) / 1000;
       ed = nyt;
       const kesto = Math.max(0, nyt - alku.current) / 1000;
-      setN((x) => Math.min(KAATO.enintaan, x + dt * vauhti * (1 + kesto * 0.25)));
+      setN((x) => Math.min(KAATO_ENINTAAN, x + dt * vauhti * (1 + kesto * 0.25)));
       id = requestAnimationFrame(kierros);
     });
     return () => cancelAnimationFrame(id);
@@ -184,7 +186,7 @@ function Kaato({ c, lapsi }: Osa) {
   const lopeta = () => setKaataa(false);
   return (
     <>
-      <Kehote>{lukittu ? (n > 100 ? 'Yli meni!' : `Mukissa on ${Math.round(n)} %`) : `Kaatakaa vähintään ${KAATO[lapsi ? 'kids' : 'adults']} %, mutta ei yli.`}</Kehote>
+      <Kehote>{lukittu ? (n > 100 ? 'Yli meni!' : `Mukissa on ${Math.round(n)} %`) : `Kaatakaa vähintään ${c.view.raja[lapsi ? 'kids' : 'adults']} %, mutta ei yli.`}</Kehote>
       <div className="grid flex-1 place-items-center"><Muki maara={n} vaahto={!lukittu} className="h-56 matala:h-36" /></div>
       {!lukittu && (
         <>

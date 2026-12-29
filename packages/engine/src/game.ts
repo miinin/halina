@@ -12,6 +12,7 @@ import type {
   QuestionSet,
   Resolution,
   RoundContext,
+  Taidot,
   Team,
   Teema,
   Teemat,
@@ -336,6 +337,8 @@ export function createGame(opts: {
   paikatPois?: readonly string[];
   /** aiemmin näytettyjen tehtävien tunnukset, vanhin ensin */
   nahdyt?: readonly string[];
+  /** illan aiemmista peleistä mitatut taidot */
+  taidot?: Taidot;
 }): GameState {
   const holder = { rngState: opts.seed | 0 };
   const rng = createRng(holder);
@@ -362,7 +365,7 @@ export function createGame(opts: {
     phase: null,
     step: 0,
     players,
-    stats: emptyStats(),
+    stats: { ...emptyStats(), ...(opts.taidot ? { taidot: clone(opts.taidot) } : {}) },
     skipped: [],
     teams,
     teamScores: Object.fromEntries(teams.map((t) => [t.id, 0])),
@@ -464,8 +467,8 @@ export function ranking(g: GameState): RankRow[] {
 /** Tähän mennessä näytettyjen leiripelitehtävien tunnukset: host tallettaa ne, jotta seuraava ilta ei toista samoja. */
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
-    // piirrosaiheet, paikat, säännöt sekä koodikuvat ja Koodiparin kortit kirjataan erikseen (stats.kortit)
-    if (['vakooja', 'puhelin', 'saanto', 'porukka', 'koodikuvat', 'koodipari'].includes(item.mode)) return [];
+    // piirrosaiheet, paikat, säännöt, visakysymykset sekä koodikuvat ja Koodiparin kortit kirjataan erikseen (stats.kortit)
+    if (['vakooja', 'puhelin', 'saanto', 'porukka', 'koodikuvat', 'koodipari', 'tasovisa', 'kummitus'].includes(item.mode)) return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);
@@ -767,5 +770,5 @@ export function removePlayer(game: GameState, uid: Uid): GameState {
 
 /** "Pelaa uudestaan samalla porukalla" */
 export function rematch(game: GameState, pack: QuestionPack, plan: PlanItem[] = game.plan, seed = game.seed + 1, teemat: Teemat = {}, nahdyt: readonly string[] = naytetyt(game)): GameState {
-  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, omaPaketti: teemat.omaPaketti, aikuiset: teemat.aikuiset, paikatPois: game.paikatPois, nahdyt, ...(game.yksin ? { yksin: true } : game.teams?.length ? { teams: game.teams } : {}) });
+  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, omaPaketti: teemat.omaPaketti, aikuiset: teemat.aikuiset, paikatPois: game.paikatPois, nahdyt, taidot: game.stats.taidot, ...(game.yksin ? { yksin: true } : game.teams?.length ? { teams: game.teams } : {}) });
 }

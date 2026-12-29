@@ -2,8 +2,9 @@ import { teko } from '../../muistot.ts';
 import type { GameMode, RoundContext, Uid } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { juoksuaiheet, lapsenAihe, type Juoksuaihe } from './juoksu.ts';
-import { ARKKUJA, julkinenKoe, KAAPIT, KAAPPEJA, kelpaaKokeeseen, KOKEEN_OHJE, kokeenTulokset, MUKEJA, noppasumma, PIILOT, POLKU, suolaa, uusiKoe, type Koe, type Koetilanne } from './kokeet.ts';
-import { omaKysymys, puhu, tasot, valmistele, type Tasokysymys } from './tieto.ts';
+import { ARKKUJA, julkinenKoe, KAAPIT, KAAPPEJA, kelpaaKokeeseen, kokeenOhje, kokeenTulokset, kokeenTulos, MITATTAVAT, MUKEJA, noppasumma, PIILOT, suolaa, uusiKoe, type Koe, type Koetilanne } from './kokeet.ts';
+import { mittaa, taitotasot } from './taito.ts';
+import { kysymys, omaKysymys, puhu, tasot, VARALLA, valmistele, type Kysymysjono } from './tieto.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, laitteet, mukana, osuus, pisteet, tulosrivit, vaihe, valinta, vastaukset, vuorossa, type LeiriTulos } from './yhteiset.ts';
 
 /**
@@ -23,9 +24,7 @@ const askella = (s: KummitusState, t: string, n: number) => {
   s.pos[t] = Math.max(0, Math.min(s.maali - LUKKO, (s.pos[t] ?? 0) + n));
 };
 
-export interface KummitusState {
-  q: Tasokysymys[];
-  i: number;
+export interface KummitusState extends Kysymysjono {
   maali: number;
   stage: 'start' | 'question' | 'reveal' | 'askel' | 'askel-reveal' | 'ansa' | 'koe' | 'koe-reveal' | 'ovi' | 'juoksu' | 'juoksu-reveal' | 'end';
   pos: Record<string, number>;
@@ -65,6 +64,7 @@ const tilanne = (s: KummitusState, ctx: RoundContext, yhteydessa = false): Koeti
   tiimit: Object.fromEntries(s.kokeessa.map((t) => [t, yhteydessa ? laitteet(ctx, t) : laitteita(ctx, [t])])),
   turvassa: laitteita(ctx, s.oikein),
   lapsi: (u) => lapsena(ctx, u),
+  taso: taitotasot(ctx, 'muisti'),
 });
 const salaisuus = (k: Koe, u: Uid): Record<string, unknown> | undefined => (k.laji === 'kaapit' ? { aaveet: k.aaveet } : k.laji === 'noppa' ? { nopat: k.nopat[u] } : undefined);
 
@@ -74,7 +74,7 @@ function koevaihe(s: KummitusState, ctx: RoundContext) {
   const uids = laitteita(ctx, s.kokeessa);
   const lapsia = uids.some((u) => lapsena(ctx, u));
   const aikuisia = uids.some((u) => !lapsena(ctx, u));
-  const o = KOKEEN_OHJE[k.laji];
+  const o = kokeenOhje(k);
   const say = o.yhdessa ?? [lapsia ? `Lapset: ${o.kids}` : '', aikuisia ? `Aikuiset: ${o.adults}` : ''].filter(Boolean).join(' ');
   return vaihe(
     'koe',
@@ -91,11 +91,11 @@ function koevaihe(s: KummitusState, ctx: RoundContext) {
 export const kummitus: GameMode<KummitusState> = {
   id: 'kummitus',
   minPlayers: 2,
-  leiri: { pool: 'visa', take: (n) => n },
+  leiri: { pool: 'visa', take: (n) => n + VARALLA },
   init(ctx) {
-    const q = valmistele(ctx);
+    const jono = valmistele(ctx);
     return {
-      q, i: -1, maali: maali(q.length), stage: 'start', pos: Object.fromEntries(mukana(ctx).map((t) => [t.id, 0])),
+      ...jono, maali: maali(jono.q.length), stage: 'start', pos: Object.fromEntries(mukana(ctx).map((t) => [t.id, 0])),
       kokeessa: [], oikein: [], tiesivat: [], valitsijat: {}, valinnat: {}, liikkui: {}, koe: null, kaytetyt: [], selvisi: {}, vastaukset: {},
       aiheet: juoksuaiheet(ctx.rng, JUOKSUJA), juoksu: -1, karki: null, tulos: [],
     };
@@ -179,7 +179,8 @@ export const kummitus: GameMode<KummitusState> = {
       return vaihe('ovi', { kind: 'l-ovi', ...base, say: 'Ulko-ovi aukesi! Juoskaa!' });
     }
     s.stage = 'question';
-    return vaihe('question', { kind: 'l-visa-question', kummitus: true, index: s.i, total: s.q.length, ...tasot(s.q[s.i]), ...base, say: puhu(ctx, s.q[s.i]) }, { input: 'mc' });
+    const q = kysymys(s, ctx);
+    return vaihe('question', { kind: 'l-visa-question', kummitus: true, index: s.i, total: s.q.length, ...tasot(q), ...base, say: puhu(ctx, q) }, { input: 'mc' });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (!phase.input) return hylkaa('no-input');
@@ -195,6 +196,7 @@ export const kummitus: GameMode<KummitusState> = {
       const q = s.q[s.i];
       for (const u of Object.keys(inputs)) if (arvo(inputs, u) === omaKysymys(ctx, q, u).correct) teko(ctx, 'tietopankki', u);
       s.tiesivat = Object.keys(inputs).filter((u) => arvo(inputs, u) === omaKysymys(ctx, q, u).correct);
+      mittaa(ctx, 'tieto', Object.keys(inputs), (u) => s.tiesivat.includes(u));
       s.kokeessa = [];
       s.oikein = [];
       for (const t of mukana(ctx)) {
@@ -229,6 +231,7 @@ export const kummitus: GameMode<KummitusState> = {
     if (phase.name === 'koe') {
       s.selvisi = kokeenTulokset(s.koe!, (u) => arvo(inputs, u), tilanne(s, ctx, true));
       for (const [id, n] of Object.entries(s.selvisi)) askella(s, id, n);
+      if (MITATTAVAT.includes(s.koe!.laji)) mittaa(ctx, 'muisti', Object.keys(inputs), (u) => kokeenTulos(s.koe!, arvo(inputs, u), lapsena(ctx, u), u) >= 0);
     }
     if (phase.name === 'juoksu') {
       s.liikkui = {};
@@ -256,7 +259,7 @@ export const kummitus: GameMode<KummitusState> = {
       const osaa = rng.next() < 0.55;
       switch (k.laji) {
         case 'arkku': return lapsi ? (osaa ? k.loppu[0] : rng.int(ARKKUJA)) : osaa ? [...k.loppu] : rng.shuffle([0, 1, 2, 3, 4]).slice(0, 2);
-        case 'polku': return osaa ? k.jono.slice(0, lapsi ? POLKU.kids : POLKU.adults) : rng.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, lapsi ? POLKU.kids : POLKU.adults);
+        case 'polku': return (osaa ? k.jono : rng.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8])).slice(0, k.pituus[lapsi ? 'kids' : 'adults']);
         case 'lepakot': return osaa ? k.oikea[lapsi ? 'kids' : 'adults'] : rng.pick(k.vaihtoehdot[lapsi ? 'kids' : 'adults']);
         case 'mukit': return rng.int(MUKEJA);
         case 'kaapit': {
@@ -265,7 +268,7 @@ export const kummitus: GameMode<KummitusState> = {
           return ansa < 0 ? x : x.slice(0, ansa + 1);
         }
         case 'piilo': return rng.int(PIILOT.length);
-        case 'kaato': return (osaa ? 90 : 70) + rng.int(12);
+        case 'kaato': return k.raja[lapsi ? 'kids' : 'adults'] + (osaa ? rng.int(7) : -1 - rng.int(12));
         case 'noppa': {
           // heittää, kunnes päihittää kummituksen
           let n = 1;

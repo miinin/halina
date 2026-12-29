@@ -158,8 +158,8 @@ L|puhunut omalle lemmikillesi tai lelullesi|puhunut omalle lemmikilleen tai lelu
 L|keksinyt säännön kesken pelin
 L|kurkkinut lahjaa etukäteen
 L|vetänyt paidan päälle väärin päin ja kulkenut niin koko päivän
-L|pudonnut vaatteet päällä veteen
-L|kävellyt päin lasiovea
+L|laittanut eriparisukat jalkaan ihan tahallasi|laittanut eriparisukat jalkaan ihan tahallaan
+L|kiittänyt ääneen automaattiovea tai robottia
 A|antanut saamasi lahjan eteenpäin|antanut saamansa lahjan eteenpäin
 A|väittänyt olevasi jo matkalla, vaikka olit vielä suihkussa|väittänyt olevansa jo matkalla, vaikka oli vielä suihkussa
 A|etsinyt itseäsi netistä|etsinyt itseään netistä

@@ -145,12 +145,18 @@ const LAHIN: LahinItem[] = [
 
 /** Pysyvä tunnus tekstistä: peli muistaa näytetyt tehtävät, vaikka rivien järjestys muuttuu. */
 const tunnus = (etu: string, s: string) => `${etu}-${[...s].reduce((h, c) => (Math.imul(h, 31) + c.codePointAt(0)!) >>> 0, 7).toString(36)}`;
-/** Rivit kentiksi; alun "*" = jouluteema */
+/**
+ * Rivit kentiksi; alun "*" = jouluteema ja lopun "~23" = vaikeus (lasten ja aikuisten kysymys, 1–3). Vaikeus ei kuulu
+ * tunnukseen: arvion muuttaminen ei tee tehtävästä uutta.
+ */
 const rivit = <T>(etu: string, s: string, f: (k: string[], id: string) => T): T[] =>
   s.trim().split('\n').filter(Boolean).map((r) => {
     const joulu = r.startsWith('*');
-    const teksti = joulu ? r.slice(1) : r;
-    return { ...f(teksti.split('|'), tunnus(etu, teksti)), ...(joulu ? { teema: 'joulu' as const } : {}) };
+    const [, teksti, lapset, aikuiset] = /^\*?(.*?)(?:~([123])([123]))?$/.exec(r)!;
+    return {
+      ...f(teksti.split('|'), tunnus(etu, teksti)), ...(joulu ? { teema: 'joulu' as const } : {}),
+      ...(lapset ? { vaikeus: { kids: Number(lapset), adults: Number(aikuiset) } } : {}),
+    };
   });
 const TAHDET: Record<string, string> = { P: PIENET, S: ISOT, V: VANHEMMAT, I: ISOVANHEMMAT };
 const lista = (s: string) => s.trim().split(/[;\n]/).map((x) => x.trim()).filter(Boolean);

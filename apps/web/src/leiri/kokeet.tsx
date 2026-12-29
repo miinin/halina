@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { ARKKUJA, KAAPIT, KAAPPEJA, KAATO, luettele, MUKEJA, NOPPA_RAJA, noppasumma, PIILOT, POLKU, type Juoksuaihe, type Koe, type KoeLaji } from '@halina/engine';
+import { ARKKUJA, KAAPIT, KAAPPEJA, luettele, MUKEJA, NOPPA_RAJA, noppasumma, PIILOT, type Juoksuaihe, type Koe, type KoeLaji } from '@halina/engine';
 import { Haamu } from './kummitus.tsx';
 import { Kuva, LEPAKKO, omaKuva, PIILOKUVAT } from './kuvat.tsx';
 import { Ikoni, Noppa, Muki } from './osat.tsx';
@@ -238,12 +238,12 @@ const OTSIKKO: Record<KoeLaji, string> = {
 function Tehtavat({ v }: { v: V }) {
   const rivit: [string | null, string][] = {
     arkku: [['Lapset', 'Mihin arkkuun iso kummitus jää?'], ['Aikuiset', 'Mihin arkkuihin molemmat kummitukset jäävät?']],
-    polku: [['Lapset', `${POLKU.kids} ensimmäistä ikkunaa järjestyksessä`], ['Aikuiset', `Kaikki ${POLKU.adults} ikkunaa järjestyksessä, yksi saa mennä väärin`]],
+    polku: [['Lapset', `${v.pituus?.kids} ensimmäistä ikkunaa järjestyksessä`], ['Aikuiset', `Kaikki ${v.pituus?.adults} ikkunaa järjestyksessä, yksi saa mennä väärin`]],
     lepakot: [['Lapset', 'Montako hiirtä juoksee ohi?'], ['Aikuiset', 'Montako lepakkoa jää mökkiin?']],
     mukit: [[null, 'Valitkaa puhelimesta muki, josta juotte. Osassa on suolaa!']],
     kaapit: [[null, `Avatkaa ainakin ${KAAPIT.pakko} kaappia. Kahdessa piilee kummitus. Kolmannesta kaapista saa yhden askeleen ja neljännestä vielä toisen, jos uskallatte jatkaa.`]],
     piilo: [[null, 'Valitkaa puhelimesta piilopaikka. Turvassa olevat tiimit etsivät samaan aikaan ja kummitus auttaa.']],
-    kaato: [['Lapset', `Vähintään ${KAATO.kids} %, mutta ei yli`], ['Aikuiset', `Vähintään ${KAATO.adults} %, mutta ei yli`]],
+    kaato: [['Lapset', `Vähintään ${v.raja?.kids} %, mutta ei yli`], ['Aikuiset', `Vähintään ${v.raja?.adults} %, mutta ei yli`]],
     noppa: [[null, `Kummitus sai ${v.tavoite}. Heittäkää vähintään saman verran, mutta enintään ${NOPPA_RAJA}. Tasan ${NOPPA_RAJA} antaa askeleen.`]],
     silmat: [[null, 'Montako olentoa pimeässä on? Aikuisilla riittää lähelle osuva arvio.']],
     purkki: [[null, 'Otatteko vai jätättekö? Tiimin enemmistö päättää.']],

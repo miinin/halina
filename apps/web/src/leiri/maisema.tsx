@@ -1,7 +1,9 @@
 import { memo } from 'react';
 import type { LeiriModeId } from '@halina/engine';
 import { NAYTTAMOT } from './nayttamot.tsx';
-import { PYSTYKUVA, taustakuva, usePysty } from './taustat.ts';
+import { useIlta } from './ilta.ts';
+import { Hamara, Kuu } from './iltavalo.tsx';
+import { mansikkaniemi, PYSTYKUVA, taustakuva, usePysty } from './taustat.ts';
 
 /**
  * Pelien maisemat: jokaisella pelillä on oma kerroksellinen iltamaisemansa. Kaikki piirretään koodilla
@@ -160,14 +162,17 @@ const PAIVA: Teema = { ...TEEMAT.ihmissusi, taivas: ['#3f7fa6', '#93c4d4', '#ffe
 export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, paiva = false, voitto = false, takana = false }: { /** lopputulokset: ilotulitus järvellä */ voitto?: boolean; /** kuvan päällä on paljon sisältöä: kuva pehmenee, tummuu ja haalistuu, jotta se ei vie huomiota */ takana?: boolean; id: MaisemaId; aurinko?: boolean; himmea?: number; paiva?: boolean }) {
   const t = paiva ? PAIVA : TEEMAT[id];
   const lavaste = NAYTTAMOT[id as LeiriModeId];
-  const kuva = (voitto && taustakuva('voitto')) || (paiva && taustakuva(`${id}-paiva`)) || taustakuva(id === 'leiri' ? 'mansikkaniemi' : id);
-  // pystyssä puhelimessa näkyy vain kuvan keskiosa, joten siitä on oma kevyt tiedosto
-  const pysty = usePysty() && !takana && kuva && kuva === taustakuva('mansikkaniemi') ? taustakuva('mansikkaniemi-pysty') : undefined;
+  const { hamara, talvi } = useIlta();
+  const kapea = usePysty();
+  const omaKuva = (voitto && taustakuva('voitto')) || (paiva && taustakuva(`${id}-paiva`)) || (id !== 'leiri' && taustakuva(id));
+  // Mansikkaniemi elää illan mukana; pystyssä puhelimessa siitä näkyy vain keskiosa, joten sille on oma kevyt tiedosto
+  const { kuva, pysty } = omaKuva ? { kuva: omaKuva, pysty: false } : id === 'leiri' ? mansikkaniemi(talvi, kapea && !takana) : { kuva: undefined, pysty: false };
   const p = polku(id);
   const k = (a: number) => sekoitus(sekoitus(t.taivas[2], t.taivas[1], 0.65), t.tumma, a);
   const g = `m-${id}${paiva ? '-p' : ''}`;
   const yo = t.piirre === 'tahdet' || t.piirre === 'tulikarpaset' || t.piirre === 'revontulet';
   return (
+    <>
     <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice" className="maisema pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
       <defs>
         <linearGradient id={`${g}-t`} x1="0" y1="0" x2="0" y2="1">
@@ -190,9 +195,9 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
         {/* pehmennetty kuva on vähän ruutua isompi, jotta sumennus ei näy reunoissa */}
         {takana
           ? <image href={kuva} x={-24} y={-14} width={W + 48} height="748" preserveAspectRatio="xMidYMid slice" style={{ filter: 'blur(3px) saturate(0.62) brightness(0.62)' }} />
-          : pysty ? <image href={pysty} {...PYSTYKUVA} />
+          : pysty ? <image href={kuva} {...PYSTYKUVA} />
           : <image href={kuva} width={W} height="720" preserveAspectRatio="xMidYMid slice" />}
-        {!takana && !lavaste?.sisa && (id === 'leiri' || id === 'samavihje' || t.piirre === 'tulikarpaset') && <Karpaset />}
+        {!takana && !lavaste?.sisa && ((id === 'leiri' && !talvi) || id === 'samavihje' || t.piirre === 'tulikarpaset') && <Karpaset />}
         {t.piirre === 'sade' && <Sade />}
       </>) : lavaste?.sisa ? lavaste.piirra(t) : (<>
       <rect width={W} height="720" fill={`url(#${g}-t)`} />
@@ -253,8 +258,13 @@ export const Maisema = memo(function Maisema({ id, aurinko = true, himmea = 0, p
       {lavaste?.piirra({ tumma: t.tumma, valo: t.valo, paiva })}
       {t.piirre === 'sade' && <Sade />}
       </>)}
+      {/* päällä on aina tekstiä ja himmennys, joten yö jää vaaleammaksi kuin hyvän yön ruudussa */}
+      {id === 'leiri' && <Hamara maara={hamara * 0.7} id={g} />}
+      {/* hyvin leveällä näytöllä taivaasta näkyy vain alaosa, joten kuu on matalalla */}
+      {id === 'leiri' && !takana && !kapea && hamara > 0.5 && <Kuu x={905} y={232} maara={hamara * 2 - 1} />}
       {himmea > 0 && <rect width={W} height="720" fill={t.tumma} opacity={himmea} className="himmennys" />}
     </svg>
+    </>
   );
 });
 

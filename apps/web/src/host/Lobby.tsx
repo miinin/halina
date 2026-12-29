@@ -21,7 +21,7 @@ import { useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from './Asetukset.tsx';
 import { Ikoni, Paita } from '../leiri/osat.tsx';
 import { HyvaaYotaTv } from '../leiri/hyvaayota.tsx';
-import { Logo } from '../components/Logo.tsx';
+import { ElavaLogo } from '../components/Logo.tsx';
 import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, TIIMEJA_ENINTAAN, VARIT } from '../lib/joukkueet.ts';
 
 const MIN_TO_START = 2;
@@ -268,7 +268,7 @@ export function Lobby({
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.25} /></div>
       <section className="flex flex-col gap-6 self-start">
         <div className="flex items-center gap-4">
-          <Logo className="h-20 w-auto" />
+          <ElavaLogo className="h-20" />
           <h1 className="varjo font-display text-4xl font-extrabold">{t.appName}</h1>
         </div>
         {/* liittymisohje ja pelaajat samassa paneelissa */}

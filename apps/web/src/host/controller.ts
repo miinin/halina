@@ -21,6 +21,7 @@ import {
   type ModeId,
   type Muisto,
   type PlanItem,
+  type Taidot,
   type QuestionPack,
   type Teemat,
   type TimedInput,
@@ -130,6 +131,8 @@ export interface HostLike {
 interface Ilta {
   pelatut: ModeId[];
   pelaajat: Record<Uid, { pelit: number; muistot: OmaIltaMuisto[] }>;
+  /** mukautuva vaikeus: seuraava peli jatkaa siitä, mihin edellisessä päästiin */
+  taidot?: Taidot;
 }
 
 /** Vanhempia komentoja ei suoriteta (esim. jono jäi talteen, kun iso näyttö oli kiinni). */
@@ -631,6 +634,7 @@ export class HostController implements HostLike {
     // peli päättyi: jokaiselle merkintä iltaan
     if (this.game?.stage === 'round' && g.stage !== 'round') for (const u of Object.keys(g.players)) (this.ilta.pelaajat[u] ??= { pelit: 0, muistot: [] }).pelit++;
     if (g.stage === 'podium' && this.game?.stage !== 'podium') this.kirjaaMuistot(g);
+    if (g.stats.taidot) this.ilta.taidot = g.stats.taidot;
     updates[`${paths.hostOnly(c)}/ilta`] = JSON.stringify(this.ilta);
     if (g.stage === 'podium') {
       this.ehdotukset = this.uudetEhdotukset(g);
@@ -676,7 +680,7 @@ export class HostController implements HostLike {
     this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti, aikuiset: !!opts.aikuiset };
     if (opts.luokka) this.luokka = opts.luokka;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
-    this.game = createGame({ seed, plan, pack, players, speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
+    this.game = createGame({ seed, plan, pack, players, speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), taidot: this.ilta.taidot, yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 

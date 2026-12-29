@@ -5,35 +5,22 @@ import type { OmaIltaMuisto, Uni } from '../lib/shared.ts';
 import { Avatar, Button, Pop } from '../components/ui.tsx';
 import { Kuva } from './kuvat.tsx';
 import { Ikoni } from './osat.tsx';
-import { PYSTYKUVA, taustakuva, usePysty } from './taustat.ts';
+import { Hamara, Kuu } from './iltavalo.tsx';
+import { useIlta } from './ilta.ts';
+import { mansikkaniemi, PYSTYKUVA, usePysty } from './taustat.ts';
 
 /** Lapset nukkumaan: hyvän yön toivotus televisiossa ja lapsen omassa puhelimessa. */
 
-/** Avoin taivas kuvassa mansikkaniemi (1280 × 720): puiden päällä ei ole tähtiä. */
-const TAHDET = [[492, 34], [530, 92], [566, 20], [598, 128], [548, 168], [636, 58], [676, 22], [668, 206], [612, 236], [742, 38], [784, 138], [806, 66], [838, 186], [872, 24], [896, 112], [934, 58], [962, 204], [560, 262], [748, 252], [884, 256]] as const;
-
 /** Mansikkaniemi kuutamolla: sama järvikuva yön väreissä. */
-export function YoMaisema({ himmea = 0, kuu: [kx, ky] = [905, 118] }: { himmea?: number; /** kuun paikka kuvassa */ kuu?: readonly [number, number] }) {
-  const pysty = usePysty() ? taustakuva('mansikkaniemi-pysty') : undefined;
-  const kuva = pysty ?? taustakuva('mansikkaniemi');
+export function YoMaisema({ himmea = 0, kuu = [905, 118] }: { himmea?: number; /** kuun paikka kuvassa */ kuu?: readonly [number, number] }) {
+  const { talvi } = useIlta();
+  const { kuva, pysty } = mansikkaniemi(talvi, usePysty());
   return (
     <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
-      <defs>
-        <linearGradient id="yo-taivas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d2036" /><stop offset=".6" stopColor="#2c4c66" /><stop offset="1" stopColor="#0f2233" /></linearGradient>
-        <radialGradient id="yo-kuu"><stop offset="0" stopColor="#fff3cf" stopOpacity=".5" /><stop offset=".4" stopColor="#fff3cf" stopOpacity=".14" /><stop offset="1" stopColor="#fff3cf" stopOpacity="0" /></radialGradient>
-      </defs>
       <rect width="1280" height="720" fill="#10253a" />
       {kuva && <image href={kuva} {...(pysty ? PYSTYKUVA : { width: 1280, height: 720 })} preserveAspectRatio="xMidYMid slice" style={{ filter: 'saturate(.5) brightness(.62)' }} />}
-      <rect width="1280" height="720" fill="url(#yo-taivas)" style={{ mixBlendMode: 'multiply' }} opacity=".92" />
-      <rect width="1280" height="720" fill="#0d2540" opacity=".28" />
-      <g fill="#fff6df">{TAHDET.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.2 + (i % 3) * 0.7} opacity={0.9 - (i % 4) * 0.12} className={i % 3 ? undefined : 'tuike'} style={{ animationDelay: `${-i * 0.7}s` }} />)}</g>
-      <g transform={`translate(${kx} ${ky})`}>
-        <circle r="190" fill="url(#yo-kuu)" />
-        <circle r="38" fill="#fff3cf" />
-        <g fill="#e6d3a2" opacity=".7"><circle cx="-12" cy="-10" r="7" /><circle cx="12" cy="10" r="10" /><circle cx="6" cy="-22" r="4.500" /></g>
-      </g>
-      {/* kuunsilta järvellä */}
-      <g fill="#fff3cf" className="valke">{[34, 58, 46, 80, 62, 96, 70].map((w, i) => <rect key={i} x={kx - w / 2 + (i % 2 ? 9 : -7)} y={530 + i * 13} width={w} height="2.500" rx="1.250" opacity={0.42 - i * 0.045} />)}</g>
+      <Hamara maara={1} id="yo" />
+      <Kuu x={kuu[0]} y={kuu[1]} />
       {himmea > 0 && <rect width="1280" height="720" fill="#081521" opacity={himmea} />}
     </svg>
   );

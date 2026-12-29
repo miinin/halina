@@ -1,4 +1,4 @@
-import type { Kuva, Rng, Uid } from '../../types.ts';
+import type { Ika, Kuva, Rng, Uid } from '../../types.ts';
 import { isInt, normalizeText } from '../../util.ts';
 
 /**
@@ -10,20 +10,28 @@ export type KoeLaji = (typeof KOKEET)[number];
 /** Näistä selviää lukematta ja kirjoittamatta. */
 export const LASTEN_KOKEET: readonly KoeLaji[] = KOKEET.filter((x) => !['sana', 'viesti', 'saannot'].includes(x));
 
+/** Mitatut kokeet: niiden tulos kertoo taidosta. Muissa ratkaisee onni tai toisten valinta. */
+export const MITATTAVAT: readonly KoeLaji[] = ['arkku', 'polku', 'lepakot', 'kaato', 'silmat', 'saannot', 'sana', 'viesti'];
+/** Mukautuvan vaikeuden viisi porrasta helpoimmasta vaikeimpaan; keskimmäinen on tavallinen (taito.ts). */
+const porras = <T>(portaat: readonly [T, T, T, T, T], taso: number): T => portaat[taso + 2];
+
 export const ARKKUJA = 5;
-/** Lapsi toistaa jonosta vain alun. */
-export const POLKU = { kids: 3, adults: 6 } as const;
+/** Reitin ikkunat. Lapsi toistaa jonosta vain alun. */
+export const POLKU: Record<Ika, readonly [number, number, number, number, number]> = { kids: [2, 2, 3, 4, 5], adults: [4, 5, 6, 7, 8] };
 export const MUKEJA = 6;
 export const KAAPPEJA = 9;
 /** Näin monta kaappia on pakko avata ja enintään näin monta saa avata. */
 export const KAAPIT = { pakko: 2, enintaan: 4 } as const;
 
 /** Kaakaomuki: näin täynnä sen pitää vähintään olla. Sata on reuna ja yli kaatunut on aina liikaa. */
-export const KAATO = { kids: 70, adults: 88, enintaan: 130 } as const;
+export const KAATO: Record<Ika, readonly [number, number, number, number, number]> = { kids: [55, 63, 70, 77, 84], adults: [76, 82, 88, 91, 94] };
+export const KAATO_ENINTAAN = 130;
 export const NOPPA_RAJA = 21;
 const NOPPIA = 21;
-/** Näin paljon silmäparien arvio saa heittää. */
-export const SILMAT_VIRHE = 0.15;
+/** Näin suuren osan silmäparien arvio saa heittää. */
+const SILMAT_VIRHE = [0.25, 0.2, 0.15, 0.12, 0.1] as const;
+/** Lasten vaihtoehtojen väli */
+const SILMAT_VALI = [10, 10, 10, 8, 6] as const;
 
 export const PIILOT: readonly Kuva[] = [
   { e: 'bed', n: 'Sängyn alla' }, { e: 'barrel', n: 'Tynnyrissä' }, { e: 'grand-piano', n: 'Pianossa' }, { e: 'bathtub', n: 'Ammeessa' }, { e: 'theater-curtains', n: 'Verhon takana' },
@@ -39,7 +47,7 @@ export type Koe =
   /** Iso kummitus menee yhteen arkkuun ja pieni toiseen. Lapsi seuraa isoa, aikuinen molempia. */
   | { laji: 'arkku'; alku: [number, number]; vaihdot: [number, number][]; loppu: [number, number] }
   /** Kummitus käy ikkunoissa ja reitti toistetaan. */
-  | { laji: 'polku'; jono: number[] }
+  | { laji: 'polku'; jono: number[]; pituus: Record<Ika, number> }
   /** Lepakoita lentää sisään (+) ja ulos (−), välillä juoksee hiiri (0). Aikuinen laskee lepakot, lapsi hiiret. */
   | { laji: 'lepakot'; tapahtumat: number[]; vaihtoehdot: { kids: number[]; adults: number[] }; oikea: { kids: number; adults: number } }
   /** Turvassa olevat tiimit ja kummitus suolaavat kaakaomukeja. */
@@ -48,19 +56,20 @@ export type Koe =
   | { laji: 'kaapit'; aaveet: number[] }
   /** Kokeessa olevat piiloutuvat ja turvassa olevat ja kummitus etsivät yhtä aikaa. `etsityt` selviää vastauksista. */
   | { laji: 'piilo'; kummitus: number[]; etsityt: number[] }
-  /** Kaada muki mahdollisimman täyteen muttei yli. `vauhti` = prosenttia sekunnissa. */
-  | { laji: 'kaato'; vauhti: number }
+  /** Kaada muki mahdollisimman täyteen muttei yli. `vauhti` = prosenttia sekunnissa, `raja` = pienin kelpaava prosentti. */
+  | { laji: 'kaato'; vauhti: number; raja: Record<Ika, number> }
   /** Heitä noppaa niin, että summa on vähintään kummituksen tulos mutta enintään 21. Jokaisella on omat nopat. */
   | { laji: 'noppa'; tavoite: number; nopat: Record<Uid, number[]> }
-  /** Pimeässä vilahtaa silmäpareja: montako? */
-  | { laji: 'silmat'; kohdat: [number, number][]; vaihtoehdot: number[] }
+  /** Pimeässä vilahtaa silmäpareja: montako? Aikuisen arvio saa heittää osuuden `virhe`. */
+  | { laji: 'silmat'; kohdat: [number, number][]; vaihtoehdot: number[]; virhe: number }
   /** Piparipurkki: jos kukaan ei ota, kaikki selviävät. Yksin ottanut hyötyy, mutta jos kaikki ottavat, kaikki häviävät. */
   | { laji: 'purkki'; ottajat: string[] }
   /** Kaksi venettä: samassa veneessä kaikki selviävät, muuten täydempi uppoaa. */
   | { laji: 'vene'; uponneet: number[] }
   | { laji: 'saannot'; ruudut: Saantoruutu[]; saannot: string[]; oikeat: number[] }
   | { laji: 'sana'; sana: string; vihje: string; kirjaimet: string }
-  | { laji: 'viesti'; viesti: string };
+  /** `virheita` = näin monta kirjainta saa olla pielessä: kirjoitusvirheet eivät haittaa, puuttuva sana haittaa */
+  | { laji: 'viesti'; viesti: string; virheita: number };
 
 /** Sana ja vihje. Kirjaimista saa vain yhden järkevän sanan. */
 export const SANAT = `KYNTTILÄ|Palaa pimeässä
@@ -97,14 +106,16 @@ Lainasin hammasharjaasi, terveisin sängyn alta.
 Tuulikaapin saappaat kävelivät yöllä naapuriin.
 Yhdeksän harmaata hiirtä äänesti teidät ulos.`.split('\n');
 
-function uusiArkku(rng: Rng, lapsia: boolean, vaikeus: number): Koe {
+type Tasot = Record<Ika, number>;
+
+function uusiArkku(rng: Rng, lapsia: boolean, vaikeus: number, taso: Tasot): Koe {
   const [a, b] = rng.shuffle([0, 1, 2, 3, 4]);
   const iso = { nyt: a };
   const pieni = { nyt: b };
   const vaihdot: [number, number][] = [];
-  const n = 9 + Math.min(3, vaikeus);
+  const n = 9 + Math.min(3, vaikeus) + (vaikeus ? taso.adults : taso.kids);
   // iso kummitus liikkuu harvemmin silloin, kun lapsi seuraa sitä
-  const isonVuorot = new Set(rng.shuffle(Array.from({ length: n }, (_, i) => i)).slice(0, lapsia ? 3 : 5));
+  const isonVuorot = new Set(rng.shuffle(Array.from({ length: n }, (_, i) => i)).slice(0, lapsia ? porras([2, 2, 3, 4, 5], taso.kids) : 5));
   for (let k = 0; k < n; k++) {
     const x = isonVuorot.has(k) ? iso.nyt : k % 3 === 2 ? rng.pick([0, 1, 2, 3, 4].filter((i) => i !== iso.nyt)) : pieni.nyt;
     const y = rng.pick([0, 1, 2, 3, 4].filter((i) => i !== x && (isonVuorot.has(k) || i !== iso.nyt)));
@@ -114,9 +125,12 @@ function uusiArkku(rng: Rng, lapsia: boolean, vaikeus: number): Koe {
   return { laji: 'arkku', alku: [a, b], vaihdot, loppu: [iso.nyt, pieni.nyt] };
 }
 
-function uusiPolku(rng: Rng): Koe {
+function uusiPolku(rng: Rng, taso: Tasot): Koe {
+  const kids = porras(POLKU.kids, taso.kids);
+  // lapsi toistaa vain alun, joten reitti jatkuu aina vielä sen jälkeen
+  const adults = Math.max(porras(POLKU.adults, taso.adults), kids + 1);
   // sama ikkuna ei toistu
-  return { laji: 'polku', jono: rng.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, POLKU.adults) };
+  return { laji: 'polku', jono: rng.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, adults), pituus: { kids, adults } };
 }
 
 /** Peräkkäiset luvut, joiden joukossa oikea on satunnaisella paikalla. */
@@ -125,34 +139,40 @@ function vaihtoehdot(rng: Rng, oikea: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => alku + i);
 }
 
-function uusiLepakot(rng: Rng): Koe {
+function uusiLepakot(rng: Rng, taso: Tasot): Koe {
   const lepakot = [3 + rng.int(4)];
   let n = lepakot[0];
-  while (lepakot.length < 7) {
+  while (lepakot.length < 7 + taso.adults) {
     // ensin sisään, sitten vuorotellen: aina jää joku mökkiin
     const ulos = lepakot.length % 2 === 1;
     const m = ulos ? 1 + rng.int(Math.min(4, n - 1)) : 2 + rng.int(4);
     lepakot.push(ulos ? -m : m);
     n += ulos ? -m : m;
   }
-  const hiiria = 2 + rng.int(3);
-  const paikat = new Set(rng.shuffle([1, 2, 3, 4, 5, 6]).slice(0, hiiria));
+  const vahiten = porras([1, 2, 2, 3, 3], taso.kids);
+  const paikkoja = lepakot.slice(1).map((_, i) => i + 1);
+  const hiiria = Math.min(paikkoja.length, vahiten + rng.int(3));
+  const paikat = new Set(rng.shuffle(paikkoja).slice(0, hiiria));
   const tapahtumat = lepakot.flatMap((x, i) => (paikat.has(i) ? [0, x] : [x]));
-  return { laji: 'lepakot', tapahtumat, oikea: { kids: hiiria, adults: n }, vaihtoehdot: { kids: [2, 3, 4, 5], adults: vaihtoehdot(rng, n, 6) } };
+  return { laji: 'lepakot', tapahtumat, oikea: { kids: hiiria, adults: n }, vaihtoehdot: { kids: [0, 1, 2, 3].map((x) => vahiten + x), adults: vaihtoehdot(rng, n, 6) } };
 }
 
-function uusiSana(rng: Rng, kaytetyt: string[]): Koe {
-  const [sana, vihje] = rng.pick(SANAT.filter(([x]) => !kaytetyt.includes(x)));
+function uusiSana(rng: Rng, kaytetyt: string[], taso: number): Koe {
+  const uudet = SANAT.filter(([x]) => !kaytetyt.includes(x));
+  // lyhyt sana on helpompi selvittää kuin pitkä
+  const sopivat = uudet.filter(([x]) => (taso < 0 ? x.length < 9 : taso > 0 ? x.length > 9 : true));
+  const [sana, vihje] = rng.pick(sopivat.length ? sopivat : uudet);
   let kirjaimet = sana;
   while (kirjaimet === sana) kirjaimet = rng.shuffle([...sana]).join('');
   return { laji: 'sana', sana, vihje, kirjaimet };
 }
 
-function uudetSilmat(rng: Rng): Koe {
+function uudetSilmat(rng: Rng, taso: Tasot): Koe {
   const n = 16 + rng.int(25);
   // tasainen ruudukko, josta poikkeillaan hieman: silmäparit eivät mene päällekkäin
   const kohdat = rng.shuffle(Array.from({ length: 60 }, (_, i) => i)).slice(0, n).map((i): [number, number] => [(i % 10) * 10 + 1 + rng.int(4), Math.floor(i / 10) * 16 + 3 + rng.int(6)]);
-  return { laji: 'silmat', kohdat, vaihtoehdot: rng.pick([[n - 10, n, n + 10], [n, n + 10, n + 20], n > 24 ? [n - 20, n - 10, n] : [n - 10, n, n + 10]]) };
+  const v = porras(SILMAT_VALI, taso.kids);
+  return { laji: 'silmat', kohdat, virhe: porras(SILMAT_VIRHE, taso.adults), vaihtoehdot: rng.pick([[n - v, n, n + v], [n, n + v, n + 2 * v], n > 24 ? [n - 2 * v, n - v, n] : [n - v, n, n + v]]) };
 }
 
 const RUUDUT: readonly (Kuva & { elain?: true; lentaa?: true; ruoka?: true })[] = [
@@ -168,14 +188,14 @@ const SAANNOT: readonly (readonly [string, (r: Ruutu) => boolean])[][] = [
   [['Älkää valitko mitään, mikä osaa lentää.', (r) => !r.lentaa], ['Älkää valitko ruokaa.', (r) => !r.ruoka], ['Älkää valitko esineitä.', (r) => !!(r.elain || r.ruoka)], ['Älkää valitko eläimiä.', (r) => !r.elain]],
   [['Älkää koskeko ylimpään riviin.', (r) => r.paikka > 2], ['Älkää koskeko alimpaan riviin.', (r) => r.paikka < 6], ['Älkää koskeko nurkkiin.', (r) => ![0, 2, 6, 8].includes(r.paikka)], ['Älkää koskeko keskimmäiseen ruutuun.', (r) => r.paikka !== 4]],
 ];
-function uudetSaannot(rng: Rng): Koe {
+function uudetSaannot(rng: Rng, taso: number): Koe {
   for (;;) {
     const luvut = rng.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const ruudut = rng.shuffle(RUUDUT).slice(0, 9).map((r, paikka): Ruutu => ({ ...r, luku: luvut[paikka], paikka }));
-    const saannot = rng.shuffle(SAANNOT.map((x) => rng.pick(x)));
+    const saannot = rng.shuffle(SAANNOT.map((x) => rng.pick(x))).slice(0, taso < 0 ? 2 : 3);
     const sallitut = ruudut.filter((r) => saannot.every(([, ok]) => ok(r)));
     // jokaisen säännön pitää vaikuttaa ja valittavaa pitää jäädä
-    if (sallitut.length < 1 || sallitut.length > 4 || saannot.some((_, i) => ruudut.filter((r) => saannot.every(([, ok], j) => j === i || ok(r))).length === sallitut.length)) continue;
+    if (sallitut.length < (taso > 0 ? 2 : 1) || sallitut.length > 4 || saannot.some((_, i) => ruudut.filter((r) => saannot.every(([, ok], j) => j === i || ok(r))).length === sallitut.length)) continue;
     const poikkeus = rng.pick(ruudut.filter((r) => !sallitut.includes(r)));
     return {
       laji: 'saannot', ruudut: ruudut.map(({ e, n, luku }) => ({ e, n, luku })),
@@ -191,6 +211,8 @@ export interface Koetilanne {
   /** muiden tiimien laitteet */
   turvassa: Uid[];
   lapsi: (u: Uid) => boolean;
+  /** ikäryhmien taidot aiempien kokeiden perusteella (taito.ts) */
+  taso?: Tasot;
 }
 
 /** Osa kokeista vaatii vastapelureita. */
@@ -213,28 +235,29 @@ export function uusiKoe(rng: Rng, kaytetyt: string[], t: Koetilanne): Koe {
   const monesko = kaytetyt.filter((x) => x === laji).length;
   if (!uudet.length) for (const x of sopivat) if (x !== laji) kaytetyt.splice(0, kaytetyt.length, ...kaytetyt.filter((y) => y !== x));
   kaytetyt.push(laji);
+  const taso = t.taso ?? { kids: 0, adults: 0 };
   switch (laji) {
-    case 'arkku': return uusiArkku(rng, lapsia, aikuisia ? monesko + 1 : 0);
-    case 'polku': return uusiPolku(rng);
-    case 'lepakot': return uusiLepakot(rng);
+    case 'arkku': return uusiArkku(rng, lapsia, aikuisia ? monesko + 1 : 0, taso);
+    case 'polku': return uusiPolku(rng, taso);
+    case 'lepakot': return uusiLepakot(rng, taso);
     case 'mukit': return { laji, suolatut: [], suolaajat: {} };
     case 'kaapit': return { laji, aaveet: rng.shuffle(Array.from({ length: KAAPPEJA }, (_, i) => i)).slice(0, 2) };
     case 'piilo': return { laji, kummitus: rng.shuffle(PIILOT.map((_, i) => i)).slice(0, 3), etsityt: [] };
-    case 'kaato': return { laji, vauhti: 16 + rng.int(14) };
+    case 'kaato': return { laji, vauhti: 16 + rng.int(14), raja: { kids: porras(KAATO.kids, taso.kids), adults: porras(KAATO.adults, taso.adults) } };
     case 'noppa': return { laji, tavoite: 15 + rng.int(4), nopat: Object.fromEntries(uids.map((u) => [u, Array.from({ length: NOPPIA }, () => 1 + rng.int(6))])) };
-    case 'silmat': return uudetSilmat(rng);
+    case 'silmat': return uudetSilmat(rng, taso);
     case 'purkki': return { laji, ottajat: [] };
     case 'vene': return { laji, uponneet: [] };
-    case 'saannot': return uudetSaannot(rng);
+    case 'saannot': return uudetSaannot(rng, taso.adults);
     case 'sana': {
-      const k = uusiSana(rng, kaytetyt);
+      const k = uusiSana(rng, kaytetyt, taso.adults);
       if (k.laji === 'sana') kaytetyt.push(k.sana);
       return k;
     }
     case 'viesti': {
       const viesti = rng.pick(VIESTIT.filter((x) => !kaytetyt.includes(x)));
       kaytetyt.push(viesti);
-      return { laji, viesti };
+      return { laji, viesti, virheita: porras([6, 4, 3, 3, 2], taso.adults) };
     }
   }
 }
@@ -262,9 +285,6 @@ function etaisyys(a: string, b: string): number {
   }
   return rivi[b.length];
 }
-/** Näin monta kirjainta viestissä saa olla pielessä: kirjoitusvirheet eivät haittaa, puuttuva sana haittaa. */
-const VIRHEITA = 3;
-
 const samat = (a: readonly number[], b: readonly number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 const lukuja = (raw: unknown, n: number): raw is number[] => Array.isArray(raw) && raw.every((x) => isInt(x) && x >= 0 && x < n) && new Set(raw).size === raw.length;
 
@@ -272,12 +292,12 @@ const lukuja = (raw: unknown, n: number): raw is number[] => Array.isArray(raw) 
 export function kelpaaKokeeseen(k: Koe, raw: unknown, lapsi: boolean): boolean {
   switch (k.laji) {
     case 'arkku': return lapsi ? isInt(raw) && raw >= 0 && raw < ARKKUJA : lukuja(raw, ARKKUJA) && raw.length === 2;
-    case 'polku': return lukuja(raw, 9) && raw.length === (lapsi ? POLKU.kids : POLKU.adults);
+    case 'polku': return lukuja(raw, 9) && raw.length === k.pituus[lapsi ? 'kids' : 'adults'];
     case 'lepakot': return isInt(raw) && k.vaihtoehdot[lapsi ? 'kids' : 'adults'].includes(raw);
     case 'mukit': return isInt(raw) && raw >= 0 && raw < MUKEJA;
     case 'kaapit': return lukuja(raw, KAAPPEJA) && raw.length >= 1 && raw.length <= KAAPIT.enintaan;
     case 'piilo': return isInt(raw) && raw >= 0 && raw < PIILOT.length;
-    case 'kaato': return isInt(raw) && raw >= 0 && raw <= KAATO.enintaan;
+    case 'kaato': return isInt(raw) && raw >= 0 && raw <= KAATO_ENINTAAN;
     case 'noppa': return isInt(raw) && raw >= 1 && raw <= NOPPIA;
     case 'silmat': return lapsi ? isInt(raw) && k.vaihtoehdot.includes(raw) : isInt(raw) && raw >= 0 && raw <= 99;
     case 'purkki': case 'vene': return raw === 0 || raw === 1;
@@ -292,7 +312,7 @@ export function kokeenTulos(k: Koe, raw: unknown, lapsi: boolean, uid: Uid = '')
   const ok = (x: boolean) => (x ? 0 : -1);
   switch (k.laji) {
     case 'arkku': return ok(lapsi ? raw === k.loppu[0] : samat([...(raw as number[])].sort(), [...k.loppu].sort()));
-    // kuudesta ikkunasta yksi saa mennä väärin
+    // aikuisen reitistä yksi ikkuna saa mennä väärin
     case 'polku': return ok((raw as number[]).filter((x, i) => x !== k.jono[i]).length <= (lapsi ? 0 : 1));
     case 'lepakot': return ok(raw === k.oikea[lapsi ? 'kids' : 'adults']);
     case 'mukit': return ok(!k.suolatut.includes(raw as number));
@@ -301,18 +321,18 @@ export function kokeenTulos(k: Koe, raw: unknown, lapsi: boolean, uid: Uid = '')
       return x.length < KAAPIT.pakko || x.some((i) => k.aaveet.includes(i)) ? -1 : x.length - KAAPIT.pakko;
     }
     case 'piilo': return ok(!k.etsityt.includes(raw as number));
-    case 'kaato': return ok((raw as number) <= 100 && (raw as number) >= KAATO[lapsi ? 'kids' : 'adults']);
+    case 'kaato': return ok((raw as number) <= 100 && (raw as number) >= k.raja[lapsi ? 'kids' : 'adults']);
     case 'noppa': {
       const summa = noppasumma(k.nopat[uid] ?? [], raw as number);
       // tasan 21 palkitaan askeleella
       return summa === NOPPA_RAJA ? 1 : ok(summa < NOPPA_RAJA && summa >= k.tavoite);
     }
-    case 'silmat': return ok(lapsi ? raw === k.kohdat.length : Math.abs((raw as number) - k.kohdat.length) <= Math.ceil(k.kohdat.length * SILMAT_VIRHE));
+    case 'silmat': return ok(lapsi ? raw === k.kohdat.length : Math.abs((raw as number) - k.kohdat.length) <= Math.ceil(k.kohdat.length * k.virhe));
     case 'purkki': return -1;
     case 'vene': return ok(!k.uponneet.includes(raw as number));
     case 'saannot': return ok(samat([...(raw as number[])].sort(), k.oikeat));
     case 'sana': return ok(normalizeText(raw as string) === normalizeText(k.sana));
-    case 'viesti': return ok(etaisyys(normalizeText(raw as string), normalizeText(k.viesti)) <= VIRHEITA);
+    case 'viesti': return ok(etaisyys(normalizeText(raw as string), normalizeText(k.viesti)) <= k.virheita);
   }
 }
 
@@ -352,11 +372,11 @@ export function kokeenTulokset(k: Koe, vastaus: (u: Uid) => unknown, t: Koetilan
 export function julkinenKoe(k: Koe): Record<string, unknown> {
   switch (k.laji) {
     case 'arkku': return { laji: k.laji, alku: k.alku, vaihdot: k.vaihdot };
-    case 'polku': return { laji: k.laji, jono: k.jono };
+    case 'polku': return { laji: k.laji, jono: k.jono, pituus: k.pituus };
     case 'lepakot': return { laji: k.laji, tapahtumat: k.tapahtumat, vaihtoehdot: k.vaihtoehdot };
     case 'mukit': case 'kaapit': case 'purkki': case 'vene': return { laji: k.laji };
     case 'piilo': return { laji: k.laji, paikat: PIILOT };
-    case 'kaato': return { laji: k.laji, vauhti: k.vauhti };
+    case 'kaato': return { laji: k.laji, vauhti: k.vauhti, raja: k.raja };
     case 'noppa': return { laji: k.laji, tavoite: k.tavoite };
     case 'silmat': return { laji: k.laji, kohdat: k.kohdat, vaihtoehdot: k.vaihtoehdot };
     case 'saannot': return { laji: k.laji, ruudut: k.ruudut, saannot: k.saannot };
@@ -365,10 +385,15 @@ export function julkinenKoe(k: Koe): Record<string, unknown> {
   }
 }
 
+export type Koeohje = { yhdessa?: string; kids?: string; adults?: string };
+const LUVUT = ['kaksi', 'kolme', 'neljä', 'viisi', 'kuusi', 'seitsemän', 'kahdeksan'];
+const reittiohje = (n: Record<Ika, number>): Koeohje => ({
+  kids: `Muistakaa ${LUVUT[n.kids - 2]} ensimmäistä ikkunaa järjestyksessä.`,
+  adults: `Muistakaa koko reitti: ${LUVUT[n.adults - 2]} ikkunaa oikeassa järjestyksessä. Yksi saa mennä väärin.`,
+});
 /** Kokeen lyhyt ohje luetaan ääneen. */
-export const KOKEEN_OHJE: Record<KoeLaji, { yhdessa?: string; kids?: string; adults?: string }> = {
+const OHJEET: Record<Exclude<KoeLaji, 'polku'>, Koeohje> = {
   arkku: { kids: 'Seuratkaa isoa kummitusta. Mihin arkkuun se jää?', adults: 'Seuratkaa molempia kummituksia. Mihin arkkuihin ne jäävät?' },
-  polku: { kids: 'Muistakaa kolme ensimmäistä ikkunaa järjestyksessä.', adults: 'Muistakaa koko reitti: kuusi ikkunaa oikeassa järjestyksessä. Yksi saa mennä väärin.' },
   lepakot: { kids: 'Laskekaa hiiret. Montako hiirtä juoksee ohi?', adults: 'Lepakoita lentää sisään ja ulos. Montako jää mökkiin?' },
   mukit: { yhdessa: 'Valitkaa muki ja juokaa. Osassa on suolaa!' },
   kaapit: { yhdessa: 'Avatkaa ainakin kaksi kaappia. Kahdessa piilee kummitus. Uskallatteko jatkaa?' },
@@ -382,3 +407,6 @@ export const KOKEEN_OHJE: Record<KoeLaji, { yhdessa?: string; kids?: string; adu
   sana: { yhdessa: 'Kummitus sotki kirjaimet. Mikä sana tästä pitäisi tulla?' },
   viesti: { yhdessa: 'Lukekaa kummituksen viesti. Se katoaa pian ja teidän pitää kirjoittaa se muistista.' },
 };
+export const kokeenOhje = (k: { laji: KoeLaji; pituus?: Record<Ika, number> }): Koeohje => (k.laji === 'polku' ? reittiohje(k.pituus!) : OHJEET[k.laji]);
+/** Kaikki ohjeet, joita peli voi lukea ääneen. */
+export const KOKEIDEN_OHJEET: readonly Koeohje[] = [...Object.values(OHJEET), ...LUVUT.map((_, i) => reittiohje({ kids: Math.min(i + 2, 5), adults: Math.max(i + 2, 4) }))];

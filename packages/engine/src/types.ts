@@ -94,6 +94,8 @@ interface Teemallinen {
 
 export interface VisaItem extends Teemallinen {
   topic: string;
+  /** arvio 1–3 kummankin ikäryhmän kysymyksestä: 1 = useimmat tietävät, 3 = harva tietää */
+  vaikeus?: { kids: number; adults: number };
   kids: LevelQuestion;
   adults: LevelQuestion;
 }
@@ -289,6 +291,17 @@ export interface Resolution {
   patches?: Record<Uid, Partial<Pick<Player, 'alive'>>>;
 }
 
+export type Ika = 'kids' | 'adults';
+/** visakysymykset tai muistitehtävät (Kummitusmökin kokeet ja Harakan pöytä) */
+export type TaitoLaji = 'tieto' | 'muisti';
+export interface Taito {
+  /** −2 = helpoin, 0 = tavallinen, 2 = vaikein */
+  taso: number;
+  /** viimeisimpien tehtävien onnistuneet osuudet edellisen tason muutoksen jälkeen */
+  viime: number[];
+}
+export type Taidot = Partial<Record<`${TaitoLaji}-${Ika}`, Taito>>;
+
 export interface GameStats {
   /** pisteet kierroksen alussa (välitulostaulua varten) */
   roundStartScores: Record<Uid, number>;
@@ -296,6 +309,8 @@ export interface GameStats {
   kortit?: string[];
   /** onnistumiset illan muistoihin: teko → laite → montako kertaa */
   teot?: Record<string, Record<Uid, number>>;
+  /** mukautuva vaikeus: ikäryhmien tasot (modes/leiri/taito.ts) */
+  taidot?: Taidot;
   /** hauskin teksti: teko → laite → eniten ääniä tai uhreja kerännyt vastaus */
   sanat?: Record<string, Record<Uid, { n: number; teksti: string }>>;
 }

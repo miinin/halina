@@ -1,6 +1,7 @@
 import { teko } from '../../muistot.ts';
 import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundInit, RoundContext, SuurennusItem, Uid, VisaItem } from '../../types.ts';
 import { createRng, isInt } from '../../util.ts';
+import { mittaa, taitotasot, TASO_ENINTAAN } from './taito.ts';
 import {
   arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, lapsena, laitteet, leiri, mukana, osallistujat, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
   tehtavanTulos, tulosrivit, vaihe, valinta, vastaukset, type LeiriTulos,
@@ -54,7 +55,12 @@ function teePoyta(laji: HarakkaLaji, items: Kuva[], pool: Kuva[], rng: Rng): Har
   return valmis(items, rng.shuffle(items.filter((k) => k !== a)), a, pool.splice(0, 3));
 }
 interface HarakkaState {
+  /** katetut pöydät: seuraava katetaan vasta, kun edellisen tulos tiedetään */
   q: HarakkaPoyta[];
+  /** pöytiä kaikkiaan */
+  n: number;
+  pool: Kuva[];
+  temput: HarakkaLaji[];
   i: number;
   stage: 'start' | 'look' | 'ask' | 'reveal';
   vastaukset?: Record<Uid, unknown>;
@@ -63,29 +69,38 @@ interface HarakkaState {
 }
 /** Katseluaika: 6 tavaraa 10 s, 8 tavaraa 12 s ja sekunti lisää jokaista tavaraa kohti. */
 export const harakanAika = (tavaroita: number) => (tavaroita + 4) * 1000;
-/** Pöydällä on 6, 8, 10… tavaraa. */
-const poytaKoko = (i: number) => Math.min(6 + i * 2, 14);
+/** Pöydällä on 6, 8, 10… tavaraa ja lisäksi muutama enemmän tai vähemmän sen mukaan, miten edelliset menivät. */
+const poytaKoko = (i: number, taso = 0) => Math.max(5, Math.min(6 + i * 2 + taso, 14));
+/** Lapset ja aikuiset katsovat samaa pöytää: taso on paikalla olevien ikäryhmien keskiarvo. */
+function poydanTaso(ctx: RoundContext): number {
+  const t = taitotasot(ctx, 'muisti');
+  const uids = osallistujat(ctx);
+  const tasot = [...(uids.some((u) => lapsena(ctx, u)) ? [t.kids] : []), ...(uids.some((u) => !lapsena(ctx, u)) ? [t.adults] : [])];
+  return tasot.length ? Math.round(tasot.reduce((a, b) => a + b, 0) / tasot.length) : 0;
+}
 
 export const harakka: GameMode<HarakkaState> = {
   id: 'harakka',
   minPlayers: 2,
-  leiri: { pool: 'esineet', take: (n) => Array.from({ length: n }, (_, i) => poytaKoko(i) + 3).reduce((a, b) => a + b, 0) },
+  leiri: { pool: 'esineet', take: (n) => Array.from({ length: n }, (_, i) => poytaKoko(i, TASO_ENINTAAN) + 3).reduce((a, b) => a + b, 0) },
   init(ctx) {
     const pool = [...((ctx.questions.items ?? []) as Kuva[])];
-    const q: HarakkaPoyta[] = [];
     // ensin tuttu temppu, sitten muut vaihtelevassa järjestyksessä
-    const temput = ctx.rng.shuffle<HarakkaLaji>(['kaksi', 'vaihto', 'siirto']);
-    for (let i = 0; i < ctx.count && pool.length >= 9; i++) {
-      const items = pool.splice(0, Math.min(poytaKoko(i), pool.length - 3));
-      q.push(teePoyta(i % 4 ? temput[(i % 4) - 1] : 'vie', items, pool, ctx.rng));
-    }
-    return { q, i: 0, stage: 'start', tulos: [] };
+    return { q: [], n: pool.length < 9 ? 0 : ctx.count, pool, temput: ctx.rng.shuffle<HarakkaLaji>(['kaksi', 'vaihto', 'siirto']), i: 0, stage: 'start', tulos: [] };
   },
-  nextPhase(s) {
+  nextPhase(s, ctx) {
     if (s.stage === 'reveal') s.i++;
-    if (s.i >= s.q.length) return 'round-end';
+    // ennen päivitystä aloitetussa pelissä kaikki pöydät on katettu alussa
+    s.n ??= s.q.length;
+    if (s.i >= s.n) return 'round-end';
+    if (s.i >= s.q.length) {
+      const items = s.pool.splice(0, Math.min(poytaKoko(s.i, poydanTaso(ctx)), s.pool.length - 3));
+      s.q.push(teePoyta(s.i % 4 ? s.temput[(s.i % 4) - 1] : 'vie', items, s.pool, ctx.rng));
+      // jos tavarat uhkaavat loppua, vanhimmat palaavat jonon perään
+      if (s.pool.length < poytaKoko(s.i + 1, TASO_ENINTAAN) + 3) s.pool.push(...items);
+    }
     const t = s.q[s.i];
-    const base = { index: s.i, total: s.q.length, laji: t.laji };
+    const base = { index: s.i, total: s.n, laji: t.laji };
     if (s.stage === 'start' || s.stage === 'reveal') {
       s.stage = 'look';
       return vaihe('look', { kind: 'l-harakka-look', ...base, items: t.items }, { ms: harakanAika(t.items.filter(Boolean).length) });
@@ -104,6 +119,7 @@ export const harakka: GameMode<HarakkaState> = {
       s.vastaukset = vastaukset(inputs);
       for (const t of mukana(ctx)) teamDeltas[t.id] = pisteet(osuus(ctx, t.id, (u) => arvo(inputs, u) === s.q[s.i].missing));
       for (const u of Object.keys(inputs)) if (arvo(inputs, u) === s.q[s.i].missing) teko(ctx, 'haukansilma', u);
+      mittaa(ctx, 'muisti', Object.keys(inputs), (u) => arvo(inputs, u) === s.q[s.i].missing);
       s.tulos = tehtavanTulos(ctx, 'harakka', s, teamDeltas);
     }
     return { deltas: {}, teamDeltas };
@@ -114,7 +130,9 @@ export const harakka: GameMode<HarakkaState> = {
 // ---------- yhteinen: kysymys kahdella tasolla ----------
 
 export interface Tasokysymys {
+  id: string;
   topic: string;
+  vaikeus?: VisaItem['vaikeus'];
   kids: LevelQuestion;
   adults: LevelQuestion;
 }
@@ -135,14 +153,47 @@ export const puhu = (ctx: RoundContext, q: Tasokysymys) => {
   const aikuisille = uids.some((u) => !lapsena(ctx, u)) ? `Aikuiset: ${q.adults.prompt}` : '';
   return [lapsille, aikuisille].filter(Boolean).join(' ');
 };
-export const valmistele = (ctx: RoundInit): Tasokysymys[] =>
-  ((ctx.questions.items ?? []) as VisaItem[]).slice(0, ctx.count).map((v) => ({ topic: v.topic, kids: lapsenJarjestys(v.kids), adults: sekoita(v.adults, ctx.rng) }));
+/** Näin monta kysymystä kulkee mukana varalla: niistä valitaan sopivan vaikea, kun edellisten tulos tiedetään. */
+export const VARALLA = 24;
+export interface Kysymysjono {
+  q: Tasokysymys[];
+  vara: Tasokysymys[];
+  i: number;
+}
+export function valmistele(ctx: RoundInit): Kysymysjono {
+  const kaikki = ((ctx.questions.items ?? []) as VisaItem[]).map((v): Tasokysymys => ({
+    id: v.id ?? '', topic: v.topic, ...(v.vaikeus ? { vaikeus: v.vaikeus } : {}), kids: lapsenJarjestys(v.kids), adults: sekoita(v.adults, ctx.rng),
+  }));
+  return { q: kaikki.slice(0, ctx.count), vara: kaikki.slice(ctx.count), i: -1 };
+}
+/**
+ * Vuorossa oleva kysymys. Tavallisella tasolla kysytään jonon seuraava; muuten varalla olevista valitaan helpompi tai
+ * vaikeampi. Aikuisten loistovuoro (vanhemmat tai isovanhemmat) ei vaihdu ja sama aihe ei mielellään toistu.
+ */
+export function kysymys(s: Kysymysjono, ctx: RoundContext): Tasokysymys {
+  const uids = osallistujat(ctx);
+  const t = taitotasot(ctx, 'tieto');
+  const kids = uids.some((u) => lapsena(ctx, u)) ? t.kids : 0;
+  const adults = uids.some((u) => !lapsena(ctx, u)) ? t.adults : 0;
+  const nyt = s.q[s.i];
+  if ((kids || adults) && s.vara?.length) {
+    const aiheet = new Set(s.q.slice(0, s.i).map((x) => x.topic));
+    const sopii = (x: Tasokysymys) =>
+      kids * (x.vaikeus?.kids ?? 2) + adults * (x.vaikeus?.adults ?? 2) + (x.kids.star === nyt.kids.star ? 0.5 : 0) - (aiheet.has(x.topic) ? 1 : 0);
+    const paras = s.vara.filter((x) => x.adults.star === nyt.adults.star).reduce((a, b) => (sopii(b) > sopii(a) ? b : a), nyt);
+    if (paras !== nyt) {
+      s.vara[s.vara.indexOf(paras)] = nyt;
+      s.q[s.i] = paras;
+    }
+  }
+  // varalle jääneitä ei ole nähty, joten kysytyt kirjataan itse
+  (ctx.stats.kortit ??= []).push(s.q[s.i].id);
+  return s.q[s.i];
+}
 
 // ---------- Sukupolvien visa ----------
 
-interface VisaState {
-  q: Tasokysymys[];
-  i: number;
+interface VisaState extends Kysymysjono {
   stage: 'question' | 'reveal';
   vastaukset?: Record<Uid, unknown>;
   putki?: Record<string, number>;
@@ -151,8 +202,8 @@ interface VisaState {
 export const tasovisa: GameMode<VisaState> = {
   id: 'tasovisa',
   minPlayers: 2,
-  leiri: { pool: 'visa', take: (n) => n },
-  init: (ctx) => ({ q: valmistele(ctx), i: -1, stage: 'reveal', tulos: [] }),
+  leiri: { pool: 'visa', take: (n) => n + VARALLA },
+  init: (ctx) => ({ ...valmistele(ctx), stage: 'reveal', tulos: [] }),
   nextPhase(s, ctx) {
     if (s.stage === 'question') {
       s.stage = 'reveal';
@@ -163,7 +214,8 @@ export const tasovisa: GameMode<VisaState> = {
     }
     if (++s.i >= s.q.length) return 'round-end';
     s.stage = 'question';
-    return vaihe('question', { kind: 'l-visa-question', index: s.i, total: s.q.length, ...tasot(s.q[s.i]), say: puhu(ctx, s.q[s.i]) }, { input: 'mc' });
+    const q = kysymys(s, ctx);
+    return vaihe('question', { kind: 'l-visa-question', index: s.i, total: s.q.length, ...tasot(q), say: puhu(ctx, q) }, { input: 'mc' });
   },
   validateInput: (s, phase, raw, p, ctx) => (phase.input === 'mc' ? valinta(raw, omaKysymys(ctx, s.q[s.i], p.uid).options.length) : hylkaa('no-input')),
   resolve(s, phase, inputs, ctx) {
@@ -174,6 +226,7 @@ export const tasovisa: GameMode<VisaState> = {
       const oikein = (u: Uid) => arvo(inputs, u) === omaKysymys(ctx, q, u).correct;
       const notes: Record<string, string> = {};
       for (const u of Object.keys(inputs)) if (oikein(u)) teko(ctx, 'tietopankki', u);
+      mittaa(ctx, 'tieto', Object.keys(inputs), oikein);
       for (const t of mukana(ctx)) teamDeltas[t.id] = pisteet(osuus(ctx, t.id, oikein));
       const aikuiset = mukana(ctx).filter((t) => t.level === 'adults');
       if (aikuiset.length && aikuiset.every((t) => !teamDeltas[t.id])) {

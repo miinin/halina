@@ -3,7 +3,7 @@ import { t } from './i18n/fi.ts';
 import { normalizeCode } from './lib/room.ts';
 import { Button } from './components/ui.tsx';
 import { Maisema } from './leiri/maisema.tsx';
-import { Logo } from './components/Logo.tsx';
+import { ElavaLogo } from './components/Logo.tsx';
 
 const esilataa = () => void import('./host/HostApp.tsx').catch(() => {});
 
@@ -31,7 +31,7 @@ export function Home({ avaa }: { avaa: (osoite: string) => void }) {
         <div className="absolute inset-y-0 left-1/2 w-[60rem] max-w-[220vw] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(6_18_28/.82),rgb(6_18_28/.62)_45%,transparent)]" />
       </div>
       <header className="flex flex-col items-center text-center">
-        <Logo className="mb-2 h-36 w-auto" />
+        <ElavaLogo className="mb-2 h-36" />
         <h1 className="varjo font-display text-[clamp(2rem,9.6vw,3rem)] leading-tight font-extrabold">{t.appName}</h1>
         <p className="varjo mt-3 font-medium text-white/90">{t.tagline}</p>
       </header>
