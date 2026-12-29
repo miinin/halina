@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { ohjelmanTapa, tarvitseeLeirit, type LeiriModeId } from '@halina/engine';
+import { luettele, ohjelmanTapa, tarvitseeLeirit, type LeiriModeId } from '@halina/engine';
 import { lueTunnukset } from '../lib/muisti.ts';
 import { luePlan, type Valinta } from '../lib/ohjelma.ts';
 import { kaikkiLeirit, onVari, pelaavat, VARIT, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
-import { Button } from '../components/ui.tsx';
+import { Button, Varmistus } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { JatkoTaytto, useSuoja } from '../components/Jatko.tsx';
 import { Ikoni, Paita } from '../leiri/osat.tsx';
@@ -47,6 +47,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
           paikat={{ pois: lueTunnukset(aula.paikatPois), aseta: (p) => laheta('paikat', JSON.stringify(p)) }}
           pelaajia={Object.keys(players).length}
           leirit={leirejaTarvitaan(aula) ? pelaavat(joukkueet, Object.values(players)) : undefined}
+          karkeen={!!aula.nukkumassa && !Object.values(players).some((p) => p.lapsi)}
         />
       ) : (
         <p className="text-center text-white/75">{t.vetaja.odotetaan}</p>
@@ -145,6 +146,13 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
             </section>
           ))}
           <ul className="flex flex-col gap-1.5 empty:hidden">{jarjestys.filter(([, p]) => !leireja || !onVari(p.team)).map(rivi)}</ul>
+          {lapsia && jarjestys.some(([, p]) => !p.lapsi) && (
+            <div className="flex flex-col gap-1.5 border-t border-white/15 pt-3">
+              <Varmistus onClick={() => { laheta('nukkumaan'); setAuki(null); }} varmista={t.yo.varmista(luettele(jarjestys.filter(([, p]) => p.lapsi).map(([, p]) => p.name)))}><span className="flex items-center gap-2.5"><Ikoni n="night-sleep" className="h-6 w-6" />{t.yo.nappi}</span></Varmistus>
+              <p className="text-sm leading-snug text-white/75">{t.yo.ohje}</p>
+            </div>
+          )}
+          {!!aula?.nukkumassa && <Button variant="ghost" onClick={() => laheta('herata')}>{t.yo.herataLapset(aula.nukkumassa)}</Button>}
           {jarjestys.length > 1 && (
             <label className="flex flex-col gap-1 border-t border-white/15 pt-3 text-sm text-white/75">
               {t.vetaja.siirra}

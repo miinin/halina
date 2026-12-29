@@ -1,4 +1,4 @@
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onValikossa, onYhteispeli, pelaajiaVahintaan, rajaaKierrokset, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
+import { aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, korjaaOhjelma, onValikossa, onYhteispeli, pelaajiaVahintaan, rajaaKierrokset, type Kategoria, type ModeId, type PlanItem, type Tapa } from '@halina/engine';
 import type { Valikko } from './shared.ts';
 
 /** Verkon yli tullut ohjelma: vain tunnetut pelit ja järkevät määrät. Null, jos ohjelmaa ei voi lukea. */
@@ -44,7 +44,7 @@ export const EHDOTUKSIA = 3;
  * Kolme peliä seuraavaksi: samasta luokasta kuin äsken pelattu, ensin ne, joita ei ole tänään pelattu ja sitten ne,
  * joista on eniten aikaa. pelatut on aikajärjestyksessä, viimeisin lopussa. Äsken pelattua ei ehdoteta.
  */
-export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0, kategoria: Kategoria = 'tiimi', tapa: Tapa = 'tiimi'): PlanItem[] {
+export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0, kategoria: Kategoria = 'tiimi', tapa: Tapa = 'tiimi', /** lapset ovat nukkumassa: aikuisten pelit ensin */ karkeen = false): PlanItem[] {
   const viimeksi = pelatut[pelatut.length - 1];
   const jarjesta = (k: Kategoria): ModeId[] => {
     const pelit = KATEGORIAN_PELIT[k];
@@ -55,7 +55,8 @@ export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0,
       .sort((a, b) => pelatut.lastIndexOf(a) - pelatut.lastIndexOf(b));
   };
   // yhteistyöpelejä on vähän: jos ne loppuvat kesken, täydennetään yksinpeleillä
-  const pelit = [...new Set([...jarjesta(kategoria), ...(kategoria === 'yhteistyo' ? jarjesta('yksin') : [])])];
+  const loydetyt = [...new Set([...jarjesta(kategoria), ...(kategoria === 'yhteistyo' ? jarjesta('yksin') : [])])];
+  const pelit = karkeen ? [...aikuistenKarki(loydetyt.filter((m) => !pelatut.includes(m))), ...loydetyt.filter((m) => pelatut.includes(m))] : loydetyt;
   return pelit.slice(0, EHDOTUKSIA).map((mode) => ({ mode, count: DEFAULT_COUNTS[mode] }));
 }
 

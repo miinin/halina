@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { KATEGORIAN_PELIT } from '@halina/engine';
+import { AIKUISTEN_PELIT, aikuistenKarki, KATEGORIAN_PELIT } from '@halina/engine';
 import { ehdota, ehdotusLuokka, luePlan, lueValinta } from './ohjelma.ts';
-import { vapaaVari } from './shared.ts';
+import { lueUni, vapaaVari } from './shared.ts';
 
 describe('seuraavan pelin ehdotukset', () => {
   it('pelaamattomat ensin, samaa luokkaa, eikä äsken pelattua', () => {
@@ -43,5 +43,27 @@ describe('värin valinta', () => {
     const v = vapaaVari(['fox', 'cat'], 'fox');
     expect(['fox', 'cat']).not.toContain(v);
     expect(vapaaVari([], 'olematon')).not.toBe('olematon');
+  });
+});
+
+describe('lapset ovat nukkumassa', () => {
+  it('ehdottaa ensin pelejä, joissa on omat tehtävät aikuisille', () => {
+    for (let s = 0; s < 9; s++) {
+      const e = ehdota([], 4, s, 'tiimi', 'tiimi', true).map((x) => x.mode);
+      expect(e).toHaveLength(3);
+      expect(e.every((m) => (AIKUISTEN_PELIT as string[]).includes(m)), e.join()).toBe(true);
+    }
+    // illan aikana jo pelattu peli ei nouse kärkeen uudestaan
+    expect(ehdota(['sutkaus', 'kartta'], 4, 0, 'tiimi', 'tiimi', true).map((x) => x.mode)).not.toContain('sutkaus');
+  });
+  it('kärkeen nousevat pelit eivät katoa eivätkä monistu', () => {
+    const kaikki = KATEGORIAN_PELIT.yksin;
+    const k = aikuistenKarki(kaikki);
+    expect([...k].sort()).toEqual([...kaikki].sort());
+    expect(k[0]).toBe(AIKUISTEN_PELIT.find((m) => kaikki.includes(m)));
+  });
+  it('erottaa nukkuvan lapsen pelistä poistetusta', () => {
+    expect(lueUni(JSON.stringify({ nimi: 'Eetu', avatar: 'fox', pelit: 2, muistot: [] }))?.nimi).toBe('Eetu');
+    for (const x of [true, null, undefined, 'true', 'null', '{}', 'roskaa']) expect(lueUni(x), String(x)).toBeNull();
   });
 });

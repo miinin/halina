@@ -4,7 +4,7 @@ import { isInt } from '../../util.ts';
 import { juoksuaiheet, lapsenAihe, type Juoksuaihe } from './juoksu.ts';
 import { ARKKUJA, julkinenKoe, KAAPIT, KAAPPEJA, kelpaaKokeeseen, KOKEEN_OHJE, kokeenTulokset, MUKEJA, noppasumma, PIILOT, POLKU, suolaa, uusiKoe, type Koe, type Koetilanne } from './kokeet.ts';
 import { omaKysymys, puhu, tasot, valmistele, type Tasokysymys } from './tieto.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, laitteet, mukana, osuus, pisteet, tulosrivit, vaihe, valinta, vuorossa, type LeiriTulos } from './yhteiset.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, laitteet, mukana, osuus, pisteet, tulosrivit, vaihe, valinta, vastaukset, vuorossa, type LeiriTulos } from './yhteiset.ts';
 
 /**
  * Pako kummitusmökistä. Tiimi vastaa oikein, kun yli puolet sen laitteista tietää. Oikein vastanneet tiimit valitsevat salaa 1–3 askelta: saman määrän valinneet kuulee kummitus,
@@ -45,7 +45,7 @@ export interface KummitusState {
   kaytetyt: string[];
   /** kokeessa olleet → askeleet (−1 = epäonnistui) */
   selvisi: Record<string, number>;
-  /** laite → sen vastaus kokeeseen, paljastusta varten */
+  /** laite → sen vastaus viimeisimpään kysymykseen, kokeeseen tai aiheeseen, paljastusta varten */
   vastaukset: Record<Uid, unknown>;
   aiheet: { kids: Juoksuaihe; adults: Juoksuaihe }[];
   juoksu: number;
@@ -107,7 +107,7 @@ export const kummitus: GameMode<KummitusState> = {
       const q = s.q[s.i];
       return vaihe('reveal', {
         kind: 'l-visa-reveal', kummitus: true, index: s.i, total: s.q.length, ...tasot(q), correct: { kids: q.kids.correct, adults: q.adults.correct }, ...base,
-        kokeessa: s.kokeessa, oikein: s.oikein, tiesivat: s.tiesivat,
+        kokeessa: s.kokeessa, oikein: s.oikein, tiesivat: s.tiesivat, vastaukset: s.vastaukset,
       });
     }
     if (s.stage === 'askel') {
@@ -152,7 +152,7 @@ export const kummitus: GameMode<KummitusState> = {
     if (s.stage === 'juoksu') {
       s.stage = 'juoksu-reveal';
       const a = s.aiheet[s.juoksu];
-      return vaihe('juoksu-reveal', { kind: 'l-juoksu-reveal', ...base, kierros: s.juoksu + 1, karki: s.karki, kids: a.kids, adults: a.adults, liikkui: s.liikkui });
+      return vaihe('juoksu-reveal', { kind: 'l-juoksu-reveal', ...base, kierros: s.juoksu + 1, karki: s.karki, kids: a.kids, adults: a.adults, liikkui: s.liikkui, vastaukset: s.vastaukset });
     }
     if (juoksussa && (Object.values(s.pos).some((p) => p >= s.maali) || s.juoksu + 1 >= s.aiheet.length)) {
       s.stage = 'end';
@@ -190,6 +190,7 @@ export const kummitus: GameMode<KummitusState> = {
     return kelpaaKokeeseen(s.koe!, raw, lapsena(ctx, p.uid)) ? hyvaksy(raw) : hylkaa('invalid');
   },
   resolve(s, phase, inputs, ctx) {
+    if (phase.name === 'question' || phase.name === 'koe' || phase.name === 'juoksu') s.vastaukset = vastaukset(inputs);
     if (phase.name === 'question') {
       const q = s.q[s.i];
       for (const u of Object.keys(inputs)) if (arvo(inputs, u) === omaKysymys(ctx, q, u).correct) teko(ctx, 'tietopankki', u);
@@ -226,7 +227,6 @@ export const kummitus: GameMode<KummitusState> = {
     }
     if (phase.name === 'ansa') Object.assign(s.koe!, suolaa(ctx.rng, Object.keys(inputs).map((u) => [u, arvo(inputs, u) as number])));
     if (phase.name === 'koe') {
-      s.vastaukset = Object.fromEntries(Object.keys(inputs).map((u) => [u, arvo(inputs, u)]));
       s.selvisi = kokeenTulokset(s.koe!, (u) => arvo(inputs, u), tilanne(s, ctx, true));
       for (const [id, n] of Object.entries(s.selvisi)) askella(s, id, n);
     }

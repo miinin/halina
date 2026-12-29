@@ -3,7 +3,7 @@ import type { Uid } from '@halina/engine';
 
 export * from './codes.ts';
 import { randomCode } from './codes.ts';
-import { vapaaVari } from './shared.ts';
+import { lueUni, vapaaVari } from './shared.ts';
 export const ROOM_TTL_MS = 24 * 3600_000;
 
 export * from './shared.ts';
@@ -45,7 +45,8 @@ export async function reserveCode(db: Database, uid: string, tayta: (code: strin
   throw new Error('Vapaata koodia ei löytynyt');
 }
 
-export type JoinError = 'not-found' | 'kicked' | 'error';
+/** nukkumassa = vetäjä on lähettänyt lapset nukkumaan: puhelin näyttää hyvän yön toivotuksen */
+export type JoinError = 'not-found' | 'kicked' | 'nukkumassa' | 'error';
 
 export async function joinRoom(
   db: Database,
@@ -61,7 +62,8 @@ export async function joinRoom(
   try {
     const meta = await get(ref(db, paths.meta(code)));
     if (!meta.exists()) return { ok: false, error: 'not-found' };
-    if ((await get(ref(db, paths.kicked(code, uid)))).exists()) return { ok: false, error: 'kicked' };
+    const pois = await get(ref(db, paths.kicked(code, uid)));
+    if (pois.exists()) return { ok: false, error: lueUni(pois.val()) ? 'nukkumassa' : 'kicked' };
     const vanha = await get(ref(db, paths.player(code, uid)));
     if (vanha.exists()) {
       await update(ref(db, paths.player(code, uid)), { ...(paluu ? {} : { name: me.name, lapsi: !!me.lapsi }), connected: true });

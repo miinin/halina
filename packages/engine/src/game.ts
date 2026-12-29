@@ -55,6 +55,9 @@ export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kar
 /** Saman pelin muunnelmat. Valikko näyttää ne aina peräkkäin ja samassa kehyksessä. */
 export const KOODIPELIT: LeiriModeId[] = ['peitesanat', 'koodikuvat', 'koodipari'];
 export const LEIRIPELIT: LeiriModeId[] = [...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]).flatMap((m) => (KOODIPELIT.includes(m) ? KOODIPELIT : [m])))];
+/** Pelit, joissa on omat tehtävät aikuisille, naurattavimmat ensin. Ne nousevat valikon kärkeen, kun lapset ovat nukkumassa. */
+export const AIKUISTEN_PELIT: LeiriModeId[] = ['sutkaus', 'eniten', 'porukka', 'mittari', 'huijari', 'potypuhe', 'saanto', 'puhelin'];
+export const aikuistenKarki = (pelit: readonly LeiriModeId[]): LeiriModeId[] => [...AIKUISTEN_PELIT.filter((m) => pelit.includes(m)), ...pelit.filter((m) => !AIKUISTEN_PELIT.includes(m))];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
 /** Näkyykö peli valikossa. Koodikuvat tulee mukaan itsestään, kun kuvia on yhteen pöytään. */

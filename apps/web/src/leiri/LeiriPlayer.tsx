@@ -4,7 +4,8 @@ import { lapsenKysymys, onLapsi, type Kuva } from '@halina/engine';
 import { AnsaPlayer, JuoksuPlayer, KoePlayer } from './kokeetPlayer.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KESKEN, UusiVaihe } from './uudetPlayer.tsx';
-import { Ikoni, Kartta, karttaKoko, karttaPiste, leiritOf, Nappi, Nasta, Nousu } from './osat.tsx';
+import { JuoksuVertailu, omaVastaus, Tulosruutu } from './omavastaus.tsx';
+import { Ikoni, Kartta, karttaKoko, karttaPiste, leiritOf, Nappi, Nasta } from './osat.tsx';
 import { Saunamittari } from './saunamittari.tsx';
 
 /** Mittari täyttää tilan, joka jää otsikon ja lukitusnapin väliin. */
@@ -158,12 +159,11 @@ function Vaihe(c: LeiriCtx) {
   if (v.tulos) {
     const r = (v.tulos as { team: string; points: number; note?: string; lisa?: string }[]).find((x) => x.team === me.team);
     return (
-      <Iso>
-        <div className={`font-display text-7xl font-black tabular-nums ${r?.points ? 'text-good' : 'text-white/50'}`}>+<Nousu n={r?.points ?? 0} /></div>
-        <div>{oma?.name}</div>
-        {r?.note && <div className="text-lg font-normal text-white/80">{r.note}</div>}
-        {r?.lisa && <div className="text-lg font-bold text-accent">{r.lisa}</div>}
-      </Iso>
+      <Tulosruutu pisteita={r?.points ?? 0} vastaus={omaVastaus(c, lapsi)}>
+        {oma && oma.id !== uid && <div>{oma.name}</div>}
+        {r?.note && <div className="font-normal text-white/80">{r.note}</div>}
+        {r?.lisa && <div className="text-accent">{r.lisa}</div>}
+      </Tulosruutu>
     );
   }
 
@@ -224,9 +224,16 @@ function Vaihe(c: LeiriCtx) {
       // vain kummitusmökissä: muissa peleissä tulosrivi näytetään ylempänä
       const kiinni = (v.kokeessa as string[] | undefined)?.includes(me.team ?? '');
       const tiesin = (v.tiesivat as string[] | undefined)?.includes(c.uid) ?? !kiinni;
-      return kiinni
-        ? <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Kummitus nappasi teidät!<div className="text-lg font-normal">{tiesin ? 'Sinä tiesit oikean vastauksen, mutta tiimistä liian moni vastasi väärin.' : 'Vastaus oli väärä.'} Seuraavaksi koe: katsokaa tarkasti televisiota.</div></Iso>
-        : <Iso><Merkki n="run" />{tiesin ? 'Oikein!' : 'Tiimi pelasti sinut!'}<div className="text-lg font-normal">{tiesin ? '' : 'Vastasit väärin, mutta tiimin enemmistö tiesi. '}Seuraavaksi valitsette, montako askelta otatte.</div></Iso>;
+      return (
+        <div className="flex flex-1 flex-col justify-center gap-5 matala:gap-3">
+          <div className="flex flex-col items-center gap-2 text-center text-2xl leading-tight font-bold matala:text-xl">
+            {kiinni && <OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-28 w-auto matala:h-16" ikoniin="h-16 w-16" />}
+            {kiinni ? 'Kummitus nappasi teidät!' : tiesin ? 'Oikein!' : 'Tiimi pelasti sinut!'}
+            <div className="text-lg leading-snug font-normal matala:text-base">{kiinni ? `${tiesin ? 'Sinä tiesit oikean vastauksen, mutta tiimistä liian moni vastasi väärin. ' : ''}Seuraavaksi koe: katsokaa tarkasti televisiota.` : `${tiesin ? '' : 'Tiimin enemmistö tiesi. '}Seuraavaksi valitsette, montako askelta otatte.`}</div>
+          </div>
+          {omaVastaus(c, lapsi)}
+        </div>
+      );
     }
     case 'l-askel': {
       const valitsija = (v.valitsijat as Record<string, string>)[me.team ?? ''];
@@ -271,7 +278,12 @@ function Vaihe(c: LeiriCtx) {
     case 'l-juoksu-reveal': {
       const n = (v.liikkui as Record<string, number>)[me.team ?? ''];
       if (n === undefined) return katso;
-      return <Iso><Merkki n={n ? 'run' : 'ghost'} />{n ? `Etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : 'Ette päässeet eteenpäin.'}</Iso>;
+      return (
+        <div className="flex flex-1 flex-col justify-center gap-5 matala:gap-3">
+          <div className="text-center text-2xl leading-tight font-bold">{n ? `Etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : 'Ette päässeet eteenpäin.'}</div>
+          <JuoksuVertailu c={c} lapsi={lapsi} />
+        </div>
+      );
     }
 
     case 'l-sutkaus-vote':

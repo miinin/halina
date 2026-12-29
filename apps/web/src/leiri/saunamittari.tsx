@@ -37,6 +37,8 @@ export function Saunamittari({
   onMuuta,
   kohta,
   kohtaNimi = 'Tähän!',
+  oma,
+  omaNimi = '',
   viisarit = [],
   leve = false,
   odottaa = false,
@@ -51,6 +53,9 @@ export function Saunamittari({
   /** salainen tai oikea kohta */
   kohta?: number;
   kohtaNimi?: string;
+  /** paljastuksessa oma arvaus: lappu putken oikealla puolella */
+  oma?: number;
+  omaNimi?: string;
   viisarit?: Viisari[];
   /** televisio: tilaa nimilapuille putken kummallakin puolella */
   leve?: boolean;
@@ -171,6 +176,17 @@ export function Saunamittari({
           );
         })}
 
+        {oma !== undefined && (() => {
+          const l = omaNimi.length * 11.5 + 24;
+          const y = kohdalla(oma);
+          return (
+            <g data-testid="oma-kohta">
+              <path d={`M${cx + 34} ${y}l16 -20h${l}v40h-${l}z`} fill="#fff7d6" stroke="#2a180c" strokeWidth="4" strokeLinejoin="round" />
+              <text x={cx + 50 + l / 2} y={y + 7.5} fontSize="21" fontWeight="800" fill="#2a180c" textAnchor="middle">{omaNimi}</text>
+              <circle cx={cx} cy={y} r="15" fill="#fff7d6" stroke="#2a180c" strokeWidth="5" />
+            </g>
+          );
+        })()}
         {kohta !== undefined && (
           <motion.g data-testid="kohta" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.55, type: 'spring', stiffness: 320, damping: 15 }} style={{ transformOrigin: `${cx}px ${kohdalla(kohta)}px` }}>
             <circle className="syke" cx={cx} cy={kohdalla(kohta)} r="30" fill="#fff7d6" />

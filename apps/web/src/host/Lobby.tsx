@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, kokoelmaOf, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeirit } from '@halina/engine';
+import { isSuspicious, kokoelmaOf, luettele, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeirit } from '@halina/engine';
 import { sisalto } from '../lib/sisalto.ts';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
@@ -9,7 +9,7 @@ import { Avatar, Button, Varmistus } from '../components/ui.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
 import { esilataaTaustat } from '../leiri/taustat.ts';
 import { ALKUVALINTA, lueValinta, type Valinta } from '../lib/ohjelma.ts';
-import type { TiimiAsetus } from '../lib/shared.ts';
+import type { TiimiAsetus, Uni } from '../lib/shared.ts';
 import { lueNahdyt, luePaikatPois, lueTunnukset, talletaPaikatPois, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
@@ -19,6 +19,7 @@ import { useOhjeet, usePuhe, useKertoja } from '../lib/speech.ts';
 import { useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from './Asetukset.tsx';
 import { Ikoni, Paita } from '../leiri/osat.tsx';
+import { HyvaaYotaTv } from '../leiri/hyvaayota.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, TIIMEJA_ENINTAAN, VARIT } from '../lib/joukkueet.ts';
 
@@ -106,6 +107,20 @@ export function Lobby({
   const n = players.length;
   const lapsia = players.some(([, p]) => p.lapsi);
   const [asetukset, setAsetukset] = useState(false);
+  // lapset nukkumaan: toivotus televisioon, tiimit uusiksi ja aikuisten pelit valikon kärkeen
+  const [yo, setYo] = useState<Uni[] | null>(null);
+  const nukkujat = Object.values(ctrl.nukkumassa ?? {});
+  const lastenNimet = luettele(players.filter(([, p]) => p.lapsi).map(([, p]) => p.name));
+  const nukkumaan = () => {
+    if (!ctrl.nukkumaan || !lapsia || players.every(([, p]) => p.lapsi)) return;
+    // pelaajat poistuvat paikallisesti heti, joten uusi tiimijako koskee vain jäljelle jääneitä
+    void ctrl.nukkumaan();
+    setYo(Object.values(ctrl.nukkumassa ?? {}));
+    window.scrollTo(0, 0);
+    setAikuiset(true);
+    setValinta(ALKUVALINTA);
+    jaaUudelleen();
+  };
   // poistettu pelaaja ei pääse takaisin, joten poisto vahvistetaan
   const [poistettava, setPoistettava] = useState<string | null>(null);
   // asetukset ovat rattaan takana, joten tehtäviin vaikuttavat valinnat kerrotaan otsikon vieressä
@@ -189,8 +204,8 @@ export function Lobby({
   const tiimiAvain = JSON.stringify(tiimit);
   // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
   useEffect(() => {
-    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, aikuiset, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani });
-  }, [ctrl, valinta, plan, joulu, omaPaketti, aikuiset, paikatPois, tiimiAvain, voiko, nappi, puhe, aani]);
+    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, aikuiset, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani, ...(nukkujat.length ? { nukkumassa: nukkujat.length } : {}) });
+  }, [ctrl, nukkujat.length, valinta, plan, joulu, omaPaketti, aikuiset, paikatPois, tiimiAvain, voiko, nappi, puhe, aani]);
   // vetäjä painoi Aloita juuri, kun tiimejä vielä jaettiin: peli alkaa heti jaon jälkeen, eikä painallus katoa
   const [pyydetty, setPyydetty] = useState(0);
   useEffect(() => {
@@ -199,14 +214,15 @@ export function Lobby({
     if (Date.now() - pyydetty < 5000) aloita();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pyydetty, voiko]);
-  const tuoreet = useRef({ voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit });
-  tuoreet.current = { voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit };
+  const tuoreet = useRef({ voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit, nukkumaan });
+  tuoreet.current = { voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit, nukkumaan };
   useEffect(
     () =>
       ctrl.kuuntele?.((k) => {
         if (k.tyyppi === 'valinta') {
           const v = lueValinta(k.arvo);
           if (v) setValinta(v);
+          setYo(null);
         } else if (k.tyyppi === 'joulu') setJoulu(k.arvo === '1');
         else if (k.tyyppi === 'omaPaketti') tuoreet.current.setOmaPaketti(k.arvo === '1');
         else if (k.tyyppi === 'aikuiset') tuoreet.current.setAikuiset(k.arvo === '1');
@@ -218,6 +234,8 @@ export function Lobby({
           if (a) tuoreet.current.jaaUudelleen(a);
         }
         else if (k.tyyppi === 'jaa') tuoreet.current.jaaUudelleen();
+        else if (k.tyyppi === 'nukkumaan') tuoreet.current.nukkumaan();
+        else if (k.tyyppi === 'herata') void ctrl.herata?.();
         else if (k.tyyppi === 'aloita') {
           if (tuoreet.current.voiko) tuoreet.current.aloita();
           else setPyydetty(Date.now());
@@ -239,6 +257,8 @@ export function Lobby({
   ) };
 
   return (
+    <>
+    {yo && yo.length > 0 && <HyvaaYotaTv lapset={yo} sulje={() => setYo(null)} />}
     <main className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.25} /></div>
       <section className="flex flex-col gap-6 self-start">
@@ -354,6 +374,18 @@ export function Lobby({
             })}
           </div>
           {ctrl.asetaVetaja && <p className="mt-2 text-white/75">{vetaja ? t.host.vetajaOn(vetaja.name) : t.host.vetajaEi}</p>}
+          {ctrl.nukkumaan && lapsia && players.some(([, p]) => !p.lapsi) && (
+            <div className="mt-4 flex flex-col items-start gap-2 border-t border-white/10 pt-4">
+              <Varmistus onClick={nukkumaan} varmista={t.yo.varmista(lastenNimet)}><span className="flex items-center gap-2.5"><Ikoni n="night-sleep" className="h-7 w-7" />{t.yo.nappi}</span></Varmistus>
+              <p className="leading-snug text-white/75">{t.yo.ohje}</p>
+            </div>
+          )}
+          {nukkujat.length > 0 && (
+            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 pt-3 text-lg">
+              <span className="flex items-center gap-2.5 font-semibold"><Ikoni n="night-sleep" className="h-7 w-7 shrink-0" />{t.yo.nukkumassa(luettele(nukkujat.map((x) => x.nimi)))}</span>
+              <button type="button" onClick={() => void ctrl.herata?.()} className="min-h-11 font-bold underline underline-offset-4">{t.yo.herata}</button>
+            </p>
+          )}
         </div>
         </div>
       </section>
@@ -364,7 +396,7 @@ export function Lobby({
           {mukana.length > 0 && <p className="text-white/80">{t.host.mukana} <b className="text-white">{mukana.join(', ')}</b></p>}
           <AsetusNappi onClick={() => setAsetukset(true)} className="ml-auto" />
         </div>
-        <Kokoelma valinta={valinta} aseta={setValinta} pelaajia={n} leirit={leireja ? leirit : undefined} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
+        <Kokoelma valinta={valinta} aseta={setValinta} pelaajia={n} leirit={leireja ? leirit : undefined} karkeen={nukkujat.length > 0 && !lapsia} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
         {asetukset && (
           <AsetusIkkuna sulje={() => setAsetukset(false)}>
             <LaitteenAsetukset />
@@ -402,5 +434,6 @@ export function Lobby({
         )}
       </section>
     </main>
+    </>
   );
 }

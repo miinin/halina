@@ -3,7 +3,7 @@ import type { GameMode, KarttaItem, Kuva, LahinItem, LevelQuestion, Rng, RoundIn
 import { createRng, isInt } from '../../util.ts';
 import {
   arvo, bottiavain, hylkaa, hyvaksy, lahipisteet, lapsena, laitteet, leiri, mukana, osallistujat, osuus, pisteet, PUOLIKAS, sekoita, TAYSI, vuorossa,
-  tehtavanTulos, tulosrivit, vaihe, valinta, type LeiriTulos,
+  tehtavanTulos, tulosrivit, vaihe, valinta, vastaukset, type LeiriTulos,
 } from './yhteiset.ts';
 
 // ---------- Harakka vei! ----------
@@ -57,6 +57,7 @@ interface HarakkaState {
   q: HarakkaPoyta[];
   i: number;
   stage: 'start' | 'look' | 'ask' | 'reveal';
+  vastaukset?: Record<Uid, unknown>;
   putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
@@ -94,12 +95,13 @@ export const harakka: GameMode<HarakkaState> = {
       return vaihe('ask', { kind: 'l-harakka-ask', ...base, items: t.after, options: t.options, kysymys: HARAKKA_KYSYMYS[t.laji], say: HARAKKA_KYSYMYS[t.laji] }, { input: 'mc' });
     }
     s.stage = 'reveal';
-    return vaihe('reveal', { kind: 'l-harakka-reveal', ...base, options: t.options, correct: t.missing, kysymys: HARAKKA_KYSYMYS[t.laji], tulos: s.tulos });
+    return vaihe('reveal', { kind: 'l-harakka-reveal', ...base, options: t.options, correct: t.missing, vastaukset: s.vastaukset ?? {}, kysymys: HARAKKA_KYSYMYS[t.laji], tulos: s.tulos });
   },
   validateInput: (s, phase, raw) => (phase.input === 'mc' ? valinta(raw, s.q[s.i].options.length) : hylkaa('no-input')),
   resolve(s, phase, inputs, ctx) {
     const teamDeltas: Record<string, number> = {};
     if (phase.name === 'ask') {
+      s.vastaukset = vastaukset(inputs);
       for (const t of mukana(ctx)) teamDeltas[t.id] = pisteet(osuus(ctx, t.id, (u) => arvo(inputs, u) === s.q[s.i].missing));
       for (const u of Object.keys(inputs)) if (arvo(inputs, u) === s.q[s.i].missing) teko(ctx, 'haukansilma', u);
       s.tulos = tehtavanTulos(ctx, 'harakka', s, teamDeltas);
@@ -142,6 +144,7 @@ interface VisaState {
   q: Tasokysymys[];
   i: number;
   stage: 'question' | 'reveal';
+  vastaukset?: Record<Uid, unknown>;
   putki?: Record<string, number>;
   tulos: LeiriTulos[];
 }
@@ -155,7 +158,7 @@ export const tasovisa: GameMode<VisaState> = {
       s.stage = 'reveal';
       const q = s.q[s.i];
       return vaihe('reveal', {
-        kind: 'l-visa-reveal', index: s.i, total: s.q.length, ...tasot(q), correct: { kids: q.kids.correct, adults: q.adults.correct }, tulos: s.tulos,
+        kind: 'l-visa-reveal', index: s.i, total: s.q.length, ...tasot(q), correct: { kids: q.kids.correct, adults: q.adults.correct }, vastaukset: s.vastaukset ?? {}, tulos: s.tulos,
       });
     }
     if (++s.i >= s.q.length) return 'round-end';
@@ -166,6 +169,7 @@ export const tasovisa: GameMode<VisaState> = {
   resolve(s, phase, inputs, ctx) {
     const teamDeltas: Record<string, number> = {};
     if (phase.name === 'question') {
+      s.vastaukset = vastaukset(inputs);
       const q = s.q[s.i];
       const oikein = (u: Uid) => arvo(inputs, u) === omaKysymys(ctx, q, u).correct;
       const notes: Record<string, string> = {};

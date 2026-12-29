@@ -243,6 +243,8 @@ export function sekoita<T extends { options: string[]; pics?: string[]; correct:
 }
 
 export const arvo = (inputs: Record<Uid, TimedInput>, uid: Uid): unknown => inputs[uid]?.value;
+/** Laite → sen vastaus. Paljastus vie nämä puhelimiin, joissa oma vastaus näkyy oikean vieressä. */
+export const vastaukset = (inputs: Record<Uid, TimedInput>): Record<Uid, unknown> => Object.fromEntries(Object.entries(inputs).map(([u, i]) => [u, i.value]));
 
 /**
  * Bottien vastaukset kulkevat answerKeyn kautta ({ bots: { uid: vastaus } }), joten sama

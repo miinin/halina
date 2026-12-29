@@ -3,7 +3,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { luettele, onLapsi } from '@halina/engine';
 import { Icon } from '../components/icons.tsx';
-import { Ikoni, Nappi, Nousu } from './osat.tsx';
+import { omaVastaus, Tulosruutu } from './omavastaus.tsx';
+import { Ikoni, Nappi } from './osat.tsx';
 import { Piirros, Piirtoalusta } from './piirto.tsx';
 import { Pommi } from './pommiPlayer.tsx';
 import { PorukkaPuhelin } from './porukka.tsx';
@@ -687,10 +688,11 @@ const yhteinen = (v: LeiriCtx['view']): string =>
 export function UusiVaihe(c: LeiriCtx) {
   const lapsi = onLapsi(c.me, c.teams);
   const laji = String(c.view.kind).split('-')[1];
-  if (laji !== 'vakooja' && c.view.saivat) {
+  const vastaus = omaVastaus(c, lapsi);
+  if (laji !== 'vakooja' && (c.view.saivat || vastaus)) {
     if (laji === 'aalto' && c.view.tauolla === c.uid) return <Iso><Merkki n="tv" />Sinulla oli tauko</Iso>;
-    const sain = (c.view.saivat as Record<string, number>)[c.uid] ?? 0;
-    return <Iso><div className={`font-display text-7xl font-black tabular-nums ${sain ? 'text-good' : 'text-white/50'}`}>+<Nousu n={sain} /></div>{sain ? 'Hienoa!' : 'Tällä kertaa ei pisteitä'}</Iso>;
+    const sain = (c.view.saivat as Record<string, number> | undefined)?.[c.uid] ?? 0;
+    return <Tulosruutu pisteita={sain} vastaus={vastaus}>{!vastaus && <div>{sain ? 'Hienoa!' : 'Tällä kertaa ei pisteitä'}</div>}</Tulosruutu>;
   }
   if (c.view.kind === 'l-pommi-reveal') return <Iso><Kuva n={c.view.purettu ? 'pommi-purettu' : 'pommi-rajahti'} ikoni={c.view.purettu ? 'party-popper' : 'mushroom-cloud'} className="h-48 w-auto" ikoniin="h-20 w-20" />{yhteinen(c.view)}</Iso>;
   if (['pommi', 'samavihje', 'kolme', 'saanto'].includes(laji) && String(c.view.kind).endsWith('-reveal')) return <Iso><Merkki n={c.view.purettu === false || c.view.oikein === false ? 'shaking-hands' : 'party-popper'} />{yhteinen(c.view)}</Iso>;

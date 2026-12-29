@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  arvoPelit, DEFAULT_COUNTS, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, ohjelmanTapa, onValikossa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset,
+  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, ohjelmanTapa, onValikossa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset,
   tapaValittavissa, vaatiiTiimit, type Kategoria, type LeiriModeId, type ModeId, type PlanItem, type Tapa, type Team,
 } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
@@ -65,7 +65,7 @@ const TapaValinta = ({ tapa, aseta }: { tapa: Tapa; aseta: (x: Tapa) => void }) 
 /** Pelaajamäärä ja kesto; himmeässä kortissa se, montako pelaajaa puuttuu. */
 const Tiedot = ({ tarvitaan, kesto, pelaajia, himmea, lukematta = false }: { tarvitaan: number; kesto: number; pelaajia?: number; himmea: boolean; lukematta?: boolean }) =>
   himmea ? (
-    <span className="mt-2 inline-block rounded-lg bg-black/45 px-2.5 py-1 text-sm leading-tight font-bold text-accent">{t.host.puuttuuPelaajia(tarvitaan, pelaajia!)}</span>
+    <span className="mt-2 inline-block rounded-lg bg-black/45 px-2.5 py-1 text-sm leading-tight font-bold text-balance text-accent">{t.host.puuttuuPelaajia(tarvitaan, pelaajia!)}</span>
   ) : <Pikatiedot tarvitaan={tarvitaan} kesto={kesto} lukematta={lukematta} />;
 
 const perheessa = (m: LeiriModeId) => KOODIPELIT.includes(m);
@@ -137,7 +137,7 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = fal
  * Pelin valinta: luokat välilehtinä ja kokoelmat omallaan. Sama valikko on televisiossa, vetäjän puhelimessa ja Kokeile-sivulla.
  * Omat kokoelmat talletetaan tämän selaimen muistiin.
  */
-export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyTeksti = t.host.katsoEsittely, vainKokoelmat = false, paikat, aloitus }: {
+export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyTeksti = t.host.katsoEsittely, vainKokoelmat = false, paikat, aloitus, karkeen = false }: {
   valinta: Valinta;
   aseta: (v: Valinta) => void;
   /** puuttuu, kun pelaajamäärällä ei ole väliä (kokeilu) */
@@ -147,6 +147,8 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   esittely?: (m: LeiriModeId) => void;
   esittelyTeksti?: string;
   vainKokoelmat?: boolean;
+  /** lapset ovat nukkumassa: pelit, joissa on aikuisten tehtäviä, ensimmäisiksi */
+  karkeen?: boolean;
   /** Vakoojan paikkojen valinta */
   paikat?: PaikkaValinta;
   /** television aloitusnappi: pelin sivulla säätimien alla, muuten ruudukon alalaidassa */
@@ -205,7 +207,8 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   }
 
   const yksi = plan.length === 1 ? plan[0] : null;
-  const pelit = suodata(sivulla, rajaus, valinta.tapa);
+  const loydetyt = suodata(sivulla, rajaus, valinta.tapa);
+  const pelit = karkeen ? aikuistenKarki(loydetyt) : loydetyt;
   const himmeat = pelit.filter((m) => puuttuu(tarve(m, sivulla), pelaajia));
   const valittu = yksi && valinta.kategoria === sivulla ? yksi : null;
 
@@ -255,6 +258,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   return (
     <div className="@container flex flex-1 flex-col gap-4">
       <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} luokka={sivulla} setLuokka={setSivulla} alku={vaihto} />
+      {karkeen && <p className="flex items-center gap-2.5 leading-snug font-semibold"><Ikoni n="night-sleep" className="h-7 w-7 shrink-0" />{t.yo.karki}</p>}
       {sivulla !== 'kaikki' && ohje(t.kategoriat[sivulla].kuvaus, himmeat.length > 0)}
       <ul ref={ruudukko} aria-label={valikonNimi(sivulla)} className={JULISTERUUDUKKO}>
         {[...ennen.map(kortti), ...(avattu && jarjestys.includes(avattu) ? [suurena(avattu)] : []), ...jalkeen.map(kortti)]}

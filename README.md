@@ -16,7 +16,7 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 **Lisäpisteet:** tehtävän yksin paras saa 50 lisää ja se, joka on parhaiden joukossa monta kertaa peräkkäin, saa kasvavan putkilisän (+20, +40, enintään +80). Tietopelien, Saunamittarin, Lähimmäksen, Kuka meistä -pelin ja Sanasodan viimeinen tehtävä on tuplana. Huijarissa on lisäpisteet mutta ei tuplaa. Nopeus ei vaikuta. Säännöt: `packages/engine/src/modes/leiri/yhteiset.ts`.
 
 **Illan muistot:** lopputuloksissa jaetaan enintään neljä kunniamainintaa siitä, mitä pelissä oikeasti tapahtui (esimerkiksi Uskottavin satuilija tai Purkumestari). Ne eivät vaikuta pisteisiin. Laskenta: `packages/engine/src/muistot.ts`.
-**Animaatiot:** paljastukset kestävät noin sekunnin ja oikea vastaus näkyy aina omassa vihreäreunaisessa kortissaan. Animaatiot saa pois aulasta, television ohjauspalkista tai vetäjän puhelimesta kesken pelinkin.
+**Animaatiot:** paljastukset kestävät noin sekunnin ja oikea vastaus näkyy aina omassa vihreäreunaisessa kortissaan. Puhelin näyttää samalla oikean ja oman vastauksen vierekkäin. Animaatiot saa pois aulasta, television ohjauspalkista tai vetäjän puhelimesta kesken pelinkin.
 
 **Esittelyt:** jokaisella pelillä on animaatio, joka kertoo idean, kuka näkee mitä, mitä tehdään, mitä vältetään ja mistä saa pisteitä. Se avataan pyynnöstä aulasta tai pelin alkuruudusta ja vetäjä voi selata sitä puhelimestaan. Kohtaukset: `apps/web/src/esittely/kohtaukset.tsx`.
 **Vakoojan paikat:** vetäjä valitsee, mitkä paikat ovat mukana (paikalliset saa pois yhdellä napilla). Joka kierrokselle arvotaan niistä 20.
@@ -28,6 +28,7 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 **Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; aloitusnappi, pelaajat ja asetukset ovat aina näkyvässä alapalkissa. Isoa näyttöä voi ohjata myös suoraan. Oman nimen voi vaihtaa milloin vain puhelimen yläreunasta ja vetäjä voi korjata muidenkin nimet.
 **Tietosuoja:** pelaajasta tallentuu vain nimimerkki, lapsimerkintä, väri, tiimi ja vastaukset. Huoneen tiedot näkevät vain siihen liittyneet. Aulan asetuksissa *Lopeta ilta* poistaa huoneen heti ja pelaaja voi poistua itse napauttamalla nimeään. Unohtuneet huoneet ja vanhat nimettömät tunnukset siivoaa kerran päivässä `tools/siivous.mjs` (`.github/workflows/siivous.yml`). Pelaajille asia kerrotaan osoitteessa /tietosuoja (`apps/web/src/Tietosuoja.tsx`): päivitä se, kun tallennettavat tiedot muuttuvat. Sivu ei ota yhteyttä muualle kuin Firebaseen: fontit ovat omalla palvelimella ja `firebase.json` estää muut lähteet (Content-Security-Policy).
+**Lapset nukkumaan:** kun mukana on lapsia ja aikuisia, vetäjä voi lähettää lapset nukkumaan yhdellä napilla aulasta tai puhelimestaan. Lapset saavat televisioon ja puhelimeensa hyvän yön toivotuksen ja oman illan yhteenvedon, tiimit jaetaan uudelleen, aikuisten tehtävät tulevat mukaan ja valikon alkuun nousevat pelit, joissa niitä on. Lapset saa takaisin peliin samasta paikasta.
 **Pelin valinta:** valitaan luokka, peli ja kierrosmäärä. Pelit, joihin pelaajat eivät riitä, ovat himmeinä ja kertovat, montako tarvitaan. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. **Kokoelma** on monta peliä peräkkäin ja niillä on yhteinen juoni: esimerkiksi Aarrejahdissa kartta kertoo suunnan, harakka vie varusteet, johtolangat tutkitaan suurennuslasilla ja lopuksi paetaan kummitusmökistä. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
@@ -72,7 +73,7 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 | --- | --- |
 | Pelimoottori (Vitest + fast-check) ja kysymyspaketit | `npm test` |
 | Tietokannan tietoturvasäännöt emulaattoria vasten | `npm run test:rules` |
-| Päästä päähän: Kymmenottelu ja muut pelit (4 laitetta), vetäjä, häiriöt (10 laitetta), tietojen poisto, saavutettavuus (axe ja näppäimistö) ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
+| Päästä päähän: Kymmenottelu ja muut pelit (4 laitetta), vetäjä, lapset nukkumaan, häiriöt (10 laitetta), tietojen poisto, saavutettavuus (axe ja näppäimistö) ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
 | Tyypit | `npm run typecheck` |
 
 ## Rakenne

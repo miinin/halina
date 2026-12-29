@@ -1,4 +1,4 @@
-import type { Audience, GameState, InputKind, Kategoria, PhaseView, Player, Tapa, Team } from '@halina/engine';
+import type { Audience, GameState, InputKind, Kategoria, Muisto, PhaseView, Player, Tapa, Team } from '@halina/engine';
 
 /** Firebase-vapaat tyypit ja apurit (käytössä myös demossa). */
 /** Pelaajan tunnusväri (vanhat id:t säilyvät, jotta tallennetut valinnat toimivat). */
@@ -104,12 +104,33 @@ export interface AulaRow {
   ehdotukset?: string;
   /** peli, jonka esittely on auki televisiossa */
   esittely?: string;
+  /** montako lasta on lähetetty nukkumaan */
+  nukkumassa?: number;
   /** kuuluuko ison näytön ääni ja jos ei, miksi */
   aani?: 'ok' | 'estetty' | 'pois' | 'ei-kertojaa';
 }
 
+/** Nukkumaan lähetetyn lapsen ilta: puhelin näyttää tästä oman loppukuvan. */
+export interface Uni {
+  nimi: string;
+  avatar: string;
+  pelit: number;
+  muistot: OmaIltaMuisto[];
+}
+export type OmaIltaMuisto = Omit<Muisto, 'uids'>;
+/** kicked/$uid on true, kun pelaaja on poistettu, ja JSON-merkkijono, kun lapsi on nukkumassa. */
+export function lueUni(x: unknown): Uni | null {
+  if (typeof x !== 'string') return null;
+  try {
+    const u = JSON.parse(x) as Uni | null;
+    return typeof u?.nimi === 'string' ? u : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;

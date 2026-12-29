@@ -4,13 +4,14 @@ import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
 import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { LapsiKytkin } from './Tiedot.tsx';
-import { joinRoom, normalizeCode, paths, parseSecret, poistuHuoneesta, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
+import { joinRoom, lueUni, normalizeCode, paths, parseSecret, poistuHuoneesta, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow, type Uni } from '../lib/room.ts';
 import { tarkistaVersio } from '../lib/versio.ts';
 import { t } from '../i18n/fi.ts';
 import { Logo } from '../components/Logo.tsx';
 import { Button } from '../components/ui.tsx';
 import { Ruutu, Virheruutu } from '../components/Ruutu.tsx';
 import { PuhelinTausta } from '../leiri/maisema.tsx';
+import { HyvaaYota } from '../leiri/hyvaayota.tsx';
 import { PlayerScreen } from './PlayerScreen.tsx';
 
 interface Me {
@@ -27,6 +28,8 @@ export default function PlayApp() {
   const [code, setCode] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
   const [virhe, setVirhe] = useState(false);
+  /** vaihtuu, kun nukkumasta palataan peliin: huoneen kuuntelu alkaa alusta */
+  const [kerta, setKerta] = useState(0);
 
   useEffect(() => {
     const avaa = async () => {
@@ -40,7 +43,7 @@ export default function PlayApp() {
         const me = store.get<Me>('me');
         if (me) {
           const r = await joinRoom(fb.db, id, candidate, me, true);
-          if (r.ok) setCode(candidate);
+          if (r.ok || r.error === 'nukkumassa') setCode(candidate);
           // verkkokatko ei saa unohtaa huonetta: paluuta voi yrittää uudelleen
           else if (r.error === 'error') throw new Error('Paluu huoneeseen ei onnistunut');
           else store.set('room', null);
@@ -71,10 +74,15 @@ export default function PlayApp() {
     );
   return (
     <PlayerGame
+      key={kerta}
       db={fb.db}
       uid={uid}
       code={code}
       onMe={(me) => store.set('me', me)}
+      onHeratys={() => {
+        const me = store.get<Me>('me');
+        if (me) void joinRoom(fb.db, uid, code, me).then((r) => r.ok && setKerta((x) => x + 1));
+      }}
       onLeave={() => {
         store.set('room', null);
         setCode(null);
@@ -123,7 +131,7 @@ function JoinForm({
     const me: Me = { name: n, lapsi, ...(initial?.avatar ? { avatar: initial.avatar } : {}) };
     const r = await joinRoom(db, uid, code, me);
     setBusy(false);
-    if (r.ok) onJoined(code, me);
+    if (r.ok || r.error === 'nukkumassa') onJoined(code, me);
     else {
       if (r.error === 'not-found') setTuttu(false);
       setError(r.error === 'not-found' ? t.join.notFound : r.error === 'kicked' ? t.join.kicked : t.join.error);
@@ -189,12 +197,22 @@ function JoinForm({
 
 const JoinVirhe = ({ children }: { children: ReactNode }) => <p role="alert" className="rounded-xl bg-accent2 p-3 font-bold text-ink">{children}</p>;
 
-function PlayerGame({ db, uid, code, onLeave, onMe }: { db: Database; uid: string; code: string; onLeave: () => void; onMe: (me: Me) => void }) {
+function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database; uid: string; code: string; onLeave: () => void; onMe: (me: Me) => void; onHeratys: () => void }) {
   const meta = useValue<Meta>(db, paths.meta(code));
   const state = useValue<StateRow>(db, paths.state(code));
   const kaikki = useValue<Record<string, PlayerRow>>(db, paths.players(code));
   const players = kaikki ?? {};
-  const kicked = useValue<boolean>(db, paths.kicked(code, uid));
+  const kicked = useValue<boolean | string>(db, paths.kicked(code, uid));
+  // hyvän yön toivotus jää ruudulle, vaikka ilta loppuisi ja huone poistuisi; vetäjän herätys vie takaisin peliin
+  const [uni, setUni] = useState<Uni | null>(null);
+  const heratys = useRef(onHeratys);
+  heratys.current = onHeratys;
+  useEffect(() => {
+    const x = lueUni(kicked);
+    if (x) setUni(x);
+    else if (uni && kicked === null && meta) heratys.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kicked, !!meta]);
   const step = state?.stepKey ?? 'lobby';
   const myInput = useValue<{ value: unknown }>(db, state?.input ? paths.input(code, step, uid) : null);
   const secret = useValue<SecretRow>(db, paths.secret(code, uid));
@@ -234,6 +252,8 @@ function PlayerGame({ db, uid, code, onLeave, onMe }: { db: Database; uid: strin
     if (me?.name) talteen.current({ name: me.name, avatar: me.avatar, lapsi: !!me.lapsi });
   }, [me?.name, me?.avatar, me?.lapsi]);
 
+  const nukkuu = lueUni(kicked) ?? uni;
+  if (nukkuu) return <HyvaaYota uni={nukkuu} />;
   // huone on poistettu, host poisti pelaajan tai oma rivi on hävinnyt: kerrotaan syy eikä jäädä lataamaan
   const loppu = kicked ? [t.play.kickedOut, undefined] : meta === null ? [t.play.paattynyt, t.play.paattynytOhje] : meta && kaikki !== undefined && !me ? [t.play.eiMukana, undefined] : null;
   if (loppu)
