@@ -363,6 +363,19 @@ Mitä Kanadasta varastettiin 18 miljoonan dollarin edestä 2011–2012?|Vaahtera
 Mitä Liechtensteiniin marssi vahingossa vuonna 2007?|Sveitsin armeija|Karjalauma;Hiihtokoulu;Kiinalainen matkaryhmä
 Mitä entinen pankkiiri maksoi kahdesta pizzasta vuonna 2010 bitcoineina?|10 000 bitcoinia|2 bitcoinia;50 bitcoinia;400 bitcoinia
 Kenet BBC haastatteli vahingossa suorassa lähetyksessä tietotekniikan asiantuntijana vuonna 2006?|Työnhakijan|Taksikuskin koiran;Siivoojan;Kahvilan kokin
+Missä Sveitsissä on paikka lähes jokaiselle asukkaalle?|Väestönsuojassa|Suklaatehtaassa;Pankkiholvissa;Hiihtohississä
+Mikä kelpaa italialaisessa pankissa lainan vakuudeksi?|Parmesaanijuusto|Skootteri;Äidin sana;Viulu
+Mitä eukonkannon maailmanmestari voittaa Sonkajärvellä?|Vaimon painon verran olutta|Vapaan viikonlopun;Vaimon painon verran makkaraa;Lahjakortin hierojalle
+Mitä wasabi on Suomessa yleensä oikeasti?|Värjättyä piparjuurta|Murskattuja herneitä;Vihreää sinappia;Kuivattua levää
+Mikä oli naisilta virallisesti kielletty Pariisissa vuoteen 2013 asti?|Housut|Viikset;Moottoripyörä;Yksin syöminen
+Millä nimellä Google aloitti?|BackRub eli selänhieronta|Etsivä koira;Kysy sedältä;Suuri luettelo
+Kuka suunnitteli Chupa Chups -tikkarin logon?|Salvador Dalí|Pablo Picasso;Andy Warhol;Walt Disney
+Mitä tomaatti on Yhdysvaltain korkeimman oikeuden mukaan?|Vihannes|Hedelmä;Marja;Mauste
+Missä maassa Fanta keksittiin toisen maailmansodan aikana?|Saksassa|Italiassa;Espanjassa;Brasiliassa
+Mikä norjalainen kylä jäätyy joka talvi?|Hell eli helvetti|Sahara;Sauna;Havaiji
+Kuinka kauan kalifornialainen lukiolainen valvoi yhteen menoon vuonna 1964?|11 päivää|Kaksi päivää;Kolme viikkoa;40 tuntia
+Mitä kanadalaismies sai vaihtokaupoilla, jotka alkoivat yhdestä paperiliittimestä?|Talon|Lentokoneen;Saaren;Vaimon
+Miksi Ranskan uudet junat eivät mahtuneet asemille vuonna 2014?|Vanhat laiturit jäivät mittaamatta|Mitat olivat tuumina;Tilaus meni lelutehtaaseen;Ovet aukesivat väärin päin
 `;
 
 export const SAANNOT_RIVIT = `
@@ -379,4 +392,18 @@ maailma|handcuffs|Vastaa kuin istuisit vankilassa|Ruoka on kello viisi ja pihall
 maailma|candle-light|Vastaa kuin olisit lahkon johtaja|Kaikkeen on yksi vastaus ja se maksaa.
 maailma|suitcase|Vastaa kuin olisit todistajansuojelussa|Nimesi on uusi, etkä ole ikinä käynyt siellä.
 maailma|calendar|Vastaa kuin olisit juuri jäänyt eläkkeelle|Maanantai on lauantai ja kiire on muiden.
+kenen|cracked-glass|Vastaa kuin entisesi vastaisi|Hänellä on asiasta aivan oma versionsa.
+kenen|broom|Vastaa kuin anoppisi vastaisi|Enhän minä mitään, mutta ennen pyyhittiin pölyt.
+kenen|notebook|Vastaa kuin kysyjä olisi terapeuttisi|Kaikki palaa lapsuuteen ja lasku tulee perässä.
+kenen|key|Vastaa kuin asuntovälittäjä|Ahdas on tunnelmallinen ja vetoinen on raikas.
+totuus|wooden-door|Vastaa kuin puolisosi olisi oven takana|Kehut häntä ihan varmuuden vuoksi.
+totuus|exit-door|Vastaa kuin olisit juuri irtisanoutunut|Vihdoin saat sanoa, mitä mieltä olet kaikesta.
+totuus|star-medal|Vastaa kuin pitäisit kiitospuhetta gaalassa|Kiität agenttia, äitiä ja niitä, jotka epäilivät.
+logiikka|brick-wall|Syytä kaikesta taloyhtiötä|Viikonloppu? Hallitus ei ole vielä päättänyt.
+logiikka|calculator|Käännä vastaus aina veroihin|Kaikesta maksetaan ja lopusta vähennetään.
+logiikka|muscle-up|Käännä vastaus aina kuntosaliin|Mitä kuuluu? Takareidet kiittävät eilisestä.
+maailma|rose|Vastaa kuin istuisit ensitreffeillä|Olet hurmaava, mutta poistumistie on katsottu.
+maailma|locked-chest|Vastaa kuin suunnittelisit pankkiryöstöä|Karkuauto on tilattu, mutta kuljettaja puuttuu.
+maailma|camping-tent|Vastaa kuin olisit festareilla kolmatta päivää|Teltta vuotaa, kengät katosivat ja on ihanaa.
+maailma|party-popper|Vastaa kuin olisit pikkujouluissa kello kaksi|Rakastat kaikkia ja pomo saa kuulla totuuden.
 `;

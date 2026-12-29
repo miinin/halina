@@ -1,3 +1,4 @@
+import { Kasvot } from '../components/ui.tsx';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { animate, motion } from 'motion/react';
 import { useAnimaatiot } from '../lib/animaatiot.ts';
@@ -63,7 +64,7 @@ export function Paita({ color, size = 28 }: { color: string; size?: number }) {
 
 /** Laitteen nimi leirin värillä. */
 /** odottaa = tämä laite ei ole vielä vastannut: tumma pohja ja tiimin värinen reuna, jotta nimi erottuu yhtä hyvin kuin vastanneen */
-export function Laite({ p, leirit, children, big = false, odottaa = false }: { p: Pick<Player, 'name' | 'team'> | undefined; leirit: Leirit; children?: ReactNode; big?: boolean; odottaa?: boolean }) {
+export function Laite({ p, leirit, children, big = false, odottaa = false }: { p: (Pick<Player, 'name' | 'team'> & { avatar?: string }) | undefined; leirit: Leirit; children?: ReactNode; big?: boolean; odottaa?: boolean }) {
   if (!p) return null;
   const vari = leirit[p.team ?? '']?.color ?? '#fff1dc';
   return (
@@ -71,6 +72,7 @@ export function Laite({ p, leirit, children, big = false, odottaa = false }: { p
       className={`inline-flex items-center gap-2 rounded-full px-4 py-1 font-bold shadow-lg ${odottaa ? 'text-white' : 'text-muste'} ${big ? '!px-7 !py-2 text-2xl font-extrabold @3xl:text-4xl' : 'text-base @3xl:text-xl'}`}
       style={odottaa ? { background: 'rgb(9 20 28 / .78)', boxShadow: `inset 0 0 0 2px ${vari}` } : { background: vari }}
     >
+      <Kasvot id={p.avatar} className="-my-1 -ml-2 h-[1.7em] w-[1.7em]" />
       {p.name}
       {children}
     </span>

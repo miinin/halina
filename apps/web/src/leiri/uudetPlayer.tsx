@@ -1,3 +1,4 @@
+import { Kasvot } from '../components/ui.tsx';
 import { useIkkuna } from '../lib/ikkuna.ts';
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
@@ -36,7 +37,7 @@ function Pelaajat({ c, uids, omaKay = false, lisa }: { c: LeiriCtx; uids: string
   return (
     <div className="grid grid-cols-2 gap-2.5">
       {uids.filter((u) => omaKay || u !== c.uid).map((u) => (
-        <Nappi key={u} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2">{c.players[u]?.name}{u === c.uid ? ' (sinä)' : ''}</Nappi>
+        <Nappi key={u} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2"><span className="inline-flex max-w-full items-center justify-center gap-2"><Kasvot id={c.players[u]?.avatar} className="h-[1.9em] w-[1.9em]" /><span className="min-w-0">{c.players[u]?.name}{u === c.uid ? ' (sinä)' : ''}</span></span></Nappi>
       ))}
       {lisa}
     </div>

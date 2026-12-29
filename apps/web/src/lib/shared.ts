@@ -5,6 +5,7 @@ import type { Audience, GameState, InputKind, Kategoria, Muisto, PhaseView, Play
 export const AVATARS: Record<string, string> = {
   fox: '#d9623b', cat: '#c9a227', dog: '#8c6d4f', bear: '#6b8f3a', panda: '#4f9d8f', frog: '#3f8fc9', owl: '#4a6fc0', penguin: '#3c9a6e',
   octopus: '#c2527a', unicorn: '#d48aa5', tiger: '#e08e2b', monkey: '#7a8a99', hedgehog: '#5c7c5a', koala: '#4c6fa0', chick: '#b8b04a', whale: '#2f8f9d',
+  mopo: '#b5483a', makkara: '#a9774a', saapas: '#2c6b73', orava: '#8ba84a',
 };
 export const AVATAR_IDS = Object.keys(AVATARS);
 /** Väri, jota kenelläkään ei ole. Oma entinen väri säilyy, jos se on vapaa. */

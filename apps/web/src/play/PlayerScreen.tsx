@@ -18,6 +18,8 @@ import { AsetusRivi } from '../host/Asetukset.tsx';
 import { luePlan } from '../lib/ohjelma.ts';
 import { AulaPalkki, EsittelyPalkki, leirejaTarvitaan, VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
 import { Arkki } from './Arkki.tsx';
+import { HahmoValinta } from './HahmoValinta.tsx';
+import { HAHMOJA_ON } from '../lib/hahmot.ts';
 import { TiedotArkki } from './Tiedot.tsx';
 import { OmaLeiri } from './OmaLeiri.tsx';
 import { joukkue, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
@@ -103,7 +105,7 @@ export function PlayerScreen({
   const remaining = state.paused ? state.remainingMs : Math.max(0, state.deadline - now);
   const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
-  const ctx: Ctx = { kulunut: Math.max(0, state.durationMs - remaining), kesto: state.durationMs, uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, omaLeiri: oma, aula, muokkaaLeiria, joukkueet, valitseLeiri };
+  const ctx: Ctx = { ...(muokkaaMinua ? { vaihdaHahmo: (avatar: string) => muokkaaMinua({ avatar }) } : {}), kulunut: Math.max(0, state.durationMs - remaining), kesto: state.durationMs, uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, omaLeiri: oma, aula, muokkaaLeiria, joukkueet, valitseLeiri };
   // vastattuaan näkee, keitä vielä odotetaan
   const odotettavat = vastanneet && state.input && !KESKEN.includes(String(view.kind)) && sent !== undefined && sent !== null
     ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience.filter((u) => players[u]?.connected !== false))
@@ -258,6 +260,8 @@ export function PlayerScreen({
 }
 
 interface Ctx {
+  /** aulassa: pelaaja valitsee hahmonsa */
+  vaihdaHahmo?: (id: string) => void;
   /** vaiheen alusta kulunut aika ja koko kesto */
   kulunut: number;
   kesto: number;
@@ -314,6 +318,13 @@ function PhaseBody(ctx: Ctx) {
           <div className="text-lg font-normal text-white/70">{ctx.vetajaNimi ? t.vetaja.joku(ctx.vetajaNimi) : t.play.waitStart}</div>
           {plan.length > 0 && (
             <div className="text-lg font-normal">{t.play.tulossa} <b>{plan.length === 1 ? t.modes[plan[0].mode].name : kokoelmaOf(plan) ? t.kokoelmat[kokoelmaOf(plan)!.id].nimi : t.host.pelia(plan.length)}</b></div>
+          )}
+          {/* odottaessa ehtii valita hahmon; tiimipelissä sama tila on tiimin valinnalle ja hahmo vaihtuu nimen kohdalta */}
+          {HAHMOJA_ON && ctx.vaihdaHahmo && !(ctx.omaLeiri && ctx.muokkaaLeiria) && (
+            <section aria-label={t.join.hahmo} className="lasi mt-1 flex w-full flex-col gap-2 p-3 text-base">
+              <h2 className="text-sm font-bold text-white/80">{t.join.hahmo}</h2>
+              <HahmoValinta tiivis valittu={me.avatar} varatut={Object.entries(ctx.players).filter(([u]) => u !== ctx.uid).map(([, p]) => p.avatar)} valitse={ctx.vaihdaHahmo} />
+            </section>
           )}
           {/* odottaessa näkee, ketkä ovat jo mukana */}
           {!(ctx.omaLeiri && ctx.muokkaaLeiria) && <Mukana uid={ctx.uid} players={ctx.players} />}

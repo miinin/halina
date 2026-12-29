@@ -34,6 +34,19 @@ L|Mitä teet, kun lautasella on yksi pulla jäljellä?|Otan sen heti;Katson muit
 L|Mikä on paras tekosyysi?|Unohdin;En kuullut;Luulin, että joku muu tekee;Koira söi sen
 L|Mikä sinusta paljastuu piilosilla?|Hihitän piilossa;Piiloudun aina samaan paikkaan;Kurkin etsiessäni;Kyllästyn ja lähden syömään
 L|Mitä teet, kun joku kertoo huonon vitsin?|Nauran kohteliaasti;Kerron vielä huonomman;Tuijotan hiljaa;Varastan sen omaksi vitsikseni
+L|Mitä teet ensimmäisenä, kun loma alkaa?|Nukun;Syön jäätelöä;Kysyn, mitä tehdään;Otan puhelimen esiin
+L|Mitä koulun opettaja sanoisi sinusta?|Puhuu paljon;Katselee ikkunasta ulos;Mallioppilas;Kysykää rehtorilta
+L|Mikä olisi sinun merirosvonimesi?|Kapteeni Känkkäränkkä;Yksisilmäinen Pulla;Hurja Hammasharja;Myrskyn Makkara
+L|Mitä tekisit, jos löytäisit aarrearkun?|Piilottaisin sen heti;Jakaisin kaikille;Ostaisin eläintarhan;Kaivaisin lisää
+L|Mitä robotin pitäisi tehdä puolestasi?|Siivota huone;Tehdä läksyt tai työt;Laittaa ruokaa;Hävitä minulle pelissä
+L|Mitä teet, kun hississä on hiljaista?|Hyräilen;Hyppään nähdäkseni, mitä käy;Luen kyltit kahteen kertaan;Alan nauraa
+L|Millä kulkisit kouluun tai töihin, jos saisit päättää?|Vesiliukumäellä;Hevosella;Helikopterilla;En millään, jäisin kotiin
+L|Mikä sinulta katoaa aina?|Toinen sukka;Avain;Kaukosäädin;Malttini
+L|Mitä sanoisit, jos koirasi osaisi puhua?|Kerro kaikki naapurista;Älä kerro kaikkea minusta;Kuka on hyvä poika;Miksi söit sen sukan
+L|Millainen matkustaja olet autossa?|Nukun heti;Kysyn, ollaanko jo perillä;Hoidan musiikin;Minulla on aina nälkä
+L|Mitä tekisit, jos kaupasta tulisi vahingossa sata jäätelöä?|Kutsuisin kaverit;Söisin ne ennen kuin sulavat;Perustaisin kioskin;Palauttaisin yhden
+L|Mikä keittiössä on sinun vastuullasi?|Maistaminen;Tiskaaminen;Neuvominen;Pois tieltä pysyminen
+L|Mitä teet, kun muut nukkuvat vielä?|Hiivin jääkaapille;Herätän kaikki;Nautin hiljaisuudesta;Nukun itsekin
 
 A|Mitä teet, kun puhelin soi ja numero on tuntematon?|Annan soida ja etsin numeron netistä;Vastaan virallisella äänellä;Suljen ja esitän kadonnutta;Vastaan ja hengitän hiljaa
 A|Mitä tekisit ensimmäisenä päivänä lottovoiton jälkeen?|Irtisanoutuisin komeasti;Ostaisin jotain naurettavaa;En kertoisi kenellekään;Laskisin numerot kymmenen kertaa
@@ -74,6 +87,22 @@ A|Mitä teet, kun sinulle lauletaan onnittelulaulua?|Tuijotan kakkua;Laulan muka
 A|Mitä teet, kun et muista vastaantulijan nimeä?|Sanon "no moi, sinä";Esittelen vieruskaverin ensin;Kysyn suoraan;Vaihdan kadun puolta
 A|Mitä teet, kun olet väärässä?|En tiedä, ei ole sattunut;Vaihdan puheenaihetta;Myönnän viikon päästä;Väitän tarkoittaneeni juuri sitä
 A|Miten säästät rahaa?|Ostan alennuksesta turhaa;En avaa pankin sovellusta;Vien joka paikkaan omat eväät;Annan muiden maksaa
+A|Mitä teet palaverissa oikeasti?|Vastaan viesteihin;Mietin ruokaa;Katson itseäni ruudulta;Puhun liikaa
+A|Mitä sanot, kun kassalla kysytään, löytyikö kaikki?|Löytyi, vaikka ei löytynyt;Kerron koko tarinan;Liikaakin löytyi;Nyökkään ja pakenen
+A|Mikä on lomasi suurin riidan aihe?|Kartta ja reitti;Ruokapaikan valinta;Lähtöaika;Ilmastoinnin lämpötila
+A|Mitä teet hotellihuoneessa ensimmäisenä?|Hyppään sängylle;Tutkin minibaarin hinnat;Tarkistan näkymän ja valitan;Avaan laukun lattialle viikoksi
+A|Mikä sinusta tuli, vaikka vannoit toisin?|Oma äitini tai isäni;Aamuihminen;Lajittelija;Ihminen, joka puhuu säästä
+A|Mitä teet, kun naapuri pyytää talkoisiin?|Tulen makkaran takia;Olen yhtäkkiä matkoilla;Otan johdon itselleni;Haravoin samaa kohtaa tunnin
+A|Mikä on suhteesi käyttöohjeisiin?|Luen ne loppuun;Luen, kun jotain on jo rikki;Minulle jäi kolme ruuvia yli;Ohjeet ovat heikkoja varten
+A|Mitä tilaat, kun et osaa päättää?|Samaa kuin aina;Samaa kuin vierustoveri;Tarjoilija saa päättää;Kaksi annosta
+A|Mikä kodissasi odottaa korjaamista?|Vuotava hana;Ovi, jota pitää nostaa;Kaikki paitsi minä;Lamppu, joka vilkkuu
+A|Miten suhtaudut mökin ulkohommiin?|Teen listan kello kuusi aamulla;Istun ja johdan;Hakkaan halkoja viideksi talveksi;Hyttyset estävät, valitettavasti
+A|Mitä puhelimessasi on eniten?|Kuvia ruoasta;Lukemattomia viestejä;Kuvakaappauksia, joita en löydä;Sovelluksia, joita en avaa
+A|Miten hoidat laskut?|Heti samana päivänä;Eräpäivänä kello 23;Muistutus on minulle kutsu;Joku muu hoitaa ne
+A|Mitä sinusta kuulee ensimmäisenä, kun tulet kotiin?|Avainten etsinnän;Huokauksen;Kysymyksen ruoasta;Hiljaisuuden, se on huono merkki
+A|Mikä sinusta on yliarvostettua?|Aikainen herääminen;Aamulenkit;Olohuoneen valkoinen matto;Muiden mielipiteet
+A|Mihin käyttäisit yhden ylimääräisen tunnin päivässä?|Nukkumiseen;Puhelimen selaamiseen;Siihen kirjaan, muka;Asioiden lykkäämiseen
+A|Mikä on tyypillinen loukkaantumisesi?|Sohvan kulma ja varvas;Selkä, kun nostin sukan;Paperihaava ja iso draama;Ylpeys
 
 R|Mitä viestiä kadut eniten?|Kolmelta yöllä lähetettyä;Väärälle ihmiselle mennyttä;Sitä, jota en lähettänyt;En mitään, siinä se ongelma onkin
 R|Millainen olet kolmannen lasillisen jälkeen?|Filosofi;Karaoketähti;Rakastan kaikkia;Nukun takkikasassa
@@ -91,6 +120,14 @@ R|Mitä puhelimestasi ei saa nähdä kukaan?|Kuvia;Hakuhistoriaa;Viestejä, jotk
 R|Mitä krapula saa sinut tekemään?|Vannomaan, etten enää ikinä;Tilaamaan kaksi pizzaa;Perumaan koko viikon;Valehtelemaan, että on flunssa
 R|Miten irtisanoutuisit, jos rahasta ei olisi puutetta?|Kakulla ja kiitoksella;Kahden sivun listalla;En kertoisi, lakkaisin vain käymästä;Ostaisin firman ja antaisin potkut
 R|Mikä sinussa on ensin hurmaavaa ja sitten rasittavaa?|Puhun koko ajan;Teen kaiken itse;Olen täysin huoleton;Muistan ihan kaiken
+R|Mitä teet hääjuhlassa, kun baari aukeaa?|Olen jo jonossa;Etsin pöydän, josta näkee kaiken;Itken puheille;Suunnittelen puhetta, jota ei pyydetty
+R|Mikä on pahinta jaetussa makuuhuoneessa?|Kuorsaus;Peiton varastaminen;Herätyskello viidesti;Kylmät jalat
+R|Mitä kertoisit deitillä vasta kolmannella kerralla?|Lemmikkien oikean määrän;Asun vielä kotona;Olen täysin eri mieltä kaikesta;Harrastukseni, siitä on oltu montaa mieltä
+R|Mitä teet firman juhlien jälkeisenä aamuna?|Luen viestini sormien välistä;Soitan todistajille;Vaihdan työpaikkaa mielessäni;Olen pirteä ja ärsytän kaikkia
+R|Mistä parisuhteessasi riideltäisiin oikeudessa?|Tiskikoneen täyttämisestä;Termostaatista;Siitä, kuka lupasi mitä;Kuka on oikeassa vuonna 2017
+R|Mikä oli nuoruutesi typerin riski?|Kyyti tuntemattomalta;Itse leikattu tukka;Tatuointi tai melkein;Rakkaus väärään ihmiseen
+R|Mitä lasillinen viiniä saa sinut ostamaan netistä?|Lentoliput;Kenkiä;Jotain, mitä en tunnista paketista;En mitään, nukahdan ennen kassaa
+R|Millä perusteella erottaisit pomosi?|Palaverien pituus;Vitsit;Sähköpostit sunnuntaina;Se on jo suunnitelmissa
 `;
 
 /** taso|sinulle: Oletko …|kaikista: Kuinka moni teistä on …  Nimiä ei näytetä koskaan. */
@@ -113,6 +150,16 @@ L|sitä mieltä, että laulat tosi hyvin|sitä mieltä, että laulaa tosi hyvin
 L|sitä mieltä, että joku tässä porukassa huijaa peleissä
 L|valmis syömään etanan, jos siitä saa tonnin
 L|toivonut tänään, että joku tässä huoneessa olisi hetken hiljaa
+L|pelännyt pimeää tämän vuoden aikana
+L|laulanut suihkussa tällä viikolla
+L|nukahtanut kesken elokuvan
+L|syönyt lunta
+L|puhunut omalle lemmikillesi tai lelullesi|puhunut omalle lemmikilleen tai lelulleen
+L|keksinyt säännön kesken pelin
+L|kurkkinut lahjaa etukäteen
+L|vetänyt paidan päälle väärin päin ja kulkenut niin koko päivän
+L|pudonnut vaatteet päällä veteen
+L|kävellyt päin lasiovea
 A|antanut saamasi lahjan eteenpäin|antanut saamansa lahjan eteenpäin
 A|väittänyt olevasi jo matkalla, vaikka olit vielä suihkussa|väittänyt olevansa jo matkalla, vaikka oli vielä suihkussa
 A|etsinyt itseäsi netistä|etsinyt itseään netistä
@@ -141,6 +188,18 @@ A|poistunut kaupasta ostamatta mitään ja tuntenut olosi rikolliseksi|poistunut
 A|laskenut, kuka on maksanut kahvit useammin
 A|katsonut itseäsi kesken videopuhelun enemmän kuin muita|katsonut itseään kesken videopuhelun enemmän kuin muita
 A|toivonut salaa, että meno peruuntuisi
+A|vastannut "sinä myös", kun tarjoilija toivotti hyvää ruokahalua
+A|etsinyt puhelinta, joka oli omassa kädessäsi|etsinyt puhelinta, joka oli omassa kädessä
+A|nukahtanut palaverissa tai oppitunnilla
+A|teeskennellyt tuntevasi ihmisen, joka tunsi sinut|teeskennellyt tuntevansa ihmisen, jota ei muistanut
+A|ostanut kirjan ja katsonut elokuvan sen sijaan
+A|jättänyt remontin kesken yli vuodeksi
+A|puhunut autollesi kannustavasti|puhunut autolleen kannustavasti
+A|saanut ylinopeussakon
+A|syönyt lapsen tai kumppanin herkut ja syyttänyt jotakuta muuta
+A|googlannut jonkun tässä huoneessa olevan ihmisen
+A|harkinnut muuttavasi ulkomaille ihan tosissasi|harkinnut muuttavansa ulkomaille ihan tosissaan
+A|sanonut "olen melkein valmis" ennen kuin olet edes aloittanut|sanonut "olen melkein valmis" ennen kuin on edes aloittanut
 R|soittanut entisellesi yöllä|soittanut entiselleen yöllä
 R|herännyt paikasta, jota et tunnistanut|herännyt paikasta, jota ei tunnistanut
 R|karannut treffeiltä
@@ -155,6 +214,14 @@ R|lukenut kumppanin viestejä salaa
 R|hävinnyt rahaa niin nolosti, ettet ole kertonut kenellekään|hävinnyt rahaa niin nolosti, ettei ole kertonut kenellekään
 R|lähettänyt humalassa viestin, jota häpeät yhä|lähettänyt humalassa viestin, jota häpeää yhä
 R|esittänyt sairasta krapulan takia
+R|valehdellut olevasi varattu tai vapaa|valehdellut olevansa varattu tai vapaa
+R|tanssinut pöydällä
+R|unohtanut treffikumppanin nimen kesken treffien
+R|itkenyt työpaikan vessassa tai varastossa
+R|tilannut taksin matkalle, jonka olisi kävellyt viidessä minuutissa
+R|poistunut omista juhlistasi ensimmäisenä|poistunut omista juhlistaan ensimmäisenä
+R|lopettanut suhteen viestillä
+R|esittänyt nukkuvaa kumppanin vieressä
 `;
 
 /** taso|kysymys: vastaus kirjoitetaan omin sanoin ja muut arvaavat kirjoittajan */
@@ -195,6 +262,18 @@ A|Mikä oli elämäsi turhin ostos yli satasella?
 A|Mistä pienestä asiasta suutut suhteettoman paljon?
 A|Mitä valehtelet hammaslääkärille?
 A|Mikä olisi sinun nimeäsi kantava ruokalaji?
+A|Mikä on paras huono päätöksesi?
+A|Mitä kotityötä vältät viimeiseen asti?
+A|Mikä tuoksu vie sinut heti lapsuuteen?
+A|Mitä sanoisit pomollesi, jos olisit näkymätön?
+A|Mikä oli viimeisin asia, jolle nauroit ääneen yksin?
+A|Mitä ruokaa osaat tehdä oikeasti hyvin?
+A|Missä asiassa olet täysin vanhanaikainen?
+A|Mikä sana tai sanonta ärsyttää sinua eniten?
+A|Mitä tekisit, jos sähköt katkeaisivat viikoksi?
+A|Mikä oli ensimmäinen palkkasi ja mihin se meni?
+A|Minkä taidon opettaisit tälle porukalle?
+A|Mihin mökillä kuluu oikeasti aikasi?
 R|Mitä teet humalassa, mitä et selvin päin tekisi?
 R|Mikä on huonoin iskurepliikki, jonka olet sanonut tai kuullut?
 R|Mikä viesti sinun olisi pitänyt jättää lähettämättä?
@@ -205,4 +284,9 @@ R|Mitä tekisit, jos kukaan ei saisi ikinä tietää?
 R|Minkä takia sinut heitettäisiin ulos häistä?
 R|Mikä tapasi ajaa kumppanin hulluksi?
 R|Mikä on huonoin syy, jonka takia olet jättänyt jonkun?
+R|Mikä oli elämäsi nolointa aamua edeltänyt päätös?
+R|Millä perusteella sinut kannattaisi deitata?
+R|Mitä naapurisi luulevat sinusta?
+R|Mikä on kallein erehdyksesi?
+R|Mitä et ikinä kertoisi anopille?
 `;

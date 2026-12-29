@@ -1,3 +1,4 @@
+import { Kasvot } from '../components/ui.tsx';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Icon } from '../components/icons.tsx';
@@ -21,7 +22,7 @@ function Mita({ c: { v, g, leirit }, c }: { c: C }) {
   const arvaukset = Object.entries((v.arvaukset ?? {}) as Record<string, number>);
   return (
     <>
-      <Otsikko>{reveal ? <><Nimi>{g.players[v.uid]?.name}</Nimi> vastasi näin</> : <>Mitä <Nimi>{g.players[v.uid]?.name}</Nimi> vastasi?</>}</Otsikko>
+      <Otsikko>{reveal ? <><Nimi><Kasvot id={g.players[v.uid]?.avatar} className="mr-[.25em] h-[1.1em] w-[1.1em] align-[-.15em]" />{g.players[v.uid]?.name}</Nimi> vastasi näin</> : <>Mitä <Nimi><Kasvot id={g.players[v.uid]?.avatar} className="mr-[.25em] h-[1.1em] w-[1.1em] align-[-.15em]" />{g.players[v.uid]?.name}</Nimi> vastasi?</>}</Otsikko>
       <Kysymys>{v.prompt}</Kysymys>
       <div className="grid w-full max-w-6xl grid-cols-2 gap-3 @3xl:gap-4">
         {(v.options as string[]).map((o, i) => {
@@ -169,7 +170,7 @@ export function PorukkaPuhelin({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
       <Kehote>Kuka vastasi: ”{v.vastaus}”?</Kehote>
       <p className="text-center text-lg leading-tight font-semibold text-white/85">{v.prompt}</p>
       {lapsi && <Kuuntele text={`${v.prompt} Kuka vastasi näin?`} />}
-      <div className="grid grid-cols-2 gap-2.5">{(v.ehdokkaat as string[]).filter((u) => u !== c.uid).map((u) => <Nappi key={u} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2">{c.players[u]?.name}</Nappi>)}</div>
+      <div className="grid grid-cols-2 gap-2.5">{(v.ehdokkaat as string[]).filter((u) => u !== c.uid).map((u) => <Nappi key={u} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2"><span className="inline-flex max-w-full items-center justify-center gap-2"><Kasvot id={c.players[u]?.avatar} className="h-[1.9em] w-[1.9em]" /><span className="min-w-0">{c.players[u]?.name}</span></span></Nappi>)}</div>
     </>
   );
 }

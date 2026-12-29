@@ -1,3 +1,4 @@
+import { Kasvot } from '../components/ui.tsx';
 import { Kuva as OmaKuva } from './kuvat.tsx';
 import { useState } from 'react';
 import { lapsenKysymys, onLapsi, type Kuva } from '@halina/engine';
@@ -214,7 +215,7 @@ function Vaihe(c: LeiriCtx) {
           <div className={`grid gap-2 ${(v.arvaajat as string[]).length > 4 ? 'grid-cols-2' : ''}`}>
             {(v.arvaajat as string[]).map((u) => (
               <Nappi key={u} color={leirit[players[u]?.team ?? '']?.color} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)}>
-                {players[u]?.name}{u === uid ? ' (te itse)' : ''}
+                <span className="inline-flex max-w-full items-center justify-center gap-2"><Kasvot id={players[u]?.avatar} className="h-[1.9em] w-[1.9em]" /><span className="min-w-0">{players[u]?.name}{u === uid ? ' (te itse)' : ''}</span></span>
               </Nappi>
             ))}
           </div>
@@ -311,7 +312,7 @@ function Vaihe(c: LeiriCtx) {
           {lapsi && <Kuuntele text={`Kuka meistä ${v.prompt}`} />}
           <div className={`grid gap-2.5 matala:gap-2 ${v.henkilot.length > 12 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {(v.henkilot as { id: string; name: string; team: string }[]).map((h) => (
-              <Nappi key={h.id} color={leirit[h.team]?.color} disabled={!c.canAnswer} valittu={c.sent === h.id} onClick={() => c.send(h.id)} className="!px-2">{h.name}</Nappi>
+              <Nappi key={h.id} color={leirit[h.team]?.color} disabled={!c.canAnswer} valittu={c.sent === h.id} onClick={() => c.send(h.id)} className="!px-2"><span className="inline-flex max-w-full items-center justify-center gap-2"><Kasvot id={players[h.id.split(':')[0]]?.avatar} className="h-[1.9em] w-[1.9em]" /><span className="min-w-0">{h.name}</span></span></Nappi>
             ))}
           </div>
         </>
@@ -375,7 +376,7 @@ function Vaihe(c: LeiriCtx) {
           <Kehote>Kuka on huijari?</Kehote>
           <div className="grid grid-cols-2 gap-2.5">
             {Object.entries(players).filter(([u, p]) => u !== uid && p.team).map(([u, p]) => (
-              <Nappi key={u} color={leirit[p.team!]?.color} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)}>{p.name}</Nappi>
+              <Nappi key={u} color={leirit[p.team!]?.color} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)}><span className="inline-flex max-w-full items-center justify-center gap-2"><Kasvot id={p.avatar} className="h-[1.9em] w-[1.9em]" /><span className="min-w-0">{p.name}</span></span></Nappi>
             ))}
           </div>
         </>

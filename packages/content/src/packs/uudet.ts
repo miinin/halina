@@ -251,6 +251,104 @@ Mitä rouvat kantoivat selässään Weinsbergin linnasta, kun saivat viedä tär
 *Montako joulupukkia Islannissa perinteisesti on?|Kolmetoista|Kaksi;Seitsemän;Sata
 Mikä eläinlauma hyökkäsi Napoleonin kimppuun hänen omassa metsästysjuhlassaan, kertoo vanha tarina?|Kanit|Hanhet;Vuohet;Siilit
 Minkä lintujen täytyy tarun mukaan pysyä Lontoon Towerissa, ettei valtakunta kaadu?|Korppien|Joutsenten;Pulujen;Riikinkukkojen
+Mistä vesinokkaeläimen poikaset juovat maitonsa?|Äidin turkista|Nokasta;Munankuoresta;Lätäköstä
+Minkä värisenä vesinokkaeläin hohtaa ultraviolettivalossa?|Sinivihreänä|Kullanvärisenä;Oranssina;Raidallisena
+Millä sammakko auttaa ruokaa alas kurkusta?|Silmillään|Varpaillaan;Kielen solmulla;Hyppimällä
+Montako kaulanikamaa kirahvilla on?|Seitsemän, kuten ihmisellä|25;Yksi todella pitkä;Sata
+Minkä värinen kirahvin kieli on?|Sinimusta|Vaaleanpunainen;Keltainen;Vihreä
+Mitä gepardi tekee, koska se ei osaa karjua?|Naukuu|Haukkuu;Ammuu;Taputtaa tassuja
+Mitä laiskiaisen turkissa kasvaa?|Levää|Kukkia;Marjoja;Perunoita
+Minkä maan lippu ei ole suorakaiteen muotoinen?|Nepalin|Perun;Kenian;Islannin
+Mitä Australiassa on enemmän kuin ihmisiä?|Kenguruita|Koaloja;Krokotiileja;Surffilautoja
+Missä maassa on eniten saaria maailmassa?|Ruotsissa|Indonesiassa;Kreikassa;Japanissa
+Miten delfiini nukkuu?|Puolet aivoista kerrallaan|Pää alaspäin;Kaverin selässä;Vain talvella
+Mitä perhosen toukka syö usein ensimmäiseksi?|Oman munansa kuoren|Äitinsä siiven;Hiekanjyvän;Oman häntänsä
+Mitä hedelmää ei saa viedä Singaporen metroon hajun takia?|Duriania|Banaania;Ananasta;Sitruunaa
+Mitä Singaporessa ei saa myydä kaupassa?|Purukumia|Kumiankkoja;Sateenvarjoja;Jojoja
+Minä Coca-Colaa markkinoitiin aluksi?|Päänsärkylääkkeenä|Hajuvetenä;Pesuaineena;Koiran juomana
+Mistä tuotteesta luettiin viivakoodi kaupan kassalla ensimmäisen kerran?|Purukumipaketista|Maitopurkista;Hammastahnasta;Appelsiinista
+Mistä frisbee on saanut nimensä?|Piirakkaleipomosta|Saturnuksen kuusta;Keksijän koirasta;Kiinalaisesta lautasesta
+Mihin muovailuvaha Play-Doh alun perin tehtiin?|Tapettien puhdistamiseen|Ikkunoiden liimaamiseen;Leivän päälle;Korvatulpiksi
+Mitä astronautille tapahtuu avaruudessa?|Hän kasvaa pituutta|Hiukset suoristuvat;Ääni madaltuu;Silmät vaihtavat väriä
+Mitä astronautti salakuljetti avaruuteen vuonna 1965?|Voileivän|Hamsterin;Suklaakakun;Huuliharpun
+Kuinka pitkä on yksi vuorokausi Venuksessa?|Pidempi kuin sen vuosi|Kymmenen minuuttia;Tasan viikko;Puoli tuntia
+Mitä tutkijat uskovat satavan Neptunuksessa?|Timantteja|Hiekkaa;Kultaa;Suolaa
+Minkä värinen auringonlasku on Marsissa?|Sininen|Vihreä;Tulipunainen;Musta
+Mitä pyörtyvät vuohet tekevät, kun ne säikähtävät?|Kaatuvat jäykkinä kumoon|Hyppäävät puuhun;Vaihtavat väriä;Alkavat laulaa
+Missä marokkolaiset vuohet kiipeilevät ruoan perässä?|Puissa|Katoilla;Kaktuksissa;Kamelin selässä
+Mitä merisaukko säilyttää kainalossaan?|Lempikiveään|Kalanpäitä;Helmiä;Kampaa
+Mitä erakkoravut tekevät, kun rannalta löytyy tyhjä iso kuori?|Jonottavat kokojärjestyksessä|Muuttavat siihen kaikki;Kantavat sen mereen;Rakentavat siitä muurin
+Miten mehiläinen kertoo muille, missä kukat ovat?|Tanssimalla|Laulamalla;Piirtämällä vahaan;Puremalla
+Missä heinäsirkan korvat ovat?|Vatsassa|Siivissä;Tuntosarvissa;Hännässä
+Montako silmää mehiläisellä on?|Viisi|Kaksi;Kahdeksan;Sata
+Montako silmäluomea kamelilla on yhdessä silmässä?|Kolme|Yksi;Viisi;Kymmenen
+Mitä kamelin kyttyrässä on?|Rasvaa|Vettä;Ilmaa;Hiekkaa
+Kuinka vanhaksi grönlanninhai voi elää?|Yli 270-vuotiaaksi|Alle kymmenvuotiaaksi;Viisikymppiseksi;Yhdeksänkymppiseksi
+Mikä eläin palveli Puolan armeijassa toisessa maailmansodassa?|Karhu|Hirvi;Joutsen;Kilpikonna
+Mikä Yhdysvalloissa kiellettiin hetkeksi vuonna 1943?|Viipaloitu leipä|Vihreät sukat;Jäätelö;Viheltäminen
+Mille skoteilla on yli 400 sanaa?|Lumelle|Lampaalle;Sateelle;Villasukalle
+Mikä on nuorempi kuin Oxfordin yliopisto?|Atsteekkien valtakunta|Kiinan muuri;Rooman valtakunta;Egyptin pyramidit
+Kuka eli lähempänä ensimmäistä kuukävelyä kuin suuren pyramidin rakentamista?|Kleopatra|Tutankhamon;Faarao Kheops;Mammuttien metsästäjät
+Mikä keksittiin ennen tulitikkua?|Sytytin|Taskulamppu;Puhelin;Pakastin
+Kuinka kauan säilyketölkin jälkeen keksittiin purkinavaaja?|Melkein 50 vuotta|Kaksi viikkoa;Yksi vuosi;200 vuotta
+Mikä oli ensimmäinen eBayssa myyty esine?|Rikkinäinen laserosoitin|Käytetty sohva;Postimerkki;Koiran hattu
+Mitä Volvo antoi muille autotehtaille ilmaiseksi vuonna 1959?|Turvavyön keksintönsä|Punaista maalia;Lumiketjuja;Autoradion ohjeet
+Mitä Samsung myi aluksi 1930-luvulla?|Kuivattua kalaa|Sateenvarjoja;Soittorasioita;Tuulettimia
+Mitä Lamborghini valmisti ennen urheiluautoja?|Traktoreita|Jäätelökoneita;Moottorisahoja;Kylpyammeita
+Mitä Peugeot valmisti ennen autoja?|Pippurimyllyjä|Harmonikkoja;Nukenvaunuja;Viinitynnyreitä
+Miksi rengasyhtiö Michelin alkoi jakaa ravintolaoppaita?|Jotta ihmiset ajaisivat enemmän|Johtajalla oli aina nälkä;Renkaat haisivat sipulilta;Yhtiö hävisi vedon
+Mistä Guinnessin ennätyskirja sai alkunsa?|Väittelystä metsästysretkellä|Koulun liikuntatunnista;Kahden kokin kisasta;Lapsen läksykirjasta
+Mitä Britannia piilotti Monopoly-peleihin toisessa maailmansodassa?|Pakokarttoja vangeille|Suklaata sotilaille;Kuninkaan kirjeitä;Salaisia reseptejä
+Millä britit selittivät lentäjiensä tarkkuuden, jotta tutka pysyisi salaisuutena?|Porkkanoiden syömisellä|Kylmillä suihkuilla;Vahvalla teellä;Onnenkoliikoilla
+Mitä keisari Caligulan kerrotaan suunnitelleen hevoselleen?|Korkeaa virkaa|Häitä lehmän kanssa;Omaa laivaa;Kultaisia siipiä
+Mistä Pietari Suuri keräsi veroa?|Parroista|Kissoista;Kuorsaamisesta;Hatuista
+Miksi vanhoissa englantilaisissa taloissa on umpeen muurattuja ikkunoita?|Ikkunoista piti maksaa veroa|Kummitukset piti pitää ulkona;Lasi loppui maasta;Naapurit kurkkivat
+Mitä kissa ei pysty maistamaan?|Makeaa|Kalaa;Suolaista;Hapanta
+Kenelle aikuiset kissat pääasiassa naukuvat?|Ihmisille|Linnuille;Toisille kissoille;Peilikuvalleen
+Mikä on jokaisella koiralla erilainen kuin sormenjälki?|Kuonon pinta|Kieli;Vasen korva;Selän raita
+Mitä norsu ei osaa?|Hypätä|Uida;Muistaa kasvoja;Nukkua seisaaltaan
+Montako hammasta etanalla voi olla?|Tuhansia|Ei yhtään;Kaksi;Kaksikymmentä
+Mitä pöllö ei pysty liikuttamaan?|Silmiään|Varpaitaan;Kieltään;Pyrstöään
+Mitä kolibri osaa, vaikka muut linnut eivät?|Lentää takaperin|Uida selällään;Laulaa nokka kiinni;Nukkua lentäessään
+Mikä lintu osaa matkia moottorisahan ääntä?|Lyyralintu|Strutsi;Riikinkukko;Flamingo
+Minkä testin harakka läpäisi, vaikka useimmat eläimet eivät?|Tunnisti itsensä peilistä|Laski sataan;Avasi munalukon;Löysi tien Ruotsiin
+Kuinka paljon sinivalaan kieli painaa?|Saman kuin norsu|Saman kuin kissa;Saman kuin polkupyörä;Saman kuin ihminen
+Millä pistoolirapu tainnuttaa saaliinsa?|Paukauttamalla saksiaan|Heittämällä kiviä;Sähköiskulla;Tuijottamalla
+Miksi flamingo seisoo yhdellä jalalla?|Se vie vähemmän voimia|Toinen jalka on koriste;Vesi kutittaa;Se on kilpailu
+Mitä ruokaa varastetaan tutkimuksen mukaan kaupoista eniten?|Juustoa|Banaaneja;Leipää;Keksejä
+Mistä maasta Caesar-salaatti on kotoisin?|Meksikosta|Italiasta;Ranskasta;Kreikasta
+Missä maassa ananaspitsa keksittiin?|Kanadassa|Havaijilla;Italiassa;Australiassa
+Mistä maasta ruotsalaisten lihapullien resepti on Ruotsin mukaan peräisin?|Turkista|Suomesta;Saksasta;Ranskasta
+Kuka keksi mehujään vahingossa vuonna 1905?|11-vuotias poika|Kuninkaan kokki;Jäänmurtajan kapteeni;Väsynyt opettaja
+Mikä suli tutkijan taskussa ja johti mikroaaltouunin keksimiseen?|Suklaapatukka|Voinappi;Kynttilä;Jäätelötötterö
+Mistä tarranauhan keksijä sai ideansa?|Takiaisista koiran turkissa|Hämähäkin verkosta;Naapurin parrasta;Kuivuneesta puurosta
+Minkä mukaan Japanin luotijunan keula muotoiltiin?|Linnun nokan|Hain pään;Samurain kypärän;Banaanin
+Mitä Kiinan muurin laastissa on?|Tahmeaa riisiä|Hunajaa;Norsunmaitoa;Nuudeleita
+Miksi Australiassa on yli 5 000 kilometriä pitkä aita?|Dingojen takia|Kenguruiden takia;Hiekan takia;Naapuririidan takia
+Mitä löytyi jumiin menneen tietokoneen sisältä vuonna 1947?|Yöperhonen|Voileipä;Hiirenpesä;Kihlasormus
+Mistä sai olympiamitalin vielä vuonna 1920?|Köydenvedosta|Säkkijuoksusta;Pilkkimisestä;Piilosilla olosta
+Mistä taiteesta jaettiin aikoinaan olympiamitaleja?|Maalaamisesta ja runoista|Taikatempuista;Kakkujen koristelusta;Vihellyksestä
+Minkä eläimen nappaamisessa Pelkosenniemellä on kilpailtu?|Hyttysen|Hauen;Sopulin;Harakan
+Mitä ranskalainen Michel Lotito söi pala kerrallaan kahdessa vuodessa?|Lentokoneen|Kirkonkellon;Sillan;Kirjaston
+Mitä meduusalla ei ole?|Aivoja|Suuta;Lonkeroita;Vatsaa
+Mitä eräs pieni meduusa osaa tehdä vanhana?|Muuttua takaisin nuoreksi|Kävellä rannalla;Laulaa;Vaihtaa kuorta
+Mitä hait ovat vanhempia kuin?|Puut|Meri;Kuu;Kivet
+Millä käärme haistaa?|Kielellään|Hännällään;Vatsallaan;Suomuillaan
+Mistä kasvista vanilja tulee?|Orkideasta|Banaanista;Kaktuksesta;Koivusta
+Miten ananas kasvaa?|Maassa keskellä kasvia|Palmun latvassa;Köynnöksessä;Veden alla
+Minkä hedelmän rikkaat vuokrasivat juhliinsa 1700-luvulla?|Ananaksen|Appelsiinin;Melonin;Omenan
+Mitä Hollannissa sai vuonna 1637 yhdellä arvokkaalla tulppaanin sipulilla?|Talon|Leivän;Kengät;Yhden kanan
+Mitä Britannian kuninkaan väki laskee Thamesilla joka kesä?|Joutsenia|Siltoja;Soutajia;Sateenvarjoja
+Kenelle soitettiin maailman ensimmäinen kännykkäpuhelu vuonna 1973?|Kilpailijalle|Äidille;Presidentille;Pitsapaikkaan
+Miten puhelimen keksijä Bell olisi halunnut ihmisten vastaavan puhelimeen?|Ahoi|Kukkuu;Kuka siellä;Puhukaa pian
+Mistä kertoo ensimmäinen YouTube-video?|Eläintarhan norsuista|Nukkuvasta kissasta;Syntymäpäiväkakusta;Kaatuvasta pyöräilijästä
+Mikä oli Mikki Hiiren ensimmäinen nimi?|Mortimer|Mauri;Maxwell;Mickelson
+Kenen mukaan Nintendon Super Mario sai nimensä?|Varaston vuokranantajan|Keksijän kissan;Pitsakokin;Italian kuninkaan
+Kuinka monta kirjainta on Bangkokin virallisessa nimessä?|168|Kolme;12;40
+Kuinka pitkä on erään norjalaisen kylän nimi?|Yksi kirjain|Pelkkä piste;100 kirjainta;Kaksi numeroa
+*Mitä Norja lähettää Lontooseen joka vuosi kiitokseksi sota-ajan avusta?|Joulukuusen|Lohen;Villapaidan;Viikinkilaivan
+*Minkä laulun astronautit soittivat avaruudessa huuliharpulla ja kulkusilla vuonna 1965?|Jingle Bells|Paljon onnea vaan;Tuiki tuiki tähtönen;Jaakko kulta
+*Mitä luki maailman ensimmäisessä tekstiviestissä vuonna 1992?|Hyvää joulua|Missä olet;Testi testi;Osta maitoa
 `;
 
 /**
@@ -334,4 +432,76 @@ maailma|bear-head|Vastaa kuin olisit karhu|Nukut talven ja syöt marjoja ja huna
 maailma|sleepy|Vastaa kuin olisit nukkunut koko vuoden|Et tiedä mitään siitä, mitä on tapahtunut.
 maailma|mouse|Vastaa kuin olisit hiiren kokoinen|Kaikki on valtavaa ja kissa on vaarallinen.|*
 maailma|suitcase|Vastaa kuin lähtisit juuri nyt pois|Ei ehdi, juna menee, puhutaan kun palaat.
+kenen|cook|Vastaa kuin porukan paras kokki|Mitä keittiön mestari tähän sanoisi?
+kenen|trophy|Vastaa kuin porukan kovin kilpailija|Kaikesta tulee kisa ja hän aikoo voittaa.
+kenen|megaphone|Vastaa kuin porukan kovaäänisin|Mitä hän sanoisi, kun kukaan ei keskeytä?
+kenen|jumping-dog|Vastaa kuin olisit koira|Lenkki, luu ja pallo ovat elämän tärkeimmät asiat.|*
+kenen|horse-head|Vastaa kuin olisit hevonen|Ravaat, syöt heinää ja kuljetat muita.|*
+kenen|cow|Vastaa kuin olisit lehmä|Päivään kuuluu laidun, ruoho ja lypsy.|*
+kenen|ghost|Vastaa kuin olisit talon kummitus|Olet asunut täällä kauan ja kolistelet öisin.|*
+kenen|police-badge|Vastaa kuin olisit poliisi työssään|Kaikki kirjataan ylös ja joku on syyllinen.|*
+kenen|microphone|Vastaa kuin urheiluselostaja|Arkinenkin asia on sinulle tiukka loppuottelu.
+kenen|sherlock-holmes|Vastaa kuin etsivä, joka tutkii rikosta|Epäilet kaikkia ja huomaat pienetkin vihjeet.|*
+kenen|shopping-cart|Vastaa kuin kysyjä olisi asiakkaasi|Palvele kohteliaasti ja suosittele jotakin.
+kenen|tie|Vastaa kuin kysyjä olisi pomosi|Olet ahkera, nöyrä ja vähän hermostunut.
+kenen|king|Vastaa kuin kysyjä olisi kuningas|Olet hovin nöyrin palvelija ja pelkäät tyrmää.
+kenen|tree-swing|Vastaa kuin tuntisit kysyjän lapsuudesta|Muistele yhteisiä leikkejä, vaikka keksit ne itse.
+kenen|plane-pilot|Vastaa kuin olisit lentokapteeni|Kiinnittäkää vyöt, edessä on pientä heittelyä.
+totuus|sofa|Vastaa kuin olisit hirveän väsynyt|Kaikki on raskasta ja sänky houkuttelee.|*
+totuus|boxing-glove|Vastaa kuin olisit riidellyt kysyjän kanssa|Olet loukkaantunut, mutta et kerro miksi.
+totuus|love-song|Ihaile kysyjää yli kaiken|Kukaan ei ole ikinä kysynyt mitään yhtä viisasta.
+totuus|lightning-arc|Loukkaannu jokaisesta kysymyksestä|Miten hän kehtaa edes kysyä tuollaista?|*
+totuus|idea|Keksi jokaiselle asialle hurja syy|Myöhästyit, koska hirvi istui auton päällä.|*
+totuus|compass|Valehtele vain paikoista|Muu on totta, mutta kaikki tapahtui väärässä paikassa.
+totuus|domino-mask|Valehtele vain ihmisistä|Muu on totta, mutta mukana oli ihan väärä ihminen.
+totuus|binoculars|Epäile, miksi kysyjä haluaa tietää|Kuka häntä käskee? Mitä hän oikein selvittää?
+totuus|slippers|Ole kaikkeen vähän pettynyt|Odotit enemmän, mutta kyllä se menetteli.
+totuus|graduate-cap|Vastaa kuin olisit alan huippututkija|Kerro varmasti, vaikka keksit kaiken itse.
+totuus|sparkles|Ihmettele aivan kaikkea|Tavallinen tiistaikin on sinusta uskomaton.|*
+totuus|feather|Pidä kaikkea aivan helppona|Avaruuslento? Siihen menee yksi iltapäivä.|*
+totuus|mountain-climbing|Pidä kaikkea aivan liian vaikeana|Kengännauhatkin vaativat kunnon suunnitelman.|*
+totuus|alarm-clock|Väitä, että aloitit sen vasta tänään|Kaikki on sinulle uutta ja vähän jännittävää.
+totuus|exit-door|Väitä, että olet juuri lopettanut sen|Ennen kyllä, mutta enää et.
+totuus|podium-winner|Kerro, että joku muu on siinä parempi|Sinä vain yrität, mutta naapuri vasta osaa.
+totuus|calendar|Väitä, että kaikki tapahtui eilen|Lomat, muutot ja syntymäpäivät: kaikki eilen.|*
+logiikka|paw|Vastaa kuin olisi kysytty lemmikistäsi|Miten voit? Turkki kiiltää ja ruoka maistuu.|*
+logiikka|hockey|Vastaa kuin olisi kysytty urheilusta|Miten viikko meni? Alku tiukka, lopussa ratkaisu.
+logiikka|t-shirt|Vastaa kuin olisi kysytty vaatteista|Mitä toivot? Jotain väljää, joka ei kutita.|*
+logiikka|airplane|Vastaa kuin olisi kysytty matkasta|Millainen päivä? Pitkät jonot mutta hienot maisemat.
+logiikka|thermometer-hot|Valitse aina kuumin mahdollinen vastaus|Lomalle aavikolle, ruoaksi tulista keittoa.
+logiikka|elephant|Valitse aina suurin mahdollinen vastaus|Lemmikiksi valas, kodiksi linna.|*
+logiikka|mouse|Valitse aina pienin mahdollinen vastaus|Lemmikiksi muurahainen, ruoaksi yksi herne.|*
+logiikka|tomato|Vastauksessasi on aina jotain punaista|Paloauto, tomaatti, mansikka tai puolukka käy.|*
+logiikka|frog|Vastauksessasi on aina jotain vihreää|Sammakko, ruoho, kurkku tai kuusi käy.|*
+logiikka|dove|Vastauksessasi on aina jotain lentävää|Lintu, lentokone, leija tai ilmapallo käy.|*
+logiikka|key|Vastauksessasi on aina jotain metallista|Avain, lusikka, auto tai kolikko käy.
+logiikka|fox|Vastauksessasi on aina jokin eläin|Miten kesä meni? Lokki vei jäätelön.|*
+logiikka|farmer|Vastauksessasi on aina jokin ammatti|Putkimies, lentäjä tai opettaja tulee mukaan.
+logiikka|treasure-map|Vastauksessasi on aina Suomen paikka|Kotka, Lahti tai Rovaniemi: keksi yhteys.
+logiikka|nose-side|Vastauksessasi on aina jokin ruumiinosa|Polvi, nenä tai hartiat: keksi yhteys.|*
+logiikka|footprint|Kerro, mitä siitä seurasi, älä itse asiaa|Sen jälkeen ostettiinkin uusi matto.
+logiikka|wooden-sign|Vastaa aina jollakin paikalla|Kuka? Milloin? Vastaat silti: keittiössä.
+logiikka|clock-tower|Vastaa aina jollakin ajalla|Kuka? Missä? Vastaat silti: viime kesänä.
+logiikka|drama-masks|Kerro ensin hyvä uutinen, sitten huono|Sain pullan. Se oli kivikova.|*
+logiikka|world|Vastaa koko ihmiskunnan puolesta|Et puhu itsestäsi vaan kaikista maailman ihmisistä.
+logiikka|magnifying-glass|Vertaa kaikkea johonkin aivan muuhun|Työpäivä oli kuin uimahalli maanantaina.
+maailma|bed|Vastaa kuin asuisit hotellissa|Aamiainen kuuluu hintaan ja joku petaa sängyn.
+maailma|forest|Vastaa kuin olisit eksynyt metsään|Syöt marjoja ja etsit polkua kotiin.|*
+maailma|tv|Vastaa kuin antaisit haastattelun uutisiin|Olit paikalla, näit kaiken ja lähetät terveisiä.
+maailma|red-carpet|Vastaa kuin olisit presidentti|Kansa odottaa ja valtiovierailu alkaa pian.
+maailma|juggler|Vastaa kuin olisit sirkuksessa töissä|Tiikerit on ruokittu ja trapetsi narisee.|*
+maailma|submarine|Vastaa kuin olisit sukellusveneessä|On ahdasta ja ikkunasta näkyy hauki.|*
+maailma|penguin|Vastaa kuin asuisit Etelämantereella|Naapurit ovat pingviinejä ja aina tuulee.|*
+maailma|spy|Vastaa kuin olisit salainen agentti|Nimesi on peite, eikä tätä keskustelua käyty.|*
+maailma|primitive-torch|Vastaa kuin eläisit kivikaudella|Tuli on uusi keksintö ja mammutti ovella.|*
+maailma|mounted-knight|Vastaa kuin olisit ritari|Lohikäärme odottaa ja haarniska hiostaa.|*
+maailma|backpack|Vastaa kuin olisi ensimmäinen koulupäivä|Reppu on iso, etkä tiedä, missä luokka on.
+maailma|elevator|Vastaa kuin olisit jumissa hississä|Kaksi tuntia on mennyt ja eväät loppuivat.
+maailma|fairy|Vastaa kuin asuisit satumaassa|Taikapöly on loppu ja yksisarvinen karkasi.|*
+maailma|battery-pack|Vastaa kuin olisit robotti|Akku on puolillaan ja päivitys kesken.|*
+maailma|snowman|Vastaa kuin olisit lumiukko|Pidät pakkasesta ja pelkäät kevättä.|*
+maailma|whistle|Vastaa kuin olisit lätkävalmentaja|Kaveria ei jätetä ja ensi erässä skarpataan.
+maailma|seagull|Vastaa kuin olisit lintu|Näet kaiken ylhäältä ja muutat syksyllä etelään.|*
+maailma|photo-camera|Vastaa kuin olisit turisti omassa kodissasi|Kaikki on ihmeellistä ja jääkaapistakin otat kuvan.
+maailma|sinking-ship|Vastaa kuin veneesi vuotaisi koko ajan|Jutellaan vain, kunhan joku äyskäröi.
 `;

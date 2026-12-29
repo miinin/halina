@@ -76,15 +76,15 @@ test('lopputuloksista suoraan seuraavaan peliin ja paluu yhdellä napautuksella'
   await expect.poll(async () => (await tila()).stage).not.toBe('podium');
   expect((await tila()).mode).toBe(kesken);
 
-  // värin voi vaihtaa vapaaseen, ei toisen väriin
+  // hahmon (tai pelkän värin, jos kuvia ei ole) voi vaihtaa vapaaseen, ei toisen omaan
   await aino.getByRole('button', { name: 'Muuta tietoja: Aino' }).click();
-  await expect(aino.getByRole('button', { name: /^Väri \d+$/, disabled: true })).toHaveCount(3);
+  await expect(aino.getByTestId('hahmot').getByRole('button', { disabled: true })).toHaveCount(3);
   // ikkuna mahtuu ruudulle kokonaan, vaikka vaihe olisi juuri vaihtunut
   const tallenna = (await aino.getByRole('button', { name: 'Tallenna' }).boundingBox())!;
   expect(tallenna.x + tallenna.width).toBeLessThanOrEqual(390 - 16);
   expect(tallenna.y + tallenna.height).toBeLessThanOrEqual(844);
   if (kuvat) await aino.screenshot({ path: `${kuvat}/omat-tiedot.png` });
-  const vapaa = aino.getByRole('button', { name: /^Väri \d+$/, disabled: false, pressed: false }).first();
+  const vapaa = aino.getByTestId('hahmot').getByRole('button', { disabled: false, pressed: false }).first();
   await vapaa.click();
   await aino.getByRole('button', { name: 'Tallenna' }).click();
   await expect.poll(async () => new Set(Object.values((await tila()).roster).map((r) => r.avatar)).size).toBe(4);

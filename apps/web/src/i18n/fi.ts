@@ -300,6 +300,7 @@ export const fi = {
     code: 'Huonekoodi',
     name: 'Nimimerkki',
     avatar: 'Tunnusväri',
+    hahmo: 'Valitse hahmosi',
     vari: (n: number) => `Väri ${n}`,
     varattu: 'varattu',
     huone: 'Huone',

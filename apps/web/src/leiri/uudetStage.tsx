@@ -1,3 +1,4 @@
+import { Kasvot } from '../components/ui.tsx';
 import { pisinPala, rivitettava } from '../lib/nimet.ts';
 import { Fragment, type ReactNode } from 'react';
 import { motion } from 'motion/react';
@@ -260,7 +261,7 @@ function Kyla({ c }: { c: C }) {
         return (
           <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-85 grayscale' : ''}`} style={{ background: '#fff1dc' }}>
             {roolit ? <Kuva n={roolit[u]} ikoni={ROOLIT[roolit[u]].kuva} className="h-20 w-24 @3xl:h-32 @3xl:w-36" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" /> : <Kuva n={poissa ? 'sauna' : 'mokki'} ikoni={poissa ? 'heat-haze' : 'wood-cabin'} className="h-14 w-auto @3xl:h-20" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" />}
-            <span className="text-lg leading-tight font-extrabold @3xl:text-2xl">{g.players[u]?.name}</span>
+            <span className="inline-flex items-center gap-1.5 text-lg leading-tight font-extrabold @3xl:text-2xl"><Kasvot id={g.players[u]?.avatar} />{g.players[u]?.name}</span>
             {roolit ? <span className={`font-bold @3xl:text-xl ${roolit[u] === 'susi' ? 'rounded-full bg-bad px-3 text-white' : ''}`}>{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold @3xl:text-lg">{[poissa && 'saunan takana', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
           </div>
         );
@@ -453,7 +454,7 @@ function Aalto({ c }: { c: C }) {
                 <div className="flex w-full flex-wrap items-stretch justify-center gap-x-6 gap-y-1">
                   {r.uids.map((u) => (
                     <span key={u} className="flex min-w-0 flex-col items-center gap-1">
-                      <span className="font-bold text-accent @3xl:text-lg">{g.players[u]?.name}</span>
+                      <span className="inline-flex items-center gap-1.5 font-bold text-accent @3xl:text-lg"><Kasvot id={g.players[u]?.avatar} />{g.players[u]?.name}</span>
                       <span className={`leading-tight font-extrabold break-words ${monta ? 'text-xl' : 'text-2xl @3xl:text-4xl'}`}>{viime?.[u] ?? '…'}</span>
                     </span>
                   ))}

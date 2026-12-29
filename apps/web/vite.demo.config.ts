@@ -5,13 +5,13 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { omaPaketti } from './scripts/omapaketti.ts';
 
-/** Tiedosto ei saa paisua: Suurennuslasin valokuvista mukaan tulee joka viides, ja muiden tilalla on siluetti. */
+/** Tiedosto ei saa paisua: Suurennuslasin valokuvista mukaan tulee joka kuudes, ja muiden tilalla on siluetti. */
 const lahikuvat = readdirSync(new URL('./src/assets/lahikuvat/', import.meta.url)).filter((x) => x.endsWith('.webp')).sort();
 const osaLahikuvista: Plugin = {
   name: 'osa-lahikuvista',
   enforce: 'pre',
   // Koodikuvien kuvat eivät mahdu demoon: tyhjä lista piilottaa pelin sen valikosta
-  load: (id) => /[\\/]engine[\\/]src[\\/]koodikuvat\.ts/.test(id) ? 'export const KOODIKUVAT = []' : /[\\/]leiri[\\/]((taustat|kuvat|paidat)[\\/](pieni[\\/])?|logot[\\/](kokoelma|luokka)-)[^\\/]+\.webp|[\\/]assets[\\/]koodikuvat[\\/][^\\/]+\.webp/.test(id) ? "export default ''" : (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 5 ? "export default ''" : null),
+  load: (id) => /[\\/]engine[\\/]src[\\/]koodikuvat\.ts/.test(id) ? 'export const KOODIKUVAT = []' : /[\\/]leiri[\\/]((taustat|kuvat|paidat)[\\/](pieni[\\/])?|logot[\\/](kokoelma|luokka)-)[^\\/]+\.webp|[\\/]assets[\\/](koodikuvat|hahmot([\\/]pieni)?)[\\/][^\\/]+\.webp/.test(id) ? "export default ''" : (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 6 ? "export default ''" : null),
 };
 
 /** Selaindemo: yksi itsenäinen HTML-tiedosto ilman Firebasea (scripts/build-demo.mjs inlinettaa). */

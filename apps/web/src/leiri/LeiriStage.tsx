@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { luettele, kokoelmaOf, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type PlanItem, type TeamRow, type Yhteistulos } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
-import { Avatar, Pop } from '../components/ui.tsx';
+import { Avatar, Kasvot, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
 import { AnsaStage, JuoksuStage, KoeStage, KoeTulos, OviStage } from './kokeet.tsx';
 import { Haamu } from './kummitus.tsx';
@@ -292,7 +292,7 @@ function LahinTulos({ c: { v, g, leirit } }: { c: C }) {
           return (
             <div key={a.uid} className={`relative rounded-2xl px-2 py-2 text-center transition-all duration-300 ${voitti ? 'z-10 scale-105 text-muste shadow-xl' : 'bg-black/55'} ${ohi ? 'translate-y-2 opacity-75' : ''}`} style={voitti ? { background: leirit[g.players[a.uid]?.team ?? '']?.color ?? '#fff1dc' } : undefined}>
               {voitti && <Ikoni n="laurels" className="absolute -top-12 left-1/2 h-14 w-14 -translate-x-1/2 text-white" />}
-              <div className="truncate text-lg font-bold @3xl:text-2xl" style={voitti ? undefined : { color: leirit[g.players[a.uid]?.team ?? '']?.color }}>{g.players[a.uid]?.name}</div>
+              <div className="truncate text-lg font-bold @3xl:text-2xl" style={voitti ? undefined : { color: leirit[g.players[a.uid]?.team ?? '']?.color }}><Kasvot id={g.players[a.uid]?.avatar} className="mr-1.5 h-[1.4em] w-[1.4em] align-[-.35em]" />{g.players[a.uid]?.name}</div>
               <div className={`font-extrabold whitespace-nowrap ${pitkia ? 'text-lg tabular-nums @3xl:text-[1.7rem]' : 'font-display text-2xl @3xl:text-4xl'}`}>{luku(a.n)}</div>
               <div className={`text-base font-extrabold @3xl:text-2xl ${valmis ? '' : 'invisible'}`}>+{(v.lahella as Record<string, number>)?.[a.uid] ?? 0} p</div>
               {veikkaajat.length > 0 && <div className="mt-1 text-sm leading-tight font-semibold @3xl:text-lg">Veikkasi: {veikkaajat.map((u) => g.players[u]?.name).join(', ')}</div>}
@@ -394,6 +394,7 @@ function Nakyma(c: C) {
           <div className="flex max-w-6xl flex-wrap justify-center gap-4">
             {(v.arvaajat as string[]).map((u, i) => (
               <motion.div key={u} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ delay: 0.08 * i }} className="grid min-w-44 place-items-center gap-1 rounded-2xl px-5 py-5 text-muste shadow-xl" style={{ background: leirit[g.players[u]?.team ?? '']?.color }}>
+                <Kasvot id={g.players[u]?.avatar} className="h-20 w-20 @3xl:h-28 @3xl:w-28" />
                 <span className="text-xl font-extrabold @3xl:text-3xl">{g.players[u]?.name}</span>
                 <Ikoni n="padlock" className="h-10 w-10 opacity-70" />
               </motion.div>
@@ -473,6 +474,7 @@ function Nakyma(c: C) {
               return (
                 <motion.div key={x.id} initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: voitti ? 1.06 : 1, opacity: reveal && !voitti ? 0.85 : 1 }} transition={{ delay: 0.05 * i }} className="relative flex flex-col items-center justify-center gap-2 rounded-3xl px-6 py-4 text-muste shadow-xl" style={{ background: leirit[x.team].color }}>
                   {voitti && <Ikoni n="crown" className="absolute -top-9 h-14 w-14 text-white drop-shadow-lg" />}
+                  <Kasvot id={g.players[x.id.split(':')[0]]?.avatar} className={nakyvat.length > 8 ? 'h-14 w-14' : 'h-16 w-16 @3xl:h-24 @3xl:w-24'} />
                   <span className="text-xl font-extrabold @3xl:text-4xl">{x.name}</span>
                   {reveal && (
                     <span className="flex max-w-96 flex-wrap justify-center gap-1.5">

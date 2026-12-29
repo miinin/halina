@@ -24,7 +24,8 @@ const versio = (): Plugin => ({
 
 export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss(), versio()],
-  server: { port: 5173, strictPort: true },
+  // valmiit tiedostot eivät ole lähdekoodia: niiden muutos lataisi avoimet sivut uudelleen kesken testien
+  server: { port: 5173, strictPort: true, watch: { ignored: ['**/dist/**', '**/dist-demo/**'] } },
   // dist-demo/ sisältää valmiin HTML-tiedoston, jota riippuvuushaku ei saa lukea
   optimizeDeps: { entries: ['index.html'] },
   define: {

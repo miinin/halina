@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { createContext, useContext, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { HAHMOJA_ON, hahmokuva } from '../lib/hahmot.ts';
 import { AVATARS } from '../lib/shared.ts';
 import { Icon } from './icons.tsx';
 import { t } from '../i18n/fi.ts';
@@ -22,6 +23,10 @@ export function initials(name = '') {
 }
 
 /** Nimikirjaimet tunnusvärin päällä. Haamu = katkoviivareunus ilman täyttöä. */
+/** Pelaajan hahmo nimen vieressä: tiimien nimilapuissa, äänestysnapeissa ja paljastuksissa. Ei mitään, jos hahmokuvia ei ole. */
+export const Kasvot = ({ id, className = 'h-[1.5em] w-[1.5em]' }: { id: string | undefined; className?: string }) =>
+  HAHMOJA_ON && id && hahmokuva(id) ? <img src={hahmokuva(id)} alt="" draggable={false} className={`inline-block shrink-0 object-contain ${className}`} /> : null;
+
 export function Avatar({
   id,
   name = '',
@@ -42,7 +47,10 @@ export function Avatar({
       className={`${box} inline-grid shrink-0 place-items-center rounded-full font-display font-extrabold leading-none tracking-tight ${ghost ? 'border-2 border-dashed text-paper/60' : ''}`}
       style={ghost ? { borderColor: color } : { background: color, color: tekstinVari(color) }}
     >
-      {size === 'taysi' ? <span style={{ fontSize: '38cqh' }}>{initials(name)}</span> : initials(name)}
+      {HAHMOJA_ON && !ghost && hahmokuva(id) ? (
+        // kuva täyttää ympyrän lähes kokonaan: pienikin merkki on tunnistettava
+        <img src={hahmokuva(id, size === 'xl' || size === 'taysi')} alt="" draggable={false} className="h-[88%] w-[88%] object-contain" />
+      ) : size === 'taysi' ? <span style={{ fontSize: '38cqh' }}>{initials(name)}</span> : initials(name)}
     </span>
   );
 }
