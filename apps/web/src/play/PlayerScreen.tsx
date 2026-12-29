@@ -46,6 +46,7 @@ export function PlayerScreen({
   send,
   clock,
   hostAway = false,
+  vaihdaRuutu,
   secret = null,
   vetaja = null,
   vetajaNimi,
@@ -80,6 +81,8 @@ export function PlayerScreen({
   send: (value: unknown) => void;
   clock: () => number;
   hostAway?: boolean;
+  /** näyttää, miten peli jatkuu toisella koneella (vain sille, joka vaihdon hyväksyy) */
+  vaihdaRuutu?: () => void;
   /** vain tälle laitteelle tarkoitettu kortti */
   secret?: Record<string, unknown> | null;
   /** tämä laite on vetäjä: ohjaa peliä puhelimesta */
@@ -214,7 +217,10 @@ export function PlayerScreen({
         <div role="status" className="bg-[#a51f3a] px-4 py-2 text-center font-bold text-white">{t.play.offline}</div>
       )}
       {hostAway && (
-        <div role="status" className="bg-accent2 px-4 py-2 text-center font-bold text-ink">{t.common.hostAway}</div>
+        <div role="status" className="flex items-center justify-center gap-3 bg-accent2 px-4 py-2 text-center leading-tight font-bold text-ink">
+          <span>{t.common.hostAway}</span>
+          {vaihdaRuutu && <button type="button" onClick={vaihdaRuutu} className="min-h-11 shrink-0 rounded-lg bg-ink px-3 text-white">{t.siirto.vaihda}</button>}
+        </div>
       )}
       {state.durationMs > 0 && state.stage !== 'palkinnot' && (
         <div className="px-4 pt-3">
@@ -259,7 +265,7 @@ export function PlayerScreen({
       {esittely && !palkki && <p role="status" className="sticky bottom-0 z-10 flex items-center justify-center gap-2 bg-accent px-4 py-3 text-center font-extrabold text-muste"><Ikoni n="tv" className="h-6 w-6 shrink-0" />{t.play.esittely(t.modes[esittely].name)}</p>}
       {palkki && esittely && <EsittelyPalkki ohjaus={vetaja!} mode={esittely} />}
       {palkki && !esittely && aulassa && <AulaPalkki ohjaus={vetaja!} uid={uid} players={players} joukkueet={joukkueet} />}
-      {palkki && !esittely && !aulassa && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} now={clock} />}
+      {palkki && !esittely && !aulassa && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} now={clock} uid={uid} players={huoneessa} tiimit={teams && !itse && teams.length > 1 ? teams : null} />}
     </div>
   );
 }

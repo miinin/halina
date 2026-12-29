@@ -75,6 +75,7 @@ export function Home({ avaa }: { avaa: (osoite: string) => void }) {
             {t.home.host}
           </a>
           <p className="text-sm text-white/75">{t.home.hostHint}</p>
+          <a href="/host?jatka=1" className="py-1.5 text-sm font-bold text-white underline underline-offset-4">{t.siirto.linkki}</a>
         </div>
       </div>
       <p className="varjo text-center text-sm text-white/90"><a href="/tietosuoja" className="inline-block py-2 font-bold underline underline-offset-4">{t.tietosuoja.linkki}</a><span className="block">Siluettikuvat: game-icons.net (CC BY 3.0)</span></p>

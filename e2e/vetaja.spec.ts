@@ -189,12 +189,63 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
 
   // tehtävän voi antaa toiselle puhelimesta ja iso näyttö voi ottaa sen takaisin
   await veera.getByRole('button', { name: '4 Pelaajat' }).click();
-  await veera.getByLabel(/Anna vetäjän tehtävä/).selectOption({ label: 'Pekka' });
-  await veera.getByRole('button', { name: 'Siirrä', exact: true }).click();
+  await veera.getByRole('button', { name: 'Muokkaa: Pekka' }).click();
+  await veera.getByRole('button', { name: 'Tee vetäjäksi' }).click();
   await expect(pekka.getByText('Olet vetäjä')).toBeVisible();
   await host.getByRole('button', { name: 'Tee Veera vetäjäksi' }).click();
   await expect(veera.getByText('Olet vetäjä')).toBeVisible();
   await expect(pekka.getByText('Veera on vetäjä ja aloittaa pelin.')).toBeVisible();
 
+  expect(errors).toEqual([]);
+});
+
+test('vetäjä hallitsee pelaajia kesken pelin: nimi, tiimi, poisto ja paluu', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  const { host, code, tila } = await avaaHost(browser, errors);
+  const leirit = async () => Object.fromEntries(Object.values((await tila()).roster).map((r) => [r.name, r.team]));
+  const veera = await liity(browser, errors, code, 'Veera', { koko: PIENI });
+  const pekka = await liity(browser, errors, code, 'Pekka');
+  await liity(browser, errors, code, 'Aino', { lapsi: true });
+  const eetu = await liity(browser, errors, code, 'Eetu', { lapsi: true });
+  await luokka(veera, 'Joukkue vs. Joukkue');
+  await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
+  await veera.getByRole('button', { name: 'Aloita: Saunamittari' }).click({ timeout: 10_000 });
+  await expect.poll(async () => (await tila()).stage).toBe('intro');
+
+  const nimet = async () => Object.values((await tila()).roster).map((r) => r.name).sort();
+  await veera.getByRole('button', { name: 'Pelaajat ja asetukset' }).click();
+  await veera.getByRole('button', { name: 'Muokkaa: Eetu' }).click();
+  await veera.getByLabel('Nimimerkki').fill('Eetu K');
+  await veera.getByRole('button', { name: 'Tallenna' }).click();
+  await expect(eetu.getByText('Eetu K')).toBeVisible();
+  const veeranTiimi = (await leirit()).Veera;
+  expect((await leirit())['Eetu K']).not.toBe(veeranTiimi);
+  await veera.getByRole('button', { name: 'Muokkaa: Eetu K' }).click();
+  await veera.getByRole('dialog', { name: 'Muokkaa: Eetu K' }).getByLabel('Tiimi: Eetu K').selectOption(veeranTiimi);
+  await veera.getByRole('button', { name: 'Tallenna' }).click();
+  await expect.poll(async () => (await leirit())['Eetu K']).toBe(veeranTiimi);
+  // tiimin ainoa pelaaja jää tiimiinsä
+  await expect(veera.getByLabel('Tiimi: Aino')).toBeDisabled();
+  await veera.screenshot({ path: test.info().outputPath('hallinta.png') });
+  await veera.getByRole('button', { name: 'Muokkaa: Eetu K' }).click();
+  await veera.screenshot({ path: test.info().outputPath('pelaaja.png') });
+  await veera.getByRole('button', { name: 'Poista pelistä' }).click();
+  await veera.getByRole('button', { name: 'Poistetaanko? Paina uudelleen' }).click();
+  await expect(eetu.getByText('Sinut on poistettu pelistä.')).toBeVisible();
+  expect(await nimet()).toEqual(['Aino', 'Pekka', 'Veera']);
+  // poistettu ei pääse takaisin ilman lupaa, luvan jälkeen pääsee
+  await eetu.getByRole('button', { name: 'Liity peliin' }).click();
+  await eetu.getByRole('button', { name: /^Mukaan!|^Jatka nimellä/ }).click();
+  await expect(eetu.getByText('Sinut on poistettu tästä huoneesta.')).toBeVisible();
+  await veera.getByRole('button', { name: 'Eetu K: Päästä takaisin' }).click();
+  await expect(veera.getByText('Poistetut pelaajat')).toHaveCount(0);
+  await eetu.getByRole('button', { name: /^Mukaan!|^Jatka nimellä/ }).click();
+  await expect.poll(nimet).toEqual(['Aino', 'Eetu K', 'Pekka', 'Veera']);
+  await veera.getByRole('button', { name: 'Sulje' }).click();
+  // peli jatkuu loppuun muuttuneella porukalla
+  await expect(pekka.getByRole('navigation')).toHaveCount(0);
+  await host.evaluate(async () => { const h = (window as any).__halinaHost; for (let i = 0; i < 80 && h.game.stage !== 'podium'; i++) await h.next(); });
+  await expect.poll(async () => (await tila()).stage).toBe('podium');
   expect(errors).toEqual([]);
 });

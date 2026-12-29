@@ -116,7 +116,7 @@ export interface HostLike {
   asetaVetaja?(uid: Uid): Promise<void>;
   /** vetäjän komennot, joita ohjain ei hoida itse (aulan asetukset, aloitus, lue uudelleen) */
   kuuntele?(fn: (k: Komento) => void): () => void;
-  julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot' | 'automaatti'>): void;
+  julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot' | 'automaatti' | 'poistetut'>): void;
   /** nukkumaan lähetetyt lapset (vain oikealla hostilla) */
   nukkumassa?: Record<Uid, Uni>;
   /** kaikki lapset pois pelistä: puhelimet näyttävät hyvän yön toivotuksen */
@@ -131,6 +131,10 @@ export interface HostLike {
 interface Ilta {
   pelatut: ModeId[];
   pelaajat: Record<Uid, { pelit: number; muistot: OmaIltaMuisto[] }>;
+  /** illan aikana näytetyt tehtävät: ne eivät toistu, vaikka ruutu vaihtuu toiseen laitteeseen */
+  nahdyt?: string[];
+  /** vetäjän poistamat pelaajat nimineen */
+  poistetut?: Record<Uid, string>;
   /** mukautuva vaikeus: seuraava peli jatkaa siitä, mihin edellisessä päästiin */
   taidot?: Taidot;
 }
@@ -158,6 +162,8 @@ export class HostController implements HostLike {
   odottava: Valinta | null = null;
   esittely: LeiriModeId | null = null;
   lopetettu = false;
+  /** peli jatkuu toisella ruudulla: tämä ruutu ei enää ohjaa sitä */
+  siirtynyt = false;
   nukkumassa: Record<Uid, Uni> = {};
 
   /** pelatut pelit, viimeisin lopussa, ja jokaisen pelaajan ilta */
@@ -217,6 +223,7 @@ export class HostController implements HostLike {
     }
     const ilta = hostOnly.child('ilta').val() as string | null;
     if (ilta) c.ilta = JSON.parse(ilta);
+    if (c.ilta.nahdyt) lisaaNahdyt(c.ilta.nahdyt);
     c.state = state.val();
     c.attach();
     // kesken jääneessä illassa on peli, joka on sittemmin poistettu: jatketaan aulasta
@@ -234,6 +241,22 @@ export class HostController implements HostLike {
       await c.pause(RESUME_MIN_MS);
     }
     return c;
+  }
+
+  /** Vetäjä on hyväksynyt tämän ruudun: huone omiin nimiin ja peli jatkuu tauolta. */
+  static async otaHuone(db: Database, uid: string, code: string): Promise<HostController | null> {
+    await update(ref(db), { [`${paths.meta(code)}/hostUid`]: uid, [paths.siirto(code)]: null });
+    return HostController.resume(db, uid, code);
+  }
+
+  /** Toinen ruutu on saanut huoneen. Tämä lakkaa kirjoittamasta eikä ilmoita huonetta yhteydettömäksi sulkeutuessaan. */
+  private luovuta() {
+    if (this.siirtynyt) return;
+    this.siirtynyt = true;
+    this.game = null;
+    this.dispose();
+    void onDisconnect(ref(this.db, `${paths.meta(this.code)}/hostConnected`)).cancel().catch(() => {});
+    this.emit();
   }
 
   /** Siivous: hostin omat yli 24 h vanhat huoneet */
@@ -268,6 +291,11 @@ export class HostController implements HostLike {
           .set(false)
           .then(() => set(ref(this.db, `${metaPath}/hostConnected`), true))
           .catch(() => {});
+      }),
+    );
+    this.unsubs.push(
+      onValue(ref(this.db, `${metaPath}/hostUid`), (snap) => {
+        if (snap.val() && snap.val() !== this.uid) this.luovuta();
       }),
     );
     this.unsubs.push(
@@ -362,8 +390,8 @@ export class HostController implements HostLike {
     return () => void this.komentoKuuntelijat.delete(fn);
   }
 
-  julkaiseAula(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot' | 'automaatti'>) {
-    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn(), animaatiot: animaatiotOn(), automaatti: automaattiOn(), ...(this.esittely ? { esittely: this.esittely } : {}) };
+  julkaiseAula(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot' | 'automaatti' | 'poistetut'>) {
+    const row: AulaRow = { ...a, puhe: puheOn(), ohjeet: ohjeetOn(), animaatiot: animaatiotOn(), automaatti: automaattiOn(), poistetut: this.poistetut(), ...(this.esittely ? { esittely: this.esittely } : {}) };
     const json = JSON.stringify(row);
     if (json === this.aulaJson) return;
     this.aulaJson = json;
@@ -432,10 +460,15 @@ export class HostController implements HostLike {
         setAutomaatti(k.arvo === '1');
         return;
       case 'leiri': {
-        if (g) return;
         try {
           const { uid, team } = JSON.parse(k.arvo ?? '') as { uid: Uid; team: string };
           if (!this.roster[uid] || !onVari(team)) return;
+          if (g) {
+            // kesken pelin vain käynnissä olevan pelin tiimien välillä, eikä yksikään tiimi jää tyhjäksi
+            const vanha = this.roster[uid].team;
+            if (!g.yksin && g.teams.some((x) => x.id === team) && Object.entries(this.roster).some(([u, p]) => u !== uid && p.team === vanha)) void this.setTeam(uid, team);
+            return;
+          }
           // aula lukitsee jaon ennen siirtoa, ettei se jaa leirejä uudelleen
           this.komentoKuuntelijat.forEach((f) => f(k));
           void this.setTeam(uid, team);
@@ -454,6 +487,12 @@ export class HostController implements HostLike {
         }
         return;
       }
+      case 'poista':
+        if (k.arvo && this.roster[k.arvo] && k.arvo !== this.vetaja) void this.kick(k.arvo).catch((e) => this.fail(e));
+        return;
+      case 'palauta':
+        if (k.arvo) void this.palauta(k.arvo).catch((e) => this.fail(e));
+        return;
       case 'tiedot': {
         try {
           const { uid, ...tiedot } = JSON.parse(k.arvo ?? '') as { uid: Uid } & Record<string, unknown>;
@@ -635,13 +674,17 @@ export class HostController implements HostLike {
     if (this.game?.stage === 'round' && g.stage !== 'round') for (const u of Object.keys(g.players)) (this.ilta.pelaajat[u] ??= { pelit: 0, muistot: [] }).pelit++;
     if (g.stage === 'podium' && this.game?.stage !== 'podium') this.kirjaaMuistot(g);
     if (g.stats.taidot) this.ilta.taidot = g.stats.taidot;
+    if (g.teams?.length) {
+      const ids = naytetyt(g);
+      lisaaNahdyt(ids);
+      this.ilta.nahdyt = [...new Set([...(this.ilta.nahdyt ?? []), ...ids])];
+    }
     updates[`${paths.hostOnly(c)}/ilta`] = JSON.stringify(this.ilta);
     if (g.stage === 'podium') {
       this.ehdotukset = this.uudetEhdotukset(g);
       updates[`${paths.aula(c)}/ehdotukset`] = JSON.stringify(this.ehdotukset);
     }
     this.game = g;
-    if (g.teams?.length) lisaaNahdyt(naytetyt(g));
     await update(ref(this.db), updates);
   }
 
@@ -697,10 +740,21 @@ export class HostController implements HostLike {
   }
 
   async kick(uid: Uid) {
-    await update(ref(this.db), { [paths.kicked(this.code, uid)]: true, [paths.player(this.code, uid)]: null });
+    this.ilta.poistetut = { ...this.ilta.poistetut, [uid]: this.roster[uid]?.name ?? '' };
     delete this.ilta.pelaajat[uid];
+    await update(ref(this.db), { [paths.kicked(this.code, uid)]: true, [paths.player(this.code, uid)]: null, ...this.poistetutRivi() });
     if (this.game) this.game = removePlayer(this.game, uid);
   }
+
+  /** Vahingossa poistettu saa liittyä uudelleen. */
+  private async palauta(uid: Uid) {
+    if (!this.ilta.poistetut?.[uid]) return;
+    delete this.ilta.poistetut[uid];
+    await update(ref(this.db), { [paths.kicked(this.code, uid)]: null, ...this.poistetutRivi() });
+  }
+
+  private poistetut = () => JSON.stringify(Object.entries(this.ilta.poistetut ?? {}).map(([uid, nimi]) => ({ uid, nimi })));
+  private poistetutRivi = () => ({ [`${paths.aula(this.code)}/poistetut`]: this.poistetut(), [`${paths.hostOnly(this.code)}/ilta`]: JSON.stringify(this.ilta) });
 
   /** Lapset nukkumaan: rivi poistuu pelistä ja tilalle tulee illan yhteenveto, jonka puhelin näyttää. */
   async nukkumaan() {

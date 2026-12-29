@@ -41,7 +41,7 @@ export default function Tietosuoja() {
       </Osa>
 
       <Osa otsikko="Kuka tiedot näkee">
-        <p>Samassa huoneessa olevat näkevät toistensa nimimerkin, lapsimerkinnän, värin, tiimin ja pisteet. Vastaukset menevät isolle näytölle, joka paljastaa ne pelin sääntöjen mukaan. Muut eivät näe huoneen pelaajia, vaikka arvaisivat huonekoodin. Jos joku liittyy koodilla, hän näkyy heti isolla näytöllä, josta hänet voi poistaa.</p>
+        <p>Samassa huoneessa olevat näkevät toistensa nimimerkin, lapsimerkinnän, värin, tiimin ja pisteet. Vastaukset menevät isolle näytölle, joka paljastaa ne pelin sääntöjen mukaan. Muut eivät näe huoneen pelaajia, vaikka arvaisivat huonekoodin. Jos joku liittyy koodilla, hän näkyy heti isolla näytöllä, josta hänet voi poistaa. Peli siirtyy toiselle isolle näytölle vain, kun vetäjä hyväksyy sen puhelimestaan. Jos vetäjän puhelin on kiinni, joku muu pelaajista voi hyväksyä sen.</p>
       </Osa>
 
       <Osa otsikko="Missä tiedot ovat ja kuinka kauan">

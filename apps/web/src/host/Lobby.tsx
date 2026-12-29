@@ -10,13 +10,15 @@ import { Maisema } from '../leiri/maisema.tsx';
 import { lataaKartat } from '../leiri/kartat.ts';
 import { esilataaTaustat } from '../leiri/taustat.ts';
 import { ALKUVALINTA, lueValinta, type Valinta } from '../lib/ohjelma.ts';
-import type { TiimiAsetus, Uni } from '../lib/shared.ts';
+import type { AulaRow, TiimiAsetus, Uni } from '../lib/shared.ts';
 import { lueNahdyt, luePaikatPois, lueTunnukset, talletaPaikatPois, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
 import { TiimiValinta } from './Tiimit.tsx';
-import { useOhjeet, usePuhe, useKertoja } from '../lib/speech.ts';
+import { setOhjeet, setPuhe, useOhjeet, usePuhe, useKertoja } from '../lib/speech.ts';
+import { setAnimaatiot } from '../lib/animaatiot.ts';
+import { setAutomaatti } from '../lib/jatkuu.ts';
 import { useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from './Asetukset.tsx';
 import { Ikoni, Paita } from '../leiri/osat.tsx';
@@ -30,6 +32,25 @@ const OMA_PAKETTI_AVAIN = 'halina.omaPaketti';
 const AIKUISET_AVAIN = 'halina.aikuiset';
 /** Aulaan palatessa valinta on tallessa: saman pelin voi aloittaa heti uudelleen. */
 let muistettu: { valinta: Valinta; joulu: boolean } = { valinta: ALKUVALINTA, joulu: false };
+/** Peli siirtyi tälle ruudulle toisesta: huoneen valinnat ja asetukset tulevat mukana. */
+export function kayttoonAsetukset(a: AulaRow) {
+  muistettu = { valinta: lueValinta(JSON.stringify({ plan: lueJson(a.plan), tapa: a.tapa, kategoria: a.kategoria })) ?? ALKUVALINTA, joulu: !!a.joulu };
+  localStorage.setItem(OMA_PAKETTI_AVAIN, a.omaPaketti ? '1' : '0');
+  if (a.aikuiset !== undefined) localStorage.setItem(AIKUISET_AVAIN, a.aikuiset ? '1' : '0');
+  if (a.paikatPois !== undefined) talletaPaikatPois(lueTunnukset(a.paikatPois));
+  if (a.tiimit) asetus = { maara: a.tiimit.maara, lapsetOmaan: a.tiimit.lapsetOmaan };
+  if (a.puhe !== undefined) setPuhe(a.puhe);
+  if (a.ohjeet !== undefined) setOhjeet(a.ohjeet);
+  if (a.animaatiot !== undefined) setAnimaatiot(a.animaatiot);
+  if (a.automaatti !== undefined) setAutomaatti(a.automaatti);
+}
+const lueJson = (x: string): unknown => {
+  try {
+    return JSON.parse(x);
+  } catch {
+    return null;
+  }
+};
 /**
  * Tiimien jako huoneittain. Peli ehdottaa jakoa, kunnes se lukitaan: joku on siirretty tai vaihtanut itse tiimiä, tai
  * tiimeillä on jo pelattu. asetettu = pelaajat, joille ehdotettu jako on jo voimassa.
@@ -59,12 +80,15 @@ export function Lobby({
   joinPanel,
   extraSettings,
   showSpeed = import.meta.env.DEV,
+  jatkaPelia,
 }: {
   ctrl: HostLike;
   /** korvaa QR-koodin ja osoitteen (esim. selaindemossa) */
   joinPanel?: ReactNode;
   extraSettings?: ReactNode;
   showSpeed?: boolean;
+  /** kesken olevan pelin tuominen tälle ruudulle (tarjotaan vain tyhjässä huoneessa) */
+  jatkaPelia?: () => void;
 }) {
   const [valinta, setValintaTila] = useState<Valinta>(() => ctrl.odottava ?? muistettu.valinta);
   const { plan } = valinta;
@@ -379,6 +403,7 @@ export function Lobby({
             })}
           </div>
           {ctrl.asetaVetaja && <p className="mt-2 text-white/75">{vetaja ? t.host.vetajaOn(vetaja.name) : t.host.vetajaEi}</p>}
+          {jatkaPelia && n === 0 && <button type="button" onClick={jatkaPelia} className="mt-3 min-h-11 text-left font-bold underline underline-offset-4">{t.siirto.linkki}</button>}
           {ctrl.nukkumaan && lapsia && players.some(([, p]) => !p.lapsi) && (
             <div className="mt-4 flex flex-col items-start gap-2 border-t border-white/10 pt-4">
               <Varmistus onClick={nukkumaan} varmista={t.yo.varmista(lastenNimet)}><span className="flex items-center gap-2.5"><Ikoni n="night-sleep" className="h-7 w-7" />{t.yo.nappi}</span></Varmistus>

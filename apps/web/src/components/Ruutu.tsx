@@ -5,10 +5,10 @@ import { Button } from './ui.tsx';
 import { Logo } from './Logo.tsx';
 
 /** Koko ruudun ilmoitus, kun peliä ei voi näyttää: mitä tapahtui ja mitä nyt voi tehdä. */
-export const Ruutu = ({ otsikko, teksti, children }: { otsikko: string; teksti?: string; children?: ReactNode }) => (
+export const Ruutu = ({ otsikko, teksti, children, ilmoitus = true }: { otsikko: string; teksti?: string; children?: ReactNode; /** ruudunlukija lukee koko ruudun; ei lomakkeille */ ilmoitus?: boolean }) => (
   <main className="relative isolate grid min-h-full place-items-center p-6">
     <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.35} /></div>
-    <div role="status" className="lasi flex w-full max-w-lg flex-col items-center gap-4 p-7 text-center">
+    <div role={ilmoitus ? 'status' : undefined} className="lasi flex w-full max-w-lg flex-col items-center gap-4 p-7 text-center">
       <Logo className="h-24 w-auto" />
       <h1 className="font-display text-2xl leading-tight font-extrabold text-balance">{otsikko}</h1>
       {teksti && <p className="text-lg leading-snug text-balance text-white/90">{teksti}</p>}

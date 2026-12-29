@@ -4,7 +4,7 @@ import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
 import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { LapsiKytkin } from './Tiedot.tsx';
-import { joinRoom, lueUni, normalizeCode, paths, parseSecret, poistuHuoneesta, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow, type Uni } from '../lib/room.ts';
+import { joinRoom, lueUni, normalizeCode, paths, parseSecret, poistuHuoneesta, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type SiirtoRow, type PlayerRow, type StateRow, type Uni } from '../lib/room.ts';
 import { tarkistaVersio } from '../lib/versio.ts';
 import { t } from '../i18n/fi.ts';
 import { Logo } from '../components/Logo.tsx';
@@ -13,6 +13,7 @@ import { Ruutu, Virheruutu } from '../components/Ruutu.tsx';
 import { PuhelinTausta } from '../leiri/maisema.tsx';
 import { HyvaaYota } from '../leiri/hyvaayota.tsx';
 import { PlayerScreen } from './PlayerScreen.tsx';
+import { SiirtoKysely, VaihdaRuutuOhje } from './VaihdaRuutu.tsx';
 
 interface Me {
   name: string;
@@ -220,6 +221,13 @@ function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database;
   const clock = useMemo(() => serverClock(db).now, [db]);
   const progress = useValue<{ stepKey: string; answered?: Record<string, true> }>(db, paths.progress(code));
   const joukkueet = useValue<Joukkueet>(db, paths.joukkueet(code));
+  // toinen ruutu pyytää peliä itselleen, tai tämä puhelin näyttää, miten se tehdään
+  const siirto = useValue<SiirtoRow>(db, paths.siirto(code));
+  const [vaihto, setVaihto] = useState(false);
+  // pyyntö tuli perille: ohjetta ei enää tarvita
+  useEffect(() => {
+    if (siirto) setVaihto(false);
+  }, [!!siirto]);
   // yhteysilmoitus vasta, kun yhteys on ollut kerran auki (ei sivun latautuessa)
   const yhteys = useValue<boolean>(db, '.info/connected');
   const [oliYhteys, setOliYhteys] = useState(false);
@@ -269,8 +277,11 @@ function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database;
     void set(ref(db, paths.input(code, step, uid)), { value, at: serverTimestamp() }).catch(() => {});
   };
   const error = feedback && feedback.stepKey === step ? t.reject[feedback.reason] : null;
+  // vetäjä päättää ruudun vaihdosta; jos hänen puhelimensa on kiinni, muut voivat hyväksyä sen (sama ehto säännöissä)
+  const paattaa = olenVetaja || !!(meta?.vetaja && players[meta.vetaja]?.connected !== true);
 
   return (
+    <>
     <PlayerScreen
       uid={uid}
       code={code}
@@ -282,8 +293,9 @@ function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database;
       send={send}
       clock={clock}
       hostAway={meta?.hostConnected === false}
+      vaihdaRuutu={paattaa ? () => setVaihto(true) : undefined}
       secret={parseSecret(secret, step)}
-      vetaja={olenVetaja ? { aula: aula ?? null, laheta: ohjaus.laheta } : null}
+      vetaja={olenVetaja ? { aula: aula ?? null, laheta: ohjaus.laheta, vaihdaRuutu: () => setVaihto(true) } : null}
       vetajaNimi={meta?.vetaja ? players[meta.vetaja]?.name : undefined}
       vastanneet={progress?.stepKey === step ? Object.keys(progress.answered ?? {}) : undefined}
       yhteysPoikki={oliYhteys && yhteys === false}
@@ -298,5 +310,7 @@ function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database;
         if (onVari(me.team)) void update(ref(db, paths.joukkue(code, me.team)), row).catch(() => {});
       }}
     />
+    {paattaa && siirto && !siirto.vastaus ? <SiirtoKysely key={siirto.at} db={db} code={code} siirto={siirto} nyt={clock()} /> : vaihto && <VaihdaRuutuOhje code={code} sulje={() => setVaihto(false)} />}
+    </>
   );
 }

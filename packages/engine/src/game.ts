@@ -765,6 +765,11 @@ export function syncPlayers(
 export function removePlayer(game: GameState, uid: Uid): GameState {
   const g = clone(game);
   delete g.players[uid];
+  // yksin pelattaessa pelaaja on oma tiiminsä: poistettu ei jää tulostaulukkoon
+  if (g.yksin && g.teams.length > 1) {
+    g.teams = g.teams.filter((x) => x.id !== uid);
+    delete g.teamScores[uid];
+  }
   return g;
 }
 

@@ -1,21 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { get, ref } from 'firebase/database';
 import '../leiri/televisionkuvat.ts';
 import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { HostController } from './controller.ts';
+import { JatkaPelia } from './JatkaPelia.tsx';
 import { Lobby } from './Lobby.tsx';
 import { Stage } from './Stage.tsx';
 import { Esittely } from '../esittely/Esittely.tsx';
 import { Controls } from './Controls.tsx';
 import { useHostSounds } from './sounds.ts';
-import { puheSallittu } from '../lib/speech.ts';
+import { puheSallittu, stopSpeaking } from '../lib/speech.ts';
 import { sfx, useAanetEstetty } from '../lib/sound.ts';
 import { Avautuu } from '../components/Avautuu.tsx';
 import { Ruutu, Virheruutu } from '../components/Ruutu.tsx';
 import { AaniIlmoitus } from './Aanet.tsx';
-import { poistaHuone, ROOM_TTL_MS } from '../lib/room.ts';
+import { paths, poistaHuone, ROOM_TTL_MS } from '../lib/room.ts';
 import { useHereilla, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 
 interface SavedRoom {
@@ -31,7 +33,17 @@ export default function HostApp() {
   const [resumable, setResumable] = useState<SavedRoom | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  /** kesken olevan pelin tuominen tälle ruudulle: huonekoodi valmiiksi, jos se tiedetään */
+  const [jatka, setJatka] = useState<string | null>(() => (new URLSearchParams(location.search).has('jatka') ? '' : null));
+  /** huone, jonka peli jatkuu toisella ruudulla */
+  const [siirtynyt, setSiirtynyt] = useState<string | null>(null);
   const started = useRef(false);
+
+  async function avaa(id: string) {
+    const last = store.get<SavedRoom>('current');
+    if (last && (store.get<SavedRoom[]>('rooms') ?? []).some((r) => r.code === last.code)) setResumable(last);
+    else await create(id);
+  }
 
   useEffect(() => {
     if (started.current) return;
@@ -43,9 +55,7 @@ export default function HostApp() {
         const kaikki = store.get<SavedRoom[]>('rooms') ?? [];
         const rooms = kaikki.filter((r) => Date.now() - r.createdAt < ROOM_TTL_MS);
         store.set('rooms', rooms);
-        const last = store.get<SavedRoom>('current');
-        if (last && rooms.some((r) => r.code === last.code)) setResumable(last);
-        else await create(id);
+        if (jatka === null) await avaa(id);
         // vanhat huoneet siivotaan vasta, kun uusi on pystyssä: niiden poisto ei hidasta avaamista
         void HostController.cleanup(fb.db, kaikki);
       } catch (e) {
@@ -104,14 +114,66 @@ export default function HostApp() {
     if (c) {
       setResumable(null);
       setCtrl(c);
-    } else {
-      await create();
+      return;
     }
+    const nyt = await get(ref(fb.db, `${paths.meta(room.code)}/hostUid`)).catch(() => null);
+    if (nyt?.exists() && nyt.val() !== uid) siirtyi(room.code);
+    else await create();
   }
+
+  const unohda = (code: string) => {
+    store.set('rooms', (store.get<SavedRoom[]>('rooms') ?? []).filter((r) => r.code !== code));
+    store.set('current', null);
+  };
+  /** Vetäjä on vaihtanut pelin toiselle ruudulle. */
+  function siirtyi(code: string) {
+    stopSpeaking();
+    unohda(code);
+    setResumable(null);
+    setCtrl(null);
+    setSiirtynyt(code);
+  }
+  /** Peli saatiin tälle ruudulle. Tämän ruudun oma tyhjä huone poistuu. */
+  function saatiin(c: HostController, createdAt: number) {
+    const tyhja = ctrl && ctrl.code !== c.code ? ctrl.code : null;
+    const room = { code: c.code, createdAt };
+    store.set('rooms', [...(store.get<SavedRoom[]>('rooms') ?? []).filter((r) => r.code !== tyhja && r.code !== c.code), room]);
+    store.set('current', room);
+    suljeJatka();
+    setSiirtynyt(null);
+    setResumable(null);
+    setCtrl(c);
+    if (tyhja) void poistaHuone(fb.db, tyhja).catch(() => {});
+  }
+  const suljeJatka = () => {
+    setJatka(null);
+    // päivitys ei avaa lomaketta uudelleen
+    if (location.search.includes('jatka')) history.replaceState(null, '', location.pathname);
+  };
 
   useEffect(() => () => ctrl?.dispose(), [ctrl]);
 
   if (error) return <Virheruutu />;
+  if (jatka !== null && uid)
+    return (
+      <JatkaPelia
+        db={fb.db}
+        uid={uid}
+        alku={jatka}
+        valmis={saatiin}
+        peru={() => {
+          suljeJatka();
+          if (!ctrl && !resumable && !siirtynyt) void avaa(uid);
+        }}
+      />
+    );
+  if (siirtynyt)
+    return (
+      <Ruutu otsikko={t.siirto.siirtyi} teksti={t.siirto.siirtyiOhje}>
+        <Button className="min-h-14 text-xl" onClick={() => setJatka(siirtynyt)}>{t.siirto.takaisin}</Button>
+        <a href="/" className="flex min-h-11 items-center justify-center font-bold underline underline-offset-4">{t.common.etusivulle}</a>
+      </Ruutu>
+    );
   if (resumable && !ctrl)
     return (
       <main className="grid h-full place-items-center">
@@ -125,6 +187,7 @@ export default function HostApp() {
             {t.host.newRoom}
           </Button>
           <p className="text-white/75">{t.host.newRoomInfo}</p>
+          <button type="button" onClick={() => setJatka('')} className="min-h-11 font-bold underline underline-offset-4">{t.siirto.linkki}</button>
         </div>
       </main>
     );
@@ -132,10 +195,9 @@ export default function HostApp() {
   return (
     <HostRoom
       ctrl={ctrl}
-      unohda={() => {
-        store.set('rooms', (store.get<SavedRoom[]>('rooms') ?? []).filter((r) => r.code !== ctrl.code));
-        store.set('current', null);
-      }}
+      unohda={() => unohda(ctrl.code)}
+      siirtyi={() => siirtyi(ctrl.code)}
+      jatkaPelia={() => setJatka('')}
     />
   );
 }
@@ -148,9 +210,13 @@ function useCtrl(ctrl: HostController) {
   }, [ctrl]);
 }
 
-function HostRoom({ ctrl, unohda }: { ctrl: HostController; unohda: () => void }) {
+function HostRoom({ ctrl, unohda, siirtyi, jatkaPelia }: { ctrl: HostController; unohda: () => void; siirtyi: () => void; jatkaPelia: () => void }) {
   useCtrl(ctrl);
-  const { lopetettu } = ctrl;
+  const { lopetettu, siirtynyt } = ctrl;
+  useEffect(() => {
+    if (siirtynyt) siirtyi();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [siirtynyt]);
   useEffect(() => {
     if (lopetettu) unohda();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -184,7 +250,7 @@ function HostRoom({ ctrl, unohda }: { ctrl: HostController; unohda: () => void }
       ) : (
         <>
           <AaniIlmoitus />
-          <Lobby ctrl={ctrl} />
+          <Lobby ctrl={ctrl} jatkaPelia={jatkaPelia} />
         </>
       )}
       {ctrl.esittely && <Esittely key={ctrl.esittely} mode={ctrl.esittely} sulje={() => ctrl.asetaEsittely(null)} kuuntele={(fn) => ctrl.kuuntele((k) => k.tyyppi === 'esittelyKohta' && fn(k.arvo === '-1' ? -1 : 1))} />}

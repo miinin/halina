@@ -61,6 +61,16 @@ export interface Meta {
   vetaja?: string;
 }
 
+/** rooms/$code/siirto – toinen ruutu pyytää peliä itselleen. Vetäjä vertaa lukua uuteen ruutuun ja vastaa puhelimestaan. */
+export interface SiirtoRow {
+  uid: string;
+  numero: number;
+  at: number;
+  vastaus?: 'kylla' | 'ei';
+}
+/** Pyyntöön voi vastata näin kauan (sama raja on tietokannan säännöissä). */
+export const SIIRTO_VOIMASSA_MS = 5 * 60_000;
+
 /** Pelin valinnan välilehti */
 export type Valikko = Kategoria | 'kaikki' | 'kokoelma';
 
@@ -105,10 +115,25 @@ export interface AulaRow {
   ehdotukset?: string;
   /** peli, jonka esittely on auki televisiossa */
   esittely?: string;
+  /** vetäjän poistamat pelaajat, Poistettu[] JSON-merkkijonona: vahingossa poistetun saa takaisin */
+  poistetut?: string;
   /** montako lasta on lähetetty nukkumaan */
   nukkumassa?: number;
   /** kuuluuko ison näytön ääni ja jos ei, miksi */
   aani?: 'ok' | 'estetty' | 'pois' | 'ei-kertojaa';
+}
+
+export interface Poistettu {
+  uid: string;
+  nimi: string;
+}
+export function luePoistetut(arvo: string | undefined): Poistettu[] {
+  try {
+    const x = JSON.parse(arvo ?? '[]') as unknown;
+    return Array.isArray(x) ? x.filter((p): p is Poistettu => typeof p?.uid === 'string' && typeof p?.nimi === 'string') : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Nukkumaan lähetetyn lapsen ilta: puhelin näyttää tästä oman loppukuvan. */
@@ -131,7 +156,7 @@ export function lueUni(x: unknown): Uni | null {
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata' | 'poista' | 'palauta';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;

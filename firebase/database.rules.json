@@ -3,8 +3,8 @@
     "codes": {
       "$code": {
         ".read": "auth != null && data.child('hostUid').val() === auth.uid",
-        ".write": "auth != null && (!data.exists() || data.child('hostUid').val() === auth.uid || data.child('createdAt').val() < now - 86400000)",
-        ".validate": "$code.matches(/^[A-HJKMNPR-Z]{4}$/) && newData.child('hostUid').val() === auth.uid && newData.child('createdAt').isNumber() && newData.child('createdAt').val() <= now"
+        ".write": "auth != null && (!data.exists() || data.child('hostUid').val() === auth.uid || data.child('createdAt').val() < now - 86400000 || (root.child('rooms/' + $code + '/siirto/uid').isString() && newData.child('hostUid').val() === root.child('rooms/' + $code + '/siirto/uid').val() && newData.child('createdAt').val() === data.child('createdAt').val() && root.child('rooms/' + $code + '/siirto/at').val() > now - 300000 && root.child('rooms/' + $code + '/players/' + auth.uid).exists() && (auth.uid === root.child('rooms/' + $code + '/meta/vetaja').val() || root.child('rooms/' + $code + '/players/' + root.child('rooms/' + $code + '/meta/vetaja').val() + '/connected').val() !== true)))",
+        ".validate": "$code.matches(/^[A-HJKMNPR-Z]{4}$/) && (newData.child('hostUid').val() === auth.uid || newData.child('hostUid').val() === root.child('rooms/' + $code + '/siirto/uid').val()) && newData.child('createdAt').isNumber() && newData.child('createdAt').val() <= now"
       }
     },
     "rooms": {
@@ -16,6 +16,19 @@
         "progress": { ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()" },
         "kicked": {
           "$uid": { ".read": "auth != null && auth.uid === $uid" }
+        },
+        "siirto": {
+          ".read": "auth != null && (data.child('uid').val() === auth.uid || root.child('rooms/' + $code + '/players/' + auth.uid).exists())",
+          ".write": "auth != null && (newData.exists() ? (newData.child('uid').val() === auth.uid && root.child('rooms/' + $code + '/meta').exists() && (!data.exists() || data.child('uid').val() === auth.uid || data.child('vastaus').exists() || data.child('at').val() < now - 120000)) : data.child('uid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['uid', 'numero', 'at'])",
+          "uid": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "numero": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 99" },
+          "at": { ".validate": "newData.val() === now" },
+          "vastaus": {
+            ".write": "auth != null && data.parent().child('uid').exists() && root.child('rooms/' + $code + '/players/' + auth.uid).exists() && (auth.uid === root.child('rooms/' + $code + '/meta/vetaja').val() || root.child('rooms/' + $code + '/players/' + root.child('rooms/' + $code + '/meta/vetaja').val() + '/connected').val() !== true)",
+            ".validate": "newData.val() === 'kylla' || newData.val() === 'ei'"
+          },
+          "$other": { ".validate": false }
         },
         "aula": { ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()" },
         "ohjaus": {

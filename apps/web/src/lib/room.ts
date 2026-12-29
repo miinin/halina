@@ -24,6 +24,7 @@ export const paths = {
   hostOnly: (c: string) => `hostOnly/${c}`,
   aula: (c: string) => `rooms/${c}/aula`,
   ohjaus: (c: string) => `rooms/${c}/ohjaus`,
+  siirto: (c: string) => `rooms/${c}/siirto`,
   joukkueet: (c: string) => `rooms/${c}/joukkueet`,
   joukkue: (c: string, id: string) => `rooms/${c}/joukkueet/${id}`,
 };

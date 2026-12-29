@@ -88,6 +88,58 @@ describe('huone', () => {
   });
 });
 
+describe('ruudun vaihto', () => {
+  const pyynto = (uid: string) => ({ uid, numero: 42, at: serverTimestamp() });
+  const hyvaksy = (kuka: string, uusi: string) => update(ref(db(kuka)), { [`codes/${CODE}/hostUid`]: uusi, [`rooms/${CODE}/siirto/vastaus`]: 'kylla' });
+  const lisaaBob = (vetajaPaikalla: boolean) =>
+    env.withSecurityRulesDisabled((ctx) =>
+      update(ref(ctx.database(), `rooms/${CODE}/players`), { bob: { name: 'Bob', avatar: 'cat', score: 0, alive: true, connected: true }, 'alice/connected': vetajaPaikalla }),
+    );
+
+  it('uusi ruutu saa huoneen vasta vetäjän luvalla', async () => {
+    await assertFails(update(ref(db('uusi'), `codes/${CODE}`), { hostUid: 'uusi' }));
+    await assertSucceeds(set(ref(db('uusi'), `rooms/${CODE}/siirto`), pyynto('uusi')));
+    await assertFails(update(ref(db('uusi'), `codes/${CODE}`), { hostUid: 'uusi' }));
+    await assertFails(get(ref(db('uusi'), `hostOnly/${CODE}`)));
+    await assertSucceeds(get(ref(db('alice'), `rooms/${CODE}/siirto`)));
+    await assertSucceeds(hyvaksy('alice', 'uusi'));
+    await assertSucceeds(get(ref(db('uusi'), `hostOnly/${CODE}`)));
+    await assertSucceeds(update(ref(db('uusi'), `rooms/${CODE}`), { 'meta/hostUid': 'uusi', siirto: null }));
+    // vanha ruutu ei enää ohjaa peliä eikä näe salaista tilaa
+    await assertFails(set(ref(db('host'), `rooms/${CODE}/state/phase`), 'reveal'));
+    await assertFails(get(ref(db('host'), `hostOnly/${CODE}`)));
+  });
+  it('vetäjä voi antaa huoneen vain sille, joka sitä pyysi, eikä koodin ikä muutu', async () => {
+    await assertFails(hyvaksy('alice', 'uusi'));
+    await assertSucceeds(set(ref(db('uusi'), `rooms/${CODE}/siirto`), pyynto('uusi')));
+    await assertFails(hyvaksy('alice', 'mallory'));
+    await assertFails(update(ref(db('alice')), { [`codes/${CODE}`]: { hostUid: 'uusi', createdAt: serverTimestamp() } }));
+    await assertFails(remove(ref(db('alice'), `codes/${CODE}`)));
+  });
+  it('muu pelaaja hyväksyy vain, jos vetäjän puhelin on kiinni', async () => {
+    await assertSucceeds(set(ref(db('uusi'), `rooms/${CODE}/siirto`), pyynto('uusi')));
+    await assertFails(hyvaksy('mallory', 'uusi'));
+    await lisaaBob(true);
+    await assertFails(hyvaksy('bob', 'uusi'));
+    await lisaaBob(false);
+    await assertSucceeds(hyvaksy('bob', 'uusi'));
+  });
+  it('vanhentunutta pyyntöä ei voi hyväksyä', async () => {
+    await env.withSecurityRulesDisabled((ctx) => set(ref(ctx.database(), `rooms/${CODE}/siirto`), { uid: 'uusi', numero: 42, at: Date.now() - 6 * 60_000 }));
+    await assertFails(hyvaksy('alice', 'uusi'));
+  });
+  it('pyynnön tekee ja peruu vain pyytäjä itse, eikä se syrjäytä toista kesken olevaa', async () => {
+    await assertFails(set(ref(db('uusi'), `rooms/${CODE}/siirto`), pyynto('joku-muu')));
+    await assertFails(set(ref(db('uusi'), `rooms/${CODE}/siirto`), { ...pyynto('uusi'), numero: 'x' }));
+    await assertFails(set(ref(db('uusi'), 'rooms/WXYZ/siirto'), pyynto('uusi')));
+    await assertSucceeds(set(ref(db('uusi'), `rooms/${CODE}/siirto`), pyynto('uusi')));
+    await assertFails(set(ref(db('mallory'), `rooms/${CODE}/siirto`), pyynto('mallory')));
+    await assertFails(remove(ref(db('mallory'), `rooms/${CODE}/siirto`)));
+    await assertFails(get(ref(db('mallory'), `rooms/${CODE}/siirto`)));
+    await assertSucceeds(remove(ref(db('uusi'), `rooms/${CODE}/siirto`)));
+  });
+});
+
 describe('pelaajat', () => {
   it('pelaaja luo oman rivinsä nollapisteillä', async () => {
     await assertSucceeds(

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { t } from '../i18n/fi.ts';
 import { Button, Varmistus } from '../components/ui.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
@@ -21,7 +21,7 @@ export function LapsiKytkin({ value, onChange, lukossa = false }: { value: boole
 }
 
 /** Nimen, hahmon ja helpotusten vaihto: omat tai vetäjän korjaamat. */
-export function TiedotArkki({ otsikko, me, varatut, tallenna, sulje, peliKesken = false, poistu }: { otsikko: string; me: PlayerRow; /** muiden hahmot */ varatut: string[]; tallenna: (x: OmatTiedot) => void; sulje: () => void; peliKesken?: boolean; /** pelaaja lähtee huoneesta ja hänen tietonsa poistuvat */ poistu?: () => void }) {
+export function TiedotArkki({ otsikko, me, varatut, tallenna, sulje, peliKesken = false, poistu, tiimi, lisat, myosTallenna }: { /** vetäjälle: tiimin valinta, muut toiminnot ja niiden tallennus */ tiimi?: ReactNode; lisat?: ReactNode; myosTallenna?: () => void; otsikko: string; me: PlayerRow; /** muiden hahmot */ varatut: string[]; tallenna: (x: OmatTiedot) => void; sulje: () => void; peliKesken?: boolean; /** pelaaja lähtee huoneesta ja hänen tietonsa poistuvat */ poistu?: () => void }) {
   const [nimi, setNimi] = useState(me.name);
   const [lapsi, setLapsi] = useState(!!me.lapsi);
   const [avatar, setAvatar] = useState(me.avatar);
@@ -30,6 +30,7 @@ export function TiedotArkki({ otsikko, me, varatut, tallenna, sulje, peliKesken 
     if (!name) return;
     const muutos: OmatTiedot = { ...(name !== me.name ? { name } : {}), ...(avatar !== me.avatar ? { avatar } : {}), ...(lapsi !== !!me.lapsi ? { lapsi } : {}) };
     if (Object.keys(muutos).length) tallenna(muutos);
+    myosTallenna?.();
     sulje();
   };
   return (
@@ -55,6 +56,8 @@ export function TiedotArkki({ otsikko, me, varatut, tallenna, sulje, peliKesken 
           <input value={nimi} onChange={(e) => setNimi(e.target.value)} maxLength={NIMI_PITUUS} autoComplete="off" enterKeyHint="done" className="h-14 w-full rounded-xl bg-white px-4 text-2xl font-bold text-ink" />
         </label>
       </form>
+      {tiimi}
+      {lisat}
       <LapsiKytkin value={lapsi} onChange={setLapsi} lukossa={peliKesken} />
       <fieldset>
         <legend className="mb-1 text-sm font-semibold text-white/70">{HAHMOJA_ON ? t.join.hahmo : t.join.avatar}</legend>
