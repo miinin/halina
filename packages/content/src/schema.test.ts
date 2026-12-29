@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { BUILTIN_PACKS, leiriPerus } from './index.ts';
+import { NIMI } from './packs/oma.ts';
 
 describe('sisältö', () => {
   it('jokaisessa pelissä on runsaasti tehtäviä, myös omassa paketissa', () => {
     const l = BUILTIN_PACKS[0].leiri;
     for (const k of ['visa', 'suurennus', 'piirra', 'sutkaus', 'kartta', 'lahin', 'huijari', 'eniten', 'mittari', 'poty', 'sanat', 'saannot'] as const) {
       expect(l[k].length, k).toBeGreaterThanOrEqual(40);
-      expect(l[k].filter((x) => x.teema === 'omaPaketti').length, `${k} omaPaketti`).toBeGreaterThanOrEqual(14);
+      // paketti ei ole julkisessa koodissa (tools/paketti.mjs)
+      if (NIMI) expect(l[k].filter((x) => x.teema === 'omaPaketti').length, `${k} omaPaketti`).toBeGreaterThanOrEqual(14);
     }
   });
 

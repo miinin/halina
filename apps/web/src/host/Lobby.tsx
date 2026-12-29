@@ -369,7 +369,7 @@ export function Lobby({
           <AsetusIkkuna sulje={() => setAsetukset(false)}>
             <LaitteenAsetukset />
             <AsetusOsa otsikko={t.asetukset.tehtavat}>
-              <AsetusRivi tila={omaPaketti} muuta={setOmaPaketti} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} testid="omaPaketti" />
+              {t.host.omaPaketti && <AsetusRivi tila={omaPaketti} muuta={setOmaPaketti} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} testid="omaPaketti" />}
               <AsetusRivi tila={aikuiset && !lapsia} lukossa={lapsia} muuta={setAikuiset} teksti={t.host.aikuiset} ohje={lapsia ? t.host.aikuisetLapsia : t.host.aikuisetInfo} testid="aikuiset" />
               <AsetusRivi tila={joulu} muuta={setJoulu} teksti={t.host.christmas} ohje={t.host.christmasInfo} />
             </AsetusOsa>

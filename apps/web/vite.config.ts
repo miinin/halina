@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { networkInterfaces } from 'node:os';
+import { omaPaketti } from './scripts/omapaketti.ts';
 
 /** dev:lan – hostin QR-koodi osoittaa koneen LAN-IP:hen */
 function lanAddress(): string {
@@ -27,6 +28,7 @@ export default defineConfig(({ command }) => ({
   // dist-demo/ sisältää valmiin HTML-tiedoston, jota riippuvuushaku ei saa lukea
   optimizeDeps: { entries: ['index.html'] },
   define: {
+    ...omaPaketti(),
     __VERSIO__: JSON.stringify(VERSIO),
     __LAN_ORIGIN__: JSON.stringify(
       command === 'serve' && process.argv.includes('--host') ? `http://${lanAddress()}:5173` : '',

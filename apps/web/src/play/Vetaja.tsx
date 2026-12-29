@@ -170,7 +170,7 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
             <AsetusRivi tila={aula.automaatti !== false} muuta={(v) => laheta('automaatti', v ? '1' : '0')} teksti={t.host.automaatti} ohje={t.host.automaattiInfo} />
           </AsetusOsa>
           <AsetusOsa otsikko={t.asetukset.tehtavat}>
-            <AsetusRivi tila={!!aula.omaPaketti} muuta={(v) => laheta('omaPaketti', v ? '1' : '0')} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} />
+            {t.host.omaPaketti && <AsetusRivi tila={!!aula.omaPaketti} muuta={(v) => laheta('omaPaketti', v ? '1' : '0')} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} />}
             <AsetusRivi tila={aula.aikuiset !== false && !lapsia} lukossa={lapsia} muuta={(v) => laheta('aikuiset', v ? '1' : '0')} teksti={t.host.aikuiset} ohje={lapsia ? t.host.aikuisetLapsia : t.host.aikuisetInfo} />
             <AsetusRivi tila={!!aula.joulu} muuta={(v) => laheta('joulu', v ? '1' : '0')} teksti={t.host.christmas} ohje={t.host.christmasInfo} />
           </AsetusOsa>

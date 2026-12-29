@@ -10,6 +10,8 @@ playwright-report/
 .env.local
 .env.*.local
 dist-demo/
+# perheen oma paketti (tools/paketti.mjs)
+/packages/content/src/packs/oma.ts
 # Vakoojan paikkojen alkuperäiset kuvat (isoja): pienennetyt ovat kansiossa apps/web/src/assets/paikat
 /vakooja/
 

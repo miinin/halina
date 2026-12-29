@@ -20,7 +20,7 @@ import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuest
  * - Joulupukki on totta. Mikään teksti ei vihjaa lapsille muuta.
  * - Repo on julkinen: perheen nimiä tai yksityisiä asioita ei kirjoiteta tähän.
  * - Rivit, jotka eivät sovi lapsille, ovat tiedostossa aikuiset.ts ja mukana vain ilman lapsia.
- * - oman paketin (oma.ts) sisältö on mukana vain, kun paketti on päällä.
+ * - Oma paketti (oma.ts) ei ole julkisessa koodissa (tools/paketti.mjs) ja on mukana vain, kun se on päällä.
  */
 
 // Oikea vastaus kirjoitetaan aina ensimmäiseksi; peli sekoittaa järjestyksen.
@@ -33,7 +33,7 @@ const ISOVANHEMMAT = 'isovanhemmat';
 // Kaikki visakysymykset ovat riveinä tiedostossa leiri-lisaa.ts.
 const VISA: VisaItem[] = [];
 
-const kuvat = (s: string): Kuva[] => s.trim().split('\n').map((r) => { const [e, ...n] = r.trim().split(' '); return { e, n: n.join(' ') }; });
+const kuvat = (s: string): Kuva[] => s.trim().split('\n').filter(Boolean).map((r) => { const [e, ...n] = r.trim().split(' '); return { e, n: n.join(' ') }; });
 const ESINEET = kuvat(`
 key Avain
 spoon Lusikka
@@ -147,7 +147,7 @@ const LAHIN: LahinItem[] = [
 const tunnus = (etu: string, s: string) => `${etu}-${[...s].reduce((h, c) => (Math.imul(h, 31) + c.codePointAt(0)!) >>> 0, 7).toString(36)}`;
 /** Rivit kentiksi; alun "*" = jouluteema */
 const rivit = <T>(etu: string, s: string, f: (k: string[], id: string) => T): T[] =>
-  s.trim().split('\n').map((r) => {
+  s.trim().split('\n').filter(Boolean).map((r) => {
     const joulu = r.startsWith('*');
     const teksti = joulu ? r.slice(1) : r;
     return { ...f(teksti.split('|'), tunnus(etu, teksti)), ...(joulu ? { teema: 'joulu' as const } : {}) };
@@ -155,7 +155,7 @@ const rivit = <T>(etu: string, s: string, f: (k: string[], id: string) => T): T[
 const TAHDET: Record<string, string> = { P: PIENET, S: ISOT, V: VANHEMMAT, I: ISOVANHEMMAT };
 const lista = (s: string) => s.trim().split(/[;\n]/).map((x) => x.trim()).filter(Boolean);
 
-/** Saman muotoiset sisällöt tehdään samoista riveistä; oman paketin rivit merkitään teemalla. */
+/** Saman muotoiset sisällöt tehdään samoista riveistä. Oman paketin rivit merkitään teemalla. */
 const pelirivit = (L: Record<'PIIRRA_RIVIT' | 'SUTKAUS_RIVIT' | 'HUIJARI_RIVIT' | 'ENITEN_RIVIT' | 'MITTARI_RIVIT', string>, e: string) => ({
   piirra: rivit(`${e}p`, L.PIIRRA_RIVIT, ([pic, title], id) => ({ id, pic, title })),
   sutkaus: rivit(`${e}u`, L.SUTKAUS_RIVIT, ([prompt], id) => ({ id, prompt })),
@@ -222,8 +222,8 @@ export const leiriPerus: LeiriContent = {
   sanat: SANAT,
   koodikuvat: KUVAKORTIT,
   paikat: PAIKAT,
-  poty: [...potyt('q', U.POTY_RIVIT), ...aikuisille(potyt('aiq', A.POTY_RIVIT)), ...omaPaketti(potyt('miq', U.POTY_OMA))],
-  saannot: [...saannot('o', U.SAANNOT_RIVIT), ...aikuisille(saannot('aio', A.SAANNOT_RIVIT)), ...omaPaketti(saannot('mio', U.SAANNOT_OMA))],
+  poty: [...potyt('q', U.POTY_RIVIT), ...aikuisille(potyt('aiq', A.POTY_RIVIT)), ...omaPaketti(potyt('miq', M.POTY_RIVIT))],
+  saannot: [...saannot('o', U.SAANNOT_RIVIT), ...aikuisille(saannot('aio', A.SAANNOT_RIVIT)), ...omaPaketti(saannot('mio', M.SAANNOT_RIVIT))],
   porukka: [
     ...porukat('pv', P.VALINTA_RIVIT, ([prompt, o]) => ({ laji: 'valinta', prompt, options: o.split(';') })),
     ...porukat('pm', P.MONI_RIVIT, ([prompt, muista]) => ({ laji: 'moni', prompt, ...(muista ? { muista } : {}) })),

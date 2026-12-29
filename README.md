@@ -20,7 +20,7 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 
 **Esittelyt:** jokaisella pelillä on animaatio, joka kertoo idean, kuka näkee mitä, mitä tehdään, mitä vältetään ja mistä saa pisteitä. Se avataan pyynnöstä aulasta tai pelin alkuruudusta ja vetäjä voi selata sitä puhelimestaan. Kohtaukset: `apps/web/src/esittely/kohtaukset.tsx`.
 **Vakoojan paikat:** vetäjä valitsee, mitkä paikat ovat mukana (paikalliset saa pois yhdellä napilla). Joka kierrokselle arvotaan niistä 20.
-**Oma paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Sisältö: `packages/content/src/packs/oma.ts`.
+**Oma paketti:** aulan valinnalla päälle tai pois. Lisätehtäviä kaikkiin peleihin; päällä ollessaan joka toinen tehtävä tulee paketista. Paketti ei ole julkisessa koodissa: tiedosto `packages/content/src/packs/oma.ts` on vain omalla koneella ja julkaisu lukee sen salaisuudesta `OMA_PAKETTI`. Muutoksen jälkeen: `node tools/paketti.mjs --pakkaa | gh secret set OMA_PAKETTI`. Ilman pakettia peli toimii muuten samoin.
 
 **Vain aikuisille:** aulan valinnalla päälle tai pois. Rajummat tehtävät tulevat mukaan vain, jos yhdelläkään laitteella ei pelaa lapsi. Jos lapsi liittyy kesken pelin, ne poistuvat tulevista tehtävistä. Sisältö: `packages/content/src/packs/aikuiset.ts`. Sisällön linja: ei seksiä, kuolemaa, vakavia sairauksia eikä avioeroja, eikä vessahuumoria. Kiusoittelu kohdistuu tekoihin ja tapoihin, ei ulkonäköön tai rahaan.
 **Kokeile yksin:** osoitteessa /kokeile (etusivulla linkki ja pelin valinnassa nappi) jokaisen pelin voi pelata yhdellä näytöllä: televisio ja yksi puhelin rinnakkain, botit pelaavat muiden puolesta. Kokeillut tehtävät eivät kulu oikeilta illoilta.

@@ -11,6 +11,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "postinstall": "node tools/paketti.mjs",
     "dev": "concurrently -k -n emu,web -c magenta,cyan \"npm:emulators\" \"npm:web\"",
     "dev:lan": "concurrently -k -n emu,web -c magenta,cyan \"npm:emulators:lan\" \"npm:web:lan\"",
     "emulators": "firebase emulators:start --only auth,database --project demo-halina",

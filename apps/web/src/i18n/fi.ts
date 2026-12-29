@@ -1,5 +1,7 @@
 import type { Kategoria, KokoelmaId, LeiriModeId, ModeId, RejectReason } from '@halina/engine';
 
+declare const __OMA_PAKETTI__: string | undefined;
+
 /** Kaikki käyttöliittymän tekstit. Uusi kieli = uusi tiedosto samalla rakenteella. */
 export const fi = {
   appName: 'Mansikkaniemi',
@@ -371,7 +373,8 @@ export const fi = {
     forgetSeen: 'Unohda pelatut',
     christmas: 'Jouluteema',
     christmasInfo: 'Mukana on myös joulutehtäviä.',
-    omaPaketti: 'oma paketti',
+    /** Paketin nimi (tools/paketti.mjs); tyhjä, kun pakettia ei ole */
+    omaPaketti: typeof __OMA_PAKETTI__ === 'string' ? __OMA_PAKETTI__ : '',
     omaPakettiInfo: 'Joka toinen tehtävä tulee paketista.',
     mukana: 'Mukana:',
     aikuiset: 'Aikuisten tehtävät',

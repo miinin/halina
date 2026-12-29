@@ -149,7 +149,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
         <AsetusIkkuna sulje={() => setAsetukset(false)}>
           <LaitteenAsetukset />
           <AsetusOsa otsikko={t.asetukset.tehtavat}>
-            <AsetusRivi tila={omaPaketti} muuta={setOmaPaketti} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} />
+            {t.host.omaPaketti && <AsetusRivi tila={omaPaketti} muuta={setOmaPaketti} teksti={t.host.omaPaketti} ohje={t.host.omaPakettiInfo} />}
             <AsetusRivi tila={aikuiset} muuta={setAikuiset} teksti={t.kokeile.aikuiset} />
             <AsetusRivi tila={joulu} muuta={setJoulu} teksti={t.host.christmas} ohje={t.host.christmasInfo} />
             <PaikkaNappi pois={paikatPois} aseta={setPaikatPois} />

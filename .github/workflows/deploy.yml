@@ -18,6 +18,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Perheen oma paketti ei ole julkisessa koodissa (tools/paketti.mjs)
+      - name: oma paketti
+        env:
+          OMA_PAKETTI: ${{ secrets.OMA_PAKETTI }}
+        run: node tools/paketti.mjs
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

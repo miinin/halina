@@ -65,7 +65,7 @@ describe('leiripelit', () => {
     expect(kysymykset(true)).toContain('"teema"');
   });
 
-  it('oma paketti on mukana vain päällä ollessaan ja silloin joka toinen tehtävä tulee siitä', () => {
+  it.skipIf(!pack.leiri.visa.some((x) => x.teema === 'omaPaketti'))('oma paketti on mukana vain päällä ollessaan ja silloin joka toinen tehtävä tulee siitä', () => {
     const pelit = LEIRIPELIT.map((mode) => ({ mode, count: 2 }));
     const teemat = (omaPaketti: boolean) =>
       createGame({ seed: 5, plan: pelit, pack, players: pelaajat(), omaPaketti }).questions.flatMap((q) => (q.items ?? []) as { teema?: string }[]).map((x) => x.teema);
