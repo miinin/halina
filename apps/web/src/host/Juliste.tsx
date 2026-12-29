@@ -29,8 +29,8 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
         {perhe && <Koodinauha />}
         <span className={`relative block aspect-[7/5] min-h-32 w-full ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
         <span className="flex w-full flex-1 flex-col items-center px-2.5 pt-2.5 pb-3">
-          <span className={`block text-lg leading-tight font-bold text-balance ${himmea ? 'opacity-55' : ''}`}>{nimi}</span>
-          <span className={`mt-1 line-clamp-3 text-sm leading-snug text-balance text-white/80 ${himmea ? 'opacity-55' : ''}`}>{iskulause}</span>
+          <span className={`block text-lg leading-tight font-bold text-balance ${himmea ? 'opacity-85' : ''}`}>{nimi}</span>
+          <span className={`mt-1 line-clamp-3 text-sm leading-snug text-balance text-white/85 ${himmea ? 'opacity-90' : ''}`}>{iskulause}</span>
           <span className="mt-auto flex justify-center pt-1">{tiedot}</span>
         </span>
       </Kuori>

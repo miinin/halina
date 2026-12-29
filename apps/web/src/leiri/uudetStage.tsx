@@ -1,3 +1,4 @@
+import { pisinPala, rivitettava } from '../lib/nimet.ts';
 import { Fragment, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { kolmeArvatut } from '@halina/engine';
@@ -89,8 +90,9 @@ function Ketju({ c }: { c: C }) {
             <motion.div key={i} initial={reveal ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }} style={{ flexGrow: uusin ? 2.4 : 1 }} className={`relative flex w-0 flex-col items-center gap-2 transition-all duration-300 ${uusin ? 'max-w-[34rem]' : 'max-w-60'}`}>
               {i > 0 && <span aria-hidden className="varjo absolute top-1/2 -left-6 -translate-y-1/2 text-3xl font-black">›</span>}
               <span className="rounded-full bg-black/45 px-3 text-lg font-extrabold">{i + 1}</span>
-              <div className={`grid w-full place-items-center overflow-hidden rounded-2xl ${avaus ? 'h-[calc(var(--tvh,1vh)*46)]' : 'h-[calc(var(--tvh,1vh)*33)]'} ${reveal && n === eniten ? 'outline-8 outline-accent' : ''} ${x.laji === 'lause' ? 'kortti p-3' : ''}`}>
-                {x.laji === 'lause' ? <span className={`text-center leading-tight font-extrabold break-words text-balance ${uusin ? 'text-3xl @3xl:text-6xl' : 'text-xl @3xl:text-[1.7rem]'}`}>{x.arvo}</span> : <Piirros kuva={x.arvo} className="h-full w-full" />}
+              <div className={`grid w-full place-items-center overflow-hidden rounded-2xl ${avaus ? 'h-[calc(var(--tvh,1vh)*46)]' : 'h-[calc(var(--tvh,1vh)*33)]'} ${reveal && n === eniten ? 'outline-8 outline-accent' : ''} ${x.laji === 'lause' ? 'kortti p-3 [container-type:inline-size]' : ''}`}>
+                {/* pisin sana mahtuu aina riville */}
+                {x.laji === 'lause' ? <span className="text-center leading-tight font-extrabold text-balance" style={{ fontSize: `min(${uusin ? 3.75 : 1.7}rem, ${(155 / pisinPala(x.arvo)).toFixed(1)}cqi)` }}>{x.arvo}</span> : <Piirros kuva={x.arvo} className="h-full w-full" />}
               </div>
               {x.uid && <Laput uids={[x.uid]} c={c} />}
               {reveal && <span className="varjo text-xl font-bold @3xl:text-2xl">{n ? (n === 1 ? '1 ääni' : `${n} ääntä`) : ' '}</span>}
@@ -104,7 +106,7 @@ function Ketju({ c }: { c: C }) {
 }
 
 const Askeleet = ({ askel, pituus }: { askel: number; pituus: number }) => (
-  <div className="flex gap-3" aria-label={`Vaihe ${askel + 1}/${pituus}`}>
+  <div className="flex gap-3" role="img" aria-label={`Vaihe ${askel + 1}/${pituus}`}>
     {Array.from({ length: pituus }, (_, i) => (
       <span key={i} className={`grid h-12 w-12 place-items-center rounded-full @3xl:h-16 @3xl:w-16 ${i === askel ? 'bg-accent text-muste' : i < askel ? 'bg-paperi text-muste' : 'bg-black/40 text-white/60'}`}>
         <Ikoni n={i % 2 ? 'paint-brush' : 'conversation'} className="h-7 w-7 @3xl:h-9 @3xl:w-9" />
@@ -172,11 +174,11 @@ function Epailyt({ c: { v, g } }: { c: C }) {
         return (
           <Fragment key={u}>
             <ul className="flex flex-col gap-[0.5cqh] text-right">
-              {a.map((x) => <li key={x} className={`leading-tight font-semibold ${tiivis ? 'text-[3cqh]' : 'text-[3.6cqh]'}`}>{g.players[x]?.name}</li>)}
+              {a.map((x) => <li key={x} className={`leading-tight font-semibold ${tiivis ? 'text-[3cqh]' : 'text-[3.6cqh]'}`}>{rivitettava(g.players[x]?.name ?? '')}</li>)}
             </ul>
             <svg viewBox="0 0 40 24" aria-label="epäili" role="img" className={`h-[3.6cqh] w-[6cqh] ${osui ? 'text-good' : 'text-white/70'}`}><path d="M2 12h32M25 3l10 9-10 9" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <div className={`rounded-xl px-[1.8cqh] leading-tight ${tiivis ? 'py-[0.8cqh]' : 'py-[1.3cqh]'} ${osui ? 'bg-good text-muste' : 'bg-white/14'}`}>
-              <div className={`font-extrabold [overflow-wrap:anywhere] ${tiivis ? 'text-[3.5cqh]' : 'text-[4cqh]'}`}>{g.players[u].name}</div>
+              <div className="font-extrabold" style={{ fontSize: `min(${tiivis ? 3.5 : 4}cqh, ${(17 / pisinPala(g.players[u].name)).toFixed(2)}cqw)` }}>{rivitettava(g.players[u].name)}</div>
               <div className="text-[2.7cqh] font-bold">{osui ? 'Vakooja!' : 'Syytön'}</div>
             </div>
           </Fragment>
@@ -211,7 +213,7 @@ const Nimilaatta = ({ rooli, nimi }: { rooli: string; nimi: string }) => (
   <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }} className="flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl bg-accent px-[2cqw] py-[1.2cqh] text-center text-muste">
     <span className="text-[3.6cqh] leading-none font-bold tracking-wide uppercase opacity-75">{rooli}</span>
     {/* pitkä nimi pienenee, jotta se näkyy aina kokonaan */}
-    <span className="mt-[0.8cqh] max-w-full truncate leading-[1.15] font-extrabold" style={{ fontSize: `min(11cqh, ${(50 / Math.max(1, nimi.length)).toFixed(2)}cqw)` }}>{nimi}</span>
+    <span className="mt-[0.8cqh] max-w-full leading-[1.05] font-extrabold" style={{ fontSize: `min(${pisinPala(nimi) < nimi.length && nimi.length > 9 ? 8 : 11}cqh, ${(33 / pisinPala(nimi)).toFixed(2)}cqw)` }}>{rivitettava(nimi)}</span>
   </motion.div>
 );
 
@@ -256,7 +258,7 @@ function Kyla({ c }: { c: C }) {
         const poissa = (v.poissa as string[]).includes(u);
         const aania = ((v.aanet?.[u] ?? []) as string[]).length;
         return (
-          <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-55' : ''}`} style={{ background: '#fff1dc' }}>
+          <div key={u} className={`flex min-w-32 flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-muste shadow-lg ${poissa && !roolit ? 'opacity-85 grayscale' : ''}`} style={{ background: '#fff1dc' }}>
             {roolit ? <Kuva n={roolit[u]} ikoni={ROOLIT[roolit[u]].kuva} className="h-20 w-24 @3xl:h-32 @3xl:w-36" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" /> : <Kuva n={poissa ? 'sauna' : 'mokki'} ikoni={poissa ? 'heat-haze' : 'wood-cabin'} className="h-14 w-auto @3xl:h-20" ikoniin="h-10 w-10 @3xl:h-12 @3xl:w-12" />}
             <span className="text-lg leading-tight font-extrabold @3xl:text-2xl">{g.players[u]?.name}</span>
             {roolit ? <span className={`font-bold @3xl:text-xl ${roolit[u] === 'susi' ? 'rounded-full bg-bad px-3 text-white' : ''}`}>{ROOLIT[roolit[u]].nimi}</span> : <span className="font-bold @3xl:text-lg">{[poissa && 'saunan takana', aania > 0 && (aania === 1 ? '1 ääni' : `${aania} ääntä`)].filter(Boolean).join(', ')}</span>}
@@ -317,7 +319,7 @@ function Peite({ c }: { c: C }) {
         <h2 className="text-[4.6cqh] leading-tight font-extrabold break-words">{v.puolet[p].nimi}{!reveal && <span className="mt-[.6cqh] block text-[3cqh] leading-tight font-semibold">Vihjeet: {c.g.players[v.antajat[p]]?.name}</span>}</h2>
         <div className="flex items-center gap-[1.6cqh]" style={{ color: varit[p] }}>
           <Kuvio m={p} className="h-[6cqh] w-[6cqh]" />
-          <span className="font-display text-[11cqh] leading-none font-extrabold" aria-label={`${v.kuvina ? 'Kuvia' : 'Sanoja'} jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
+          <span className="font-display text-[11cqh] leading-none font-extrabold" role="img" aria-label={`${v.kuvina ? 'Kuvia' : 'Sanoja'} jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
         </div>
         <span className="-mt-[1.8cqh] text-[3cqh] font-semibold text-white/70">{v.kuvina ? 'kuvaa' : 'sanaa'} jäljellä</span>
         <div className="flex w-full flex-1 flex-col items-center justify-center gap-[1.6cqh]">
@@ -388,7 +390,7 @@ function Samavihje({ c }: { c: C }) {
         <Vastaus kuva={v.pic} otsikko={v.oikein ? 'Oikein!' : t.oikeaVastaus} lisa={!v.oikein && v.arvaus ? `Arvaus: ${v.arvaus}` : undefined}>{v.text}</Vastaus>
         <div className="flex max-w-6xl flex-wrap justify-center gap-2.5">
           {(v.vihjeet as { uid: string; text: string; pois: boolean }[]).map((x) => (
-            <span key={x.uid} className={`flex items-center gap-3 rounded-2xl px-4 py-2 text-lg font-extrabold @3xl:text-2xl ${x.pois ? 'bg-black/45' : 'kortti'}`}>{x.pois ? <span className="relative opacity-75">{x.text}<motion.span aria-label="poistui" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.25, duration: 0.25 }} className="absolute inset-x-0 top-1/2 h-1 origin-left bg-accent2" /></span> : x.text}<Laput uids={[x.uid]} c={c} pieni /></span>
+            <span key={x.uid} className={`flex items-center gap-3 rounded-2xl px-4 py-2 text-lg font-extrabold @3xl:text-2xl ${x.pois ? 'bg-black/45' : 'kortti'}`}>{x.pois ? <span className="relative opacity-75">{x.text}<motion.span role="img" aria-label="poistui" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.25, duration: 0.25 }} className="absolute inset-x-0 top-1/2 h-1 origin-left bg-accent2" /></span> : x.text}<Laput uids={[x.uid]} c={c} pieni /></span>
           ))}
         </div>
         <Ohje>Yhteensä oikein {v.yhteensa}</Ohje>

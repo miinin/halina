@@ -12,8 +12,9 @@ import { useHostSounds } from './sounds.ts';
 import { puheSallittu } from '../lib/speech.ts';
 import { sfx, useAanetEstetty } from '../lib/sound.ts';
 import { Avautuu } from '../components/Avautuu.tsx';
+import { Ruutu, Virheruutu } from '../components/Ruutu.tsx';
 import { AaniIlmoitus } from './Aanet.tsx';
-import { ROOM_TTL_MS } from '../lib/room.ts';
+import { poistaHuone, ROOM_TTL_MS } from '../lib/room.ts';
 import { useHereilla, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 
 interface SavedRoom {
@@ -28,7 +29,7 @@ export default function HostApp() {
   const [ctrl, setCtrl] = useState<HostController | null>(null);
   const [resumable, setResumable] = useState<SavedRoom | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const started = useRef(false);
 
   useEffect(() => {
@@ -45,9 +46,10 @@ export default function HostApp() {
         if (last && rooms.some((r) => r.code === last.code)) setResumable(last);
         else await create(id);
         // vanhat huoneet siivotaan vasta, kun uusi on pystyssä: niiden poisto ei hidasta avaamista
-        void HostController.cleanup(fb.db, id, kaikki);
+        void HostController.cleanup(fb.db, kaikki);
       } catch (e) {
-        setError(String(e));
+        console.error(e);
+        setError(true);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,12 +81,16 @@ export default function HostApp() {
     try {
       const c = await HostController.create(fb.db, id);
       const room = { code: c.code, createdAt: Date.now() };
-      store.set('rooms', [...(store.get<SavedRoom[]>('rooms') ?? []), room]);
+      // uusi huone korvaa vanhan: vanhaan ei enää pääse, joten sen pelaajatiedot poistetaan
+      const vanha = resumable;
+      store.set('rooms', [...(store.get<SavedRoom[]>('rooms') ?? []).filter((r) => r.code !== vanha?.code), room]);
       store.set('current', room);
       setResumable(null);
       setCtrl(c);
+      if (vanha) void poistaHuone(fb.db, vanha.code).catch(() => {});
     } catch (e) {
-      setError(String(e));
+      console.error(e);
+      setError(true);
     } finally {
       setBusy(false);
     }
@@ -104,10 +110,10 @@ export default function HostApp() {
 
   useEffect(() => () => ctrl?.dispose(), [ctrl]);
 
-  if (error) return <div className="grid h-full place-items-center p-8 text-bad">{error}</div>;
+  if (error) return <Virheruutu />;
   if (resumable && !ctrl)
     return (
-      <div className="grid h-full place-items-center">
+      <main className="grid h-full place-items-center">
         <div className="flex flex-col gap-4 text-center">
           <Logo className="mx-auto h-40 w-auto" />
           <h1 className="font-display text-5xl font-extrabold">{t.appName}</h1>
@@ -117,11 +123,20 @@ export default function HostApp() {
           <Button variant="ghost" disabled={busy} onClick={() => create()}>
             {t.host.newRoom}
           </Button>
+          <p className="text-white/75">{t.host.newRoomInfo}</p>
         </div>
-      </div>
+      </main>
     );
   if (!ctrl) return <Avautuu />;
-  return <HostRoom ctrl={ctrl} />;
+  return (
+    <HostRoom
+      ctrl={ctrl}
+      unohda={() => {
+        store.set('rooms', (store.get<SavedRoom[]>('rooms') ?? []).filter((r) => r.code !== ctrl.code));
+        store.set('current', null);
+      }}
+    />
+  );
 }
 
 function useCtrl(ctrl: HostController) {
@@ -132,8 +147,13 @@ function useCtrl(ctrl: HostController) {
   }, [ctrl]);
 }
 
-function HostRoom({ ctrl }: { ctrl: HostController }) {
+function HostRoom({ ctrl, unohda }: { ctrl: HostController; unohda: () => void }) {
   useCtrl(ctrl);
+  const { lopetettu } = ctrl;
+  useEffect(() => {
+    if (lopetettu) unohda();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lopetettu]);
   useHostSounds(ctrl);
   const estetty = useAanetEstetty();
   const oli = useRef(false);
@@ -146,6 +166,12 @@ function HostRoom({ ctrl }: { ctrl: HostController }) {
   }, [estetty]);
   // dev: testit ja botit voivat tarkastella hostin tilaa
   if (import.meta.env.DEV) (window as any).__halinaHost = ctrl;
+  if (lopetettu)
+    return (
+      <Ruutu otsikko={t.host.lopetettu} teksti={t.host.lopetettuOhje}>
+        <a href="/" className="flex min-h-14 items-center justify-center rounded-lg bg-accent px-6 text-xl font-bold text-ink">{t.common.etusivulle}</a>
+      </Ruutu>
+    );
   const inGame = !!ctrl.game && ctrl.state?.stage !== 'lobby';
   return (
     <div className="flex h-full min-h-screen flex-col">
@@ -161,7 +187,12 @@ function HostRoom({ ctrl }: { ctrl: HostController }) {
         </>
       )}
       {ctrl.esittely && <Esittely key={ctrl.esittely} mode={ctrl.esittely} sulje={() => ctrl.asetaEsittely(null)} kuuntele={(fn) => ctrl.kuuntele((k) => k.tyyppi === 'esittelyKohta' && fn(k.arvo === '-1' ? -1 : 1))} />}
-      {ctrl.error && <div className="fixed bottom-2 left-2 rounded bg-bad px-3 py-1 text-sm">{ctrl.error}</div>}
+      {ctrl.error && (
+        <div role="alert" className="fixed top-3 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-2xl bg-accent2 py-2 pr-2 pl-5 text-lg font-bold text-ink shadow-xl">
+          {t.host.tallennusVirhe}
+          <button type="button" onClick={() => ctrl.kuittaaVirhe()} className="min-h-11 rounded-xl bg-ink px-4 text-white">{t.host.selva}</button>
+        </div>
+      )}
     </div>
   );
 }

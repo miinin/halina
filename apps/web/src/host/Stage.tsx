@@ -5,7 +5,7 @@ import type { PoydanKortti } from '../leiri/koodinimet.tsx';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
-import { TimerBar } from '../components/ui.tsx';
+import { Paaalue, TimerBar } from '../components/ui.tsx';
 import { Ikoni, Laite, leiritOf } from '../leiri/osat.tsx';
 import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
 import { Kaytava } from '../leiri/kummitus.tsx';
@@ -70,11 +70,11 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
     <div className="@container relative isolate flex min-h-0 flex-1 flex-col">
       {leiri && (
         <div className="absolute inset-0 -z-10 overflow-hidden" data-loppuu={loppuu || undefined}>
-          <Maisema key={maisema} id={maisema} voitto={g.stage === 'podium'} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.34 : maisema === 'kummitus' ? 0.12 : 0.5} />
+          <Maisema key={maisema} id={maisema} voitto={g.stage === 'podium'} paiva={['l-susi-aamu', 'l-susi-paiva', 'l-susi-tuomio'].includes(view.kind)} aurinko={!(intro && maisema !== 'leiri')} himmea={view.teams || view.henkilot || view.yhteiset ? 0.12 : intro ? 0.42 : maisema === 'kummitus' ? 0.12 : 0.5} />
           {loppuu && <div className="halytys absolute inset-0" />}
         </div>
       )}
-      <main data-taysi={taysi || undefined} className={`relative flex flex-1 flex-col ${taysi ? 'min-h-0 gap-1.5 px-1.5 pt-1.5 pb-[3.75rem]' : 'gap-4 px-8 pt-5 pb-24'}`}>
+      <Paaalue data-taysi={taysi || undefined} className={`relative flex flex-1 flex-col ${taysi ? 'min-h-0 gap-1.5 px-1.5 pt-1.5 pb-[3.75rem]' : 'gap-4 px-8 pt-5 pb-24'}`}>
         {taysi ? (
           <header className="flex items-center gap-4 px-2">
             <div className="min-w-0 flex-1"><VakoojaOtsikko c={{ v: view, g, leirit: leiritOf(g.teams) }} /></div>
@@ -88,7 +88,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
           {mode && g.stage !== 'podium' && !intro && (
             <span>
               <span className="text-white">{t.modes[mode].name}</span>
-              {typeof view.index === 'number' && <span className="ml-3 text-white/70">{view.index + 1}/{view.total}</span>}
+              {typeof view.index === 'number' && <span className="ml-3 text-white/85">{view.index + 1}/{view.total}</span>}
               {onTupla(mode, view.index, view.total) && <span data-testid="tupla" className="ml-3 inline-block rounded-full bg-accent px-3 text-muste">{t.lisapisteet.tupla}</span>}
             </span>
           )}
@@ -118,7 +118,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
         {!taysi && g.phase?.input && view.kind !== 'l-saanto-arvaus' && <Answered ctrl={ctrl} />}
         {/* ennen pelin alkua: nukkuvan puhelimen omistaja jäisi ulos salaisista rooleista ja ketjuista */}
         {intro && poissa.length > 0 && <div><Nukkuvat uids={poissa} players={g.players} /></div>}
-      </main>
+      </Paaalue>
     </div>
   );
 }
@@ -176,10 +176,10 @@ function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boo
         <motion.span
           key={uid}
           animate={{ scale: done.has(uid) ? 1.1 : 1 }}
-          className={`inline-flex rounded-full ${done.has(uid) ? '' : 'saturate-50 brightness-[.62]'}`}
+          className="inline-flex rounded-full"
           title={g.players[uid]?.name}
         >
-          <Laite p={g.players[uid]} leirit={leirit}>{done.has(uid) && <Rasti className="h-4 w-4 @3xl:h-5 @3xl:w-5" />}</Laite>
+          <Laite p={g.players[uid]} leirit={leirit} odottaa={!done.has(uid)}>{done.has(uid) && <Rasti className="h-4 w-4 @3xl:h-5 @3xl:w-5" />}</Laite>
         </motion.span>
       ))}
     </div>

@@ -30,7 +30,7 @@ import { sisalto } from '../lib/sisalto.ts';
 import { serverClock } from '../lib/hooks.ts';
 import { NIMI_MAX, onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { ehdota, ehdotusLuokka, luePlan, type Valinta } from '../lib/ohjelma.ts';
-import { AVATAR_IDS, julkinenVaihe, lobbyState, paths, pelaajiksi, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
+import { AVATAR_IDS, julkinenVaihe, lobbyState, paths, pelaajiksi, poistaHuone, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow } from '../lib/room.ts';
 import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
 import { animaatiotOn, kuunteleAnimaatiot, setAnimaatiot } from '../lib/animaatiot.ts';
 import { automaattiOn, jatketaanko, kuunteleAutomaatti, setAutomaatti, suojattu, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
@@ -114,6 +114,8 @@ export interface HostLike {
   /** vetäjän komennot, joita ohjain ei hoida itse (aulan asetukset, aloitus, lue uudelleen) */
   kuuntele?(fn: (k: Komento) => void): () => void;
   julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot' | 'automaatti'>): void;
+  /** poistaa huoneen kaikkine tietoineen (vain oikealla hostilla) */
+  lopetaIlta?(): Promise<void>;
 }
 
 /** Vanhempia komentoja ei suoriteta (esim. jono jäi talteen, kun iso näyttö oli kiinni). */
@@ -138,6 +140,7 @@ export class HostController implements HostLike {
   ehdotukset: PlanItem[] = [];
   odottava: Valinta | null = null;
   esittely: LeiriModeId | null = null;
+  lopetettu = false;
 
   /** tässä istunnossa pelatut pelit, viimeisin lopussa */
   private pelatut: ModeId[] = [];
@@ -214,19 +217,25 @@ export class HostController implements HostLike {
   }
 
   /** Siivous: hostin omat yli 24 h vanhat huoneet */
-  static async cleanup(db: Database, uid: string, codes: { code: string; createdAt: number }[]) {
+  static async cleanup(db: Database, codes: { code: string; createdAt: number }[]) {
     const now = Date.now();
     for (const c of codes) {
       if (now - c.createdAt < ROOM_TTL_MS) continue;
-      try {
-        const owner = await get(ref(db, `${paths.code(c.code)}/hostUid`));
-        if (owner.val() === uid) {
-          await update(ref(db), { [paths.room(c.code)]: null, [paths.hostOnly(c.code)]: null });
-          await remove(ref(db, paths.code(c.code)));
-        }
-      } catch {
-        /* jo poistettu tai varattu muille */
-      }
+      // säännöt päästävät vain koodin varanneen: jo poistettu tai muille siirtynyt huone jää rauhaan
+      await poistaHuone(db, c.code).catch(() => {});
+    }
+  }
+
+  /** Ilta loppuu: huone ja kaikki sen tiedot poistuvat palvelimelta. Puhelimet näkevät, että peli on päättynyt. */
+  async lopetaIlta() {
+    this.dispose();
+    await onDisconnect(ref(this.db, `${paths.meta(this.code)}/hostConnected`)).cancel().catch(() => {});
+    try {
+      await poistaHuone(this.db, this.code);
+      this.lopetettu = true;
+      this.emit();
+    } catch (e) {
+      this.fail(e);
     }
   }
 
@@ -708,6 +717,11 @@ export class HostController implements HostLike {
   private fail(e: unknown) {
     console.error(e);
     this.error = e instanceof Error ? e.message : String(e);
+    this.emit();
+  }
+
+  kuittaaVirhe() {
+    this.error = null;
     this.emit();
   }
 }

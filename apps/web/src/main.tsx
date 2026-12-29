@@ -1,7 +1,9 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
+import './fontit.css';
 import './styles.css';
+import { t } from './i18n/fi.ts';
 import './lib/animaatiot.ts';
 import { Home } from './Home.tsx';
 import { Avautuu } from './components/Avautuu.tsx';
@@ -13,6 +15,7 @@ void tarkistaVersio();
 // hostin koodi (moottori, QR) ladataan vain /host-sivulla → pelaajan paketti pysyy pienenä
 const HostApp = lazy(() => import('./host/HostApp.tsx'));
 const PlayApp = lazy(() => import('./play/PlayApp.tsx'));
+const Tietosuoja = lazy(() => import('./Tietosuoja.tsx'));
 const Kokeile = lazy(() => import('./kokeile/Kokeile.tsx').then((m) => ({ default: () => <m.Kokeile /> })));
 
 function App() {
@@ -28,7 +31,15 @@ function App() {
     paivita((x) => x + 1);
   };
   const path = location.pathname.replace(/\/+$/, '') || '/';
-  const page = path.startsWith('/host') ? <HostApp /> : path.startsWith('/play') ? <PlayApp /> : path.startsWith('/kokeile') ? <Kokeile /> : <Home avaa={avaa} />;
+  // jokaisella sivulla on oma nimi: välilehdet ja ruudunlukija erottavat ne toisistaan
+  const [nimi, page] = path.startsWith('/host') ? [t.sivut.host, <HostApp />]
+    : path.startsWith('/play') ? [t.sivut.play, <PlayApp />]
+    : path.startsWith('/kokeile') ? [t.kokeile.otsikko, <Kokeile />]
+    : path.startsWith('/tietosuoja') ? [t.tietosuoja.linkki, <Tietosuoja />]
+    : [null, <Home avaa={avaa} />];
+  useEffect(() => {
+    document.title = nimi ? `${nimi} | ${t.appName}` : t.appName;
+  }, [nimi]);
   return (
     <MotionConfig reducedMotion="user">
       <Suspense fallback={<Avautuu />}>{page}</Suspense>

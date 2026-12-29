@@ -409,7 +409,7 @@ function PlayerRoom({
       <Waiting>
         <p>{t.play.kickedOut}</p>
         <Button variant="ghost" onClick={() => onLeave(t.join.kicked)}>
-          {t.play.leave}
+          {t.play.poistu}
         </Button>
       </Waiting>
     );

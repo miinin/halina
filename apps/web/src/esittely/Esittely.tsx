@@ -4,6 +4,7 @@ import { motion, MotionConfig } from 'motion/react';
 import type { LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
+import { useIkkuna } from '../lib/ikkuna.ts';
 import { Ikoni } from '../leiri/osat.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
 import { PeliTunnus } from '../leiri/pelikuvat.tsx';
@@ -57,15 +58,10 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
   useEffect(() => stopSpeaking, []);
   useEffect(() => kuuntele?.((d) => askel.current(d)) ?? undefined, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const ruutu = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const ennen = document.activeElement as HTMLElement | null;
-    ruutu.current?.focus();
-    return () => ennen?.focus?.();
-  }, []);
+  const ruutu = useIkkuna<HTMLDivElement>(sulje);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const toiminto = { ArrowRight: () => askel.current(1), PageDown: () => askel.current(1), ArrowLeft: () => askel.current(-1), PageUp: () => askel.current(-1), Escape: sulje }[e.key];
+      const toiminto = { ArrowRight: () => askel.current(1), PageDown: () => askel.current(1), ArrowLeft: () => askel.current(-1), PageUp: () => askel.current(-1) }[e.key];
       if (toiminto) toiminto();
       else if (e.key === ' ' && !(e.target as HTMLElement).closest?.('button')) setTauolla((x) => !x);
       else return;
@@ -74,7 +70,7 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [sulje]);
+  }, []);
 
   // 1280 × 720 skaalattuna ikkunaan
   const [k, setK] = useState(() => Math.min(innerWidth / 1280, innerHeight / 720));

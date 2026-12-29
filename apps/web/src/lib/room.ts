@@ -1,9 +1,9 @@
-import { get, onDisconnect, onValue, ref, serverTimestamp, set, update, type Database } from 'firebase/database';
+import { get, onDisconnect, onValue, ref, remove, serverTimestamp, set, update, type Database } from 'firebase/database';
 import type { Uid } from '@halina/engine';
 
 export * from './codes.ts';
 import { randomCode } from './codes.ts';
-import { vapaaVari, type PlayerRow } from './shared.ts';
+import { vapaaVari } from './shared.ts';
 export const ROOM_TTL_MS = 24 * 3600_000;
 
 export * from './shared.ts';
@@ -52,7 +52,10 @@ export async function joinRoom(
   uid: string,
   code: string,
   me: { name: string; avatar?: string; lapsi?: boolean },
-  /** paluu samaan huoneeseen: huoneen tiedot pätevät, koska vetäjä on voinut korjata nimen */
+  /**
+   * Automaattinen paluu samaan huoneeseen: huoneen tiedot pätevät, koska vetäjä on voinut korjata nimen. Jos omaa riviä ei ole,
+   * koodi on siirtynyt vieraalle porukalle tai pelaaja on poistunut itse, eikä nimeä lähetetä kysymättä.
+   */
   paluu = false,
 ): Promise<{ ok: true } | { ok: false; error: JoinError }> {
   try {
@@ -60,15 +63,15 @@ export async function joinRoom(
     if (!meta.exists()) return { ok: false, error: 'not-found' };
     if ((await get(ref(db, paths.kicked(code, uid)))).exists()) return { ok: false, error: 'kicked' };
     const vanha = await get(ref(db, paths.player(code, uid)));
-    const muut = Object.entries(((await get(ref(db, paths.players(code)))).val() ?? {}) as Record<string, PlayerRow>).filter(([u]) => u !== uid);
-    // jokaisella on oma väri ilman valitsemista; sen voi vaihtaa omista tiedoista
-    const avatar = vapaaVari(muut.map(([, p]) => p.avatar), me.avatar);
     if (vanha.exists()) {
-      await update(ref(db, paths.player(code, uid)), { ...(paluu ? {} : { name: me.name, avatar, lapsi: !!me.lapsi }), connected: true });
+      await update(ref(db, paths.player(code, uid)), { ...(paluu ? {} : { name: me.name, lapsi: !!me.lapsi }), connected: true });
+    } else if (paluu) {
+      return { ok: false, error: 'not-found' };
     } else {
       await set(ref(db, paths.player(code, uid)), {
         name: me.name,
-        avatar,
+        // muiden värejä ei näe ennen liittymistä: jos sama väri osuu kahdelle, host vaihtaa myöhemmin tulleen
+        avatar: vapaaVari([], me.avatar),
         lapsi: !!me.lapsi,
         score: 0,
         alive: true,
@@ -82,6 +85,17 @@ export async function joinRoom(
     return { ok: false, error: 'error' };
   }
 }
+
+/** Pelaaja lähtee itse: nimi ja muut tiedot poistuvat huoneesta heti. */
+export async function poistuHuoneesta(db: Database, uid: string, code: string): Promise<void> {
+  const rivi = ref(db, paths.player(code, uid));
+  await onDisconnect(rivi).cancel().catch(() => {});
+  await remove(rivi);
+}
+
+/** Host poistaa huoneen: pelaajat, vastaukset, piirrokset, pelin tila ja koodin varaus. */
+export const poistaHuone = (db: Database, code: string): Promise<void> =>
+  update(ref(db), { [paths.room(code)]: null, [paths.hostOnly(code)]: null, [paths.code(code)]: null });
 
 /** Läsnäolo: yhteyden katketessa connected = false, palatessa true. Palauttaa lopetusfunktion. */
 export function trackPresence(db: Database, path: string, field = 'connected'): () => void {

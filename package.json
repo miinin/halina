@@ -33,6 +33,7 @@
     "@firebase/rules-unit-testing": "5.0.2",
     "@playwright/test": "1.56.1",
     "@types/node": "22.19.0",
+    "axe-core": "4.14.1",
     "concurrently": "9.2.5",
     "fast-check": "4.10.2",
     "firebase": "12.19.0",

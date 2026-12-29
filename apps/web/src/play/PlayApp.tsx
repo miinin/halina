@@ -4,11 +4,12 @@ import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
 import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { LapsiKytkin } from './Tiedot.tsx';
-import { joinRoom, normalizeCode, paths, parseSecret, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
+import { joinRoom, normalizeCode, paths, parseSecret, poistuHuoneesta, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type PlayerRow, type StateRow } from '../lib/room.ts';
 import { tarkistaVersio } from '../lib/versio.ts';
 import { t } from '../i18n/fi.ts';
 import { Logo } from '../components/Logo.tsx';
 import { Button } from '../components/ui.tsx';
+import { Ruutu, Virheruutu } from '../components/Ruutu.tsx';
 import { PuhelinTausta } from '../leiri/maisema.tsx';
 import { PlayerScreen } from './PlayerScreen.tsx';
 
@@ -25,9 +26,10 @@ export default function PlayApp() {
   const [uid, setUid] = useState<string | null>(null);
   const [code, setCode] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
+  const [virhe, setVirhe] = useState(false);
 
   useEffect(() => {
-    void (async () => {
+    const avaa = async () => {
       const id = await signIn(fb);
       setUid(id);
       // automaattinen paluu samaan huoneeseen (sivun päivitys / yhteyskatko)
@@ -39,13 +41,20 @@ export default function PlayApp() {
         if (me) {
           const r = await joinRoom(fb.db, id, candidate, me, true);
           if (r.ok) setCode(candidate);
+          // verkkokatko ei saa unohtaa huonetta: paluuta voi yrittää uudelleen
+          else if (r.error === 'error') throw new Error('Paluu huoneeseen ei onnistunut');
           else store.set('room', null);
         }
       }
       setChecking(false);
-    })();
+    };
+    avaa().catch((e) => {
+      console.error(e);
+      setVirhe(true);
+    });
   }, [fb, store]);
 
+  if (virhe) return <Virheruutu />;
   if (!uid || checking) return <Center>{t.common.loading}</Center>;
   if (!code)
     return (
@@ -75,7 +84,7 @@ export default function PlayApp() {
 }
 
 function Center({ children }: { children: ReactNode }) {
-  return <div className="grid min-h-full place-items-center p-6 text-center text-lg text-white/80">{children}</div>;
+  return <main className="grid min-h-full place-items-center p-6 text-center text-lg text-white/90"><div role="status">{children}</div></main>;
 }
 
 // ---------- liittyminen ----------
@@ -98,10 +107,17 @@ function JoinForm({
   const [lapsi, setLapsi] = useState(!!initial?.lapsi);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const koodiKentta = useRef<HTMLInputElement>(null);
+  const nimiKentta = useRef<HTMLInputElement>(null);
 
   const submit = async () => {
+    // nappi on aina käytössä: painallus kertoo, mitä puuttuu, ja vie oikeaan kenttään
     const n = name.trim();
-    if (n.length < 1 || n.length > 24) return setError(t.join.nameRequired);
+    const puute = code.length !== 4 ? ([koodiKentta, t.join.codeRequired] as const) : !n || n.length > 24 ? ([nimiKentta, t.join.nameRequired] as const) : null;
+    if (puute) {
+      puute[0].current?.focus();
+      return setError(puute[1]);
+    }
     setBusy(true);
     setError(null);
     const me: Me = { name: n, lapsi, ...(initial?.avatar ? { avatar: initial.avatar } : {}) };
@@ -122,7 +138,7 @@ function JoinForm({
       {tuttu ? (
         <div className="flex flex-col gap-4">
           <p className="varjo text-center text-lg">{t.join.huone} <b className="tracking-widest">{code}</b></p>
-          {error && <p role="alert" className="rounded-xl bg-bad/20 p-3 font-semibold text-bad">{error}</p>}
+          {error && <JoinVirhe>{error}</JoinVirhe>}
           <Button disabled={busy} onClick={() => void submit()} className="min-h-16 text-2xl">{t.join.jatkaNimella(name)}</Button>
           <button type="button" onClick={() => setTuttu(false)} className="varjo min-h-11 font-bold underline underline-offset-4">{t.join.eriTiedot}</button>
         </div>
@@ -135,8 +151,9 @@ function JoinForm({
         }}
       >
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-white/70">{t.join.code}</span>
+          <span className="text-sm font-semibold text-white/85">{t.join.code}</span>
           <input
+            ref={koodiKentta}
             value={code}
             onChange={(e) => setCode(normalizeCode(e.target.value))}
             placeholder="ABCD"
@@ -147,31 +164,36 @@ function JoinForm({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-white/70">{t.join.name}</span>
+          <span className="text-sm font-semibold text-white/85">{t.join.name}</span>
           <input
+            ref={nimiKentta}
             value={name}
             onChange={(e) => setName(e.target.value.slice(0, 24))}
             maxLength={24}
             autoComplete="nickname"
             className="h-14 rounded-xl bg-white px-4 text-2xl font-bold text-ink"
           />
-          <span className="text-sm text-white/75">{t.join.twoNames}</span>
+          <span className="text-sm text-white/85">{t.join.twoNames}</span>
         </label>
         <LapsiKytkin value={lapsi} onChange={setLapsi} />
-        {error && <p className="rounded-xl bg-bad/20 p-3 font-semibold text-bad">{error}</p>}
-        <Button type="submit" disabled={busy || code.length !== 4 || !name.trim()} className="text-xl">
+        {error && <JoinVirhe>{error}</JoinVirhe>}
+        <Button type="submit" disabled={busy} className="text-xl">
           {t.join.submit}
         </Button>
       </form>
       )}
+      <p className="varjo text-center text-sm text-white/90">{t.tietosuoja.lyhyesti} <a href="/tietosuoja" className="inline-block py-1 font-bold underline underline-offset-4">{t.tietosuoja.linkki}</a></p>
     </main>
   );
 }
 
+const JoinVirhe = ({ children }: { children: ReactNode }) => <p role="alert" className="rounded-xl bg-accent2 p-3 font-bold text-ink">{children}</p>;
+
 function PlayerGame({ db, uid, code, onLeave, onMe }: { db: Database; uid: string; code: string; onLeave: () => void; onMe: (me: Me) => void }) {
   const meta = useValue<Meta>(db, paths.meta(code));
   const state = useValue<StateRow>(db, paths.state(code));
-  const players = useValue<Record<string, PlayerRow>>(db, paths.players(code)) ?? {};
+  const kaikki = useValue<Record<string, PlayerRow>>(db, paths.players(code));
+  const players = kaikki ?? {};
   const kicked = useValue<boolean>(db, paths.kicked(code, uid));
   const step = state?.stepKey ?? 'lobby';
   const myInput = useValue<{ value: unknown }>(db, state?.input ? paths.input(code, step, uid) : null);
@@ -212,26 +234,14 @@ function PlayerGame({ db, uid, code, onLeave, onMe }: { db: Database; uid: strin
     if (me?.name) talteen.current({ name: me.name, avatar: me.avatar, lapsi: !!me.lapsi });
   }, [me?.name, me?.avatar, me?.lapsi]);
 
-  if (kicked) {
+  // huone on poistettu, host poisti pelaajan tai oma rivi on hävinnyt: kerrotaan syy eikä jäädä lataamaan
+  const loppu = kicked ? [t.play.kickedOut, undefined] : meta === null ? [t.play.paattynyt, t.play.paattynytOhje] : meta && kaikki !== undefined && !me ? [t.play.eiMukana, undefined] : null;
+  if (loppu)
     return (
-      <Center>
-        <div className="flex flex-col gap-4">
-          <p>{t.play.kickedOut}</p>
-          <Button onClick={onLeave}>{t.play.leave}</Button>
-        </div>
-      </Center>
+      <Ruutu otsikko={loppu[0]!} teksti={loppu[1]}>
+        <Button className="min-h-14 text-xl" onClick={onLeave}>{t.play.liityUudelleen}</Button>
+      </Ruutu>
     );
-  }
-  if (meta === null) {
-    return (
-      <Center>
-        <div className="flex flex-col gap-4">
-          <p>{t.join.notFound}</p>
-          <Button onClick={onLeave}>{t.play.leave}</Button>
-        </div>
-      </Center>
-    );
-  }
   if (!state || !me) return <Center>{t.common.loading}</Center>;
 
   const sent = myInput?.value;
@@ -258,6 +268,7 @@ function PlayerGame({ db, uid, code, onLeave, onMe }: { db: Database; uid: strin
       vastanneet={progress?.stepKey === step ? Object.keys(progress.answered ?? {}) : undefined}
       yhteysPoikki={oliYhteys && yhteys === false}
       aula={aula}
+      poistu={() => void poistuHuoneesta(db, uid, code).catch(() => {}).then(onLeave)}
       muokkaaMinua={(tiedot) => void update(ref(db, paths.player(code, uid)), tiedot).catch(() => {})}
       joukkueet={joukkueet}
       valitseLeiri={(id) => {

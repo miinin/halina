@@ -35,8 +35,7 @@ export function LeirinNimi({ leiri, tallenna }: { leiri: Team; tallenna: (nimi: 
         onChange={(e) => setNimi(e.target.value)}
         onBlur={valmis}
         enterKeyHint="done"
-        className="w-full min-w-0 flex-1 rounded-lg bg-white/12 px-2 py-1.5 text-lg font-extrabold"
-        style={{ color: leiri.color }}
+        className="w-full min-w-0 flex-1 rounded-lg bg-white/12 px-2 py-1.5 text-lg font-extrabold text-white"
       />
     </form>
   );
@@ -65,7 +64,7 @@ export function OmaLeiri({ leiri, uid, players, nimea, joukkueet, vaihda }: { le
             <li key={v.id}>
               <button type="button" onClick={() => { vaihda(v.id); setAuki(false); }} className="flex min-h-12 w-full items-center gap-2.5 rounded-xl bg-white/10 px-3 text-left font-bold">
                 <Paita color={v.color} size={34} />
-                <span className="min-w-0 flex-1 truncate" style={{ color: v.color }}>{joukkue(v.id, joukkueet).name}</span>
+                <span className="min-w-0 flex-1 truncate">{joukkue(v.id, joukkueet).name}</span>
                 <span className="truncate text-sm font-normal text-white/75">{Object.values(players).filter((p) => p.team === v.id).map((p) => p.name).join(', ')}</span>
               </button>
             </li>

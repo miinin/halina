@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth, signInAnonymously, type Auth } from 'firebase/auth';
+import { browserLocalPersistence, browserSessionPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth, signInAnonymously, type Auth } from 'firebase/auth';
 import { connectDatabaseEmulator, getDatabase, type Database } from 'firebase/database';
 
 declare const __LAN_ORIGIN__: string;
@@ -51,7 +51,8 @@ export function firebase(role: Role): Fb {
   const hit = cache.get(name);
   if (hit) return hit;
   const app = getApps().find((a) => a.name === name) ?? initializeApp(USE_EMULATORS ? emulatorConfig : prodConfig, name);
-  const auth = getAuth(app);
+  // ei getAuthia: se lataa puhelimissa Googlen kirjautumisikkunan skriptit (apis.google.com), joita nimettömässä kirjautumisessa ei tarvita
+  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence] });
   const db = getDatabase(app);
   if (USE_EMULATORS) {
     const host = location.hostname || '127.0.0.1';

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import type { ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { AVATARS } from '../lib/shared.ts';
 import { Icon } from './icons.tsx';
 import { t } from '../i18n/fi.ts';
@@ -7,6 +7,13 @@ import { t } from '../i18n/fi.ts';
 export const SHAPES = ['▲', '◆', '●', '■'] as const;
 export const SHAPE_NAMES = ['kolmio', 'vinoneliö', 'ympyrä', 'neliö'] as const;
 export const OPTION_BG = ['bg-opt0', 'bg-opt1', 'bg-opt2', 'bg-opt3'] as const;
+
+/** Tumma tai valkoinen teksti sen mukaan, kumpi erottuu taustaväristä paremmin. */
+export function tekstinVari(tausta: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(tausta.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  const kirkkaus = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (kirkkaus + 0.05) >= (kirkkaus + 0.05) / 0.0525 ? '#ffffff' : '#03080c';
+}
 
 export function initials(name = '') {
   const parts = name.trim().split(/[\s-]+/).filter(Boolean);
@@ -31,8 +38,8 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className={`${box} inline-grid shrink-0 place-items-center rounded-full font-display font-extrabold leading-none tracking-tight ${ghost ? 'border-2 border-dashed text-paper/60' : 'text-white'}`}
-      style={ghost ? { borderColor: color } : { background: color }}
+      className={`${box} inline-grid shrink-0 place-items-center rounded-full font-display font-extrabold leading-none tracking-tight ${ghost ? 'border-2 border-dashed text-paper/60' : ''}`}
+      style={ghost ? { borderColor: color } : { background: color, color: tekstinVari(color) }}
     >
       {initials(name)}
     </span>
@@ -155,21 +162,21 @@ export function Delta({ n, className = '' }: { n: number; className?: string }) 
   );
 }
 
+/** Sivulla on yksi pääalue. Kokeile-sivulla televisio ja puhelin ovat sivun osia, joten ne eivät saa olla omia pääalueitaan. */
+export const Upotettu = createContext(false);
+export function Paaalue(props: ComponentProps<'main'>) {
+  const Tag = (useContext(Upotettu) ? 'div' : 'main') as 'main';
+  return <Tag data-paaalue {...props} />;
+}
+
+/** Muut ominaisuudet (aria-label, data-testid…) menevät sellaisinaan napille. */
 export function Button({
   children,
-  onClick,
   variant = 'primary',
-  disabled,
   className = '',
   type = 'button',
-}: {
-  children: ReactNode;
-  onClick?: () => void;
-  variant?: 'primary' | 'ghost' | 'danger';
-  disabled?: boolean;
-  className?: string;
-  type?: 'button' | 'submit';
-}) {
+  ...muut
+}: ComponentProps<'button'> & { variant?: 'primary' | 'ghost' | 'danger' }) {
   const v = {
     primary: 'bg-accent text-ink hover:brightness-105',
     ghost: 'border border-line bg-ink2 text-paper hover:border-paper/30',
@@ -177,12 +184,26 @@ export function Button({
   }[variant];
   return (
     <button
+      {...muut}
       type={type}
-      onClick={onClick}
-      disabled={disabled}
       className={`${v} inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-semibold transition active:scale-95 disabled:opacity-40 disabled:active:scale-100 ${className}`}
     >
       {children}
     </button>
+  );
+}
+
+/** Nappi, joka kysyy ennen kuin tekee: ensimmäinen painallus vaihtaa tekstin ja toinen vahvistaa. Ilman vahvistusta se palaa ennalleen. */
+export function Varmistus({ children, varmista, onClick, className = '', ...muut }: Omit<ComponentProps<typeof Button>, 'onClick'> & { varmista: ReactNode; onClick: () => void }) {
+  const [kysyy, setKysyy] = useState(false);
+  useEffect(() => {
+    if (!kysyy) return;
+    const id = setTimeout(() => setKysyy(false), 5000);
+    return () => clearTimeout(id);
+  }, [kysyy]);
+  return (
+    <Button {...muut} variant={kysyy ? 'danger' : 'ghost'} className={className} onClick={() => (kysyy ? (setKysyy(false), onClick()) : setKysyy(true))}>
+      <span aria-live="polite">{kysyy ? varmista : children}</span>
+    </Button>
   );
 }

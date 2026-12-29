@@ -177,7 +177,7 @@ export function PariPuhelin({ c }: { c: LeiriCtx }) {
   const tilanne = (
     <div className="-mx-2 flex min-h-9 items-center justify-between gap-2 rounded-xl bg-black/40 px-2.5 py-1 text-sm font-extrabold">
       {oma && <span className="flex items-center gap-1.5" style={{ color: PARI_PUOLET[oma].vari }}><Kuvio m={oma} className="h-5 w-5" />{PARI_PUOLET[oma].nimi}</span>}
-      <span className="flex items-center gap-1" aria-label={`Löydetty ${v.loydetty}/${v.kaikki}`}><Rasti ok className="h-5 w-5 text-[#3fcf80]" />{v.loydetty}/{v.kaikki}</span>
+      <span className="flex items-center gap-1" role="img" aria-label={`Löydetty ${v.loydetty}/${v.kaikki}`}><Rasti ok className="h-5 w-5 text-[#3fcf80]" />{v.loydetty}/{v.kaikki}</span>
       <Vuorot n={v.vuoroja} kaikki={v.kaikkiVuorot} className="h-2.5 w-2.5" />
     </div>
   );

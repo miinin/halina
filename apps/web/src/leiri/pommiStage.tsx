@@ -1,3 +1,4 @@
+import { kestona } from '../lib/nimet.ts';
 import { motion } from 'motion/react';
 import { luettele, POMMI_VARIT, type YhteinenLaji } from '@halina/engine';
 import { Kello } from './uudetStage.tsx';
@@ -83,7 +84,7 @@ export function Pommi({ c }: { c: C }) {
       <motion.div initial={{ scale: v.purettu ? 0.7 : 2.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.35 }}><Kuva n={v.purettu ? 'pommi-purettu' : 'pommi-rajahti'} ikoni={v.purettu ? 'party-popper' : 'mushroom-cloud'} className="h-44 w-auto drop-shadow-2xl @3xl:h-80" ikoniin={`h-32 w-32 @3xl:h-48 @3xl:w-48 ${v.purettu ? 'text-good' : 'text-accent2'}`} /></motion.div>
       <Otsikko>{v.purettu ? 'Pommi purettu, sauna pelastui!' : 'Pam! Kiuas lensi järveen.'}</Otsikko>
       <PommiTila c={c} />
-      <Ohje>{v.purettu ? `Aikaa jäi ${v.aika} sekuntia.` : 'Seuraavalla kerralla onnistuu!'}</Ohje>
+      <Ohje>{v.purettu ? `Aikaa jäi ${kestona(v.aika)}.` : 'Seuraavalla kerralla onnistuu!'}</Ohje>
     </>
   );
 }

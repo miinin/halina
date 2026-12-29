@@ -16,6 +16,7 @@ import { perheittain, riveille, suodata } from '../lib/suodatin.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from '../host/Asetukset.tsx';
 import { PeliLogo } from '../leiri/pelikuvat.tsx';
 import { useHostSounds } from '../host/sounds.ts';
+import { Upotettu } from '../components/ui.tsx';
 import { inAudience, PlayerScreen } from '../play/PlayerScreen.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
@@ -115,7 +116,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
       <section>
         <div className="mx-auto flex max-w-[110rem] flex-col gap-4 px-4 pt-8 pb-4 md:px-8 md:pt-12">
           {onMuut ? null : (
-            <a href="/" className="varjo self-start text-sm font-bold text-white/85 underline underline-offset-4">← {t.appName}</a>
+            <a href="/" className="varjo flex min-h-11 items-center self-start font-bold underline underline-offset-4">← {t.appName}</a>
           )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Logo className="h-12 w-auto md:h-20" />
@@ -123,7 +124,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
             <span className="ml-auto rounded-xl bg-black/35"><AsetusNappi onClick={() => setAsetukset(true)} /></span>
           </div>
           <p className="varjo max-w-2xl text-lg font-medium">{t.kokeile.ohje}</p>
-          {!onMuut && <p className="max-w-2xl rounded-xl bg-black/45 px-4 py-2.5 font-semibold">{t.kokeile.porukalla} <a href="/host" className="font-extrabold text-accent underline underline-offset-4">{t.kokeile.avaaPeli}</a></p>}
+          {!onMuut && <p className="max-w-2xl rounded-xl bg-black/45 px-4 py-2.5 font-semibold">{t.kokeile.porukalla} <a href="/host" className="inline-block py-1 font-extrabold text-accent underline underline-offset-4">{t.kokeile.avaaPeli}</a></p>}
         </div>
       </section>
       <div className="mx-auto max-w-[110rem] px-4 py-6 md:px-8">
@@ -140,7 +141,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           {onMuut && <> <button type="button" onClick={onMuut} className="underline">{t.kokeile.muut}</button></>}
         </p>
         <p className="varjo mt-2 text-sm text-white/75">
-          Siluettikuvat: <a className="underline" href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite ja muut), CC BY 3.0.
+          Siluettikuvat: <a className="inline-block py-1 underline" href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite ja muut), CC BY 3.0.
         </p>
       </div>
       {esittely && <Esittely mode={esittely} sulje={() => setEsittely(null)} />}
@@ -198,7 +199,7 @@ function Televisio({ children }: { children: ReactNode }) {
       <div className="relative overflow-hidden rounded-lg" style={{ width: 1280 * k, height: 720 * k }}>
         <div
           data-testid="tv"
-          className="absolute top-0 left-0 flex h-[720px] w-[1280px] origin-top-left flex-col overflow-hidden bg-ink [&_main]:!pt-4 [&_main]:!pb-4 [&_main[data-taysi]]:!pt-1.5 [&_main[data-taysi]]:!pb-1.5"
+          className="absolute top-0 left-0 flex h-[720px] w-[1280px] origin-top-left flex-col overflow-hidden bg-ink [&_[data-paaalue]]:!pt-4 [&_[data-paaalue]]:!pb-4 [&_[data-taysi]]:!pt-1.5 [&_[data-taysi]]:!pb-1.5"
           style={{ transform: `scale(${k})`, ['--tvh' as string]: '7.2px' }}
         >
           {children}
@@ -259,7 +260,8 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
 
   return (
     // koko näkymä mahtuu ikkunaan: televisio ja puhelin pienenevät tilan mukaan
-    <div className="relative isolate mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden px-2 py-3 md:px-4">
+    <Upotettu value>
+    <main className="relative isolate mx-auto flex h-dvh max-w-[110rem] flex-col gap-3 overflow-hidden px-2 py-3 md:px-4">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.5} /></div>
       <div className="flex items-center gap-3 max-lg:gap-2">
         <Button variant="ghost" onClick={onExit} className="shrink-0 max-lg:!px-3">← {t.kokeile.kaikki}</Button>
@@ -285,7 +287,7 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
           })}
         </div>
         <label className="ml-auto flex min-h-11 items-center gap-2 font-semibold max-lg:text-sm max-lg:leading-tight">
-          <input type="checkbox" className="h-5 w-5 shrink-0" checked={botit} onChange={(e) => setBotit(e.target.checked)} />
+          <input type="checkbox" className="kytkin" checked={botit} onChange={(e) => setBotit(e.target.checked)} />
           {t.kokeile.botit}
         </label>
       </div>
@@ -327,6 +329,7 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
           </Puhelin>
         </section>
       </div>
-    </div>
+    </main>
+    </Upotettu>
   );
 }

@@ -1,3 +1,4 @@
+import { useIkkuna } from '../lib/ikkuna.ts';
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { luettele, onLapsi } from '@halina/engine';
@@ -53,8 +54,9 @@ const VAKOOJAN_KUVA: Paikka = { id: 'vakooja', nimi: 'Sinä olet vakooja!', pic:
 
 /** Koko ruudun kuva: paikka näkyy kokonaisena reunasta reunaan. Napautus sulkee. */
 function Kuvaruutu({ p, onClose, children }: { p?: Paikka; onClose: () => void; children?: ReactNode }) {
+  const ikkuna = useIkkuna<HTMLDivElement>(onClose);
   return (
-    <div role="dialog" aria-modal="true" aria-label={p?.nimi ?? 'Oma kortti'} onClick={onClose} className="fixed inset-0 isolate z-40 mx-auto flex max-w-md flex-col items-center gap-2 overflow-hidden bg-[#0b171f] pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div ref={ikkuna} tabIndex={-1} role="dialog" aria-modal="true" aria-label={p?.nimi ?? 'Oma kortti'} onClick={onClose} className="outline-none fixed inset-0 isolate z-40 mx-auto flex max-w-md flex-col items-center gap-2 overflow-hidden bg-[#0b171f] pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       {p && <KuvaTausta p={p} />}
       {p && (
         <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }} className="flex min-h-0 w-full flex-1 flex-col">
@@ -62,6 +64,20 @@ function Kuvaruutu({ p, onClose, children }: { p?: Paikka; onClose: () => void; 
         </motion.div>
       )}
       {children}
+    </div>
+  );
+}
+
+/** Kaikki paikat koko ruudulla. */
+function Luettelo({ paikat, onValitse, sulje }: { paikat: Paikka[]; onValitse: (p: Paikka) => void; sulje: () => void }) {
+  const ikkuna = useIkkuna<HTMLDivElement>(sulje);
+  return (
+    <div ref={ikkuna} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Kaikki paikat" className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-[#0b171f] outline-none">
+      <div className="flex items-center gap-3 px-4 py-2.5">
+        <h2 className="flex-1 font-display text-xl font-extrabold">Kaikki paikat ({paikat.length})</h2>
+        <Nappi onClick={sulje} className="!min-h-11">Sulje</Nappi>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"><Paikat paikat={paikat} onValitse={onValitse} /></div>
     </div>
   );
 }
@@ -92,7 +108,7 @@ function Paikat({ paikat, valittu, onValitse }: { paikat: Paikka[]; valittu?: un
           {paikat.map((p) => (
             <li key={p.id} className="grid max-h-16">
               <button type="button" aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`flex min-h-10 w-full min-w-0 items-center gap-2 rounded-xl bg-black/35 px-2 text-left leading-tight font-bold hyphens-auto matala:min-h-9 matala:text-[0.95rem] ${valittu === p.id ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
-                <PaikkaKuva p={p} laiska className="w-7 rounded-sm" /><span className="min-w-0 break-words">{p.nimi.replace('huutokauppa', '\u00adhuutokauppa')}</span>
+                <PaikkaKuva p={p} laiska koriste className="w-7 rounded-sm" /><span className="min-w-0 break-words">{p.nimi.replace('huutokauppa', '\u00adhuutokauppa')}</span>
               </button>
             </li>
           ))}
@@ -103,7 +119,7 @@ function Paikat({ paikat, valittu, onValitse }: { paikat: Paikka[]; valittu?: un
         <div className="grid h-full place-content-center gap-1.5" style={{ gridTemplateColumns: `repeat(${sarakkeita}, min(${(100 / sarakkeita).toFixed(2)}cqw - 0.375rem, (${(100 / riveja).toFixed(2)}cqh - 0.375rem) * 0.75))` }}>
           {paikat.map((p) => (
             <button key={p.id} type="button" aria-label={p.nimi} aria-pressed={valittu === undefined ? undefined : valittu === p.id} onClick={() => onValitse(p)} className={`rounded-xl ${valittu === p.id ? 'outline-4 outline-accent' : ''}`}>
-              <PaikkaKuva p={p} laiska className="w-full rounded-lg" />
+              <PaikkaKuva p={p} laiska koriste className="w-full rounded-lg" />
             </button>
           ))}
         </div>
@@ -194,15 +210,7 @@ function Vakooja({ c }: { c: LeiriCtx }) {
   );
   const ruudut = (
     <>
-      {luettelo && (
-        <div role="dialog" aria-modal="true" aria-label="Kaikki paikat" className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-[#0b171f]">
-          <div className="flex items-center gap-3 px-4 py-2.5">
-            <h2 className="flex-1 font-display text-xl font-extrabold">Kaikki paikat ({paikat.length})</h2>
-            <Nappi onClick={() => setLuettelo(false)} className="!min-h-11">Sulje</Nappi>
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"><Paikat paikat={paikat} onValitse={setAuki} /></div>
-        </div>
-      )}
+      {luettelo && <Luettelo paikat={paikat} onValitse={setAuki} sulje={() => setLuettelo(false)} />}
       {auki === 'oma' ? (
         <Kuvaruutu p={vakooja ? VAKOOJAN_KUVA : oma} onClose={sulje}>
           <p className="varjo px-4 text-center text-lg leading-tight font-extrabold">{vakooja ? 'Sinä olet vakooja! Kun keksit, missä muut ovat, avaa Kaikki paikat ja arvaa. Se käy milloin vain.' : 'Älä sano paikkaa ääneen.'} <span className="font-semibold text-white/85">Piilota napauttamalla.</span></p>
@@ -324,7 +332,7 @@ function Peite({ c }: { c: LeiriCtx }) {
   const tilanne = (
     <div className="-mx-2 grid grid-cols-2 gap-1.5">
       {(['a', 'b'] as const).map((p) => (
-        <div key={p} aria-label={`${v.puolet[p].nimi}: ${kuvina ? 'kuvia' : 'sanoja'} jäljellä ${v.jaljella[p]}`} className={`flex min-h-10 items-center gap-1.5 rounded-xl border-t-3 px-2 py-0.5 text-white ${v.vuoro === p ? 'bg-white/14' : 'bg-black/30 opacity-70'}`} style={{ borderColor: varit[p] }}>
+        <div key={p} role="img" aria-label={`${v.puolet[p].nimi}: ${kuvina ? 'kuvia' : 'sanoja'} jäljellä ${v.jaljella[p]}`} className={`flex min-h-10 items-center gap-1.5 rounded-xl border-t-3 px-2 py-0.5 text-white ${v.vuoro === p ? 'bg-white/14' : 'bg-black/30 opacity-70'}`} style={{ borderColor: varit[p] }}>
           <Kuvio m={p} className="h-5 w-5" style={{ color: varit[p] }} />
           <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{v.puolet[p].nimi}</span>
           <span className="text-xl font-black">{v.jaljella[p]}</span>

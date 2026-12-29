@@ -1,0 +1,33 @@
+name: Siivous
+
+# Poistaa vanhentuneet pelihuoneet ja käyttämättömät nimettömät tunnukset (tools/siivous.mjs).
+# GitHub pysäyttää ajastuksen, jos repoon ei tule muutoksia 60 päivään: silloin sen saa taas päälle Actions-välilehdeltä.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      kuiva:
+        description: Vain laske, älä poista
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency: siivous
+
+jobs:
+  siivous:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/siivous.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DATABASE_URL: ${{ vars.VITE_FIREBASE_DATABASE_URL }}
+          KUIVA: ${{ inputs.kuiva && '1' || '' }}

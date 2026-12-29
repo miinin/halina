@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { animate, motion } from 'motion/react';
 import { useAnimaatiot } from '../lib/animaatiot.ts';
 import { LEIRIT, type Player, type Team } from '@halina/engine';
@@ -73,12 +73,14 @@ export function Lippu({ color, voitto = false }: { color: string; voitto?: boole
 }
 
 /** Laitteen nimi leirin värillä. */
-export function Laite({ p, leirit, children, big = false }: { p: Pick<Player, 'name' | 'team'> | undefined; leirit: Leirit; children?: ReactNode; big?: boolean }) {
+/** odottaa = tämä laite ei ole vielä vastannut: tumma pohja ja tiimin värinen reuna, jotta nimi erottuu yhtä hyvin kuin vastanneen */
+export function Laite({ p, leirit, children, big = false, odottaa = false }: { p: Pick<Player, 'name' | 'team'> | undefined; leirit: Leirit; children?: ReactNode; big?: boolean; odottaa?: boolean }) {
   if (!p) return null;
+  const vari = leirit[p.team ?? '']?.color ?? '#fff1dc';
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-4 py-1 font-bold text-muste shadow-lg ${big ? '!px-7 !py-2 text-2xl font-extrabold @3xl:text-4xl' : 'text-base @3xl:text-xl'}`}
-      style={{ background: leirit[p.team ?? '']?.color ?? '#fff1dc' }}
+      className={`inline-flex items-center gap-2 rounded-full px-4 py-1 font-bold shadow-lg ${odottaa ? 'text-white' : 'text-muste'} ${big ? '!px-7 !py-2 text-2xl font-extrabold @3xl:text-4xl' : 'text-base @3xl:text-xl'}`}
+      style={odottaa ? { background: 'rgb(9 20 28 / .78)', boxShadow: `inset 0 0 0 2px ${vari}` } : { background: vari }}
     >
       {p.name}
       {children}
@@ -136,8 +138,24 @@ export function Kartta({
         const lat = Math.max(-90, Math.min(90, m.lat1 - (p.y / zoom + y0) / m.ky));
         onPick([Math.round(lon * 100) / 100, Math.round(lat * 100) / 100]);
       }}
-      role="img"
-      aria-label={map === 'suomi' ? 'Suomen kartta' : 'Maailmankartta'}
+      {...(onPick
+        ? {
+            // näppäimistöllä nasta liikkuu nuolista; ensimmäinen painallus tuo sen kartan keskelle
+            role: 'application',
+            tabIndex: 0,
+            'aria-label': `${map === 'suomi' ? 'Suomen kartta' : 'Maailmankartta'}. Siirrä nastaa nuolinäppäimillä.`,
+            onKeyDown: (e: ReactKeyboardEvent) => {
+              const suunta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+              if (!suunta) return;
+              e.preventDefault();
+              const askel = (map === 'suomi' ? 0.25 : 4) / zoom;
+              const [lon, lat] = center ?? [m.lon0 + m.w / 2 / m.kx, m.lat1 - m.h / 2 / m.ky];
+              const rajaa = (x: number, ala: number, yla: number) => Math.round(Math.max(ala, Math.min(yla, x)) * 100) / 100;
+              const [dx, dy] = center ? suunta : [0, 0];
+              onPick([rajaa(lon + dx * askel, m.lon0, m.lon0 + m.w / m.kx), rajaa(lat + dy * askel, m.lat1 - m.h / m.ky, m.lat1)]);
+            },
+          }
+        : { role: 'img', 'aria-label': map === 'suomi' ? 'Suomen kartta' : 'Maailmankartta' })}
     >
       {/* lähennys siirtää sisältöä, jotta liike on pehmeä */}
       <g className="transition-transform duration-700 ease-in-out" style={{ transform: `scale(${zoom}) translate(${-x0}px, ${-y0}px)` }}>

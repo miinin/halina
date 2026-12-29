@@ -37,7 +37,7 @@ export function TiimiValinta({ asetus, tiimeja, pelaajia, lapsia, onSamat, onArv
         </span>
         {lapsia && (
           <label className="flex min-h-11 items-center gap-2 font-bold">
-            <input type="checkbox" checked={asetus.lapsetOmaan} onChange={(e) => onAsetus({ maara: asetus.maara, lapsetOmaan: e.target.checked })} className="h-5 w-5" />
+            <input type="checkbox" checked={asetus.lapsetOmaan} onChange={(e) => onAsetus({ maara: asetus.maara, lapsetOmaan: e.target.checked })} className="kytkin" />
             {t.host.lapsetOmaan}
           </label>
         )}

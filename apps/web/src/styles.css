@@ -204,3 +204,31 @@ h2 {
 @keyframes kursori { 50% { opacity: 0; } }
 /* selaimen oma vieritys (näppäimistöllä liikkuminen, ruudunlukija) jättää kohteen ylä- ja alapalkin väliin */
 html { scroll-padding: 4.5rem 0 calc(var(--alapalkki, 0px) + 0.75rem); }
+
+/* valintaruutu liukukytkimenä: selaimen oma ruutu erottui tummasta taustasta huonosti */
+.kytkin {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.65);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.kytkin::before {
+  content: '';
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.kytkin:checked { background: var(--color-accent); box-shadow: none; }
+.kytkin:checked::before { background: var(--color-muste); transform: translateX(1.5rem); }
+.kytkin:disabled { cursor: default; }

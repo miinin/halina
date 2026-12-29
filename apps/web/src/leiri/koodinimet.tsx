@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
+import { tekstinVari } from '../components/ui.tsx';
 import { Ikoni, Nappi } from './osat.tsx';
 import type { LeiriCtx } from './puhelinosat.tsx';
 
@@ -40,7 +41,21 @@ export const Koodikuva = ({ k, className = '' }: { k: Pick<PoydanKortti, 'pic' |
 export const KORTTIPOHJA = 'radial-gradient(circle at 50% 40%, #e8d4b2, #bb996f)';
 const NEUTRAALI = '#5d4b3b';
 /** Puolen väri isona pintana: tummennettuna, jotta pöytä ei huuda ja kuvat pääsevät esiin. */
-export const himmea = (vari: string) => `color-mix(in oklab, ${vari} 74%, #17222a)`;
+export const himmea = (vari: string) => sekoita(vari, '#17222a', 0.74);
+/** Kahden heksavärin sekoitus oklab-avaruudessa kuten CSS:n color-mix, mutta tulos on heksana: siitä voi laskea tekstin värin. */
+function sekoita(a: string, b: string, osuus: number): string {
+  const lab = (vari: string) => {
+    const [r, g, s] = [1, 3, 5].map((i) => parseInt(vari.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    const [l, m, t] = [0.4122 * r + 0.5363 * g + 0.0514 * s, 0.2119 * r + 0.6807 * g + 0.1074 * s, 0.0883 * r + 0.2817 * g + 0.63 * s].map(Math.cbrt);
+    return [0.2105 * l + 0.7936 * m - 0.0041 * t, 1.978 * l - 2.4286 * m + 0.4506 * t, 0.0259 * l + 0.7828 * m - 0.8087 * t];
+  };
+  const [x, y] = [lab(a), lab(b)];
+  const [L, A, B] = x.map((v, i) => v * osuus + y[i] * (1 - osuus));
+  const [l, m, t] = [L + 0.3963 * A + 0.2158 * B, L - 0.1056 * A - 0.0639 * B, L - 0.0895 * A - 1.2915 * B].map((v) => v ** 3);
+  return '#' + [4.0767 * l - 3.3077 * m + 0.231 * t, -1.2684 * l + 2.6098 * m - 0.3413 * t, -0.0042 * l - 0.7034 * m + 1.7076 * t]
+    .map((v) => Math.min(1, Math.max(0, v))).map((v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055))
+    .map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+}
 const MUSTA = '#0a0d10';
 
 /** Teksti on aina yhdellä rivillä ja mahtuu korttiin: leveys jaetaan koko tekstin pituudella. */
@@ -89,7 +104,7 @@ export function KorttiPinta({ k, merkki, varit, antaja, valittu = false }: { k: 
     ? { background: KORTTIPOHJA, color: '#35251a' }
     : merkki === 'musta'
       ? { background: MUSTA, color: '#fff', boxShadow: 'inset 0 0 0 2.6cqw #e5484d' }
-      : merkki === 'ei' ? { background: NEUTRAALI, color: 'rgb(255 255 255 / .85)' } : { background: himmea(puoli!), color: '#101c25' };
+      : merkki === 'ei' ? { background: NEUTRAALI, color: 'rgb(255 255 255 / .85)' } : { background: himmea(puoli!), color: tekstinVari(himmea(puoli!)) };
   // avattu kortti näyttää puolensa kuvion isona kuvan paikalla: tilanteen näkee lukematta sanoja
   return (
     <div className="absolute inset-0 [container-type:inline-size]">
@@ -110,7 +125,7 @@ export function KuvaPinta({ k, merkki, varit, antaja, valittu = false }: Paramet
   const avattu = merkki && k.auki;
   return (
     <div className="absolute inset-0 [container-type:inline-size]">
-      <div className={`absolute inset-0 grid place-items-center overflow-hidden rounded-[9cqw] ${antaja && k.auki ? 'opacity-25' : ''} ${valittu ? 'outline-4 outline-accent' : ''}`} style={{ background: avattu ? vari : KORTTIPOHJA, color: merkki === 'musta' ? '#fff' : '#14222d', boxShadow: avattu && merkki === 'musta' ? 'inset 0 0 0 3cqw #e5484d' : undefined }}>
+      <div className={`absolute inset-0 grid place-items-center overflow-hidden rounded-[9cqw] ${antaja && k.auki ? 'opacity-25' : ''} ${valittu ? 'outline-4 outline-accent' : ''}`} style={{ background: avattu ? vari : KORTTIPOHJA, color: merkki === 'musta' ? '#fff' : avattu && puoli ? tekstinVari(vari) : '#14222d', boxShadow: avattu && merkki === 'musta' ? 'inset 0 0 0 3cqw #e5484d' : undefined }}>
         {avattu ? <Kuvio m={merkki} className={`h-[52cqw] w-[52cqw] ${merkki === 'ei' ? 'text-white/70' : ''}`} /> : <Koodikuva k={k} />}
         {/* kierroksen lopussa televisio näyttää avaamattomien puolen reunasta ja kulmasta */}
         {merkki && !k.auki && <span className="absolute inset-0 rounded-[9cqw]" style={{ boxShadow: `inset 0 0 0 2cqw ${vari}` }} />}
@@ -139,7 +154,7 @@ export function TvPoyta({ lauta, varit, reveal, viime, kuvina }: { kuvina?: bool
       {lauta.map((k, i) => {
         const auki = k.auki || reveal;
         return (
-          <div key={i} className={`relative ${kuvina ? 'aspect-square h-[21.8cqh]' : 'aspect-[8/5] h-[17.2cqh]'} [perspective:900px] ${reveal && !k.auki ? 'opacity-55' : ''}`}>
+          <div key={i} className={`relative ${kuvina ? 'aspect-square h-[21.8cqh]' : 'aspect-[8/5] h-[17.2cqh]'} [perspective:900px] ${reveal && !k.auki ? 'opacity-90' : ''}`}>
             <motion.div initial={false} animate={{ rotateY: auki ? 180 : 0, scale: k.auki && k.text === viime ? [1, 1.18, 1] : 1 }} transition={{ duration: 0.55, delay: reveal && !k.auki ? (i % (kuvina ? 5 : 4)) * 0.04 : 0, ease: 'easeInOut' }} className="absolute inset-0 [transform-style:preserve-3d]">
               {[false, true].map((takana) => (
                 <div key={String(takana)} aria-hidden={takana !== auki} className={`absolute inset-0 [backface-visibility:hidden] ${takana ? '[transform:rotateY(180deg)]' : ''}`}>
@@ -180,7 +195,7 @@ export function PuhelinPoyta({ lauta, varit, merkit, antaja, valittu, valitse, l
   return (
     <Poyta kuvina={kuvina} className={`${kuvina ? '-mx-2.5' : '-mx-2'} ${merkit ? 'gap-2' : 'gap-1'}`}>
       {lauta.map((k, i) => (
-        <button key={i} type="button" aria-label={kuvina ? `Kuva ${i + 1}` : k.text} disabled={!valitse || lukossa || k.auki} aria-pressed={valittu === String(i)} onClick={() => valitse?.(i)} className={`relative w-full rounded-lg ${kuvina ? 'aspect-square' : 'aspect-[8/5]'}`} lang="fi">
+        <button key={i} type="button" aria-label={`${kuvina ? `Kuva ${i + 1}` : k.text}${k.auki ? ', avattu' : merkit?.[i] && antaja ? `, ${merkit[i] === 'musta' ? 'musta kortti' : merkit[i] === antaja ? 'oma' : merkit[i] === 'ei' ? 'ei kenenkään' : 'vastustajan'}` : ''}`} disabled={!valitse || lukossa || k.auki} aria-pressed={valittu === String(i)} onClick={() => valitse?.(i)} className={`relative w-full rounded-lg ${kuvina ? 'aspect-square' : 'aspect-[8/5]'}`} lang="fi">
           <Pinta k={k} merkki={((k.auki ? k.vari : merkit?.[i]) ?? null) as Merkki | null} varit={varit} antaja={merkit ? antaja : undefined} valittu={valittu === String(i)} />
         </button>
       ))}

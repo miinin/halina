@@ -4,6 +4,7 @@ import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { setAnimaatiot, useAnimaatiokytkin } from '../lib/animaatiot.ts';
 import { setAutomaatti, useAutomaatti } from '../lib/jatkuu.ts';
+import { useIkkuna } from '../lib/ikkuna.ts';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { setMuted, sfx, useMykistetty } from '../lib/sound.ts';
 import { setOhjeet, setPuhe, speak, useOhjeet, usePuhe, useKertoja } from '../lib/speech.ts';
@@ -57,8 +58,9 @@ export function LaitteenAsetukset() {
 
 /** Asetusten ikkuna isolla näytöllä. */
 export function AsetusIkkuna({ sulje, children }: { sulje: () => void; children: ReactNode }) {
+  const ikkuna = useIkkuna<HTMLDivElement>(sulje);
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={t.vetaja.asetukset} onClick={sulje} onKeyDown={(e) => e.key === 'Escape' && sulje()} className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4 text-white backdrop-blur-sm">
+    <div ref={ikkuna} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t.vetaja.asetukset} onClick={sulje} className="outline-none fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-black/65 p-4 text-white backdrop-blur-sm">
       <div onClick={(e) => e.stopPropagation()} className="flex max-h-full w-full max-w-2xl flex-col rounded-3xl bg-ink2 shadow-2xl">
         <div className="flex items-center gap-3 px-6 pt-5 pb-3">
           <h2 className="flex flex-1 items-center gap-3 font-display text-2xl font-extrabold"><Icon.settings /> {t.vetaja.asetukset}</h2>

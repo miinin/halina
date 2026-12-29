@@ -33,6 +33,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
   const { aula, laheta } = ohjaus;
   return (
     <div className="flex flex-col gap-3">
+      <h2 className="sr-only">{t.host.plan}</h2>
       <div className="flex items-center gap-2.5">
         <Ikoni n="crown" className="h-8 w-8 shrink-0 text-accent" />
         <p className="leading-tight"><b className="block text-lg">{t.vetaja.otsikko}</b><span className="text-sm text-white/80">{t.vetaja.ohje}</span></p>
@@ -85,8 +86,8 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
   const lapsia = jarjestys.some(([, p]) => p.lapsi);
   const rivi = ([u, p]: [string, PlayerRow]) => (
     <li key={u} className={`flex items-center gap-2 ${p.connected === false ? 'opacity-50' : ''}`}>
-      <button type="button" onClick={() => setMuokattava(u)} aria-label={t.vetaja.muokkaa(p.name)} className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg bg-white/8 px-2.5 text-left font-bold">
-        <span className="min-w-0 truncate">{p.name}</span>
+      <button type="button" onClick={() => setMuokattava(u)} className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg bg-white/8 px-2.5 text-left font-bold">
+        <span className="sr-only">{t.vetaja.muokkaaNimi} </span><span className="min-w-0 truncate">{p.name}</span>
         {p.lapsi && <Ikoni n="kid-slide" className="h-5 w-5 shrink-0" />}
         {u === uid && <Ikoni n="crown" className="h-5 w-5 shrink-0 text-accent" />}
         <span className="ml-auto text-white/60"><Icon.edit /></span>
@@ -119,8 +120,8 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
             </button>
           )}
           <div className="flex items-stretch gap-2">
-            <button type="button" className={palkkiNappi} onClick={() => setAuki('pelaajat')} aria-label={t.host.players(jarjestys.length)}>
-              <span className="flex items-center gap-1 text-base"><Icon.users /> {jarjestys.length}</span>{t.vetaja.pelaajat}
+            <button type="button" className={palkkiNappi} onClick={() => setAuki('pelaajat')}>
+              <span className="flex items-center gap-1 text-base"><Icon.users /> {jarjestys.length}</span> {t.vetaja.pelaajat}
             </button>
             <button type="button" className={palkkiNappi} onClick={() => setAuki('asetukset')} disabled={!aula} aria-label={t.vetaja.asetukset}>
               <Icon.settings />{t.vetaja.asetukset}

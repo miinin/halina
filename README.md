@@ -27,6 +27,7 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 **Ääneen lukeminen:** koneääni lukee pelien säännöt ja esittelyt sekä kysymykset. Niillä on omat, toisistaan riippumattomat kytkimensä asetuksissa (ratas) aulassa, television ohjauspalkissa ja vetäjän puhelimessa.
 **Äänet:** selain päästää äänet vasta, kun ison näytön sivua on kerran napautettu. Jos napautus puuttuu, siitä kerrotaan televisiossa ja vetäjän puhelimessa.
 **Vetäjä:** ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; aloitusnappi, pelaajat ja asetukset ovat aina näkyvässä alapalkissa. Isoa näyttöä voi ohjata myös suoraan. Oman nimen voi vaihtaa milloin vain puhelimen yläreunasta ja vetäjä voi korjata muidenkin nimet.
+**Tietosuoja:** pelaajasta tallentuu vain nimimerkki, lapsimerkintä, väri, tiimi ja vastaukset. Huoneen tiedot näkevät vain siihen liittyneet. Aulan asetuksissa *Lopeta ilta* poistaa huoneen heti ja pelaaja voi poistua itse napauttamalla nimeään. Unohtuneet huoneet ja vanhat nimettömät tunnukset siivoaa kerran päivässä `tools/siivous.mjs` (`.github/workflows/siivous.yml`). Pelaajille asia kerrotaan osoitteessa /tietosuoja (`apps/web/src/Tietosuoja.tsx`): päivitä se, kun tallennettavat tiedot muuttuvat. Sivu ei ota yhteyttä muualle kuin Firebaseen: fontit ovat omalla palvelimella ja `firebase.json` estää muut lähteet (Content-Security-Policy).
 **Pelin valinta:** valitaan luokka, peli ja kierrosmäärä. Pelit, joihin pelaajat eivät riitä, ovat himmeinä ja kertovat, montako tarvitaan. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. **Kokoelma** on monta peliä peräkkäin ja niillä on yhteinen juoni: esimerkiksi Aarrejahdissa kartta kertoo suunnan, harakka vie varusteet, johtolangat tutkitaan suurennuslasilla ja lopuksi paetaan kummitusmökistä. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
@@ -57,7 +58,7 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - Samalla laitteella voi pelata kaksi: nimi "Anni+Eetu" näkyy Kuka meistä? -pelissä kahtena henkilönä.
 - Joulutehtävät (`teema: 'joulu'`) ovat mukana vain, kun jouluteema valitaan aulassa.
 - Repo on julkinen: perheen nimiä tai tarinoita ei kirjoiteta siihen.
-- Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx` ja pelien omat näyttämöt ovat tiedostossa `nayttamot.tsx`.
+- Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Fontit Figtree ja Unbounded ovat avoimia (SIL Open Font License 1.1). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx` ja pelien omat näyttämöt ovat tiedostossa `nayttamot.tsx`.
 - Suurennuslasin valokuvat ovat kansiossa `apps/web/src/assets/lahikuvat` (neliö, enintään 900 px, webp) ja niiden vaihtoehdot tiedostossa `packages/content/src/packs/lahikuvat.ts`. Vain CC0- tai public domain -kuvia; lähde kirjataan tiedostoon [LAHTEET.md](apps/web/src/assets/lahikuvat/LAHTEET.md). Testi tarkistaa, että kuva, rivi ja lähde löytyvät.
 - Vakoojan paikkojen ja vakoojan oman kortin kuvat laitetaan kansioon `apps/web/src/assets/paikat`. Alkuperäiset pienennetään komennolla `python apps/web/scripts/paikat.py`. Tiedostonimet ja ohje: [LUEMINUT.md](apps/web/src/assets/paikat/LUEMINUT.md). Puuttuvan kuvan tilalla näkyy siluetti.
 - Koodikuvat-pelin kuvat tuodaan kansiosta `pelit/koodikuvat/` komennolla `python apps/web/scripts/koodikuvat.py`. Peli tulee valikkoon itsestään, kun kuvia on 20. Ohje: [LUEMINUT.md](apps/web/src/assets/koodikuvat/LUEMINUT.md).
@@ -71,16 +72,17 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 | --- | --- |
 | Pelimoottori (Vitest + fast-check) ja kysymyspaketit | `npm test` |
 | Tietokannan tietoturvasäännöt emulaattoria vasten | `npm run test:rules` |
-| Päästä päähän: Kymmenottelu ja muut pelit (4 laitetta), vetäjä, häiriöt (10 laitetta) ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
+| Päästä päähän: Kymmenottelu ja muut pelit (4 laitetta), vetäjä, häiriöt (10 laitetta), tietojen poisto, saavutettavuus (axe ja näppäimistö) ja jokainen peli Kokeile yksin -tilassa | `npm run test:e2e` |
 | Tyypit | `npm run typecheck` |
 
 ## Rakenne
 
 ```text
-apps/web/            React + Vite + TS: /host, /play, /kokeile
+apps/web/            React + Vite + TS: /host, /play, /kokeile, /tietosuoja
 packages/engine/     pelimoottori ja pelimuodot (puhdas TS, ei Firebase-riippuvuutta)
 packages/content/    pelien sisältö riveinä (yleinen, joulu ja oma paketti)
 tools/bots/          bottipelaajat
+tools/siivous.mjs    vanhentuneiden huoneiden ja tunnusten poisto
 firebase/            database.rules.json + sääntötestit
 ```
 
@@ -94,7 +96,7 @@ Käyttöönotto (kerran):
 2. Lisää projektiin Web-sovellus ja kopioi sen asetukset.
 3. Lisää GitHub-repoon:
    - **Variables:** `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_APP_ID`
-   - **Secret:** `FIREBASE_SERVICE_ACCOUNT` (palvelutilin JSON; roolit Firebase Hosting Admin + Firebase Realtime Database Admin)
+   - **Secret:** `FIREBASE_SERVICE_ACCOUNT` (palvelutilin JSON; roolit Firebase Hosting Admin + Firebase Realtime Database Admin + siivousta varten Firebase Authentication Admin)
 4. Push `main`-haaraan → testit → `firebase deploy --only hosting,database`. Jokainen PR saa esikatseluosoitteen.
 
 Käsin: `npx firebase login`, täytä `apps/web/.env.local` (mallina `.env.example`) ja aja `npx firebase deploy --project <projekti-id>` (`npm run build` ensin).

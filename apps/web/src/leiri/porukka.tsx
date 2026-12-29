@@ -118,6 +118,7 @@ function Kysely({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
         <span className="w-20 text-right font-bold tabular-nums text-white/80">{i + 1}/{kysymykset.length}</span>
       </div>
       <Kehote>{k.prompt}</Kehote>
+      <p className="-mt-2 flex items-center justify-center gap-2 text-center leading-snug text-white/85 matala:-mt-1 matala:text-sm">{k.laji === 'moni' ? <><Icon.shield /> Nimeäsi ei näytetä: vain se, kuinka moni vastasi kyllä.</> : 'Tämä voi tulla visaan nimesi kanssa.'}</p>
       {lapsi && <Kuuntele text={k.options ? `${k.prompt} ${k.options.join('. ')}.` : k.prompt} />}
       {k.laji === 'valinta' && <div className="grid gap-2.5">{k.options!.map((o, n) => <Nappi key={`${i}-${n}`} valittu={v[i] === n} onClick={() => vastaa(n)} className="min-h-16 matala:min-h-12">{o}</Nappi>)}</div>}
       {k.laji === 'moni' && <div className="grid grid-cols-2 gap-3">{([['Kyllä', true], ['En', false]] as const).map(([n, x]) => <Nappi key={n} valittu={v[i] === x} onClick={() => vastaa(x)} className="min-h-28 !text-3xl matala:min-h-20">{n}</Nappi>)}</div>}
@@ -128,7 +129,6 @@ function Kysely({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
           <button type="button" onClick={() => vastaa('')} className="min-h-11 font-semibold text-white/80 underline underline-offset-4">Ohita tämä</button>
         </form>
       )}
-      <p className="mt-auto flex items-center justify-center gap-2 text-center text-white/80">{k.laji === 'moni' ? <><Icon.shield /> Nimeäsi ei näytetä: vain se, kuinka moni vastasi kyllä.</> : 'Tämä voi tulla visaan nimesi kanssa.'}</p>
     </>
   );
 }

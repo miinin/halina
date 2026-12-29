@@ -60,7 +60,7 @@ test('yksinpeli alkaa pelkillä nimillä ja nimen voi korjata', async ({ browser
   await aino.getByLabel('Nimimerkki').fill('Aino');
   await aino.getByRole('button', { name: 'Tallenna' }).click();
   await expect(host.getByText('Aino', { exact: true })).toBeVisible();
-  await veera.getByRole('button', { name: 'Pelaajat (3)' }).click();
+  await veera.getByRole('button', { name: '3 Pelaajat' }).click();
   await veera.getByRole('button', { name: 'Muokkaa: Pekka' }).click();
   await veera.getByLabel('Nimimerkki').fill('Pekka-setä');
   await veera.getByRole('button', { name: 'Tallenna' }).click();
@@ -188,7 +188,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await expect.poll(async () => (await tila()).stage).toBe('lobby');
 
   // tehtävän voi antaa toiselle puhelimesta ja iso näyttö voi ottaa sen takaisin
-  await veera.getByRole('button', { name: 'Pelaajat (4)' }).click();
+  await veera.getByRole('button', { name: '4 Pelaajat' }).click();
   await veera.getByLabel(/Anna vetäjän tehtävä/).selectOption({ label: 'Pekka' });
   await veera.getByRole('button', { name: 'Siirrä', exact: true }).click();
   await expect(pekka.getByText('Olet vetäjä')).toBeVisible();

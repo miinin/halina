@@ -127,7 +127,7 @@ const Kuvake = ({ k, iso = false }: { k: Kuvake; iso?: boolean }) => (
 );
 /** Tieto, joka pitää kertoa ääneen muille. */
 const Kerro = ({ children, otsikko = 'Kerro tämä muille' }: { children: ReactNode; otsikko?: string }) => (
-  <section className="kortti flex flex-col items-center gap-2 p-4 text-center matala:p-2.5"><h3 className="text-sm font-bold opacity-75">{otsikko}</h3>{children}</section>
+  <section className="kortti flex flex-col items-center gap-2 p-4 text-center matala:p-2.5"><h2 className="text-sm font-bold opacity-80">{otsikko}</h2>{children}</section>
 );
 
 function Yhteinen({ c, pala, lapsi }: { c: LeiriCtx; pala: Pala; lapsi: boolean }) {

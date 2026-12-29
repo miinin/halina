@@ -103,7 +103,7 @@ function Tavarat({ items, varas = false }: { items: (Kuva | null)[]; varas?: boo
       <div className="grid gap-3 @3xl:gap-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {items.map((x, i) => (
           <motion.div key={x?.n ?? `tyhja-${i}`} initial={varas ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i, duration: 0.3 }}>
-            {x ? <Kuvakortti kuva={x.e} nimi={x.n} koko="h-12 w-12 @3xl:h-20 @3xl:w-20" className="h-full w-28 @3xl:w-48" /> : <div aria-label="tyhjä paikka" className="h-full min-h-24 w-28 rounded-[1.25rem] border-4 border-dashed border-white/45 bg-black/20 @3xl:min-h-32 @3xl:w-48" />}
+            {x ? <Kuvakortti kuva={x.e} nimi={x.n} koko="h-12 w-12 @3xl:h-20 @3xl:w-20" className="h-full w-28 @3xl:w-48" /> : <div role="img" aria-label="tyhjä paikka" className="h-full min-h-24 w-28 rounded-[1.25rem] border-4 border-dashed border-white/45 bg-black/20 @3xl:min-h-32 @3xl:w-48" />}
           </motion.div>
         ))}
       </div>
@@ -371,7 +371,7 @@ function Nakyma(c: C) {
           <div className="flex max-w-6xl flex-wrap justify-center gap-2">
             {Object.entries(luk).map(([u, l]) => (
               <Laite key={u} p={g.players[u]} leirit={leirit}>
-                <span className={l.n === v.correct ? 'font-extrabold' : 'line-through opacity-60'}>{l.n === v.correct ? `+${l.pisteet}` : v.options[l.n].n}</span>
+                <span className={l.n === v.correct ? 'font-extrabold' : 'line-through opacity-85'}>{l.n === v.correct ? `+${l.pisteet}` : v.options[l.n].n}</span>
               </Laite>
             ))}
           </div>
@@ -527,7 +527,7 @@ function Nakyma(c: C) {
           <Otsikko pieni={tiivis || matala}>{v.prompt}</Otsikko>
           <div className={`grid w-full max-w-7xl items-stretch ${reveal ? 'pt-6 @3xl:pt-8' : ''} ${tiivis ? 'grid-cols-2 gap-3 @3xl:grid-cols-4' : matala ? 'gap-3 @3xl:grid-cols-3' : 'gap-5 @3xl:grid-cols-3'}`}>
             {o.map((o, i) => (
-              <motion.div key={o.id} initial={{ opacity: 0, y: reveal ? 0 : 30, rotate: 0 }} animate={{ opacity: reveal && !paras(o.id) ? 0.7 : 1, y: 0, scale: reveal && paras(o.id) ? 1.05 : 1, rotate: [-1.6, 1, -0.8][i % 3] }} transition={{ delay: reveal ? 0 : i * 0.08, duration: 0.3 }} className={`kortti relative flex flex-col items-center justify-center text-center ${tiivis ? 'min-h-24 gap-2 p-3' : matala ? 'min-h-28 gap-2 p-4' : 'min-h-44 gap-4 p-6'} ${reveal && paras(o.id) ? 'z-10 outline-8 outline-accent' : ''}`}>
+              <motion.div key={o.id} initial={{ opacity: 0, y: reveal ? 0 : 30, rotate: 0 }} animate={{ opacity: 1, y: 0, scale: reveal && paras(o.id) ? 1.05 : 1, rotate: [-1.6, 1, -0.8][i % 3] }} transition={{ delay: reveal ? 0 : i * 0.08, duration: 0.3 }} className={`kortti relative flex flex-col items-center justify-center text-center ${tiivis ? 'min-h-24 gap-2 p-3' : matala ? 'min-h-28 gap-2 p-4' : 'min-h-44 gap-4 p-6'} ${reveal && paras(o.id) ? 'z-10 outline-8 outline-accent' : ''}`}>
                 {reveal && paras(o.id) && <Ikoni n="crown" className="absolute -top-9 left-1/2 h-12 w-12 -translate-x-1/2 text-accent drop-shadow-lg @3xl:-top-12 @3xl:h-16 @3xl:w-16" />}
                 <div className={`my-auto leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : matala ? 'text-xl @3xl:text-3xl' : 'text-2xl @3xl:text-4xl'}`}>{o.text}</div>
                 {reveal && (
@@ -598,7 +598,7 @@ export function LeiriIntro({ mode, round, total, plan }: { mode: LeiriModeId; ro
             </motion.li>
           ))}
         </ol>
-        {(TUPLAPELIT.includes(mode) || mode === 'huijari') && <p className="varjo text-base font-bold text-white/90 @3xl:text-xl">{TUPLAPELIT.includes(mode) ? t.lisapisteet.ohje : t.lisapisteet.ohjeHuijari}</p>}
+        {(TUPLAPELIT.includes(mode) || mode === 'huijari') && <p className="lasi self-start px-5 py-2.5 text-base leading-snug font-bold text-balance @3xl:text-xl">{TUPLAPELIT.includes(mode) ? t.lisapisteet.ohje : t.lisapisteet.ohjeHuijari}</p>}
       </div>
     </div>
   );

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PAIKKOJA, PAIKKOJA_VAHINTAAN } from '@halina/engine';
 import { PAIKAT } from '@halina/content/paikat';
 import { t } from '../i18n/fi.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
+import { useIkkuna } from '../lib/ikkuna.ts';
 import { Ikoni } from '../leiri/osat.tsx';
 import { PaikkaKuva } from '../leiri/paikat.tsx';
 
@@ -40,14 +41,10 @@ function Valitsin({ pois: alussa, aseta, sulje }: PaikkaValinta & { sulje: () =>
     aseta(pois);
     sulje();
   };
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && sulje();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [sulje]);
+  const ikkuna = useIkkuna<HTMLDivElement>(sulje);
   const nappi = 'min-h-11 rounded-xl bg-white/12 px-3 font-bold hover:bg-white/20';
   return (
-    <div role="dialog" aria-modal="true" aria-label={t.host.paikat} className="fixed inset-0 z-50 flex flex-col bg-[#0b171f] text-white">
+    <div ref={ikkuna} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t.host.paikat} className="outline-none fixed inset-0 z-50 flex flex-col bg-[#0b171f] text-white">
       <header className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-3 pb-2">
         <div className="flex items-center gap-3">
           <h2 className="flex-1 font-display text-xl font-extrabold md:text-3xl">{t.host.paikat}</h2>
@@ -66,7 +63,7 @@ function Valitsin({ pois: alussa, aseta, sulje }: PaikkaValinta & { sulje: () =>
             return (
               <li key={p.id}>
                 <button type="button" aria-pressed={on} aria-label={p.nimi} onClick={() => setPois(on ? [...pois, p.id] : pois.filter((x) => x !== p.id))} className={`relative block w-full overflow-hidden rounded-xl text-left ${on ? 'ring-3 ring-accent' : ''}`}>
-                  <PaikkaKuva p={p} laiska className={`w-full ${on ? '' : 'opacity-35 grayscale'}`} />
+                  <PaikkaKuva p={p} laiska koriste className={`w-full ${on ? '' : 'opacity-35 grayscale'}`} />
                   <span className={`absolute right-1.5 bottom-1.5 grid h-8 w-8 place-items-center rounded-full border-2 border-white ${on ? 'bg-accent text-muste' : 'bg-black/60'}`}>{on && <Icon.check />}</span>
                 </button>
                 <span className={`mt-1 mb-1.5 block text-center text-sm leading-tight font-bold hyphens-auto ${on ? '' : 'text-white/60'}`} lang="fi">{p.nimi}{p.paikallinen && <span className="block text-xs font-normal text-white/65">{t.host.paikallinen}</span>}</span>

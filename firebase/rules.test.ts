@@ -53,16 +53,34 @@ describe('huonekoodit', () => {
   it('koodissa ei saa olla sekoittuvia kirjaimia', async () => {
     await assertFails(set(ref(db('h2'), 'codes/ABCO'), { hostUid: 'h2', createdAt: serverTimestamp() }));
   });
-  it('kirjautumaton ei voi lukea', async () => {
+  it('koodin tiedot lukee vain sen varannut host', async () => {
     await assertFails(get(ref(db(null), `codes/${CODE}`)));
+    await assertFails(get(ref(db('bob'), `codes/${CODE}`)));
+    await assertFails(get(ref(db('bob'), 'codes')));
+    await assertSucceeds(get(ref(db('host'), `codes/${CODE}/hostUid`)));
   });
 });
 
 describe('huone', () => {
-  it('kaikki kirjautuneet lukevat tilan, vain host kirjoittaa', async () => {
-    await assertSucceeds(get(ref(db('bob'), `rooms/${CODE}/state`)));
-    await assertFails(set(ref(db('bob'), `rooms/${CODE}/state/phase`), 'hacked'));
+  it('huoneeseen liittyneet lukevat tilan, vain host kirjoittaa', async () => {
+    await assertSucceeds(get(ref(db('alice'), `rooms/${CODE}/state`)));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/state/phase`), 'hacked'));
     await assertSucceeds(set(ref(db('host'), `rooms/${CODE}/state/phase`), 'reveal'));
+  });
+  it('koodin arvannut ulkopuolinen ei näe pelaajia eikä peliä', async () => {
+    for (const x of ['', '/players', '/players/alice', '/state', '/progress', '/aula', '/joukkueet', '/kicked', '/secret', '/inputs', '/ohjaus']) await assertFails(get(ref(db('mallory'), `rooms/${CODE}${x}`)));
+    await assertFails(get(ref(db('mallory'), 'rooms')));
+    // liittymislomake tarvitsee vain nämä: onko huone olemassa ja onko minut poistettu
+    await assertSucceeds(get(ref(db('mallory'), `rooms/${CODE}/meta`)));
+    await assertSucceeds(get(ref(db('mallory'), `rooms/${CODE}/kicked/mallory`)));
+    await assertSucceeds(get(ref(db('mallory'), `rooms/${CODE}/players/mallory`)));
+    await assertFails(get(ref(db('mallory'), `rooms/${CODE}/kicked/alice`)));
+  });
+  it('host poistaa illan päätteeksi huoneen kaikkine tietoineen', async () => {
+    const kaikki = { [`rooms/${CODE}`]: null, [`hostOnly/${CODE}`]: null, [`codes/${CODE}`]: null };
+    await assertFails(update(ref(db('alice')), kaikki));
+    await assertSucceeds(update(ref(db('host')), kaikki));
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/players/alice`), { name: 'Alice', avatar: 'fox', score: 0, alive: true }));
   });
   it('salaista tilaa lukee vain host', async () => {
     await assertFails(get(ref(db('alice'), `hostOnly/${CODE}`)));
@@ -86,8 +104,12 @@ describe('pelaajat', () => {
     await assertFails(update(ref(db('alice'), `rooms/${CODE}/players/alice`), { lapsi: 'kyllä' }));
     await assertFails(update(ref(db('bob'), `rooms/${CODE}/players/alice`), { lapsi: false }));
   });
-  it('toisen pelaajan riviä ei voi muokata', async () => {
+  it('toisen pelaajan riviä ei voi muokata, oman voi poistaa', async () => {
     await assertFails(update(ref(db('bob'), `rooms/${CODE}/players/alice`), { name: 'Hölmö' }));
+    await assertFails(remove(ref(db('bob'), `rooms/${CODE}/players/alice`)));
+    await assertSucceeds(remove(ref(db('alice'), `rooms/${CODE}/players/alice`)));
+    // yhteyden katkeaminen lähtemisen jälkeen ei jätä puolikasta riviä
+    await assertFails(set(ref(db('alice'), `rooms/${CODE}/players/alice/connected`), false));
   });
   it('nimi 1–24 merkkiä', async () => {
     await assertFails(set(ref(db('bob'), `rooms/${CODE}/players/bob`), { name: 'x'.repeat(25), avatar: 'cat', score: 0, alive: true }));
@@ -200,20 +222,20 @@ describe('vetäjä', () => {
     await env.withSecurityRulesDisabled((ctx) => remove(ref(ctx.database(), `rooms/${CODE}/players/alice`)));
     await assertFails(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k1`), komento('jatka', 's1')));
   });
-  it('aulan asetukset näkyvät kaikille, kirjoittaa vain host', async () => {
+  it('aulan asetukset näkyvät pelaajille, kirjoittaa vain host', async () => {
     await assertSucceeds(set(ref(db('host'), `rooms/${CODE}/aula`), { plan: '[]', joulu: false, puhe: true }));
-    await assertSucceeds(get(ref(db('bob'), `rooms/${CODE}/aula`)));
+    await assertSucceeds(get(ref(db('alice'), `rooms/${CODE}/aula`)));
     await assertFails(set(ref(db('alice'), `rooms/${CODE}/aula/joulu`), true));
   });
 });
 
 describe('joukkueet', () => {
   const omaan = () => update(ref(db('alice'), `rooms/${CODE}/players/alice`), { team: 'pinkki' });
-  it('leirin jäsen nimeää leirinsä ja valitsee tason, kaikki näkevät', async () => {
+  it('leirin jäsen nimeää leirinsä ja valitsee tason, pelaajat näkevät', async () => {
     await omaan();
     await assertSucceeds(set(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { nimi: 'Tontut', taso: 'kids' }));
     await assertSucceeds(update(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { taso: 'adults' }));
-    await assertSucceeds(get(ref(db('bob'), `rooms/${CODE}/joukkueet`)));
+    await assertSucceeds(get(ref(db('alice'), `rooms/${CODE}/joukkueet`)));
   });
   it('toisen leiriä ei voi muuttaa, host voi', async () => {
     await omaan();

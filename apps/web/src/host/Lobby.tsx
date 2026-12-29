@@ -5,7 +5,7 @@ import { isSuspicious, kokoelmaOf, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeir
 import { sisalto } from '../lib/sisalto.ts';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
-import { Avatar, Button } from '../components/ui.tsx';
+import { Avatar, Button, Varmistus } from '../components/ui.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
 import { esilataaTaustat } from '../leiri/taustat.ts';
 import { ALKUVALINTA, lueValinta, type Valinta } from '../lib/ohjelma.ts';
@@ -106,6 +106,8 @@ export function Lobby({
   const n = players.length;
   const lapsia = players.some(([, p]) => p.lapsi);
   const [asetukset, setAsetukset] = useState(false);
+  // poistettu pelaaja ei pääse takaisin, joten poisto vahvistetaan
+  const [poistettava, setPoistettava] = useState<string | null>(null);
   // asetukset ovat rattaan takana, joten tehtäviin vaikuttavat valinnat kerrotaan otsikon vieressä
   const mukana = [omaPaketti && t.host.omaPaketti, aikuiset && !lapsia && t.host.aikuiset.toLowerCase(), joulu && t.host.christmas.toLowerCase()].filter(Boolean) as string[];
   // tiimejä tarvitaan vain, kun pelataan tiimeinä: muuten niistä ei puhuta
@@ -237,18 +239,18 @@ export function Lobby({
   ) };
 
   return (
-    <div className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
+    <main className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.25} /></div>
       <section className="flex flex-col gap-6 self-start">
         <div className="flex items-center gap-4">
           <Logo className="h-20 w-auto" />
-          <span className="varjo font-display text-4xl font-extrabold">{t.appName}</span>
+          <h1 className="varjo font-display text-4xl font-extrabold">{t.appName}</h1>
         </div>
         {/* liittymisohje ja pelaajat samassa paneelissa */}
         <div className="flex flex-col lasi">
         {joinPanel ?? (
         <div className="flex flex-wrap items-center gap-6 border-b border-white/10 p-6">
-          <div className="w-40 shrink-0 overflow-hidden rounded-2xl bg-white p-2" dangerouslySetInnerHTML={{ __html: qr }} aria-label={url} />
+          <div className="w-40 shrink-0 overflow-hidden rounded-2xl bg-white p-2" dangerouslySetInnerHTML={{ __html: qr }} role="img" aria-label={t.host.qr(url)} />
           <div className="min-w-0">
             <div className="text-lg text-white/70">
               {t.host.joinAt} <span className="font-bold break-all text-white">{url.replace(/^https?:\/\//, '').replace(/\?.*$/, '')}</span> {t.host.withCode}
@@ -268,7 +270,7 @@ export function Lobby({
               <p className="mt-2 text-white/75">{t.host.valitseTiimi}</p>
             </div>
           )}
-          {n === 0 && <p className="text-xl text-white/60">{t.host.noPlayers}</p>}
+          {n === 0 && <p className="text-xl text-white/80">{t.host.noPlayers}</p>}
           <div className="flex flex-col gap-3">
             {ryhmat.map((r) => {
               const l = r.id ? joukkue(r.id, ctrl.joukkueet) : null;
@@ -304,7 +306,7 @@ export function Lobby({
                     aria-label={t.host.onLapsi(p.name)}
                     title={t.host.onLapsi(p.name)}
                     onClick={() => void ctrl.muokkaa(uid, { lapsi: !p.lapsi })}
-                    className={`grid h-8 w-8 place-items-center rounded-lg ${p.lapsi ? 'bg-paperi text-muste' : 'text-white/30 hover:bg-white/15 hover:text-white'}`}
+                    className={`grid h-8 w-8 place-items-center rounded-lg ${p.lapsi ? 'bg-paperi text-muste' : 'text-white/60 hover:bg-white/15 hover:text-white'}`}
                   >
                     <Ikoni n="kid-slide" className="h-6 w-6" />
                   </button>
@@ -325,20 +327,24 @@ export function Lobby({
                   </select>}
                   {isSuspicious(p.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
                   {ctrl.asetaVetaja && (uid === ctrl.vetaja ? (
-                    <span title={t.host.vetaja} aria-label={t.host.vetaja} className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-ink"><Ikoni n="crown" className="h-6 w-6" /></span>
+                    <span title={t.host.vetaja} role="img" aria-label={t.host.vetaja} className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-ink"><Ikoni n="crown" className="h-6 w-6" /></span>
                   ) : (
-                    <button type="button" onClick={() => void ctrl.asetaVetaja!(uid)} aria-label={t.host.teeVetajaksi(p.name)} title={t.host.teeVetajaksi(p.name)} className="grid h-8 w-8 place-items-center rounded-lg text-white/30 hover:bg-white/15 hover:text-white">
+                    <button type="button" onClick={() => void ctrl.asetaVetaja!(uid)} aria-label={t.host.teeVetajaksi(p.name)} title={t.host.teeVetajaksi(p.name)} className="grid h-8 w-8 place-items-center rounded-lg text-white/60 hover:bg-white/15 hover:text-white">
                       <Ikoni n="crown" className="h-5 w-5" />
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => void ctrl.kick(uid)}
-                    className="ml-1 rounded-lg px-2 py-1 text-sm text-white/50 hover:bg-bad hover:text-white"
-                    aria-label={`${t.host.kick} ${p.name}`}
-                  >
-                    <Icon.close />
-                  </button>
+                  {poistettava === uid ? (
+                    <Button variant="danger" autoFocus onBlur={() => setPoistettava(null)} onClick={() => { setPoistettava(null); void ctrl.kick(uid); }} className="!min-h-8 !px-2.5 !py-1 text-sm">{t.host.kickVarmista(p.name)}</Button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPoistettava(uid)}
+                      className="grid h-8 w-8 place-items-center rounded-lg text-white/70 hover:bg-white/15 hover:text-white"
+                      aria-label={`${t.host.kick} ${p.name}`}
+                    >
+                      <Icon.close />
+                    </button>
+                  )}
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -373,6 +379,12 @@ export function Lobby({
                 <button type="button" className="min-h-11 self-start rounded-xl bg-white/12 px-4 font-bold hover:bg-white/20" onClick={() => { unohdaNahdyt(); setNahdyt(0); }}>{t.host.forgetSeen}</button>
               </AsetusOsa>
             )}
+            {ctrl.lopetaIlta && (
+              <AsetusOsa otsikko={t.tietosuoja.linkki}>
+                <p className="leading-snug text-white/85">{t.host.lopetaIltaOhje} <a href="/tietosuoja" target="_blank" className="inline-block py-1 font-bold underline underline-offset-4">{t.tietosuoja.lisaa}</a></p>
+                <Varmistus className="self-start" onClick={() => void ctrl.lopetaIlta!()} varmista={t.host.lopetaIltaVarmista}>{t.host.lopetaIlta}</Varmistus>
+              </AsetusOsa>
+            )}
             {extraSettings}
             {showSpeed && (
               <label className="flex items-center gap-2 text-sm text-white/60">
@@ -389,6 +401,6 @@ export function Lobby({
           </AsetusIkkuna>
         )}
       </section>
-    </div>
+    </main>
   );
 }

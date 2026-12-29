@@ -2,21 +2,23 @@
   "rules": {
     "codes": {
       "$code": {
-        ".read": "auth != null",
+        ".read": "auth != null && data.child('hostUid').val() === auth.uid",
         ".write": "auth != null && (!data.exists() || data.child('hostUid').val() === auth.uid || data.child('createdAt').val() < now - 86400000)",
         ".validate": "$code.matches(/^[A-HJKMNPR-Z]{4}$/) && newData.child('hostUid').val() === auth.uid && newData.child('createdAt').isNumber() && newData.child('createdAt').val() <= now"
       }
     },
     "rooms": {
       "$code": {
+        ".read": "auth != null && auth.uid === root.child('codes/' + $code + '/hostUid').val()",
         ".write": "auth != null && auth.uid === root.child('codes/' + $code + '/hostUid').val()",
         "meta": { ".read": "auth != null" },
-        "state": { ".read": "auth != null" },
-        "progress": { ".read": "auth != null" },
-        "kicked": { ".read": "auth != null" },
-        "aula": { ".read": "auth != null" },
+        "state": { ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()" },
+        "progress": { ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()" },
+        "kicked": {
+          "$uid": { ".read": "auth != null && auth.uid === $uid" }
+        },
+        "aula": { ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()" },
         "ohjaus": {
-          ".read": "auth != null && auth.uid === root.child('codes/' + $code + '/hostUid').val()",
           "$id": {
             ".write": "auth != null && !data.exists() && auth.uid === root.child('rooms/' + $code + '/meta/vetaja').val() && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
             ".validate": "newData.hasChildren(['tyyppi', 'at']) && newData.child('at').val() === now",
@@ -27,7 +29,7 @@
           }
         },
         "joukkueet": {
-          ".read": "auth != null",
+          ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
           "$tid": {
             ".write": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid + '/team').val() === $tid && !root.child('rooms/' + $code + '/kicked/' + auth.uid).exists()",
             ".validate": "$tid.matches(/^[a-z]{1,16}$/)",
@@ -37,8 +39,9 @@
           }
         },
         "players": {
-          ".read": "auth != null",
+          ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
           "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
             ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && !root.child('rooms/' + $code + '/kicked/' + $uid).exists()",
             ".validate": "newData.hasChildren(['name', 'avatar', 'score', 'alive'])",
             "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
@@ -57,7 +60,6 @@
           }
         },
         "inputs": {
-          ".read": "auth != null && auth.uid === root.child('codes/' + $code + '/hostUid').val()",
           "$step": {
             "$uid": {
               ".read": "auth != null && auth.uid === $uid",

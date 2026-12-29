@@ -18,7 +18,7 @@ export async function avaaHost(browser: Browser, errors: string[]) {
 
 /** Pelissä puhelinta ei tarvitse vierittää: palauttaa, montako pikseliä sisältöä jää ruudun ulkopuolelle. */
 export const ruudunYli = (p: Page) => p.evaluate(() => {
-  const m = document.querySelector<HTMLElement>('[data-testid=puhelin] main') ?? document.querySelector<HTMLElement>('main[data-koko]');
+  const m = document.querySelector<HTMLElement>('[data-testid=puhelin] [data-paaalue]') ?? document.querySelector<HTMLElement>('main[data-koko]');
   return m ? Math.max(0, m.scrollHeight - m.clientHeight - 1) : 0;
 });
 
