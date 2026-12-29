@@ -3,8 +3,10 @@
 Käyttö: python apps/web/scripts/paidat.py   (tarvitsee Pillow- ja numpy-kirjastot)
 Mallit: plain (sininen, vaalea kaulus ja hihansuut), sleeves (punainen, valkoiset hihat), stripes (puna-valkoraidat)
 ja dual (punainen ja sininen puolisko).
-Muut värit tehdään plain-mallista: paidan sininen ja vaaleat somisteet värjätään, varjot ja laskokset säilyvät.
+Muut värit tehdään värjäämällä mallin pääväri (plain: sininen, stripes: punainen) ja vaaleat osat (plain: somisteet,
+stripes: joka toinen raita). Varjot, laskokset ja vaakuna säilyvät.
 """
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -13,17 +15,21 @@ from PIL import Image, ImageDraw, ImageFilter
 J = Path(__file__).resolve().parents[3]
 LAHDE, ULOS = J / 'pelit/paidat', J / 'apps/web/src/leiri/paidat'
 KOKO = 256
-# tiimi: (malli, paidan väri, somisteiden väri); None = sellaisenaan
+# tiimi: (malli, päävärin tilalle, vaaleiden osien tilalle); None = sellaisenaan
 PAIDAT = {
     'punainen': ('sleeves', None, None),
     'sininen': ('plain', None, None),
     'raidalliset': ('stripes', None, None),
+    'sinimusta': ('stripes', (24, 92, 190), (38, 40, 48)),
+    'sinivalkoinen': ('stripes', (116, 184, 226), None),
     'blaugrana': ('dual', None, None),
     'keltainen': ('plain', (250, 204, 21), (34, 32, 30)),
     'valkoinen': ('plain', (232, 229, 220), (184, 148, 62)),
     'vaaleansininen': ('plain', (125, 190, 232), None),
     'pinkki': ('plain', (240, 152, 188), (40, 36, 42)),
 }
+# mallin pääväri (sävyt asteina)
+PAAVARI = {'plain': lambda s: (s > 180) & (s < 265), 'stripes': lambda s: (s < 24) | (s > 330)}
 # alue, jolta vaakuna löytyy (osuus kuvan leveydestä ja korkeudesta): itse kilpeä ei värjätä
 VAAKUNA = (0.54, 0.25, 0.69, 0.43)
 
@@ -73,11 +79,11 @@ def tee(malli, runko, somiste):
     lum = rgb @ np.array([0.299, 0.587, 0.114])
     if runko:
         muu = ~kilpi(savy, kyll)
-        sininen = sumea(kyll, 0.18, 0.4) * ((savy > 180) & (savy < 265)) * muu
+        paa = sumea(kyll, 0.18, 0.4) * PAAVARI[malli](savy) * muu
         vaalea = (1 - sumea(kyll, 0.18, 0.4)) * sumea(arvo, 0.4, 0.65) * muu * (a > 0)
         if somiste:
             rgb = varjaa(rgb, lum, np.percentile(lum[(vaalea > 0.8) & (a > 250)], 70), somiste, vaalea)
-        rgb = varjaa(rgb, lum, np.median(lum[(sininen > 0.8) & (a > 250)]), runko, sininen)
+        rgb = varjaa(rgb, lum, np.median(lum[(paa > 0.8) & (a > 250)]), runko, paa)
     i = Image.fromarray(np.dstack([rgb, a]).clip(0, 255).astype('uint8'))
     i = i.crop(i.getchannel('A').point(lambda x: 255 if x > 40 else 0).getbbox())
     s = max(i.size)
@@ -89,7 +95,13 @@ def tee(malli, runko, somiste):
 
 
 ULOS.mkdir(parents=True, exist_ok=True)
-for tunnus, (malli, runko, somiste) in PAIDAT.items():
+
+
+def talleta(tunnus):
     kohde = ULOS / f'{tunnus}.webp'
-    tee(malli, runko, somiste).save(kohde, quality=82, method=6)
-    print(kohde.name, kohde.stat().st_size // 1024, 'kt')
+    tee(*PAIDAT[tunnus]).save(kohde, quality=82, method=6)
+    return f'{kohde.name} {kohde.stat().st_size // 1024} kt'
+
+
+with ThreadPoolExecutor(4) as p:
+    print(*p.map(talleta, PAIDAT), sep='\n')

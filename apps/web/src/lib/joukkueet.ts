@@ -24,6 +24,8 @@ export const VARIT: readonly { id: string; nimi: string; color: string; paita: P
   { id: 'valkoinen', nimi: 'Valkoiset', color: '#ece8dc', paita: { runko: '#f7f5ef', reunus: '#c3a041' } },
   { id: 'vaaleansininen', nimi: 'Vaaleansiniset', color: '#86d3f4', paita: { runko: '#86c9ee', reunus: '#ffffff' } },
   { id: 'pinkki', nimi: 'Pinkit', color: '#ffacd0', paita: { runko: '#f6a5c6', reunus: '#1b1b1f' } },
+  { id: 'sinimusta', nimi: 'Sinimustat', color: '#4d86e0', paita: { runko: '#185cbe', raidat: '#17191f', reunus: '#185cbe' } },
+  { id: 'sinivalkoinen', nimi: 'Sinivalkoiset', color: '#c3e6fa', paita: { runko: '#f7f5ef', raidat: '#74b8e2', reunus: '#74b8e2' } },
   { id: 'blaugrana', nimi: 'Blaugranat', color: '#d8678f', paita: { runko: '#1d4a93', raidat: '#a3093f', reunus: '#edbb1a' } },
 ];
 /** Näin moneen tiimiin peli jakaa enintään. Paitoja on enemmän, jotta jokainen saa mieleisensä. */
