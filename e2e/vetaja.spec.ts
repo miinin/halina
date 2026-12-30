@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity, PIENI, luokka } from './apu.ts';
+import { avaaHost, liity, PIENI, luokka, ruudunYli } from './apu.ts';
 
 /** Ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; iso näyttö vain näyttää. */
 /** Näkyykö nappi kokonaan ilman vieritystä. */
@@ -247,5 +247,51 @@ test('vetäjä hallitsee pelaajia kesken pelin: nimi, tiimi, poisto ja paluu', a
   await expect(pekka.getByRole('navigation')).toHaveCount(0);
   await host.evaluate(async () => { const h = (window as any).__halinaHost; for (let i = 0; i < 80 && h.game.stage !== 'podium'; i++) await h.next(); });
   await expect.poll(async () => (await tila()).stage).toBe('podium');
+  expect(errors).toEqual([]);
+});
+
+test('vetäjä hoputtaa viimeistä vastaajaa ja pelattu peli merkitään valikkoon', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  const { host, code, tila } = await avaaHost(browser, errors);
+  const veera = await liity(browser, errors, code, 'Veera', { koko: PIENI });
+  const muut = await Promise.all(['Pekka', 'Aino', 'Olli'].map((n) => liity(browser, errors, code, n, { koko: PIENI })));
+  await expect(host.getByTestId('pelattu')).toHaveCount(0);
+  await veera.locator('[data-kortti=eniten] button').first().click();
+  await veera.getByRole('button', { name: /^Aloita/ }).click();
+  await expect.poll(async () => (await tila()).stage).toBe('intro');
+  await expect.poll(() => host.evaluate(() => {
+    const h = (window as any).__halinaHost;
+    if (h.game.phase?.view.kind === 'intro') void h.next();
+    return h.game.phase?.view.kind;
+  }), { intervals: [300] }).toBe('l-eniten-vote');
+
+  // muut vastaavat, vain Pekka puuttuu
+  await expect(veera.getByTestId('hoputus')).toHaveCount(0);
+  const [pekka, aino, olli] = muut;
+  for (const p of [veera, aino, olli]) await p.locator('main').getByRole('button', { name: 'Pekka' }).click();
+  await expect(veera.getByTestId('hoputus')).toContainText('Odotetaan: Pekka');
+  await expect(pekka.getByTestId('hoputus')).toHaveCount(0);
+  await veera.getByRole('button', { name: 'Hoputa' }).click();
+  await expect(pekka.getByTestId('sinua-odotetaan')).toBeVisible();
+  await expect(aino.getByTestId('sinua-odotetaan')).toHaveCount(0);
+  await expect(veera.getByRole('button', { name: 'Hoputettu!' })).toBeDisabled();
+  expect(await ruudunYli(veera)).toBe(0);
+  // lappu häviää itsestään
+  await expect(pekka.getByTestId('sinua-odotetaan')).toHaveCount(0, { timeout: 10_000 });
+
+  // kesken jätetty ei ole pelattu, loppuun pelattu on
+  await expect.poll(async () => {
+    if ((await tila()).stage !== 'podium') await host.evaluate(() => (window as any).__halinaHost.next());
+    return (await tila()).stage;
+  }, { timeout: 60_000, intervals: [150] }).toBe('podium');
+  await host.evaluate(() => (window as any).__halinaHost.toLobby());
+  for (const p of [host, veera]) {
+    // äsken pelattu on auki isona ja suljettuna muiden joukossa: merkki näkyy kummassakin
+    await expect(p.locator('[data-valittu=eniten]').getByTestId('pelattu')).toHaveText('Pelattu');
+    await p.getByRole('button', { name: 'Sulje kortti' }).click();
+    await expect(p.locator('[data-kortti=eniten]').getByTestId('pelattu')).toBeVisible();
+    await expect(p.getByTestId('pelattu')).toHaveCount(1);
+  }
   expect(errors).toEqual([]);
 });

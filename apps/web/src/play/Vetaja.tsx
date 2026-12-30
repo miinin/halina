@@ -49,6 +49,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
           paikat={{ pois: lueTunnukset(aula.paikatPois), aseta: (p) => laheta('paikat', JSON.stringify(p)) }}
           pelaajia={Object.keys(players).length}
           leirit={leirejaTarvitaan(aula) ? pelaavat(joukkueet, Object.values(players)) : undefined}
+          pelatut={lueTunnukset(aula.pelatut)}
           karkeen={!!aula.nukkumassa && !Object.values(players).some((p) => p.lapsi)}
           lapsia={Object.values(players).some((p) => p.lapsi)}
         />
@@ -204,7 +205,7 @@ export function EsittelyPalkki({ ohjaus, mode }: { ohjaus: VetajaOhjaus; mode: L
 const pieni = 'grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/12 text-white disabled:opacity-40 matala:h-12 matala:w-12';
 
 /** Pelin aikana ruudun alareunassa: Jatka, lue uudelleen, ääneen lukeminen ja lopetus. */
-export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit }: { ohjaus: VetajaOhjaus; state: StateRow; leiri: boolean; now: () => number; uid: string; players: Record<string, PlayerRow>; /** käynnissä olevan pelin tiimit, jos niitä voi vaihtaa */ tiimit: Team[] | null }) {
+export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit, odotetaan }: { /** viimeiset puuttuvat vastaajat nimeltä, kun heitä voi hoputtaa */ odotetaan?: string; ohjaus: VetajaOhjaus; state: StateRow; leiri: boolean; now: () => number; uid: string; players: Record<string, PlayerRow>; /** käynnissä olevan pelin tiimit, jos niitä voi vaihtaa */ tiimit: Team[] | null }) {
   const suojassa = useSuoja(state);
   const { aula, laheta } = ohjaus;
   // painettu vaihe: nappi lepää, kunnes iso näyttö siirtyy seuraavaan
@@ -221,6 +222,12 @@ export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit }
     const id = setTimeout(() => setVarmista(false), 4000);
     return () => clearTimeout(id);
   }, [varmista]);
+  const [hoputettu, setHoputettu] = useState(false);
+  useEffect(() => {
+    if (!hoputettu) return;
+    const id = setTimeout(() => setHoputettu(false), 8000);
+    return () => clearTimeout(id);
+  }, [hoputettu]);
   const podium = state.stage === 'podium';
   const ehdotukset = (podium && luePlan(aula?.ehdotukset)) || [];
   const eteenpain = () => {
@@ -248,6 +255,13 @@ export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit }
       {/* sisältövaroitus: yhdellä napautuksella takaisin valikkoon, ellei kokoelma ole kesken */}
       {varoitus && luePlan(aula?.plan)?.length === 1 && (
         <button type="button" onClick={() => laheta('lopeta')} className="mx-auto mb-2 flex min-h-11 w-full max-w-md items-center justify-center rounded-xl bg-white/12 px-3 font-bold">{t.varoitus.toinen}</button>
+      )}
+      {odotetaan && (
+        <div data-testid="hoputus" className="mx-auto mb-2 flex max-w-md items-center gap-2.5 rounded-xl bg-white/10 py-1 pr-1 pl-3">
+          <Ikoni n="hourglass" className="h-6 w-6 shrink-0" />
+          <span className="min-w-0 flex-1 truncate font-bold">{t.common.odotetaan(odotetaan)}</span>
+          <button type="button" disabled={hoputettu} onClick={() => { setHoputettu(true); laheta('hoputa', state.stepKey); }} className="min-h-11 shrink-0 rounded-lg bg-accent px-4 font-extrabold text-muste disabled:bg-white/12 disabled:text-white">{hoputettu ? t.vetaja.hoputettu : t.vetaja.hoputa}</button>
+        </div>
       )}
       {alku && (
         <button type="button" onClick={() => laheta('esittely', state.mode!)} className="mx-auto mb-2 flex min-h-11 w-full max-w-md items-center justify-center gap-2 rounded-xl bg-white/12 px-3 font-bold">

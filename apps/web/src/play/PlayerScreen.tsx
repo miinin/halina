@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { kokoelmaOf, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
+import { kokoelmaOf, luettele, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { lataaKartat } from '../leiri/kartat.ts';
@@ -34,6 +34,9 @@ type V = Record<string, any>;
 export function inAudience(a: Audience, uid: string, alive: boolean) {
   return a === 'all' ? true : a === 'alive' ? alive : a.includes(uid);
 }
+
+/** Näin kauan yhtä vastaajaa odotetaan ennen kuin vetäjä voi hoputtaa. */
+const HOPUTUS_MS = 20_000;
 
 /** Pelaajan puhelinnäkymä. Ei riippuvuutta Firebaseen – sama komponentti toimii demossa. */
 export function PlayerScreen({
@@ -123,6 +126,23 @@ export function PlayerScreen({
       : t.play.kaikkiVastasivat
     : undefined;
   const palkki = !!vetaja;
+  // vetäjä voi hoputtaa viimeisiä: kun useimmat ovat vastanneet tai yhtä on odotettu hetken. Pitkä keskustelu ei ole odottamista.
+  const vastaajat = !vetaja || !state.input || state.paused || KESKEN.includes(String(view.kind)) || view.kind === 'l-saanto-arvaus' ? []
+    : Object.keys(players).filter((u) => players[u].connected !== false && inAudience(audience, u, players[u].alive));
+  const viimeiset = vastaajat.filter((u) => !vastanneet?.includes(u));
+  const hoputettavat = viimeiset.length > 0 && viimeiset.length <= 2 && !viimeiset.includes(uid)
+    && (vastaajat.length - viimeiset.length > viimeiset.length || (state.input !== 'ready' && now - state.startedAt > HOPUTUS_MS)) ? luettele(viimeiset.map((u) => players[u].name)) : undefined;
+  // vetäjä hoputti ja oma vastaus puuttuu: värähdys ja lappu, joka häviää itsestään
+  const puuttuuMinulta = canAnswer && (sent === undefined || sent === null);
+  const [hoputus, setHoputus] = useState(false);
+  useEffect(() => {
+    if (!state.hoputus || !puuttuuMinulta || clock() - state.hoputus > 5000) return;
+    setHoputus(true);
+    varise([200, 100, 200]);
+    const id = setTimeout(() => setHoputus(false), 6000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.hoputus]);
   // kartat haetaan jo pelin ohjeiden aikana
   useEffect(() => void (state.mode === 'kartta' && lataaKartat()), [state.mode]);
   const [tiedot, setTiedot] = useState(false);
@@ -217,6 +237,12 @@ export function PlayerScreen({
       {tiedot && muokkaaMinua && (
         <TiedotArkki varatut={Object.entries(players).filter(([u]) => u !== uid).map(([, p]) => p.avatar)} otsikko={t.play.omatTiedot} me={me} tallenna={muokkaaMinua} sulje={() => setTiedot(false)} peliKesken={state.stage !== 'lobby' && state.stage !== 'podium'} poistu={poistu} />
       )}
+      {/* yläpalkin päällä: kysymys näkyy koko ajan eikä mikään siirry sormen alla */}
+      {hoputus && puuttuuMinulta && (
+        <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center matala:top-1">
+          <Pop><p role="status" data-testid="sinua-odotetaan" className="flex items-center gap-2.5 rounded-full bg-accent px-5 py-2 text-xl font-extrabold text-muste shadow-xl"><Ikoni n="hourglass" className="h-7 w-7" />{t.play.sinuaOdotetaan}</p></Pop>
+        </div>
+      )}
       {yhteysPoikki && (
         <div role="status" className="bg-[#a51f3a] px-4 py-2 text-center font-bold text-white">{t.play.offline}</div>
       )}
@@ -269,7 +295,7 @@ export function PlayerScreen({
       {esittely && !palkki && <p role="status" className="sticky bottom-0 z-10 flex items-center justify-center gap-2 bg-accent px-4 py-3 text-center font-extrabold text-muste"><Ikoni n="tv" className="h-6 w-6 shrink-0" />{t.play.esittely(t.modes[esittely].name)}</p>}
       {palkki && esittely && <EsittelyPalkki ohjaus={vetaja!} mode={esittely} />}
       {palkki && !esittely && aulassa && <AulaPalkki ohjaus={vetaja!} uid={uid} players={players} joukkueet={joukkueet} />}
-      {palkki && !esittely && !aulassa && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} now={clock} uid={uid} players={huoneessa} tiimit={teams && !itse && teams.length > 1 ? teams : null} />}
+      {palkki && !esittely && !aulassa && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} now={clock} uid={uid} odotetaan={hoputettavat} players={huoneessa} tiimit={teams && !itse && teams.length > 1 ? teams : null} />}
     </div>
   );
 }

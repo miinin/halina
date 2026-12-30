@@ -119,6 +119,8 @@ export interface AulaRow {
   poistetut?: string;
   /** montako lasta on lähetetty nukkumaan */
   nukkumassa?: number;
+  /** illan aikana loppuun pelatut pelit, ModeId[] JSON-merkkijonona */
+  pelatut?: string;
   /** kuuluuko ison näytön ääni ja jos ei, miksi */
   aani?: 'ok' | 'estetty' | 'pois' | 'ei-kertojaa';
 }
@@ -156,7 +158,7 @@ export function lueUni(x: unknown): Uni | null {
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata' | 'poista' | 'palauta';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata' | 'poista' | 'palauta' | 'hoputa';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;
@@ -182,6 +184,8 @@ export interface StateRow {
   jatkuu?: number;
   /** peli vaihtoi tähän vaiheeseen itse: Jatka-napin suoja on pidempi */
   itsestaan?: boolean;
+  /** hetki, jolloin vetäjä hoputti: puhelin, josta vastaus vielä puuttuu, värähtää */
+  hoputus?: number;
 }
 
 export interface PublicPhase {

@@ -120,6 +120,8 @@ export interface HostLike {
   julkaiseAula?(a: Omit<AulaRow, 'puhe' | 'ohjeet' | 'animaatiot' | 'automaatti' | 'poistetut'>): void;
   /** nukkumaan lähetetyt lapset (vain oikealla hostilla) */
   nukkumassa?: Record<Uid, Uni>;
+  /** illan aikana loppuun pelatut pelit (vain oikealla hostilla) */
+  readonly pelatut?: readonly ModeId[];
   /** kaikki lapset pois pelistä: puhelimet näyttävät hyvän yön toivotuksen */
   nukkumaan?(): Promise<void>;
   /** lapset lähtivät nukkumaan kesken pelin: aula näyttää toivotuksen, tasaa tiimit ja nollaa tämän */
@@ -132,7 +134,10 @@ export interface HostLike {
 
 /** Mitä illan aikana on tapahtunut. Säilyy sivun päivityksen yli, mutta häviää huoneen mukana. */
 interface Ilta {
+  /** aloitetut pelit ehdotuksia varten */
   pelatut: ModeId[];
+  /** loppuun pelatut: valikon Pelattu-merkki */
+  valmiit?: ModeId[];
   pelaajat: Record<Uid, { pelit: number; muistot: OmaIltaMuisto[] }>;
   /** illan aikana näytetyt tehtävät: ne eivät toistu, vaikka ruutu vaihtuu toiseen laitteeseen */
   nahdyt?: string[];
@@ -425,6 +430,9 @@ export class HostController implements HostLike {
         // vain se vaihe, jonka vetäjä näki: tuplapainallus tai viive ei hyppää seuraavan yli
         if (g && s && g.stage !== 'podium' && k.arvo === s.stepKey && !suojattu(s, this.now())) void this.next();
         return;
+      case 'hoputa':
+        if (g && s?.input && !s.paused && k.arvo === s.stepKey) void update(ref(this.db, paths.state(this.code)), { hoputus: this.now() }).catch(() => {});
+        return;
       case 'tauko':
         void this.pause();
         return;
@@ -679,6 +687,8 @@ export class HostController implements HostLike {
     }
     const mode = g.plan[g.roundIndex]?.mode;
     if (mode && mode !== this.ilta.pelatut.at(-1)) this.ilta.pelatut.push(mode);
+    const paattynyt = this.game?.stage === 'round' && g.stage !== 'round' && this.game.plan[this.game.roundIndex]?.mode;
+    if (paattynyt && !this.ilta.valmiit?.includes(paattynyt)) this.ilta.valmiit = [...(this.ilta.valmiit ?? []), paattynyt];
     // peli päättyi: jokaiselle merkintä iltaan
     if (this.game?.stage === 'round' && g.stage !== 'round') for (const u of Object.keys(g.players)) (this.ilta.pelaajat[u] ??= { pelit: 0, muistot: [] }).pelit++;
     if (g.stage === 'podium' && this.game?.stage !== 'podium') this.kirjaaMuistot(g);
@@ -760,6 +770,10 @@ export class HostController implements HostLike {
     if (!this.ilta.poistetut?.[uid]) return;
     delete this.ilta.poistetut[uid];
     await update(ref(this.db), { [paths.kicked(this.code, uid)]: null, ...this.poistetutRivi() });
+  }
+
+  get pelatut(): readonly ModeId[] {
+    return this.ilta.valmiit ?? [];
   }
 
   private poistetut = () => JSON.stringify(Object.entries(this.ilta.poistetut ?? {}).map(([uid, nimi]) => ({ uid, nimi })));

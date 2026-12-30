@@ -1,13 +1,14 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { KOODIPELIT, onK18, type LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
+import { Icon } from '../components/icons.tsx';
 import { runko, savy } from '../leiri/pelikuvat.tsx';
 
 /**
  * Pelin juliste valikossa: logo, nimi, iskulause ja tiedot. Kaikki kortit ovat samankokoisia. Saman pelin muunnelmat
  * (Koodipelit) ja K-18-pelin tunnistaa kulman yli kulkevasta nauhasta, joten kortit ovat muuten samanlaisia.
  */
-export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = false, himmea = false, onValitse, children }: {
+export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = false, himmea = false, pelattu = false, onValitse, children }: {
   id: string;
   /** puuttuu kokoelmalta */
   m?: LeiriModeId;
@@ -17,6 +18,8 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
   tiedot: ReactNode;
   valittu?: boolean;
   himmea?: boolean;
+  /** pelattu loppuun tämän illan aikana */
+  pelattu?: boolean;
   /** puuttuu, kun kortissa on omat napit (Kokeile-sivu) */
   onValitse?: () => void;
   children?: ReactNode;
@@ -33,11 +36,17 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
           <span className={`mt-1 line-clamp-3 text-sm leading-snug text-balance text-white/85 ${himmea ? 'opacity-90' : ''}`}>{iskulause}</span>
           <span className="mt-auto flex justify-center pt-1">{tiedot}</span>
         </span>
+        {pelattu && <Pelattu className="top-2 right-2" />}
       </Kuori>
       {children}
     </li>
   );
 }
+
+/** Merkki pelissä, joka on pelattu loppuun tämän illan aikana. */
+export const Pelattu = ({ className }: { className: string }) => (
+  <span data-testid="pelattu" className={`absolute z-10 flex items-center gap-1 rounded-full bg-good px-2.5 py-1 text-sm leading-none font-bold text-muste shadow-md ${className}`}><span className="[&_svg]:h-3.5 [&_svg]:w-3.5"><Icon.check /></span>{t.host.pelattu}</span>
+);
 
 /** Nauha kortin vasemman yläkulman yli: Koodipelit-perhe tai K-18. Kortin pitää olla relative ja overflow-hidden. */
 export const Nauha = ({ m }: { m?: LeiriModeId }) => {

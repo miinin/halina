@@ -253,7 +253,7 @@ export function Lobby({
   const tiimiAvain = JSON.stringify(tiimit);
   // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
   useEffect(() => {
-    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, aikuiset, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani, ...(nukkujat.length ? { nukkumassa: nukkujat.length } : {}) });
+    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, aikuiset, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani, ...(nukkujat.length ? { nukkumassa: nukkujat.length } : {}), ...(ctrl.pelatut?.length ? { pelatut: JSON.stringify(ctrl.pelatut) } : {}) });
   }, [ctrl, nukkujat.length, valinta, plan, joulu, omaPaketti, aikuiset, paikatPois, tiimiAvain, voiko, nappi, puhe, aani]);
   // vetäjä painoi Aloita juuri, kun tiimejä vielä jaettiin: peli alkaa heti jaon jälkeen, eikä painallus katoa
   const [pyydetty, setPyydetty] = useState(0);
@@ -446,7 +446,7 @@ export function Lobby({
           {mukana.length > 0 && <p className="text-white/80">{t.host.mukana} <b className="text-white">{mukana.join(', ')}</b></p>}
           <AsetusNappi onClick={() => setAsetukset(true)} className="ml-auto" />
         </div>
-        <Kokoelma valinta={valinta} aseta={setValinta} pelaajia={n} leirit={leireja ? leirit : undefined} karkeen={nukkujat.length > 0 && !lapsia} lapsia={lapsia} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
+        <Kokoelma valinta={valinta} aseta={setValinta} pelatut={ctrl.pelatut} pelaajia={n} leirit={leireja ? leirit : undefined} karkeen={nukkujat.length > 0 && !lapsia} lapsia={lapsia} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
         {asetukset && (
           <AsetusIkkuna sulje={() => setAsetukset(false)}>
             <LaitteenAsetukset />
