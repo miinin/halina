@@ -3,10 +3,10 @@ import type { GameMode, PhaseSpec, PhaseView, RoundContext, TimedInput, Uid, Ver
 import { isInt } from '../../util.ts';
 import { aihevarasto, arvoAiheet, type Juoksuaihe } from './juoksu.ts';
 import {
-  anomustenTulos, julkinenKellarikoe, KELLARIN_TAIDOT, KELLARIRAHAT, KELLARITEKSTI, kellarinOhje, kelpaaKellarissa, KIELTAYTYY, kohtalot, myrkyta, MYRKYTYSOHJE, SORMIA, uusiKellarikoe, VALEJA,
+  anomustenTulos, julkinenKellarikoe, KAAPIT, KELLARIN_TAIDOT, KELLARIRAHAT, KELLARITEKSTI, kellarinOhje, kelpaaKellarissa, KIELTAYTYY, kohtalot, myrkyta, MUKEJA, MYRKYTYSOHJE, noppasumma, SORMIA, uusiKellarikoe, VALEJA,
   type Kellarikoe, type Kellaritilanne, type Kohtalo,
 } from './kellari.ts';
-import { KAAPIT, KAAPPEJA, MUKEJA, noppasumma } from './kokeet.ts';
+import { KAAPPEJA } from './kokeet.ts';
 import { mittaa, taitotaso } from './taito.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, muotoile, omaAani, osallistujat, pisteet, sekoita, teksti, vaihe, valinta, vastaukset, type OmaVaihtoehto } from './yhteiset.ts';
 import { ISANTA, VERIAIHEET } from './veritekstit.ts';

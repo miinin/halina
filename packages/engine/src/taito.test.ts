@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { asti, laita, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 import { createGame, createRng, KAATO, naytetyt, POLKU, rematch, TASO_ENINTAAN, VARALLA, type GameState, type Koe, type Taidot, type VisaItem } from './index.ts';
-import { kelpaaKokeeseen, kokeenOhje, kokeenTulos, KOKEIDEN_OHJEET, uusiKoe, type Koetilanne } from './modes/leiri/kokeet.ts';
+import { kelpaaKokeeseen, kokeenOhje, onnistui, KOKEIDEN_OHJEET, uusiKoe, type Koetilanne } from './modes/leiri/kokeet.ts';
 
 const visa = pack.leiri!.visa;
 const vaikeus = (id: string) => visa.find((x) => x.id === id)!.vaikeus!;
@@ -75,7 +75,7 @@ describe('mukautuva vaikeus', () => {
   });
 
   const lajit = <L extends Koe['laji']>(laji: L, taso: number, lapsia = true): Extract<Koe, { laji: L }>[] => {
-    const t: Koetilanne = { tiimit: { a: ['k'], b: ['a'] }, turvassa: [], lapsi: (u) => lapsia && u === 'k', taso: { kids: taso, adults: taso } };
+    const t: Koetilanne = { tiimit: { a: ['k'], b: ['a'] }, lapsi: (u) => lapsia && u === 'k', taso: { kids: taso, adults: taso } };
     const ulos: Koe[] = [];
     for (let seed = 1; ulos.length < 25; seed++) {
       const k = uusiKoe(createRng({ rngState: seed }), [], t);
@@ -89,7 +89,7 @@ describe('mukautuva vaikeus', () => {
       for (const k of lajit('polku', taso)) {
         expect(k.pituus).toEqual({ kids: POLKU.kids[taso + 2], adults: POLKU.adults[taso + 2] });
         expect(k.jono).toHaveLength(k.pituus.adults);
-        expect([kokeenTulos(k, k.jono.slice(0, k.pituus.kids), true), kokeenTulos(k, k.jono, false)]).toEqual([0, 0]);
+        expect([onnistui(k, k.jono.slice(0, k.pituus.kids), true), onnistui(k, k.jono, false)]).toEqual([true, true]);
         expect(KOKEIDEN_OHJEET.map((x) => x.kids)).toContain(kokeenOhje(k).kids);
         expect(KOKEIDEN_OHJEET.map((x) => x.adults)).toContain(kokeenOhje(k).adults);
       }
@@ -103,7 +103,7 @@ describe('mukautuva vaikeus', () => {
       for (const k of lajit('silmat', taso)) {
         expect(k.vaihtoehdot).toContain(k.kohdat.length);
         expect(Math.min(...k.vaihtoehdot)).toBeGreaterThan(0);
-        expect(kokeenTulos(k, k.kohdat.length, false)).toBe(0);
+        expect(onnistui(k, k.kohdat.length, false)).toBe(true);
       }
       for (const k of lajit('kaato', taso)) expect(k.raja).toEqual({ kids: KAATO.kids[taso + 2], adults: KAATO.adults[taso + 2] });
       for (const k of lajit('arkku', taso)) expect(k.vaihdot.length).toBe(10 + taso);
@@ -120,7 +120,7 @@ describe('mukautuva vaikeus', () => {
       let ennen: Taidot | undefined;
       for (const g of nahty) {
         const v = g.phase?.view;
-        if (v?.kind === 'l-koe-reveal' && ['mukit', 'kaapit', 'piilo', 'noppa', 'purkki', 'vene'].includes((v.koe as Koe).laji)) {
+        if (v?.kind === 'l-koe-reveal' && ['piilo', 'purkki', 'vene'].includes((v.koe as Koe).laji)) {
           for (const k of ['muisti-kids', 'muisti-adults'] as const) expect(g.stats.taidot?.[k]).toEqual(ennen?.[k]);
         }
         ennen = g.stats.taidot;

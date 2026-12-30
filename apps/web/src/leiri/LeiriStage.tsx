@@ -4,8 +4,7 @@ import { luettele, kokoelmaOf, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet
 import { t } from '../i18n/fi.ts';
 import { Avatar, Kasvot, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
-import { AnsaStage, JuoksuStage, KoeStage, KoeTulos, OviStage } from './kokeet.tsx';
-import { Haamu } from './kummitus.tsx';
+import { huonetulos, JuoksuStage, KoeStage, KoeTulos, OviStage } from './kokeet.tsx';
 import { TEEMAT } from './maisema.tsx';
 import { PeliTunnus } from './pelikuvat.tsx';
 import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Rasti, Tehtava, Vastaus, type C, type V } from './palikat.tsx';
@@ -147,12 +146,12 @@ function Tasopaneeli({ otsikko, color, q, correct, tiivis = false }: { tiivis?: 
       <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
         <span className="text-lg font-extrabold @3xl:text-2xl" style={{ color }}>{otsikko}</span>
       </div>
-      <h2 className={`leading-tight font-extrabold text-balance ${tiivis ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`}>{q.prompt}</h2>
+      <h2 className={`leading-tight font-extrabold text-balance text-xl @3xl:text-3xl`}>{q.prompt}</h2>
       <div className={`mt-auto grid gap-2 ${tiivis || q.pics ? 'grid-cols-2' : ''}`}>
         {q.options.map((o, i) => (
           <div
             key={i}
-            className={`flex items-center gap-3 rounded-xl px-3 py-1.5 text-base leading-tight font-bold @3xl:text-xl ${tiivis ? '' : '@3xl:py-2.5'} ${
+            className={`flex items-center gap-3 rounded-xl px-3 py-1.5 text-base leading-tight font-bold ${tiivis ? '@3xl:min-h-16 @3xl:text-2xl' : '@3xl:py-2.5 @3xl:text-xl'} ${
               correct === undefined ? 'bg-white/14' : correct === i ? 'bg-good text-muste outline-4 outline-white' : 'bg-white/6 text-white/45'
             }`}
           >
@@ -337,12 +336,10 @@ function Nakyma(c: C) {
       // lapsen kysymys näkyy vain, jos joku pelaa lapsena; lapsi voi olla myös aikuisten leirissä
       const lapsia = Object.values(g.players).some((p) => onLapsi(p, g.teams));
       const aikuisia = Object.values(g.players).some((p) => !onLapsi(p, g.teams));
-      const napattu = (v.kokeessa ?? []) as string[];
       return (
         <>
           <div className="varjo flex items-center gap-3 text-center font-display text-xl font-extrabold @3xl:text-4xl">
-            {napattu.length > 0 && <Haamu nappaa className="-my-4 h-16 w-20 @3xl:h-24 @3xl:w-28" />}
-            {napattu.length > 0 ? `Kummitus nappasi: ${jaNimet(napattu, leirit)}` : v.kummitus && v.oikein?.length ? `Oikein: ${jaNimet(v.oikein, leirit)}` : v.topic}
+            {v.kummitus && ok ? huonetulos(v, leirit) : v.topic}
           </div>
           {!(lapsia && aikuisia) ? <YhteinenKysymys tiivis={v.kummitus} q={lapsia ? v.kids : v.adults} correct={lapsia ? ok?.kids : ok?.adults} /> : <div className="grid w-full max-w-[100rem] gap-4 @3xl:grid-cols-2">
             <Tasopaneeli tiivis={v.kummitus} otsikko={nimilla ? luettele(lapset.map((x) => x.name)) : 'Lapset'} color={(nimilla && lapset[0]?.color) || '#ffb931'} q={v.kids} correct={ok?.kids} />
@@ -413,7 +410,7 @@ function Nakyma(c: C) {
       return (
         <>
           <Otsikko>Montako askelta?</Otsikko>
-          <Ohje>Oikein vastanneet valitsevat salaa 1, 2 tai 3 askelta ja tiimin enemmistö päättää. Jos kaksi tiimiä valitsee saman määrän, kummitus kuulee askeleet ja ne jäävät paikalleen.</Ohje>
+          <Ohje>Onnistuneet tiimit valitsevat salaa 1, 2 tai 3 askelta ja tiimin enemmistö päättää. Jos kaksi tiimiä valitsee saman määrän, kummitus kuulee askeleet ja ne jäävät paikalleen.</Ohje>
           <div className="flex flex-wrap justify-center gap-3">
             {(v.oikein as string[]).map((id) => (
               <div key={id} className="lasi px-5 py-2 text-center">
@@ -442,8 +439,6 @@ function Nakyma(c: C) {
         </>
       );
     }
-    case 'l-koe-ansa':
-      return <AnsaStage {...c} />;
     case 'l-koe':
       return <KoeStage {...c} />;
     case 'l-koe-reveal':
@@ -457,7 +452,7 @@ function Nakyma(c: C) {
       return (
         <>
           <Otsikko>{jaNimet(v.voittajat, leirit)} {v.ulkona ? 'pääsivät ulos!' : 'pääsivät pisimmälle!'}</Otsikko>
-          <Ohje>{v.ulkona ? 'Ovi narahti auki ja kummitus jäi mökkiin.' : 'Aamu koitti ja kummitus katosi.'}</Ohje>
+          <Ohje>{v.ulkona ? 'Ovi narahti auki ja kummitus jäi vilkuttamaan.' : 'Aamu koitti ja kummitus kömpi nukkumaan.'}</Ohje>
         </>
       );
 

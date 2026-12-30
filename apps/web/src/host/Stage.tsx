@@ -127,7 +127,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
             <View {...ctx} />
           </motion.section>
         {/* sama käytävä koko pelin ajan: hahmot kävelevät vaiheesta toiseen */}
-        {mode === 'kummitus' && view.pos && view.kind !== 'l-koe' && view.kind !== 'l-koe-ansa' && <Kaytava lukko={/^l-(ovi|juoksu|pako)/.test(view.kind) ? undefined : view.maali - LUKKO} pos={view.pos} maali={view.maali} leirit={leiritOf(g.teams)} napatut={view.kokeessa ?? []} className="-mx-8" korkeus={`calc(var(--tvh, 1vh) * ${view.kind === 'l-pako-loppu' || view.kind === 'l-ovi' ? 34 : view.kind === 'l-askel' || view.kind === 'l-askel-reveal' ? 23 : 15})`} />}
+        {mode === 'kummitus' && view.pos && view.kind !== 'l-koe' && <Kaytava lukko={/^l-(ovi|juoksu|pako)/.test(view.kind) ? undefined : view.maali - LUKKO} pos={view.pos} maali={view.maali} leirit={leiritOf(g.teams)} seurassa={view.jaivat ?? []} saikky={view.kind === 'l-askel-reveal'} className="-mx-8" korkeus={`calc(var(--tvh, 1vh) * ${view.kind === 'l-pako-loppu' || view.kind === 'l-ovi' ? 34 : view.kind === 'l-askel' || view.kind === 'l-askel-reveal' ? 23 : 15})`} />}
         {!taysi && g.phase?.input && view.kind !== 'l-saanto-arvaus' && (!noir || nukkuvat(g).length > 0) && <Answered ctrl={ctrl} />}
         {/* ennen pelin alkua: nukkuvan puhelimen omistaja jäisi ulos salaisista rooleista ja ketjuista */}
         {intro && poissa.length > 0 && <div><Nukkuvat uids={poissa} players={g.players} /></div>}

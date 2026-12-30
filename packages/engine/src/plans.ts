@@ -22,7 +22,7 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
   { id: 'nauru', tapa: 'yksin', plan: [{ mode: 'eniten', count: 5 }, { mode: 'sutkaus', count: 3 }, { mode: 'potypuhe', count: 3 }, { mode: 'puhelin', count: 1 }] },
   { id: 'tietaja', tapa: 'yksin', plan: [{ mode: 'tasovisa', count: 7 }, { mode: 'suurennus', count: 4 }, { mode: 'kartta', count: 4 }, { mode: 'lahin', count: 4 }] },
   // pienimmätkin pärjäävät itse: kuvia, muistamista ja äänestämistä, ei kirjoittamista
-  { id: 'pikkuvaki', tapa: 'tiimi', plan: [{ mode: 'harakka', count: 3 }, { mode: 'suurennus', count: 4 }, { mode: 'eniten', count: 5 }, { mode: 'kummitus', count: 5 }] },
+  { id: 'pikkuvaki', tapa: 'tiimi', plan: [{ mode: 'harakka', count: 3 }, { mode: 'suurennus', count: 4 }, { mode: 'eniten', count: 5 }, { mode: 'kummitus', count: 6 }] },
   { id: 'vartti', tapa: 'yksin', plan: [{ mode: 'suurennus', count: 3 }, { mode: 'eniten', count: 4 }, { mode: 'lahin', count: 3 }] },
   { id: 'kahdestaan', tapa: 'yksin', plan: [{ mode: 'aalto', count: 3 }, { mode: 'kartta', count: 4 }, { mode: 'lahin', count: 4 }, { mode: 'kolme', count: 12 }] },
   {
@@ -45,7 +45,7 @@ export const ohjelmanPelaajat = (plan: readonly PlanItem[], tapa: Tapa): number 
 
 /** Karkea kesto minuutteina kierrosta kohti (Kierroksilla-pelissä sanaa kohti). */
 const KESTO: Record<ModeId, number> = {
-  harakka: 1.5, tasovisa: 1, suurennus: 1, kummitus: 2.4, sutkaus: 2.5, kartta: 1.3, lahin: 1.5, huijari: 2, eniten: 1, mittari: 1.8,
+  harakka: 1.5, tasovisa: 1, suurennus: 1, kummitus: 2.1, sutkaus: 2.5, kartta: 1.3, lahin: 1.5, huijari: 2, eniten: 1, mittari: 1.8,
   vakooja: 7, porukka: 0.6, potypuhe: 3, puhelin: 9, peitesanat: 12, koodikuvat: 12, koodipari: 10, samavihje: 1.5, ihmissusi: 15, pommi: 5, aalto: 3, kolme: 1.3, saanto: 5, verivisa: 2.6,
 };
 /** Arvio kestosta viiden minuutin tarkkuudella, ohjeineen. */
@@ -53,7 +53,7 @@ export const kestoArvio = (plan: readonly PlanItem[]): number => Math.max(5, Mat
 
 /** Kierrosmäärä, jota valikko ehdottaa. Vetäjä vaihtaa sen haluamakseen. */
 export const DEFAULT_COUNTS: Record<ModeId, number> = {
-  harakka: 3, tasovisa: 7, suurennus: 5, kummitus: 7, sutkaus: 3, kartta: 5, lahin: 4, huijari: 4, eniten: 6,
+  harakka: 3, tasovisa: 7, suurennus: 5, kummitus: 8, sutkaus: 3, kartta: 5, lahin: 4, huijari: 4, eniten: 6,
   // Saunamittarissa yksi tiimi on vuorollaan pääosassa: kuusi menee tasan kahdelle ja kolmelle tiimille
   mittari: 6,
   vakooja: 4, potypuhe: 4, puhelin: 2, peitesanat: 2, koodikuvat: 2, koodipari: 2, samavihje: 8, ihmissusi: 2, pommi: 4, aalto: 4, saanto: 4, verivisa: 7,
@@ -68,7 +68,7 @@ export const rajaaKierrokset = (n: number): number => Math.max(1, Math.min(MAX_K
 
 /**
  * Pelit, joilla on oma alkunsa ja loppunsa: pituus on sovitettu valmiiksi, joten sitä ei kysytä vetäjältä.
- * Kummitusmökissä ja Kuoppajaisvisassa luku on kysymysten määrä ennen loppupakoa, Meidän porukan visa laskee pituutensa
+ * Kummitusmökissä luku on huoneiden ja Kuoppajaisvisassa kysymysten määrä ennen loppupakoa, Meidän porukan visa laskee pituutensa
  * pelaajamäärästä ja Kierroksilla-pelissä samat sanat pelataan aina kolmesti.
  */
 export const VAKIOMITTAISET: readonly ModeId[] = ['kummitus', 'verivisa', 'porukka', 'kolme'];

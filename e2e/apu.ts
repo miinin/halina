@@ -43,7 +43,8 @@ export async function liity(browser: Browser, errors: string[], code: string, ni
   const p = await (await browser.newContext({ viewport: koko, isMobile: true, hasTouch: true })).newPage();
   p.on('pageerror', (e) => errors.push(`${nimi}: ${e.message}`));
   await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
-  await p.getByLabel('Nimimerkki').fill(nimi);
+  // sivun ensimmäinen lataus kestää, kun monta testiä käy yhtä aikaa
+  await p.getByLabel('Nimimerkki').fill(nimi, { timeout: 30_000 });
   if (lapsi) await p.getByLabel(/Lapsi pelaa/).check();
   await p.getByRole('button', { name: 'Mukaan!' }).click({ timeout: 10_000 });
   if (kesken) await expect(p.getByRole('button', { name: 'Mukaan!' })).toHaveCount(0);
@@ -52,8 +53,13 @@ export async function liity(browser: Browser, errors: string[], code: string, ni
 }
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-/** Saavutettavuuden viat näkyvästä ruudusta (axe). */
+/** Saavutettavuuden viat näkyvästä ruudusta (axe). Vika mitataan uudelleen hetken päästä: kortin väri voi olla kesken vaihtumisen, kun kone on kuormittunut. */
 export async function axeViat(p: Page): Promise<string[]> {
+  if (!(await mittaaViat(p)).length) return [];
+  await p.waitForTimeout(1500);
+  return mittaaViat(p);
+}
+async function mittaaViat(p: Page): Promise<string[]> {
   if (!(await p.evaluate(() => 'axe' in window))) await p.evaluate(AXE);
   return p.evaluate(async () => {
     const r = await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });

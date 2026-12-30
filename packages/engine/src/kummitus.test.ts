@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { asti, botit, laita, loppuun, peli } from './testiapu.ts';
-import { advance, createRng, expectedResponders, KAAPIT, LASTEN_AIHEET, LASTEN_KOKEET, LUKKO, maali, MUKEJA, POLKU, validateInput, VIESTIT, type GameState, type Koe } from './index.ts';
-import { kokeenTulokset, kokeenTulos, SANAT, suolaa, uusiKoe, type Koetilanne } from './modes/leiri/kokeet.ts';
+import { advance, ASUT, AVAIN, createRng, expectedResponders, juhlakysymys, KOKEET, LASTEN_AIHEET, LASTEN_KOKEET, LUKKO, maali, PIILOT, POLKU, RAUHASSA, sopiiEhtoon, validateInput, VARJOKUVAT, VIESTIT, type GameState, type Koe, type KoeLaji } from './index.ts';
+import { kokeenTulokset, onnistui, SANAT, seuraaLankaa, uusiKoe, type Koetilanne } from './modes/leiri/kokeet.ts';
 import { juoksuaiheet } from './modes/leiri/juoksu.ts';
 import type { KummitusState } from './modes/leiri/kummitus.ts';
 
 const tila = (g: GameState) => g.modeState as KummitusState;
 const oikea = (g: GameState) => (u: string) => tila(g).q[tila(g).i][u.startsWith('lapset') ? 'kids' : 'adults'].correct;
 const kummitus = (seed: number, count = 4) => peli([{ mode: 'kummitus', count }], seed);
-const tilanne = (lapsia: boolean): Koetilanne => ({ tiimit: { a: ['a0', 'a1'], b: ['b0'] }, turvassa: ['c0', 'c1'], lapsi: (u) => lapsia && u[0] === 'a' });
+const tilanne = (lapsia: boolean): Koetilanne => ({ tiimit: { a: ['a0', 'a1'], b: ['b0'] }, lapsi: (u) => lapsia && u[0] === 'a' });
 /** Kokeita tietystä lajista eri siemenillä. */
 function kokeita<L extends Koe['laji']>(laji: L, lapsia: boolean, n = 40): Extract<Koe, { laji: L }>[] {
   const ulos: Extract<Koe, { laji: L }>[] = [];
@@ -21,51 +21,53 @@ function kokeita<L extends Koe['laji']>(laji: L, lapsia: boolean, n = 40): Extra
 }
 
 describe('kummitusmökki', () => {
-  it('oikein vastanneet valitsevat askeleet, samat valinnat jäävät paikalleen, väärästä koe', () => {
+  it('oikein vastanneet valitsevat askeleet, samat valinnat jäävät paikalleen ja sitten leikitään', () => {
     for (let seed = 1; seed <= 12; seed++) {
       let g = asti(kummitus(seed), 'l-visa-question');
       g = laita(g, oikea(g));
-      expect(g.phase!.view).toMatchObject({ pos: { lapset: 0, miehet: 0, naiset: 0 }, kokeessa: [], oikein: ['lapset', 'miehet', 'naiset'] });
+      expect(g.phase!.view).toMatchObject({ pos: { lapset: 0, miehet: 0, naiset: 0 }, jaivat: [], yksin: null, oikein: ['lapset', 'miehet', 'naiset'], index: 0, total: 4 });
       g = advance(g);
       expect(g.phase!.view.kind).toBe('l-askel');
       expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet0', 'miehet1', 'naiset0', 'naiset1']);
       // lapset ja miehet valitsevat saman: ne jäävät paikalleen
       g = laita(g, (u) => (u.startsWith('naiset') ? 0 : 2));
-      expect(g.phase!.view).toMatchObject({ kind: 'l-askel-reveal', valinnat: { lapset: 3, miehet: 3, naiset: 1 }, liikkui: { lapset: 0, miehet: 0, naiset: 1 }, pos: { lapset: 0, miehet: 0, naiset: 1 } });
+      expect(g.phase!.view).toMatchObject({ kind: 'l-askel-reveal', valinnat: { lapset: 3, miehet: 3, naiset: 1 }, liikkui: { lapset: 0, miehet: 0, naiset: 1 }, jaivat: ['lapset', 'miehet'], pos: { lapset: 0, miehet: 0, naiset: 1 } });
       g = advance(g);
-      expect(g.phase!.view.kind).toBe('l-visa-question');
-      const ok = oikea(g);
-      g = laita(g, (u) => (u.startsWith('naiset') ? (ok(u) + 1) % 3 : ok(u)));
-      expect(g.phase!.view).toMatchObject({ kokeessa: ['naiset'], oikein: ['lapset', 'miehet'] });
-      g = advance(g);
-      // tasatilanteen ratkaisee vuorossa oleva laite ja vuoro kiertää: nyt lapset1 ja miehet1
-      expect(tila(g).valitsijat).toEqual({ lapset: 'lapset1', miehet: 'miehet1' });
-      g = laita(g, (u) => ({ lapset0: 0, lapset1: 1, miehet0: 2, miehet1: 2 })[u]);
-      expect(g.phase!.view).toMatchObject({ liikkui: { lapset: 2, miehet: 3 }, pos: { lapset: 2, miehet: 3, naiset: 1 } });
-      g = advance(g);
-      // kaakaokokeessa turvassa olevat suolaavat ensin
-      if (g.phase!.view.kind === 'l-koe-ansa') {
-        expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet0', 'miehet1']);
-        g = laita(g, () => 3);
-        expect((tila(g).koe as Extract<Koe, { laji: 'mukit' }>).suolatut).toContain(3);
-      }
-      expect(g.phase!.view.kind).toBe('l-koe');
-      for (const salaisuus of ['correct', 'loppu', 'oikea', 'sana', 'suolatut', 'aaveet']) expect(g.phase!.view).not.toHaveProperty(salaisuus);
-      // piilosilla myös turvassa olevat vastaavat: he etsivät
-      const etsijat = g.phase!.view.laji === 'piilo' ? ['lapset0', 'lapset1', 'miehet0', 'miehet1'] : [];
-      expect(expectedResponders(g).sort()).toEqual([...etsijat, 'naiset0', 'naiset1']);
-      expect(laita(g, () => undefined).phase!.view).toMatchObject({ kind: 'l-koe-reveal', selvisi: { naiset: -1 }, pos: { naiset: 0 } });
+      // joka toisessa huoneessa on leikki, ja siihen osallistuvat aina kaikki
+      expect(g.phase!.view).toMatchObject({ kind: 'l-koe', index: 1, total: 4 });
+      for (const salaisuus of ['correct', 'loppu', 'oikea', 'oikeat', 'sana', 'virhe']) expect(g.phase!.view).not.toHaveProperty(salaisuus);
+      expect(expectedResponders(g).sort()).toEqual(['lapset0', 'lapset1', 'miehet0', 'miehet1', 'naiset0', 'naiset1']);
+      // epäonnistuneet eivät palaa taaksepäin
+      const laji = g.phase!.view.laji as KoeLaji;
+      g = laita(g, () => undefined);
+      expect(g.phase!.view).toMatchObject({ kind: 'l-koe-reveal', pos: { lapset: 0, miehet: 0, naiset: 1 }, ...(laji === 'purkki' ? {} : { jaivat: ['lapset', 'miehet', 'naiset'] }) });
+      if (laji !== 'purkki') expect(advance(g).phase!.view).toMatchObject({ kind: 'l-visa-question', index: 2 });
     }
   });
 
-  it('kahden laitteen tiimi joutuu kokeeseen, vaikka vain toinen vastaa väärin', () => {
+  it('puolet riittää: kahden laitteen tiimissä yksikin oikea vie eteenpäin', () => {
     const g = asti(kummitus(3), 'l-visa-question');
     const ok = oikea(g);
-    const r = laita(g, (u) => (u === 'miehet1' ? (ok(u) + 1) % 3 : ok(u)));
-    expect(r.phase!.view).toMatchObject({ kokeessa: ['miehet'], oikein: ['lapset', 'naiset'] });
+    const vaarin = (u: string) => (ok(u) + 1) % 3;
+    const r = laita(g, (u) => (u === 'miehet1' || u.startsWith('naiset') ? vaarin(u) : ok(u)));
+    expect(r.phase!.view).toMatchObject({ jaivat: ['naiset'], oikein: ['lapset', 'miehet'] });
     // puhelin kertoo, tiesikö laite itse
     expect(r.phase!.view.tiesivat).toContain('miehet0');
     expect(r.phase!.view.tiesivat).not.toContain('miehet1');
+  });
+
+  it('ainoa onnistunut tiimi etenee rauhassa ilman askelten valintaa, mutta ei lukitun oven ohi', () => {
+    let g = asti(kummitus(5), 'l-visa-question');
+    const ok = oikea(g);
+    g = laita(g, (u) => (u.startsWith('lapset') ? ok(u) : (ok(u) + 1) % 3));
+    expect(g.phase!.view).toMatchObject({ kind: 'l-visa-reveal', yksin: 'lapset', liikkui: { lapset: RAUHASSA }, pos: { lapset: RAUHASSA, miehet: 0, naiset: 0 }, jaivat: ['miehet', 'naiset'] });
+    expect(advance(g).phase!.view.kind).toBe('l-koe');
+    tila(g).pos.lapset = maali(4) - LUKKO - 1;
+    g = asti(advance(g), 'l-visa-question');
+    const ok2 = oikea(g);
+    tila(g).pos.lapset = maali(4) - LUKKO - 1;
+    g = laita(g, (u) => (u.startsWith('lapset') ? ok2(u) : (ok2(u) + 1) % 3));
+    expect(g.phase!.view).toMatchObject({ liikkui: { lapset: 1 }, pos: { lapset: maali(4) - LUKKO } });
   });
 
   it('arkut: loppupaikat vastaavat näytettyjä vaihtoja ja iso kummitus liikkuu lapsille harvoin', () => {
@@ -79,21 +81,21 @@ describe('kummitusmökki', () => {
       }
       expect([arkut.indexOf(0), arkut.indexOf(1)]).toEqual(k.loppu);
       expect(ison).toBe(lapsia ? 3 : 5);
-      expect(kokeenTulos(k, k.loppu[0], true)).toBe(0);
-      expect(kokeenTulos(k, [...k.loppu].reverse(), false)).toBe(0);
-      expect(kokeenTulos(k, [k.loppu[0], [0, 1, 2, 3, 4].find((x) => !k.loppu.includes(x))], false)).toBe(-1);
+      expect(onnistui(k, k.loppu[0], true)).toBe(true);
+      expect(onnistui(k, [...k.loppu].reverse(), false)).toBe(true);
+      expect(onnistui(k, [k.loppu[0], [0, 1, 2, 3, 4].find((x) => !k.loppu.includes(x))], false)).toBe(false);
     }
   });
 
   it('reitti: aikuinen muistaa kuusi ikkunaa ja saa yhden virheen, lapsi kolme', () => {
     for (const k of kokeita('polku', true, 10)) {
       expect(new Set(k.jono).size).toBe(POLKU.adults[2]);
-      expect(kokeenTulos(k, k.jono.slice(0, 3), true)).toBe(0);
-      expect(kokeenTulos(k, [k.jono[1], k.jono[0], k.jono[2]], true)).toBe(-1);
+      expect(onnistui(k, k.jono.slice(0, 3), true)).toBe(true);
+      expect(onnistui(k, [k.jono[1], k.jono[0], k.jono[2]], true)).toBe(false);
       const muu = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((x) => !k.jono.includes(x))!;
-      expect(kokeenTulos(k, [...k.jono.slice(0, 5), muu], false)).toBe(0);
-      expect(kokeenTulos(k, [k.jono[1], k.jono[0], ...k.jono.slice(2)], false)).toBe(-1);
-      expect(kokeenTulos(k, k.jono.slice(0, 3), false)).toBe(-1);
+      expect(onnistui(k, [...k.jono.slice(0, 5), muu], false)).toBe(true);
+      expect(onnistui(k, [k.jono[1], k.jono[0], ...k.jono.slice(2)], false)).toBe(false);
+      expect(onnistui(k, k.jono.slice(0, 3), false)).toBe(false);
     }
   });
 
@@ -104,66 +106,101 @@ describe('kummitusmökki', () => {
       expect(k.oikea).toEqual({ kids: k.tapahtumat.filter((x) => x === 0).length, adults: n });
       expect(k.vaihtoehdot.kids).toContain(k.oikea.kids);
       expect(k.vaihtoehdot.adults).toContain(n);
-      expect(kokeenTulos(k, n, false)).toBe(0);
-      expect(kokeenTulos(k, k.oikea.kids, true)).toBe(0);
+      expect(onnistui(k, n, false)).toBe(true);
+      expect(onnistui(k, k.oikea.kids, true)).toBe(true);
     }
   });
 
-  it('mukit: suolaisia ja puhtaita on aina ainakin kaksi', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const rng = createRng({ rngState: seed });
-      for (const n of [0, 1, 3, 9]) {
-        const valinnat = Array.from({ length: n }, (_, i) => [`u${i}`, n === 9 ? i % MUKEJA : rng.int(MUKEJA)] as [string, number]);
-        const { suolatut } = suolaa(rng, valinnat);
-        expect(suolatut.length).toBeGreaterThanOrEqual(2);
-        expect(suolatut.length).toBeLessThanOrEqual(MUKEJA - 2);
-        expect(new Set(suolatut).size).toBe(suolatut.length);
-        if (n && n < 9) for (const [, m] of valinnat) expect(suolatut).toContain(m);
-        expect(kokeenTulos({ laji: 'mukit', suolatut, suolaajat: {} }, suolatut[0], false)).toBe(-1);
-      }
+  it('kaapit: jokaisen tavaran paikka on se, joka näytettiin', () => {
+    for (const k of kokeita('kaapit', true)) {
+      expect([...k.avaukset].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      expect(k.sisalto.filter((x) => x === 'ghost')).toHaveLength(1);
+      expect(k.sisalto[k.oikea.kids]).toBe('ghost');
+      expect(k.oikea.adults.map((i) => k.sisalto[i])).toEqual(k.haettavat.map((x) => x.e));
+      expect(onnistui(k, k.oikea.kids, true)).toBe(true);
+      expect(onnistui(k, k.oikea.adults, false)).toBe(true);
+      expect(onnistui(k, [...k.oikea.adults].reverse(), false)).toBe(false);
     }
   });
 
-  it('kaapit: kaksi on pakko avata, rohkeudesta saa askelia ja kummituksesta menettää', () => {
-    const k: Koe = { laji: 'kaapit', aaveet: [7, 8] };
-    expect(kokeenTulos(k, [0], false)).toBe(-1);
-    expect([[0, 1], [0, 1, 2], [0, 1, 2, 3]].map((x) => kokeenTulos(k, x, true))).toEqual([0, 1, KAAPIT.enintaan - KAAPIT.pakko]);
-    expect(kokeenTulos(k, [0, 1, 7], false)).toBe(-1);
-  });
-
-  it('piilosilla: etsitystä paikasta jää kiinni ja kummitus etsii aina', () => {
+  it('piilosilla: kummitus löytää kaksi täysintä piiloa ja yksin piiloutunut on aina turvassa', () => {
     const t = tilanne(false);
-    const tulos = (v: Record<string, number>) => {
-      const k: Extract<Koe, { laji: 'piilo' }> = { laji: 'piilo', kummitus: [8, 7, 6], etsityt: [] };
-      return [kokeenTulokset(k, (u) => v[u], t), k.etsityt];
+    const tulos = (v: Record<string, number>, laitteet = t.tiimit) => {
+      const k: Extract<Koe, { laji: 'piilo' }> = { laji: 'piilo', loydetyt: [] };
+      return [kokeenTulokset(k, (u) => v[u], { ...t, tiimit: laitteet }).tiimit, k.loydetyt];
     };
-    expect(tulos({ a0: 1, a1: 1, b0: 2, c0: 1, c1: 3 })).toEqual([{ a: -1, b: 0 }, [1, 3, 8]]);
-    expect(tulos({ a0: 1, a1: 2, b0: 7 })).toEqual([{ a: 0, b: -1 }, [8, 7, 6]]);
+    expect(tulos({ a0: 1, a1: 3, b0: 2 })).toEqual([['a', 'b'], []]);
+    // puolet tiimistä riittää
+    expect(tulos({ a0: 1, a1: 3, b0: 1 })).toEqual([['a'], [1]]);
+    expect(tulos({ a: 0, b: 0, c: 0, d: 1, e: 1, f: 2, g: 2, h: 2 }, { x: ['a', 'b', 'c'], y: ['d', 'e'], z: ['f', 'g', 'h'] })).toEqual([['y'], [0, 2]]);
+    expect(Math.max(...[0, 1, 2].map((x) => x))).toBeLessThan(PIILOT.length);
   });
 
   it('pipari ja veneet: tulos riippuu siitä, mitä muut tekevät', () => {
     const t = tilanne(false);
-    const pipari = (v: Record<string, number>) => kokeenTulokset({ laji: 'purkki', ottajat: [] }, (u) => v[u], t);
-    expect(pipari({ a0: 0, a1: 1, b0: 0 })).toEqual({ a: 0, b: 0 });
-    expect(pipari({ a0: 1, a1: 1, b0: 0 })).toEqual({ a: 1, b: -1 });
-    expect(pipari({ a0: 1, a1: 1, b0: 1 })).toEqual({ a: -1, b: -1 });
-    const vene = (v: Record<string, number>) => kokeenTulokset({ laji: 'vene', uponneet: [] }, (u) => v[u], t);
-    expect(vene({ a0: 1, a1: 1, b0: 1 })).toEqual({ a: 0, b: 0 });
-    expect(vene({ a0: 1, a1: 1, b0: 0 })).toEqual({ a: -1, b: 0 });
+    const pipari = (v: Record<string, number>) => kokeenTulokset({ laji: 'purkki', ottajat: [] }, (u) => v[u], t).tiimit;
+    expect(pipari({ a0: 0, a1: 1, b0: 0 })).toEqual(['a', 'b']);
+    expect(pipari({ a0: 1, a1: 1, b0: 0 })).toEqual(['a']);
+    expect(pipari({ a0: 1, a1: 1, b0: 1 })).toEqual([]);
+    const vene = (v: Record<string, number>) => kokeenTulokset({ laji: 'vene', uponneet: [] }, (u) => v[u], t).tiimit;
+    expect(vene({ a0: 1, a1: 1, b0: 1 })).toEqual(['a', 'b']);
+    expect(vene({ a0: 1, a1: 1, b0: 0 })).toEqual(['b']);
   });
 
-  it('muki, noppa ja silmäparit: rajat pitävät', () => {
+  it('varjo: jokainen kuva on vaihtoehdoissa ja lapsen vaihtoehdoista vain yksi on varjossa', () => {
+    for (const k of kokeita('varjo', true, 60)) {
+      const varjossa = k.osat.map((x) => x.e);
+      expect(new Set(k.vaihtoehdot.adults.map((x) => x.e)).size).toBe(9);
+      expect(k.oikea.adults.map((i) => k.vaihtoehdot.adults[i].e).sort()).toEqual([...varjossa].sort());
+      expect(k.vaihtoehdot.kids.map((x, i) => (varjossa.includes(x.e) ? i : -1)).filter((i) => i >= 0)).toEqual([k.oikea.kids]);
+      expect(onnistui(k, [...k.oikea.adults].reverse(), false)).toBe(true);
+      expect(onnistui(k, k.oikea.kids, true)).toBe(true);
+    }
+    for (const x of VARJOKUVAT) expect(ikonit, x.e).toHaveProperty(x.e);
+  });
+
+  it('juhlat: laskettu määrä vastaa ehtoa ja kysymys on luettavaa suomea', () => {
+    for (const k of kokeita('juhlat', true, 60)) {
+      expect(k.oikea.kids).toBe(k.vieraat.filter((x) => x.includes(k.ehto.kids)).length);
+      expect(k.oikea.adults).toBe(k.vieraat.filter((x) => sopiiEhtoon(x, k.ehto.adults)).length);
+      expect(k.vaihtoehdot.kids).toContain(k.oikea.kids);
+      expect(k.vaihtoehdot.adults).toContain(k.oikea.adults);
+      expect(k.vieraat.length).toBeGreaterThanOrEqual(9);
+    }
+    expect(juhlakysymys({ on: ['hattu', 'lasit'], ei: ['huivi'] })).toBe('Monellako on hattu ja silmälasit, mutta ei huivia?');
+    expect(juhlakysymys({ on: ['lyhty'], ei: ['huivi', 'hattu'] })).toBe('Monellako on lyhty, mutta ei huivia eikä hattua?');
+    expect(juhlakysymys({ joko: ['hattu', 'lyhty'] })).toBe('Monellako on joko hattu tai lyhty, mutta ei molempia?');
+    expect(ASUT).toHaveLength(4);
+  });
+
+  it('avain: vain yksi avain täyttää lukon kolot', () => {
+    for (const k of kokeita('avain', true, 60)) for (const ika of ['kids', 'adults'] as const) {
+      const sopivat = k.vaihtoehdot[ika].map((x, i) => (x.every((h, j) => h + k.lukko[j] === AVAIN.korkeus) ? i : -1)).filter((i) => i >= 0);
+      expect(sopivat).toEqual([k.oikea[ika]]);
+      expect(new Set(k.vaihtoehdot[ika].map(String)).size).toBe(ika === 'kids' ? 4 : 6);
+    }
+  });
+
+  it('langat: loppupää löytyy lankaa seuraamalla ja lapsen lanka risteää harvemmin', () => {
+    for (const k of kokeita('langat', true, 60)) {
+      for (const taso of k.vaihdot) taso.forEach((x, i) => expect(x + 1).toBeLessThan(i + 1 < taso.length ? taso[i + 1] : k.maara));
+      const [iso, pieni] = k.alku.map((x) => seuraaLankaa(k.vaihdot, x));
+      expect([iso.loppu, pieni.loppu]).toEqual(k.loppu);
+      expect(iso.risteyksia).toBeLessThan(pieni.risteyksia);
+      expect(new Set(k.paat.map((x) => x.e)).size).toBe(k.maara);
+    }
+  });
+
+  it('muki ja silmäparit: rajat pitävät', () => {
     const muki: Koe = { laji: 'kaato', vauhti: 20, raja: { kids: 70, adults: 88 } };
-    expect([87, 88, 100, 101].map((x) => kokeenTulos(muki, x, false))).toEqual([-1, 0, 0, -1]);
-    expect(kokeenTulos(muki, 70, true)).toBe(0);
-    const noppa: Koe = { laji: 'noppa', tavoite: 16, nopat: { u: [6, 6, 4, 5, 1] } };
-    expect([2, 3, 4, 5].map((n) => kokeenTulos(noppa, n, false, 'u'))).toEqual([-1, 0, 1, -1]);
+    expect([87, 88, 100, 101].map((x) => onnistui(muki, x, false))).toEqual([false, true, true, false]);
+    expect(onnistui(muki, 70, true)).toBe(true);
     for (const k of kokeita('silmat', true, 30)) {
       const n = k.kohdat.length;
       expect(new Set(k.vaihtoehdot).size).toBe(3);
-      expect(kokeenTulos(k, n, true)).toBe(0);
-      expect(kokeenTulos(k, n + 2, false)).toBe(0);
-      expect(kokeenTulos(k, Math.round(n * 1.4), false)).toBe(-1);
+      expect(onnistui(k, n, true)).toBe(true);
+      expect(onnistui(k, n + 2, false)).toBe(true);
+      expect(onnistui(k, Math.round(n * 1.4), false)).toBe(false);
     }
   });
 
@@ -172,8 +209,8 @@ describe('kummitusmökki', () => {
       const poikkeus = Number(/Numero (\d)/.exec(k.saannot.at(-1)!)![1]);
       expect(k.oikeat.map((i) => k.ruudut[i].luku)).toContain(poikkeus);
       expect(k.oikeat.length).toBeGreaterThan(1);
-      expect(kokeenTulos(k, [...k.oikeat].reverse(), false)).toBe(0);
-      expect(kokeenTulos(k, k.oikeat.slice(1), false)).toBe(-1);
+      expect(onnistui(k, [...k.oikeat].reverse(), false)).toBe(true);
+      expect(onnistui(k, k.oikeat.slice(1), false)).toBe(false);
       for (const r of k.ruudut) expect(ikonit).toHaveProperty(r.e);
     }
   });
@@ -182,32 +219,34 @@ describe('kummitusmökki', () => {
     for (const k of kokeita('sana', false, 60)) {
       expect([...k.kirjaimet].sort()).toEqual([...k.sana].sort());
       expect(k.kirjaimet).not.toBe(k.sana);
-      expect(kokeenTulos(k, k.sana, false)).toBe(0);
-      expect(kokeenTulos(k, '', false)).toBe(-1);
+      expect(onnistui(k, k.sana, false)).toBe(true);
+      expect(onnistui(k, '', false)).toBe(false);
     }
     for (const [sana, vihje] of SANAT) expect(sana.length >= 7 && sana.length <= 12 && vihje.length < 60, sana).toBe(true);
     for (const viesti of VIESTIT) {
       // tietokannan säännöt hyväksyvät enintään 60 merkkiä
       expect(viesti.length, viesti).toBeLessThanOrEqual(58);
       const k: Koe = { laji: 'viesti', viesti, virheita: 3 };
-      expect(kokeenTulos(k, viesti.toLowerCase().replace(/[.,]/g, ''), false)).toBe(0);
-      expect(kokeenTulos(k, viesti.replace('i', 'o'), false)).toBe(0);
-      expect(kokeenTulos(k, viesti.split(' ').slice(1).join(' '), false), viesti).toBe(-1);
+      expect(onnistui(k, viesti.toLowerCase().replace(/[.,]/g, ''), false)).toBe(true);
+      expect(onnistui(k, viesti.replace('i', 'o'), false)).toBe(true);
+      expect(onnistui(k, viesti.split(' ').slice(1).join(' '), false), viesti).toBe(false);
     }
   });
 
-  it('lapsille ei tule luettavia kokeita, eikä sama koe toistu ennen kuin kaikki on nähty', () => {
+  it('lapsille ei tule luettavia leikkejä, eikä sama leikki toistu ennen kuin kaikki on nähty', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const rng = createRng({ rngState: seed });
       const kaytetyt: string[] = [];
-      const lajit = Array.from({ length: 22 }, () => uusiKoe(rng, kaytetyt, tilanne(true)).laji);
+      const lajit = Array.from({ length: 26 }, () => uusiKoe(rng, kaytetyt, tilanne(true)).laji);
       for (const x of lajit) expect(LASTEN_KOKEET).toContain(x);
       expect(new Set(lajit.slice(0, LASTEN_KOKEET.length)).size).toBe(LASTEN_KOKEET.length);
       lajit.forEach((x, i) => i && expect(x).not.toBe(lajit[i - 1]));
     }
+    expect(LASTEN_KOKEET).toHaveLength(12);
+    expect(KOKEET).toHaveLength(16);
   });
 
-  it('ovi on lukossa kysymysten ajan ja loppujuoksussa jokainen oikea on askel', () => {
+  it('ovi on lukossa huoneiden ajan ja loppujuoksussa jokainen oikea on askel', () => {
     for (let seed = 1; seed <= 25; seed++) {
       const { nahty } = loppuun(kummitus(seed), botit);
       const nakymat = nahty.map((x) => x.phase?.view).filter((v) => v?.pos) as Record<string, any>[];

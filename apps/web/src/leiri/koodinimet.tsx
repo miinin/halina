@@ -154,7 +154,7 @@ export function TvPoyta({ lauta, varit, reveal, viime, kuvina }: { kuvina?: bool
       {lauta.map((k, i) => {
         const auki = k.auki || reveal;
         return (
-          <div key={i} className={`relative ${kuvina ? 'aspect-square h-[21.8cqh]' : 'aspect-[8/5] h-[17.2cqh]'} [perspective:900px] ${reveal && !k.auki ? 'opacity-90' : ''}`}>
+          <div key={i} className={`relative ${kuvina ? 'aspect-square h-[21.8cqh]' : 'aspect-[8/5] h-[17.2cqh]'} [perspective:900px]`}>
             <motion.div initial={false} animate={{ rotateY: auki ? 180 : 0, scale: k.auki && k.text === viime ? [1, 1.18, 1] : 1 }} transition={{ duration: 0.55, delay: reveal && !k.auki ? (i % (kuvina ? 5 : 4)) * 0.04 : 0, ease: 'easeInOut' }} className="absolute inset-0 [transform-style:preserve-3d]">
               {[false, true].map((takana) => (
                 <div key={String(takana)} aria-hidden={takana !== auki} className={`absolute inset-0 [backface-visibility:hidden] ${takana ? '[transform:rotateY(180deg)]' : ''}`}>

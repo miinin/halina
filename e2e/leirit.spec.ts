@@ -58,10 +58,10 @@ async function vastaa(p: Page, n: number, yritys = 1) {
     await p.getByRole('button', { name: 'Lähetä' }).click({ timeout: 800 });
     return;
   }
-  // Kummitusmökin kokeet: viesti muistista ja reitti tai arkut, joista valitaan monta ennen lukitsemista
+  // Kummitusmökin leikit: viesti muistista ja reitti, arkut tai kuvat, joista valitaan monta ennen lukitsemista
   const viesti = p.getByLabel('Viesti muistista');
   if (await viesti.count()) await viesti.fill(`Vastaus ${n}`, { timeout: 800 });
-  const kesken = p.locator('main button[disabled]').filter({ hasText: /^Lukitse (reitti|arkut|ruudut)/ });
+  const kesken = p.locator('main button[disabled]').filter({ hasText: /^Lukitse (reitti|arkut|ruudut|valinnat|kaapit)/ });
   for (let i = 0; i < 6 && (await kesken.count()); i++) await p.locator('main .grid button[aria-pressed="false"]:not([disabled])').first().click({ timeout: 800 });
   // mukin kaato: nappia pidetään hetki pohjassa
   const kaada = p.getByRole('button', { name: /Pitäkää pohjassa/ });

@@ -2,7 +2,7 @@ import { Kasvot } from '../components/ui.tsx';
 import { Kuva as OmaKuva } from './kuvat.tsx';
 import { useState } from 'react';
 import { lapsenKysymys, onLapsi, type Kuva } from '@halina/engine';
-import { AnsaPlayer, JuoksuPlayer, KoePlayer } from './kokeetPlayer.tsx';
+import { Huonetulos, JuoksuPlayer, KoePlayer } from './kokeetPlayer.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KESKEN, UusiVaihe } from './uudetPlayer.tsx';
 import { VERI_KERRASTA } from './verivisaPlayer.tsx';
@@ -226,15 +226,9 @@ function Vaihe(c: LeiriCtx) {
       );
     case 'l-visa-reveal': {
       // vain kummitusmökissä: muissa peleissä tulosrivi näytetään ylempänä
-      const kiinni = (v.kokeessa as string[] | undefined)?.includes(me.team ?? '');
-      const tiesin = (v.tiesivat as string[] | undefined)?.includes(c.uid) ?? !kiinni;
       return (
         <div className="flex flex-1 flex-col justify-center gap-5 matala:gap-3">
-          <div className="flex flex-col items-center gap-2 text-center text-2xl leading-tight font-bold matala:text-xl">
-            {kiinni && <OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-28 w-auto matala:h-16" ikoniin="h-16 w-16" />}
-            {kiinni ? 'Kummitus nappasi teidät!' : tiesin ? 'Oikein!' : 'Tiimi pelasti sinut!'}
-            <div className="text-lg leading-snug font-normal matala:text-base">{kiinni ? `${tiesin ? 'Sinä tiesit oikean vastauksen, mutta tiimistä liian moni vastasi väärin. ' : ''}Seuraavaksi koe: katsokaa tarkasti televisiota.` : `${tiesin ? '' : 'Tiimin enemmistö tiesi. '}Seuraavaksi valitsette, montako askelta otatte.`}</div>
-          </div>
+          <Huonetulos c={c} />
           {omaVastaus(c, lapsi)}
         </div>
       );
@@ -245,7 +239,7 @@ function Vaihe(c: LeiriCtx) {
         return (
           <>
             <Kehote>Montako askelta otatte?</Kehote>
-            <p className="text-center text-white/80">Neuvotelkaa hiljaa: tiimin enemmistö päättää{valitsija ? ` ja tasatilanteessa ratkaisee ${players[valitsija]?.name}` : ''}. Jos toinen tiimi valitsee saman määrän, kummitus kuulee teidät, ettekä liiku.</p>
+            <p className="text-center text-white/80">Neuvotelkaa hiljaa: tiimin enemmistö päättää{valitsija ? ` ja tasatilanteessa ratkaisee ${players[valitsija]?.name}` : ''}. Jos toinen tiimi valitsee saman määrän, kummitus kuulee teidät ja jäätte paikallenne.</p>
             <div className="grid gap-3">
               {[1, 2, 3].map((n, i) => (
                 <Nappi key={n} paa disabled={!c.canAnswer} valittu={c.sent === i} onClick={() => c.send(i)}>
@@ -266,15 +260,9 @@ function Vaihe(c: LeiriCtx) {
         : <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Toinen tiimi valitsi saman.<div className="text-lg font-normal">Kummitus kuuli teidät ja jäätte paikallenne.</div></Iso>;
     }
     case 'l-koe':
-      return c.minun ? <KoePlayer c={c} lapsi={lapsi} /> : <Iso><Merkki n="old-lantern" />Olette turvassa. Katsokaa, miten muiden käy!</Iso>;
-    case 'l-koe-reveal': {
-      if (v.koe?.laji === 'piilo' && !(me.team! in v.selvisi)) return <Iso><Merkki n="flashlight" />Löytyikö ketään? Katsokaa televisiota.</Iso>;
-      const n = (v.selvisi as Record<string, number>)[me.team ?? ''];
-      if (n === undefined) return katso;
-      return n < 0 ? <Iso><OmaKuva n="kummitus-nappaa" ikoni="ghost" className="haamu h-36 w-auto" ikoniin="h-20 w-20" />Kummitus voitti. Askel taaksepäin.</Iso> : <Iso><Merkki n="run" />{n ? `Pääsitte pakoon ja etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : 'Pääsitte pakoon!'}</Iso>;
-    }
-    case 'l-koe-ansa':
-      return <AnsaPlayer c={c} />;
+      return c.minun ? <KoePlayer c={c} lapsi={lapsi} /> : katso;
+    case 'l-koe-reveal':
+      return <div className="flex flex-1 flex-col justify-center"><Huonetulos c={c} /></div>;
     case 'l-ovi':
       return <Iso><Merkki n="exit-door" />Ulko-ovi aukesi!<div className="text-lg font-normal">Loppujuoksu alkaa. Valitkaa joka kerta kaikki, jotka sopivat aiheeseen.</div></Iso>;
     case 'l-juoksu':

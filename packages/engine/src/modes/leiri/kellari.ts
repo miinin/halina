@@ -1,13 +1,13 @@
 import type { Kuva, Rng, Uid } from '../../types.ts';
 import { isInt, normalizeText } from '../../util.ts';
 import {
-  etaisyys, KAAPIT, KAAPPEJA, KAATO_ENINTAAN, lukuja, MUKEJA, NOPPA_RAJA, noppasumma, NOPPIA, porras, saantotehtava, samat, suolaa, uusiLepakot, uusiSana, type Saantoruutu, type Saantoryhma,
+  etaisyys, KAAPPEJA, KAATO_ENINTAAN, lukuja, porras, saantotehtava, samat, uusiLepakot, uusiSana, type Saantoruutu, type Saantoryhma,
 } from './kokeet.ts';
 import { ANOMUKSET, ASEET, EHTORUUDUT, EPAILLYT, HUONEET, KIRJEET, SAMAT_AIHEET, VERISANAT, type Epaillyn } from './veritekstit.ts';
 import { samaSana } from './yhteiset.ts';
 
 /**
- * Kuoppajaisvisan kellari: väärin vastanneiden kokeet. Osa on aikuisille kovennettuja muunnelmia Kummitusmökin kokeista
+ * Kuoppajaisvisan kellari: väärin vastanneiden kokeet. Osa on aikuisille kovennettuja muunnelmia Kummitusmökin leikeistä
  * (kokeet.ts), osa on vain täällä: sormet, puukko, ovet, epäillyt, armonanomus ja sama ajatus. Jokainen uhri pelaa itse.
  */
 export const KELLARIKOKEET = [
@@ -26,6 +26,13 @@ export const KIELTAYTYY = SORMIA;
 export const VALEJA = 5;
 /** Sormi, jonka harhaisku vie. */
 const valinSormi = (vali: number) => Math.min(vali, SORMIA - 1);
+
+export const MUKEJA = 6;
+/** Näin monta luukkua on pakko avata ja enintään näin monta saa avata. */
+export const KAAPIT = { pakko: 2, enintaan: 4 } as const;
+export const NOPPA_RAJA = 21;
+export const NOPPIA = 21;
+export const noppasumma = (nopat: readonly number[], n: number): number => nopat.slice(0, n).reduce((a, b) => a + b, 0);
 
 export const KELLARIRAHAT = { salkku: 200, luukku: 50, puukko: 100, tasan: 100, myrkky: 50, mieli: 50, veto: 50 } as const;
 /** Vastausten enimmäispituudet */
@@ -204,10 +211,17 @@ export function uusiKellarikoe(rng: Rng, kaytetyt: string[], t: Kellaritilanne):
   }
 }
 
-/** Jokainen muu pelaaja myrkyttää salaa yhden maljan ja Isäntä huolehtii, että myrkytettyjä on vähintään kaksi. */
+/**
+ * Jokainen muu pelaaja myrkyttää salaa yhden maljan ja Isäntä huolehtii, että myrkytettyjä on vähintään kaksi.
+ * Puhtaita jää aina vähintään kaksi: jos myrkytettyjä olisi enemmän, vähiten valitut jäävät myrkyttämättä.
+ */
 export function myrkyta(rng: Rng, valinnat: [uid: Uid, malja: number][]): { myrkytetyt: number[]; myrkyttajat: Record<number, Uid[]> } {
-  const { suolatut, suolaajat } = suolaa(rng, valinnat);
-  return { myrkytetyt: suolatut, myrkyttajat: suolaajat };
+  const myrkyttajat: Record<number, Uid[]> = {};
+  for (const [u, m] of valinnat) (myrkyttajat[m] ??= []).push(u);
+  const valitut = Object.keys(myrkyttajat).map(Number).sort((a, b) => myrkyttajat[b].length - myrkyttajat[a].length).slice(0, MUKEJA - 2);
+  const loput = rng.shuffle(Array.from({ length: MUKEJA }, (_, i) => i).filter((i) => !valitut.includes(i)));
+  while (valitut.length < 2) valitut.push(loput.pop()!);
+  return { myrkytetyt: valitut.sort((a, b) => a - b), myrkyttajat };
 }
 
 /** Kelpaako uhrin vastaus (oikeellisuudesta riippumatta). */

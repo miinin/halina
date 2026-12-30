@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { ARKKUJA, KAAPIT, KAAPPEJA, luettele, MUKEJA, NOPPA_RAJA, noppasumma, PIILOT, type Juoksuaihe, type Koe, type KoeLaji } from '@halina/engine';
+import { ARKKUJA, juhlakysymys, KAAPPEJA, lastenJuhlakysymys, luettele, onLapsi, PIILOT, sopiiEhtoon, type Juoksuaihe, type Koe, type KoeLaji } from '@halina/engine';
 import { Haamu } from './kummitus.tsx';
+import { Avainkuva, Juhlija, Langat, Lukko, Varjokuva } from './leikkikuvat.tsx';
 import { Kuva, LEPAKKO, omaKuva, PIILOKUVAT } from './kuvat.tsx';
-import { Ikoni, Noppa, Muki } from './osat.tsx';
+import { Ikoni, Muki, type Leirit } from './osat.tsx';
 import { jaNimet, Ohje, Otsikko, Pilleri, Rasti, Vastaus, type C, type V } from './palikat.tsx';
 
-/** Kummitusmökin kokeet ja loppujuoksu isolla näytöllä. Esitys alkaa hetken päästä, jotta kaikki ehtivät katsoa ruutua. */
+/** Kummitusmökin leikit ja loppujuoksu isolla näytöllä. Esitys alkaa hetken päästä, jotta kaikki ehtivät katsoa ruutua. */
 
 const KIRJAIMET = 'ABCDEFGHI';
 const ALKU = 2600;
@@ -15,6 +16,7 @@ const ARKKU_VAIHTO = 780;
 const IKKUNA = [900, 350] as const;
 const LENTO = 1600;
 const VIESTI = 7500;
+const OVI = [1200, 250] as const;
 const SILMAT = 4500;
 
 /** Esityksen kesto (ms). Puhelin ottaa vastauksen vasta sen jälkeen. */
@@ -24,6 +26,7 @@ export function kokeenKesto(v: V): number {
     case 'polku': return ALKU + (v.jono?.length ?? 0) * (IKKUNA[0] + IKKUNA[1]);
     case 'lepakot': return ALKU + (v.tapahtumat?.length ?? 0) * LENTO;
     case 'viesti': return ALKU + VIESTI;
+    case 'kaapit': return ALKU + KAAPPEJA * (OVI[0] + OVI[1]);
     case 'silmat': return ALKU + SILMAT;
     default: return 0;
   }
@@ -120,44 +123,38 @@ function Lepakkokoe({ tapahtumat }: { tapahtumat: number[] }) {
   );
 }
 
-function Mukit({ suolatut, nimet, suolaajat }: { suolatut?: number[]; nimet?: (i: number) => string[]; suolaajat?: (i: number) => string[] }) {
+/** Kaapinovet käyvät auki yksi kerrallaan. `auki` = auki olevat kaapit, `korostus` = haettujen tavaroiden kaapit. */
+function Kaapit({ sisalto, auki, korostus }: { sisalto: string[]; auki: number[]; korostus?: number[] }) {
   return (
-    <div className="grid grid-cols-6 gap-4">
-      {Array.from({ length: MUKEJA }, (_, i) => {
-        const suolainen = suolatut?.includes(i);
+    <div className="grid grid-cols-9 gap-3 pl-8">
+      {sisalto.map((e, i) => {
+        const on = auki.includes(i);
+        const vaalea = !korostus || korostus.includes(i);
+        const tavara = e === 'ghost' ? <Haamu nappaa className="h-20 w-24" /> : <Ikoni n={e} className={`h-20 w-20 ${vaalea ? 'text-[#ffe9b0]' : 'text-white/45'}`} />;
         return (
-          <div key={i} className="flex w-44 flex-col items-center gap-1 text-center">
-            <div className={`relative grid h-40 w-40 place-items-center rounded-3xl ${suolatut ? (suolainen ? 'bg-accent2/80' : 'bg-good/85') : 'bg-black/30'}`}>
-              <Kuva n="muki" ikoni="coffee-mug" className="h-36" ikoniin={`h-28 w-28 ${suolatut ? 'text-muste' : 'text-[#f0d2ab]'}`} />
-              {suolainen && <motion.span initial={{ rotate: 0, y: -20, opacity: 0 }} animate={{ rotate: 150, y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }} className="absolute -top-6 -right-4"><Ikoni n="salt-shaker" className="h-16 w-16 text-white" /></motion.span>}
-            </div>
-            <Kirjain>{KIRJAIMET[i]}</Kirjain>
-            {nimet && <div className="min-h-8 text-xl leading-tight font-extrabold">{nimet(i).join(', ')}</div>}
-            {suolainen && suolaajat && <div className="text-base leading-tight font-semibold text-white/80">Suolasi: {suolaajat(i).join(', ') || 'kummitus'}</div>}
+          <div key={i} className="flex flex-col items-center gap-1">
+            {omaKuva('kaappi') ? (
+              <div className="relative flex h-[calc(var(--tvh,1vh)*29)] max-h-72 w-32 justify-end">
+                <Kuva n={on ? 'kaappi-auki' : 'kaappi'} ikoni="" className="h-full max-w-none" />
+                {on && <div className="absolute inset-y-0 right-0 grid w-[95%] place-items-center">{tavara}</div>}
+              </div>
+            ) : (
+              <div className="grid h-40 w-28 place-items-center rounded-lg border-4 border-[#5c3c26] bg-[#8f6240]">{on ? <span className="grid h-full w-full place-items-center bg-[#2b1c13]">{tavara}</span> : <span className="ml-auto h-4 w-4 rounded-full bg-[#ffd98a]" />}</div>
+            )}
+            <div className={`varjo font-display text-4xl font-extrabold ${korostus?.includes(i) ? 'rounded-xl bg-good px-4 text-muste' : ''}`}>{i + 1}</div>
           </div>
         );
       })}
     </div>
   );
 }
-
-function Kaapit({ aaveet }: { aaveet?: number[] }) {
+function Kaappikoe({ sisalto, avaukset, haettavat }: { sisalto: string[]; avaukset: number[]; haettavat: { e: string; n: string }[] | null }) {
+  const n = useAskel([ALKU, ...avaukset.flatMap(() => [...OVI])]);
   return (
-    <div className="grid grid-cols-9 gap-3">
-      {Array.from({ length: KAAPPEJA }, (_, i) => (
-        <div key={i} className="flex flex-col items-center gap-1">
-          {omaKuva('kaappi') ? (
-            <div className="relative flex h-52 w-32 justify-end">
-              <Kuva n={aaveet?.includes(i) ? 'kaappi-auki' : 'kaappi'} ikoni="" className="h-full max-w-none" />
-              {aaveet?.includes(i) && <motion.div initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.3, duration: 0.4 }} className="absolute top-14 right-0"><Haamu className="h-24 w-24" /></motion.div>}
-            </div>
-          ) : (
-            <div className="grid h-40 w-28 place-items-center rounded-lg border-4 border-[#5c3c26] bg-[#8f6240]">{aaveet?.includes(i) ? <Haamu className="h-20 w-20" /> : <span className="ml-auto h-4 w-4 rounded-full bg-[#ffd98a]" />}</div>
-          )}
-          <Kirjain>{i + 1}</Kirjain>
-        </div>
-      ))}
-    </div>
+    <>
+      {haettavat && <div className="flex flex-wrap justify-center gap-3">{haettavat.map((x) => <span key={x.e} className="flex items-center gap-3 rounded-2xl bg-black/45 px-5 py-2 text-2xl font-extrabold"><Ikoni n={x.e} className="h-11 w-11 text-[#ffe9b0]" />{x.n}</span>)}</div>}
+      <Kaapit sisalto={sisalto} auki={n > 0 && n % 2 === 1 ? [avaukset[(n - 1) / 2]] : []} />
+    </>
   );
 }
 
@@ -182,7 +179,7 @@ function Viestikoe({ viesti }: { viesti: string }) {
 function Silmat({ kohdat, esitys = true }: { kohdat: [number, number][]; esitys?: boolean }) {
   const n = useAskel(esitys ? [ALKU, SILMAT] : []);
   return (
-    <div className={`relative w-[70rem] max-w-full overflow-hidden rounded-3xl bg-[#04090d] ${esitys ? 'h-[calc(var(--tvh,1vh)*44)]' : 'h-[calc(var(--tvh,1vh)*32)]'}`}>
+    <div className={`relative w-[70rem] max-w-full overflow-hidden rounded-3xl bg-[#04090d] ${esitys ? 'h-[calc(var(--tvh,1vh)*44)]' : 'h-[calc(var(--tvh,1vh)*25)]'}`}>
       {(n === 1 || !esitys) && kohdat.map(([x, y], i) => (
         <svg key={i} viewBox="0 0 40 18" className="absolute w-[4.6%]" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden>
           <g fill={['#ffe38a', '#fff6e0', '#a8e0c8'][i % 3]}><ellipse cx="10" cy="9" rx="8" ry="7" /><ellipse cx="30" cy="9" rx="8" ry="7" /></g>
@@ -194,18 +191,18 @@ function Silmat({ kohdat, esitys = true }: { kohdat: [number, number][]; esitys?
   );
 }
 
-function Piilot({ etsityt, nimet }: { etsityt?: number[]; nimet?: (i: number) => string[] }) {
+function Piilot({ loydetyt, nimet }: { loydetyt?: number[]; nimet?: (i: number) => string[] }) {
   return (
     <div className="grid grid-cols-5 gap-3">
       {PIILOT.map((x, i) => {
-        const loytyi = etsityt?.includes(i);
+        const loytyi = loydetyt?.includes(i);
         const taalla = nimet?.(i) ?? [];
         return (
-          <div key={x.n} className={`relative flex min-h-[calc(var(--tvh,1vh)*17)] w-52 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-center ${!etsityt ? 'kortti' : loytyi ? 'bg-accent2/85 text-muste' : taalla.length ? 'bg-good text-muste' : 'bg-black/40'}`}>
-            <Kuva n={PIILOKUVAT[i]} ikoni={x.e} className="h-24 max-w-40" ikoniin="h-16 w-16" />
+          <div key={x.n} className={`relative flex ${loydetyt ? 'min-h-[calc(var(--tvh,1vh)*14)]' : 'min-h-[calc(var(--tvh,1vh)*17)]'} w-52 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-center ${!loydetyt ? 'kortti' : loytyi ? 'bg-accent text-muste' : taalla.length ? 'bg-good text-muste' : 'bg-black/40'}`}>
+            <Kuva n={PIILOKUVAT[i]} ikoni={x.e} className={loydetyt ? 'h-[calc(var(--tvh,1vh)*7.5)] max-w-40' : 'h-24 max-w-40'} ikoniin="h-16 w-16" />
             <span className="text-lg leading-tight font-bold">{x.n}</span>
             {taalla.length > 0 && <span className="text-xl leading-tight font-extrabold">{taalla.join(', ')}</span>}
-            {loytyi && <Ikoni n="flashlight" className="absolute top-2 right-2 h-9 w-9" />}
+            {loytyi && <span className="absolute -top-3 -right-3"><Haamu nappaa className="h-16 w-20" /></span>}
           </div>
         );
       })}
@@ -213,13 +210,12 @@ function Piilot({ etsityt, nimet }: { etsityt?: number[]; nimet?: (i: number) =>
   );
 }
 
-const Vene = ({ i, uponnut, nimet = [] }: { i: number; uponnut?: boolean; nimet?: string[] }) => (
+const Vene = ({ i, uponnut, nimet }: { i: number; uponnut?: boolean; nimet?: string[] }) => (
   <div className="flex w-[26rem] flex-col items-center gap-2 text-center">
-    <motion.div animate={uponnut ? { y: 46, rotate: 14, opacity: 0.55 } : { y: [0, -6, 0] }} transition={uponnut ? { duration: 1.2, delay: 0.3 } : { duration: 2.4, repeat: Infinity }}><Kuva n={i ? 'vene-sininen' : 'vene-keltainen'} ikoni="canoe" className="w-[26rem]" ikoniin={`h-44 w-44 ${i ? 'text-[#58cbe0]' : 'text-[#ffb931]'}`} /></motion.div>
+    <motion.div animate={uponnut ? { y: 22, rotate: 12, opacity: 0.55 } : { y: 0 }} transition={{ duration: 1.2, delay: 0.3 }}><Kuva n={i ? 'vene-sininen' : 'vene-keltainen'} ikoni="canoe" className={nimet ? 'w-[21rem]' : 'w-[26rem]'} ikoniin={`h-44 w-44 ${i ? 'text-[#58cbe0]' : 'text-[#ffb931]'}`} /></motion.div>
     <div className="h-2.5 w-full rounded-full bg-[#3f7f9b]" />
-    <div className="font-display text-3xl font-extrabold">{i ? 'Sininen vene' : 'Keltainen vene'}</div>
-    {nimet.length > 0 && <div className="text-2xl font-bold">{luettele(nimet)}</div>}
-    {uponnut && <div className="text-xl font-extrabold text-accent2">Upposi!</div>}
+    <div className="font-display text-3xl font-extrabold">{i ? 'Sininen vene' : 'Keltainen vene'}{uponnut && <span className="text-accent2"> upposi!</span>}</div>
+    {!!nimet?.length && <div className="text-xl leading-tight font-bold">{luettele(nimet)}</div>}
   </div>
 );
 
@@ -230,24 +226,30 @@ const Ruudut = ({ ruudut, oikeat }: { ruudut: { e: string; n: string; luku: numb
 );
 const Saannot = ({ saannot }: { saannot: string[] }) => <ol className="grid min-w-0 max-w-2xl gap-3">{saannot.map((x, i) => <li key={x} className="flex items-start gap-4 rounded-2xl bg-black/40 px-5 py-3 text-xl leading-tight font-bold @3xl:text-[1.7rem]"><span className="font-display text-accent">{i + 1}</span>{x}</li>)}</ol>;
 
-const OTSIKKO: Record<KoeLaji, string> = {
-  arkku: 'Kummitusten arkut', polku: 'Kummituksen reitti', lepakot: 'Lepakot liikkeellä', mukit: 'Suolainen kaakao', kaapit: 'Kaappien kätköt', sana: 'Sotkettu sana', viesti: 'Katoava viesti',
-  piilo: 'Piilosilla', kaato: 'Muki täyteen', noppa: 'Noppapeli kummitusta vastaan', silmat: 'Silmiä pimeässä', purkki: 'Viimeinen pipari', vene: 'Kaksi venettä', saannot: 'Tarkat säännöt',
+/** Leikin nimi ja huone, jossa sitä leikitään */
+const LEIKIT: Record<KoeLaji, [nimi: string, huone: string]> = {
+  arkku: ['Kummitusten arkut', 'Vintti'], polku: ['Kummituksen reitti', 'Pihamaa'], lepakot: ['Lepakot liikkeellä', 'Pihamaa'], kaapit: ['Kaappien kätköt', 'Pukuhuone'],
+  piilo: ['Piilosilla', 'Olohuone'], kaato: ['Muki täyteen', 'Keittiö'], silmat: ['Silmiä pimeässä', 'Kellari'], vene: ['Kaksi venettä', 'Laituri'],
+  varjo: ['Varjokuvat', 'Lastenhuone'], juhlat: ['Kummitusten juhlat', 'Juhlasali'], avain: ['Oikea avain', 'Eteinen'], langat: ['Sotkuiset langat', 'Ompeluhuone'],
+  sana: ['Sotkettu sana', 'Kirjasto'], viesti: ['Katoava viesti', 'Kirjasto'], saannot: ['Tarkat säännöt', 'Työhuone'], purkki: ['Viimeinen pipari', 'Keittiö'],
 };
-/** Mitä kokeessa pitää tehdä; lapsilla ja aikuisilla voi olla eri tehtävä. */
+
+/** Mitä leikissä pitää tehdä; lapsilla ja aikuisilla voi olla eri tehtävä. */
 function Tehtavat({ v }: { v: V }) {
   const rivit: [string | null, string][] = {
     arkku: [['Lapset', 'Mihin arkkuun iso kummitus jää?'], ['Aikuiset', 'Mihin arkkuihin molemmat kummitukset jäävät?']],
     polku: [['Lapset', `${v.pituus?.kids} ensimmäistä ikkunaa järjestyksessä`], ['Aikuiset', `Kaikki ${v.pituus?.adults} ikkunaa järjestyksessä, yksi saa mennä väärin`]],
     lepakot: [['Lapset', 'Montako hiirtä juoksee ohi?'], ['Aikuiset', 'Montako lepakkoa jää mökkiin?']],
-    mukit: [[null, 'Valitkaa puhelimesta muki, josta juotte. Osassa on suolaa!']],
-    kaapit: [[null, `Avatkaa ainakin ${KAAPIT.pakko} kaappia. Kahdessa piilee kummitus. Kolmannesta kaapista saa yhden askeleen ja neljännestä vielä toisen, jos uskallatte jatkaa.`]],
-    piilo: [[null, 'Valitkaa puhelimesta piilopaikka. Turvassa olevat tiimit etsivät samaan aikaan ja kummitus auttaa.']],
+    kaapit: [['Lapset', 'Missä kaapissa kummitus on?'], ['Aikuiset', 'Missä kaapeissa nämä tavarat ovat?']],
+    piilo: [[null, 'Valitkaa puhelimesta piilopaikka. Jos samassa piilossa on monta, kummitus kuulee kikatuksen!']],
     kaato: [['Lapset', `Vähintään ${v.raja?.kids} %, mutta ei yli`], ['Aikuiset', `Vähintään ${v.raja?.adults} %, mutta ei yli`]],
-    noppa: [[null, `Kummitus sai ${v.tavoite}. Heittäkää vähintään saman verran, mutta enintään ${NOPPA_RAJA}. Tasan ${NOPPA_RAJA} antaa askeleen.`]],
     silmat: [[null, 'Montako olentoa pimeässä on? Aikuisilla riittää lähelle osuva arvio.']],
+    vene: [[null, 'Valitkaa vene puhumatta! Samassa veneessä kaikki onnistuvat, muuten täydempi uppoaa.']],
+    varjo: [['Lapset', 'Mikä puhelimen kuvista näkyy varjossa?'], ['Aikuiset', `Mitkä ${v.osat?.length} kuvaa varjossa on?`]],
+    juhlat: v.ehto ? [['Lapset', lastenJuhlakysymys(v.ehto.kids)], ['Aikuiset', juhlakysymys(v.ehto.adults)]] : [],
+    avain: [[null, 'Mikä puhelimen avaimista täyttää lukon kolot?']],
+    langat: [['Lapset', 'Mitä ison kummituksen langan päässä on?'], ['Aikuiset', 'Mitä molempien kummitusten lankojen päissä on?']],
     purkki: [[null, 'Otatteko vai jätättekö? Tiimin enemmistö päättää.']],
-    vene: [[null, 'Valitkaa vene puhumatta! Samassa veneessä kaikki pääsevät pakoon, muuten täydempi uppoaa.']],
     saannot: [[null, 'Valitkaa puhelimesta kaikki sallitut ruudut.']],
     sana: [[null, `Vihje: ${v.vihje}`]],
     viesti: [[null, 'Kirjoittakaa viesti muistista. Pienet kirjoitusvirheet eivät haittaa.']],
@@ -260,28 +262,31 @@ function Tehtavat({ v }: { v: V }) {
   );
 }
 
-export function KoeStage({ v, leirit }: C) {
+export function KoeStage({ v }: C) {
+  const [nimi, huone] = LEIKIT[v.laji as KoeLaji];
   return (
     <>
-      <Pilleri>Kokeessa: {jaNimet(v.kokeessa, leirit)}</Pilleri>
-      <Otsikko>{OTSIKKO[v.laji as KoeLaji]}</Otsikko>
+      <Pilleri>{huone}</Pilleri>
+      <Otsikko>{nimi}</Otsikko>
       <Tehtavat v={v} />
       {v.laji === 'arkku' && <Arkkukoe alku={v.alku} vaihdot={v.vaihdot} pieni={v.aikuisia} />}
       {v.laji === 'polku' && <Polkukoe jono={v.jono} />}
       {v.laji === 'lepakot' && <Lepakkokoe tapahtumat={v.tapahtumat} />}
-      {v.laji === 'mukit' && <Mukit />}
-      {v.laji === 'kaapit' && <Kaapit />}
+      {v.laji === 'kaapit' && <Kaappikoe sisalto={v.sisalto} avaukset={v.avaukset} haettavat={v.aikuisia ? v.haettavat : null} />}
       {v.laji === 'sana' && <Laatat kirjaimet={v.kirjaimet} />}
       {v.laji === 'viesti' && <Viestikoe viesti={v.viesti} />}
       {v.laji === 'piilo' && <Piilot />}
       {v.laji === 'kaato' && <Muki maara={45} vaahto={false} className="h-[calc(var(--tvh,1vh)*42)]" />}
-      {v.laji === 'noppa' && <div className="flex items-center gap-10"><Ikoni n="ghost" className="h-40 w-40" /><Noppa n={6} className="h-28 w-28 -rotate-12" /><Noppa n={(v.tavoite % 6) + 1} className="h-28 w-28 rotate-6" /><span className="font-display text-9xl font-extrabold text-accent">{v.tavoite}</span></div>}
       {v.laji === 'silmat' && <Silmat kohdat={v.kohdat} />}
+      {v.laji === 'varjo' && <Varjokuva osat={v.osat} className="h-[calc(var(--tvh,1vh)*50)]" />}
+      {v.laji === 'juhlat' && <Juhlat vieraat={v.vieraat} />}
+      {v.laji === 'avain' && <Lukko rajaa lukko={v.lukko} className="h-[calc(var(--tvh,1vh)*46)]" />}
+      {v.laji === 'langat' && <Langat v={v as never} pieni={v.aikuisia} className="h-[calc(var(--tvh,1vh)*45)] w-[76rem] max-w-full" />}
       {v.laji === 'purkki' && (
         <div className="flex items-center gap-12">
           <Kuva n="pipari" ikoni="cookie" className="h-64 w-64 drop-shadow-[0_12px_14px_rgba(0,0,0,.5)]" ikoniin="h-56 w-56 text-[#e7b25a]" />
           <div className="grid gap-3 text-2xl font-bold @3xl:text-3xl">
-            {[['Kukaan ei ota', 'kaikki pääsevät pakoon', 'text-good'], ['Osa ottaa', 'ottajat etenevät, muut jäävät kiinni', 'text-accent'], ['Kaikki ottavat', 'kaikki jäävät kiinni', 'text-accent2']].map(([a, b, vari]) => <div key={a} className="rounded-2xl bg-black/40 px-6 py-3"><span className={vari}>{a}:</span> {b}</div>)}
+            {[['Kukaan ei ota', 'kaikki onnistuvat', 'text-good'], ['Osa ottaa', 'vain ottajat onnistuvat', 'text-accent'], ['Kaikki ottavat', 'kukaan ei onnistu', 'text-accent2']].map(([a, b, vari]) => <div key={a} className="rounded-2xl bg-black/40 px-6 py-3"><span className={vari}>{a}:</span> {b}</div>)}
           </div>
         </div>
       )}
@@ -291,30 +296,62 @@ export function KoeStage({ v, leirit }: C) {
   );
 }
 
-export function AnsaStage({ v, leirit }: C) {
+/** Juhlavieraat kahdessa rivissä. Tuloksessa piste kertoo, kenet lapset ja aikuiset laskivat. */
+function Juhlat({ vieraat, pisteet, matala = false }: { vieraat: string[][]; pisteet?: (asut: string[]) => string[]; matala?: boolean }) {
   return (
-    <>
-      <Pilleri>Kokeeseen joutuu: {jaNimet(v.kokeessa, leirit)}</Pilleri>
-      <Otsikko>{jaNimet(v.oikein, leirit)}, suolatkaa kaakaot!</Otsikko>
-      <Ohje>Jokainen teistä kaataa salaa suolaa yhteen mukiin. Kokeeseen joutuneet eivät saa nähdä puhelimianne.</Ohje>
-      <Mukit />
-    </>
+    <div className="grid w-full max-w-[92rem] gap-x-2 gap-y-1" style={{ gridTemplateColumns: `repeat(${Math.ceil(vieraat.length / 2)}, minmax(0, 1fr))` }}>
+      {vieraat.map((asut, i) => (
+        <div key={i} className="flex flex-col items-center">
+          <Juhlija asut={asut ?? []} className={matala ? 'h-[calc(var(--tvh,1vh)*11)]' : 'h-[calc(var(--tvh,1vh)*21)]'} />
+          {pisteet && <span className="flex h-4 gap-1.5">{pisteet(asut ?? []).map((c) => <span key={c} className="h-4 w-4 rounded-full border-2 border-white" style={{ background: c }} />)}</span>}
+        </div>
+      ))}
+    </div>
   );
 }
 
-const askelia = (n: number) => (n === 1 ? 'askeleen' : `${n} askelta`);
+/** Huoneen tulos yhdellä rivillä: ketkä onnistuivat ja eteneekö joku saman tien. */
+export function huonetulos(v: V, leirit: Leirit): string {
+  const oikein = (v.oikein ?? []) as string[];
+  if (!oikein.length) return 'Tällä kertaa ei onnistunut kukaan';
+  if (v.yksin) return `${leirit[v.yksin]?.name}: ainoa onnistuja!${v.liikkui?.[v.yksin] > 1 ? ` ${v.liikkui[v.yksin]} askelta rauhassa` : v.liikkui?.[v.yksin] ? ' Yksi askel rauhassa' : ''}`;
+  return oikein.length === Object.keys(v.pos).length ? 'Kaikki onnistuivat!' : `Onnistui: ${jaNimet(oikein, leirit)}`;
+}
+/** Tiimeittäin, ketkä onnistuivat itse ja riittikö se. */
+function Tiimitulos({ v, g, leirit, arvo }: C & { /** laitteen oma vastaus nimen perään */ arvo?: (u: string) => string }) {
+  const tiesivat = (v.tiesivat ?? []) as string[];
+  return (
+    <div className="flex max-w-[96rem] flex-wrap justify-center gap-3">
+      {Object.keys(v.pos).map((id) => {
+        const ok = ((v.oikein ?? []) as string[]).includes(id);
+        const jasenet = Object.values(g.players).filter((p) => p.team === id);
+        return (
+          <div key={id} className="rounded-2xl bg-black/50 px-5 py-2 text-center" style={{ boxShadow: `inset 0 5px 0 ${leirit[id].color}` }}>
+            <div className="flex items-center justify-center gap-2.5 pt-1 text-lg leading-tight font-extrabold @3xl:text-2xl"><span style={{ color: leirit[id].color }}>{leirit[id].name}</span><span className={ok ? 'text-good' : 'text-white/85'}>{ok ? 'onnistui!' : 'jäi leikkimään'}</span></div>
+            {(jasenet.length > 1 || arvo) && <div className="flex flex-wrap justify-center gap-x-4 text-base font-bold @3xl:text-lg">{jasenet.map((p) => <span key={p.uid} className={`flex items-center gap-1 ${tiesivat.includes(p.uid) ? '' : 'text-white/70'}`}>{tiesivat.includes(p.uid) && <Rasti className="h-4 w-4 text-good" />}{p.name}{arvo && `: ${arvo(p.uid)}`}</span>)}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
-export function KoeTulos({ v, g, leirit }: C) {
+export function KoeTulos(c: C) {
+  const { v, g, leirit } = c;
   const k = v.koe as Koe;
   const vastaukset = (v.vastaukset ?? {}) as Record<string, unknown>;
   const nimi = (u: string) => g.players[u]?.name ?? '';
-  const kokeessa = v.kokeessa as string[];
+  const paikassa = (i: number) => Object.keys(vastaukset).filter((u) => vastaukset[u] === i).map(nimi);
+  const mukana = Object.values(g.players).filter((p) => p.team);
+  const lapsia = mukana.some((p) => onLapsi(p, g.teams));
+  const aikuisia = mukana.some((p) => !onLapsi(p, g.teams));
   return (
     <>
+      <Otsikko>{huonetulos(v, leirit)}</Otsikko>
       {k.laji === 'arkku' && (
-        <div className="flex gap-8 pt-16">
+        <div className="flex gap-8 pt-12">
           {Array.from({ length: ARKKUJA }, (_, i) => {
-            const kuka = k.loppu.indexOf(i);
+            const kuka = (aikuisia ? k.loppu : k.loppu.slice(0, 1)).indexOf(i);
             return (
               <div key={i} className="relative text-center">
                 {kuka >= 0 && <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: kuka ? -45 : -75, opacity: 1 }} transition={{ duration: 0.8 }} className="absolute inset-x-0 top-0 z-10 grid place-items-center"><Haamu className={kuka ? PIENI : 'h-28 w-28'} /></motion.div>}
@@ -326,48 +363,39 @@ export function KoeTulos({ v, g, leirit }: C) {
         </div>
       )}
       {k.laji === 'polku' && <Seina jarjestys={k.jono} />}
-      {k.laji === 'lepakot' && <div className="flex gap-10"><Vastaus lahikuva={<Kuva n="lepakko" ikoni="bat" className="w-40" ikoniin="h-24 w-24" />} otsikko="Mökkiin jäi">{k.oikea.adults} lepakkoa</Vastaus><Vastaus lahikuva={<Kuva n="hiiri" ikoni="mouse" className="w-40" ikoniin="h-24 w-24" />} otsikko="Ohi juoksi">{k.oikea.kids} hiirtä</Vastaus></div>}
-      {k.laji === 'mukit' && <Mukit suolatut={k.suolatut} nimet={(i) => Object.keys(vastaukset).filter((u) => vastaukset[u] === i).map(nimi)} suolaajat={(i) => (k.suolaajat[i] ?? []).map(nimi)} />}
-      {k.laji === 'kaapit' && (
-        <>
-          <Kaapit aaveet={k.aaveet} />
-          <div className="flex flex-wrap justify-center gap-3">
-            {Object.entries(vastaukset).map(([u, x]) => {
-              const auki = x as number[];
-              const osui = auki.some((i) => k.aaveet.includes(i));
-              return <Pilleri key={u}>{nimi(u)}: {auki.map((i) => i + 1).join(', ')} <span className={osui ? 'text-accent2' : 'text-good'}>{osui ? 'kummitus!' : 'selvisi'}</span></Pilleri>;
-            })}
-          </div>
-        </>
-      )}
-      {k.laji === 'piilo' && <Piilot etsityt={k.etsityt} nimet={(i) => Object.keys(vastaukset).filter((u) => vastaukset[u] === i && kokeessa.includes(g.players[u]?.team ?? '')).map(nimi)} />}
+      {k.laji === 'lepakot' && <div className="flex gap-10">{aikuisia && <Vastaus lahikuva={<Kuva n="lepakko" ikoni="bat" className="w-40" ikoniin="h-24 w-24" />} otsikko="Mökkiin jäi">{k.oikea.adults} lepakkoa</Vastaus>}{lapsia && <Vastaus lahikuva={<Kuva n="hiiri" ikoni="mouse" className="w-40" ikoniin="h-24 w-24" />} otsikko="Ohi juoksi">{k.oikea.kids} hiirtä</Vastaus>}</div>}
+      {k.laji === 'kaapit' && <Kaapit sisalto={k.sisalto} auki={k.avaukset} korostus={[...(lapsia ? [k.oikea.kids] : []), ...(aikuisia ? k.oikea.adults : [])]} />}
+      {k.laji === 'piilo' && <Piilot loydetyt={k.loydetyt} nimet={paikassa} />}
       {k.laji === 'kaato' && (
-        <div className="flex flex-wrap items-end justify-center gap-8">
-          {Object.entries(vastaukset).map(([u, x]) => {
+        <div className="flex items-end justify-center gap-x-5">
+          {Object.entries(vastaukset).map(([u, x], _, kaikki) => {
             const n = x as number;
-            return <div key={u} className="text-center"><Muki maara={n} vaahto={false} className="h-[calc(var(--tvh,1vh)*28)]" /><div className="text-2xl font-extrabold">{nimi(u)}</div><div className={`font-display text-4xl font-extrabold ${n > 100 ? 'text-accent2' : ''}`}>{n > 100 ? 'Yli!' : `${n} %`}</div></div>;
+            return <div key={u} className="text-center"><Muki maara={n} vaahto={false} className={kaikki.length > 6 ? 'h-[calc(var(--tvh,1vh)*16)]' : 'h-[calc(var(--tvh,1vh)*24)]'} /><div className="max-w-40 text-lg leading-tight font-extrabold">{nimi(u)}</div><div className={`font-display text-3xl font-extrabold ${n > 100 ? 'text-accent2' : ''}`}>{n > 100 ? 'Yli!' : `${n} %`}</div></div>;
           })}
         </div>
       )}
-      {k.laji === 'noppa' && (
+      {k.laji === 'silmat' && <><Silmat kohdat={k.kohdat} esitys={false} /><Vastaus tiivis>{k.kohdat.length} olentoa</Vastaus></>}
+      {k.laji === 'varjo' && <Varjokuva osat={k.osat} paljasta nimet={k.vaihtoehdot.adults} className="h-[calc(var(--tvh,1vh)*40)]" />}
+      {k.laji === 'juhlat' && (
         <>
-          <Pilleri>Kummitus sai {k.tavoite}</Pilleri>
-          <div className="grid gap-2.5">
-            {Object.entries(vastaukset).map(([u, x]) => {
-              const summa = noppasumma(k.nopat[u] ?? [], x as number);
-              return <div key={u} className="flex items-center gap-3 text-2xl font-extrabold"><span className="w-56 text-right">{nimi(u)}</span>{k.nopat[u]?.slice(0, x as number).map((s, i) => <Noppa key={i} n={s} className="h-12 w-12" />)}<span className={`font-display text-4xl ${summa > NOPPA_RAJA || summa < k.tavoite ? 'text-accent2' : 'text-good'}`}>{summa}</span></div>;
-            })}
-          </div>
+          <Juhlat matala vieraat={k.vieraat} pisteet={(asut) => [...(lapsia && asut.includes(k.ehto.kids) ? ['#ffb931'] : []), ...(aikuisia && sopiiEhtoon(asut as never, k.ehto.adults) ? ['#58cbe0'] : [])]} />
+          <div className="flex flex-wrap justify-center gap-4">{lapsia && <Vastaus tiivis otsikko={lastenJuhlakysymys(k.ehto.kids)}>{k.oikea.kids}</Vastaus>}{aikuisia && <Vastaus tiivis otsikko={juhlakysymys(k.ehto.adults)}>{k.oikea.adults}</Vastaus>}</div>
         </>
       )}
-      {k.laji === 'silmat' && <><Silmat kohdat={k.kohdat} esitys={false} /><Vastaus tiivis>{k.kohdat.length} olentoa</Vastaus><div className="flex flex-wrap justify-center gap-3">{Object.entries(vastaukset).map(([u, x]) => <Pilleri key={u}>{nimi(u)}: {String(x)}</Pilleri>)}</div></>}
+      {k.laji === 'avain' && (
+        <div className="relative">
+          <Lukko lukko={k.lukko} className="h-[calc(var(--tvh,1vh)*36)]" />
+          <motion.div className="absolute inset-0" initial={{ x: '-55%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.9, ease: 'easeOut' }}><Avainkuva hampaat={k.vaihtoehdot.adults[k.oikea.adults]} className="h-full w-full" /></motion.div>
+        </div>
+      )}
+      {k.laji === 'langat' && <Langat v={k} pieni={aikuisia} loppu={k.loppu} className="h-[calc(var(--tvh,1vh)*40)] w-[76rem] max-w-full" />}
       {k.laji === 'purkki' && (
         <>
-          <Otsikko>{!k.ottajat.length ? 'Kukaan ei ottanut!' : k.ottajat.length === kokeessa.length ? 'Kaikki yrittivät ottaa!' : `${jaNimet(k.ottajat, leirit)} otti piparin!`}</Otsikko>
-          <div className="flex gap-10">{kokeessa.map((id) => <div key={id} className="grid place-items-center gap-2 text-2xl font-extrabold">{k.ottajat.includes(id) ? <Kuva n="pipari" ikoni="cookie" className="h-36 w-36" ikoniin="h-36 w-36 text-[#e7b25a]" /> : <Ikoni n="high-five" className="h-36 w-36 text-good" />}<span style={{ color: leirit[id].color }}>{leirit[id].name}</span></div>)}</div>
+          <Ohje>{!k.ottajat.length ? 'Kukaan ei ottanut piparia. Kummitus liikuttui!' : k.ottajat.length === Object.keys(v.pos).length ? 'Kaikki yrittivät ottaa saman piparin!' : 'Vain osa otti piparin.'}</Ohje>
+          <div className="flex gap-10">{Object.keys(v.pos).map((id) => <div key={id} className="grid place-items-center gap-2 text-2xl font-extrabold">{k.ottajat.includes(id) ? <Kuva n="pipari" ikoni="cookie" className="h-32 w-32" ikoniin="h-32 w-32 text-[#e7b25a]" /> : <Ikoni n="high-five" className="h-32 w-32 text-good" />}<span style={{ color: leirit[id].color }}>{leirit[id].name}</span></div>)}</div>
         </>
       )}
-      {k.laji === 'vene' && <div className="flex gap-16 pb-6">{[0, 1].map((i) => <Vene key={i} i={i} uponnut={k.uponneet.includes(i)} nimet={Object.keys(vastaukset).filter((u) => vastaukset[u] === i).map(nimi)} />)}</div>}
+      {k.laji === 'vene' && <div className="flex gap-16 pb-6">{[0, 1].map((i) => <Vene key={i} i={i} uponnut={k.uponneet.includes(i)} nimet={paikassa(i)} />)}</div>}
       {k.laji === 'saannot' && <div className="flex items-center gap-10"><Saannot saannot={k.saannot} /><Ruudut ruudut={k.ruudut} oikeat={k.oikeat} /></div>}
       {k.laji === 'sana' && <Vastaus lisa={k.vihje}>{k.sana}</Vastaus>}
       {k.laji === 'viesti' && (
@@ -376,11 +404,7 @@ export function KoeTulos({ v, g, leirit }: C) {
           <div className="grid gap-1.5">{Object.entries(vastaukset).slice(0, 5).map(([u, x]) => <p key={u} className="varjo text-center text-lg font-semibold @3xl:text-2xl"><b className="text-accent">{nimi(u)}</b>: {String(x) || '–'}</p>)}</div>
         </>
       )}
-      <div className="flex flex-col gap-1">
-        {Object.entries(v.selvisi as Record<string, number>).map(([id, n]) => (
-          <p key={id} className="varjo text-center text-xl font-extrabold @3xl:text-3xl"><span style={{ color: leirit[id].color }}>{leirit[id].name}</span>: {n < 0 ? 'askel taaksepäin' : n > 0 ? `selvisi ja eteni ${askelia(n)}!` : 'pääsi pakoon!'}</p>
-        ))}
-      </div>
+      <Tiimitulos {...c} arvo={k.laji === 'silmat' ? (u) => String(vastaukset[u] ?? '–') : undefined} />
     </>
   );
 }
