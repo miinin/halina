@@ -15,6 +15,8 @@ export interface C {
   aika?: { kulunut: number; kesto: number };
   /** laitteiden tähän asti lähettämät vastaukset: vain niihin, jotka saavat näkyä kesken vaiheen */
   syotteet?: Record<string, { value: unknown }>;
+  /** ketä odotetaan ja huoneen koodi: koko ruudun kuvapöydässä nämä ovat vuorossa olevan puolen laidassa */
+  tilanne?: ReactNode;
 }
 export const luku = (n: number) => n.toLocaleString('fi-FI');
 export const jaNimet = (ids: string[], l: Leirit) => luettele(ids.map((x) => l[x].name));

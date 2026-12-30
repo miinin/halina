@@ -11,7 +11,8 @@ import { Piirros } from './piirto.tsx';
 import { Pommi } from './pommiStage.tsx';
 import { PorukkaTv } from './porukka.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
-import { Koodikuva, KORTTIPOHJA, Kuvio, Laita, TvPoyta, type PoydanKortti } from './koodinimet.tsx';
+import { Koodikuva, KORTTIPOHJA, Kuvio, Laita, laitaan, Poyta, TvKortti, type PoydanKortti } from './koodinimet.tsx';
+import { KuvaRuudukko, onKuvapoyta } from './kuvapoyta.tsx';
 import { PariTv } from './koodipari.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
@@ -189,8 +190,9 @@ function Epailyt({ c: { v, g } }: { c: C }) {
   );
 }
 
+/** Näkymä täyttää koko television. */
+export const onTaysi = (v: C['v']) => String(v.kind).startsWith('l-vakooja') || onKuvapoyta(v);
 /** Vakoojan ylälaita: otsikko ja sen alla yksi rivi ohjetta tai pisteitä. */
-export const onTaysi = (v: C['v']) => typeof v.kind === 'string' && v.kind.startsWith('l-vakooja');
 export function VakoojaOtsikko({ c }: { c: C }) {
   const { v, g } = c;
   if (v.kind !== 'l-vakooja-reveal') return <span className="varjo font-display text-lg font-extrabold @3xl:text-xl">Kaksoisagentti{v.total > 1 ? <span className="ml-3 font-sans text-base font-semibold text-white/75">Kierros {v.index + 1}/{v.total}</span> : null}</span>;
@@ -311,48 +313,60 @@ function Peite({ c }: { c: C }) {
   const { v } = c;
   const reveal = v.kind === 'l-peite-reveal';
   const varit = { a: v.puolet.a.color as string, b: v.puolet.b.color as string };
+  const viime = v.viime as { text: string; vari: string; puoli: string } | null;
+  // Koodikuvissa viimeksi avattu kortti näytetään pienenä kuvana, koska avattu kortti pöydällä on jo pelkkä väri
+  const viimeKuva = v.kuvina && viime ? (v.lauta as PoydanKortti[]).find((k) => k.text === viime.text) : undefined;
+  const kortti = v.kuvina ? 'kuva' : 'sana';
+  const tulkinta = (x: { vari: string; puoli: string }) => x.vari === 'musta' ? 'musta kortti!' : x.vari === x.puoli ? 'oikein!' : x.vari === 'ei' ? `ei kummankaan ${kortti}, vuoro vaihtui` : `toisen puolen ${kortti}, vuoro vaihtui`;
   // kaikki vuoroon liittyvä on vuorossa olevan puolen laidassa: katse löytää sen värin ja paikan perusteella
   const laita = (p: 'a' | 'b') => {
     const vuorossa = !reveal && v.vuoro === p;
     const voitti = reveal && v.voittaja === p;
     return (
       <Laita nimi={v.puolet[p].nimi} vari={varit[p]} nyt={vuorossa || voitti}>
-        <h2 className="text-[4.6cqh] leading-tight font-extrabold break-words">{v.puolet[p].nimi}{!reveal && <span className="mt-[.6cqh] block text-[3cqh] leading-tight font-semibold">Vihjeet: {c.g.players[v.antajat[p]]?.name}</span>}</h2>
+        <h2 className="leading-tight font-extrabold break-words" style={laitaan(4.6, v.puolet[p].nimi)}>{v.puolet[p].nimi}{!reveal && <span className="mt-[.6cqh] block text-[3cqh] leading-tight font-semibold">Vihjeet: {c.g.players[v.antajat[p]]?.name}</span>}</h2>
         <div className="flex items-center gap-[1.6cqh]" style={{ color: varit[p] }}>
           <Kuvio m={p} className="h-[6cqh] w-[6cqh]" />
           <span className="font-display text-[11cqh] leading-none font-extrabold" role="img" aria-label={`${v.kuvina ? 'Kuvia' : 'Sanoja'} jäljellä ${v.jaljella[p]}`}>{v.jaljella[p]}</span>
         </div>
         <span className="-mt-[1.8cqh] text-[3cqh] font-semibold text-white/70">{v.kuvina ? 'kuvaa' : 'sanaa'} jäljellä</span>
-        <div className="flex w-full flex-1 flex-col items-center justify-center gap-[1.6cqh]">
-          {voitti && <span className="font-display text-[8cqh] leading-tight font-extrabold">Voitto!</span>}
-          {vuorossa && v.kind === 'l-peite-vihje' && <span className="text-[4.6cqh] leading-tight font-bold"><b className="block text-[6cqh] font-extrabold">{c.g.players[v.antaja]?.name}</b>keksii vihjettä</span>}
+        <div className={`flex w-full flex-1 flex-col items-center justify-center ${v.kuvina ? 'gap-[1cqh]' : 'gap-[1.6cqh]'}`}>
+          {voitti && <span className="font-display leading-tight font-extrabold" style={laitaan(8, 'Voitto!!!')}>Voitto!</span>}
+          {v.kuvina && reveal && !v.voittaja && <span className="leading-tight font-extrabold" style={laitaan(6, 'Tasapeli!')}>Tasapeli!</span>}
+          {vuorossa && v.kind === 'l-peite-vihje' && <span className="text-[4.6cqh] leading-tight font-bold"><b className="block font-extrabold break-words" style={laitaan(6, c.g.players[v.antaja]?.name ?? '')}>{c.g.players[v.antaja]?.name}</b><span style={laitaan(4.6, 'vihjettä')}>keksii vihjettä</span></span>}
           {vuorossa && v.kind === 'l-peite-arvaa' && (
             <>
               <span className="text-[3.6cqh] font-bold">Vihje</span>
               <span className="w-full rounded-2xl bg-white/8 px-[1cqh] py-[2cqh] [container-type:inline-size]"><b className="block leading-tight font-extrabold break-words" style={{ fontSize: `min(8cqh, ${150 / Math.max(5, ...(v.vihje.s || 'Kuunnelkaa').split(/[\s-]/).map((x: string) => x.length))}cqw)` }}>{v.vihje.s || 'Kuunnelkaa'}</b><b className="block font-display text-[10cqh] leading-none font-extrabold">{v.vihje.n}</b></span>
-              <span className="text-[3.6cqh] leading-tight font-bold">Arvauksia jäljellä {v.arvauksia}</span>
+              <span className="leading-tight font-bold" style={{ fontSize: 'min(3.6cqh, 9.5cqw)' }}>Arvauksia jäljellä {v.arvauksia}</span>
             </>
           )}
         </div>
+        {v.kuvina && (reveal ? viime?.vari === 'musta' && viime.puoli === p : vuorossa) && viime && <p className="text-[3.2cqh] leading-tight font-extrabold">{viimeKuva && <span className="mx-auto mb-[.8cqh] block h-[8cqh] w-[8cqh] overflow-hidden rounded-xl" style={{ background: KORTTIPOHJA }}><Koodikuva k={viimeKuva} /></span>}{tulkinta(viime)}</p>}
+        {v.kuvina && (reveal ? p === 'b' : vuorossa) && c.tilanne}
       </Laita>
     );
   };
-  const viime = v.viime as { text: string; vari: string; puoli: string } | null;
-  // Koodikuvissa viimeksi avattu kortti näytetään pienenä kuvana, koska avattu kortti pöydällä on jo pelkkä väri
-  const viimeKuva = v.kuvina && viime ? (v.lauta as PoydanKortti[]).find((k) => k.text === viime.text) : undefined;
-  const avattu = viimeKuva ? <span className="mr-[1cqh] inline-block h-[6cqh] w-[6cqh] overflow-hidden rounded-lg align-middle" style={{ background: KORTTIPOHJA }}><Koodikuva k={viimeKuva} /></span> : viime ? <>{viime.text}: </> : null;
+  const lauta = v.lauta as PoydanKortti[];
+  const poydalle = (i: number) => <TvKortti k={lauta[i]} i={i} kuvina={v.kuvina} varit={varit} reveal={reveal} viime={viime?.text} />;
+  if (v.kuvina)
+    return (
+      <div className="flex min-h-0 w-full flex-1 [container-type:size]">
+        <KuvaRuudukko n={lauta.length} vali={6} laidat={[laita('a'), laita('b')]}>{poydalle}</KuvaRuudukko>
+      </div>
+    );
   return (
     <div className="relative min-h-[24rem] w-full flex-1">
       <div className="absolute inset-0 flex flex-col gap-[1.6cqh] [container-type:size]">
         <p className="varjo h-[5cqh] text-center text-[4cqh] leading-none font-extrabold">
           {reveal
-            ? v.voittaja ? <>{v.puolet[v.voittaja].nimi} voittivat{viime?.vari === 'musta' && (viimeKuva ? <>: musta kortti {avattu}</> : <>: musta kortti {viime.text}</>)}</> : 'Tasapeli!'
-            : viime ? <>{avattu}{viime.vari === viime.puoli ? 'oikein!' : viime.vari === 'ei' ? `ei kummankaan ${v.kuvina ? 'kuva' : 'sana'}, vuoro vaihtui` : `toisen puolen ${v.kuvina ? 'kuva' : 'sana'}, vuoro vaihtui`}</>
+            ? v.voittaja ? <>{v.puolet[v.voittaja].nimi} voittivat{viime?.vari === 'musta' && <>: musta kortti {viime.text}</>}</> : 'Tasapeli!'
+            : viime ? <>{viime.text}: {tulkinta(viime)}</>
               : v.kind === 'l-peite-vihje' ? 'Yksi sana ja luku: kuinka moneen korttiin se sopii?' : 'Valitkaa kortti puhelimesta'}
         </p>
         <div className="flex min-h-0 flex-1 items-center justify-center gap-[2.4cqh]">
           {laita('a')}
-          <TvPoyta kuvina={v.kuvina} lauta={v.lauta} varit={varit} reveal={reveal} viime={viime?.text} />
+          <Poyta className="gap-[1.2cqh]">{lauta.map((_, i) => <div key={i} className="relative aspect-[8/5] h-[17.2cqh]">{poydalle(i)}</div>)}</Poyta>
           {laita('b')}
         </div>
       </div>

@@ -6,7 +6,7 @@ import type { LeiriCtx } from './puhelinosat.tsx';
 
 /**
  * Koodinimien ja Koodikuvien pöytä. Televisio ja puhelimet piirtävät saman ruudukon ja samat kortit samassa järjestyksessä.
- * Sanakortit ovat leveitä (viisi riviä, neljä rinnakkain), kuvakortit neliöitä (neljä riviä, viisi rinnakkain).
+ * Sanakortit ovat leveitä (viisi riviä, neljä rinnakkain). Kuvakortit ovat neliöitä ja niiden rivit valitaan ruudun mukaan (kuvapoyta.tsx).
  * Puolen tunnistaa väristä ja kuviosta: a on ympyrä, b on vinoneliö.
  */
 export type Merkki = 'a' | 'b' | 'ei' | 'musta';
@@ -135,39 +135,39 @@ export function KuvaPinta({ k, merkki, varit, antaja, valittu = false }: Paramet
   );
 }
 
+/** Laidan teksti: kapeassa laidassa pisin sana määrää koon. */
+export const laitaan = (cqh: number, teksti: string) => ({ fontSize: `min(${cqh}cqh, ${(148 / Math.max(5, ...teksti.split(/[\s-]/).map((x) => x.length))).toFixed(1)}cqw)` });
 /** Puolen laita television pöydän vieressä. Vuorossa oleva erottuu valoisampana ja värillisestä yläviivasta, ei täytetystä pinnasta. */
 export const Laita = ({ nimi, vari, nyt, children }: { nimi: string; vari: string; nyt: boolean; children: ReactNode }) => (
-  <section aria-label={nimi} data-vuorossa={nyt || undefined} className={`relative flex min-w-0 flex-1 flex-col items-center gap-[2.4cqh] self-stretch overflow-hidden rounded-3xl px-[2cqh] py-[3.2cqh] text-center text-white transition-colors duration-300 ${nyt ? 'bg-[#22313d]/90 shadow-xl' : 'bg-[#0b141b]/65'}`}>
+  <section aria-label={nimi} data-vuorossa={nyt || undefined} className={`relative flex min-w-0 flex-1 flex-col items-center gap-[2cqh] self-stretch overflow-hidden rounded-3xl px-[2cqh] py-[2.6cqh] text-center text-white [container-type:inline-size] transition-colors duration-300 ${nyt ? 'bg-[#22313d]/90 shadow-xl' : 'bg-[#0b141b]/65'}`}>
     <span aria-hidden className={`absolute inset-x-0 top-0 ${nyt ? 'h-[1.1cqh]' : 'h-[.4cqh] opacity-50'}`} style={{ background: vari }} />
     {children}
   </section>
 );
 
-/** Ruudukko: sanakortin leveys ja korkeus ovat aina 8:5, kuvakortti on neliö. */
-export const Poyta = ({ children, kuvina, className = '' }: { children: ReactNode; kuvina?: boolean; className?: string }) => <div data-testid="koodinimet-poyta" className={`grid ${kuvina ? 'grid-cols-5' : 'grid-cols-4'} ${className}`}>{children}</div>;
+/** Sanakorttien ruudukko: kortin leveys ja korkeus ovat aina 8:5. Kuvakorttien ruudukko on tiedostossa kuvapoyta.tsx. */
+export const Poyta = ({ children, className = '' }: { children: ReactNode; className?: string }) => <div data-testid="koodinimet-poyta" className={`grid grid-cols-4 ${className}`}>{children}</div>;
 
-/** Television pöytä: kortti kääntyy, kun se avataan. */
-export function TvPoyta({ lauta, varit, reveal, viime, kuvina }: { kuvina?: boolean; lauta: PoydanKortti[]; varit: Record<'a' | 'b', string>; reveal: boolean; viime?: string }) {
+/** Television kortti kääntyy, kun se avataan. */
+export function TvKortti({ k, i, varit, reveal, viime, kuvina }: { k: PoydanKortti; i: number; kuvina?: boolean; varit: Record<'a' | 'b', string>; reveal: boolean; viime?: string }) {
   const Pinta = kuvina ? KuvaPinta : KorttiPinta;
+  const auki = k.auki || reveal;
   return (
-    <Poyta kuvina={kuvina} className="gap-[1.2cqh]">
-      {lauta.map((k, i) => {
-        const auki = k.auki || reveal;
-        return (
-          <div key={i} className={`relative ${kuvina ? 'aspect-square h-[21.8cqh]' : 'aspect-[8/5] h-[17.2cqh]'} [perspective:900px]`}>
-            <motion.div initial={false} animate={{ rotateY: auki ? 180 : 0, scale: k.auki && k.text === viime ? [1, 1.18, 1] : 1 }} transition={{ duration: 0.55, delay: reveal && !k.auki ? (i % (kuvina ? 5 : 4)) * 0.04 : 0, ease: 'easeInOut' }} className="absolute inset-0 [transform-style:preserve-3d]">
-              {[false, true].map((takana) => (
-                <div key={String(takana)} aria-hidden={takana !== auki} className={`absolute inset-0 [backface-visibility:hidden] ${takana ? '[transform:rotateY(180deg)]' : ''}`}>
-                  <Pinta k={k} merkki={takana ? (k.vari as Merkki | null) : null} varit={varit} />
-                </div>
-              ))}
-            </motion.div>
+    <div className="absolute inset-0 [perspective:900px]">
+      <motion.div initial={false} animate={{ rotateY: auki ? 180 : 0, scale: k.auki && k.text === viime ? [1, 1.18, 1] : 1 }} transition={{ duration: 0.55, delay: reveal && !k.auki ? (i % (kuvina ? 5 : 4)) * 0.04 : 0, ease: 'easeInOut' }} className="absolute inset-0 [transform-style:preserve-3d]">
+        {[false, true].map((takana) => (
+          <div key={String(takana)} aria-hidden={takana !== auki} className={`absolute inset-0 [backface-visibility:hidden] ${takana ? '[transform:rotateY(180deg)]' : ''}`}>
+            <Pinta k={k} merkki={takana ? (k.vari as Merkki | null) : null} varit={varit} />
           </div>
-        );
-      })}
-    </Poyta>
+        ))}
+      </motion.div>
+    </div>
   );
 }
+
+/** Kortin puoli sanoina ruudunlukijalle. */
+export const kortinTieto = (k: { auki: boolean }, merkki: string | null | undefined, antaja?: 'a' | 'b') =>
+  k.auki ? ', avattu' : merkki && antaja ? `, ${merkki === 'musta' ? 'musta kortti' : merkki === antaja ? 'oma' : merkki === 'ei' ? 'ei kenenkään' : 'vastustajan'}` : '';
 
 /** Vihjeen antajan kenttä: yksi sana ja luku. Sanan voi myös sanoa ääneen, jolloin lähtee vain luku. */
 export function VihjeKentta({ c, kuvina }: { c: LeiriCtx; kuvina: boolean }) {
@@ -189,14 +189,13 @@ export function VihjeKentta({ c, kuvina }: { c: LeiriCtx; kuvina: boolean }) {
   );
 }
 
-/** Puhelimen pöytä. merkit = vihjeen antajan salainen kartta. */
-export function PuhelinPoyta({ lauta, varit, merkit, antaja, valittu, valitse, lukossa, kuvina }: { kuvina?: boolean; lauta: PoydanKortti[]; varit: Record<'a' | 'b', string>; merkit?: (string | null)[] | null; antaja?: 'a' | 'b'; valittu?: string; valitse?: (i: number) => void; lukossa?: boolean }) {
-  const Pinta = kuvina ? KuvaPinta : KorttiPinta;
+/** Puhelimen sanapöytä. merkit = vihjeen antajan salainen kartta. */
+export function PuhelinPoyta({ lauta, varit, merkit, antaja, valittu, valitse, lukossa }: { lauta: PoydanKortti[]; varit: Record<'a' | 'b', string>; merkit?: (string | null)[] | null; antaja?: 'a' | 'b'; valittu?: string; valitse?: (i: number) => void; lukossa?: boolean }) {
   return (
-    <Poyta kuvina={kuvina} className={`${kuvina ? '-mx-2.5' : '-mx-2'} ${merkit ? 'gap-2' : 'gap-1'}`}>
+    <Poyta className={`-mx-2 ${merkit ? 'gap-2' : 'gap-1'}`}>
       {lauta.map((k, i) => (
-        <button key={i} type="button" aria-label={`${kuvina ? `Kuva ${i + 1}` : k.text}${k.auki ? ', avattu' : merkit?.[i] && antaja ? `, ${merkit[i] === 'musta' ? 'musta kortti' : merkit[i] === antaja ? 'oma' : merkit[i] === 'ei' ? 'ei kenenkään' : 'vastustajan'}` : ''}`} disabled={!valitse || lukossa || k.auki} aria-pressed={valittu === String(i)} onClick={() => valitse?.(i)} className={`relative w-full rounded-lg ${kuvina ? 'aspect-square' : 'aspect-[8/5]'}`} lang="fi">
-          <Pinta k={k} merkki={((k.auki ? k.vari : merkit?.[i]) ?? null) as Merkki | null} varit={varit} antaja={merkit ? antaja : undefined} valittu={valittu === String(i)} />
+        <button key={i} type="button" aria-label={`${k.text}${kortinTieto(k, merkit?.[i], antaja)}`} disabled={!valitse || lukossa || k.auki} aria-pressed={valittu === String(i)} onClick={() => valitse?.(i)} className="relative aspect-[8/5] w-full rounded-lg" lang="fi">
+          <KorttiPinta k={k} merkki={((k.auki ? k.vari : merkit?.[i]) ?? null) as Merkki | null} varit={varit} antaja={merkit ? antaja : undefined} valittu={valittu === String(i)} />
         </button>
       ))}
     </Poyta>

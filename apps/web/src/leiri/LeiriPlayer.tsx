@@ -5,6 +5,7 @@ import { lapsenKysymys, onLapsi, type Kuva } from '@halina/engine';
 import { Huonetulos, JuoksuPlayer, KoePlayer } from './kokeetPlayer.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { KESKEN, UusiVaihe } from './uudetPlayer.tsx';
+import { onKuvapoyta } from './kuvapoyta.tsx';
 import { VERI_KERRASTA } from './verivisaPlayer.tsx';
 import { JuoksuVertailu, omaVastaus, Tulosruutu } from './omavastaus.tsx';
 import { Ikoni, Kartta, karttaKoko, karttaPiste, leiritOf, Nappi, Nasta } from './osat.tsx';
@@ -22,7 +23,7 @@ export function LeiriPlayer(c: LeiriCtx) {
     <div className="flex flex-1 flex-col gap-4 matala:gap-2.5">
       <Vaihe {...c} />
       {c.error && <p className="rounded-xl bg-bad/25 p-3 text-center font-bold">{c.error}</p>}
-      {(kuittaus || c.odotus) && (
+      {!onKuvapoyta(c.view) && (kuittaus || c.odotus) && (
         <p className="text-center leading-snug font-semibold text-good">
           {kuittaus && (c.sent === true ? 'Valmis! ' : yksin ? 'Lähetetty. Voit vielä vaihtaa. ' : 'Lähetetty. Voitte vielä vaihtaa. ')}
           {c.odotus && <span role="status" className="text-sm font-normal text-white/75">{c.odotus}</span>}

@@ -31,6 +31,10 @@ async function vastaa(p: Page, n: number, yritys = 1) {
   // Kaksoisagentin avoin paikkaruutu peittää napit. Kahdella ensimmäisellä yrityksellä paikkoja myös tutkitaan, sitten vastataan.
   const tutkitaan = yritys < 3;
   const ruutu = p.getByRole('dialog');
+  // kuvapelissä kortti valitaan isosta kuvasta
+  const isosta = ruutu.getByRole('button', { name: 'Valitse tämä' });
+  if (await isosta.count()) return void (await ((await isosta.isEnabled()) ? isosta : ruutu.getByRole('button', { name: 'Takaisin' })).click({ timeout: 800 }));
+  if (await p.getByTestId('isot-kuvat').count()) return void (await ruutu.getByRole('button', { name: 'Takaisin' }).click({ timeout: 800 }));
   // vakoojan arvausvaiheesta pääsee eteenpäin vain avoimen paikan napista, joten sitä ei suljeta
   const arvaa = ruutu.getByRole('button', { name: 'Arvaa tämä' });
   if (!tutkitaan && (await arvaa.count())) return void (await arvaa.first().click({ timeout: 800 }));

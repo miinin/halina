@@ -19,19 +19,27 @@ J = Path(__file__).resolve().parents[3]
 LAHDE, ULOS = J / 'pelit/koodikuvat', J / 'apps/web/src/assets/koodikuvat'
 LISTA = J / 'packages/engine/src/koodikuvat.ts'
 KOKO = 420
+# koko ruudun kuva puhelimessa: haetaan vasta, kun pelaaja avaa kuvan isona
+ISOT, ISO = ULOS / 'isot', 840
 tunnus = lambda s: re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode()).strip('-')
+
+
+vanhentunut = lambda f, kohde: not kohde.exists() or kohde.stat().st_mtime < f.stat().st_mtime
 
 
 def tee(tyo: tuple[Path, Path]) -> str | None:
     f, kohde = tyo
     try:
-        siisti(Image.open(f), KOKO).save(kohde, quality=80, method=6)
+        iso = siisti(Image.open(f), ISO)
+        iso.save(ISOT / kohde.name, quality=62, method=6)
+        pieni = iso.convert('RGBa'); pieni.thumbnail((KOKO, KOKO), Image.LANCZOS)
+        if vanhentunut(f, kohde): pieni.convert('RGBA').save(kohde, quality=80, method=6)
     except Exception as e:  # tiedosto on vielä kopioitumassa
         return f'KESKEN {f.name} {e}'
     print(f.name, '->', kohde.name, kohde.stat().st_size // 1024, 'kt')
 
 
-ULOS.mkdir(parents=True, exist_ok=True)
+ISOT.mkdir(parents=True, exist_ok=True)
 nimet: dict[str, Path] = {}
 for f in sorted(LAHDE.glob('*.*'), key=lambda f: [int(x) if x.isdigit() else x for x in re.split(r'(\d+)', f.stem.lower())]):
     if f.suffix.lower() not in ('.png', '.webp', '.jpg', '.jpeg'): continue
@@ -39,11 +47,11 @@ for f in sorted(LAHDE.glob('*.*'), key=lambda f: [int(x) if x.isdigit() else x f
     if not t or t in nimet: print('OHITETTU (sama nimi)', f.name); continue
     nimet[t] = f
 # muutama kuva kerrallaan: alkuperäiset ovat isoja
-uudet = [(f, ULOS / f'{t}.webp') for t, f in nimet.items() if not (ULOS / f'{t}.webp').exists() or (ULOS / f'{t}.webp').stat().st_mtime < f.stat().st_mtime]
+uudet = [(f, ULOS / f'{t}.webp') for t, f in nimet.items() if vanhentunut(f, ULOS / f'{t}.webp') or vanhentunut(f, ISOT / f'{t}.webp')]
 with ThreadPoolExecutor(4) as p:
     for (f, _), virhe in zip(uudet, p.map(tee, uudet)):
         if virhe: print(virhe); nimet.pop(tunnus(f.stem))
-for vanha in ULOS.glob('*.webp'):
+for vanha in [*ULOS.glob('*.webp'), *ISOT.glob('*.webp')]:
     if vanha.stem not in nimet: vanha.unlink(); print('poistettu', vanha.name)
 s = LISTA.read_text(encoding='utf-8')
 LISTA.write_text(re.sub(r'= \[.*?\];', '= [' + ', '.join(f"'{n}'" for n in nimet) + '];', s, flags=re.S), encoding='utf-8', newline='\n')

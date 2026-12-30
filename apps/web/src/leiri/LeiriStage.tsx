@@ -18,10 +18,10 @@ import { Saunamittari } from './saunamittari.tsx';
 import { VeriStage } from './verivisaStage.tsx';
 
 /** Leiripelien iso näyttö. Kaikki näkymät mahtuvat ruutuun ilman vieritystä; Stage lukee tekstit ääneen. */
-export function LeiriStage({ view, game, aika, syotteet }: { view: V; game: GameState; aika?: C['aika']; syotteet?: C['syotteet'] }) {
+export function LeiriStage({ view, game, aika, syotteet, tilanne }: { view: V; game: GameState; aika?: C['aika']; syotteet?: C['syotteet']; tilanne?: C['tilanne'] }) {
   // leirittömissä peleissä nimet ovat kaikilla samanvärisiä: leirit eivät vaikuta mihinkään
   const mode = game.plan[game.roundIndex]?.mode;
-  const c: C = { v: view, g: game, leirit: mode && !tarvitseeLeirit(mode) ? {} : leiritOf(game.teams), aika, syotteet };
+  const c: C = { v: view, g: game, leirit: mode && !tarvitseeLeirit(mode) ? {} : leiritOf(game.teams), aika, syotteet, tilanne };
   if (String(view.kind).startsWith('l-veri-')) return <VeriStage c={c} />;
   // koko ruudun kuvat: ei reunoja ja pisteet näkyvät ylälaidan palkissa
   if (onTaysi(view)) return <UudetNakyma {...c} />;

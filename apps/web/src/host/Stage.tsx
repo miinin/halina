@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { expectedResponders, LUKKO, luettele, nukkuvat, kokoelmaOf, onK18, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import type { PoydanKortti } from '../leiri/koodinimet.tsx';
@@ -15,6 +15,7 @@ import { HenkiloTilanne, LeiriIntro, LeiriStage, LeiriTilanne, YhteisTilanne } f
 import { Rasti } from '../leiri/palikat.tsx';
 import { Palkintojenjako } from '../leiri/palkinnot.tsx';
 import { MustaKortti, onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
+import { onKuvapoyta } from '../leiri/kuvapoyta.tsx';
 import { ohjeetOn, speak, stopSpeaking } from '../lib/speech.ts';
 import { tehosteviive } from '../lib/tehosteet.ts';
 import type { HostLike as HostController } from './controller.ts';
@@ -26,6 +27,8 @@ interface StageCtx {
   players: Record<string, Player>;
   elapsed: number;
   ctrl: HostController;
+  /** kuvapöydän laitaan: ketä odotetaan ja huoneen koodi */
+  tilanne?: ReactNode;
 }
 
 /** Vaiheet, joiden näkymä jatkuu samana: [vaiheen alku, avain]. */
@@ -75,6 +78,14 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   const loppuu = view.kind === 'l-pommi-purku' && !!s && !s.paused && remaining < 30_000;
   // koko ruudun kuvat: kaikki tieto yhteen palkkiin ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
+  const kuvapoyta = onKuvapoyta(view);
+  if (kuvapoyta) ctx.tilanne = (
+    <div className="flex w-full flex-col items-center gap-1 text-center [&>div]:text-center">
+      {s && s.durationMs > 0 && <div className="w-full"><TimerBar remainingMs={remaining} durationMs={s.durationMs} paused={s.paused} /></div>}
+      {g.phase?.input && <Answered ctrl={ctrl} tiivis />}
+      <span className="text-sm leading-tight font-semibold text-white/70 @3xl:text-base">{view.total > 1 && <>Kierros {view.index + 1}/{view.total}, </>}huone <b className="tracking-widest">{ctrl.code}</b></span>
+    </div>
+  );
   const maisema: MaisemaId = mode && onLeiripeli(mode) && !onLoppu(g.stage) && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
   // Kuoppajaisvisa: oma paletti ja kolme paikkaa. Tekstit ovat tummien kuvien päällä, joten himmennystä tarvitaan vähän.
   const noir = maisema === 'verivisa';
@@ -89,7 +100,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
         </div>
       )}
       <Paaalue data-taysi={taysi || undefined} className={`relative flex flex-1 flex-col ${taysi ? 'min-h-0 gap-1.5 px-1.5 pt-1.5 pb-[3.75rem]' : 'gap-4 px-8 pt-5 pb-24'}`}>
-        {taysi ? (
+        {kuvapoyta ? null : taysi ? (
           <header className="flex items-center gap-4 px-2">
             <div className="min-w-0 flex-1"><VakoojaOtsikko c={{ v: view, g, leirit: leiritOf(g.teams) }} /></div>
             {g.phase?.input && <Answered ctrl={ctrl} tiivis />}
@@ -150,9 +161,9 @@ export function sanottava(view: V, pyydetty = false): string {
 }
 
 /** Peli odottaa näitä, mutta heidän puhelimensa ei ole yhteydessä (näyttö sammunut tai selain suljettu). */
-function Nukkuvat({ uids, players }: { uids: Uid[]; players: Record<Uid, Player> }) {
+function Nukkuvat({ uids, players, tiivis = false }: { uids: Uid[]; players: Record<Uid, Player>; tiivis?: boolean }) {
   return (
-    <span data-testid="nukkuvat" className="inline-flex items-center gap-2 self-start rounded-full bg-accent px-4 py-1 text-lg font-extrabold text-muste @3xl:text-2xl">
+    <span data-testid="nukkuvat" className={`inline-flex items-center gap-2 bg-accent font-extrabold text-muste ${tiivis ? 'rounded-2xl px-3 py-1 text-base leading-tight @3xl:text-lg' : 'self-start rounded-full px-4 py-1 text-lg @3xl:text-2xl'}`}>
       <Ikoni n="smartphone" className="h-6 w-6 @3xl:h-8 @3xl:w-8" />{t.common.nukkuu(uids.map((u) => players[u]?.name).join(', '))}
     </span>
   );
@@ -166,7 +177,7 @@ function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boo
   const kaikki = expected.length > 0 && expected.every((u) => done.has(u));
   const mode = g.plan[g.roundIndex]?.mode;
   const leirit = mode && !tarvitseeLeirit(mode) ? {} : leiritOf(g.teams);
-  if (nukkuu.length) return <Nukkuvat uids={nukkuu} players={g.players} />;
+  if (nukkuu.length) return <Nukkuvat uids={nukkuu} players={g.players} tiivis={tiivis} />;
   const puuttuu = expected.filter((u) => !done.has(u));
   const puuttuvat = t.common.odotetaan(luettele(puuttuu.map((u) => g.players[u]?.name)));
   if (tiivis) {
@@ -211,7 +222,7 @@ function View(ctx: StageCtx) {
   const { view } = ctx;
   const s = ctx.ctrl.state;
   if (typeof view.kind === 'string' && view.kind.startsWith('l-'))
-    return <Suspense fallback={null}><LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} syotteet={ctx.ctrl.inputs} /></Suspense>;
+    return <Suspense fallback={null}><LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} syotteet={ctx.ctrl.inputs} tilanne={ctx.tilanne} /></Suspense>;
   if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} plan={ctx.ctrl.game!.plan} />;
   const kokoelma = kokoelmaOf(ctx.ctrl.game!.plan);
   if (view.kind === 'palkinnot') return <Palkintojenjako view={view as never} kulunut={ctx.elapsed} kesto={s?.durationMs ?? 0} otsikko={kokoelma ? t.kokoelmat[kokoelma.id].nimi : undefined} />;

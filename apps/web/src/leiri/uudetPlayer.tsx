@@ -11,8 +11,9 @@ import { Pommi } from './pommiPlayer.tsx';
 import { PorukkaPuhelin } from './porukka.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
-import { Kuvio, OMA_VARI, PuhelinPoyta, Rasti, VIHU_VARI, VihjeKentta, type PoydanKortti } from './koodinimet.tsx';
+import { kortinTieto, KuvaPinta, Kuvio, OMA_VARI, PuhelinPoyta, Rasti, VIHU_VARI, VihjeKentta, type Merkki as KortinMerkki, type PoydanKortti } from './koodinimet.tsx';
 import { PariPuhelin } from './koodipari.tsx';
+import { KuvaPoyta, kuvanOhje, pino } from './kuvapoyta.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 import { VeriPuhelin } from './verivisaPlayer.tsx';
@@ -324,6 +325,14 @@ function Susi({ c }: { c: LeiriCtx }) {
 
 // ---------- peitesanat ----------
 
+/** Vihjeen antajan tieto ison kuvan alla. */
+function Korttitieto({ merkki, antaja }: { merkki: string | null; antaja?: 'a' | 'b' }) {
+  if (merkki === 'musta') return <span className="flex items-center gap-2 rounded-full bg-[#050709] px-4 py-1 ring-2 ring-white"><Kuvio m="musta" className="h-5 w-5" />Musta kortti: häviö</span>;
+  if (merkki !== 'a' && merkki !== 'b') return <span className="text-white/75">Ei kummankaan kuva</span>;
+  const oma = merkki === antaja;
+  return <span className={`flex items-center gap-2 rounded-full px-4 py-1 ${oma ? 'text-[#06331a]' : 'text-white'}`} style={{ background: oma ? OMA_VARI : '#c22b34' }}><Rasti ok={oma} className="h-5 w-5" />{oma ? 'Oma kuva' : 'Vastustajan kuva'}</span>;
+}
+
 function Peite({ c }: { c: LeiriCtx }) {
   const { view: v, secret } = c;
   const lauta = v.lauta as PoydanKortti[];
@@ -345,7 +354,17 @@ function Peite({ c }: { c: LeiriCtx }) {
   );
   // kummankin puolen vihjeen antaja näkee karttansa koko kierroksen ajan
   const merkit = (secret?.varit ?? null) as (string | null)[] | null;
-  const kartta = merkit && <PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} merkit={merkit} antaja={omaPuoli} />;
+  const poyta = (valitse?: (i: number) => void) => kuvina ? (
+    <KuvaPoyta
+      kortit={lauta.map((k, i) => ({ i, k, lukossa: !c.canAnswer, tieto: merkit && <Korttitieto merkki={merkit[i]} antaja={omaPuoli} /> }))}
+      avattu={(i) => lauta[i].auki}
+      nimi={(i) => `Kuva ${i + 1}${kortinTieto(lauta[i], merkit?.[i], omaPuoli)}`}
+      valitse={valitse}
+      valittu={valitse && c.sent !== undefined && c.sent !== 'ohi' ? Number(c.sent) : undefined}
+    >
+      {(i) => <KuvaPinta k={lauta[i]} merkki={((lauta[i].auki ? lauta[i].vari : merkit?.[i]) ?? null) as KortinMerkki | null} varit={varit} antaja={merkit ? omaPuoli : undefined} valittu={!!valitse && c.sent === String(i)} />}
+    </KuvaPoyta>
+  ) : <PuhelinPoyta lauta={lauta} varit={varit} merkit={merkit} antaja={merkit ? omaPuoli : undefined} valittu={valitse ? c.sent as string | undefined : undefined} valitse={valitse} lukossa={!!valitse && !c.canAnswer} />;
   const selite = (
     <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-extrabold text-white">
       <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full text-[#06331a]" style={{ background: OMA_VARI }}><Rasti ok className="h-3.5 w-3.5" /></span>omat</span>
@@ -353,19 +372,19 @@ function Peite({ c }: { c: LeiriCtx }) {
       <span className="flex items-center gap-1.5"><span className="grid h-5 w-5 place-items-center rounded-full bg-[#050709] ring-2 ring-white"><Kuvio m="musta" className="h-3.5 w-3.5" /></span>häviö</span>
     </p>
   );
-  const seuraa = (otsikko: ReactNode, ohje: string) => <>{tilanne}<Kehote>{otsikko}</Kehote><Vihje>{ohje}</Vihje>{kartta ? <>{kartta}{selite}</> : <PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} />}</>;
+  const seuraa = (otsikko: ReactNode, ohje: string) => <div className={pino(kuvina)}>{tilanne}<Kehote>{otsikko}</Kehote><Vihje>{ohje}</Vihje>{poyta()}{merkit && selite}</div>;
   if (v.kind === 'l-peite-vihje') {
     if (!c.minun) return seuraa(<>{c.players[v.antaja]?.name} keksii vihjettä</>, vuorossa ? `Te arvaatte kohta. Tutkikaa ${kuvina ? 'kuvia' : 'sanoja'} valmiiksi.` : merkit ? 'Mieti jo omaa seuraavaa vihjettäsi.' : 'Toinen puoli on vuorossa.');
     return (
-      <>
+      <div className={pino(kuvina)}>
         {tilanne}
-        <p className="flex items-center justify-center gap-2 text-center text-lg leading-tight font-extrabold">
-          {kuvina ? 'Omat kuvasi' : 'Omat sanasi'}: <span className="rounded-lg px-2 py-0.5 text-[#06331a]" style={{ background: OMA_VARI }}>{v.jaljella[v.vuoro]} kpl</span>
+        <p className={`items-center justify-center gap-2 text-center text-lg leading-tight font-extrabold ${kuvina ? 'hidden' : 'flex'}`}>
+          Omat sanasi: <span className="rounded-lg px-2 py-0.5 text-[#06331a]" style={{ background: OMA_VARI }}>{v.jaljella[v.vuoro]} kpl</span>
         </p>
-        {kartta}
+        {poyta()}
         {selite}
         <VihjeKentta c={c} kuvina={kuvina} />
-      </>
+      </div>
     );
   }
   if (!c.minun) {
@@ -373,13 +392,13 @@ function Peite({ c }: { c: LeiriCtx }) {
     return seuraa(`Toinen puoli arvaa: ${v.vihje.s || 'vihje sanotaan ääneen'}, ${v.vihje.n}`, merkit ? 'Mieti jo omaa seuraavaa vihjettäsi.' : 'Älkää auttako!');
   }
   return (
-    <>
+    <div className={pino(kuvina)}>
       {tilanne}
       <Kehote>{v.vihje.s || 'Vihje sanotaan ääneen'}: {v.vihje.n}</Kehote>
-      <Vihje>{v.yksin ? 'Näytä, mihin muut osoittavat televisiosta. Älä neuvo itse.' : 'Sopikaa yhdessä. Eniten ääniä saanut kortti avataan.'}</Vihje>
-      <PuhelinPoyta kuvina={kuvina} lauta={lauta} varit={varit} valittu={c.sent as string | undefined} valitse={(i) => c.send(String(i))} lukossa={!c.canAnswer} />
+      <Vihje>{v.yksin ? 'Näytä, mihin muut osoittavat televisiosta. Älä neuvo itse.' : kuvina ? kuvanOhje(c.sent, c.odotus) : 'Sopikaa yhdessä. Eniten ääniä saanut kortti avataan.'}</Vihje>
+      {poyta((i) => c.send(String(i)))}
       <Nappi disabled={!c.canAnswer} valittu={c.sent === 'ohi'} onClick={() => c.send('ohi')}>Lopeta vuoro</Nappi>
-    </>
+    </div>
   );
 }
 

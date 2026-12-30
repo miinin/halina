@@ -120,3 +120,25 @@ test('esittely avautuu vain pyynnöstä ja sitä voi selata ja sulkea', async ({
   await page.keyboard.press('Escape');
   await expect(ruutu).toHaveCount(0);
 });
+
+test('Koodikuvissa kuva aukeaa puhelimessa koko ruudulle ja kortti valitaan siitä', async ({ page: p }) => {
+  await p.setViewportSize({ width: 1500, height: 950 });
+  await p.goto('/kokeile?peli=koodikuvat&kierroksia=1&ruutu=390x750');
+  await p.getByLabel(/Botit pelaavat/).uncheck();
+  const tila = () => p.evaluate(() => { const g = (window as any).__leiri.game; return { kind: String(g.phase?.view.kind), aud: g.phase?.audience, nimi: (window as any).__leiri.roster[g.phase?.audience?.[0]]?.name as string }; });
+  const eteenpain = () => p.evaluate(() => { const c = (window as any).__leiri; if (c.state.input) c.vastaaHeti(); void c.next(); });
+  await expect.poll(async () => { const t = await tila(); if (t.kind !== 'l-peite-arvaa') await eteenpain(); return t.kind; }, { timeout: 20_000 }).toBe('l-peite-arvaa');
+  await p.getByRole('tab', { name: (await tila()).nimi }).first().click();
+  // televisiossa kuvat vievät lähes koko korkeuden ja puhelimessa koko leveyden
+  const osuus = (t: string, suunta: 'width' | 'height') => p.getByTestId(t).evaluate((el, s) => el.querySelector('[data-testid=koodinimet-poyta]')!.getBoundingClientRect()[s] / el.getBoundingClientRect()[s], suunta);
+  expect(await osuus('tv', 'height')).toBeGreaterThan(0.95);
+  expect(await osuus('puhelin', 'width')).toBeGreaterThan(0.9);
+  await p.getByRole('button', { name: 'Kuva 3', exact: true }).click();
+  const iso = p.getByRole('dialog', { name: 'Kuva 3' });
+  await expect(iso).toBeVisible();
+  await iso.getByRole('button', { name: 'Seuraava kuva' }).click();
+  await expect(p.getByRole('dialog', { name: 'Kuva 4' })).toBeVisible();
+  await p.getByRole('button', { name: 'Valitse tämä' }).click();
+  await expect(p.getByRole('dialog')).toHaveCount(0);
+  expect(await p.evaluate(() => Object.values((window as any).__leiri.inputs).map((x: any) => x.value))).toContain('3');
+});

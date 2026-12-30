@@ -184,7 +184,10 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
 
   // lopetus varmistetaan toisella painalluksella
   await veera.getByRole('button', { name: 'Lopeta' }).click();
-  await veera.getByRole('button', { name: 'Varmasti?' }).click();
+  // varmistus mahtuu nappeihinsa ja ruudulle
+  expect(await veera.getByRole('navigation').evaluate((n) => [...n.querySelectorAll('button')].every((b) => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth))).toBe(true);
+  await veera.screenshot({ path: test.info().outputPath('lopetus.png') });
+  await veera.getByRole('button', { name: 'Lopeta peli' }).click();
   await expect.poll(async () => (await tila()).stage).toBe('lobby');
 
   // tehtävän voi antaa toiselle puhelimesta ja iso näyttö voi ottaa sen takaisin

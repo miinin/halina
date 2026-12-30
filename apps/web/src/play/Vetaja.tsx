@@ -219,7 +219,7 @@ export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit, 
   }, [painettu]);
   useEffect(() => {
     if (!varmista) return;
-    const id = setTimeout(() => setVarmista(false), 4000);
+    const id = setTimeout(() => setVarmista(false), 8000);
     return () => clearTimeout(id);
   }, [varmista]);
   const [hoputettu, setHoputettu] = useState(false);
@@ -290,6 +290,12 @@ export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit, 
           </>
         ) : state.stage === 'palkinnot' ? (
           <Button className="min-h-14 min-w-0 flex-1 matala:min-h-12" disabled={painettu === state.stepKey || (suojassa && !!state.itsestaan)} onClick={eteenpain}><Icon.skip /> {t.palkinnot.ohita}</Button>
+        ) : varmista ? (
+          // varmistus vie koko palkin, joten teksti mahtuu aina. Peruutus on ruksin paikalla: tuplanapautus ei lopeta peliä.
+          <>
+            <Button variant="danger" className="min-h-14 min-w-0 flex-1 !px-2 matala:min-h-12" onClick={() => { setVarmista(false); laheta('lopeta'); }}>{t.host.endGame}</Button>
+            <Button variant="ghost" className="min-h-14 min-w-0 flex-1 !px-2 matala:min-h-12" onClick={() => setVarmista(false)}>{t.vetaja.eiLopeteta}</Button>
+          </>
         ) : (
           <>
             {jatka ? (
@@ -314,20 +320,7 @@ export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit, 
               <button type="button" className={pieni} onClick={() => laheta('lue')} aria-label={t.host.readAgain}><Icon.repeat /></button>
             )}
             {hallinta}
-            {/* lopetus: kapeassa palkissa pelkkä merkki, varmistus tekstinä */}
-            <button
-              type="button"
-              aria-label={varmista ? undefined : t.vetaja.lopeta}
-              className={`${pieni} ${varmista ? 'w-auto !bg-bad px-3 text-sm font-bold' : ''}`}
-              onClick={() => {
-                if (varmista) {
-                  setVarmista(false);
-                  laheta('lopeta');
-                } else setVarmista(true);
-              }}
-            >
-              {varmista ? t.vetaja.varmasti : <Icon.close />}
-            </button>
+            <button type="button" aria-label={t.vetaja.lopeta} className={pieni} onClick={() => setVarmista(true)}><Icon.close /></button>
           </>
         )}
       </div>

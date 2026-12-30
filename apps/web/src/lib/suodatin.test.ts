@@ -13,7 +13,9 @@ describe('pelien haku ja rajaukset', () => {
     expect(hae('pöty')).toEqual(['potypuhe']);
     expect(hae('POTY')).toEqual(['potypuhe']);
     expect(hae('spyfall')).toEqual(['vakooja']);
-    expect(hae('codenames')).toEqual((['peitesanat', 'koodikuvat', 'koodipari'] as const).filter(onValikossa));
+    expect(hae('agentit')).toEqual((['peitesanat', 'koodikuvat', 'koodipari'] as const).filter(onValikossa));
+    // esikuvan nimellä näitä ei löydy (käyttäjän toive 31.12.2026)
+    expect(hae('codenames')).toEqual([]);
     expect(suodata('kaikki', { ...TYHJA, haku: 'koodikuvat' }, 'tiimi', true)).toEqual(['koodikuvat', 'koodipari']);
     expect(hae('kissa ja koira')).toEqual([]);
   });

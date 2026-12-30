@@ -6,12 +6,11 @@ import type { PuoliId } from './sanapelit.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, muotoile, osallistujat, samaSana, vaihe } from './yhteiset.ts';
 
 /**
- * Koodipari: Koodinimet yhteispelinä (esikuva Codenames Duet). Pelaajat ovat kahdella puolella samaa pöytää ja kummallakin
+ * Koodipari: Koodinimet yhteispelinä. Pelaajat ovat kahdella puolella samaa pöytää ja kummallakin
  * puolella on oma karttansa samoista korteista. Puolet antavat vihjeitä vuorotellen ja arvaus tarkistetaan aina vihjeen
  * antaneen puolen kartasta. Voitto tulee, kun kaikki vihreät on löydetty.
  *
- * Alkuperäisessä on 25 korttia: 9 vihreää ja 3 mustaa kummallekin, 15 löydettävää ja 9 vuoroa. Pöydässämme on 20 korttia,
- * joten luvut on pienennetty samassa suhteessa. Yksi vuoro on lisätty, koska lapset pelaavat mukana.
+ * Pöydässä on 20 korttia: 7 vihreää ja 2 mustaa kummallekin, 12 löydettävää ja 8 vuoroa.
  */
 export type PariLaji = 'oma' | 'ei' | 'musta';
 export type PariTulos = 'voitto' | 'musta' | 'virhe';
