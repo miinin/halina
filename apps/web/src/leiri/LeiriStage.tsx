@@ -279,13 +279,14 @@ function LahinTulos({ c: { v, g, leirit } }: { c: C }) {
   const [nyt, setNyt] = useState<number | null>(useAnimaatiot() ? 0 : null);
   const valmis = nyt === null || nyt >= v.answer;
   const lahimmat = v.lahimmat as string[];
-  const pitkia = arvaukset.some((a) => luku(a.n).length > 6);
   const rivi = arvaukset.length <= 6 ? arvaukset.length : Math.min(8, Math.ceil(arvaukset.length / 2));
+  // iso porukka: laatikot ovat kapeita, joten pitkät luvut pienenevät aiemmin
+  const pitkia = arvaukset.some((a) => luku(a.n).length > (rivi > 6 ? 5 : 6));
   return (
     <>
       <Ohje>{v.prompt}</Ohje>
       <Vastaus tiivis><span className="font-display text-[1.3em] tabular-nums"><Nousu n={v.answer} muoto={luku} kesto={1} onMuutos={setNyt} /></span> {v.unit}</Vastaus>
-      <div className="grid w-full max-w-7xl gap-2 pt-5 @3xl:gap-4" style={{ gridTemplateColumns: `repeat(${Math.max(1, rivi)}, minmax(0, 1fr))` }}>
+      <div className={`grid w-full gap-2 pt-5 @3xl:gap-4 ${rivi > 6 ? 'max-w-[104rem]' : 'max-w-7xl'}`} style={{ gridTemplateColumns: `repeat(${Math.max(1, rivi)}, minmax(0, 1fr))` }}>
         {arvaukset.map((a) => {
           const voitti = valmis && lahimmat.includes(a.uid);
           const ohi = !voitti && (valmis || a.n < (nyt ?? 0));

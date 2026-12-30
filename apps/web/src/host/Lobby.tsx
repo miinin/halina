@@ -130,6 +130,9 @@ export function Lobby({
   const url = joinUrl(ctrl.code);
   const players = Object.entries(ctrl.roster).sort((a, b) => (a[1].joinedAt ?? 0) - (b[1].joinedAt ?? 0));
   const n = players.length;
+  // iso porukka: nimet kahteen palstaan ja pienemmin, jotta kaikki näkyvät aulassa kerralla
+  const tiivis = n > 8;
+  const nappiLeveys = tiivis ? 'w-6 shrink-0' : 'w-8';
   const lapsia = players.some(([, p]) => p.lapsi);
   const [asetukset, setAsetukset] = useState(false);
   // lapset nukkumaan: toivotus televisioon, tiimit uusiksi ja aikuisten pelit valikon kärkeen
@@ -342,7 +345,7 @@ export function Lobby({
                       <span className="font-bold text-white/70">{t.host.ilmanLeiria}</span>
                     )}
                   </div>}
-          <div className="flex flex-wrap gap-2">
+          <div className={tiivis ? 'grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-1.5' : 'flex flex-wrap gap-2'}>
             <AnimatePresence>
               {r.jasenet.map(([uid, p]) => (
                 <motion.div
@@ -351,17 +354,17 @@ export function Lobby({
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0, opacity: 0 }}
-                  className={`group flex items-center gap-2 rounded-2xl bg-white/10 py-1.5 pr-2 pl-2 ${p.connected === false ? 'opacity-40' : ''}`}
+                  className={`group flex items-center bg-white/10 ${tiivis ? `min-w-0 gap-1 rounded-xl p-1 ${leireja ? 'pl-2.5' : ''} ${poistettava === uid ? 'col-span-full' : ''}` : 'gap-2 rounded-2xl py-1.5 pr-2 pl-2'} ${p.connected === false ? 'opacity-40' : ''}`}
                 >
-                  <Avatar id={p.avatar} name={p.name} size="sm" />
-                  <span className="text-lg font-bold">{p.name}</span>
+                  {!(tiivis && leireja) && <Avatar id={p.avatar} name={p.name} size="sm" />}
+                  <span title={p.name} className={tiivis ? 'min-w-0 flex-1 truncate font-bold' : 'text-lg font-bold'}>{p.name}</span>
                   <button
                     type="button"
                     aria-pressed={!!p.lapsi}
                     aria-label={t.host.onLapsi(p.name)}
                     title={t.host.onLapsi(p.name)}
                     onClick={() => void ctrl.muokkaa(uid, { lapsi: !p.lapsi })}
-                    className={`grid h-8 w-8 place-items-center rounded-lg ${p.lapsi ? 'bg-paperi text-muste' : 'text-white/60 hover:bg-white/15 hover:text-white'}`}
+                    className={`grid h-8 ${nappiLeveys} place-items-center rounded-lg ${p.lapsi ? 'bg-paperi text-muste' : 'text-white/60 hover:bg-white/15 hover:text-white'}`}
                   >
                     <Ikoni n="kid-slide" className="h-6 w-6" />
                   </button>
@@ -372,7 +375,7 @@ export function Lobby({
                       void ctrl.setTeam(uid, e.target.value);
                     }}
                     aria-label={`${t.host.team}: ${p.name}`}
-                    className="max-w-32 rounded-lg px-1.5 py-1 text-sm font-bold text-ink"
+                    className={`rounded-lg py-1 text-sm font-bold text-ink ${tiivis ? 'h-7 w-7 shrink-0 appearance-none overflow-hidden pl-8' : 'max-w-32 px-1.5'}`}
                     style={{ background: VARIT.find((x) => x.id === p.team)?.color ?? '#9fb3b6' }}
                   >
                     <option value="" disabled>{t.host.team}…</option>
@@ -382,9 +385,9 @@ export function Lobby({
                   </select>}
                   {isSuspicious(p.name) && <span title={t.host.flaggedName} className="text-accent2"><Icon.warn /></span>}
                   {ctrl.asetaVetaja && (uid === ctrl.vetaja ? (
-                    <span title={t.host.vetaja} role="img" aria-label={t.host.vetaja} className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-ink"><Ikoni n="crown" className="h-6 w-6" /></span>
+                    <span title={t.host.vetaja} role="img" aria-label={t.host.vetaja} className={`grid h-8 ${nappiLeveys} place-items-center rounded-lg bg-accent text-ink`}><Ikoni n="crown" className="h-6 w-6" /></span>
                   ) : (
-                    <button type="button" onClick={() => void ctrl.asetaVetaja!(uid)} aria-label={t.host.teeVetajaksi(p.name)} title={t.host.teeVetajaksi(p.name)} className="grid h-8 w-8 place-items-center rounded-lg text-white/60 hover:bg-white/15 hover:text-white">
+                    <button type="button" onClick={() => void ctrl.asetaVetaja!(uid)} aria-label={t.host.teeVetajaksi(p.name)} title={t.host.teeVetajaksi(p.name)} className={`grid h-8 ${nappiLeveys} place-items-center rounded-lg text-white/60 hover:bg-white/15 hover:text-white`}>
                       <Ikoni n="crown" className="h-5 w-5" />
                     </button>
                   ))}
@@ -394,7 +397,7 @@ export function Lobby({
                     <button
                       type="button"
                       onClick={() => setPoistettava(uid)}
-                      className="grid h-8 w-8 place-items-center rounded-lg text-white/70 hover:bg-white/15 hover:text-white"
+                      className={`grid h-8 ${nappiLeveys} place-items-center rounded-lg text-white/70 hover:bg-white/15 hover:text-white`}
                       aria-label={`${t.host.kick} ${p.name}`}
                     >
                       <Icon.close />

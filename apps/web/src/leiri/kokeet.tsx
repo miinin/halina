@@ -340,6 +340,7 @@ export function KoeTulos(c: C) {
   const { v, g, leirit } = c;
   const k = v.koe as Koe;
   const vastaukset = (v.vastaukset ?? {}) as Record<string, unknown>;
+  const tiesivat = (v.tiesivat ?? []) as string[];
   const nimi = (u: string) => g.players[u]?.name ?? '';
   const paikassa = (i: number) => Object.keys(vastaukset).filter((u) => vastaukset[u] === i).map(nimi);
   const mukana = Object.values(g.players).filter((p) => p.team);
@@ -400,8 +401,9 @@ export function KoeTulos(c: C) {
       {k.laji === 'sana' && <Vastaus lisa={k.vihje}>{k.sana}</Vastaus>}
       {k.laji === 'viesti' && (
         <>
-          <Vastaus tiivis>{k.viesti}</Vastaus>
-          <div className="grid gap-1.5">{Object.entries(vastaukset).slice(0, 5).map(([u, x]) => <p key={u} className="varjo text-center text-lg font-semibold @3xl:text-2xl"><b className="text-accent">{nimi(u)}</b>: {String(x) || '–'}</p>)}</div>
+          <Vastaus tiivis><span className="text-[.72em]">{k.viesti}</span></Vastaus>
+          {/* neljä vastausta kahteen palstaan, väärin muistetut ensin: ne naurattavat eivätkä kaikki mahtuisi pitkän viestin alle */}
+          <div className={`grid gap-x-10 gap-y-1.5 ${Object.keys(vastaukset).length > 2 ? 'text-base @3xl:grid-cols-2 @3xl:text-lg' : 'text-lg @3xl:text-2xl'}`}>{Object.entries(vastaukset).sort(([a], [b]) => Number(tiesivat.includes(a)) - Number(tiesivat.includes(b))).slice(0, Object.keys(v.pos).length > 4 ? 2 : 4).map(([u, x]) => <p key={u} className="varjo text-center font-semibold"><b className="text-accent">{nimi(u)}</b>: {String(x) || '–'}</p>)}</div>
         </>
       )}
       <Tiimitulos {...c} arvo={k.laji === 'silmat' ? (u) => String(vastaukset[u] ?? '–') : undefined} />

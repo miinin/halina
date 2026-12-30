@@ -459,10 +459,13 @@ function Pakorata({ v, g, syotteet, korkeus = 38 }: Pick<C, 'v' | 'g' | 'syottee
   const paikka = (n: number) => 6 + (Math.max(0, Math.min(p.maali, n) - ALUSTA) / (p.maali - ALUSTA)) * 81;
   // jokaisella on oma ratansa koko paon ajan: nimet eivät mene päällekkäin ja juoksijaa on helppo seurata
   const ratoja = p.juoksijat.length;
-  const koko = ratoja <= 5 ? 'h-11 w-11 text-2xl' : ratoja <= 7 ? 'h-9 w-9 text-xl' : 'h-7 w-7 text-lg';
+  const koko = ratoja <= 5 ? 'h-11 w-11 text-2xl' : ratoja <= 7 ? 'h-9 w-9 text-xl' : 'h-[1.35em] w-[1.35em]';
+  // iso porukka: rata korkeammaksi ja nimilappu aina omaa kaistaansa matalammaksi
+  const korkea = korkeus + (ratoja > 10 ? 6 : 0);
+  const kirjain = ratoja > 7 ? `min(1.125rem, calc(var(--tvh, 1vh) * ${((korkea * 0.86) / ratoja) * 0.68}))` : undefined;
   const odotetaan = g.phase?.input ? expectedResponders(g) : [];
   return (
-    <div className="relative w-full overflow-hidden rounded-md bg-[#0c0807]" style={{ height: `calc(var(--tvh, 1vh) * ${korkeus})` }}>
+    <div className="relative w-full overflow-hidden rounded-md bg-[#0c0807]" style={{ height: `calc(var(--tvh, 1vh) * ${korkea})`, fontSize: kirjain }}>
       {/* matto, askelviivat ja oven valo */}
       <div className="absolute inset-x-0 top-[7%] bottom-[7%] bg-[linear-gradient(90deg,#190605,#3a0c09_45%,#6b2a1d)]" />
       {Array.from({ length: p.maali - ALUSTA }, (_, i) => <span key={i} className="absolute top-[7%] bottom-[7%] w-px bg-black/45" style={{ left: `${paikka(ALUSTA + i + 0.5)}%` }} />)}
@@ -476,10 +479,10 @@ function Pakorata({ v, g, syotteet, korkeus = 38 }: Pick<C, 'v' | 'g' | 'syottee
         const vastasi = odotetaan.includes(x.uid) && syotteet?.[x.uid] !== undefined && onValmis(g, x.uid, syotteet[x.uid].value);
         return (
           <motion.div key={x.uid} className="aina absolute z-20 -translate-x-1/2 -translate-y-1/2" style={{ top: `${7 + ((i + 0.5) * 86) / ratoja}%` }} initial={{ left: `${paikka(liike ? x.ennen : x.pos)}%` }} animate={{ left: `${paikka(x.pos)}%` }} transition={{ duration: 1.1, ease: 'easeInOut' }}>
-            <span className={`flex items-center gap-2 rounded-md p-0.5 pr-3 shadow-lg ${x.elava ? 'bg-paperi text-muste' : 'bg-[#1c2a2a]/92 text-[#bfd6d3]'} ${p.karki === x.uid ? 'outline-2 outline-white' : ''}`}>
+            <span className={`flex items-center rounded-md shadow-lg ${kirjain ? 'gap-1.5 pr-2' : 'gap-2 p-0.5 pr-3'} ${x.elava ? 'bg-paperi text-muste' : 'bg-[#1c2a2a]/92 text-[#bfd6d3]'} ${p.karki === x.uid ? 'outline-2 outline-white' : ''}`}>
               <Muotokuva g={g} uid={x.uid} kuollut={!x.elava} className={koko} />
               <span className={`!h-auto !w-auto leading-none font-extrabold whitespace-nowrap ${koko}`}>{g.players[x.uid]?.name}</span>
-              {vastasi && <Rasti className="h-5 w-5 text-[#3f7d2c]" />}
+              {vastasi && <Rasti className={`${kirjain ? 'h-[1em] w-[1em]' : 'h-5 w-5'} text-[#3f7d2c]`} />}
             </span>
           </motion.div>
         );
