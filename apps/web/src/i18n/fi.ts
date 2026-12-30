@@ -32,6 +32,7 @@ export const fi = {
     aalto: { name: 'Ajatustenlukija', rule: 'Parit arvotaan ja kumpikin kirjoittaa yhtä aikaa jonkin sanan. Sitten kumpikin yrittää keksiä sanan, joka on kahden edellisen välissä, kunnes pari kirjoittaa saman sanan. Jos pelaajia on pariton määrä, yksi vuorollaan pitää taukoa. Mitä vähemmillä yrityksillä osuu, sitä enemmän pisteitä. Puhua ei saa.' },
     kolme: { name: 'Kierroksilla', rule: 'Samat sanat pelataan kolmesti: ensin selitetään vapaasti, sitten yhdellä sanalla ja lopuksi esittäen. Yksi selittää ja kaikki muut arvaavat ääneen. Kun aika loppuu, seuraava jatkaa samasta pakasta. Jos pakka tyhjenee kesken vuoron, sama selittäjä jatkaa seuraavaa kierrosta jäljellä olevalla ajalla. Tämä on yhteispeli: monessako vuorossa saatte pakan tyhjäksi?' },
     saanto: { name: 'Salainen sääntö', rule: 'Yksi arvaa ja muut näkevät puhelimestaan salaisen säännön, esimerkiksi: vastaa niin kuin vasemmalla istuva vastaisi. Arvaaja kysyy muilta mitä tahansa ja jokainen vastaa tavalliseen tapaan mutta sääntöä noudattaen. Sääntö löytyy vastauksia vertaamalla. Arvaaja sanoo arvauksensa ääneen ja muut merkitsevät, osuiko se. Tämä on yhteispeli: montako sääntöä saatte yhdessä selville?' },
+    sammakko: { name: 'Hups, sammakko!', rule: 'Jokainen taikoo salaa yhden herkun. Sitten herkkuja otetaan vuorotellen. Jos herkku oli taiottu, sen ottaja muuttuu sammakoksi. Vanhat taiat raukeavat ja kaikki taikovat uuden herkun, myös sammakot. Viimeinen, joka ei ole sammakko, voittaa.' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
@@ -60,6 +61,7 @@ export const fi = {
     aalto: 'Pari etsii samaa sanaa puhumatta.',
     kolme: 'Samat sanat kolmesti: selitä, sano yksi sana, esitä.',
     saanto: 'Muut noudattavat samaa sääntöä. Päättele se vastauksista.',
+    sammakko: 'Ota herkku. Toivottavasti kukaan ei ole taikonut sitä!',
   } satisfies Record<ModeId, string>,
 
   /** Valikon julisteissa ja pelin omalla sivulla: mistä pelissä on kyse, yhdellä lyhyellä lauseella. */
@@ -88,6 +90,7 @@ export const fi = {
     aalto: 'Löydättekö saman sanan?',
     kolme: 'Samat sanat kolmella tavalla.',
     saanto: 'Keksi sääntö, jota muut noudattavat.',
+    sammakko: 'Varo taiottua herkkua!',
   } satisfies Record<ModeId, string>,
 
   /** Pelit, jotka ovat saman pelin muunnelmia: valikossa vierekkäin ja samalla nauhalla */
@@ -253,6 +256,7 @@ export const fi = {
     ruumiinryosto: { nimi: 'Ruumiinryöstäjä', kuva: 'ghost', miksi: (n: number) => (n > 1 ? `Vei elävältä ruumiin ${n} kertaa` : 'Vei elävältä ruumiin') },
     myrkyttaja: { nimi: 'Myrkynkeittäjä', kuva: 'poison-bottle', miksi: (n: number) => (n > 1 ? `${n} vierasta joi myrkytetyn maljan` : 'Vieras joi myrkytetyn maljan') },
     huijausvainu: { nimi: 'Huijausvainu', kuva: 'nose-front', miksi: (n: number) => `Haistoi huijauksen ${n} kertaa` },
+    taikuri: { nimi: 'Mestaritaikuri', kuva: 'magic-hat', miksi: (n: number) => `Taikoi ${n} sammakkoa` },
   },
   ohjeet: {
     harakka: [['eye-target', 'Pöydällä on tavaroita. Painakaa ne mieleen.'], ['raven', 'Harakka vie, vaihtaa tai siirtää jotain.'], ['pointing', 'Valitkaa puhelimesta, mitä tapahtui.']],
@@ -279,6 +283,7 @@ export const fi = {
     aalto: [['quill-ink', 'Parit arvotaan ja pari kirjoittaa yhtä aikaa minkä tahansa sanan. Jos joku jää yli, hän pitää kierroksen taukoa.'], ['think', 'Sitten kumpikin miettii, mikä sana on niiden kahden välissä.'], ['sound-waves', 'Jatkakaa puhumatta, kunnes kirjoitatte saman sanan.']],
     kolme: [['conversation', 'Yksi selittää sanoja vapaasti ja kaikki muut arvaavat.'], ['lips', 'Toisella kierroksella samat sanat selitetään yhdellä sanalla.'], ['drama-masks', 'Kolmannella kierroksella samat sanat esitetään ilman ääntä.']],
     saanto: [['secret-book', 'Yksi arvaa. Muut näkevät puhelimestaan salaisen säännön.'], ['conversation', 'Arvaaja kysyy muilta mitä vain. Kaikki vastaavat ihan tavallisesti mutta sääntöä noudattaen.'], ['think', 'Vertaa vastauksia ja sano arvauksesi ääneen. Muut merkitsevät, osuiko se. Arvauksia on kolme.']],
+    sammakko: [['magic-hat', 'Taio puhelimesta salaa yksi herkku. Älä näytä muille!'], ['cupcake', 'Herkkuja otetaan vuorotellen. Taiotun herkun ottaja muuttuu sammakoksi.'], ['frog', 'Sitten kaikki taikovat uuden herkun, myös sammakot. Viimeinen, joka ei ole sammakko, voittaa.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
   reject: {

@@ -7,7 +7,7 @@ import { lyhenna, ruudunYli } from './apu.ts';
  */
 /** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
 // kahtena iltana, jotta ne voi ajaa rinnakkain
-const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari'] };
+const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari'] };
 const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, ...Object.entries(MUUT).map(([kokoelma, x]) => ({ kokoelma, peleja: x.length, tiimit: false }))];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 

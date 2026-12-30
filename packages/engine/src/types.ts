@@ -25,7 +25,8 @@ export type LeiriModeId =
   | 'kolme'
   | 'saanto'
   | 'porukka'
-  | 'verivisa';
+  | 'verivisa'
+  | 'sammakko';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */

@@ -15,7 +15,7 @@ const KAUHUT = [
 const TEEMAT = [
   'loyly', 'nauru', 'nappaimet', 'taputus', 'hiipii', 'hiipii2', 'morse1', 'morse2', 'morse3', 'morse4', 'rummut', 'kolikot',
   'natina', 'harakka', 'koulukello', 'kamera', 'laiva', 'juna', 'aallot', 'kaato', 'susi', 'kukko', 'sirkat', 'boing',
-  'puhelin', 'harppu', 'lukko', 'gong', 'sytytys', 'pilli',
+  'puhelin', 'harppu', 'lukko', 'gong', 'sytytys', 'pilli', 'kvaak',
 ] as const;
 export type Tehoste = (typeof KAUHUT)[number] | (typeof TEEMAT)[number];
 export const TEHOSTEET: readonly Tehoste[] = [...KAUHUT, ...TEEMAT];
@@ -30,7 +30,7 @@ export const PELIN_AANET: Record<LeiriModeId, readonly Tehoste[]> = {
   peitesanat: ['morse1', 'morse2', 'morse3', 'morse4'], koodikuvat: ['morse1', 'morse2', 'morse3', 'morse4'], koodipari: ['morse1', 'morse2', 'morse3', 'morse4'],
   lahin: ['rummut', 'kolikot'], kummitus: ['pollo', 'natina', 'harppu'], harakka: ['harakka'], tasovisa: ['koulukello'], suurennus: ['kamera'],
   kartta: ['laiva', 'juna', 'aallot'], porukka: ['kaato'], ihmissusi: ['susi', 'pollo', 'sirkat', 'kukko', 'varis', 'kello'], potypuhe: ['boing'],
-  puhelin: ['puhelin'], aalto: ['harppu'], saanto: ['lukko'], samavihje: ['gong'], pommi: ['sytytys'], kolme: ['pilli'], verivisa: KAUHUT,
+  puhelin: ['puhelin'], aalto: ['harppu'], saanto: ['lukko'], samavihje: ['gong'], pommi: ['sytytys'], kolme: ['pilli'], verivisa: KAUHUT, sammakko: ['kvaak', 'harppu'],
 };
 /** Pelin alku: ääni kuuluu ennen kuin kertoja sanoo pelin nimen. Kartalla vaihtaa kulkuneuvoa. */
 const ALUT: Partial<Record<LeiriModeId, VaiheenAani | ((vuoro: number) => VaiheenAani)>> = {
@@ -38,7 +38,7 @@ const ALUT: Partial<Record<LeiriModeId, VaiheenAani | ((vuoro: number) => Vaihee
   peitesanat: alku('morse1', 0.35, 2500), koodikuvat: alku('morse1', 0.35, 2500), koodipari: alku('morse1', 0.35, 2500),
   lahin: alku('rummut', 0.45, 1500), kummitus: alku('pollo', 0.45, 1700), harakka: alku('harakka', 0.45, 1000), tasovisa: alku('koulukello', 0.4, 1600), suurennus: alku('kamera', 0.6, 600),
   kartta: (vuoro) => alku(kiertaen(['laiva', 'juna', 'aallot'], vuoro), 0.5, 2200), porukka: alku('kaato', 0.6, 2000), ihmissusi: alku('susi', 0.5, 2800), potypuhe: alku('boing', 0.45, 1000),
-  puhelin: alku('puhelin', 0.4, 1200), aalto: alku('harppu', 0.5, 1500), saanto: alku('lukko', 0.7, 1500), samavihje: alku('gong', 0.45, 1000), pommi: alku('sytytys', 0.45, 1900), kolme: alku('pilli', 0.4, 1100),
+  puhelin: alku('puhelin', 0.4, 1200), aalto: alku('harppu', 0.5, 1500), saanto: alku('lukko', 0.7, 1500), samavihje: alku('gong', 0.45, 1000), pommi: alku('sytytys', 0.45, 1900), kolme: alku('pilli', 0.4, 1100), sammakko: alku('kvaak', 0.5, 1300),
 };
 function alku(n: Tehoste, voima: number, puhe: number): VaiheenAani {
   return { soi: [[n, voima]], puhe };
@@ -73,6 +73,9 @@ export function vaiheenAani(v: Record<string, any>, vuoro = 0): VaiheenAani | nu
     // Kummitusmökissä äänet ovat kevyitä: ovi natisee ja lopussa soi harppu
     case 'l-ovi': return { soi: [['natina', 0.45]], puhe: 1500 };
     case 'l-pako-loppu': return { soi: [['harppu', 0.5]], puhe: 0, lisaksi: true };
+    // kvaakahdus kuuluu vasta, kun televisiossa näkyy sammakko
+    case 'l-sammakko-hups': return { soi: [['kvaak', 0.55, 1100]], puhe: 0, lisaksi: true };
+    case 'l-sammakko-loppu': return { soi: [['harppu', 0.45]], puhe: 0, lisaksi: true };
     case 'l-susi-yo': return { soi: [[kiertaen(['susi', 'pollo', 'sirkat'], vuoro), 0.5]], puhe: 2400 };
     // kukko kiekuu, kun kaikki ovat tallella; varis raakkuu, kun joku on viety
     case 'l-susi-aamu': return { soi: [v.uhri ? ['varis', 0.6] : ['kukko', 0.4]], puhe: 2000 };

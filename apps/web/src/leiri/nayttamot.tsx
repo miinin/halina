@@ -315,6 +315,17 @@ export const NAYTTAMOT: Partial<Record<LeiriModeId, Lavaste>> = {
   },
   // teatteri
   kolme: { sisa: true, piirra: () => (<><rect width={W} height="720" fill="#26393a" /><path d="M200 600V330L360 220 520 330V600ZM800 600V300L940 190 1080 300V600Z" fill="#335052" /><path d="M560 600C590 480 690 480 720 600Z" fill="#3d6062" /><Keila x={640} leveys={400} /><Lattia vari="#8a5a35" rako="#563419" /><Esirippu a="#2f7a5a" b="#1b5140" /><g fill="#ffe3a1">{toista(9, (i) => <path key={i} d={`M${176 + i * 116} 720a28 28 0 0 1 56 0z`} />)}</g></>) },
+  // lammen ranta: lumpeenlehtiä ja kaislikkoa
+  sammakko: {
+    piirra: ({ tumma }) => (
+      <>
+        <g fill="#3f7d4a">{[[150, 640, 120], [420, 690, 90], [900, 660, 110], [1140, 620, 100], [660, 640, 70]].map(([x, y, r]) => <path key={x} d={`M${x} ${y}L${x + r} ${y - r * 0.2}A${r} ${r * 0.36} 0 1 1 ${x + r * 0.7} ${y - r * 0.3}Z`} />)}</g>
+        <g fill="#ffd9d2">{[[150, 622], [1140, 604]].map(([x, y]) => <path key={x} d={`M${x} ${y}q-40-10-46-40q24 2 34 18q-4-24 12-40q16 16 12 40q10-16 34-18q-6 30-46 40z`} />)}</g>
+        <g stroke={tumma} strokeWidth="9" strokeLinecap="round" fill="none">{toista(7, (i) => <path key={i} d={`M${20 + i * 26} 730Q${24 + i * 26} 560 ${4 + i * 32} ${430 + (i % 3) * 46}`} />)}{toista(7, (i) => <path key={`o${i}`} d={`M${1100 + i * 28} 730Q${1096 + i * 28} 560 ${1086 + i * 32} ${440 + (i % 3) * 42}`} />)}</g>
+        <g fill="#6b4a2c">{toista(7, (i) => <ellipse key={i} cx={4 + i * 32} cy={424 + (i % 3) * 46} rx="11" ry="34" />)}{toista(7, (i) => <ellipse key={`o${i}`} cx={1086 + i * 32} cy={434 + (i % 3) * 42} rx="11" ry="34" />)}</g>
+      </>
+    ),
+  },
   // hämärä kirjasto
   saanto: { sisa: true, piirra: () => (<><rect width={W} height="720" fill="#24403f" /><path d="M520 470V230a120 120 0 0 1 240 0V470Z" fill="#ffc98f" opacity=".5" /><path d="M640 110V470M520 290H760" stroke="#1b2b2c" strokeWidth="10" /><Lattia vari="#5a3620" rako="#38200f" y={630} /><Kirjahylly x={0} leveys={236} /><Kirjahylly x={1044} leveys={236} /><circle cx="300" cy="560" r="120" fill="#ffd98a" opacity=".2" /><path d="M262 540h76l-16-56h-44zM300 540v86M272 630h56" fill="#ffd98a" stroke="#1b1512" strokeWidth="6" /></>) },
 };

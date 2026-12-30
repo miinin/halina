@@ -22,7 +22,7 @@ import type {
   VisaItem,
 } from './types.ts';
 import {
-  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, PAIKKOJA_VAHINTAAN, PEITE_KORTTEJA, peitesanat, koodikuvat, koodipari, pommi, potypuhe, puhelin, saanto, samavihje,
+  aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, PAIKKOJA_VAHINTAAN, PEITE_KORTTEJA, peitesanat, koodikuvat, koodipari, pommi, potypuhe, puhelin, saanto, samavihje, sammakko,
   porukka, suurennus, sutkaus, tasovisa, vakooja, verivisa,
 } from './modes/leiri/index.ts';
 import { KOODIKUVAT } from './koodikuvat.ts';
@@ -34,7 +34,7 @@ import { audienceUids, createRng, inAudience } from './util.ts';
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
   harakka, tasovisa, suurennus, kummitus, sutkaus, kartta, lahin, huijari, eniten, mittari,
-  vakooja, potypuhe, puhelin, peitesanat, koodikuvat, koodipari, samavihje, ihmissusi, pommi, aalto, kolme, saanto, porukka, verivisa,
+  vakooja, potypuhe, puhelin, peitesanat, koodikuvat, koodipari, samavihje, ihmissusi, pommi, aalto, kolme, saanto, porukka, verivisa, sammakko,
 };
 
 /** Pelin valinnan luokat. Sama peli voi olla useassa. */
@@ -43,9 +43,9 @@ export const KATEGORIAT: Kategoria[] = ['tiimi', 'yksin', 'yhteistyo', 'lapset']
 /** Pelit luokittain siinä järjestyksessä, jossa valikko näyttää ne. */
 export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
   tiimi: ['mittari', 'eniten', 'sutkaus', 'huijari', 'peitesanat', 'koodikuvat', 'lahin', 'kummitus', 'harakka', 'tasovisa', 'suurennus', 'kartta'],
-  yksin: ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'mittari', 'sutkaus', 'huijari', 'eniten', 'lahin', 'kartta', 'suurennus', 'tasovisa', 'harakka', 'verivisa'],
+  yksin: ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'mittari', 'sutkaus', 'huijari', 'eniten', 'lahin', 'kartta', 'suurennus', 'tasovisa', 'harakka', 'sammakko', 'verivisa'],
   yhteistyo: ['koodipari', 'saanto', 'samavihje', 'pommi', 'kolme'],
-  lapset: ['harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat'],
+  lapset: ['sammakko', 'harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat'],
 };
 /**
  * Pelit, joita voi pelata ilman lukutaitoa. Ehto on tiukka: jokaisen vastauksen voi valita kuvasta, väristä tai asteikolta,
@@ -53,7 +53,7 @@ export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
  * sanansa (Huijari joukossa, Kierroksilla), valita nimi tai sana tekstin perusteella (Kuka meistä?, visat, Kummitusmökki)
  * tai kirjoittaa.
  */
-export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kartta', 'koodikuvat'];
+export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kartta', 'koodikuvat', 'sammakko'];
 /** Saman pelin muunnelmat. Valikko näyttää ne aina peräkkäin ja samassa kehyksessä. */
 export const KOODIPELIT: LeiriModeId[] = ['peitesanat', 'koodikuvat', 'koodipari'];
 /** Vain aikuisille (K-18): peli on valikossa viimeisenä ja kokonaan piilossa, jos joku pelaa lapsena. Se ei myöskään tule mukaan arvottuun iltaan. */
@@ -70,7 +70,7 @@ export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).incl
 export const onValikossa = (m: ModeId): boolean => m !== 'koodikuvat' || KOODIKUVAT.length >= PEITE_KORTTEJA;
 
 /** Pelit, joissa ei ole koskaan tiimipisteitä: jokainen laite kerää omat pisteensä tai tulos on yhteinen. */
-const LEIRITTOMAT: ModeId[] = ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'peitesanat', 'koodikuvat', 'koodipari', 'saanto', 'pommi', 'samavihje', 'kolme', 'verivisa'];
+const LEIRITTOMAT: ModeId[] = ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'peitesanat', 'koodikuvat', 'koodipari', 'saanto', 'pommi', 'samavihje', 'kolme', 'verivisa', 'sammakko'];
 export const onLeiriton = (m: ModeId): boolean => LEIRITTOMAT.includes(m);
 /** Yhteispeli: pisteitä ei jaeta, vaan kaikki onnistuvat yhdessä. */
 export const onYhteispeli = (m: ModeId): boolean => !!MODES[m]?.yhteistulos;
@@ -474,7 +474,7 @@ export function ranking(g: GameState): RankRow[] {
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
     // piirrosaiheet, paikat, säännöt, visakysymykset sekä koodikuvat ja Koodiparin kortit kirjataan erikseen (stats.kortit)
-    if (['vakooja', 'puhelin', 'saanto', 'porukka', 'koodikuvat', 'koodipari', 'tasovisa', 'kummitus'].includes(item.mode)) return [];
+    if (['vakooja', 'puhelin', 'saanto', 'porukka', 'koodikuvat', 'koodipari', 'tasovisa', 'kummitus', 'sammakko'].includes(item.mode)) return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset
     return (item.mode === 'kartta' ? items.slice(0, item.count) : items).map((x) => x.id);

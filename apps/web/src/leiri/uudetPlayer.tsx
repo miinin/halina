@@ -13,6 +13,7 @@ import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './p
 import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { kortinTieto, KuvaPinta, Kuvio, OMA_VARI, PuhelinPoyta, Rasti, VIHU_VARI, VihjeKentta, type Merkki as KortinMerkki, type PoydanKortti } from './koodinimet.tsx';
 import { PariPuhelin } from './koodipari.tsx';
+import { SammakkoPuhelin } from './sammakko.tsx';
 import { KuvaPoyta, kuvanOhje, pino } from './kuvapoyta.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
@@ -708,6 +709,7 @@ const yhteinen = (v: LeiriCtx['view']): string =>
 /** Joulukuun 2026 uusien pelien puhelinnäkymät. */
 export function UusiVaihe(c: LeiriCtx) {
   if (String(c.view.kind).startsWith('l-veri-')) return <VeriPuhelin c={c} />;
+  if (String(c.view.kind).startsWith('l-sammakko-')) return <SammakkoPuhelin c={c} />;
   const lapsi = onLapsi(c.me, c.teams);
   const laji = String(c.view.kind).split('-')[1];
   const vastaus = omaVastaus(c, lapsi);

@@ -16,6 +16,7 @@ export { puhelin, PUHELIN_MAX, type Linkki } from './puhelin.ts';
 export { KERTOJA, KIERTO, vakooja, ihmissusi, ihmissusiRoolit, susia, ROOLIN_RAJA, PAIKKOJA, PAIKKOJA_VAHINTAAN, type Rooli } from './salaiset.ts';
 export { koodipari, PARI_KORTTEJA, PARI_LOYDETTAVIA, PARI_VUOROJA, type PariKortti, type PariLaji, type PariTulos } from './koodipari.ts';
 export { paljastaa, aaltoParit, peitesanat, koodikuvat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, kolmeArvatut, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
+export { sammakko, HERKUT, SAMMAKON_OHJEET, herkkujaPoydassa, saaOttaa, sammakkoPisteet } from './sammakko.ts';
 export { saanto, SAANTO_ARVAUKSIA, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA } from './saanto.ts';
 export { porukka, porukanPisteet, teeVisa, kierroksia, PORUKKA_TEKSTI, type Visakohta } from './porukka.ts';
 export { pommi, pommiRyhmat, POMMI_KUVAT, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, YHTA_AIKAA_MS, ratkaisu, type Moduuli, type Pala, type Sivu, type YhteinenLaji } from './pommi.ts';

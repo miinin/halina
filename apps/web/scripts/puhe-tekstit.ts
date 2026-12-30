@@ -5,7 +5,7 @@
  *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
  */
 import { writeFileSync } from 'node:fs';
-import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANNAN_TEHTAVAT, ISANTA, KELLARIN_OHJEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
+import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANNAN_TEHTAVAT, ISANTA, KELLARIN_OHJEET, SAMMAKON_OHJEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
@@ -23,6 +23,7 @@ const lisaa = (ryhma: string, teksti: string, kertoja = false) => {
 /** Kuoppajaisvisan puhuja on Isäntä, kauhupahis: oma ääni ja välillä paha nauru perässä. */
 const pahis = (teksti: string, nauru = false) => void rivit.set(puheavain(teksti), { teksti, puhe: puheeksi(teksti), ryhma: 'pahis', pahis: true, ...(nauru ? { nauru } : {}) });
 
+SAMMAKON_OHJEET.forEach((x) => lisaa('ohje', x));
 for (const m of LEIRIPELIT as LeiriModeId[]) {
   if (m === 'verivisa') continue;
   lisaa('ohje', `${t.modes[m].name}.`);

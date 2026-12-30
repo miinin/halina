@@ -33,7 +33,7 @@ export function LeiriStage({ view, game, aika, syotteet, tilanne }: { view: V; g
       {/* yksin pelattaessa tulosrivi on pelaajakohtainen: tiimin tunnus on pelaajan tunnus */}
       {view.tulos && !game.yksin && <Tulokset {...c} />}
       {view.tulos && game.yksin && mode !== 'suurennus' && <Saivat {...c} v={{ ...view, saivat: Object.fromEntries((view.tulos as { team: string; points: number }[]).map((r) => [r.team, r.points])) }} />}
-      {view.saivat && !view.tulos && mode && onLeiriton(mode) && <Saivat {...c} />}
+      {view.saivat && !view.tulos && mode && mode !== 'sammakko' && onLeiriton(mode) && <Saivat {...c} />}
     </Sovitettu>
   );
 }

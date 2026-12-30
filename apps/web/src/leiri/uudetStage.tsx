@@ -14,6 +14,7 @@ import { PaikkaKuva, type Paikka } from './paikat.tsx';
 import { Koodikuva, KORTTIPOHJA, Kuvio, Laita, laitaan, Poyta, TvKortti, type PoydanKortti } from './koodinimet.tsx';
 import { KuvaRuudukko, onKuvapoyta } from './kuvapoyta.tsx';
 import { PariTv } from './koodipari.tsx';
+import { SammakkoTv } from './sammakko.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 
@@ -595,6 +596,7 @@ export function UudetNakyma(c: C) {
     case 'aalto': return <Aalto c={c} />;
     case 'kolme': return <Kolme c={c} />;
     case 'saanto': return <Saanto c={c} />;
+    case 'sammakko': return <SammakkoTv c={c} />;
     default: return null;
   }
 }

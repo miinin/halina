@@ -47,6 +47,9 @@ function pelinAani(kind: string, v: Record<string, any>, vuoro: number): boolean
     case 'l-veri-pako-tulos': v.vaihdot?.length ? sfx.kauhu() : sfx.whoosh(); return true;
     case 'l-veri-loppu': sfx.fanfare(); return true;
     case 'l-harakka-ask': sfx.raakunta(); return true;
+    // maistaminen alkaa aina samalla äänellä: tulos kuuluu vasta, kun se näkyy
+    case 'l-sammakko-hups': sfx.pop(); return true;
+    case 'l-sammakko-nam': sfx.pop(); setTimeout(() => sfx.oikein(), animaatiotOn() ? 1100 : 0); return true;
     case 'l-puhelin-avaus': sfx.pop(); return true;
     default: return false;
   }

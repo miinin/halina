@@ -7,7 +7,7 @@ import type { Valikko } from './shared.ts';
 export type Tyyli = 'tieto' | 'huumori' | 'bluffi' | 'sanat';
 export const TYYLIT: Record<Tyyli, LeiriModeId[]> = {
   tieto: ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'kummitus', 'verivisa'],
-  huumori: ['sutkaus', 'eniten', 'puhelin', 'potypuhe', 'porukka', 'mittari', 'saanto'],
+  huumori: ['sutkaus', 'eniten', 'puhelin', 'potypuhe', 'porukka', 'mittari', 'saanto', 'sammakko'],
   bluffi: ['huijari', 'vakooja', 'ihmissusi', 'potypuhe'],
   sanat: ['peitesanat', 'koodikuvat', 'koodipari', 'samavihje', 'aalto', 'kolme', 'sutkaus'],
 };
@@ -37,7 +37,7 @@ const siisti = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''
 const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
   vakooja: 'vakooja mökissä spyfall', peitesanat: 'peitesanat koodisanat agentit', koodikuvat: 'kuvat koodinimet agentit', koodipari: 'agentit koodinimet koodikuvat sanat kuvat', samavihje: 'sama vihje just one', ihmissusi: 'ihmissusi werewolf mafia', aalto: 'samalla aallolla mind meld',
   sutkaus: 'heitto quiplash', tasovisa: 'kolmen tason visa tietovisa', kolme: 'kolme kierrosta alias aikapommi hat', mittari: 'wavelength', huijari: 'fakin it', potypuhe: 'fibbage', puhelin: 'telestrations gartic piirtäminen piirrä',
-  kummitus: 'trivia murder party tietovisa', verivisa: 'verivisa trivia murder party k-18 k18 aikuiset kauhu murha tietovisa jackbox', kartta: 'maantieto', eniten: 'most likely to', pommi: 'keep talking', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'psychiatrist',
+  kummitus: 'trivia murder party tietovisa', verivisa: 'verivisa trivia murder party k-18 k18 aikuiset kauhu murha tietovisa jackbox', kartta: 'maantieto', eniten: 'most likely to', pommi: 'keep talking', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'psychiatrist', sammakko: 'myrkytyspeli myrkky taika lapset pikkulapset',
 };
 
 /** Tapa, jolla peli pelataan valikosta: jos tiimeihin ei riitä pelaajia mutta yksin riittää, pelataan yksin. */

@@ -15,7 +15,7 @@ const LOGOT = Object.fromEntries(Object.entries(import.meta.glob<string>('./logo
 const SAVY: Record<LeiriModeId, number> = {
   mittari: 38, eniten: 82, sutkaus: 24, huijari: 195, /* koodipelit ovat samaa perhettä: sama pohja */ peitesanat: 82, koodikuvat: 82, koodipari: 82, lahin: 135, kummitus: 225, harakka: 170, tasovisa: 62,
   suurennus: 145, kartta: 112, vakooja: 72, ihmissusi: 242, potypuhe: 30, puhelin: 200, aalto: 232, saanto: 160, samavihje: 122,
-  pommi: 36, kolme: 98, porukka: 50, verivisa: 22,
+  pommi: 36, kolme: 98, porukka: 50, verivisa: 22, sammakko: 130,
 };
 
 /** Siluetti murretulla pohjalla; täyttää kehyksensä. */
@@ -38,7 +38,7 @@ export const PeliKuva = ({ m, vali = 'p-[6%]' }: { m: LeiriModeId; vali?: string
  * joten vierekkäiset kortit erottuvat ja kokonaisuus pysyy silti yhtenäisenä. Koodipelit ovat samaa sävyä. Ei violettia.
  */
 const SAVYT = [232, 22, 65, 152, 196];
-const JARJESTYS = 'mittari eniten sutkaus huijari peitesanat lahin kummitus harakka tasovisa suurennus kartta vakooja porukka ihmissusi potypuhe puhelin samavihje pommi aalto kolme saanto'.split(' ');
+const JARJESTYS = 'mittari eniten sutkaus huijari peitesanat lahin kummitus harakka tasovisa suurennus kartta vakooja porukka ihmissusi potypuhe puhelin samavihje pommi aalto kolme saanto sammakko'.split(' ');
 const KOKOELMAT = 'aarre sauna valehtelijat yhdessa nauru tietaja pikkuvaki vartti kahdestaan ottelu'.split(' ');
 /** Kuoppajaisvisan (K-18) kortti on tumma: se erottuu perheen peleistä jo värillään. */
 const VERI = 21;

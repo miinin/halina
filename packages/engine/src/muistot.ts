@@ -30,6 +30,7 @@ export const MUISTOT = {
   porukanaani: 3,
   porukantuntija: 3,
   huijausvainu: 2,
+  taikuri: 2,
 } as const;
 export type MuistoId = keyof typeof MUISTOT;
 

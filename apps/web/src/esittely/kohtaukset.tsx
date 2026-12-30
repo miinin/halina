@@ -7,6 +7,7 @@ import { Ikoni, Kartta, Nasta } from '../leiri/osat.tsx';
 import { PaikkaKuva } from '../leiri/paikat.tsx';
 import { Saunamittari } from '../leiri/saunamittari.tsx';
 import { PariPinta } from '../leiri/koodipari.tsx';
+import { Herkku, Sammakko } from '../leiri/herkut.tsx';
 import { OMA_VARI, Koodikuva, KORTTIPOHJA, KorttiPinta, KuvaPinta } from '../leiri/koodinimet.tsx';
 import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
 import { Kuva, omaKuva } from '../leiri/kuvat.tsx';
@@ -27,6 +28,13 @@ const T: Aihe = 'Mitä tehdään';
 const V: Aihe = 'Vältä tätä';
 const P: Aihe = 'Pisteet';
 const s = (aihe: Aihe, teksti: string, kuva: Kohtaus['kuva']): Kohtaus => ({ aihe, teksti, kuva });
+
+/** Hups, sammakko!: yhdeksän herkun pöytä. Taiottu herkku on keltainen. */
+const Herkkupoyta = ({ taika, valittu, className = '' }: { taika?: number; valittu?: number; className?: string }) => (
+  <div className={`grid grid-cols-3 gap-[.4em] rounded-[1.2em] bg-[#c8483a] p-[.5em] ${className}`}>
+    {['mansikka', 'donitsi', 'jaatelo', 'omena', 'kuppikakku', 'banaani', 'tikkari', 'juusto', 'porkkana'].map((n, i) => <span key={n} className={`block rounded-full p-[8%] ${i === taika ? 'bg-accent' : i === valittu ? 'bg-ok' : 'bg-paperi'}`}><Herkku n={n} /></span>)}
+  </div>
+);
 
 /** Portaaton siirtymä arvosta toiseen, kun k kulkee välin a–b. */
 const liuku = (k: number, a: number, b: number, alku: number, loppu: number) => alku + (loppu - alku) * Math.min(1, Math.max(0, (k - a) / (b - a)));
@@ -370,6 +378,16 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
     s(T, 'Kun aika loppuu, seuraava selittäjä jatkaa samasta pakasta. Jos pakka tyhjenee ensin, sama selittäjä aloittaa uuden kierroksen jäljellä olevalla ajalla.', (k) => <Rivi vali="gap-10"><Laatta kuva="stopwatch" className="h-72 w-80">Aika loppui: seuraava jatkaa</Laatta><Laatta kuva="card-pick" himmea={k < 0.45} className="h-72 w-80">Pakka tyhjeni: sama jatkaa</Laatta></Rivi>),
     s(V, 'Selittäjä ei saa sanoa itse sanaa eikä sen osaa. Vaikean sanan voi ohittaa.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Tämä ohjaa laivoja.', miksi: 'Kuvaile asiaa toisilla sanoilla.' }} huono={{ h: 'onni', sanoo: 'Se on maja ja kka!', miksi: 'Sanan osia ei saa sanoa.' }} />),
     s(P, 'Yritätte yhdessä tyhjentää koko pakan joka kierroksella. Omia pisteitä ei ole.', () => <Yhdessa kuva="card-pick" teksti="Sanoja arvattu" n="25/27" />),
+  ],
+
+  sammakko: [
+    s(I, 'Pöydässä on herkkuja, mutta osa niistä on taiottu. Jos otat taiotun herkun, muutut sammakoksi.', (k) => <Rivi vali="gap-12"><div className="text-[26px]"><Pelaaja h="aino" ilme="mietti" ajattelee="Minkä uskallan ottaa?" /></div><Herkkupoyta taika={k > 0.45 ? 4 : undefined} className="w-[25rem]" />{k > 0.7 ? <Esiin><Sammakko className="h-56 w-56" /></Esiin> : <span className="w-56" />}</Rivi>),
+    s(T, 'Ensin jokainen taikoo puhelimestaan salaa yhden herkun.', (k) => <Lahikuva h="onni" puhelin={<Herkkupoyta taika={k > 0.45 ? 1 : undefined} className="w-full" />}><Pelaaja h="onni" ilme="juoni" ajattelee={k < 0.45 ? 'Minkähän taikoisin?' : 'Hihii, donitsi!'} /></Lahikuva>),
+    s(N, 'Kaikki näkevät herkut, mutta vain sinä näet oman taikasi.', () => <Huone mode="sammakko" tv={<Herkkupoyta className="w-[17em]" />} vaki={([['aino', 7], ['mikko', 4], ['ritva', 2], ['onni', 1]] as const).map(([h, taika]) => ({ h, korosta: true, puhelin: <Herkkupoyta taika={taika} className="w-full" /> }))} />),
+    s(T, 'Sitten herkkuja otetaan vuorotellen. Jos kukaan ei ollut taikonut herkkua, olet turvassa.', (k) => <Lahikuva h="aino" puhelin={<Herkkupoyta valittu={k > 0.35 ? 0 : undefined} className="w-full" />}><Pelaaja h="aino" ilme={k > 0.6 ? 'ilo' : 'mietti'} sanoo={k > 0.6 ? 'Nam, mansikka!' : undefined} /></Lahikuva>),
+    s(T, 'Taiotusta herkusta tulee sammakko. Silloin vanhat taiat raukeavat ja kaikki taikovat uuden herkun, myös sammakot.', (k) => <Rivi vali="gap-14"><div className="flex flex-col items-center gap-3 text-2xl font-extrabold">{k < 0.25 ? <Hahmo h="mikko" className="h-56" /> : <Esiin><Sammakko className="h-56 w-56" /></Esiin>}Mikko</div><Herkku n="donitsi" className="h-36 w-36" />{k > 0.6 && <Esiin><Laatta kuva="magic-hat" className="w-64">Kaikki taikovat uudestaan</Laatta></Esiin>}</Rivi>),
+    s(V, 'Älä kerro, minkä herkun taioit.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Ota ihan mikä vain!', miksi: 'Taika pysyy salassa.' }} huono={{ h: 'onni', sanoo: 'Älä ota donitsia!', miksi: 'Kaikki tietävät taian.' }} />),
+    s(P, 'Viimeinen, joka ei ole sammakko, voittaa ja saa 100 pistettä. Muut saavat sitä enemmän, mitä pidempään he välttivät taiat.', (k) => <Rivi vali="gap-12">{([['Mikko', 0], ['Onni', 30], ['Ritva', 70]] as const).map(([nimi, p]) => <div key={nimi} className="flex flex-col items-center gap-2 text-2xl font-extrabold"><Sammakko className="h-36 w-36" />{nimi}<span className="font-display text-3xl text-accent">{p}</span></div>)}<div className="flex flex-col items-center gap-2 text-2xl font-extrabold"><Hahmo h="aino" ilme="ilo" className="h-56" />Aino{k > 0.3 && <Esiin><span className="font-display text-5xl text-accent">100</span></Esiin>}</div></Rivi>),
   ],
 
   saanto: [
