@@ -230,13 +230,18 @@ export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit }
   );
   const jatka = state.durationMs <= 0 && leiri;
   // pelin alkuruudussa voi vielä katsoa esittelyn
-  const alku = state.stage === 'intro' && state.mode;
+  const varoitus = state.phase === 'varoitus';
+  const alku = state.stage === 'intro' && state.mode && !varoitus;
   const nav = useRef<HTMLElement>(null);
   useAlapalkki(nav);
 
   return (
     <>
     <nav ref={nav} aria-label={t.host.vetaja} className={palkkiLuokat}>
+      {/* sisältövaroitus: yhdellä napautuksella takaisin valikkoon, ellei kokoelma ole kesken */}
+      {varoitus && luePlan(aula?.plan)?.length === 1 && (
+        <button type="button" onClick={() => laheta('lopeta')} className="mx-auto mb-2 flex min-h-11 w-full max-w-md items-center justify-center rounded-xl bg-white/12 px-3 font-bold">{t.varoitus.toinen}</button>
+      )}
       {alku && (
         <button type="button" onClick={() => laheta('esittely', state.mode!)} className="mx-auto mb-2 flex min-h-11 w-full max-w-md items-center justify-center gap-2 rounded-xl bg-white/12 px-3 font-bold">
           <Ikoni n="film-projector" className="h-6 w-6" />{t.host.esittelyTv}

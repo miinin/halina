@@ -792,8 +792,8 @@ export class HostController implements HostLike {
 
   async rematch() {
     if (!this.game || !this.pack) return;
-    // lapsi on tullut mukaan: K-18-peli ei ala uudestaan, vaan aula kertoo syyn
-    if (this.lapsia() && this.game.plan.some((x) => onK18(x.mode))) return this.pelaa(this.game.plan);
+    // lapsi on tullut mukaan: K-18-peli ei ala uudestaan, vaan palataan valikkoon, jossa sitä ei ole
+    if (this.lapsia() && this.game.plan.some((x) => onK18(x.mode))) return this.toLobby();
     const players = pelaajiksi(this.roster);
     const fresh = rematchGame({ ...this.game, players }, this.pack, undefined, undefined, this.teemat, lueNahdyt());
     this.game = fresh;

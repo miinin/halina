@@ -3,11 +3,12 @@ import { KAAPIT, KAAPPEJA, KELLARIRAHAT, KELLARITEKSTI, KIELTAYTYY, luettele, MU
 import { Kasvot } from '../components/ui.tsx';
 import { Noppapeli, Saannot, Sana, useKaato, Viesti } from './kokeetPlayer.tsx';
 import { omaVastaus } from './omavastaus.tsx';
+import { t } from '../i18n/fi.ts';
 import { Ikoni, Nappi } from './osat.tsx';
 import { Iso, Kehote, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
 import { euroa, KADEN_SUHDE, Kasi, kellarinKesto, KIRJAIMET, Leima, Luunoppa, SORMEN, SORMET, sormenMerkki, Sormikirjaimet, valinPaikka, vastausSanoina, Veri, Veripussi } from './verivisa.tsx';
 
-/** Verivisa puhelimessa: jokainen pelaa itse, joten puhelin puhuttelee yhtä. */
+/** Kuoppajaisvisa puhelimessa: jokainen pelaa itse, joten puhelin puhuttelee yhtä. */
 
 /** Näissä kokeissa vastausta ei voi enää vaihtaa. */
 export const VERI_KERRASTA = ['luukut', 'verta', 'nopat'];
@@ -353,6 +354,17 @@ function PakoTulos({ c }: { c: LeiriCtx }) {
 
 export function VeriPuhelin({ c }: { c: LeiriCtx }) {
   const v = c.view;
+  if (v.kind === 'l-veri-varoitus')
+    return (
+      <Iso>
+        <span className="rounded-xl bg-[#d8281c] px-4 py-2 font-display text-4xl leading-none text-white matala:text-3xl">{t.host.k18}</span>
+        <h1 className="font-display text-3xl leading-none matala:text-2xl">{t.varoitus.otsikko}</h1>
+        <ul className="flex w-full flex-col gap-2 text-left text-base leading-snug font-semibold">
+          {t.varoitus.kohdat.map(([kuva, teksti]) => <li key={kuva} className="flex items-center gap-3 rounded-md bg-black/45 p-2.5"><Ikoni n={kuva} className="h-9 w-9 shrink-0" />{teksti}</li>)}
+        </ul>
+        <Huomautus>{t.varoitus.ohje}</Huomautus>
+      </Iso>
+    );
   const mina = minaOf(c);
   // lapsi on voinut liittyä kesken pelin: hänelle ei näytetä mitään pelistä
   if (!mina) return <Iso><Ikoni n="padlock" className="h-20 w-20" />Tämä peli on aikuisille<Huomautus>Pääset mukaan seuraavaan peliin.</Huomautus></Iso>;

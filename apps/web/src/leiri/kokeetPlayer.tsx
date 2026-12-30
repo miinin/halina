@@ -202,7 +202,7 @@ function Kaato({ c, lapsi }: Osa) {
   );
 }
 
-/** Verivisassa jokainen pelaa itse: ohje ja noppa ovat omat. */
+/** Kuoppajaisvisassa jokainen pelaa itse: ohje ja noppa ovat omat. */
 export function Noppapeli({ c, ohje, noppa = (x) => <Noppa n={x} className="h-14 w-14 matala:h-10 matala:w-10" /> }: { c: LeiriCtx; ohje?: string; noppa?: (n: number) => ReactNode }) {
   const nopat = (c.secret?.nopat ?? []) as number[];
   const lukittu = typeof c.sent === 'number';

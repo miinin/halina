@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import {
-  advance, arvoPelit, createGame, createRng, expectedResponders, henkiloRanking, juokse, KATEGORIAN_PELIT, KATEGORIAT, KELLARIKOKEET, KIELTAYTYY, MODES, onK18, pakojarjestys, syncPlayers, validateInput, VERI,
+  advance, aikuistenKarki, arvoPelit, createGame, createRng, expectedResponders, henkiloRanking, juokse, KATEGORIAN_PELIT, KATEGORIAT, KELLARIKOKEET, KIELTAYTYY, LEIRIPELIT, MODES, onK18, pakojarjestys, syncPlayers, validateInput, VERI,
   type GameState, type Kellarikoe, type Pako, type VeriItem,
 } from './index.ts';
 import { anomustenTulos, kellarinOhje, kohtalot, kylttiTotta, uusiKellarikoe, type Kellaritilanne } from './modes/leiri/kellari.ts';
@@ -22,7 +22,7 @@ const koe = (rng = createRng({ rngState: 1 }), laji: string, t: Partial<Kellarit
 };
 const tulos = (k: Kellarikoe, v: Record<string, unknown>, t: Partial<Kellaritilanne> = {}) => kohtalot(k, (u) => v[u], { uhrit: Object.keys(v), muut: [], sormet: {}, taso: 0, ...t }, createRng({ rngState: 5 }));
 
-describe('Verivisa: ikäraja', () => {
+describe('Kuoppajaisvisa: ikäraja', () => {
   it('peliä ei voi pelata lapsen kanssa eikä se tule arvottuun iltaan tai lasten luokkaan', () => {
     const lapsi = createGame({ seed: 1, plan: plan(), pack, players: pelaajat() });
     expect(loppuun(lapsi).g.skipped).toEqual([0]);
@@ -30,6 +30,18 @@ describe('Verivisa: ikäraja', () => {
     expect(onK18('verivisa')).toBe(true);
     expect(KATEGORIAN_PELIT.lapset).not.toContain('verivisa');
     for (const kategoria of KATEGORIAT) for (let seed = 0; seed < 60; seed++) expect(arvoPelit(8, seed, { kategoria }).map((x) => x.mode)).not.toContain('verivisa');
+  });
+
+  it('peli on listojen viimeisenä ja alkaa sisältövaroituksella ennen sääntöjä', () => {
+    expect(LEIRIPELIT.at(-1)).toBe('verivisa');
+    for (const k of KATEGORIAT) if (KATEGORIAN_PELIT[k].includes('verivisa')) expect(KATEGORIAN_PELIT[k].at(-1)).toBe('verivisa');
+    expect(aikuistenKarki(LEIRIPELIT).at(-1)).toBe('verivisa');
+    const { nahty } = loppuun(peli([{ mode: 'kartta', count: 1 }, ...plan(1)]));
+    const vaiheet = nahty.map((g) => g.phase!.view.kind);
+    const i = vaiheet.indexOf('l-veri-varoitus');
+    expect(vaiheet[i + 1]).toBe('intro');
+    expect(vaiheet.filter((x) => x === 'l-veri-varoitus')).toHaveLength(1);
+    expect(nahty[i].stage).toBe('intro');
   });
 
   it('kesken pelin liittynyt lapsi ei pääse vastaamaan eikä näy pelaajissa', () => {
@@ -47,12 +59,12 @@ describe('Verivisa: ikäraja', () => {
   });
 });
 
-describe('Verivisa: pelin kulku', () => {
+describe('Kuoppajaisvisa: pelin kulku', () => {
   it('motellissa on aina joku elossa, vain yksi pääsee ulos ja kaikki saavat pisteitä', () => {
     for (let seed = 1; seed <= 120; seed++) {
       const n = [[1, 1], [1, 1, 1], [2, 2, 1], [3, 3, 3]][seed % 4];
       const { g, nahty } = loppuun(peli(plan(5), seed, n));
-      const kierros = nahty.filter((x) => String(x.phase?.view.kind).startsWith('l-veri'));
+      const kierros = nahty.filter((x) => String(x.phase?.view.kind).startsWith('l-veri') && x.stage === 'round');
       expect(kierros[0].phase!.view.kind).toBe('l-veri-alku');
       for (const x of kierros) {
         expect(elossa(x).length, `siemen ${seed} ${x.phase!.view.kind}`).toBeGreaterThan(0);
@@ -145,7 +157,7 @@ describe('Verivisa: pelin kulku', () => {
   });
 });
 
-describe('Verivisa: kellarin kokeet', () => {
+describe('Kuoppajaisvisa: kellarin kokeet', () => {
   it('sormikoe: yksi kieltäytyjä selviää ehjänä, kaksi kuolee ja muut luopuvat sormesta', () => {
     const k: Kellarikoe = { laji: 'sormi', kolikko: true };
     expect(tulos(k, { a: KIELTAYTYY, b: 1, c: 3 })).toEqual({ a: { elossa: true }, b: { elossa: true, sormi: 1 }, c: { elossa: true, sormi: 3 } });
@@ -217,6 +229,21 @@ describe('Verivisa: kellarin kokeet', () => {
     expect(f({ a: 0, b: 0 }, ['a', 'b'])).toEqual([false, false]);
   });
 
+  it('armonanomus: yhdestä anomuksesta ei äänestetä, vaan kirjoittaja säästyy', () => {
+    for (const kirjoittajia of [0, 1, 2]) {
+      let g = asti(peli(plan(), 6, [1, 1, 1]), 'l-veri-kysymys');
+      tila(g).kaytetyt = KELLARIKOKEET.filter((x) => x !== 'anomus').flatMap((x) => [x, x]);
+      g = advance(vastaa(g, ['lapset0', 'miehet0']));
+      expect(nakyma(g).laji).toBe('anomus');
+      g = advance(g, Object.fromEntries(['lapset0', 'miehet0'].slice(0, kirjoittajia).map((u) => [u, { value: 'Osaan keittää kahvia', ms: 0 }])));
+      if (kirjoittajia < 2) {
+        expect(nakyma(g).kind).toBe('l-veri-tulos');
+        expect(nakyma(g).kohtalot.lapset0.elossa).toBe(kirjoittajia === 1);
+        expect(nakyma(g).kohtalot.miehet0.elossa).toBe(false);
+      } else expect(nakyma(g).kind).toBe('l-veri-aanestys');
+    }
+  });
+
   it('kokeet eivät toistu ennen kuin kaikki on nähty, ja sormikoe tulee toisena', () => {
     for (let i = 0; i < 40; i++) {
       const rng = createRng({ rngState: i });
@@ -250,7 +277,7 @@ describe('Verivisa: kellarin kokeet', () => {
   });
 });
 
-describe('Verivisa: pako', () => {
+describe('Kuoppajaisvisa: pako', () => {
   const alku = (x: Partial<Pako>): Pako => ({ pos: { a: 4, b: 3, c: 1 }, ennen: {}, elavat: ['a'], kiinni: [], isanta: VERI.isanta, kierros: 1, karki: null, aiheet: [], askeleet: {}, vaihdot: [], voittaja: null, ...x });
   it('elävän ohittanut aave vie ruumiin, mutta rinnalle pääsy ei riitä', () => {
     const p = alku({});
@@ -292,6 +319,6 @@ describe('Verivisa: pako', () => {
   });
 });
 
-it('Verivisa on rekisteröity oikein', () => {
+it('Kuoppajaisvisa on rekisteröity oikein', () => {
   expect(MODES.verivisa.minPlayers).toBe(2);
 });

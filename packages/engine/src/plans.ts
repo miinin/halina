@@ -68,7 +68,7 @@ export const rajaaKierrokset = (n: number): number => Math.max(1, Math.min(MAX_K
 
 /**
  * Pelit, joilla on oma alkunsa ja loppunsa: pituus on sovitettu valmiiksi, joten sitä ei kysytä vetäjältä.
- * Kummitusmökissä ja Verivisassa luku on kysymysten määrä ennen loppupakoa, Meidän porukan visa laskee pituutensa
+ * Kummitusmökissä ja Kuoppajaisvisassa luku on kysymysten määrä ennen loppupakoa, Meidän porukan visa laskee pituutensa
  * pelaajamäärästä ja Kierroksilla-pelissä samat sanat pelataan aina kolmesti.
  */
 export const VAKIOMITTAISET: readonly ModeId[] = ['kummitus', 'verivisa', 'porukka', 'kolme'];

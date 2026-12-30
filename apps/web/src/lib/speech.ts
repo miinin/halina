@@ -76,8 +76,9 @@ let viimeisin = 0;
 /** teksti, jonka selain esti: luetaan, kun lupa tulee */
 let estetty: { text: string; at: number; laji: Puhelaji } | null = null;
 
-/** Mitä luetaan: säännöillä ja esittelyillä on eri kytkin kuin kysymyksillä. */
-export type Puhelaji = 'ohje' | 'kysymys';
+/** Mitä luetaan: säännöillä ja esittelyillä on eri kytkin kuin kysymyksillä. Isännän repliikki kuuluu, kunhan jompikumpi on päällä. */
+export type Puhelaji = 'ohje' | 'kysymys' | 'repliikki';
+export const luetaan = (laji: Puhelaji) => (laji === 'ohje' ? ohjeet : laji === 'kysymys' ? puhe : ohjeet || puhe);
 
 /** Yksi soitin kaikille äänille: puhelin sallii äänen vain soittimelle, jota on kerran käytetty napista. */
 let soitin: HTMLAudioElement | null = null;
@@ -102,7 +103,7 @@ function aanitteet(text: string): string[] {
 
 /** force = pyydetty napista: luetaan aina, olivatpa kytkimet missä asennossa tahansa. */
 export function speak(text: string | undefined, force = false, laji: Puhelaji = 'kysymys') {
-  if (AUTOMAATTI || !text || (!force && (isMuted() || !(laji === 'ohje' ? ohjeet : puhe)))) return;
+  if (AUTOMAATTI || !text || (!force && (isMuted() || !luetaan(laji)))) return;
   const vuoro = ++viimeisin;
   vaiti();
   kesken = true;
@@ -161,7 +162,7 @@ export const puheAlkamassa = () => pyydetty !== null && Date.now() - pyydetty < 
 
 /** Hakee tekstien äänitteet valmiiksi järjestyksessä, jotta puhe alkaa heti. pakko = myös silloin, kun lukeminen on pois päältä. */
 export async function esilataaPuhe(tekstit: readonly string[], laji: Puhelaji = 'ohje', pakko = false): Promise<void> {
-  if (AUTOMAATTI || (!pakko && (isMuted() || !(laji === 'ohje' ? ohjeet : puhe)))) return;
+  if (AUTOMAATTI || (!pakko && (isMuted() || !luetaan(laji)))) return;
   await luetteloLadattu;
   for (const avain of new Set(tekstit.flatMap((x) => jaaPaloihin(x, onValmis).flatMap((p) => p.avain ?? [])))) await lataaAani(avain);
 }

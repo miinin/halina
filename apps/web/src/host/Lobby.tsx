@@ -193,12 +193,15 @@ export function Lobby({
   const samana = !!viimeksi && players.every(([u, p]) => !viimeksi![u] || viimeksi![u] === p.team) && players.some(([u]) => viimeksi![u]);
   const tiimit: TiimiAsetus = { ...asetus, ...(viimeksi ? { viimeksi: samana ? 'on' : 'tallessa' } : {}) };
   const jaossa = leireja && siirtoAvain !== '{}';
-  // vain aikuisille tarkoitettu peli ei ala, kun mukana on lapsi
-  const kielletty = lapsia ? plan.find((x) => onK18(x.mode)) : undefined;
+  // lapsi tuli mukaan: K-18-peli katoaa valikosta ja valinnasta
+  const kielletty = lapsia && plan.some((x) => onK18(x.mode));
+  useEffect(() => {
+    if (kielletty) setValinta({ ...valinta, plan: plan.filter((x) => !onK18(x.mode)) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kielletty]);
   const voiko = n >= vahintaan && plan.length > 0 && !kielletty && !jaossa && (!leireja || leirit.length > 1);
   const nappi =
-    !plan.length ? t.host.valitsePeli
-    : kielletty ? t.host.k18Nappi(t.modes[kielletty.mode].name)
+    !plan.length || kielletty ? t.host.valitsePeli
     : n < vahintaan ? t.host.needPlayers(vahintaan)
     : jaossa ? t.host.jaetaan
     : leireja && leirit.length < 2 ? t.host.needTeams

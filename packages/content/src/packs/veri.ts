@@ -1,5 +1,5 @@
 /**
- * Verivisan (K-18) kysymykset. Rivi: aihe|vaikeus 1–3|kysymys|oikea;väärä;väärä;väärä
+ * Kuoppajaisvisan (K-18) kysymykset. Rivi: aihe|vaikeus 1–3|kysymys|oikea;väärä;väärä;väärä
  *
  * Kauhu tulee historiasta, elokuvista, kirjoista ja luonnosta. Mukana ei ole sairauksia, onnettomuuksia, hautajaisia,
  * itsetuhoa, seksiä, vessahuumoria eikä meidän aikamme oikeita uhreja. Jokainen vastaus on tarkistettavissa.

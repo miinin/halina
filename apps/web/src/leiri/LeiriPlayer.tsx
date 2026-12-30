@@ -16,7 +16,7 @@ const MITTARIN_KORKEUS = 'shrink-0 grow basis-0 !min-h-64 max-h-[34rem]';
 /** Pelien puhelinnäkymä. Lapsi pärjää ilman kirjoittamista. */
 export function LeiriPlayer(c: LeiriCtx) {
   const kuittaus = c.minun && c.sent !== undefined && c.sent !== null && !c.error && !KESKEN.includes(c.view.kind) && !['kaapit', 'kaato', 'noppa', ...VERI_KERRASTA].includes(c.view.laji);
-  // Verivisassa jokainen pelaa itse
+  // Kuoppajaisvisassa jokainen pelaa itse
   const yksin = String(c.view.kind).startsWith('l-veri-');
   return (
     <div className="flex flex-1 flex-col gap-4 matala:gap-2.5">

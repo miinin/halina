@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { expectedResponders, LUKKO, nukkuvat, kokoelmaOf, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
+import { expectedResponders, LUKKO, nukkuvat, kokoelmaOf, onK18, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import type { PoydanKortti } from '../leiri/koodinimet.tsx';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
@@ -14,7 +14,8 @@ import { HenkiloTilanne, LeiriIntro, LeiriStage, LeiriTilanne, YhteisTilanne } f
 import { Rasti } from '../leiri/palikat.tsx';
 import { Palkintojenjako } from '../leiri/palkinnot.tsx';
 import { MustaKortti, onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
-import { ohjeetOn, speak } from '../lib/speech.ts';
+import { ohjeetOn, speak, stopSpeaking } from '../lib/speech.ts';
+import { kauhuviive } from '../lib/tehosteet.ts';
 import type { HostLike as HostController } from './controller.ts';
 
 type V = Record<string, any>;
@@ -51,7 +52,14 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
 
   const step = s?.stepKey;
   useEffect(() => {
-    if (leiri) speak(sanottava(view), false, view.kind === 'intro' && ohjeetOn() ? 'ohje' : 'kysymys');
+    if (!leiri) return;
+    const lue = () => speak(sanottava(view), false, view.kind === 'intro' && ohjeetOn() ? 'ohje' : mode && onK18(mode) ? 'repliikki' : 'kysymys');
+    // Isäntä odottaa, että kello on lyönyt tai ovi narissut
+    const viive = kauhuviive(view);
+    if (!viive) return lue();
+    stopSpeaking();
+    const id = setTimeout(lue, viive);
+    return () => clearTimeout(id);
     // luetaan kerran vaihetta kohti
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, leiri]);
@@ -67,10 +75,10 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   // koko ruudun kuvat: kaikki tieto yhteen palkkiin ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
   const maisema: MaisemaId = mode && onLeiripeli(mode) && !onLoppu(g.stage) && g.stage !== 'scoreboard' ? (mode as LeiriModeId) : 'leiri';
-  // Verivisa: oma paletti ja kolme paikkaa. Tekstit ovat tummien kuvien päällä, joten himmennystä tarvitaan vähän.
+  // Kuoppajaisvisa: oma paletti ja kolme paikkaa. Tekstit ovat tummien kuvien päällä, joten himmennystä tarvitaan vähän.
   const noir = maisema === 'verivisa';
-  const kohtaus = !noir ? undefined : intro || view.kind === 'l-veri-alku' ? 'motelli' : /^l-veri-(ansa|koe|aanestys|tulos)/.test(view.kind) ? 'kellari' : undefined;
-  const noirHimmea = intro ? 0.5 : view.kind === 'l-veri-alku' ? 0.35 : view.kind === 'l-veri-loppu' ? 0.45 : 0.4;
+  const kohtaus = !noir ? undefined : intro || /^l-veri-(varoitus|alku)$/.test(view.kind) ? 'motelli' : /^l-veri-(ansa|koe|aanestys|tulos)/.test(view.kind) ? 'kellari' : undefined;
+  const noirHimmea = intro || view.kind === 'l-veri-varoitus' ? 0.5 : view.kind === 'l-veri-alku' ? 0.35 : view.kind === 'l-veri-loppu' ? 0.45 : 0.4;
   return (
     <div className={`@container relative isolate flex min-h-0 flex-1 flex-col ${noir ? 'noir' : ''}`}>
       {leiri && (

@@ -1,20 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity } from './apu.ts';
+import { avaaHost, axeViat, liity } from './apu.ts';
 
 /** Saavutettavuus: automaattinen tarkistus (axe) tärkeimmistä näkymistä sekä ikkunoiden käyttö pelkällä näppäimistöllä. */
-const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-
 async function tarkista(p: Page, nakyma: string) {
   // sisääntulot ehtivät loppuun, jotta kontrasti mitataan valmiista ruudusta
   await p.waitForTimeout(600);
-  if (!(await p.evaluate(() => 'axe' in window))) await p.evaluate(AXE);
-  const viat = await p.evaluate(async () => {
-    const r = await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });
-    return (r.violations as { id: string; nodes: { html: string; failureSummary: string }[] }[]).flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html.slice(0, 140)} ${n.failureSummary.slice(0, 160)}`));
-  });
-  expect.soft(viat, nakyma).toEqual([]);
+  expect.soft(await axeViat(p), nakyma).toEqual([]);
 }
 const kohdistus = (p: Page) => p.evaluate(() => {
   const e = document.activeElement as HTMLElement | null;

@@ -100,7 +100,7 @@ export interface VisaItem extends Teemallinen {
   kids: LevelQuestion;
   adults: LevelQuestion;
 }
-/** Verivisan (K-18) kysymys: neljä vaihtoehtoa, joista jokaista vastaa yksi sormi */
+/** Kuoppajaisvisan (K-18) kysymys: neljä vaihtoehtoa, joista jokaista vastaa yksi sormi */
 export interface VeriItem extends Teemallinen {
   topic: string;
   prompt: string;
@@ -303,7 +303,7 @@ export interface Resolution {
 }
 
 export type Ika = 'kids' | 'adults';
-/** visakysymykset, muistitehtävät (Kummitusmökin kokeet ja Harakan pöytä) tai Verivisan kellari */
+/** visakysymykset, muistitehtävät (Kummitusmökin kokeet ja Harakan pöytä) tai Kuoppajaisvisan kellari */
 export type TaitoLaji = 'tieto' | 'muisti' | 'kellari';
 export interface Taito {
   /** −2 = helpoin, 0 = tavallinen, 2 = vaikein */

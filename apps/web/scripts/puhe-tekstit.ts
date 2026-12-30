@@ -5,7 +5,7 @@
  *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
  */
 import { writeFileSync } from 'node:fs';
-import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANTA, KELLARIN_OHJEET, VERIAIHEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
+import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANTA, KELLARIN_OHJEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
@@ -16,12 +16,15 @@ import { puheavain } from '../src/lib/puhepalat.ts';
 import { puheeksi } from '../src/lib/puheteksti.ts';
 
 const L = BUILTIN_PACKS[0].leiri!;
-const rivit = new Map<string, { teksti: string; puhe: string; ryhma: string; kertoja?: boolean }>();
+const rivit = new Map<string, { teksti: string; puhe: string; ryhma: string; kertoja?: boolean; pahis?: boolean; nauru?: boolean }>();
 const lisaa = (ryhma: string, teksti: string, kertoja = false) => {
   if (teksti) rivit.set(puheavain(teksti), { teksti, puhe: puheeksi(teksti), ryhma, ...(kertoja ? { kertoja } : {}) });
 };
+/** Kuoppajaisvisan puhuja on Isäntä, kauhupahis: oma ääni ja välillä paha nauru perässä. */
+const pahis = (teksti: string, nauru = false) => void rivit.set(puheavain(teksti), { teksti, puhe: puheeksi(teksti), ryhma: 'pahis', pahis: true, ...(nauru ? { nauru } : {}) });
 
 for (const m of LEIRIPELIT as LeiriModeId[]) {
+  if (m === 'verivisa') continue;
   lisaa('ohje', `${t.modes[m].name}.`);
   t.ohjeet[m].forEach(([, x]) => lisaa('ohje', x));
   ESITTELYT[m].forEach((x) => lisaa('esittely', x.teksti));
@@ -51,10 +54,6 @@ for (const x of KOKEIDEN_OHJEET) {
   if (x.kids) lisaa('vakio', `Lapset: ${x.kids}`);
   if (x.adults) lisaa('vakio', `Aikuiset: ${x.adults}`);
 }
-// Verivisa: Isännän repliikit, kokeiden ohjeet, kysymykset ja loppupaon aiheet
-for (const x of [...Object.values(ISANTA).flat(), ...KELLARIN_OHJEET]) lisaa('veri', x);
-for (const x of L.veri) lisaa('veri', x.prompt);
-for (const x of VERIAIHEET) lisaa('veri', x.split('|')[0]);
 for (const x of KOLME_OSAT) lisaa('vakio', x.saanto);
 for (const x of Object.values(KYSY).flat()) lisaa('vakio', x);
 for (const x of POMMI_VARIT) {
@@ -73,6 +72,13 @@ for (const x of LASTEN_AIHEET) lisaa('vakio', `Lapset: ${lapsenAihe(x)}`);
 for (const x of AIKUISTEN_KYSYMYKSET) lisaa('vakio', `Aikuiset: ${x}`);
 for (const x of JUHLALAUSEET) lisaa('vakio', x);
 for (const x of Object.values(KERTOJA).flat()) lisaa('kertoja', x, true);
+// Kuoppajaisvisa viimeisenä: jos sama lause on muuallakin, se kuuluu silti tavalliselle kertojalle (testi vahtii, ettei niitä ole)
+export const PAHIKSEN_TEKSTIT: readonly string[] = [
+  `${t.modes.verivisa.name}.`, ...t.ohjeet.verivisa.map(([, x]) => x), ...ESITTELYT.verivisa.map((x) => x.teksti), ...Object.values(ISANTA).flat(), ...KELLARIN_OHJEET,
+];
+export const MUUT_TEKSTIT: ReadonlySet<string> = new Set([...rivit.values()].map((x) => x.teksti));
+const NAURAEN: ReadonlySet<string> = new Set([...ISANTA.alku, ...ISANTA.voitto, ...ISANTA.havio, ISANTA.kuolema[6], ISANTA.kuolema[7], ISANTA.ovi[1], ISANTA.vaarin[5]]);
+for (const x of PAHIKSEN_TEKSTIT) pahis(x, NAURAEN.has(x));
 export const PUHETEKSTIT: ReadonlyMap<string, { teksti: string }> = rivit;
 
 if (process.argv.at(-1)?.endsWith('.json')) {

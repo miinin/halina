@@ -5,7 +5,7 @@ import { runko, savy } from '../leiri/pelikuvat.tsx';
 
 /**
  * Pelin juliste valikossa: logo, nimi, iskulause ja tiedot. Kaikki kortit ovat samankokoisia. Saman pelin muunnelmat
- * (Koodipelit) tunnistaa kulman yli kulkevasta nauhasta, joten kortit ovat muuten samanlaisia.
+ * (Koodipelit) ja K-18-pelin tunnistaa kulman yli kulkevasta nauhasta, joten kortit ovat muuten samanlaisia.
  */
 export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = false, himmea = false, onValitse, children }: {
   id: string;
@@ -26,8 +26,7 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
   return (
     <li style={{ background: runko(savy(id)) }} data-kortti={id} data-himmea={himmea || undefined} data-perhe={perhe ? 'koodi' : undefined} className={`pelikortti relative flex flex-col overflow-hidden rounded-2xl ${valittu ? 'ring-3 ring-accent' : ''} ${himmea ? 'saturate-[0.45]' : ''}`}>
       <Kuori {...(onValitse ? { type: 'button' as const, 'aria-pressed': valittu, onClick: onValitse } : {})} className="flex w-full flex-1 flex-col text-center">
-        {perhe && <Koodinauha />}
-        {m && onK18(m) && <Ikaraja />}
+        <Nauha m={m} />
         <span className={`relative block aspect-[7/5] min-h-32 w-full ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
         <span className="flex w-full flex-1 flex-col items-center px-2.5 pt-2.5 pb-3">
           <span className={`block text-lg leading-tight font-bold text-balance ${himmea ? 'opacity-85' : ''}`}>{nimi}</span>
@@ -40,13 +39,12 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
   );
 }
 
-/** Koodipelit-perheen nauha kortin vasemman yläkulman yli. Kortin pitää olla relative ja overflow-hidden. */
-export const Koodinauha = () => (
-  <span className="pointer-events-none absolute top-5 -left-9 z-10 w-32 -rotate-45 bg-[#b4503c] py-0.5 text-center text-[11px] leading-4 font-bold text-white shadow-md">{t.koodipelit.nimi}</span>
-);
-
-/** Vain aikuisille: merkki kuvan kulmassa. */
-export const Ikaraja = () => <span className="absolute top-2 left-2 z-10 rounded-md bg-[#d8281c] px-2 py-1 text-sm leading-none font-extrabold text-white shadow-md">{t.host.k18}</span>;
+/** Nauha kortin vasemman yläkulman yli: Koodipelit-perhe tai K-18. Kortin pitää olla relative ja overflow-hidden. */
+export const Nauha = ({ m }: { m?: LeiriModeId }) => {
+  const k18 = !!m && onK18(m);
+  if (!m || !(k18 || KOODIPELIT.includes(m))) return null;
+  return <span className={`pointer-events-none absolute top-5 -left-9 z-10 w-32 -rotate-45 py-0.5 text-center leading-4 font-bold text-white shadow-md ${k18 ? 'bg-[#d8281c] text-sm' : 'bg-[#b4503c] text-[11px]'}`}>{k18 ? t.host.k18 : t.koodipelit.nimi}</span>;
+};
 
 /** Julisteiden ruudukko: sarakkeet tilan mukaan. Vanhempi on @container. */
 export const JULISTERUUDUKKO = 'grid grid-cols-2 gap-3 @xl:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-6 @[96rem]:grid-cols-8 @[132rem]:grid-cols-10';

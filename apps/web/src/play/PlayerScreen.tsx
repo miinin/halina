@@ -139,7 +139,7 @@ export function PlayerScreen({
   const esittely = aula?.esittely && onLeiripeli(aula.esittely as ModeId) ? (aula.esittely as LeiriModeId) : null;
   const pisteet = yksin ? (henkilot?.find((x) => x.uid === uid)?.score ?? (view.pisteet as Record<string, number> | undefined)?.[uid] ?? 0) : me.score;
 
-  // Verivisassa pisteet jaetaan vasta lopussa: siihen asti näkyy raha
+  // Kuoppajaisvisassa pisteet jaetaan vasta lopussa: siihen asti näkyy raha
   const raha = (view.vaki as { uid: string; raha: number }[] | undefined)?.find((x) => x.uid === uid)?.raha;
 
   // pelissä näkymä on täsmälleen ruudun korkuinen, eikä mitään tarvitse vierittää; vain vetäjän pelilista saa jatkua ruudun alle

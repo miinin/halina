@@ -1,7 +1,7 @@
 import type { Kuva } from '../../types.ts';
 
 /**
- * Verivisan (K-18) tekstit: kellarin kokeiden aiheet, Isännän repliikit ja loppupaon aiheet. Kauhu on elokuvien kauhua:
+ * Kuoppajaisvisan (K-18) tekstit: kellarin kokeiden aiheet, Isännän repliikit ja loppupaon aiheet. Kauhu on elokuvien kauhua:
  * ei sairauksia, onnettomuuksia, hautajaisia, itsetuhoa eikä oikeita uhreja. Visakysymykset ovat tiedostossa content/packs/veri.ts.
  */
 
@@ -161,19 +161,21 @@ export const EHTORUUDUT: readonly (Kuva & { elain?: true; lentaa?: true; tera?: 
  * vaihtelevat pelistä toiseen.
  */
 export const ISANTA = {
-  alku: ['Tervetuloa motelliin. Sisään pääsee kuka tahansa. Ulos pääsee yksi.'],
+  /** sisältövaroitus ennen sääntöjä */
+  varoitus: ['Varoitus. Tämä peli on vain aikuisille. Luvassa on murhia, verta ja irti leikattuja sormia. Jos se tuntuu pahalta, poistu nyt. Vielä ovi on auki.'],
+  alku: ['Tervetuloa motelliin. Sisään pääsee kuka tahansa. Ulos pääsee yksi.', 'Iltaa, rakkaat vieraat. Avaimet ovat tässä. Kuopat ovat takapihalla.', 'Olen odottanut teitä. Huoneet on siivottu ja kuopat kaivettu.'],
   /** kaikki elossa olevat tiesivät: rikkain joutuu silti kellariin */
-  kaikki: ['Kaikki tiesivät. Se ärsyttää minua. Rikkain tulee kellariin.', 'Näin viisaita vieraita. Otan silti rikkaimman.', 'Oikein joka iikka. Säännöt muuttuivat juuri. Rikkain alas.'],
+  kaikki: ['Kaikki tiesivät. Se ärsyttää minua. Rikkain tulee kellariin.', 'Näin viisaita vieraita. Otan silti rikkaimman.', 'Oikein joka iikka. Säännöt muuttuivat juuri. Rikkain alas.', 'Kaikki oikein. Epäilen yhteistyötä. Rikkain alas kellariin.'],
   /** joku vastasi väärin */
-  vaarin: ['Väärin vastanneet, alas kellariin.', 'Väärä vastaus. Portaat ovat tuolla.', 'Voi, voi. Kellarissa on jo valot päällä.', 'Tuo oli väärin. Kellari odottaa.', 'Tietämättömyys tuntuu kohta selkäpiissä.'],
+  vaarin: ['Väärin vastanneet, alas kellariin.', 'Väärä vastaus. Portaat ovat tuolla.', 'Voi, voi. Kellarissa on jo valot päällä.', 'Tuo oli väärin. Kellari odottaa.', 'Tietämättömyys tuntuu kohta selkäpiissä.', 'Väärä vastaus. Lapio on jo valmiina.', 'Kuulitteko narinan? Kellarin ovi aukesi juuri.', 'Väärä vastaus on kutsu kellariin.'],
   /** viimeinen elossa oleva tiesi */
-  yksin: ['Viimeinen vieras tiesi oikein. Vielä hetken.', 'Yhä hengissä. Sitkeä tapaus.'],
-  kuolema: ['Yksi huone vapautui.', 'Siivooja ei pidä tästä.', 'Aamiaisella on taas enemmän tilaa.', 'Lasku jäi maksamatta. Sellaista sattuu.', 'Tuo ei lähde lattiasta millään.', 'Kirjaan tämän aikaiseksi lähdöksi.'],
-  selvisi: ['Selvisit. Harmi.', 'Hengissä. Minulla oli jo pesuvesi valmiina.', 'Hyvä on. Takaisin ylös.', 'Onnea riitti. Tällä kertaa.'],
-  sormi: ['Kiitos. Kerään näitä.', 'Se oli vain sormi. Niitä on monta.', 'Siisti leikkaus, vaikka itse sanonkin.'],
-  ovi: ['Ulko-ovi on auki. Vain yksi mahtuu ulos. Juoskaa!'],
-  ruumis: ['Ruumis vaihtoi juuri omistajaa.', 'Tuo ruumis oli lainassa.', 'Aave sai uudet jalat.'],
-  voitto: ['Yksi pääsi ulos. Muut jäävät luokseni.'],
+  yksin: ['Viimeinen vieras tiesi oikein. Vielä hetken.', 'Yhä hengissä. Sitkeä tapaus.', 'Enää yksi huone varattuna. Nauti hiljaisuudesta.'],
+  kuolema: ['Yksi huone vapautui.', 'Siivooja ei pidä tästä.', 'Aamiaisella on taas enemmän tilaa.', 'Lasku jäi maksamatta. Sellaista sattuu.', 'Tuo ei lähde lattiasta millään.', 'Kirjaan tämän aikaiseksi lähdöksi.', 'Kuoppa oli juuri sopivan kokoinen.', 'Takapiha alkaa täyttyä.', 'Lepää rauhassa. Minä en lepää.'],
+  selvisi: ['Selvisit. Harmi.', 'Hengissä. Minulla oli jo pesuvesi valmiina.', 'Hyvä on. Takaisin ylös.', 'Onnea riitti. Tällä kertaa.', 'Elossa. Kuoppa jää odottamaan.', 'Takaisin ylös. Näemme vielä.'],
+  sormi: ['Kiitos. Tämä menee kokoelmaan.', 'Se oli vain sormi. Niitä on monta.', 'Siisti leikkaus, vaikka itse sanonkin.', 'Purkki alkaa täyttyä.', 'Kaunis kynsi. Nyt se on minun.'],
+  ovi: ['Ulko-ovi on auki. Vain yksi mahtuu ulos. Juoskaa!', 'Ulko-ovi aukesi. Juoskaa. Minä kävelen perässä.', 'Kuulitteko? Lukko aukesi. Juoskaa, kun vielä voitte.'],
+  ruumis: ['Ruumis vaihtoi juuri omistajaa.', 'Tuo ruumis oli lainassa.', 'Aave sai uudet jalat.', 'Väärä sielu, sama takki.'],
+  voitto: ['Yksi pääsi ulos. Muut jäävät luokseni.', 'Yksi karkasi. Muille on kuoppa valmiina.', 'Mene. Kerro muille, että täällä on tilaa.'],
   havio: ['Kukaan ei päässyt ulos. Motelli on täynnä.'],
 } as const satisfies Record<string, readonly string[]>;
 

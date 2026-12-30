@@ -7,7 +7,7 @@ import { ANOMUKSET, ASEET, EHTORUUDUT, EPAILLYT, HUONEET, KIRJEET, SAMAT_AIHEET,
 import { samaSana } from './yhteiset.ts';
 
 /**
- * Verivisan kellari: väärin vastanneiden kokeet. Osa on aikuisille kovennettuja muunnelmia Kummitusmökin kokeista
+ * Kuoppajaisvisan kellari: väärin vastanneiden kokeet. Osa on aikuisille kovennettuja muunnelmia Kummitusmökin kokeista
  * (kokeet.ts), osa on vain täällä: sormet, puukko, ovet, epäillyt, armonanomus ja sama ajatus. Jokainen uhri pelaa itse.
  */
 export const KELLARIKOKEET = [

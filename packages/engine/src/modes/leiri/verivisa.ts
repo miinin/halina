@@ -1,5 +1,5 @@
 import { teko } from '../../muistot.ts';
-import type { GameMode, PhaseSpec, PhaseView, RoundContext, Uid, VeriItem } from '../../types.ts';
+import type { GameMode, PhaseSpec, PhaseView, RoundContext, TimedInput, Uid, VeriItem } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { aihevarasto, arvoAiheet, type Juoksuaihe } from './juoksu.ts';
 import {
@@ -12,7 +12,7 @@ import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, muotoile, omaAani, osallist
 import { ISANTA, VERIAIHEET } from './veritekstit.ts';
 
 /**
- * Verivisa (K-18): jokainen pelaa itse ja vain yksi pääsee motellista ulos. Väärin vastannut joutuu kellariin ja hävinnyt
+ * Kuoppajaisvisa (K-18): jokainen pelaa itse ja vain yksi pääsee motellista ulos. Väärin vastannut joutuu kellariin ja hävinnyt
  * jatkaa aaveena: hän vastaa, kerää rahaa, myrkyttää maljoja ja voi lopussa viedä elävän ruumiin. Menetetty sormi vie
  * yhden vastausvaihtoehdon koko pelin ajaksi. Lapsi ei voi osallistua mihinkään vaiheeseen: siksi vastaajat luetellaan
  * aina erikseen (vaki) eikä yleisö ole koskaan "all", kun vaiheeseen vastataan.
@@ -160,6 +160,11 @@ function ratkaise(s: VerivisaState, ctx: RoundContext, tulos: Record<Uid, Kohtal
   }
   for (const u of kuolivat) if (u !== s.saastetty && !s.kuolleet.includes(u)) s.kuolleet.push(u);
 }
+/** Armonanomusten äänet ja niiden seuraukset. */
+function laskeAanet(s: VerivisaState, ctx: RoundContext, inputs: Record<Uid, TimedInput>) {
+  s.aanet = Object.fromEntries(s.anomukset.map((x) => [x.uid, Object.keys(inputs).filter((u) => arvo(inputs, u) === x.id)]));
+  ratkaise(s, ctx, anomustenTulos(tilanne(s, ctx).uhrit, Object.fromEntries(Object.entries(s.aanet).map(([u, x]) => [u, x.length])), (u) => s.anomukset.some((x) => x.uid === u)));
+}
 const isannanSanat = (s: VerivisaState, ctx: RoundContext): string => {
   const x = Object.values(s.kohtalot);
   return ctx.rng.pick(s.ruumis ? ISANTA.ruumis : x.some((k) => !k.elossa) ? ISANTA.kuolema : x.some((k) => k.sormi !== undefined) ? ISANTA.sormi : ISANTA.selvisi);
@@ -222,7 +227,7 @@ export const verivisa: GameMode<VerivisaState> = {
     if (s.stage === 'loppu') return 'round-end';
     if (s.stage === 'alku' && s.i < 0 && s.q.length) {
       s.i = 0;
-      return vaihe('alku', { kind: 'l-veri-alku', ...tilat(s, ctx), total: s.q.length, say: ISANTA.alku[0] });
+      return vaihe('alku', { kind: 'l-veri-alku', ...tilat(s, ctx), total: s.q.length, say: ctx.rng.pick(ISANTA.alku) });
     }
     if (s.stage === 'kysymys') {
       s.stage = 'vastaus';
@@ -242,7 +247,8 @@ export const verivisa: GameMode<VerivisaState> = {
       return koevaihe(s, ctx);
     }
     if (s.stage === 'ansa') return koevaihe(s, ctx);
-    if (s.stage === 'koe' && s.koe!.laji === 'anomus') {
+    // yhdestä anomuksesta ei äänestetä: kirjoittaja säästyy ja muut eivät
+    if (s.stage === 'koe' && s.koe!.laji === 'anomus' && s.anomukset.length > 1) {
       s.stage = 'aanestys';
       return vaihe('aanestys', anomusnakyma(s, ctx), {
         input: 'choice', audience: vaki(ctx), secrets: Object.fromEntries(vaki(ctx).map((u) => [u, { omat: s.anomukset.filter((x) => x.uid === u).map((x) => x.id) }])),
@@ -261,7 +267,7 @@ export const verivisa: GameMode<VerivisaState> = {
     if (s.stage === 'pako-tulos' && s.pako!.voittaja) {
       s.stage = 'loppu';
       const p = s.pako!;
-      return vaihe('loppu', { kind: 'l-veri-loppu', ...tilat(s, ctx), ...pakonakyma(p), voittaja: p.voittaja, say: ISANTA.voitto[0] });
+      return vaihe('loppu', { kind: 'l-veri-loppu', ...tilat(s, ctx), ...pakonakyma(p), voittaja: p.voittaja, say: ctx.rng.pick(ISANTA.voitto) });
     }
     if (s.stage === 'ovi' || s.stage === 'pako-tulos') {
       s.stage = 'pako';
@@ -269,18 +275,18 @@ export const verivisa: GameMode<VerivisaState> = {
       const [eka, toka] = pakojarjestys(p, s.raha);
       p.karki = toka && p.pos[eka] > p.pos[toka] ? eka : null;
       const a = p.aiheet[p.kierros++];
-      return vaihe('pako', { kind: 'l-veri-pako', ...tilat(s, ctx), ...pakonakyma(p), prompt: a.prompt, items: a.items.map((x) => x.n), say: a.prompt }, { input: 'mc', audience: vaki(ctx).filter((u) => u in p.pos && !p.kiinni.includes(u)) });
+      return vaihe('pako', { kind: 'l-veri-pako', ...tilat(s, ctx), ...pakonakyma(p), prompt: a.prompt, items: a.items.map((x) => x.n) }, { input: 'mc', audience: vaki(ctx).filter((u) => u in p.pos && !p.kiinni.includes(u)) });
     }
     if (s.stage !== 'alku') s.i++;
     if (!vaki(ctx).length) return 'round-end';
     if (s.i >= s.q.length) {
       s.stage = 'ovi';
       s.pako = aloitaPako(s, ctx);
-      return vaihe('ovi', { kind: 'l-veri-ovi', ...tilat(s, ctx), ...pakonakyma(s.pako), say: ISANTA.ovi[0] });
+      return vaihe('ovi', { kind: 'l-veri-ovi', ...tilat(s, ctx), ...pakonakyma(s.pako), say: ctx.rng.pick(ISANTA.ovi) });
     }
     s.stage = 'kysymys';
     const q = s.q[s.i];
-    return vaihe('kysymys', { kind: 'l-veri-kysymys', ...tilat(s, ctx), index: s.i, total: s.q.length, topic: q.topic, prompt: q.prompt, options: q.options, say: q.prompt }, { input: 'mc', audience: vaki(ctx) });
+    return vaihe('kysymys', { kind: 'l-veri-kysymys', ...tilat(s, ctx), index: s.i, total: s.q.length, topic: q.topic, prompt: q.prompt, options: q.options }, { input: 'mc', audience: vaki(ctx) });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (!phase.input || lapsena(ctx, p.uid)) return hylkaa('no-input');
@@ -329,6 +335,7 @@ export const verivisa: GameMode<VerivisaState> = {
       s.vastaukset = saatu;
       if (k.laji === 'anomus') {
         s.anomukset = ctx.rng.shuffle(t.uhrit.filter((u) => u in saatu)).map((uid, i) => ({ id: `a${i}`, uid, text: muotoile(saatu[uid] as string) }));
+        if (s.anomukset.length < 2) laskeAanet(s, ctx, {});
       } else {
         const veikkaukset = k.laji === 'mieli' ? {} : Object.fromEntries(Object.entries(saatu).filter(([u]) => !s.kellarissa.includes(u)));
         ratkaise(s, ctx, kohtalot(k, (u) => saatu[u], t, ctx.rng), veikkaukset);
@@ -351,9 +358,7 @@ export const verivisa: GameMode<VerivisaState> = {
       }
     }
     if (phase.name === 'aanestys') {
-      const t = tilanne(s, ctx);
-      s.aanet = Object.fromEntries(s.anomukset.map((x) => [x.uid, Object.keys(inputs).filter((u) => arvo(inputs, u) === x.id)]));
-      ratkaise(s, ctx, anomustenTulos(t.uhrit, Object.fromEntries(Object.entries(s.aanet).map(([u, x]) => [u, x.length])), (u) => s.anomukset.some((x) => x.uid === u)));
+      laskeAanet(s, ctx, inputs);
     }
     if (phase.name === 'pako') {
       s.vastaukset = saatu;

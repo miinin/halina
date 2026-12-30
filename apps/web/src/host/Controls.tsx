@@ -129,7 +129,8 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
                 <Icon.sound /> {t.host.readAgain}
               </Button>
             )}
-            {s.stage === 'intro' && s.mode && onLeiripeli(s.mode as LeiriModeId) && (
+            {s.phase === 'varoitus' && ctrl.game?.plan.length === 1 && <Button variant="ghost" onClick={() => void ctrl.toLobby()}>{t.varoitus.toinen}</Button>}
+            {s.stage === 'intro' && s.phase !== 'varoitus' && s.mode && onLeiripeli(s.mode as LeiriModeId) && (
               <Button variant="ghost" data-testid="esittely" onClick={() => ctrl.asetaEsittely(s.mode as LeiriModeId)}>
                 <Ikoni n="film-projector" className="h-6 w-6" /> {t.host.katsoEsittely}
               </Button>

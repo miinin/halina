@@ -27,6 +27,7 @@ import {
 } from './modes/leiri/index.ts';
 import { KOODIKUVAT } from './koodikuvat.ts';
 import { muistot, type Muisto } from './muistot.ts';
+import { ISANTA } from './modes/leiri/veritekstit.ts';
 import { onLapsi } from './modes/leiri/yhteiset.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
 
@@ -42,7 +43,7 @@ export const KATEGORIAT: Kategoria[] = ['tiimi', 'yksin', 'yhteistyo', 'lapset']
 /** Pelit luokittain siinä järjestyksessä, jossa valikko näyttää ne. */
 export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
   tiimi: ['mittari', 'eniten', 'sutkaus', 'huijari', 'peitesanat', 'koodikuvat', 'lahin', 'kummitus', 'harakka', 'tasovisa', 'suurennus', 'kartta'],
-  yksin: ['vakooja', 'verivisa', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'mittari', 'sutkaus', 'huijari', 'eniten', 'lahin', 'kartta', 'suurennus', 'tasovisa', 'harakka'],
+  yksin: ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'mittari', 'sutkaus', 'huijari', 'eniten', 'lahin', 'kartta', 'suurennus', 'tasovisa', 'harakka', 'verivisa'],
   yhteistyo: ['koodipari', 'saanto', 'samavihje', 'pommi', 'kolme'],
   lapset: ['harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat'],
 };
@@ -55,13 +56,14 @@ export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
 export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kartta', 'koodikuvat'];
 /** Saman pelin muunnelmat. Valikko näyttää ne aina peräkkäin ja samassa kehyksessä. */
 export const KOODIPELIT: LeiriModeId[] = ['peitesanat', 'koodikuvat', 'koodipari'];
-export const LEIRIPELIT: LeiriModeId[] = [...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]).flatMap((m) => (KOODIPELIT.includes(m) ? KOODIPELIT : [m])))];
-/** Pelit, joissa on omat tehtävät aikuisille, naurattavimmat ensin. Ne nousevat valikon kärkeen, kun lapset ovat nukkumassa. */
-export const AIKUISTEN_PELIT: LeiriModeId[] = ['verivisa', 'sutkaus', 'eniten', 'porukka', 'mittari', 'huijari', 'potypuhe', 'saanto', 'puhelin'];
-export const aikuistenKarki = (pelit: readonly LeiriModeId[]): LeiriModeId[] => [...AIKUISTEN_PELIT.filter((m) => pelit.includes(m)), ...pelit.filter((m) => !AIKUISTEN_PELIT.includes(m))];
-/** Vain aikuisille (K-18): peliä ei voi aloittaa, jos joku pelaa lapsena, eikä se tule mukaan arvottuun iltaan. */
+/** Vain aikuisille (K-18): peli on valikossa viimeisenä ja kokonaan piilossa, jos joku pelaa lapsena. Se ei myöskään tule mukaan arvottuun iltaan. */
 export const K18: readonly ModeId[] = ['verivisa'];
 export const onK18 = (m: ModeId): boolean => K18.includes(m);
+export const k18Viimeisena = <T extends ModeId>(pelit: readonly T[]): T[] => [...pelit.filter((m) => !onK18(m)), ...pelit.filter(onK18)];
+export const LEIRIPELIT: LeiriModeId[] = k18Viimeisena([...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]).flatMap((m) => (KOODIPELIT.includes(m) ? KOODIPELIT : [m])))]);
+/** Pelit, joissa on omat tehtävät aikuisille, naurattavimmat ensin. Ne nousevat valikon kärkeen, kun lapset ovat nukkumassa. */
+export const AIKUISTEN_PELIT: LeiriModeId[] = ['sutkaus', 'eniten', 'porukka', 'mittari', 'huijari', 'potypuhe', 'saanto', 'puhelin'];
+export const aikuistenKarki = (pelit: readonly LeiriModeId[]): LeiriModeId[] => [...AIKUISTEN_PELIT.filter((m) => pelit.includes(m)), ...pelit.filter((m) => !AIKUISTEN_PELIT.includes(m))];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
 /** Näkyykö peli valikossa. Koodikuvat tulee mukaan itsestään, kun kuvia on yhteen pöytään. */
@@ -525,6 +527,11 @@ function introPhase(g: GameState): PhaseSpec {
   };
 }
 
+/** Sisältövaroitus ennen K-18-pelin sääntöjä. Peli ei jatku siitä itsestään. */
+function varoitus(g: GameState): PhaseSpec {
+  return { ...introPhase(g), name: 'varoitus', view: { kind: 'l-veri-varoitus', say: ISANTA.varoitus[0] } };
+}
+
 function nextPlayable(g: GameState, from: number): number {
   for (let i = from; i < g.plan.length; i++) {
     if (playable(g, i)) return i;
@@ -565,7 +572,7 @@ function startRound(g: GameState, idx: number): PhaseSpec {
   g.stage = 'intro';
   g.modeState = null;
   g.stats.roundStartScores = Object.fromEntries(Object.values(g.players).map((p) => [p.uid, p.score]));
-  return introPhase(g);
+  return onK18(g.plan[idx].mode) ? varoitus(g) : introPhase(g);
 }
 
 function finishRound(g: GameState): PhaseSpec {
@@ -685,6 +692,10 @@ export function advance(game: GameState, inputs: Record<Uid, TimedInput> = {}): 
       phase = startRound(g, nextPlayable(g, g.roundIndex + 1));
       break;
     case 'intro': {
+      if (g.phase?.name === 'varoitus') {
+        phase = introPhase(g);
+        break;
+      }
       const mode = currentMode(g)!;
       const item = g.plan[g.roundIndex];
       g.stage = 'round';

@@ -40,7 +40,7 @@ export const PeliKuva = ({ m, vali = 'p-[6%]' }: { m: LeiriModeId; vali?: string
 const SAVYT = [232, 22, 65, 152, 196];
 const JARJESTYS = 'mittari eniten sutkaus huijari peitesanat lahin kummitus harakka tasovisa suurennus kartta vakooja porukka ihmissusi potypuhe puhelin samavihje pommi aalto kolme saanto'.split(' ');
 const KOKOELMAT = 'aarre sauna valehtelijat yhdessa nauru tietaja pikkuvaki vartti kahdestaan ottelu'.split(' ');
-/** Verivisan (K-18) kortti on tumma: se erottuu perheen peleistä jo värillään. */
+/** Kuoppajaisvisan (K-18) kortti on tumma: se erottuu perheen peleistä jo värillään. */
 const VERI = 21;
 export const savy = (tunnus: string) => {
   if (tunnus === 'verivisa') return VERI;

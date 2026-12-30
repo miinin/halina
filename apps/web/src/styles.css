@@ -143,7 +143,7 @@ h2 {
 .verikirjain { font-family: 'Rubik Wet Paint', 'Anton', sans-serif; font-weight: 400; }
 
 /**
- * Verivisa (K-18): sama peli, toinen maailma. Kaikki värit ja kulmat tulevat muuttujista, joten alue vaihtaa ulkoasunsa
+ * Kuoppajaisvisa (K-18): sama peli, toinen maailma. Kaikki värit ja kulmat tulevat muuttujista, joten alue vaihtaa ulkoasunsa
  * yhdellä luokalla: likainen luu, kuivunut veri ja terävät kulmat.
  */
 .noir {

@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { animaatiotOn } from '../lib/animaatiot.ts';
 import { sfx } from '../lib/sound.ts';
+import { esilataaTehosteet, kauhuVaiti, soitaKauhu } from '../lib/tehosteet.ts';
 import type { HostLike as HostController } from './controller.ts';
 
 /** Vaiheen ääni. Palauttaa false, jos pelillä ei ole tähän omaa ääntä. */
-function pelinAani(kind: string, v: Record<string, any>): boolean {
+function pelinAani(kind: string, v: Record<string, any>, vuoro: number): boolean {
   const tulos = (ok: boolean) => (ok ? sfx.ilo() : sfx.pettymys());
+  if (soitaKauhu(v, vuoro)) return true;
   switch (kind) {
     case 'l-pommi-purku': v.viime === 'oikein' ? sfx.oikein() : v.viime === 'vaarin' ? sfx.vaarin() : sfx.whoosh(); return true;
     case 'l-pommi-reveal': v.purettu ? sfx.ilo() : sfx.rajahdys(); return true;
@@ -35,7 +37,7 @@ function pelinAani(kind: string, v: Record<string, any>): boolean {
     case 'l-susi-yo': sfx.ulvonta(); return true;
     case 'l-susi-aamu': sfx.aamu(); return true;
     case 'l-koe': case 'l-ovi': sfx.kummitus(); return true;
-    case 'l-veri-alku': case 'l-veri-ansa': case 'l-veri-koe': case 'l-veri-ovi': sfx.kauhu(); return true;
+    case 'l-veri-varoitus': case 'l-veri-alku': case 'l-veri-ansa': case 'l-veri-koe': case 'l-veri-ovi': sfx.kauhu(); return true;
     case 'l-veri-vastaus': v.kellarissa?.length ? sfx.doom() : sfx.oikein(); return true;
     case 'l-veri-tulos': {
       const kohtalot = Object.values((v.kohtalot ?? {}) as Record<string, { elossa: boolean; sormi?: number }>);
@@ -68,7 +70,10 @@ export function useHostSounds(ctrl: HostController) {
   useEffect(() => {
     if (!step || step === lastStep.current) return;
     lastStep.current = step;
-    if (pelinAani(kind, (ctrl.game?.phase?.view ?? {}) as Record<string, any>)) return;
+    if (kind === 'l-veri-varoitus') void esilataaTehosteet();
+    // peli lopetettiin kesken tai vaihtui toiseen: kauhuääni ei jää soimaan
+    if (!kind.startsWith('l-veri') && kind !== 'intro') kauhuVaiti();
+    if (pelinAani(kind, (ctrl.game?.phase?.view ?? {}) as Record<string, any>, ctrl.game?.step ?? 0)) return;
     // palkintojenjaolla on omat äänensä, eikä fanfaaria soiteta sen jälkeen toiseen kertaan
     if (kind === 'palkinnot' || (kind === 'podium' && ctrl.game?.phase?.view.juhlittu)) return;
     if (kind === 'podium') sfx.fanfare();

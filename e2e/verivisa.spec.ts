@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { KELLARIKOKEET } from '@halina/engine';
-import { avaaHost, liity, lyhenna, PIENI, ruudunYli } from './apu.ts';
+import { avaaHost, axeViat, liity, lyhenna, PIENI, ruudunYli } from './apu.ts';
 
-/** Verivisa (K-18): lapsi estää pelin, aikuiset pelaavat sen läpi omilla puhelimillaan ja jokainen kellarikoe mahtuu pieneen puhelimeen. */
+/** Kuoppajaisvisa (K-18): lapsi piilottaa pelin, aikuiset pelaavat sen läpi omilla puhelimillaan ja jokainen kellarikoe mahtuu pieneen puhelimeen. */
 
 /** Vastaa puhelimella: kirjoittaa, pitää nappia pohjassa tai painelee tarjottuja nappeja, kunnes vastaus on annettu. */
 async function vastaa(p: Page) {
@@ -22,7 +22,7 @@ async function vastaa(p: Page) {
   }
 }
 
-test('lapsi estää pelin ja aikuiset pelaavat sen läpi', async ({ browser }) => {
+test('lapsi piilottaa pelin ja aikuiset pelaavat sen läpi', async ({ browser }) => {
   test.setTimeout(200_000);
   const errors: string[] = [];
   const { host, code } = await avaaHost(browser, errors);
@@ -31,26 +31,43 @@ test('lapsi estää pelin ja aikuiset pelaavat sen läpi', async ({ browser }) =
   const [pekka, anu] = await Promise.all([liity(browser, errors, code, 'Pekka'), liity(browser, errors, code, 'Anu', { koko: { width: 375, height: 667 } }), liity(browser, errors, code, 'Siiri', { lapsi: true })]);
   const puhelimet = [mari, pekka, anu];
 
-  await expect(host.locator('[data-kortti=verivisa]')).toContainText('Vain aikuisille: mukana on lapsi');
-  await host.locator('[data-kortti=verivisa] button').first().click();
-  const estetty = 'Verivisa on vain aikuisille ja mukana on lapsi';
-  await expect(host.getByText(estetty)).toBeVisible();
-  await expect(host.getByRole('button', { name: /^Aloita/ })).toHaveCount(0);
-  // vetäjän puhelin kertoo saman eikä päästä aloittamaan
-  await expect(mari.getByText(estetty)).toBeVisible();
-  await expect(mari.getByRole('button', { name: /^Aloita/ })).toHaveCount(0);
+  // peliä ei näy valikossa televisiossa eikä vetäjän puhelimessa
+  const piilossa = async () => {
+    for (const p of [host, mari]) {
+      await expect(p.locator('[data-kortti=kummitus]')).toHaveCount(1);
+      await expect(p.locator('[data-kortti=verivisa]')).toHaveCount(0);
+      await expect(p.getByText('Kuoppajaisvisa')).toHaveCount(0);
+    }
+  };
+  await mari.getByRole('tab', { name: 'Pelit' }).click();
+  await piilossa();
 
-  // kun lapsi menee nukkumaan, peli aukeaa ja on valikon ensimmäisenä
+  // kun lapsi menee nukkumaan, peli tulee esiin listan viimeiseksi
   await host.getByRole('button', { name: 'Lapset nukkumaan' }).click();
   await host.getByRole('button', { name: /^Hyvää yötä:/ }).click();
   await host.getByRole('button', { name: 'Jatketaan iltaa' }).click();
-  await expect(host.locator('[data-kortti]').first()).toHaveAttribute('data-kortti', 'verivisa');
+  await expect(host.locator('[data-kortti]').last()).toHaveAttribute('data-kortti', 'verivisa');
+  await expect(mari.locator('[data-kortti]').last()).toHaveAttribute('data-kortti', 'verivisa');
+  await host.locator('[data-kortti=verivisa] button').first().click();
+  // valittukin peli katoaa, jos lapsi liittyy
+  await expect(host.getByRole('button', { name: /^Aloita.*Kuoppajaisvisa/ }).first()).toBeVisible();
+  await liity(browser, errors, code, 'Touko', { lapsi: true });
+  await piilossa();
+  await expect(host.getByRole('button', { name: /^Aloita/ })).toHaveCount(0);
+  await host.evaluate(() => { const h = (window as any).__halinaHost; return h.kick(Object.entries(h.roster).find(([, p]: any) => p.lapsi)![0]); });
   await host.locator('[data-kortti=verivisa] button').first().click();
   // pituus on aina sama, joten sitä ei kysytä
   await expect(host.locator('[data-valittu=verivisa]')).toBeVisible();
   await expect(host.getByRole('button', { name: /kierroksia$/ })).toHaveCount(0);
   await lyhenna(host, 3);
   await host.getByRole('button', { name: /^Aloita/ }).first().click();
+
+  // sisältövaroitus tulee ennen sääntöjä eikä väisty itsestään; vetäjä pääsee siitä takaisin valikkoon
+  for (const p of [host, mari, pekka]) await expect(p.getByRole('heading', { name: 'Varoitus sisällöstä' })).toBeVisible();
+  await mari.getByRole('button', { name: 'Valitse toinen peli' }).click();
+  await expect(host.locator('[data-kortti]').first()).toBeVisible();
+  await host.getByRole('button', { name: /^Aloita/ }).first().click();
+  await expect(host.getByRole('heading', { name: 'Varoitus sisällöstä' })).toBeVisible();
 
   const ylitykset = new Set<string>();
   const vaiheet = new Set<string>();
@@ -80,19 +97,19 @@ test('lapsi estää pelin ja aikuiset pelaavat sen läpi', async ({ browser }) =
     }
     await host.waitForTimeout(250);
   }
-  expect([...vaiheet]).toEqual(expect.arrayContaining(['l-veri-alku', 'l-veri-kysymys', 'l-veri-vastaus', 'l-veri-koe', 'l-veri-tulos', 'l-veri-ovi', 'l-veri-pako', 'l-veri-pako-tulos', 'l-veri-loppu']));
+  expect([...vaiheet]).toEqual(expect.arrayContaining(['l-veri-varoitus', 'intro', 'l-veri-alku', 'l-veri-kysymys', 'l-veri-vastaus', 'l-veri-koe', 'l-veri-tulos', 'l-veri-ovi', 'l-veri-pako', 'l-veri-pako-tulos', 'l-veri-loppu']));
   await expect(host.getByRole('heading', { name: /voittaa!/ })).toBeVisible();
-  // lapsi tulee mukaan: peli ei ala uudestaan, vaan aula kertoo syyn
+  // lapsi tulee mukaan: peli ei ala uudestaan, vaan palataan valikkoon, jossa sitä ei ole
   await liity(browser, errors, code, 'Onni', { lapsi: true, kesken: true });
   await expect.poll(() => host.evaluate(() => Object.values((window as any).__halinaHost.roster).some((x: any) => x.lapsi))).toBe(true);
   await mari.getByRole('button', { name: 'Sama uudestaan' }).click();
-  await expect(host.getByText(estetty)).toBeVisible();
+  await piilossa();
   expect([...ylitykset]).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('jokainen kellarikoe mahtuu televisioon ja pieneen puhelimeen', async ({ browser }) => {
-  test.setTimeout(150_000);
+test('jokainen kellarikoe mahtuu televisioon ja pieneen puhelimeen ja toimii ruudunlukijalla', async ({ browser }) => {
+  test.setTimeout(200_000);
   const jono = [...KELLARIKOKEET];
   const viat: string[] = [];
   const kuvaa = async () => {
@@ -124,6 +141,9 @@ test('jokainen kellarikoe mahtuu televisioon ja pieneen puhelimeen', async ({ br
               return [...el.querySelectorAll('h1, li, p, figcaption')].filter((x) => { const y = x.getBoundingClientRect(); return y.bottom > r.bottom + 4 || y.top < r.top - 4 || y.right > r.right + 4 || y.left < r.left - 4; }).map((x) => x.textContent?.slice(0, 40));
             });
             if (tv.length) viat.push(`${laji} ${kind}: televisiossa yli ${tv.join(' | ')}`);
+            // sisääntulot loppuun, jotta kontrasti mitataan valmiista ruudusta
+            await p.waitForTimeout(kind === 'l-veri-tulos' ? 1400 : 600);
+            viat.push(...(await axeViat(p)).map((x) => `${laji} ${kind}: ${x}`));
           }
         }
         await p.evaluate(() => { const c = (window as any).__leiri; if (c.state.input) c.vastaaHeti(); void c.next(); });

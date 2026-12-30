@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { expect, type Browser, type Page } from '@playwright/test';
 
 /** Monen laitteen testien yhteiset apurit. */
@@ -47,4 +49,14 @@ export async function liity(browser: Browser, errors: string[], code: string, ni
   if (kesken) await expect(p.getByRole('button', { name: 'Mukaan!' })).toHaveCount(0);
   else await expect(p.getByText(/Olet mukana!|Olet vetäjä/)).toBeVisible();
   return p;
+}
+
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+/** Saavutettavuuden viat näkyvästä ruudusta (axe). */
+export async function axeViat(p: Page): Promise<string[]> {
+  if (!(await p.evaluate(() => 'axe' in window))) await p.evaluate(AXE);
+  return p.evaluate(async () => {
+    const r = await (window as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });
+    return (r.violations as { id: string; nodes: { html: string; failureSummary: string }[] }[]).flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html.slice(0, 140)} ${n.failureSummary.slice(0, 160)}`));
+  });
 }

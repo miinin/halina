@@ -17,7 +17,7 @@ describe('seuraavan pelin ehdotukset', () => {
   });
   it('K-18-peliä ei ehdoteta, kun mukana on lapsi', () => {
     const muut = KATEGORIAN_PELIT.yksin.filter((m) => m !== 'verivisa');
-    // muut on jo pelattu, joten pelaamaton Verivisa olisi ehdotuksista ensimmäinen
+    // muut on jo pelattu, joten pelaamaton Kuoppajaisvisa olisi ehdotuksista ensimmäinen
     expect(ehdota(muut, 8, 0, 'yksin', 'yksin')[0].mode).toBe('verivisa');
     expect(ehdota(muut, 8, 0, 'yksin', 'yksin', false, true).map((x) => x.mode)).not.toContain('verivisa');
   });

@@ -233,7 +233,7 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
   ],
 
   verivisa: [
-    s(I, 'Olette yöpyneet motelliin, josta vain yksi pääsee ulos. Motellia pitää Isäntä. Peli on vain aikuisille.', () => <Rivi vali="gap-10"><Veri n="isanta" className="h-[27rem]" /><div className="flex flex-col items-start gap-5 text-[23px]"><Kupla>Sisään pääsee kuka tahansa. Ulos pääsee yksi.</Kupla><span className="rounded-md bg-[#d8281c] px-3 py-1.5 font-display text-4xl leading-none text-white">K-18</span></div></Rivi>),
+    s(I, 'Olette tulleet yöksi motelliin, josta vain yksi pääsee ulos. Motellia pitää Isäntä. Peli on vain aikuisille.', () => <Rivi vali="gap-10"><Veri n="isanta" className="h-[27rem]" /><div className="flex flex-col items-start gap-5 text-[23px]"><Kupla>Sisään pääsee kuka tahansa. Ulos pääsee yksi.</Kupla><span className="rounded-md bg-[#d8281c] px-3 py-1.5 font-display text-4xl leading-none text-white">K-18</span></div></Rivi>),
     s(T, 'Televisio esittää kysymyksen ja jokainen vastaa itse. Oikeasta vastauksesta saa sata euroa.', (k) => <Huone mode="verivisa" tv={<TvTeksti>Mikä myrkky tuoksuu karvasmantelilta?</TvTeksti>} vaki={[
       { h: 'mikko', puhelin: <Kysely rivit={['Syanidi', 'Arsenikki', 'Risiini']} valittu={k > 0.35 ? 0 : undefined} />, juhla: k > 0.7, ...(k > 0.7 ? { sanoo: '100 €' } : {}) },
       { h: 'ritva', puhelin: <Kysely rivit={['Syanidi', 'Arsenikki', 'Risiini']} valittu={k > 0.5 ? 1 : undefined} />, ilme: k > 0.7 ? 'huoli' : 'mietti' },

@@ -4,13 +4,14 @@ import { expectedResponders, kylttiteksti, KAAPPEJA, luettele, MUKEJA, NOPPA_RAJ
 import { Avatar, initials } from '../components/ui.tsx';
 import { HAHMOJA_ON } from '../lib/hahmot.ts';
 import { AVATARS } from '../lib/shared.ts';
+import { t } from '../i18n/fi.ts';
 import { Ikoni } from './osat.tsx';
 import { Rasti, type C, type V } from './palikat.tsx';
 import {
   ALKU, esilataaVeri, euroa, Kasi, kellarinKesto, KIRJAIMET, Kiristyskirje, Leima, Luunoppa, PUUKKO, SORMEN, Sormikirjaimet, Sormimerkki, useAskel, valinPaikka, vastausSanoina, Veri, Verikirjaimet, Veripussi, VIERAS,
 } from './verivisa.tsx';
 
-/** Verivisa isolla näytöllä. Taustat (motelli, käytävä ja kellari) vaihtaa Stage. */
+/** Kuoppajaisvisa isolla näytöllä. Taustat (motelli, käytävä ja kellari) vaihtaa Stage. */
 
 interface Vieras { uid: string; raha: number; kuollut: boolean; sormet: number[] }
 const vakiOf = (v: V) => (v.vaki ?? []) as Vieras[];
@@ -579,6 +580,25 @@ const Alku = ({ v }: C) => (
   </div>
 );
 
+/** Sisältövaroitus ennen sääntöjä: jokainen ehtii jättää pelin väliin. */
+const Varoitus = () => (
+  <div className="flex w-full items-center justify-center gap-20">
+    <div className="grid h-[27rem] w-[27rem] shrink-0 place-items-center rounded-[2.5rem] bg-[#d8281c] font-display text-[11rem] leading-none text-white">{t.host.k18}</div>
+    <div className="flex max-w-[58rem] min-w-0 flex-col gap-6">
+      <div>
+        <h1 className="varjo font-display text-8xl leading-none">{t.varoitus.otsikko}</h1>
+        <p className="varjo mt-4 text-4xl font-semibold">{t.varoitus.ikaraja(t.modes.verivisa.name)}</p>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {t.varoitus.kohdat.map(([kuva, teksti]) => (
+          <li key={kuva} className="flex items-center gap-6 rounded-md bg-[#120d0b]/85 px-5 py-4 text-[2rem] leading-tight font-bold text-balance"><Ikoni n={kuva} className="h-16 w-16 shrink-0" />{teksti}</li>
+        ))}
+      </ul>
+      <p className="varjo text-3xl font-semibold text-accent">{t.varoitus.ohje}</p>
+    </div>
+  </div>
+);
+
 /** Näkymä on sommiteltu tälle korkeudelle ja leveydelle. Muilla ruuduilla se suurenee tai pienenee kokonaisena. */
 const POHJA = { h: 960, w: 1640 };
 /** Sovittaa näkymän ruutuun: sama sommittelu joka televisiolla ja vielä pienempänä, jos sisältöä on paljon. */
@@ -613,9 +633,9 @@ export function VeriStage({ c }: { c: C }) {
   useEffect(esilataaVeri, []);
   const [ulko, sisus] = useSovitus(`${v.kind}-${v.index ?? ''}-${v.pako?.kierros ?? ''}`);
   const uhrit = (v.uhrit ?? v.kellarissa ?? []) as string[];
-  const Nakyma = { alku: Alku, kysymys: Kysymys, vastaus: VastausNakyma, ansa: Ansa, koe: Koe, aanestys: Aanestys, tulos: Tulos, ovi: Ovi, pako: Pako, loppu: Loppu }[String(v.kind).split('-')[2]] ?? Alku;
+  const Nakyma = { varoitus: Varoitus, alku: Alku, kysymys: Kysymys, vastaus: VastausNakyma, ansa: Ansa, koe: Koe, aanestys: Aanestys, tulos: Tulos, ovi: Ovi, pako: Pako, loppu: Loppu }[String(v.kind).split('-')[2]] ?? Alku;
   // paossa kaikki näkyvät radalla ja lopussa voittajan vieressä
-  const lista = !/^l-veri-(ovi|pako|loppu)/.test(v.kind);
+  const lista = !/^l-veri-(varoitus|ovi|pako|loppu)/.test(v.kind);
   return (
     <div ref={ulko} className="relative min-h-72 flex-1" data-testid="verivisa">
       <div ref={sisus} className="absolute inset-0 flex flex-col gap-4 @3xl:gap-5" style={{ ['--tvh' as string]: `${POHJA.h / 100}px` }}>

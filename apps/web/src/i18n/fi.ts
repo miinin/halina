@@ -18,7 +18,7 @@ export const fi = {
     mittari: { name: 'Saunamittari', rule: 'Yksi näkee salaisen kohdan asteikolla ja antaa siitä vihjeen ääneen tai kirjoittaen. Muut vetävät mittarin siihen kohtaan, johon vihje heidän mielestään kuuluu. Mitä lähempänä, sitä enemmän pisteitä. Välillä tulee tavarakierros: kaikki laittavat saman tavaran mittariin ja pisteitä saa sitä enemmän, mitä lähempänä muita on.' },
     huijari: { name: 'Huijari joukossa', rule: 'Kaikki saavat saman tehtävän, paitsi yksi. Kuka vain matkii muita?' },
     kummitus: { name: 'Kummitusmökki', rule: 'Paetkaa mökistä! Tiimi selviää kysymyksestä, kun yli puolet sen laitteista vastaa oikein. Selvinneet tiimit valitsevat salaa 1–3 askelta ja tiimin enemmistö päättää. Saman määrän valinneet jäävät paikalleen. Muut kummitus nappaa kiinni ja edessä on koe. Lopuksi juostaan ulos.' },
-    verivisa: { name: 'Verivisa', rule: 'Visa motellissa, josta vain yksi pääsee ulos. Väärin vastannut joutuu kellariin Isännän kokeeseen ja voi menettää sormen tai hengen. Menetetty sormi vie yhden vastausvaihtoehdon koko pelin ajaksi. Kuollut jatkaa aaveena ja voi viedä lopussa elävän ruumiin. Vain aikuisille.' },
+    verivisa: { name: 'Kuoppajaisvisa', rule: 'Visa motellissa, josta vain yksi pääsee ulos. Väärin vastannut joutuu kellariin Isännän kokeeseen ja voi menettää sormen tai hengen. Menetetty sormi vie yhden vastausvaihtoehdon koko pelin ajaksi. Kuollut jatkaa aaveena ja voi viedä lopussa elävän ruumiin. Vain aikuisille.' },
     vakooja: { name: 'Kaksoisagentti', rule: 'Jokainen pelaa itse. Kaikki paitsi vakooja näkevät puhelimestaan saman paikan. Kysykää toisiltanne paikasta ja vastatkaa varovasti. Lopuksi äänestetään, kuka on vakooja. Vakooja saa arvata paikan milloin vain, mutta vain kerran. Kaikki paikat näkyvät televisiossa ja puhelimessa.' },
     porukka: { name: 'Meidän porukan visa', rule: 'Ensin jokainen vastaa puhelimestaan muutamaan kysymykseen itsestään. Vastauksista tehdään visa: mitä joku vastasi, kuka vastasi näin ja kuinka moni on tehnyt saman. Pisteitä saa oikeista arvauksista ja siitä, että muut tuntevat sinut.' },
     potypuhe: { name: 'Pötypuhetta', rule: 'Outoon kysymykseen on yksi oikea vastaus. Jokainen keksii siihen uskottavan väärän ja sitten etsitään oikea. Pisteitä saa oikeasta vastauksesta ja siitä, että muut uskovat oman keksinnön.' },
@@ -134,6 +134,18 @@ export const fi = {
     ohjeHuijari: 'Yksin paras saa 50 lisää ja putki kasvattaa pisteitä.',
   },
 
+  /** Sisältövaroitus ennen K-18-pelin sääntöjä. */
+  varoitus: {
+    otsikko: 'Varoitus sisällöstä',
+    ikaraja: (peli: string) => `${peli} on vain aikuisille.`,
+    kohdat: [
+      ['meat-cleaver', 'Pelissä kuollaan ja sormia leikataan irti. Kuvissa on verta.'],
+      ['skull-crossed-bones', 'Osa kysymyksistä kertoo historian oikeista murhista ja teloituksista.'],
+      ['trench-spade', 'Kuolemasta ja hautaamisesta lasketaan leikkiä.'],
+    ],
+    ohje: 'Jos jokin näistä tuntuu pahalta, valitkaa toinen peli.',
+    toinen: 'Valitse toinen peli',
+  },
   /** Pelin alkuruutu: kolme vaihetta kuvina. Luetaan ääneen. */
   /** lapset nukkumaan */
   palkinnot: {
@@ -241,7 +253,7 @@ export const fi = {
     mittari: [['eye-target', 'Yksi näkee salaisen kohdan mittarissa ja keksii siihen sopivan vihjeen.'], ['thermometer-hot', 'Muut vetävät puhelimestaan mittarin siihen kohtaan. Mitä lähempänä, sitä enemmän pisteitä.'], ['scales', 'Välillä tulee tavarakierros: kaikki laittavat saman tavaran mittariin ja pisteitä saa sitä enemmän, mitä lähempänä muita on.']],
     huijari: [['smartphone', 'Kaikki saavat saman salaisen tehtävän, paitsi huijari.'], ['hand', 'Tehkää tehtävä yhtä aikaa.'], ['spy', 'Äänestäkää, kuka on huijari.']],
     kummitus: [['exit-door', 'Olette lukittuna kummitusmökkiin. Ensimmäisenä ulos päässyt voittaa!'], ['footprint', 'Oikein vastanneet tiimit valitsevat salaa 1, 2 tai 3 askelta. Jos kaksi tiimiä valitsee saman määrän, ne jäävät paikalleen.'], ['ghost', 'Väärästä vastauksesta kummitus nappaa kiinni. Läpäiskää koe, tai otatte askeleen taaksepäin.'], ['run', 'Kysymysten jälkeen ovi aukeaa ja alkaa loppujuoksu: valitkaa kolmesta vaihtoehdosta kaikki, jotka sopivat aiheeseen. Jokainen oikea ratkaisu on askel.']],
-    verivisa: [['exit-door', 'Olette yöpyneet motelliin, josta vain yksi pääsee ulos. Jokainen pelaa itse.'], ['stairs', 'Väärin vastannut joutuu kellariin Isännän kokeeseen. Siellä voi menettää sormen tai hengen.'], ['meat-cleaver', 'Menetetty sormi vie yhden vastausvaihtoehdon koko pelin ajaksi.'], ['ghost', 'Kuollut jatkaa aaveena ja kerää rahaa. Lopussa aave voi ohittaa elävän ja viedä hänen ruumiinsa.']],
+    verivisa: [['exit-door', 'Olette tulleet yöksi motelliin, josta vain yksi pääsee ulos. Jokainen pelaa itse.'], ['stairs', 'Väärin vastannut joutuu kellariin Isännän kokeeseen. Siellä voi menettää sormen tai hengen.'], ['meat-cleaver', 'Menetetty sormi vie yhden vastausvaihtoehdon koko pelin ajaksi.'], ['ghost', 'Kuollut jatkaa aaveena ja kerää rahaa. Lopussa aave voi ohittaa elävän ja viedä hänen ruumiinsa.']],
     vakooja: [['smartphone', 'Jokainen pelaa itse. Kaikki näkevät puhelimestaan saman paikan, paitsi vakooja.'], ['conversation', 'Kysykää paikasta ääneen. Vastannut kysyy aina seuraavaksi, mutta ei siltä, joka juuri kysyi häneltä.'], ['spy', 'Lopuksi äänestetään vakooja. Hän voi arvata paikan milloin vain, mutta vain kerran.']],
     porukka: [['smartphone', 'Jokainen vastaa puhelimestaan kysymyksiin itsestään.'], ['think', 'Vastauksista tulee visa. Arvatkaa, kuka vastasi ja mitä.'], ['star-medal', 'Pisteitä saa oikeista arvauksista ja siitä, että muut tuntevat sinut.']],
     potypuhe: [['conversation', 'Saatte oudon kysymyksen, johon on yksi oikea vastaus.'], ['quill-ink', 'Jokainen keksii uskottavan väärän vastauksen.'], ['vote', 'Etsikää oikea. Pisteitä saa myös, kun muut uskovat teitä.']],
@@ -351,8 +363,6 @@ export const fi = {
     valittu: 'Valittu',
     pelattavissa: (n: number, m: number) => (n === m ? `${m} peliä` : `${n}/${m} pelattavissa`),
     k18: 'K-18',
-    k18Lapsi: 'Vain aikuisille: mukana on lapsi',
-    k18Nappi: (peli: string) => `${peli} on vain aikuisille ja mukana on lapsi`,
     puuttuuPelaajia: (n: number, nyt: number) => `Tarvitaan ${n} pelaajaa, nyt ${nyt}`,
     pelaajia: (n: number) => `${n}+ pelaajaa`,
     kesto: (n: number) => `noin ${n} min`,
@@ -456,7 +466,7 @@ export const fi = {
     mukana: 'Mukana:',
     aikuiset: 'Aikuisten tehtävät',
     aikuisetInfo: 'Mukana on rajumpia tehtäviä. Ne jäävät pois heti, kun joku liittyy lapsena.',
-    aikuisetLapsia: 'Pois päältä, koska mukana on lapsi.',
+    aikuisetLapsia: 'Pois päältä, koska mukana on lapsi. Myös K-18-peli on piilossa valikosta.',
     aanetEstetty: 'Äänet ovat vielä pois. Napauta tätä näyttöä kerran, niin ne kuuluvat.',
     aanetNappi: 'Napauta, niin äänet kuuluvat',
     aanetMykistetty: 'Äänet on mykistetty tällä laitteella.',

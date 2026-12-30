@@ -57,6 +57,8 @@ export function jatkoaika(g: Pick<GameState, 'phase' | 'stage'>): number {
   const p = g.phase;
   if (!p || p.input || p.durationMs > 0 || g.stage === 'podium' || g.stage === 'lobby') return 0;
   const view = p.view as Record<string, unknown>;
+  // sisältövaroitus: vetäjä päättää, jatketaanko
+  if (view.kind === 'l-veri-varoitus') return 0;
   if (view.kind === 'intro') {
     const ohje = t.ohjeet[view.mode as keyof typeof t.ohjeet]?.map((x) => x[1]).join(' ') ?? '';
     return Math.round((10 + ohje.length / LUKUVAUHTI) * 1000);

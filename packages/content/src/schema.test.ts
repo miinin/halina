@@ -69,12 +69,12 @@ describe('sisältö', () => {
   it('sisällön sävy: ei kuolemaa, vakavia sairauksia eikä vessahuumoria', () => {
     // Vompatin kuutiot ovat ainoa sallittu poikkeus
     const kielletty = /(?<![a-zäö])(kuoli(?![a-zäö])|kuollu|kuolema|kuollessa|hautaj|syöpä|itsemurh|murha|piere|pieru|kakka|kakal|pissa|paska|räkä|uloste|oksen)/i;
-    // Verivisa on K-18 ja kertoo murhista: sillä on omat rajansa alempana
+    // Kuoppajaisvisa on K-18 ja kertoo murhista: sillä on omat rajansa alempana
     const rivit = Object.entries(leiriPerus).filter(([k]) => k !== 'veri').map(([, v]) => v).flatMap((v) => (Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : []));
     expect(rivit.filter((x) => kielletty.test(x) && !/Vompatti|Kuollutmeri/.test(x))).toEqual([]);
   });
 
-  it('Verivisa: kysymyksiä riittää, vaihtoehdot mahtuvat ja rajat pitävät', () => {
+  it('Kuoppajaisvisa: kysymyksiä riittää, vaihtoehdot mahtuvat ja rajat pitävät', () => {
     const { veri } = leiriPerus;
     expect(veri.length).toBeGreaterThanOrEqual(140);
     for (const v of [1, 2, 3]) expect(veri.filter((x) => x.vaikeus === v).length).toBeGreaterThanOrEqual(25);

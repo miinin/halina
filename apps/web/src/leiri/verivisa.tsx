@@ -5,7 +5,7 @@ import { Ikoni } from './osat.tsx';
 import type { V } from './palikat.tsx';
 
 /**
- * Verivisan (K-18) kuvat ja osat, joita sekä televisio että puhelin käyttävät. Kuvat on mallinnettu 3D:nä (kansio verivisa/).
+ * Kuoppajaisvisan (K-18) kuvat ja osat, joita sekä televisio että puhelin käyttävät. Kuvat on mallinnettu 3D:nä (kansio verivisa/).
  * Jos kuvaa ei ole (selaindemo), sen tilalla on siluetti.
  */
 const tiedostot = import.meta.glob('./verivisa/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -123,7 +123,8 @@ const LEIKKEET = [
   { background: '#d9a441', color: '#17110e', fontFamily: "'Anton'" },
 ];
 export const Kiristyskirje = ({ teksti, className = '' }: { teksti: string; className?: string }) => (
-  <p aria-label={teksti} className={`flex flex-wrap items-center justify-center gap-x-[.55em] gap-y-[.3em] leading-none ${className}`}>
+  <p className={`relative flex flex-wrap items-center justify-center gap-x-[.55em] gap-y-[.3em] leading-none ${className}`}>
+    <span className="sr-only">{teksti}</span>
     {teksti.split(' ').map((sana, s) => (
       <span key={s} aria-hidden className="inline-flex gap-[.05em] whitespace-nowrap">
         {[...sana].map((k, i) => {
