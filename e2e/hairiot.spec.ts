@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity, PIENI, luokka } from './apu.ts';
+import { aloita, avaaHost, liity, PIENI, luokka } from './apu.ts';
 
 /**
  * Oikean illan häiriöt kymmenellä puhelimella: puhelin sammuu kesken vaiheen ja herää, ainoan vastaajan puhelin nukkuu,
@@ -22,7 +22,7 @@ test('kymmenen puhelinta: nukkuva puhelin pääsee takaisin, eikä peli jää ju
   const veera = sivut.get('Veera')!;
   await luokka(veera, 'Yhteistyö');
   await veera.getByRole('button', { name: /^Ykkösvihje/ }).click();
-  await veera.getByRole('button', { name: 'Aloita: Ykkösvihje' }).click();
+  await aloita(veera, 'Aloita: Ykkösvihje');
   const vaihe = () => host.evaluate(() => (window as any).__halinaHost.game?.phase?.view.kind as string | undefined);
   const eteen = (kind: string) => expect.poll(async () => {
     const nyt = await vaihe();
@@ -63,15 +63,7 @@ test('kymmenen puhelinta: nukkuva puhelin pääsee takaisin, eikä peli jää ju
   if (kuvat) await host.screenshot({ path: `${kuvat}/hairiot-vihje.png` });
 
   // lapsi tulee mukaan kesken pelin ja joku lähtee: muiden vastattua peli jatkuu silti
-  sivut.set('Eetu', await (async () => {
-    const p = await (await browser.newContext({ viewport: PIENI, isMobile: true, hasTouch: true })).newPage();
-    p.on('pageerror', (e) => errors.push(`Eetu: ${e.message}`));
-    await p.goto(`/play?code=${code}&devPlayer=Eetu`);
-    await p.getByLabel('Nimimerkki').fill('Eetu');
-    await p.getByLabel(/Lapsi pelaa/).check();
-    await p.getByRole('button', { name: 'Mukaan!' }).click();
-    return p;
-  })());
+  sivut.set('Eetu', await liity(browser, errors, code, 'Eetu', { lapsi: true, koko: PIENI, kesken: host }));
   await sammuta(lahtija);
   await Promise.all(vihjaajat.filter((n) => n !== unikeko && n !== lahtija).map((n) => kirjoita(n, `Zxq${n}`)));
   await expect.poll(vaihe, { timeout: 15_000 }).toBe('l-samavihje-guess');

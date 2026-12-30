@@ -106,7 +106,7 @@ test('lapsi piilottaa pelin ja aikuiset pelaavat sen läpi', async ({ browser })
   expect([...vaiheet]).toEqual(expect.arrayContaining(['l-veri-varoitus', 'intro', 'l-veri-alku', 'l-veri-kysymys', 'l-veri-vastaus', 'l-veri-koe', 'l-veri-tulos', 'l-veri-ovi', 'l-veri-pako', 'l-veri-pako-tulos', 'l-veri-loppu']));
   await expect(host.getByRole('heading', { name: /voittaa!/ })).toBeVisible();
   // lapsi tulee mukaan: peli ei ala uudestaan, vaan palataan valikkoon, jossa sitä ei ole
-  await liity(browser, errors, code, 'Onni', { lapsi: true, kesken: true });
+  await liity(browser, errors, code, 'Onni', { lapsi: true, kesken: host });
   await expect.poll(() => host.evaluate(() => Object.values((window as any).__halinaHost.roster).some((x: any) => x.lapsi))).toBe(true);
   await mari.getByRole('button', { name: 'Sama uudestaan' }).click();
   await piilossa();

@@ -303,3 +303,40 @@ describe('joukkueet', () => {
     await assertFails(set(ref(db('alice'), `rooms/${CODE}/joukkueet/pinkki`), { nimi: 'Tontut', pisteet: 9 }));
   });
 });
+
+describe('ovi', () => {
+  const rivi = { name: 'Bob', avatar: 'cat', score: 0, alive: true, connected: true };
+  const kiinni = () => env.withSecurityRulesDisabled((ctx) => set(ref(ctx.database(), `rooms/${CODE}/meta/ovi`), 'kiinni'));
+  const koputus = (uid: string) => set(ref(db(uid), `rooms/${CODE}/koputus/${uid}`), { name: 'Bob', at: serverTimestamp() });
+
+  it('kiinni olevasta ovesta pääsee vain luvalla', async () => {
+    await kiinni();
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/players/bob`), rivi));
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/paasy/bob`), true));
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/meta/ovi`), null));
+    await assertSucceeds(koputus('bob'));
+    await assertSucceeds(update(ref(db('host')), { [`rooms/${CODE}/paasy/bob`]: true, [`rooms/${CODE}/koputus/bob`]: null }));
+    await assertSucceeds(get(ref(db('bob'), `rooms/${CODE}/paasy/bob`)));
+    await assertSucceeds(set(ref(db('bob'), `rooms/${CODE}/players/bob`), rivi));
+  });
+  it('mukana oleva päivittää omaa riviään, vaikka ovi on kiinni', async () => {
+    await kiinni();
+    await assertSucceeds(update(ref(db('alice'), `rooms/${CODE}/players/alice`), { connected: true, name: 'Alice' }));
+  });
+  it('koputukset näkee vetäjä ja host, ja oman koputuksen voi perua', async () => {
+    await assertFails(koputus('bob'));
+    await kiinni();
+    await assertSucceeds(koputus('bob'));
+    await assertSucceeds(get(ref(db('alice'), `rooms/${CODE}/koputus`)));
+    await assertSucceeds(get(ref(db('host'), `rooms/${CODE}/koputus`)));
+    await assertFails(get(ref(db('mallory'), `rooms/${CODE}/koputus`)));
+    await assertFails(set(ref(db('mallory'), `rooms/${CODE}/koputus/bob`), { name: 'X', at: serverTimestamp() }));
+    await assertFails(set(ref(db('mallory'), `rooms/${CODE}/koputus/mallory`), { name: 'x'.repeat(25), at: serverTimestamp() }));
+    await assertSucceeds(remove(ref(db('bob'), `rooms/${CODE}/koputus/bob`)));
+  });
+  it('hylätty ei voi koputtaa uudelleen', async () => {
+    await kiinni();
+    await env.withSecurityRulesDisabled((ctx) => set(ref(ctx.database(), `rooms/${CODE}/kicked/bob`), true));
+    await assertFails(koputus('bob'));
+  });
+});

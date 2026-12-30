@@ -17,6 +17,20 @@
         "kicked": {
           "$uid": { ".read": "auth != null && auth.uid === $uid" }
         },
+        "paasy": {
+          "$uid": { ".read": "auth != null && auth.uid === $uid" }
+        },
+        "koputus": {
+          ".read": "auth != null && auth.uid === root.child('rooms/' + $code + '/meta/vetaja').val() && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms/' + $code + '/meta/ovi').val() === 'kiinni' && !root.child('rooms/' + $code + '/kicked/' + $uid).exists()))",
+            ".validate": "newData.hasChildren(['name', 'at'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
         "siirto": {
           ".read": "auth != null && (data.child('uid').val() === auth.uid || root.child('rooms/' + $code + '/players/' + auth.uid).exists())",
           ".write": "auth != null && (newData.exists() ? (newData.child('uid').val() === auth.uid && root.child('rooms/' + $code + '/meta').exists() && (!data.exists() || data.child('uid').val() === auth.uid || data.child('vastaus').exists() || data.child('at').val() < now - 120000)) : data.child('uid').val() === auth.uid)",
@@ -55,7 +69,7 @@
           ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && !root.child('rooms/' + $code + '/kicked/' + $uid).exists()",
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && !root.child('rooms/' + $code + '/kicked/' + $uid).exists() && (data.exists() || root.child('rooms/' + $code + '/meta/ovi').val() !== 'kiinni' || root.child('rooms/' + $code + '/paasy/' + $uid).exists())",
             ".validate": "newData.hasChildren(['name', 'avatar', 'score', 'alive'])",
             "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
             "avatar": { ".validate": "newData.isString() && newData.val().length <= 24" },

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity, PIENI, luokka, ruudunYli } from './apu.ts';
+import { aloita, avaaHost, liity, PIENI, luokka, ruudunYli } from './apu.ts';
 
 /** Ensimmäisenä liittynyt ohjaa aulaa ja peliä puhelimestaan; iso näyttö vain näyttää. */
 /** Näkyykö nappi kokonaan ilman vieritystä. */
@@ -71,7 +71,7 @@ test('yksinpeli alkaa pelkillä nimillä ja nimen voi korjata', async ({ browser
   await expect(pekka.getByRole('button', { name: 'Muuta tietoja: Pekka-setä' })).toBeVisible();
   await expect(host.getByText('Pekka-setä', { exact: true })).toBeVisible();
 
-  await veera.getByRole('button', { name: /^Aloita/ }).click();
+  await aloita(veera);
   await expect.poll(async () => (await tila()).mode).toBe('vakooja');
   // pois jätetyt eivät tule peliin ja kierrokselle arvotaan 20 paikkaa
   const pois = await host.evaluate(() => (window as any).__halinaHost.game.paikatPois as string[]);
@@ -154,7 +154,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await veera.getByRole('button', { name: 'Sulje', exact: true }).click();
 
   // aloitus ja eteneminen puhelimesta
-  await veera.getByRole('button', { name: /^Aloita: Tietäjien ilta/ }).click({ timeout: 10_000 });
+  await aloita(veera, /^Aloita: Tietäjien ilta/);
   await expect.poll(async () => (await tila()).stage).toBe('intro');
   const ennen = (await tila()).step;
   const jatka = veera.getByRole('navigation').getByRole('button', { name: 'Jatka', exact: true });
@@ -213,7 +213,7 @@ test('vetäjä hallitsee pelaajia kesken pelin: nimi, tiimi, poisto ja paluu', a
   const eetu = await liity(browser, errors, code, 'Eetu', { lapsi: true });
   await luokka(veera, 'Joukkue vs. Joukkue');
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
-  await veera.getByRole('button', { name: 'Aloita: Saunamittari' }).click({ timeout: 10_000 });
+  await aloita(veera, 'Aloita: Saunamittari');
   await expect.poll(async () => (await tila()).stage).toBe('intro');
 
   const nimet = async () => Object.values((await tila()).roster).map((r) => r.name).sort();
@@ -261,7 +261,7 @@ test('vetäjä hoputtaa viimeistä vastaajaa ja pelattu peli merkitään valikko
   const muut = await Promise.all(['Pekka', 'Aino', 'Olli'].map((n) => liity(browser, errors, code, n, { koko: PIENI })));
   await expect(host.getByTestId('pelattu')).toHaveCount(0);
   await veera.locator('[data-kortti=eniten] button').first().click();
-  await veera.getByRole('button', { name: /^Aloita/ }).click();
+  await aloita(veera);
   await expect.poll(async () => (await tila()).stage).toBe('intro');
   await expect.poll(() => host.evaluate(() => {
     const h = (window as any).__halinaHost;

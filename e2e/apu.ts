@@ -38,8 +38,14 @@ export async function luokka(p: Page, nimi: string) {
   await p.getByRole('button', { name: nimi, exact: true }).click();
 }
 
-/** Liittymiseen riittää nimi. kesken = liittyy, kun peli on jo käynnissä tai lopputuloksissa. */
-export async function liity(browser: Browser, errors: string[], code: string, nimi: string, { lapsi = false, koko = PUHELIN, kesken = false } = {}): Promise<Page> {
+/** Illan ensimmäinen peli puhelimesta: vetäjä tarkistaa ensin osallistujat. */
+export async function aloita(p: Page, nimi: string | RegExp = /^Aloita/) {
+  await p.getByRole('button', { name: nimi }).click({ timeout: 10_000 });
+  await p.getByRole('dialog', { name: 'Ovatko kaikki mukana?' }).getByRole('button', { name: 'Kaikki mukana, aloita' }).click({ timeout: 10_000 });
+}
+
+/** Liittymiseen riittää nimi. kesken = peli on jo käynnissä ja ovi kiinni: televisiosta päästetään sisään. */
+export async function liity(browser: Browser, errors: string[], code: string, nimi: string, { lapsi = false, koko = PUHELIN, kesken = undefined as Page | undefined } = {}): Promise<Page> {
   const p = await (await browser.newContext({ viewport: koko, isMobile: true, hasTouch: true })).newPage();
   p.on('pageerror', (e) => errors.push(`${nimi}: ${e.message}`));
   await p.goto(`/play?code=${code}&devPlayer=${encodeURIComponent(nimi)}`);
@@ -47,7 +53,11 @@ export async function liity(browser: Browser, errors: string[], code: string, ni
   await p.getByLabel('Nimimerkki').fill(nimi, { timeout: 30_000 });
   if (lapsi) await p.getByLabel(/Lapsi pelaa/).check();
   await p.getByRole('button', { name: 'Mukaan!' }).click({ timeout: 10_000 });
-  if (kesken) await expect(p.getByRole('button', { name: 'Mukaan!' })).toHaveCount(0);
+  if (kesken) {
+    await expect(p.getByText('Koputit oveen')).toBeVisible();
+    await kesken.getByTestId('koputus').filter({ hasText: nimi }).getByRole('button', { name: 'Päästä sisään' }).click();
+    await expect(p.getByText('Koputit oveen')).toHaveCount(0);
+  }
   else await expect(p.getByText(/Olet mukana!|Olet vetäjä/)).toBeVisible();
   return p;
 }

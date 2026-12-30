@@ -36,8 +36,8 @@ export interface HallintaTiedot {
   kesken: boolean;
 }
 
-/** Yksi rivi vetäjän pelaajaluettelossa. Nimi avaa pelaajan tiedot, tiimi vaihtuu suoraan rivistä. */
-export function PelaajaRivi({ u, h, muokkaa }: { u: string; h: HallintaTiedot; muokkaa: (u: string) => void }) {
+/** Yksi rivi vetäjän pelaajaluettelossa. Nimi avaa pelaajan tiedot, tiimi vaihtuu suoraan rivistä. poisto = ruksi poistaa heti (aula). */
+export function PelaajaRivi({ u, h, muokkaa, poisto }: { u: string; h: HallintaTiedot; muokkaa: (u: string) => void; poisto?: boolean }) {
   const p = h.players[u];
   return (
     <li className={`flex items-center gap-2 ${p.connected === false ? 'opacity-60' : ''}`}>
@@ -47,7 +47,8 @@ export function PelaajaRivi({ u, h, muokkaa }: { u: string; h: HallintaTiedot; m
         {u === h.uid && <Ikoni n="crown" className="h-5 w-5 shrink-0 text-accent" />}
         <span className="ml-auto text-white/60"><Icon.edit /></span>
       </button>
-      {h.tiimit && <TiimiLista tiimit={h.tiimit} arvo={p.team} nimi={p.name} lukossa={h.kesken && viimeinen(h.players, u)} vaihda={(team) => h.laheta('leiri', JSON.stringify({ uid: u, team }))} className="max-w-[42%]" />}
+      {h.tiimit && <TiimiLista tiimit={h.tiimit} arvo={p.team} nimi={p.name} lukossa={h.kesken && viimeinen(h.players, u)} vaihda={(team) => h.laheta('leiri', JSON.stringify({ uid: u, team }))} className={poisto ? 'max-w-[34%]' : 'max-w-[42%]'} />}
+      {poisto && (u !== h.uid ? <button type="button" onClick={() => h.laheta('poista', u)} aria-label={t.ovi.poista(p.name)} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white/12"><Icon.close /></button> : <span className="w-11 shrink-0" />)}
     </li>
   );
 }

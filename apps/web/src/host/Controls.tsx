@@ -6,9 +6,10 @@ import { setMuted, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
 import { Icon } from '../components/icons.tsx';
 import { JatkoTaytto, useSuoja } from '../components/Jatko.tsx';
+import { Koputukset, OviNappi } from '../components/Ovi.tsx';
 import { suojattu, useAutomaatti } from '../lib/jatkuu.ts';
 import { setOhjeet, setPuhe, speak, stopSpeaking, useOhjeet, usePuhe } from '../lib/speech.ts';
-import { AsetusIkkuna, LaitteenAsetukset } from './Asetukset.tsx';
+import { AsetusIkkuna, AsetusOsa, LaitteenAsetukset } from './Asetukset.tsx';
 import { useKokoNaytto, vaihdaKokoNaytto } from '../lib/mukavuus.ts';
 import { sanottava } from './Stage.tsx';
 import { onTaysi } from '../leiri/uudetStage.tsx';
@@ -74,6 +75,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
 
   return (
     <>
+      {ctrl.ovi && <Koputukset koputtajat={ctrl.ovi.koputtajat} paasta={(u) => void ctrl.paasta?.(u)} hylkaa={(u) => void ctrl.hylkaa?.(u)} className="fixed right-4 bottom-20 z-30 w-88 text-lg shadow-2xl" />}
       {modOpen && isBluff && (
         <aside className="fixed right-4 bottom-20 z-30 max-h-[60vh] w-96 overflow-auto rounded-2xl bg-ink2 p-4 shadow-2xl ring-1 ring-white/20">
           <h2 className="mb-3 font-black">{t.host.moderation}</h2>
@@ -166,7 +168,10 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
           {/* mikä tahansa napautus avaa äänet; nappi kertoo, että sellainen tarvitaan */}
           {estetty && !muted && <Button className="text-lg"><Icon.sound /> {t.host.aanetNappi}</Button>}
           <Button variant="ghost" onClick={() => setAsetukset(true)}><Icon.settings /> {t.vetaja.asetukset}</Button>
-          {asetukset && <AsetusIkkuna sulje={() => setAsetukset(false)}><LaitteenAsetukset /></AsetusIkkuna>}
+          {asetukset && <AsetusIkkuna sulje={() => setAsetukset(false)}>
+            {ctrl.ovi && <AsetusOsa otsikko={t.ovi.otsikko}><OviNappi kiinni={ctrl.ovi.kiinni} vaihda={(k) => void ctrl.asetaOvi?.(k)} className="self-start" /></AsetusOsa>}
+            <LaitteenAsetukset />
+          </AsetusIkkuna>}
           {document.fullscreenEnabled && (
             <Button variant="ghost" onClick={vaihdaKokoNaytto} aria-label={koko ? t.host.exitFullscreen : t.host.fullscreen}>
               {koko ? <Icon.exitFullscreen /> : <Icon.fullscreen />}

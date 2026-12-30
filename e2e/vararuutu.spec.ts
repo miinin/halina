@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { avaaHost, liity } from './apu.ts';
+import { aloita, avaaHost, liity } from './apu.ts';
 
 /** Kone sammuu kesken pelin: peli jatkuu toisella koneella samasta kohdasta, kun vetäjä hyväksyy sen puhelimestaan. */
 
@@ -23,7 +23,7 @@ async function peliKayntiin(browser: Browser, errors: string[]) {
   const veera = await liity(browser, errors, iso.code, 'Veera');
   const pekka = await liity(browser, errors, iso.code, 'Pekka');
   await veera.getByRole('button', { name: /^Lähimmäs/ }).click({ timeout: 10_000 });
-  await veera.getByRole('button', { name: 'Aloita: Lähimmäs' }).click({ timeout: 10_000 });
+  await aloita(veera, 'Aloita: Lähimmäs');
   await expect.poll(async () => (await tila(iso.host)).peli).toBe('lahin');
   // ohjeista ensimmäiseen kysymykseen; juuri vaihtunut ruutu ei ota painallusta heti vastaan
   const alku = (await tila(iso.host)).step;

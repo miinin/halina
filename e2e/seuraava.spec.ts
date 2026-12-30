@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { avaaHost, liity, PIENI, PUHELIN, luokka, ruudunYli } from './apu.ts';
+import { aloita, avaaHost, liity, PIENI, PUHELIN, luokka, ruudunYli } from './apu.ts';
 
 /** Ohittaa vaiheet lopputuloksiin asti. */
 async function loppuun(host: Page) {
@@ -22,7 +22,7 @@ test('lopputuloksista suoraan seuraavaan peliin ja paluu yhdellä napautuksella'
 
   await luokka(veera, 'Yksilöpelit');
   await veera.getByRole('button', { name: /^Kaksoisagentti/ }).click();
-  await veera.getByRole('button', { name: 'Aloita: Kaksoisagentti' }).click();
+  await aloita(veera, 'Aloita: Kaksoisagentti');
   await expect.poll(async () => (await tila()).stage).not.toBe('lobby');
   await loppuun(host);
 
@@ -107,7 +107,7 @@ test('palkintojenjako: sija näkyy puhelimessa ja vetäjä voi ohittaa', async (
   const veera = await liity(browser, errors, code, 'Veera', { koko: PIENI });
   const [aino] = await Promise.all([liity(browser, errors, code, 'Aino', { lapsi: true, koko: PIENI }), liity(browser, errors, code, 'Pekka'), liity(browser, errors, code, 'Ritva'), liity(browser, errors, code, 'Olli')]);
   await veera.getByRole('button', { name: /^Harakka/ }).click();
-  await veera.getByRole('button', { name: /^Aloita/ }).click();
+  await aloita(veera);
   const juhlaan = async () => {
     await expect.poll(async () => host.evaluate(async () => {
       const h = (window as any).__halinaHost;

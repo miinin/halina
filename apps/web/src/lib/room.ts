@@ -24,6 +24,10 @@ export const paths = {
   hostOnly: (c: string) => `hostOnly/${c}`,
   aula: (c: string) => `rooms/${c}/aula`,
   ohjaus: (c: string) => `rooms/${c}/ohjaus`,
+  /** saa liittyä, vaikka ovi on kiinni */
+  paasy: (c: string, uid: Uid) => `rooms/${c}/paasy/${uid}`,
+  koputukset: (c: string) => `rooms/${c}/koputus`,
+  koputus: (c: string, uid: Uid) => `rooms/${c}/koputus/${uid}`,
   siirto: (c: string) => `rooms/${c}/siirto`,
   joukkueet: (c: string) => `rooms/${c}/joukkueet`,
   joukkue: (c: string, id: string) => `rooms/${c}/joukkueet/${id}`,
@@ -46,8 +50,8 @@ export async function reserveCode(db: Database, uid: string, tayta: (code: strin
   throw new Error('Vapaata koodia ei löytynyt');
 }
 
-/** nukkumassa = vetäjä on lähettänyt lapset nukkumaan: puhelin näyttää hyvän yön toivotuksen */
-export type JoinError = 'not-found' | 'kicked' | 'nukkumassa' | 'error';
+/** nukkumassa = vetäjä on lähettänyt lapset nukkumaan: puhelin näyttää hyvän yön toivotuksen. ovi = huoneen ovi on kiinni ja pitää koputtaa */
+export type JoinError = 'not-found' | 'kicked' | 'nukkumassa' | 'ovi' | 'error';
 
 export async function joinRoom(
   db: Database,
@@ -71,6 +75,7 @@ export async function joinRoom(
     } else if (paluu) {
       return { ok: false, error: 'not-found' };
     } else {
+      if (meta.child('ovi').val() === 'kiinni' && !(await get(ref(db, paths.paasy(code, uid)))).exists()) return { ok: false, error: 'ovi' };
       await set(ref(db, paths.player(code, uid)), {
         name: me.name,
         // muiden värejä ei näe ennen liittymistä: jos sama väri osuu kahdelle, host vaihtaa myöhemmin tulleen
@@ -81,6 +86,7 @@ export async function joinRoom(
         connected: true,
         joinedAt: serverTimestamp(),
       });
+      void remove(ref(db, paths.koputus(code, uid))).catch(() => {});
     }
     return { ok: true };
   } catch (e) {

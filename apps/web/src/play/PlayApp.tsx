@@ -4,7 +4,7 @@ import { firebase, signIn, storage } from '../lib/firebase.ts';
 import { serverClock, useValue } from '../lib/hooks.ts';
 import { onVari, type JoukkueRow, type Joukkueet } from '../lib/joukkueet.ts';
 import { LapsiKytkin } from './Tiedot.tsx';
-import { joinRoom, lueUni, normalizeCode, paths, parseSecret, poistuHuoneesta, trackPresence, type AulaRow, type KomentoTyyppi, type Meta, type SecretRow, type SiirtoRow, type PlayerRow, type StateRow, type Uni } from '../lib/room.ts';
+import { joinRoom, koputtajat, lueUni, normalizeCode, paths, parseSecret, poistuHuoneesta, trackPresence, type AulaRow, type KomentoTyyppi, type KoputusRow, type Meta, type SecretRow, type SiirtoRow, type PlayerRow, type StateRow, type Uni } from '../lib/room.ts';
 import { tarkistaVersio } from '../lib/versio.ts';
 import { t } from '../i18n/fi.ts';
 import { Logo } from '../components/Logo.tsx';
@@ -12,6 +12,7 @@ import { Button } from '../components/ui.tsx';
 import { Ruutu, Virheruutu } from '../components/Ruutu.tsx';
 import { PuhelinTausta } from '../leiri/maisema.tsx';
 import { HyvaaYota } from '../leiri/hyvaayota.tsx';
+import { Ovella } from './Ovi.tsx';
 import { PlayerScreen } from './PlayerScreen.tsx';
 import { SiirtoKysely, VaihdaRuutuOhje } from './VaihdaRuutu.tsx';
 
@@ -29,6 +30,8 @@ export default function PlayApp() {
   const [code, setCode] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
   const [virhe, setVirhe] = useState(false);
+  /** huoneen ovi on kiinni: odotetaan vetäjän lupaa */
+  const [ovella, setOvella] = useState<{ code: string; me: Me } | null>(null);
   /** vaihtuu, kun nukkumasta palataan peliin: huoneen kuuntelu alkaa alusta */
   const [kerta, setKerta] = useState(0);
 
@@ -60,16 +63,23 @@ export default function PlayApp() {
 
   if (virhe) return <Virheruutu />;
   if (!uid || checking) return <Center>{t.common.loading}</Center>;
+  const mukaan = (c: string, me: Me) => {
+    store.set('room', c);
+    store.set('me', me);
+    setCode(c);
+    setOvella(null);
+  };
+  if (!code && ovella) return <Ovella db={fb.db} uid={uid} code={ovella.code} me={ovella.me} sisaan={() => mukaan(ovella.code, ovella.me)} takaisin={() => setOvella(null)} />;
   if (!code)
     return (
       <JoinForm
         db={fb.db}
         uid={uid}
         initial={store.get<Me>('me')}
-        onJoined={(c, me) => {
-          store.set('room', c);
+        onJoined={mukaan}
+        onOvella={(c, me) => {
           store.set('me', me);
-          setCode(c);
+          setOvella({ code: c, me });
         }}
       />
     );
@@ -103,11 +113,13 @@ function JoinForm({
   uid,
   initial,
   onJoined,
+  onOvella,
 }: {
   db: Database;
   uid: string;
   initial: Me | null;
   onJoined: (code: string, me: Me) => void;
+  onOvella: (code: string, me: Me) => void;
 }) {
   const [code, setCode] = useState(normalizeCode(new URLSearchParams(location.search).get('code') ?? ''));
   const [name, setName] = useState(initial?.name ?? '');
@@ -133,6 +145,7 @@ function JoinForm({
     const r = await joinRoom(db, uid, code, me);
     setBusy(false);
     if (r.ok || r.error === 'nukkumassa') onJoined(code, me);
+    else if (r.error === 'ovi') onOvella(code, me);
     else {
       if (r.error === 'not-found') setTuttu(false);
       setError(r.error === 'not-found' ? t.join.notFound : r.error === 'kicked' ? t.join.kicked : t.join.error);
@@ -236,6 +249,7 @@ function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database;
   }, [yhteys]);
   const olenVetaja = !!meta?.vetaja && meta.vetaja === uid;
   const aula = useValue<AulaRow>(db, paths.aula(code));
+  const koputukset = useValue<Record<string, KoputusRow>>(db, olenVetaja ? paths.koputukset(code) : null);
   const ohjaus = useMemo(
     () => ({
       laheta: (tyyppi: KomentoTyyppi, arvo?: string) =>
@@ -295,7 +309,7 @@ function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database;
       hostAway={meta?.hostConnected === false}
       vaihdaRuutu={paattaa ? () => setVaihto(true) : undefined}
       secret={parseSecret(secret, step)}
-      vetaja={olenVetaja ? { aula: aula ?? null, laheta: ohjaus.laheta, vaihdaRuutu: () => setVaihto(true) } : null}
+      vetaja={olenVetaja ? { aula: aula ?? null, laheta: ohjaus.laheta, vaihdaRuutu: () => setVaihto(true), ovi: { kiinni: meta?.ovi === 'kiinni', koputtajat: koputtajat(koputukset) } } : null}
       vetajaNimi={meta?.vetaja ? players[meta.vetaja]?.name : undefined}
       vastanneet={progress?.stepKey === step ? Object.keys(progress.answered ?? {}) : undefined}
       yhteysPoikki={oliYhteys && yhteys === false}

@@ -59,7 +59,21 @@ export interface Meta {
   hostConnected?: boolean;
   /** pelaaja, joka ohjaa peliä puhelimestaan */
   vetaja?: string;
+  /** ovi kiinni: uudet pelaajat koputtavat ja vetäjä päästää sisään */
+  ovi?: 'kiinni';
 }
+
+/** rooms/$code/koputus/$uid – oven takana odottava */
+export interface KoputusRow {
+  name: string;
+  at: number;
+}
+export interface Koputtaja {
+  uid: string;
+  name: string;
+}
+export const koputtajat = (x: Record<string, KoputusRow> | null | undefined): Koputtaja[] =>
+  Object.entries(x ?? {}).sort((a, b) => (a[1].at ?? 0) - (b[1].at ?? 0)).map(([uid, k]) => ({ uid, name: k.name }));
 
 /** rooms/$code/siirto – toinen ruutu pyytää peliä itselleen. Vetäjä vertaa lukua uuteen ruutuun ja vastaa puhelimestaan. */
 export interface SiirtoRow {
@@ -117,6 +131,8 @@ export interface AulaRow {
   esittely?: string;
   /** vetäjän poistamat pelaajat, Poistettu[] JSON-merkkijonona: vahingossa poistetun saa takaisin */
   poistetut?: string;
+  /** illan ensimmäinen peli on vielä aloittamatta: vetäjä tarkistaa osallistujat ja ovi sulkeutuu */
+  ekapeli?: boolean;
   /** montako lasta on lähetetty nukkumaan */
   nukkumassa?: number;
   /** illan aikana loppuun pelatut pelit, ModeId[] JSON-merkkijonona */
@@ -158,7 +174,7 @@ export function lueUni(x: unknown): Uni | null {
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata' | 'poista' | 'palauta' | 'hoputa';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata' | 'poista' | 'palauta' | 'hoputa' | 'ovi' | 'paasta' | 'hylkaa';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;

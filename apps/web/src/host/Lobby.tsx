@@ -23,6 +23,7 @@ import { useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from './Asetukset.tsx';
 import { Ikoni, Paita } from '../leiri/osat.tsx';
 import { HyvaaYotaTv } from '../leiri/hyvaayota.tsx';
+import { Koputukset, OviNappi } from '../components/Ovi.tsx';
 import { ElavaLogo } from '../components/Logo.tsx';
 import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, TIIMEJA_ENINTAAN, VARIT } from '../lib/joukkueet.ts';
 
@@ -332,7 +333,11 @@ export function Lobby({
         )}
 
         <div className="p-6">
-          <h2 className="mb-4 text-2xl font-black">{t.host.players(n)}</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-2xl font-black">{t.host.players(n)}</h2>
+            {ctrl.ovi && <OviNappi kiinni={ctrl.ovi.kiinni} vaihda={(k) => void ctrl.asetaOvi?.(k)} />}
+          </div>
+          {ctrl.ovi && <Koputukset koputtajat={ctrl.ovi.koputtajat} paasta={(u) => void ctrl.paasta?.(u)} hylkaa={(u) => void ctrl.hylkaa?.(u)} className="mb-4 text-lg" />}
           {leireja && leirit.length > 1 && (
             <div className="mb-3">
               <TiimiValinta asetus={tiimit} tiimeja={leirit.length} pelaajia={n} lapsia={players.some(([, p]) => p.lapsi) && players.some(([, p]) => !p.lapsi)} onSamat={samatTiimit} onArvo={() => jaaUudelleen()} onAsetus={jaaUudelleen} />

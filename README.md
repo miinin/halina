@@ -39,6 +39,8 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 
 **Ilta etenee:** Mansikkaniemen maisema hämärtyy kellon mukaan, talon ikkunoihin syttyy valo ja talvella puut ovat kuurassa (`src/leiri/ilta.ts`). Mikään tästä ei liiku, joten se ei kuormita konetta.
 
+**Huoneen ovi:** ovi avataan ja suljetaan yhdellä painalluksella vetäjän puhelimesta tai televisiosta. Illan ensimmäinen peli sulkee sen itse, kun vetäjä on tarkistanut osallistujat. Sen jälkeen uusi tulija koputtaa ja vetäjä päästää hänet sisään tai ei. Mukana olevat pääsevät aina takaisin. Oikeudet: `ovi`, `paasy` ja `koputus` tiedostossa `firebase/database.rules.json`.
+
 **Ruudun vaihto kesken pelin:** jos kone sammuu, avaa toisella koneella etusivu, valitse *Jatka kesken olevaa peliä tällä ruudulla* ja kirjoita huonekoodi (vetäjä näkee sen puhelimensa asetuksista kohdasta *Vaihda ruutua*). Vetäjä vertaa ruudun ja puhelimen lukua ja hyväksyy vaihdon, minkä jälkeen peli odottaa tauolla samassa kohdassa. Jos vetäjän puhelin on kiinni, muut pelaajat voivat hyväksyä vaihdon. Koodi: `src/host/JatkaPelia.tsx` ja `src/play/VaihdaRuutu.tsx`, oikeudet: `siirto` tiedostossa `firebase/database.rules.json`.
 
 **Kummitusmökki** on koko perheen peli: kummituksella on tylsää ja se haluaa leikkiä. Joka toisessa huoneessa on kysymys ja joka toisessa leikki, johon kaikki osallistuvat yhtä aikaa (16 leikkiä, `packages/engine/src/modes/leiri/kokeet.ts`; niistä 12 sopii lapsille, jotka eivät osaa lukea). Tiimi onnistuu, kun ainakin puolet sen laitteista onnistuu. Kukaan ei joudu taaksepäin eikä rangaistukseen: raaemmat kellarikokeet ovat Kuoppajaisvisassa.
