@@ -35,17 +35,17 @@ export function setAutomaatti(on: boolean) {
 export const useAutomaatti = () => useSyncExternalStore(kuunteleAutomaatti, automaattiOn);
 
 /** Sekunteja vaihetta kohti. Muut paljastukset kestävät OLETUS sekuntia. */
-const OLETUS = 14;
+const OLETUS = 10.5;
 const KESTOT: Record<string, number> = {
-  'l-ovi': 7, 'l-askel-reveal': 8, 'l-juoksu-reveal': 10, 'l-koe-reveal': 12, 'l-pako-loppu': 18,
-  'l-huijari-act': 14, 'l-puhelin-avaus': 9, 'l-porukka-reveal': 12, 'l-suurennus-reveal': 12, 'l-aalto-reveal': 12,
-  'l-sutkaus-reveal': 17, 'l-vakooja-reveal': 22, 'l-peite-reveal': 18, 'l-pari-reveal': 18, 'l-saanto-reveal': 18, 'l-pommi-reveal': 16,
-  'l-veri-alku': 9, 'l-veri-vastaus': 10, 'l-veri-tulos': 13, 'l-veri-ovi': 10, 'l-veri-pako-tulos': 9, 'l-veri-loppu': 18,
-  'l-susi-aamu': 16, 'l-susi-tuomio': 14, 'l-susi-loppu': 22, scoreboard: 15,
+  'l-ovi': 6, 'l-askel-reveal': 6, 'l-juoksu-reveal': 8, 'l-koe-reveal': 9, 'l-pako-loppu': 14,
+  'l-huijari-act': 10.5, 'l-puhelin-avaus': 7, 'l-porukka-reveal': 9, 'l-suurennus-reveal': 9, 'l-aalto-reveal': 9,
+  'l-sutkaus-reveal': 13, 'l-vakooja-reveal': 17, 'l-peite-reveal': 14, 'l-pari-reveal': 14, 'l-saanto-reveal': 14, 'l-pommi-reveal': 12,
+  'l-veri-alku': 8, 'l-veri-vastaus': 8, 'l-veri-tulos': 10, 'l-veri-ovi': 8, 'l-veri-pako-tulos': 7, 'l-veri-loppu': 14,
+  'l-susi-aamu': 12, 'l-susi-tuomio': 10.5, 'l-susi-loppu': 17, scoreboard: 11,
 };
 /** hitaan lukijan vauhti: merkkejä sekunnissa */
-const LUKUVAUHTI = 13;
-const LUETTAVAA_ENINTAAN = 14;
+const LUKUVAUHTI = 15;
+const LUETTAVAA_ENINTAAN = 12;
 /** pitkät tekstit (esim. vastauksen selitys) tuovat lisää aikaa, lyhyet nimet ja vaihtoehdot eivät */
 const PITKA_TEKSTI = 40;
 
@@ -61,7 +61,7 @@ export function jatkoaika(g: Pick<GameState, 'phase' | 'stage'>): number {
   if (view.kind === 'l-veri-varoitus') return 0;
   if (view.kind === 'intro') {
     const ohje = t.ohjeet[view.mode as keyof typeof t.ohjeet]?.map((x) => x[1]).join(' ') ?? '';
-    return Math.round((10 + ohje.length / LUKUVAUHTI) * 1000);
+    return Math.round((7 + ohje.length / LUKUVAUHTI) * 1000);
   }
   return Math.round(((KESTOT[String(view.kind)] ?? OLETUS) + Math.min(LUETTAVAA_ENINTAAN, pitkat({ ...view, say: '', lauta: null }) / LUKUVAUHTI)) * 1000);
 }
@@ -115,5 +115,5 @@ let puheLoppui = 0;
 /** Onko aika siirtyä eteenpäin. Kertojaa ei keskeytetä ja puheen jälkeen on hetki hengähtää. */
 export function jatketaanko(s: StateRow, now: number): boolean {
   if (puhuuko()) puheLoppui = Date.now();
-  return paalla && !!s.jatkuu && !s.paused && now >= s.jatkuu && Date.now() - puheLoppui > 2500;
+  return paalla && !!s.jatkuu && !s.paused && now >= s.jatkuu && Date.now() - puheLoppui > 1500;
 }

@@ -143,12 +143,23 @@ export function Lobby({
     if (!ctrl.nukkumaan || !lapsia || players.every(([, p]) => p.lapsi)) return;
     // pelaajat poistuvat paikallisesti heti, joten uusi tiimijako koskee vain jäljelle jääneitä
     void ctrl.nukkumaan();
-    setYo(Object.values(ctrl.nukkumassa ?? {}));
+    aikuistenIlta(Object.values(ctrl.nukkumassa ?? {}));
+  };
+  const aikuistenIlta = (uni: Uni[]) => {
+    setYo(uni);
     window.scrollTo(0, 0);
     setAikuiset(true);
     setValinta(ALKUVALINTA);
     jaaUudelleen();
   };
+  // vetäjä lähetti lapset nukkumaan kesken pelin
+  useEffect(() => {
+    if (!ctrl.unille) return;
+    const uni = ctrl.unille;
+    ctrl.unille = null;
+    aikuistenIlta(uni);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctrl]);
   // poistettu pelaaja ei pääse takaisin, joten poisto vahvistetaan
   const [poistettava, setPoistettava] = useState<string | null>(null);
   // asetukset ovat rattaan takana, joten tehtäviin vaikuttavat valinnat kerrotaan otsikon vieressä

@@ -15,6 +15,7 @@ import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.
 import { useMahtuu } from '../lib/mahtuu.ts';
 import { OmaPalkinto } from '../leiri/palkinnot.tsx';
 import { OmaMuisto } from '../leiri/muistot.tsx';
+import { Turva } from '../components/Turva.tsx';
 import { Avatar, Delta, Paaalue, Pop, TimerBar } from '../components/ui.tsx';
 import { AsetusRivi } from '../host/Asetukset.tsx';
 import { luePlan } from '../lib/ohjelma.ts';
@@ -244,7 +245,7 @@ export function PlayerScreen({
             {view.kind === 'lobby' && vetaja ? (
               <VetajaAula ohjaus={vetaja} players={players} joukkueet={joukkueet} />
             ) : String(view.kind).startsWith('l-') ? (
-              <Suspense fallback={null}><LeiriPlayer
+              <Turva teksti={t.turva.puhelin}><Suspense fallback={null}><LeiriPlayer
                 uid={uid}
                 me={me}
                 players={players}
@@ -257,7 +258,7 @@ export function PlayerScreen({
                 send={send}
                 error={error}
                 odotus={odotus}
-              /></Suspense>
+              /></Suspense></Turva>
             ) : (
               <PhaseBody {...ctx} />
             )}

@@ -76,6 +76,18 @@ function useAlapalkki(nav: RefObject<HTMLElement | null>) {
 const palkkiLuokat = 'fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-ink/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] matala:pt-1.5 backdrop-blur';
 const palkkiNappi = 'flex min-h-14 w-18 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-white/12 px-1 text-xs font-bold matala:min-h-12';
 
+/** Lapset nukkumaan yhdellä napilla: aulassa, kesken pelin ja lopputuloksissa. Tarvitaan, kun mukana on sekä lapsia että aikuisia. */
+function Nukkumaan({ players, laheta, kesken, sulje }: { players: Record<string, PlayerRow>; laheta: VetajaOhjaus['laheta']; kesken: boolean; sulje: () => void }) {
+  const lapset = jarjestyksessa(players).filter(([, p]) => p.lapsi).map(([, p]) => p.name);
+  if (!lapset.length || lapset.length === Object.keys(players).length) return null;
+  return (
+    <div className="flex flex-col gap-1.5 rounded-xl bg-white/6 p-2.5">
+      <Varmistus onClick={() => { laheta('nukkumaan'); sulje(); }} varmista={t.yo.varmista(luettele(lapset))}><span className="flex items-center gap-2.5"><Ikoni n="night-sleep" className="h-6 w-6" />{t.yo.nappi}</span></Varmistus>
+      <p className="text-sm leading-snug text-white/75">{kesken ? t.yo.ohjeKesken : t.yo.ohje}</p>
+    </div>
+  );
+}
+
 type AsetusProps = { aula: AulaRow; laheta: VetajaOhjaus['laheta']; vaihdaRuutu?: () => void };
 /** Ison näytön asetukset, joita voi muuttaa aulassa ja kesken pelin. */
 const AaniJaEteneminen = ({ aula, laheta }: AsetusProps) => (
@@ -138,6 +150,7 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
       </nav>
       {auki === 'pelaajat' && (
         <Arkki otsikko={leireja ? t.vetaja.pelaajatLeirit : t.host.players(jarjestys.length)} sulje={() => setAuki(null)}>
+          <Nukkumaan players={players} laheta={laheta} kesken={false} sulje={() => setAuki(null)} />
           {leireja && aula?.tiimit && leirit.length > 1 && (
             <TiimiValinta asetus={aula.tiimit} tiimeja={leirit.length} pelaajia={jarjestys.length} lapsia={jarjestys.some(([, p]) => p.lapsi) && jarjestys.some(([, p]) => !p.lapsi)} onSamat={() => laheta('samat')} onArvo={() => laheta('jaa')} onAsetus={(a) => laheta('tiimit', JSON.stringify(a))} />
           )}
@@ -149,12 +162,6 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
             </section>
           ))}
           <ul className="flex flex-col gap-1.5 empty:hidden">{jarjestys.filter(([, p]) => !leireja || !onVari(p.team)).map(rivi)}</ul>
-          {lapsia && jarjestys.some(([, p]) => !p.lapsi) && (
-            <div className="flex flex-col gap-1.5 border-t border-white/15 pt-3">
-              <Varmistus onClick={() => { laheta('nukkumaan'); setAuki(null); }} varmista={t.yo.varmista(luettele(jarjestys.filter(([, p]) => p.lapsi).map(([, p]) => p.name)))}><span className="flex items-center gap-2.5"><Ikoni n="night-sleep" className="h-6 w-6" />{t.yo.nappi}</span></Varmistus>
-              <p className="text-sm leading-snug text-white/75">{t.yo.ohje}</p>
-            </div>
-          )}
           {!!aula?.nukkumassa && <Button variant="ghost" onClick={() => laheta('herata')}>{t.yo.herataLapset(aula.nukkumassa)}</Button>}
           <Poistetut aula={aula} laheta={laheta} />
         </Arkki>
@@ -322,6 +329,7 @@ export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit }
           </div>
         }
       >
+        <Nukkumaan players={players} laheta={laheta} kesken={state.stage !== 'podium'} sulje={() => setAuki(null)} />
         <p className="text-sm text-white/75">{tiimit ? t.vetaja.hallintaTiimit : t.vetaja.hallintaOhje}</p>
         <ul className="flex flex-col gap-1.5">{rivit.map(([u]) => <PelaajaRivi key={u} u={u} h={h} muokkaa={setMuokattava} />)}</ul>
         <Poistetut aula={aula} laheta={laheta} />

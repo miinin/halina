@@ -7,6 +7,7 @@ import { t } from './i18n/fi.ts';
 import './lib/animaatiot.ts';
 import { Home } from './Home.tsx';
 import { Avautuu } from './components/Avautuu.tsx';
+import { Turva } from './components/Turva.tsx';
 import { kuunteleVanhaaVersiota, tarkistaVersio } from './lib/versio.ts';
 
 kuunteleVanhaaVersiota();
@@ -42,7 +43,7 @@ function App() {
   }, [nimi]);
   return (
     <MotionConfig reducedMotion="user">
-      <Suspense fallback={<Avautuu />}>{page}</Suspense>
+      <Turva><Suspense fallback={<Avautuu />}>{page}</Suspense></Turva>
     </MotionConfig>
   );
 }

@@ -122,6 +122,8 @@ export interface HostLike {
   nukkumassa?: Record<Uid, Uni>;
   /** kaikki lapset pois pelistä: puhelimet näyttävät hyvän yön toivotuksen */
   nukkumaan?(): Promise<void>;
+  /** lapset lähtivät nukkumaan kesken pelin: aula näyttää toivotuksen, tasaa tiimit ja nollaa tämän */
+  unille?: Uni[] | null;
   /** nukkumassa olevat pääsevät takaisin, kun puhelin on auki */
   herata?(): Promise<void>;
   /** poistaa huoneen kaikkine tietoineen (vain oikealla hostilla) */
@@ -166,6 +168,7 @@ export class HostController implements HostLike {
   /** peli jatkuu toisella ruudulla: tämä ruutu ei enää ohjaa sitä */
   siirtynyt = false;
   nukkumassa: Record<Uid, Uni> = {};
+  unille: Uni[] | null = null;
 
   /** pelatut pelit, viimeisin lopussa, ja jokaisen pelaajan ilta */
   private ilta: Ilta = { pelatut: [], pelaajat: {} };
@@ -439,6 +442,11 @@ export class HostController implements HostLike {
         if (g?.stage === 'podium' && plan?.length) void this.pelaa(plan);
         return;
       }
+      case 'nukkumaan':
+        // aulassa saman tekee aula, joka jakaa myös tiimit
+        if (g) void this.unilleKesken();
+        else this.komentoKuuntelijat.forEach((f) => f(k));
+        return;
       case 'uusinta':
         if (g?.stage === 'podium') void this.rematch();
         return;
@@ -768,6 +776,15 @@ export class HostController implements HostLike {
       if (this.game) this.game = removePlayer(this.game, u);
     }
     if (Object.keys(updates).length) await update(ref(this.db), updates).catch((e) => this.fail(e));
+  }
+
+  /** Kesken pelin tai lopputuloksissa: peli päättyy, sillä tiimit jaetaan uudelleen jäljelle jääneille. */
+  private async unilleKesken() {
+    const vaki = Object.values(this.roster);
+    if (!vaki.some((p) => p.lapsi) || vaki.every((p) => p.lapsi)) return;
+    await this.nukkumaan();
+    this.unille = Object.values(this.nukkumassa);
+    await this.toLobby();
   }
 
   async herata() {

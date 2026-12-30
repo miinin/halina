@@ -1,10 +1,11 @@
 import { Suspense, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { expectedResponders, LUKKO, nukkuvat, kokoelmaOf, onK18, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
+import { expectedResponders, LUKKO, luettele, nukkuvat, kokoelmaOf, onK18, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import type { PoydanKortti } from '../leiri/koodinimet.tsx';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
+import { Turva } from '../components/Turva.tsx';
 import { Paaalue, TimerBar } from '../components/ui.tsx';
 import { Ikoni, Laite, leiritOf } from '../leiri/osat.tsx';
 import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
@@ -124,7 +125,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
         {((view.kind === 'l-peite-reveal' && view.viime?.vari === 'musta') || (view.kind === 'l-pari-reveal' && view.loppu === 'musta')) && <MustaKortti key={step} text={view.viime.text} {...((k?: PoydanKortti) => ({ pic: k?.pic, kuva: view.kuvina ? k : undefined }))((view.lauta as PoydanKortti[]).find((k) => k.text === view.viime.text))} />}
           {/* vanhan ruudun poistumista ei odoteta: nopeasti vaihtuvat vaiheet voisivat jättää sen näkyviin */}
           <motion.section key={taysi ? `taysi-${view.index}` : ruutu} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
-            <View {...ctx} />
+            <Turva avain={step} teksti={t.turva.tv}><View {...ctx} /></Turva>
           </motion.section>
         {/* sama käytävä koko pelin ajan: hahmot kävelevät vaiheesta toiseen */}
         {mode === 'kummitus' && view.pos && view.kind !== 'l-koe' && <Kaytava lukko={/^l-(ovi|juoksu|pako)/.test(view.kind) ? undefined : view.maali - LUKKO} pos={view.pos} maali={view.maali} leirit={leiritOf(g.teams)} seurassa={view.jaivat ?? []} saikky={view.kind === 'l-askel-reveal'} className="-mx-8" korkeus={`calc(var(--tvh, 1vh) * ${view.kind === 'l-pako-loppu' || view.kind === 'l-ovi' ? 34 : view.kind === 'l-askel' || view.kind === 'l-askel-reveal' ? 23 : 15})`} />}
@@ -166,16 +167,23 @@ function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boo
   const mode = g.plan[g.roundIndex]?.mode;
   const leirit = mode && !tarvitseeLeirit(mode) ? {} : leiritOf(g.teams);
   if (nukkuu.length) return <Nukkuvat uids={nukkuu} players={g.players} />;
+  const puuttuu = expected.filter((u) => !done.has(u));
+  const puuttuvat = t.common.odotetaan(luettele(puuttuu.map((u) => g.players[u]?.name)));
   if (tiivis) {
     // vain luku ja viimeiset odotettavat: nimilaput veisivät kuvilta kokonaisen rivin
-    const puuttuu = expected.filter((u) => !done.has(u));
     return (
       <div className="varjo shrink-0 text-right text-sm leading-tight font-bold @3xl:text-lg">
         {kaikki ? t.common.allAnswered : t.common.answered(done.size, expected.length)}
-        {puuttuu.length > 0 && puuttuu.length <= 3 && <div className="text-white/80">Odotetaan: {puuttuu.map((u) => g.players[u]?.name).join(', ')}</div>}
+        {puuttuu.length > 0 && puuttuu.length <= 3 && <div className="text-white/80">{puuttuvat}</div>}
       </div>
     );
   }
+  // viimeiset nimet isolla nimilappujen tilalle: kukaan ei huomaamattaan pysäytä peliä
+  if (puuttuu.length > 0 && puuttuu.length <= 2 && done.size > puuttuu.length) return (
+    <motion.div data-testid="odotetaan" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-3 self-start rounded-full bg-paperi px-5 py-1 text-xl font-extrabold text-muste shadow-lg @3xl:text-3xl">
+      <Ikoni n="hourglass" className="h-6 w-6 @3xl:h-8 @3xl:w-8" />{puuttuvat}
+    </motion.div>
+  );
   return (
     <div className="flex flex-wrap items-center gap-2">
       {kaikki ? (

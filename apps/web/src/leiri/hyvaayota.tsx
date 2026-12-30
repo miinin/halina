@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { luettele } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { useIkkuna } from '../lib/ikkuna.ts';
+import { varise } from '../lib/mukavuus.ts';
 import type { OmaIltaMuisto, Uni } from '../lib/shared.ts';
 import { Avatar, Button, Pop } from '../components/ui.tsx';
 import { Kuva } from './kuvat.tsx';
@@ -37,8 +39,21 @@ const Muistorivi = ({ m }: { m: OmaIltaMuisto }) => {
   );
 };
 
-/** Lapsen puhelin: oma loppukuva, joka jää ruudulle. */
+/** Lapsen puhelin: ensin tieto, että on aika mennä unille. Lapsi toivottaa itse hyvää yötä ja saa oman loppukuvansa, joka jää ruudulle. */
 export function HyvaaYota({ uni }: { uni: Uni }) {
+  const [toivotti, setToivotti] = useState(false);
+  useEffect(() => varise([120, 80, 120]), []);
+  if (!toivotti) return (
+    <main data-testid="hyvaa-yota" className="relative isolate mx-auto flex min-h-full max-w-md flex-col items-center justify-center gap-6 px-5 py-8 text-center matala:gap-4 matala:py-4">
+      <div className="fixed inset-0 -z-10"><YoMaisema himmea={0.1} kuu={[738, 88]} /></div>
+      <Kuva n="sanky" ikoni="bed" className="h-52 w-auto drop-shadow-2xl matala:h-36" ikoniin="h-32 w-32" />
+      <div role="status" className="flex flex-col items-center gap-3">
+        <h1 className="varjo font-display text-4xl leading-tight font-extrabold text-balance break-words matala:text-3xl">{t.yo.aika(uni.nimi)}</h1>
+        <p className="varjo text-xl leading-snug font-semibold text-balance">{t.yo.aikaOhje}</p>
+      </div>
+      <Button className="min-h-16 w-full text-2xl" onClick={() => setToivotti(true)}><Ikoni n="night-sleep" className="h-8 w-8" /> {t.yo.aikaNappi}</Button>
+    </main>
+  );
   return (
     <main data-testid="hyvaa-yota" className="relative isolate mx-auto flex min-h-full max-w-md flex-col items-center justify-center gap-5 px-5 py-8 text-center matala:gap-3 matala:py-4">
       <div className="fixed inset-0 -z-10"><YoMaisema himmea={0.2} kuu={[738, 88]} /></div>
@@ -55,8 +70,14 @@ export function HyvaaYota({ uni }: { uni: Uni }) {
   );
 }
 
-/** Televisio: toivotus kaikille lapsille yhdessä. Sulkeutuu napista tai kun seuraava peli valitaan. */
+/** Televisio: toivotus kaikille lapsille yhdessä. Sulkeutuu napista, kun seuraava peli valitaan tai itsestään hetken päästä. */
+const TOIVOTUS_MS = 25_000;
 export function HyvaaYotaTv({ lapset, sulje }: { lapset: Uni[]; sulje: () => void }) {
+  useEffect(() => {
+    const id = setTimeout(sulje, TOIVOTUS_MS);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const ikkuna = useIkkuna<HTMLDivElement>(sulje);
   return (
     <div ref={ikkuna} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="hyvaa-yota-otsikko" data-testid="hyvaa-yota-tv" className="fixed inset-0 isolate z-40 flex flex-col items-center justify-center gap-[3vh] overflow-y-auto bg-ink p-[3vw] text-center outline-none">

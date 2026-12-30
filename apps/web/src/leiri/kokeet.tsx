@@ -389,7 +389,7 @@ export function KoeTulos(c: C) {
           <motion.div className="absolute inset-0" initial={{ x: '-55%', opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.9, ease: 'easeOut' }}><Avainkuva hampaat={k.vaihtoehdot.adults[k.oikea.adults]} className="h-full w-full" /></motion.div>
         </div>
       )}
-      {k.laji === 'langat' && <Langat v={k} pieni={aikuisia} loppu={k.loppu} className="h-[calc(var(--tvh,1vh)*40)] w-[76rem] max-w-full" />}
+      {k.laji === 'langat' && <Langat v={k} pieni={aikuisia} loppu={k.loppu} className="h-[calc(var(--tvh,1vh)*34)] w-[76rem] max-w-full" />}
       {k.laji === 'purkki' && (
         <>
           <Ohje>{!k.ottajat.length ? 'Kukaan ei ottanut piparia. Kummitus liikuttui!' : k.ottajat.length === Object.keys(v.pos).length ? 'Kaikki yrittivät ottaa saman piparin!' : 'Vain osa otti piparin.'}</Ohje>

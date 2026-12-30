@@ -15,7 +15,7 @@ describe('peli jatkuu itsestään', () => {
     expect(jatkoaika(peli({ kind: 'podium' }, {}, 'podium'))).toBe(0);
   });
   it('ohjeisiin ja pitkiin selityksiin varataan lukuaikaa, mutta ei loputtomasti', () => {
-    expect(jatkoaika(peli({ kind: 'intro', mode: 'ihmissusi' }, {}, 'intro'))).toBeGreaterThan(20_000);
+    expect(jatkoaika(peli({ kind: 'intro', mode: 'ihmissusi' }, {}, 'intro'))).toBeGreaterThan(15_000);
     const lyhyt = jatkoaika(peli({ kind: 'l-visa-reveal' }));
     expect(jatkoaika(peli({ kind: 'l-visa-reveal', fakta: 'sana '.repeat(20) }))).toBeGreaterThan(lyhyt + 5000);
     expect(jatkoaika(peli({ kind: 'l-visa-reveal', fakta: 'sana '.repeat(900) }))).toBeLessThanOrEqual(lyhyt + 14_000);

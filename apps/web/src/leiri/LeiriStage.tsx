@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { luettele, kokoelmaOf, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type PlanItem, type TeamRow, type Yhteistulos } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
@@ -10,6 +10,7 @@ import { PeliTunnus } from './pelikuvat.tsx';
 import { jaNimet, Kuvakortti, luku, Ohje, Otsikko, Pilleri, Rasti, Tehtava, Vastaus, type C, type V } from './palikat.tsx';
 import { Lahikuva, onLahikuva } from './lahikuvat.tsx';
 import { useAnimaatiot } from '../lib/animaatiot.ts';
+import { useMahtuuTv } from '../lib/mahtuu.ts';
 import { onTaysi, UudetNakyma } from './uudetStage.tsx';
 import { Ikoni, Kartta, karttaKoko, karttaPiste, Laite, leiritOf, Nasta, Ilotulitus, Nousu, Paita } from './osat.tsx';
 import { voittajatOtsikko } from './palkinnot.tsx';
@@ -25,7 +26,7 @@ export function LeiriStage({ view, game, aika, syotteet }: { view: V; game: Game
   // koko ruudun kuvat: ei reunoja ja pisteet näkyvät ylälaidan palkissa
   if (onTaysi(view)) return <UudetNakyma {...c} />;
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <Sovitettu vaihe={`${view.kind}-${view.index ?? game.roundIndex}`}>
       <div className="flex flex-1 flex-col items-center justify-center gap-6">
         <Nakyma {...c} />
       </div>
@@ -33,8 +34,14 @@ export function LeiriStage({ view, game, aika, syotteet }: { view: V; game: Game
       {view.tulos && !game.yksin && <Tulokset {...c} />}
       {view.tulos && game.yksin && mode !== 'suurennus' && <Saivat {...c} v={{ ...view, saivat: Object.fromEntries((view.tulos as { team: string; points: number }[]).map((r) => [r.team, r.points])) }} />}
       {view.saivat && !view.tulos && mode && onLeiriton(mode) && <Saivat {...c} />}
-    </div>
+    </Sovitettu>
   );
+}
+
+function Sovitettu({ vaihe, children }: { vaihe: string; children: ReactNode }) {
+  const sisalto = useRef<HTMLDivElement>(null);
+  useMahtuuTv(sisalto, vaihe);
+  return <div ref={sisalto} className="flex flex-1 flex-col gap-4">{children}</div>;
 }
 
 /** Leirittömän pelin tulosrivi: saman verran saaneet yhdessä, eniten saaneet ensin. */
@@ -625,7 +632,7 @@ export function YhteisTilanne({ rows, peli, next, loppu = false, muistot }: { he
   return (
     <div className="relative flex flex-1 flex-col items-center justify-center gap-8 pt-2">
       {loppu && rows.some((x) => x.n > 0) && <Ilotulitus varit={['#ffb931', '#58cbe0', '#fff1c4']} koko={1.6} />}
-      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? (rows.every((x) => x.n === x.max) ? 'Täydellinen yhteispeli!' : 'Hyvin pelattu yhdessä!') : `${peli}: yhteinen tulos`}</h1>
+      <h1 className={`varjo text-center leading-tight font-extrabold text-balance ${loppu ? 'font-display text-3xl @3xl:text-6xl' : 'text-3xl @3xl:text-5xl'}`}>{loppu ? (rows.every((x) => x.n === x.max) ? 'Täydellinen yhteispeli!' : 'Hyvin pelattu yhdessä!') : `${peli?.replace(/[?!]$/, '')}: yhteinen tulos`}</h1>
       <div className="flex flex-wrap justify-center gap-5">{rows.map((x, i) => <YhteisRivi key={i} x={x} iso={rows.length < 3} />)}</div>
       {muistot}
       {next && <Pilleri>Seuraavaksi: {next}</Pilleri>}
@@ -638,7 +645,7 @@ export function HenkiloTilanne({ rows, yhteiset = [], peli, next, loppu = false,
   const max = Math.max(1, ...rows.map((r) => r.score));
   const voittajat = rows.filter((r) => r.rank === 1 && r.score > 0);
   const nimet = voittajat.map((r) => r.name);
-  const otsikko = !loppu ? `${peli}: tulokset`
+  const otsikko = !loppu ? `${peli?.replace(/[?!]$/, '')}: tulokset`
     : !nimet.length || nimet.length === rows.length || nimet.length > 4 ? 'Tasapeli!'
     : voittajatOtsikko(nimet, false);
   // yli seitsemän pelaajaa kahteen palstaan
@@ -651,7 +658,7 @@ export function HenkiloTilanne({ rows, yhteiset = [], peli, next, loppu = false,
       <div className={`relative mx-auto grid w-full gap-x-5 ${tiivis ? 'gap-y-1.5' : 'gap-y-2.5'} ${palstat > 1 ? 'max-w-7xl grid-flow-col grid-cols-2' : 'max-w-4xl'}`} style={palstat > 1 ? { gridTemplateRows: `repeat(${Math.ceil(rows.length / 2)}, auto)` } : undefined}>
         {rows.map((r, i) => (
           <Pop key={r.uid} delay={0.1 + i * 0.07} className="flex min-w-0">
-            <div className={`relative flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl bg-black/50 px-4 ${tiivis ? 'py-1' : 'py-2'} ${loppu && r.rank === 1 && r.score > 0 ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
+            <div className={`relative flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-2xl bg-[#0b1c2b]/88 px-4 ${tiivis ? 'py-1' : 'py-2'} ${loppu && r.rank === 1 && r.score > 0 ? 'outline-4 -outline-offset-4 outline-accent' : ''}`}>
               <motion.span aria-hidden className="absolute inset-y-0 left-0 bg-white/12" initial={heti ? false : { width: 0 }} animate={{ width: `${(r.score / max) * 100}%` }} transition={{ duration: 1.2, delay: 0.3 }} />
               <span className="relative w-10 shrink-0 text-right font-display text-xl font-extrabold tabular-nums text-white/80 @3xl:text-2xl">{r.rank}.</span>
               <span className="relative shrink-0"><Avatar id={r.avatar} name={r.name} size={tiivis ? 'sm' : 'md'} /></span>
@@ -686,7 +693,7 @@ export function LeiriTilanne({ rows, next, loppu = false, heti = false, muistot 
                 <span className="palkittu block aspect-square" style={{ height: `calc(var(--tvh, 1vh) * ${muistot ? 11 : loppu ? 19 : 15})` }}><Paita color={r.color} size={200} /></span>
               </motion.div>
             </div>
-            <div className="flex w-full flex-col items-center rounded-2xl bg-black/50 px-2 py-3" style={{ boxShadow: `inset 0 5px 0 ${r.color}` }}>
+            <div className="flex w-full flex-col items-center rounded-2xl bg-[#0b1c2b]/88 px-2 py-3" style={{ boxShadow: `inset 0 5px 0 ${r.color}` }}>
               <div className={`w-full text-center leading-tight font-extrabold break-words ${monta ? 'text-lg @3xl:text-2xl' : 'text-xl @3xl:text-3xl'}`} style={{ color: r.color }}>{r.name}</div>
               <div className="font-display text-3xl font-extrabold tabular-nums @3xl:text-5xl">{heti ? luku(r.score) : <Nousu n={r.score} muoto={luku} kesto={1.6} />}</div>
               <div className="text-center text-sm font-semibold text-white/85 @3xl:text-xl">{loppu ? (r.best ? `Vahvin: ${t.modes[r.best].name}` : ' ') : `+${luku(r.delta)} viime pelistä`}</div>
