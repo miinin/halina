@@ -20,8 +20,8 @@ describe('leiripelit', () => {
       });
       expect(g.stage).toBe('podium');
       expect(g.skipped).toEqual([]);
-      // poikkeukset: Suurennuslasin kuva loittonee ajassa, pommi tikittää ja Kierroksilla-pelissä selitetään aikaa vastaan
-      const ajassa = ['l-suurennus', 'l-pommi-purku', 'l-kolme-selita'];
+      // poikkeukset: Suurennuslasin kuva loittonee ajassa, pommi tikittää Kierroksilla-pelissä selitetään aikaa vastaan ja Kuoppajaisvisan kellarissa on kello
+      const ajassa = ['l-suurennus', 'l-pommi-purku', 'l-kolme-selita', 'l-veri-koe'];
       for (const x of nahty) if (x.phase?.input && !ajassa.includes(String(x.phase.view.kind))) expect(x.phase.durationMs).toBe(0);
       expect([...Object.values({ ...g.teamScores, ...g.omat }), ...(g.yhteiset ?? []).map((x) => x.max)].some((n) => n > 0)).toBe(true);
     }

@@ -1,15 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { expectedResponders, kylttiteksti, KAAPPEJA, luettele, MUKEJA, NOPPA_RAJA, onValmis, type GameState, type Kellarikoe, type Kohtalo, type Kuva } from '@halina/engine';
+import { expectedResponders, kellarinKesto, kylttiteksti, KAAPPEJA, luettele, MUKEJA, NOPPA_RAJA, onValmis, type GameState, type Kellarikoe, type Kohtalo, type Kuva } from '@halina/engine';
 import { Avatar } from '../components/ui.tsx';
 import { HAHMOJA_ON } from '../lib/hahmot.ts';
 import { t } from '../i18n/fi.ts';
 import { Ikoni } from './osat.tsx';
 import { Rasti, type C, type V } from './palikat.tsx';
 import {
-  ALKU, esilataaVeri, euroa, Kasi, kellarinKesto, KIRJAIMET, Kiristyskirje, Leima, Luunoppa, PUUKKO, SORMEN, Sormikirjaimet, Sormimerkki, useAskel, valinPaikka, vastausSanoina, Veri, Verikirjaimet, Veripussi, VIERAS,
+  ALKU, esilataaVeri, euroa, Kasi, KIRJAIMET, Kiristyskirje, Leima, Luunoppa, PUUKKO, SORMEN, Sormikirjaimet, Sormimerkki, useAskel, valinPaikka, vastausSanoina, Veri, Verikirjaimet, Veripussi, VIERAS,
 } from './verivisa.tsx';
 import { TvRatkaisu, TvTehtava } from './veritehtavat.tsx';
+import { Seinakello } from './kellarikello.tsx';
 import { Iso, Lappu, Muotokuva, nimet, Repliikki, Teksti, vakiOf } from './verivisaOsat.tsx';
 
 /** Kuoppajaisvisa isolla näytöllä. Taustat (motelli, käytävä ja kellari) vaihtaa Stage. */
@@ -322,7 +323,10 @@ function KoeKuva({ v, g }: C) {
 }
 const Koe = (c: C) => (
   <>
-    <div className="flex flex-col items-center gap-2 @3xl:gap-3"><Iso className="text-4xl text-accent @3xl:text-6xl">{c.v.nimi}</Iso><Teksti>{c.v.ohje}</Teksti></div>
+    <div className="relative flex min-h-26 w-full flex-col items-center justify-center gap-2 px-30 @3xl:min-h-42 @3xl:gap-3 @3xl:px-48">
+      <Iso className="text-4xl text-accent @3xl:text-6xl">{c.v.nimi}</Iso><Teksti>{c.v.ohje}</Teksti>
+      {c.v.kello && c.aika && <Seinakello kello={c.v.kello} aika={c.aika} className="!absolute top-0 right-0 h-26 w-26 @3xl:h-42 @3xl:w-42" />}
+    </div>
     <KoeKuva {...c} />
     {c.v.veikkaus && <p className="varjo kirjoituskone text-lg text-paperi @3xl:text-3xl">Muut veikkaavat, kuka kuolee.</p>}
   </>

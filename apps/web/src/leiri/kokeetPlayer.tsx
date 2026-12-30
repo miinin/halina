@@ -4,7 +4,7 @@ import { kokeenKesto } from './kokeet.tsx';
 import { Avainkuva, Juhlija, Lukko } from './leikkikuvat.tsx';
 import { Kuva, LEPAKKO, omaKuva, PIILOKUVAT } from './kuvat.tsx';
 import { Ikoni, Muki, Nappi, Noppa } from './osat.tsx';
-import { Iso, Kehote, Kuuntele, Merkki, type LeiriCtx } from './puhelinosat.tsx';
+import { Iso, Kehote, Kuuntele, Merkki, useAjanLoppu, type LeiriCtx } from './puhelinosat.tsx';
 
 /** Kummitusmökin leikit ja loppujuoksu puhelimessa. */
 
@@ -252,6 +252,7 @@ export function Noppapeli({ c, ohje, noppa = (x) => <Noppa n={x} className="h-14
   const lukittu = typeof c.sent === 'number';
   const [n, setN] = useState(lukittu ? (c.sent as number) : 0);
   const summa = noppasumma(nopat, n);
+  useAjanLoppu(c, n || undefined);
   const heita = () => {
     setN(n + 1);
     // 21 tai enemmän päättää pelin heti
@@ -295,6 +296,7 @@ function Silmat({ c, lapsi }: Osa) {
 
 export function Saannot({ c }: { c: LeiriCtx }) {
   const [x, setX] = useState<number[]>(Array.isArray(c.sent) ? (c.sent as number[]) : []);
+  useAjanLoppu(c, x.length ? x : undefined);
   return (
     <>
       <ol className="grid gap-1 text-base leading-snug font-semibold matala:text-sm">{(c.view.saannot as string[]).map((s, i) => <li key={s}><b className="text-accent">{i + 1}.</b> {s}</li>)}</ol>
@@ -312,6 +314,7 @@ export function Sana({ c, luovuta = 'Emme keksi' }: { c: LeiriCtx; luovuta?: str
   const kirjaimet = [...(c.view.kirjaimet as string)];
   const [x, setX] = useState<number[]>([]);
   const sana = x.map((i) => kirjaimet[i]).join('');
+  useAjanLoppu(c, x.length === kirjaimet.length ? sana : undefined);
   return (
     <>
       <Kehote>Vihje: {c.view.vihje}</Kehote>
@@ -330,6 +333,7 @@ export function Sana({ c, luovuta = 'Emme keksi' }: { c: LeiriCtx; luovuta?: str
 
 export function Viesti({ c, otsikko = 'Mitä viestissä luki?' }: { c: LeiriCtx; otsikko?: string }) {
   const [x, setX] = useState(typeof c.sent === 'string' ? c.sent : '');
+  useAjanLoppu(c, x.trim() || undefined);
   return (
     <>
       <Kehote>{otsikko}</Kehote>

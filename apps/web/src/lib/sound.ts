@@ -138,6 +138,8 @@ export const sfx = {
   pop: () => play([[330, 0, 0.12, 'triangle', 0.16, 700]]),
   /** pommin kello: viimeisillä sekunneilla kovempi */
   tikitys: (kova: boolean) => play([[kova ? 1320 : 980, 0, 0.035, 'square', kova ? 0.07 : 0.03], [kova ? 990 : 740, 0.05, 0.03, 'square', kova ? 0.05 : 0.02]]),
+  /** Kellarin kello: tik ja tak, joiden alla on matala sydämenlyönti. `osa` on kulunut aika 0–1, ja ääni voimistuu sen mukana. */
+  kello: (osa: number, tak: boolean) => { const g = 0.02 + 0.14 * osa * osa; play([[tak ? 760 : 1080, 0, 0.04, 'square', g], [tak ? 88 : 112, 0, 0.12, 'sine', g * 2, 55]]); },
   rajahdys: () => play([[0, 0, 1.6, 'sine', 0.7], [110, 0, 0.9, 'sawtooth', 0.16, 30]]),
   ulvonta: () => play([[290, 0, 0.7, 'sine', 0.13, 560], [560, 0.65, 1.1, 'sine', 0.13, 330], [292, 0.03, 0.7, 'triangle', 0.04, 566]]),
   kummitus: () => play([[420, 0, 0.6, 'sine', 0.1, 620], [620, 0.55, 0.9, 'sine', 0.1, 300]]),

@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { KAAPIT, KAAPPEJA, KELLARIRAHAT, KELLARITEKSTI, KIELTAYTYY, luettele, MUKEJA, NOPPA_RAJA, VALEJA, type Kellarikoe, type Kellarilaji, type Kohtalo, type Kuva } from '@halina/engine';
+import { KAAPIT, KAAPPEJA, kellarinKesto, KELLARIRAHAT, KELLARITEKSTI, KIELTAYTYY, luettele, MUKEJA, NOPPA_RAJA, VALEJA, type Kellarikoe, type Kellarilaji, type Kohtalo, type Kuva } from '@halina/engine';
 import { Kasvot } from '../components/ui.tsx';
 import { Noppapeli, Saannot, Sana, useKaato, Viesti } from './kokeetPlayer.tsx';
 import { omaVastaus } from './omavastaus.tsx';
 import { t } from '../i18n/fi.ts';
 import { Ikoni, Nappi } from './osat.tsx';
-import { Iso, Kehote, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
+import { Iso, Kehote, Tayttokuva, Tekstikentta, useAjanLoppu, type LeiriCtx } from './puhelinosat.tsx';
 import { OMA_RATKAISU, PuhelinRatkaisu, PuhelinTehtava } from './veritehtavat.tsx';
-import { euroa, KADEN_SUHDE, Kasi, kellarinKesto, KIRJAIMET, Leima, Luunoppa, SORMEN, SORMET, sormenMerkki, Sormikirjaimet, valinPaikka, vastausSanoina, Veri, Veripussi } from './verivisa.tsx';
+import { euroa, KADEN_SUHDE, Kasi, KIRJAIMET, Leima, Luunoppa, SORMEN, SORMET, sormenMerkki, Sormikirjaimet, valinPaikka, vastausSanoina, Veri, Veripussi } from './verivisa.tsx';
 
 /** Kuoppajaisvisa puhelimessa: jokainen pelaa itse, joten puhelin puhuttelee yhtä. */
 
@@ -72,6 +72,7 @@ const VALIT = ['peukalon ja etusormen väli', 'etusormen ja keskisormen väli', 
 function Puukko({ c }: { c: LeiriCtx }) {
   const n = (c.view.jono as number[]).length;
   const [x, setX] = useState<number[]>(Array.isArray(c.sent) ? (c.sent as number[]) : []);
+  useAjanLoppu(c, x.length === n ? x : undefined);
   return (
     <>
       <Kehote>Toista {n} iskua samassa järjestyksessä. Isku {Math.min(x.length + 1, n)}/{n}</Kehote>
@@ -155,6 +156,7 @@ function Luukut({ c }: { c: LeiriCtx }) {
   const vaarat = (c.secret?.vaarat ?? []) as number[];
   const [x, setX] = useState<number[]>(Array.isArray(c.sent) ? (c.sent as number[]) : []);
   const osui = x.some((i) => vaarat.includes(i));
+  useAjanLoppu(c, x.length >= KAAPIT.pakko ? x : undefined);
   const valmis = osui || x.length >= KAAPIT.enintaan || (Array.isArray(c.sent) && c.sent.length > 0);
   const avaa = (i: number) => {
     const y = [...x, i];
@@ -181,6 +183,7 @@ function Luukut({ c }: { c: LeiriCtx }) {
 function Verta({ c }: { c: LeiriCtx }) {
   const { n, kaataa, setKaataa } = useKaato(c.view.vauhti as number, typeof c.sent === 'number' ? c.sent : 0);
   const lukittu = typeof c.sent === 'number';
+  useAjanLoppu(c, n > 0 ? Math.round(n) : undefined, () => setKaataa(false));
   const tayta = !c.canAnswer || lukittu ? undefined : () => setKaataa(true);
   const lopeta = () => setKaataa(false);
   return (
@@ -200,7 +203,7 @@ function Verta({ c }: { c: LeiriCtx }) {
 /** Uhrin koe: napit aukeavat, kun television esitys on ohi. */
 function Koe({ c }: { c: LeiriCtx }) {
   const v = c.view;
-  const kesto = kellarinKesto(v);
+  const kesto = kellarinKesto(v as { laji: string });
   const [auki, setAuki] = useState(kesto === 0);
   useEffect(() => {
     const id = setTimeout(() => setAuki(true), kesto);

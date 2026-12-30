@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { animaatiotOn } from '../lib/animaatiot.ts';
+import { kellotilanne } from '../leiri/kellarikello.tsx';
 import { sfx } from '../lib/sound.ts';
 import { esilataaTehosteet, soitaTehoste, tehosteetVaiti } from '../lib/tehosteet.ts';
 import type { HostLike as HostController } from './controller.ts';
@@ -104,6 +105,18 @@ export function useHostSounds(ctrl: HostController) {
         if (jaljella > 0 && n !== lastTick.current) {
           lastTick.current = n;
           sfx.tikitys(jaljella < 30_000);
+        }
+        return;
+      }
+      // kellarin kello: tikitys alkaa hiljaa, voimistuu koko ajan ja tihenee lopussa
+      const kello = ctrl.game?.phase?.view.kello as { aika: number; johdanto: number } | undefined;
+      if (kello) {
+        const { ms, osa, kay } = kellotilanne(kello, jaljella, s.durationMs);
+        const vali = ms < 5000 ? 250 : ms < 12_000 ? 500 : 1000;
+        const n = Math.floor(ms / vali);
+        if (kay && ms > 0 && n !== lastTick.current) {
+          lastTick.current = n;
+          sfx.kello(osa, n % 2 === 0);
         }
         return;
       }

@@ -4,7 +4,7 @@ import {
   advance, aikuistenKarki, arvoPelit, createGame, createRng, expectedResponders, henkiloRanking, juokse, KATEGORIAN_PELIT, KATEGORIAT, KELLARIKOKEET, KIELTAYTYY, LEIRIPELIT, MODES, onK18, pakojarjestys, syncPlayers, validateInput, VERI,
   type GameState, type Kellarikoe, type Pako, type VeriItem,
 } from './index.ts';
-import { anomustenTulos, kellarinOhje, kohtalot, kylttiTotta, uusiKellarikoe, type Kellaritilanne } from './modes/leiri/kellari.ts';
+import { anomustenTulos, kellarinKello, kellarinKesto, kellarinOhje, kohtalot, kylttiTotta, uusiKellarikoe, type Kellaritilanne } from './modes/leiri/kellari.ts';
 import { ASEET, EHTORUUDUT, EPAILLYT, HUONEET, KIRJEET, VERISANAT, ANOMUKSET, SAMAT_AIHEET, ISANNAN_TEHTAVAT, ISANTA, VERIAIHEET } from './modes/leiri/veritekstit.ts';
 import type { VerivisaState } from './modes/leiri/verivisa.ts';
 import { asti, botit, laita, loppuun, pack, pelaajat, peli } from './testiapu.ts';
@@ -325,4 +325,30 @@ describe('Kuoppajaisvisa: pako', () => {
 
 it('Kuoppajaisvisa on rekisteröity oikein', () => {
   expect(MODES.verivisa.minPlayers).toBe(2);
+});
+
+describe('kellarin kello', () => {
+  it('jokaisessa kokeessa on aikaraja, joka alkaa vasta ohjeen ja esityksen jälkeen', () => {
+    for (const laji of KELLARIKOKEET) {
+      const k = koe(createRng({ rngState: 3 }), laji);
+      expect(k.laji).toBe(laji);
+      const { ohje } = kellarinOhje(k.laji, 3);
+      const { aika, johdanto } = kellarinKello(k, ohje);
+      expect(aika).toBeGreaterThanOrEqual(15_000);
+      expect(aika).toBeLessThanOrEqual(60_000);
+      expect(johdanto).toBeGreaterThanOrEqual(kellarinKesto(k));
+      expect(johdanto).toBeGreaterThan(ohje.length * 70);
+    }
+  });
+  it('aikarajan ylittänyt uhri kuolee, mutta nukahtanut puhelin ei tapa omistajaansa', () => {
+    const g = vastaa(asti(peli(plan(), 4), 'l-veri-kysymys'), ['miehet0', 'naiset0']);
+    tila(g).kaytetyt = KELLARIKOKEET.filter((x) => x !== 'ovet');
+    const koetta = advance(g);
+    expect(nakyma(koetta)).toMatchObject({ kind: 'l-veri-koe', laji: 'ovet' });
+    const { kello } = nakyma(koetta);
+    expect(koetta.phase!.durationMs).toBe(kello.aika + kello.johdanto);
+    koetta.players.naiset0.connected = false;
+    const loppu = advance(koetta, {});
+    expect(nakyma(loppu).kohtalot).toMatchObject({ miehet0: { elossa: false }, naiset0: { elossa: true } });
+  });
 });

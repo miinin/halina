@@ -6,7 +6,7 @@ export { mittaa, taitotaso, TASO_ENINTAAN } from './taito.ts';
 export { ARKKUJA, ASUT, AVAIN, juhlakysymys, KAAPPEJA, kokeenOhje, KOKEIDEN_OHJEET, KOKEET, KAATO, KAATO_ENINTAAN, lastenJuhlakysymys, LASTEN_KOKEET, MITATTAVAT, PIILOT, POLKU, riittaako, sopiiEhtoon, VARJOKUVAT, VIESTIT, type Asu, type Asuehto, type Koe, type KoeLaji, type Varjopala } from './kokeet.ts';
 export { ARVIO, KUKA_PITUUS, LEIKKAUSALA, osumaKerroin, puuttuvatNumerot, RONTGEN, RONTGENESINEET, rontgenValintoja, SORMIHAITTA, TEHTAVAMUODOT, TEHTAVANIMET, TEHTAVAOHJEET, type Tehtavamuoto, type Veritehtava } from './tehtavat.ts';
 export { VERI, vaki, verivisa, pakojarjestys, juokse, type Pako } from './verivisa.ts';
-export { KAAPIT, KELLARIKOKEET, KELLARIN_OHJEET, KELLARIRAHAT, KELLARITEKSTI, kellarinOhje, KIELTAYTYY, kylttiteksti, MUKEJA, NOPPA_RAJA, noppasumma, SORMIA, VALEJA, type Kellarikoe, type Kellarilaji, type Kohtalo } from './kellari.ts';
+export { KAAPIT, KELLARIKOKEET, KELLARIN_OHJEET, KELLARIRAHAT, KELLARITEKSTI, KELLARIAJAT, KELLARIESITYS, kellarinKello, kellarinKesto, kellarinOhje, KIELTAYTYY, kylttiteksti, MUKEJA, NOPPA_RAJA, noppasumma, SORMIA, VALEJA, type Kellarikoe, type Kellarilaji, type Kohtalo } from './kellari.ts';
 export { ISANNAN_TEHTAVAT, ISANTA, VERIAIHEET } from './veritekstit.ts';
 export { AIKUISTEN_KYSYMYKSET, LASTEN_AIHEET, lapsenAihe, type Juoksuaihe } from './juoksu.ts';
 export { eniten, mittari, mittariPisteet, mittarinKohdat, henkilot, type Henkilo } from './mielipiteet.ts';

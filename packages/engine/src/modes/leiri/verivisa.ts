@@ -3,7 +3,7 @@ import type { GameMode, PhaseSpec, PhaseView, RoundContext, TimedInput, Uid, Ver
 import { isInt } from '../../util.ts';
 import { aihevarasto, arvoAiheet, type Juoksuaihe } from './juoksu.ts';
 import {
-  anomustenTulos, julkinenKellarikoe, KAAPIT, KELLARIN_TAIDOT, KELLARIRAHAT, KELLARITEKSTI, kellarinOhje, kelpaaKellarissa, KIELTAYTYY, kohtalot, myrkyta, MUKEJA, MYRKYTYSOHJE, noppasumma, SORMIA, uusiKellarikoe, VALEJA,
+  anomustenTulos, julkinenKellarikoe, KAAPIT, KELLARIN_TAIDOT, KELLARIRAHAT, KELLARITEKSTI, kellarinKello, kellarinOhje, kelpaaKellarissa, KIELTAYTYY, kohtalot, myrkyta, MUKEJA, MYRKYTYSOHJE, noppasumma, SORMIA, uusiKellarikoe, VALEJA,
   type Kellarikoe, type Kellaritilanne, type Kohtalo,
 } from './kellari.ts';
 import { KAAPPEJA } from './kokeet.ts';
@@ -112,10 +112,12 @@ function koevaihe(s: VerivisaState, ctx: RoundContext): PhaseSpec {
   // muut veikkaavat, kuka kuolee. Maljoissa ja anomuksessa heillä on oma tehtävänsä ja saman ajatuksen kirjoittavat kaikki.
   const veikkaus = k.laji !== 'maljat' && k.laji !== 'anomus' && k.laji !== 'mieli' && muut.length > 0;
   const salaisuus = (u: Uid): Record<string, unknown> | undefined => (k.laji === 'luukut' ? { vaarat: k.vaarat } : k.laji === 'nopat' ? { nopat: k.nopat[u] } : undefined);
+  const kello = kellarinKello(k, o.ohje);
   return vaihe(
     'koe',
-    { kind: 'l-veri-koe', ...tilat(s, ctx), ...julkinenKellarikoe(k), nimi: o.nimi, ohje: o.ohje, uhrit, veikkaus, say: o.ohje },
+    { kind: 'l-veri-koe', ...tilat(s, ctx), ...julkinenKellarikoe(k), nimi: o.nimi, ohje: o.ohje, uhrit, veikkaus, kello, say: o.ohje },
     {
+      ms: kello.johdanto + kello.aika,
       input: 'mc',
       audience: veikkaus || k.laji === 'mieli' ? [...uhrit, ...muut] : uhrit,
       ...(uhrit.length && salaisuus(uhrit[0]) ? { secrets: Object.fromEntries(uhrit.map((u) => [u, salaisuus(u)!])) } : {}),

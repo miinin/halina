@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Team } from '@halina/engine';
 import type { PlayerRow } from '../lib/shared.ts';
 import { esilataaPuhe, luettavissa, speak, useLuettavissa } from '../lib/speech.ts';
@@ -20,6 +20,8 @@ export interface LeiriCtx {
   sent: unknown;
   send: (v: unknown) => void;
   error: string | null;
+  /** ajastetun vaiheen jäljellä oleva aika (ms) */
+  aikaa?: number;
   /** ketä vielä odotetaan; näytetään samalla rivillä lähetyskuittauksen kanssa */
   odotus?: string;
 }
@@ -68,9 +70,23 @@ const samaAsu = (s: string) => {
 };
 
 /** Teksti kirjoittamalla tai valmiista paloista (lapset). Palan voi valita yhdellä painalluksella. */
+/** Näin paljon ennen ajan loppua keskeneräinen vastaus lähtee itsestään, jotta se ehtii perille. */
+const VIIME_HETKI_MS = 900;
+/** Aikarajallisessa vaiheessa se, mitä ehdittiin tehdä, lähtee ajan loppuessa. `luonnos` on undefined, jos lähetettävää ei ole. */
+export function useAjanLoppu(c: LeiriCtx, luonnos: unknown, lopuksi?: () => void) {
+  const lahetetty = useRef(false);
+  const nyt = c.aikaa !== undefined && c.aikaa <= VIIME_HETKI_MS && c.canAnswer && (c.sent === undefined || c.sent === null);
+  useEffect(() => {
+    if (!nyt || lahetetty.current || luonnos === undefined) return;
+    lahetetty.current = true;
+    lopuksi?.();
+    c.send(luonnos);
+  }, [nyt, luonnos]); // eslint-disable-line react-hooks/exhaustive-deps
+}
 export function Tekstikentta({ c, max, vihje, muotoile = false, rivi = false }: { c: LeiriCtx; max: number; vihje: string; muotoile?: boolean; /** kenttä ja nappi vierekkäin */ rivi?: boolean }) {
   const [text, setText] = useState(typeof c.sent === 'string' ? c.sent : '');
   const palat = (c.secret?.palat ?? []) as string[];
+  useAjanLoppu(c, text.trim() || undefined);
   return (
     <form
       className={rivi ? 'grid grid-cols-[minmax(0,1fr)_auto] gap-2' : 'flex flex-col gap-3 matala:gap-2'}

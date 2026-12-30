@@ -6,6 +6,7 @@ import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { Turva } from '../components/Turva.tsx';
+import { kellotilanne } from '../leiri/kellarikello.tsx';
 import { Paaalue, TimerBar } from '../components/ui.tsx';
 import { Ikoni, Laite, leiritOf } from '../leiri/osat.tsx';
 import { Maisema, type MaisemaId } from '../leiri/maisema.tsx';
@@ -74,8 +75,8 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   const jatkumo = JATKUMOT.find(([alku]) => String(view.kind).startsWith(alku));
   const ruutu = jatkumo ? `${jatkumo[1]}-${g.roundIndex}-${view.index}` : s?.stepKey;
   // näissä kello on ruudun pääasia, joten samaa aikaa ei näytetä palkkina toiseen kertaan
-  const isoKello = view.kind === 'l-pommi-purku' || view.kind === 'l-kolme-selita';
-  const loppuu = view.kind === 'l-pommi-purku' && !!s && !s.paused && remaining < 30_000;
+  const isoKello = view.kind === 'l-pommi-purku' || view.kind === 'l-kolme-selita' || !!view.kello;
+  const loppuu = !!s && !s.paused && ((view.kind === 'l-pommi-purku' && remaining < 30_000) || (!!view.kello && kellotilanne(view.kello, remaining, s.durationMs).hata));
   // koko ruudun kuvat: kaikki tieto yhteen palkkiin ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
   const kuvapoyta = onKuvapoyta(view);

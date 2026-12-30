@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { KIELTAYTYY, NOPPA_RAJA, noppasumma, type Kellarikoe, type Kellarilaji } from '@halina/engine';
+import { KELLARIESITYS, KIELTAYTYY, NOPPA_RAJA, noppasumma, type Kellarikoe, type Kellarilaji } from '@halina/engine';
 import { Ikoni } from './osat.tsx';
 import type { V } from './palikat.tsx';
 
@@ -34,21 +34,9 @@ export function esilataaVeri() {
 
 // ---------- esitysten kestot ----------
 
-export const ALKU = 2600;
-export const PUUKKO = 850;
-export const VIERAS = 1900;
-const RIVI = 3000;
-const KIRJE = 8000;
-/** Esityksen kesto (ms). Uhrin puhelin ottaa vastauksen vasta sen jälkeen. */
-export function kellarinKesto(v: V): number {
-  switch (v.laji as Kellarilaji) {
-    case 'puukko': return ALKU + (v.jono?.length ?? 0) * PUUKKO + 300;
-    case 'epaillyt': return ALKU + (v.rivit?.length ?? 0) * RIVI;
-    case 'vieraat': return ALKU + (v.tapahtumat?.length ?? 0) * VIERAS;
-    case 'lunnas': return ALKU + KIRJE;
-    default: return 0;
-  }
-}
+export const ALKU = KELLARIESITYS.alku;
+export const PUUKKO = KELLARIESITYS.isku;
+export const VIERAS = KELLARIESITYS.vieras;
 /** Ajastaa esityksen askeleet. */
 export function useAskel(viiveet: number[]): number {
   const [n, setN] = useState(0);
@@ -195,7 +183,7 @@ export const euroa = (n: number) => `${n.toLocaleString('fi-FI')} €`;
 /** Uhrin vastaus tulosruutua varten. Televisio puhuu hänestä ja puhelin hänelle. */
 export function vastausSanoina(k: Kellarikoe, raw: unknown, uid: string, sinulle = false): string {
   const t = sinulle ? 't' : '';
-  if (raw === undefined || raw === null) return `${sinulle ? 'Et' : 'Ei'} vastannut${k.laji === 'sormi' ? ': Isäntä valitsi itse' : ''}`;
+  if (raw === undefined || raw === null) return `Aika loppui${k.laji === 'sormi' ? ': Isäntä valitsi itse' : ''}`;
   const n = raw as number;
   switch (k.laji) {
     case 'sormi': return n === KIELTAYTYY ? (sinulle ? 'Kieltäydyit' : 'Kieltäytyi') : `${sinulle ? 'Annoit' : 'Antoi'} ${SORMEN[n]}`;

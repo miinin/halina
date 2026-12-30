@@ -347,6 +347,28 @@ export function julkinenKellarikoe(k: Kellarikoe): Record<string, unknown> {
   }
 }
 
+/** Television esityksen osat (ms): uhrin puhelin aukeaa vasta esityksen jälkeen. */
+export const KELLARIESITYS = { alku: 2600, isku: 850, vieras: 1900, rivi: 3000, kirje: 8000 } as const;
+export function kellarinKesto(v: { laji: string; jono?: readonly unknown[]; rivit?: readonly unknown[]; tapahtumat?: readonly unknown[] }): number {
+  const E = KELLARIESITYS;
+  switch (v.laji) {
+    case 'puukko': return E.alku + (v.jono?.length ?? 0) * E.isku + 300;
+    case 'epaillyt': return E.alku + (v.rivit?.length ?? 0) * E.rivi;
+    case 'vieraat': return E.alku + (v.tapahtumat?.length ?? 0) * E.vieras;
+    case 'lunnas': return E.alku + E.kirje;
+    default: return 0;
+  }
+}
+/** Vastausaika sekunteina. Lukemista ja kirjoittamista vaativissa on eniten aikaa, pelkässä valinnassa vähiten. */
+export const KELLARIAJAT: Record<Kellarilaji, number> = {
+  sormi: 20, puukko: 25, ovet: 45, mieli: 25, anomus: 50, epaillyt: 25, salkku: 20, hissit: 15, maljat: 15, luukut: 30, vieraat: 15, lunnas: 50, verisana: 45, ehdot: 45, verta: 25, nopat: 30,
+};
+/** Kello lähtee käymään, kun ohje on ehditty lukea ääneen ja televisio on esittänyt kokeen. */
+export const kellarinKello = (k: Kellarikoe, ohje: string): { johdanto: number; aika: number } => ({
+  johdanto: Math.max(kellarinKesto(k), 1600 + ohje.length * 75),
+  aika: (KELLARIAJAT[k.laji] + (k.laji === 'ovet' && k.kyltit.length > 3 ? 10 : 0)) * 1000,
+});
+
 /** Kokeen nimi ja ohje. Ohje luetaan ääneen, joten se on valmis kokonaisuus ilman nimiä. */
 const OHJEET: Record<Kellarilaji, { nimi: string; ohje: string }> = {
   sormi: { nimi: 'Sormikokoelma', ohje: 'Isäntä keräilee sormia. Anna yksi ja pääset ylös. Yksi kieltäytyjä selviää ehjänä, mutta jos kieltäytyjiä on monta, he kaikki kuolevat.' },

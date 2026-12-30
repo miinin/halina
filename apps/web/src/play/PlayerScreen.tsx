@@ -11,6 +11,7 @@ import { PeliTunnus } from '../leiri/pelikuvat.tsx';
 import { AVATARS, parsePhase, type AulaRow, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
+import { Puhelinkello } from '../leiri/kellarikello.tsx';
 import { asetaIsoTeksti, isoTeksti, useHereilla, varise } from '../lib/mukavuus.ts';
 import { useMahtuu } from '../lib/mahtuu.ts';
 import { OmaPalkinto } from '../leiri/palkinnot.tsx';
@@ -254,7 +255,9 @@ export function PlayerScreen({
       )}
       {state.durationMs > 0 && state.stage !== 'palkinnot' && (
         <div className="px-4 pt-3">
-          <TimerBar remainingMs={remaining} durationMs={state.durationMs} paused={state.paused} />
+          {view.kello
+            ? <Puhelinkello kello={view.kello as never} jaljella={remaining} kesto={state.durationMs} uhri={((view.uhrit ?? []) as string[]).includes(uid)} />
+            : <TimerBar remainingMs={remaining} durationMs={state.durationMs} paused={state.paused} />}
         </div>
       )}
       {/* --alapalkki: vetäjän palkin mitattu korkeus, jotta sisältö ja tarttuvat napit eivät jää sen alle */}
@@ -278,6 +281,7 @@ export function PlayerScreen({
                 view={view}
                 teams={teams ?? []}
                 secret={secret}
+                {...(state.durationMs > 0 ? { aikaa: remaining } : {})}
                 minun={!!state.input && inAudience(audience, uid, me.alive)}
                 canAnswer={canAnswer}
                 sent={sent}
