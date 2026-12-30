@@ -6,6 +6,7 @@ import { t } from '../i18n/fi.ts';
 import { juhlavaihe, JUHLAPUHE, voittajanLause } from '../lib/juhla.ts';
 import { AVATARS } from '../lib/shared.ts';
 import { sfx } from '../lib/sound.ts';
+import { taputukset } from '../lib/tehosteet.ts';
 import { speak } from '../lib/speech.ts';
 import { Ilotulitus, Paita } from './osat.tsx';
 import { luku } from './palikat.tsx';
@@ -95,6 +96,7 @@ export function Palkintojenjako({ view, kulunut, kesto, otsikko }: { view: Nakym
     else if (voitto) {
       kerran('voitto', () => {
         sfx.fanfare();
+        taputukset();
         speak(voittajanLause(nimet));
       });
     } else if (nakyvat.length) kerran(`sija${nakyvat.at(-1)}`, sfx.pop);

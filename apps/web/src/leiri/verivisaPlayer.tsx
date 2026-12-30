@@ -6,6 +6,7 @@ import { omaVastaus } from './omavastaus.tsx';
 import { t } from '../i18n/fi.ts';
 import { Ikoni, Nappi } from './osat.tsx';
 import { Iso, Kehote, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
+import { OMA_RATKAISU, PuhelinRatkaisu, PuhelinTehtava } from './veritehtavat.tsx';
 import { euroa, KADEN_SUHDE, Kasi, kellarinKesto, KIRJAIMET, Leima, Luunoppa, SORMEN, SORMET, sormenMerkki, Sormikirjaimet, valinPaikka, vastausSanoina, Veri, Veripussi } from './verivisa.tsx';
 
 /** Kuoppajaisvisa puhelimessa: jokainen pelaa itse, joten puhelin puhuttelee yhtä. */
@@ -23,6 +24,7 @@ const Huomautus = ({ children }: { children: ReactNode }) => <div className="tex
 
 function Kysymys({ c }: { c: LeiriCtx }) {
   const mina = minaOf(c)!;
+  if (c.view.muoto !== 'valinta') return <PuhelinTehtava c={c} sormet={mina.sormet} />;
   const options = c.view.options as string[];
   return (
     <>
@@ -265,14 +267,16 @@ function Vastaus({ c }: { c: LeiriCtx }) {
   const v = c.view;
   const alas = (v.kellarissa as string[]).includes(c.uid);
   const tiesin = (v.tiesivat as string[]).includes(c.uid);
+  const omaNakyma = OMA_RATKAISU.includes(v.muoto);
+  const tuomio = v.muoto === 'tuomio';
   return (
     <div className="flex flex-1 flex-col justify-center gap-4 matala:gap-2.5">
       <div className="flex flex-col items-center gap-1.5 text-center">
-        {alas && <Veri n="isanta" className="h-28 w-auto matala:h-16" />}
-        <div className={`font-display text-4xl leading-none matala:text-3xl ${alas ? 'text-accent' : tiesin ? 'text-good' : ''}`}>{alas ? 'Kellariin!' : tiesin ? 'Oikein' : 'Väärin'}</div>
-        <Huomautus>{tiesin && <b className="text-[#e2c48a]">+100 € </b>}{alas ? (v.syy === 'kaikki' ? 'Kaikki tiesivät ja sinä olet rikkain.' : 'Seuraavaksi kellarikoe.') : minaOf(c)?.kuollut ? 'Aaveelle kellari ei tee enää mitään.' : 'Olet turvassa. Toistaiseksi.'}</Huomautus>
+        {alas && !omaNakyma && <Veri n="isanta" className="h-28 w-auto matala:h-16" />}
+        <div className={`font-display text-4xl leading-none matala:text-3xl ${alas ? 'text-accent' : tiesin ? 'text-good' : ''}`}>{alas ? 'Kellariin!' : tuomio ? (tiesin ? 'Enemmistössä' : 'Vähemmistössä') : tiesin ? 'Oikein' : 'Väärin'}</div>
+        <Huomautus>{tiesin && <b className="text-[#e2c48a]">+100 € </b>}{alas ? (v.syy === 'kaikki' ? `${tuomio ? 'Kukaan ei jäänyt vähemmistöön' : 'Kaikki tiesivät'} ja sinä olet rikkain.` : 'Seuraavaksi kellarikoe.') : minaOf(c)?.kuollut ? 'Aaveelle kellari ei tee enää mitään.' : 'Olet turvassa. Toistaiseksi.'}</Huomautus>
       </div>
-      {omaVastaus(c, false)}
+      {omaNakyma ? <PuhelinRatkaisu c={c} /> : omaVastaus(c, false)}
     </div>
   );
 }

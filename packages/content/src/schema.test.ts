@@ -70,7 +70,7 @@ describe('sisältö', () => {
     // Vompatin kuutiot ovat ainoa sallittu poikkeus
     const kielletty = /(?<![a-zäö])(kuoli(?![a-zäö])|kuollu|kuolema|kuollessa|hautaj|syöpä|itsemurh|murha|piere|pieru|kakka|kakal|pissa|paska|räkä|uloste|oksen)/i;
     // Kuoppajaisvisa on K-18 ja kertoo murhista: sillä on omat rajansa alempana
-    const rivit = Object.entries(leiriPerus).filter(([k]) => k !== 'veri').map(([, v]) => v).flatMap((v) => (Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : []));
+    const rivit = Object.entries(leiriPerus).filter(([k]) => !k.startsWith('veri')).map(([, v]) => v).flatMap((v) => (Array.isArray(v) ? v.map((x) => JSON.stringify(x)) : []));
     expect(rivit.filter((x) => kielletty.test(x) && !/Vompatti|Kuollutmeri/.test(x))).toEqual([]);
   });
 
@@ -86,7 +86,34 @@ describe('sisältö', () => {
     }
     expect(new Set(veri.map((x) => x.prompt)).size).toBe(veri.length);
     const kielletty = /(hautaj|syöpä|syövä|itsemurh|hirtt|hirsipuu|rutto|tauti|sairau|alkoholist|avioero|seksi|joulupuk|, ja )/i;
-    expect(veri.filter((x) => kielletty.test(JSON.stringify(x)))).toEqual([]);
+    expect([...veri, ...leiriPerus.veriMuut].filter((x) => kielletty.test(JSON.stringify(x)))).toEqual([]);
+  });
+
+  it('Kuoppajaisvisan muut tehtävät: jokaista muotoa riittää ja tekstit mahtuvat', () => {
+    const { veriMuut } = leiriPerus;
+    for (const m of ['jarjestys', 'leikkaus', 'arvio', 'kuka', 'tuomio']) expect(veriMuut.filter((x) => x.muoto === m).length, m).toBeGreaterThanOrEqual(22);
+    for (const x of veriMuut) {
+      expect(x.prompt, x.prompt).toMatch(/\?$/);
+      expect(x.prompt.length, x.prompt).toBeLessThanOrEqual(90);
+      if (x.muoto === 'jarjestys') {
+        expect(new Set(x.items.map((y) => y.n)).size, x.prompt).toBe(4);
+        for (const y of x.items) expect(`${y.n}${y.tieto ?? ''}`.length, y.n).toBeLessThanOrEqual(56);
+        for (const y of x.items) expect(y.n.length, y.n).toBeLessThanOrEqual(34);
+      }
+      if (x.muoto === 'leikkaus') for (const [a, b, r] of x.kohdat) {
+        expect(a > 20 && a < 280 && b > 20 && b < 590 && r >= 22, x.prompt).toBe(true);
+      }
+      if (x.muoto === 'arvio') expect(Number.isInteger(x.vastaus) && x.vastaus > 9, x.prompt).toBe(true);
+      if (x.muoto === 'kuka') {
+        expect(x.vihjeet).toHaveLength(4);
+        for (const y of x.vihjeet) {
+          expect(y.length, y).toBeLessThanOrEqual(62);
+          for (const n of [x.vastaus, ...x.hyvaksy]) if (n.length > 3) expect(y.toLowerCase(), `${n}: ${y}`).not.toContain(n.toLowerCase());
+        }
+        for (const n of [x.vastaus, ...x.hyvaksy]) expect(n.length, n).toBeLessThanOrEqual(24);
+      }
+    }
+    expect(new Set(veriMuut.map((x) => (x.muoto === 'kuka' ? x.vastaus : x.prompt))).size).toBe(veriMuut.length);
   });
 
   it('tunnukset ovat yksilöllisiä jokaisessa sisällössä', () => {

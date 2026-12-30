@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { KELLARIKOKEET } from '@halina/engine';
+import { createRng, KELLARIKOKEET, TEHTAVAMUODOT, type VeriMuu } from '@halina/engine';
+import { VERI_MUUT } from '../packages/content/src/packs/verilisa.ts';
+import { kokoaTehtavat } from '../packages/engine/src/modes/leiri/tehtavat.ts';
 import { avaaHost, axeViat, liity, lyhenna, PIENI, ruudunYli } from './apu.ts';
 
 /** Kuoppajaisvisa (K-18): lapsi piilottaa pelin, aikuiset pelaavat sen läpi omilla puhelimillaan ja jokainen kellarikoe mahtuu pieneen puhelimeen. */
@@ -10,13 +12,17 @@ async function vastaa(p: Page) {
   if (await kentta.count()) await kentta.first().fill('Kirves', { timeout: 800 });
   const pida = p.getByRole('button', { name: 'Pidä pohjassa ja täytä' });
   if (await pida.count()) await pida.click({ delay: 1200, timeout: 4000 });
-  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /^(Lukitse|Lähetä|Lopeta|En keksi)/ });
-  const napit = p.locator('main button:not([disabled])').filter({ hasNotText: /Kuuntele|Kumoa|Vastaa uudestaan/ });
+  const tahtain = p.getByRole('application', { name: /^Tähtäin/ });
+  if (await tahtain.count()) await tahtain.click({ timeout: 800 });
+  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /^(Lukitse|Lähetä|Lopeta|En keksi|Leikkaa)/ });
+  const napit = p.locator('main button:not([disabled]):not([aria-pressed=true])').filter({ hasNotText: /Kuuntele|Kumoa|Vastaa uudestaan|Pyyhi/ });
+  // monta valintaa vaativa tehtävä: lukitseminen aukeaa vasta, kun kaikki on valittu
+  const kesken = p.locator('main button[disabled]').filter({ hasText: /^(Valittu|Mikä on seuraava|Aloita:)/ });
   for (let i = 0; i < 8; i++) {
     if (await lukitse.count()) return void (await lukitse.first().click({ timeout: 800 }));
     const n = await napit.count();
     // annettu vastaus näkyy valittuna nappina: uusi painallus vaihtaisi sen ja siirtäisi vaiheen loppua
-    if (!n || (await p.locator('main button[aria-pressed=true]').count())) return;
+    if (!n || (!(await kesken.count()) && (await p.locator('main button[aria-pressed=true]').count()))) return;
     await napit.nth(Math.floor(Math.random() * n)).click({ timeout: 800 });
     await p.waitForTimeout(120);
   }
@@ -153,5 +159,53 @@ test('jokainen kellarikoe mahtuu televisioon ja pieneen puhelimeen ja toimii ruu
     }
   };
   await Promise.all([1, 2, 3, 4].map(kuvaa));
+  expect(viat).toEqual([]);
+});
+
+test('jokainen muu tehtävä mahtuu televisioon ja pieneen puhelimeen, myös sormet menettäneellä', async ({ browser }) => {
+  test.setTimeout(120_000);
+  // pisimmät tekstit ensin: jos ne mahtuvat, muutkin mahtuvat
+  const pituus = (x: VeriMuu) => x.prompt.length + JSON.stringify('items' in x ? x.items : 'vihjeet' in x ? x.vihjeet : '').length;
+  const muut = [...VERI_MUUT].sort((a, b) => pituus(b) - pituus(a));
+  const tehtavat = TEHTAVAMUODOT.map((m) => {
+    for (let i = 1; ; i++) {
+      const t = kokoaTehtavat(createRng({ rngState: i }), [], muut, 7, 6).find((x) => x.muoto === m);
+      if (t) return t;
+    }
+  });
+  const viat: string[] = [];
+  await Promise.all([0, 3].map(async (alku) => {
+    const p = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage();
+    p.on('pageerror', (e) => viat.push(e.message));
+    const laite = p.locator('[role=tablist][aria-label=Laite] [role=tab]');
+    for (const t of tehtavat.slice(alku, alku + 3)) {
+      await p.goto('/kokeile?peli=verivisa&kierroksia=1&tapa=yksin&ruutu=360x600');
+      await p.getByTestId('puhelin').waitFor();
+      await p.getByLabel(/Botit pelaavat/).uncheck();
+      let kind = '';
+      for (let i = 0; i < 40 && kind !== 'l-veri-vastaus'; i++) {
+        kind = await p.evaluate(() => String((window as any).__leiri.game.phase?.view.kind));
+        if (kind === 'l-veri-alku') await p.evaluate((t) => {
+          const { modeState: s, players } = (window as any).__leiri.game;
+          const u = Object.keys(players);
+          Object.assign(s, { q: [t], sormet: { [u[1]]: [0, 2] } });
+        }, t);
+        if (kind === 'l-veri-kysymys' || kind === 'l-veri-vastaus') for (const n of [0, 1]) {
+          await laite.nth(n).click();
+          await p.waitForTimeout(1500);
+          if (await ruudunYli(p)) viat.push(`${t.muoto} ${kind}: puhelinta pitää vierittää`);
+          const yli = await p.getByTestId('verivisa').evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return [...el.querySelectorAll('h1, li, p, svg')].filter((x) => { const y = x.getBoundingClientRect(); return y.bottom > r.bottom + 4 || y.top < r.top - 4 || y.right > r.right + 4 || y.left < r.left - 4; }).length;
+          });
+          if (yli) viat.push(`${t.muoto} ${kind}: televisiossa yli`);
+          viat.push(...(await axeViat(p)).map((x) => `${t.muoto} ${kind}: ${x}`));
+        }
+        await p.evaluate(() => { const c = (window as any).__leiri; if (c.state.input) c.vastaaHeti(); void c.next(); });
+        await p.waitForTimeout(120);
+      }
+      if (kind !== 'l-veri-vastaus') viat.push(`${t.muoto}: ei päässyt loppuun`);
+    }
+  }));
   expect(viat).toEqual([]);
 });

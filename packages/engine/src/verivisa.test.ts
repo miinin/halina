@@ -5,7 +5,7 @@ import {
   type GameState, type Kellarikoe, type Pako, type VeriItem,
 } from './index.ts';
 import { anomustenTulos, kellarinOhje, kohtalot, kylttiTotta, uusiKellarikoe, type Kellaritilanne } from './modes/leiri/kellari.ts';
-import { ASEET, EHTORUUDUT, EPAILLYT, HUONEET, KIRJEET, VERISANAT, ANOMUKSET, SAMAT_AIHEET, ISANTA, VERIAIHEET } from './modes/leiri/veritekstit.ts';
+import { ASEET, EHTORUUDUT, EPAILLYT, HUONEET, KIRJEET, VERISANAT, ANOMUKSET, SAMAT_AIHEET, ISANNAN_TEHTAVAT, ISANTA, VERIAIHEET } from './modes/leiri/veritekstit.ts';
 import type { VerivisaState } from './modes/leiri/verivisa.ts';
 import { asti, botit, laita, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 
@@ -14,7 +14,10 @@ const tila = (g: GameState) => g.modeState as VerivisaState;
 const nakyma = (g: GameState) => g.phase!.view as any;
 const elossa = (g: GameState) => Object.values(g.players).filter((p) => p.alive).map((p) => p.uid);
 /** Kaikki vastaavat oikein, paitsi luetellut. */
-const vastaa = (g: GameState, vaarin: string[] = []) => laita(g, (u) => (vaarin.includes(u) ? (tila(g).q[tila(g).i].correct + 1) % 4 : tila(g).q[tila(g).i].correct));
+const vastaa = (g: GameState, vaarin: string[] = []) => {
+  const { correct } = tila(g).q[tila(g).i] as VeriItem;
+  return laita(g, (u) => (vaarin.includes(u) ? (correct + 1) % 4 : correct));
+};
 const koe = (rng = createRng({ rngState: 1 }), laji: string, t: Partial<Kellaritilanne> = {}): Kellarikoe => {
   const tilanne = { uhrit: ['a', 'b', 'c'], muut: ['d'], sormet: {}, taso: 0, ...t };
   // muut lajit on jo nähty: arpa osuu varmasti haluttuun
@@ -84,7 +87,7 @@ describe('Kuoppajaisvisa: pelin kulku', () => {
     for (let seed = 1; seed <= 60; seed++) {
       for (const x of loppuun(peli(plan(6), seed, [2, 2, 1])).nahty) {
         const v = x.phase?.view as any;
-        if (v?.kind === 'l-veri-kysymys') expect(v).not.toHaveProperty('correct');
+        if (v?.kind === 'l-veri-kysymys') for (const k of ['correct', 'oikea', 'oikeat', 'tiedot', 'vastaus', 'kohdat', 'vihjeet', 'valitut', 'naytto', 'hyvaksy']) expect(v, `${v.muoto} ${k}`).not.toHaveProperty(k);
         if (v?.kind === 'l-veri-pako') expect(v).not.toHaveProperty('oikein');
         if (v?.kind !== 'l-veri-koe') continue;
         lajit.add(v.laji);
@@ -152,7 +155,8 @@ describe('Kuoppajaisvisa: pelin kulku', () => {
   });
 
   it('kysymykset vaikeutuvat loppua kohti', () => {
-    const q = tila(asti(peli(plan(9), 8), 'l-veri-kysymys')).q.map((x: VeriItem) => x.vaikeus);
+    const q = tila(asti(peli(plan(9), 8), 'l-veri-kysymys')).q.flatMap((x) => (x.muoto === 'valinta' ? [x.vaikeus] : []));
+    expect(q.length).toBe(4);
     expect(q).toEqual([...q].sort());
   });
 });
@@ -267,7 +271,7 @@ describe('Kuoppajaisvisa: kellarin kokeet', () => {
       expect(x.length, x).toBeLessThanOrEqual(14);
       expect(vihje.length, vihje).toBeLessThanOrEqual(60);
     }
-    const kaikki = [...ANOMUKSET, ...SAMAT_AIHEET, ...KIRJEET, ...VERISANAT.flat(), ...Object.values(ISANTA).flat(), ...VERIAIHEET, ...KELLARIKOKEET.map((x) => kellarinOhje(x, 3).ohje)];
+    const kaikki = [...ANOMUKSET, ...SAMAT_AIHEET, ...KIRJEET, ...VERISANAT.flat(), ...Object.values(ISANTA).flat(), ...Object.values(ISANNAN_TEHTAVAT).flatMap((x) => [x.alku, ...x.vaarin]), ...VERIAIHEET, ...KELLARIKOKEET.map((x) => kellarinOhje(x, 3).ohje)];
     expect(kaikki.filter((x) => /, ja |itsemurh|syöpä|hautaj|hirtt/i.test(x))).toEqual([]);
     for (const r of VERIAIHEET) {
       const [, a, b] = r.split('|');

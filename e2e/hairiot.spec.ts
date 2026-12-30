@@ -58,7 +58,8 @@ test('kymmenen puhelinta: nukkuva puhelin pääsee takaisin, eikä peli jää ju
   const [unikeko, lahtija] = vihjaajat.filter((n) => n !== 'Veera');
   const heraa = await sammuta(unikeko);
   await heraa();
-  await kirjoita(unikeko, 'Unikeko');
+  // keksitty sana: tavallinen vihje voisi sisältää salaisen sanan (Unikeko – Uni), ja peli hylkäisi sen
+  await kirjoita(unikeko, 'Zxq');
   if (kuvat) await host.screenshot({ path: `${kuvat}/hairiot-vihje.png` });
 
   // lapsi tulee mukaan kesken pelin ja joku lähtee: muiden vastattua peli jatkuu silti
@@ -72,7 +73,7 @@ test('kymmenen puhelinta: nukkuva puhelin pääsee takaisin, eikä peli jää ju
     return p;
   })());
   await sammuta(lahtija);
-  await Promise.all(vihjaajat.filter((n) => n !== unikeko && n !== lahtija).map((n) => kirjoita(n, `Sana${n}`)));
+  await Promise.all(vihjaajat.filter((n) => n !== unikeko && n !== lahtija).map((n) => kirjoita(n, `Zxq${n}`)));
   await expect.poll(vaihe, { timeout: 15_000 }).toBe('l-samavihje-guess');
 
   // ainoan vastaajan puhelin nukkuu: televisio kertoo sen, eikä vaihe lopu tyhjään

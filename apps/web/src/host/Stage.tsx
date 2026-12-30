@@ -15,7 +15,7 @@ import { Rasti } from '../leiri/palikat.tsx';
 import { Palkintojenjako } from '../leiri/palkinnot.tsx';
 import { MustaKortti, onTaysi, VakoojaOtsikko } from '../leiri/uudetStage.tsx';
 import { ohjeetOn, speak, stopSpeaking } from '../lib/speech.ts';
-import { kauhuviive } from '../lib/tehosteet.ts';
+import { tehosteviive } from '../lib/tehosteet.ts';
 import type { HostLike as HostController } from './controller.ts';
 
 type V = Record<string, any>;
@@ -54,8 +54,8 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   useEffect(() => {
     if (!leiri) return;
     const lue = () => speak(sanottava(view), false, view.kind === 'intro' && ohjeetOn() ? 'ohje' : mode && onK18(mode) ? 'repliikki' : 'kysymys');
-    // Isäntä odottaa, että kello on lyönyt tai ovi narissut
-    const viive = kauhuviive(view);
+    // kertoja odottaa, että pelin oma ääni on kuultu
+    const viive = tehosteviive(view);
     if (!viive) return lue();
     stopSpeaking();
     const id = setTimeout(lue, viive);

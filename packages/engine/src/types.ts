@@ -109,6 +109,17 @@ export interface VeriItem extends Teemallinen {
   /** 1–3: peli etenee helpoimmasta vaikeimpaan */
   vaikeus: number;
 }
+/** Kuoppajaisvisan muut tehtävät kuin neljän vaihtoehdon kysymykset */
+export type VeriMuu = Teemallinen & { topic: string; prompt: string } & (
+  /** items oikeassa järjestyksessä, paat = ensimmäisen ja viimeisen paikan nimi */
+  | { muoto: 'jarjestys'; paat: [string, string]; items: { n: string; tieto?: string }[] }
+  /** kohdat [x, y, säde] ruumiin ääriviivoissa (300 × 600): mikä tahansa niistä kelpaa */
+  | { muoto: 'leikkaus'; vastaus: string; kohdat: [number, number, number][] }
+  | { muoto: 'arvio'; vastaus: number; yksikko: string }
+  | { muoto: 'kuka'; vastaus: string; hyvaksy: string[]; vihjeet: string[] }
+  /** prompt jatkaa lausetta ”Kuka teistä…” */
+  | { muoto: 'tuomio' }
+);
 export interface SuurennusItem extends Teemallinen, Kuva {
   /** oikean lähikuvan tunnus (web: assets/lahikuvat); ilman sitä suurennetaan piirroskuvaa */
   kuva?: string;
@@ -208,6 +219,7 @@ export interface LeiriContent {
   esineet: Kuva[];
   visa: VisaItem[];
   veri: VeriItem[];
+  veriMuut: VeriMuu[];
   suurennus: SuurennusItem[];
   piirra: PiirraItem[];
   sutkaus: SutkausItem[];

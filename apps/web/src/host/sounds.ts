@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { animaatiotOn } from '../lib/animaatiot.ts';
 import { sfx } from '../lib/sound.ts';
-import { esilataaTehosteet, kauhuVaiti, soitaKauhu } from '../lib/tehosteet.ts';
+import { esilataaTehosteet, soitaTehoste, tehosteetVaiti } from '../lib/tehosteet.ts';
 import type { HostLike as HostController } from './controller.ts';
 
 /** Vaiheen ääni. Palauttaa false, jos pelillä ei ole tähän omaa ääntä. */
 function pelinAani(kind: string, v: Record<string, any>, vuoro: number): boolean {
   const tulos = (ok: boolean) => (ok ? sfx.ilo() : sfx.pettymys());
-  if (soitaKauhu(v, vuoro)) return true;
+  if (soitaTehoste(v, vuoro)) return true;
   switch (kind) {
     case 'l-pommi-purku': v.viime === 'oikein' ? sfx.oikein() : v.viime === 'vaarin' ? sfx.vaarin() : sfx.whoosh(); return true;
     case 'l-pommi-reveal': v.purettu ? sfx.ilo() : sfx.rajahdys(); return true;
@@ -58,9 +58,17 @@ export function useHostSounds(ctrl: HostController) {
   const lastTick = useRef(-1);
   const roster = useRef(0);
 
+  // äänten järjestys vaihtelee illasta toiseen
+  const arpa = useRef(Math.floor(Math.random() * 60));
+
   const step = ctrl.state?.stepKey ?? '';
   const kind = (ctrl.game?.phase?.view.kind as string | undefined) ?? 'lobby';
   const players = Object.keys(ctrl.roster).length;
+
+  const ohjelma = ctrl.game?.plan;
+  const nyt = ohjelma?.[ctrl.game?.roundIndex ?? 0]?.mode;
+  const seuraava = ohjelma?.[(ctrl.game?.roundIndex ?? 0) + 1]?.mode;
+  useEffect(() => void esilataaTehosteet(nyt, seuraava), [nyt, seuraava]);
 
   useEffect(() => {
     if (players > roster.current && kind === 'lobby') sfx.join();
@@ -70,10 +78,9 @@ export function useHostSounds(ctrl: HostController) {
   useEffect(() => {
     if (!step || step === lastStep.current) return;
     lastStep.current = step;
-    if (kind === 'l-veri-varoitus') void esilataaTehosteet();
-    // peli lopetettiin kesken tai vaihtui toiseen: kauhuääni ei jää soimaan
-    if (!kind.startsWith('l-veri') && kind !== 'intro') kauhuVaiti();
-    if (pelinAani(kind, (ctrl.game?.phase?.view ?? {}) as Record<string, any>, ctrl.game?.step ?? 0)) return;
+    // edellisen vaiheen ääni ei jää soimaan, kun peli jatkuu; Kuoppajaisvisassa kellot ja kirkaisut saavat soida loppuun
+    if (!kind.startsWith('l-veri')) tehosteetVaiti();
+    if (pelinAani(kind, (ctrl.game?.phase?.view ?? {}) as Record<string, any>, (ctrl.game?.step ?? 0) + arpa.current)) return;
     // palkintojenjaolla on omat äänensä, eikä fanfaaria soiteta sen jälkeen toiseen kertaan
     if (kind === 'palkinnot' || (kind === 'podium' && ctrl.game?.phase?.view.juhlittu)) return;
     if (kind === 'podium') sfx.fanfare();

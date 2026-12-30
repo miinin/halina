@@ -5,7 +5,7 @@
  *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
  */
 import { writeFileSync } from 'node:fs';
-import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANTA, KELLARIN_OHJEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
+import { AIKUISTEN_KYSYMYKSET, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANNAN_TEHTAVAT, ISANTA, KELLARIN_OHJEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, type LeiriModeId } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
@@ -74,7 +74,7 @@ for (const x of JUHLALAUSEET) lisaa('vakio', x);
 for (const x of Object.values(KERTOJA).flat()) lisaa('kertoja', x, true);
 // Kuoppajaisvisa viimeisenä: jos sama lause on muuallakin, se kuuluu silti tavalliselle kertojalle (testi vahtii, ettei niitä ole)
 export const PAHIKSEN_TEKSTIT: readonly string[] = [
-  `${t.modes.verivisa.name}.`, ...t.ohjeet.verivisa.map(([, x]) => x), ...ESITTELYT.verivisa.map((x) => x.teksti), ...Object.values(ISANTA).flat(), ...KELLARIN_OHJEET,
+  `${t.modes.verivisa.name}.`, ...t.ohjeet.verivisa.map(([, x]) => x), ...ESITTELYT.verivisa.map((x) => x.teksti), ...Object.values(ISANTA).flat(), ...Object.values(ISANNAN_TEHTAVAT).flatMap((x) => [x.alku, ...x.vaarin]), ...KELLARIN_OHJEET,
 ];
 export const MUUT_TEKSTIT: ReadonlySet<string> = new Set([...rivit.values()].map((x) => x.teksti));
 const NAURAEN: ReadonlySet<string> = new Set([...ISANTA.alku, ...ISANTA.voitto, ...ISANTA.havio, ISANTA.kuolema[6], ISANTA.kuolema[7], ISANTA.ovi[1], ISANTA.vaarin[5]]);

@@ -45,6 +45,30 @@ Kuoppajaisvisan kellot, narinat, kirkaisut ja kuiskaukset ovat samassa paketissa
 | `kirkaisu1`, `kirves`, `sydan`, `urut` | laskettu itse |
 | `kuiskaus1`–`kuiskaus4` | puhemallin lauseet, joiden sävel on korvattu kohinalla |
 
+## Muiden pelien äänet
+
+Jokainen peli alkaa omalla äänellään: Saunamittarissa sihahtaa löyly, koodipeleissä kuuluu morsetusta ja Kartalla tuuttaa laiva tai kulkee juna. Lisäksi ääni kuuluu yhdessä tai kahdessa pelin kohdassa. Äänet ovat vaimeampia kuin puhe, ja kertoja odottaa niiden ajan.
+
+- Pelottavat äänet kuuluvat vain Kuoppajaisvisaan ja Susijahtiin. Kummitusmökissä on vain kevyitä ääniä. Testi `tehosteet.test.ts` vahtii tätä.
+- Pelin tavalliset merkkiäänet (oikein, väärin, tulos) soivat aina, myös teemaäänen kanssa.
+- Peli hakee oman äänensä ja seuraavan pelin alun muistiin etukäteen.
+
+| Ääni | Lähde |
+| --- | --- |
+| `taputus` | snakebarney, freesound 138114, CC0 |
+| `aallot` | Carlvus, freesound 182613, CC0 |
+| `juna` | felix.blume, freesound 159445, CC0 |
+| `kukko` | signorvaso, freesound 154957, CC0 |
+| `sirkat` | ianjuby, freesound 134802, CC0 |
+| `kaato` | Swoboman87, freesound 108451, CC0 |
+| `natina` | stijnjobse, freesound 103401, CC0 |
+| `nappaimet` | keweldog, freesound 181708, CC0 |
+| `nauru` | Eneasz, freesound 119459, CC0 |
+| `harakka` | nigelcoop, freesound 75162, CC0 (variksen raakunnasta leikattu) |
+| `loyly`, `hiipii`, `hiipii2`, `morse1`–`morse4`, `rummut`, `kolikot`, `koulukello`, `kamera`, `laiva`, `susi`, `boing`, `puhelin`, `harppu`, `lukko`, `gong`, `sytytys`, `pilli` | laskettu itse |
+
+Nauhoitteet ovat ESC-50-kokoelmasta (github.com/karolpiczak/ESC-50), josta on käytetty vain CC0-lisensoituja leikkeitä.
+
 ## Kun sama teksti äänitetään uudelleen
 
 Selain pitää äänitteen muistissa viikon. Nosta silloin lukua `VERSIO` tiedostossa `apps/web/src/lib/valmiitAanet.ts`, jolloin osoite vaihtuu ja kaikki kuulevat uuden äänitteen.

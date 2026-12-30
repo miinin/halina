@@ -6,6 +6,7 @@ import * as M from './oma.ts';
 import * as P from './porukka.ts';
 import * as U from './uudet.ts';
 import { VERI_RIVIT } from './veri.ts';
+import { VERI_MUUT } from './verilisa.ts';
 import { KOODIKUVAT, PEITE_KORTTEJA } from '@halina/engine';
 import type { HuijariItem, KarttaItem, Kuva, LahinItem, LeiriContent, LevelQuestion, PaikkaItem, PorukkaItem, PotyItem, SaantoItem, SanaItem, SuurennusItem, VeriItem, VisaItem } from '@halina/engine';
 
@@ -240,6 +241,7 @@ export const leiriPerus: LeiriContent = {
   mittari: [...LISAA.mittari, ...aikuisille(AIKUISET.mittari), ...OMA.mittari],
   visa: [...VISA, ...LISAA.visa, ...OMA.visa],
   veri: rivit('ve', VERI_RIVIT, ([topic, vaikeus, prompt, o], id): VeriItem => ({ id, topic, prompt, options: o.split(';'), correct: 0, vaikeus: Number(vaikeus) })),
+  veriMuut: VERI_MUUT,
   suurennus: [...LAHIKUVAT, ...SUURENNUS, ...LISAA.suurennus, ...OMA.suurennus],
   esineet: [...ESINEET, ...kuvat(L.ESINEET_LISAA), ...omaPaketti(kuvat(M.ESINEET))],
   kartta: [...KARTTA, ...LISAA.kartta, ...OMA.kartta],

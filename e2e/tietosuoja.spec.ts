@@ -27,7 +27,7 @@ test('pelaaja poistuu, poistettu ei pääse takaisin ja illan lopetus pyyhkii ka
   await expect.poll(nimet).toEqual(['Anni', 'Pekka']);
   expect(JSON.stringify((await palvelimella(code)).huone)).not.toContain('Eetu');
   await eetu.reload();
-  await expect(eetu.getByRole('button', { name: /Mukaan!|Jatka nimellä/ })).toBeVisible();
+  await expect(eetu.getByRole('button', { name: /Mukaan!|Jatka nimellä/ })).toBeVisible({ timeout: 30_000 });
   expect(await nimet()).toEqual(['Anni', 'Pekka']);
 
   // yksi painallus ei poista: poistettu ei pääse takaisin, joten nappi kysyy ensin

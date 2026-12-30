@@ -175,9 +175,21 @@ export const ISANTA = {
   sormi: ['Kiitos. Tämä menee kokoelmaan.', 'Se oli vain sormi. Niitä on monta.', 'Siisti leikkaus, vaikka itse sanonkin.', 'Purkki alkaa täyttyä.', 'Kaunis kynsi. Nyt se on minun.'],
   ovi: ['Ulko-ovi on auki. Vain yksi mahtuu ulos. Juoskaa!', 'Ulko-ovi aukesi. Juoskaa. Minä kävelen perässä.', 'Kuulitteko? Lukko aukesi. Juoskaa, kun vielä voitte.'],
   ruumis: ['Ruumis vaihtoi juuri omistajaa.', 'Tuo ruumis oli lainassa.', 'Aave sai uudet jalat.', 'Väärä sielu, sama takki.'],
+  /** tuomiossa kukaan ei jäänyt vähemmistöön */
+  tasan: ['Kukaan ei jäänyt vähemmistöön. Otan siis rikkaimman.'],
   voitto: ['Yksi pääsi ulos. Muut jäävät luokseni.', 'Yksi karkasi. Muille on kuoppa valmiina.', 'Mene. Kerro muille, että täällä on tilaa.'],
   havio: ['Kukaan ei päässyt ulos. Motelli on täynnä.'],
 } as const satisfies Record<string, readonly string[]>;
+
+/** Isännän sanat muissa kuin neljän vaihtoehdon tehtävissä: esittely ja mitä hän sanoo, kun joku epäonnistui. */
+export const ISANNAN_TEHTAVAT = {
+  jarjestys: { alku: 'Järjestystä pitää olla. Myös murhissa.', vaarin: ['Väärä järjestys. Te tulette ensin.', 'Kaikki sekaisin. Aivan kuin kellarissani.'] },
+  leikkaus: { alku: 'Veitsi on teidän. Osoittakaa oikea kohta.', vaarin: ['Olet huono kirurgi. Minä en ole.', 'Väärä kohta. Potilas suuttuisi, jos voisi.'] },
+  arvio: { alku: 'Arvatkaa luku. Huonoin puolisko tulee kellariin.', vaarin: ['Kauimpana totuudesta. Lähimpänä kellaria.', 'Luvut eivät valehtele. Te arvasitte huonosti.'] },
+  kuka: { alku: 'Etsin vanhaa ystävää. Kertokaa, kuka hän on.', vaarin: ['Et tunnistanut häntä. Hän kyllä tunnisti sinut.', 'Vanha ystäväni loukkaantui. Alas kellariin.'] },
+  rontgen: { alku: 'Hän ehti niellä todisteet. Mitä vatsassa on?', vaarin: ['Katsoit huonosti. Kellarissa on parempi valo.', 'Väärät esineet. Seuraavaksi tutkin sinun vatsasi.'] },
+  tuomio: { alku: 'Nyt te tuomitsette toisenne. Minä vain katselen.', vaarin: ['Vähemmistö alas. Demokratia on julmaa.', 'Enemmistö on puhunut. Muut seuraavat minua.'] },
+} as const satisfies Record<string, { alku: string; vaarin: readonly string[] }>;
 
 /** Loppupaon aiheet: sopivat ja sopimattomat. Joka kerralla arvotaan kolme. */
 export const VERIAIHEET = rivit(`

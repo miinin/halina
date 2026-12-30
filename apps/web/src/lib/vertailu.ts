@@ -50,6 +50,12 @@ export function vertaa(v: V, uid: string, lapsi: boolean, nimi: (uid: string) =>
       return { ...perus, kysymys: q.prompt, oikea: x(v.correct[taso]), oma: vastaus === undefined ? null : x(vastaus), osui: vastaus === v.correct[taso] };
     }
     case 'l-veri-vastaus': {
+      if (v.muoto === 'arvio') {
+        const n = vastaus === undefined ? null : Math.abs(vastaus - v.vastaus);
+        return { ...perus, kysymys: v.prompt, oikea: { teksti: `${luku(v.vastaus)} ${v.yksikko}` }, oma: n === null ? null : { teksti: `${luku(vastaus!)} ${v.yksikko}`, lisa: n ? s.ero(luku(n)) : s.tasan }, osui: (v.tiesivat as string[]).includes(uid) };
+      }
+      if (v.muoto === 'kuka') return { ...perus, kysymys: v.prompt, oikea: { teksti: v.vastaus }, oma: v.vastaukset?.[uid] ? { teksti: v.vastaukset[uid] } : null, osui: (v.tiesivat as string[]).includes(uid) };
+      if (v.muoto === 'tuomio') return { kysymys: `Kuka teistä ${v.prompt}`, otsikko: s.porukanValinta, oikea: { teksti: luettele((v.valitut as string[]).map(nimi)) || s.eriMielta }, omaOtsikko: s.sinunAanesi, oma: v.vastaukset?.[uid] ? { teksti: nimi(v.vastaukset[uid]) } : null, osui: (v.tiesivat as string[]).includes(uid) };
       const o = v.options as string[];
       return { ...perus, kysymys: v.prompt, oikea: { teksti: o[v.correct] }, oma: vastaus === undefined ? null : { teksti: o[vastaus] }, osui: vastaus === v.correct };
     }

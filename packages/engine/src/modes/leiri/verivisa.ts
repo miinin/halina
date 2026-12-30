@@ -1,5 +1,5 @@
 import { teko } from '../../muistot.ts';
-import type { GameMode, PhaseSpec, PhaseView, RoundContext, TimedInput, Uid, VeriItem } from '../../types.ts';
+import type { GameMode, PhaseSpec, PhaseView, RoundContext, TimedInput, Uid, VeriItem, VeriMuu } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { aihevarasto, arvoAiheet, type Juoksuaihe } from './juoksu.ts';
 import {
@@ -8,8 +8,9 @@ import {
 } from './kellari.ts';
 import { KAAPPEJA } from './kokeet.ts';
 import { mittaa, taitotaso } from './taito.ts';
-import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, muotoile, omaAani, osallistujat, pisteet, sekoita, teksti, vaihe, valinta, vastaukset, type OmaVaihtoehto } from './yhteiset.ts';
-import { ISANTA, VERIAIHEET } from './veritekstit.ts';
+import { botinTehtava, julkinenTehtava, kelpaaTehtavaan, kokoaTehtavat, onTietoa, TEHTAVANIMET, tehtavanOikein, tehtavanRatkaisu, tehtavanSalaisuus, valintoja, type Veritehtava } from './tehtavat.ts';
+import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, muotoile, omaAani, osallistujat, pisteet, teksti, vaihe, valinta, vastaukset, type OmaVaihtoehto } from './yhteiset.ts';
+import { ISANNAN_TEHTAVAT, ISANTA, VERIAIHEET } from './veritekstit.ts';
 
 /**
  * Kuoppajaisvisa (K-18): jokainen pelaa itse ja vain yksi pääsee motellista ulos. Väärin vastannut joutuu kellariin ja hävinnyt
@@ -51,7 +52,7 @@ export interface Pako {
 }
 
 export interface VerivisaState {
-  q: VeriItem[];
+  q: Veritehtava[];
   i: number;
   stage: 'alku' | 'kysymys' | 'vastaus' | 'ansa' | 'koe' | 'aanestys' | 'tulos' | 'ovi' | 'pako' | 'pako-tulos' | 'loppu';
   raha: Record<Uid, number>;
@@ -97,6 +98,10 @@ const tilanne = (s: VerivisaState, ctx: RoundContext): Kellaritilanne => ({
 const tilat = (s: VerivisaState, ctx: RoundContext) => ({ vaki: vaki(ctx).map((uid) => ({ uid, raha: rahaa(s, uid), kuollut: s.kuolleet.includes(uid), sormet: s.sormet[uid] ?? [] })) });
 const vaihtoehdot = (s: VerivisaState): OmaVaihtoehto[] => s.anomukset.map((x) => ({ id: x.id, uids: [x.uid] }));
 const PEITETTY = '***';
+const tehtavanakyma = (s: VerivisaState, ctx: RoundContext) => ({ ...tilat(s, ctx), index: s.i, total: s.q.length, ...julkinenTehtava(s.q[s.i]), nimi: TEHTAVANIMET[s.q[s.i].muoto] });
+const vastausnakyma = (s: VerivisaState, ctx: RoundContext, say: string): PhaseView => ({
+  kind: 'l-veri-vastaus', ...tehtavanakyma(s, ctx), ...tehtavanRatkaisu(s.q[s.i], s.vastaukset), vastaukset: s.vastaukset, tiesivat: s.tiesivat, kellarissa: s.kellarissa, syy: s.syy, say,
+});
 const PAKOAIHEET = aihevarasto(VERIAIHEET);
 
 function koevaihe(s: VerivisaState, ctx: RoundContext): PhaseSpec {
@@ -214,10 +219,11 @@ const pakonakyma = (p: Pako) => ({
 export const verivisa: GameMode<VerivisaState> = {
   id: 'verivisa',
   minPlayers: 2,
-  leiri: { pool: 'veri', take: (n) => n },
+  leiri: { pool: 'veri', take: valintoja, lisa: 'veriMuut' },
   init(ctx) {
-    // helpoimmasta vaikeimpaan: loppua kohti tietämättömiä on enemmän
-    const q = ((ctx.questions.items ?? []) as VeriItem[]).map((x) => sekoita(x, ctx.rng)).sort((a, b) => a.vaikeus - b.vaikeus);
+    // kysymykset helpoimmasta vaikeimpaan: loppua kohti tietämättömiä on enemmän
+    const kysymykset = [...((ctx.questions.items ?? []) as VeriItem[])].sort((a, b) => a.vaikeus - b.vaikeus);
+    const q = kokoaTehtavat(ctx.rng, kysymykset, (ctx.questions.lisa ?? []) as VeriMuu[], ctx.count, vaki(ctx).length);
     return {
       q, i: -1, stage: 'alku', raha: {}, kuolleet: [], sormet: {}, kellarissa: [], syy: null, tiesivat: [], koe: null, kaytetyt: [], vastaukset: {}, anomukset: [], aanet: {}, kohtalot: {},
       ruumis: null, saastetty: null, osuneet: [], pako: null,
@@ -231,11 +237,8 @@ export const verivisa: GameMode<VerivisaState> = {
     }
     if (s.stage === 'kysymys') {
       s.stage = 'vastaus';
-      const q = s.q[s.i];
-      const say = ctx.rng.pick(s.syy === 'kaikki' ? ISANTA.kaikki : s.syy === 'vaarin' ? ISANTA.vaarin : ISANTA.yksin);
-      return vaihe('vastaus', {
-        kind: 'l-veri-vastaus', ...tilat(s, ctx), index: s.i, total: s.q.length, topic: q.topic, prompt: q.prompt, options: q.options, correct: q.correct, vastaukset: s.vastaukset, tiesivat: s.tiesivat, kellarissa: s.kellarissa, syy: s.syy, say,
-      });
+      const { muoto } = s.q[s.i];
+      return vaihe('vastaus', vastausnakyma(s, ctx, ctx.rng.pick(s.syy === 'kaikki' ? (muoto === 'tuomio' ? ISANTA.tasan : ISANTA.kaikki) : s.syy !== 'vaarin' ? ISANTA.yksin : muoto === 'valinta' ? ISANTA.vaarin : ISANNAN_TEHTAVAT[muoto].vaarin)));
     }
     if (s.stage === 'vastaus' && s.kellarissa.length) {
       const t = tilanne(s, ctx);
@@ -286,11 +289,14 @@ export const verivisa: GameMode<VerivisaState> = {
     }
     s.stage = 'kysymys';
     const q = s.q[s.i];
-    return vaihe('kysymys', { kind: 'l-veri-kysymys', ...tilat(s, ctx), index: s.i, total: s.q.length, topic: q.topic, prompt: q.prompt, options: q.options }, { input: 'mc', audience: vaki(ctx) });
+    if (q.muoto !== 'valinta' && q.id) (ctx.stats.kortit ??= []).push(q.id);
+    const salaisuudet = vaki(ctx).map((u) => [u, tehtavanSalaisuus(q, s.sormet[u] ?? [])] as const).filter((x): x is [Uid, Record<string, unknown>] => !!x[1]);
+    // kysymystä ei lueta, mutta uuden tehtävän Isäntä esittelee
+    return vaihe('kysymys', { kind: 'l-veri-kysymys', ...tehtavanakyma(s, ctx), ...(q.muoto === 'valinta' ? {} : { say: ISANNAN_TEHTAVAT[q.muoto].alku }) }, { input: 'mc', audience: vaki(ctx), ...(salaisuudet.length ? { secrets: Object.fromEntries(salaisuudet) } : {}) });
   },
   validateInput(s, phase, raw, p, ctx) {
     if (!phase.input || lapsena(ctx, p.uid)) return hylkaa('no-input');
-    if (phase.name === 'kysymys') return s.sormet[p.uid]?.includes(raw as number) ? hylkaa('used') : valinta(raw, SORMIA);
+    if (phase.name === 'kysymys') return kelpaaTehtavaan(s.q[s.i], raw, s.sormet[p.uid] ?? [], vaki(ctx));
     if (phase.name === 'ansa') return valinta(raw, MUKEJA);
     if (phase.name === 'aanestys') return omaAani(vaihtoehdot(s), raw, p.uid);
     if (phase.name === 'pako') return valinta(raw, 1 << nahdaan(s.pako!, p.uid));
@@ -308,14 +314,15 @@ export const verivisa: GameMode<VerivisaState> = {
     const saatu = vastaukset(inputs);
     if (phase.name === 'kysymys') {
       s.vastaukset = saatu;
-      const oikein = (u: Uid) => arvo(inputs, u) === s.q[s.i].correct;
+      const q = s.q[s.i];
+      const elavat = elossa(s, ctx).filter((u) => hereilla(ctx, u));
+      const oikein = tehtavanOikein(q, saatu, elavat, s.sormet);
       s.tiesivat = Object.keys(inputs).filter(oikein);
       for (const u of s.tiesivat) {
         maksa(s, u, VERI.oikein);
-        teko(ctx, 'tietopankki', u);
+        if (onTietoa(q)) teko(ctx, 'tietopankki', u);
       }
-      mittaa(ctx, 'tieto', Object.keys(inputs), oikein);
-      const elavat = elossa(s, ctx).filter((u) => hereilla(ctx, u));
+      if (onTietoa(q)) mittaa(ctx, 'tieto', Object.keys(inputs), oikein);
       s.kellarissa = elavat.filter((u) => !oikein(u));
       s.syy = s.kellarissa.length ? 'vaarin' : null;
       if (!s.kellarissa.length && elavat.length > 1) {
@@ -379,6 +386,12 @@ export const verivisa: GameMode<VerivisaState> = {
   /** Vetäjä voi peittää asiattoman tekstin armonanomuksista ja sanoista. */
   moderate(s, phase, uid, ctx) {
     if (typeof s.vastaukset[uid] !== 'string') return null;
+    if (phase.name === 'vastaus') {
+      // vain kirjoitettu nimi peitetään: äänestyksessä vastaus on pelaajan tunnus
+      if (s.q[s.i].muoto !== 'kuka') return null;
+      s.vastaukset[uid] = PEITETTY;
+      return vastausnakyma(s, ctx, phase.view.say as string);
+    }
     s.vastaukset[uid] = PEITETTY;
     for (const x of s.anomukset) if (x.uid === uid) x.text = PEITETTY;
     if (phase.name === 'aanestys') return anomusnakyma(s, ctx);
@@ -392,11 +405,7 @@ export const verivisa: GameMode<VerivisaState> = {
       return muut.length ? rng.pick(muut).id : null;
     }
     if (p.name === 'pako') return s.pako!.aiheet[s.pako!.kierros - 1].oikein.slice(0, nahdaan(s.pako!, u)).reduce((a, x, i) => a + ((rng.next() < 0.75 ? x : !x) ? 1 << i : 0), 0);
-    if (p.name === 'kysymys') {
-      const vapaat = [0, 1, 2, 3].filter((x) => !s.sormet[u]?.includes(x));
-      const oikea = s.q[s.i].correct;
-      return vapaat.includes(oikea) && rng.next() < 0.5 ? oikea : rng.pick(vapaat);
-    }
+    if (p.name === 'kysymys') return botinTehtava(s.q[s.i], s.sormet[u] ?? [], vaki(ctx), rng);
     const k = s.koe!;
     if (k.laji === 'mieli') return rng.pick(['Kellari', 'Kirves', 'Metsä', 'Veitsi']);
     if (!s.kellarissa.includes(u)) return rng.next() < 0.4 ? 'ei' : rng.pick(s.kellarissa);
