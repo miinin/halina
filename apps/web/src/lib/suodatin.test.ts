@@ -1,12 +1,15 @@
-import { LEIRIPELIT, onValikossa, pelaajiaVahintaan } from '@halina/engine';
+import { KATEGORIAN_PELIT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onValikossa, PIENIMMILLE, pelaajiaVahintaan } from '@halina/engine';
 import { describe, expect, it } from 'vitest';
 import { avatunYmparilla, pelinTapa, perheittain, rajauksia, riveille, suodata, TYHJA, TYYLIT } from './suodatin.ts';
 
-// Koodikuvat tulee valikkoon vasta, kun kuvia on tarpeeksi
+// Kuvaoperaatio tulee valikkoon vasta, kun kuvia on tarpeeksi
 const VALIKOSSA = LEIRIPELIT.filter(onValikossa);
 const hae = (haku: string) => suodata('kaikki', { ...TYHJA, haku });
 
 describe('pelien haku ja rajaukset', () => {
+  it('vihreä nauha on vain lastenpeleissä, joissa ei tarvitse lukea', () => {
+    for (const m of PIENIMMILLE) expect([KATEGORIAN_PELIT.lapset.includes(m), LUKEMATTA.includes(m), KOODIPELIT.includes(m)], m).toEqual([true, true, false]);
+  });
   it('ilman rajauksia Kaikki näyttää jokaisen pelin', () => expect(suodata('kaikki', TYHJA)).toEqual(VALIKOSSA));
   it('Kokeile-sivulla näkyvät myös keskeneräiset pelit', () => expect(suodata('kaikki', TYHJA, 'tiimi', true)).toEqual(LEIRIPELIT));
   it('haku ei välitä ääkkösistä ja löytää myös vanhat nimet ja esikuvat', () => {

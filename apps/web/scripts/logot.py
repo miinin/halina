@@ -15,7 +15,7 @@ pelit = {k: v for k, v in re.findall(r"^    (\w+): \{ name: '([^']+)', rule:", f
 nimet = {siisti(v): k for k, v in pelit.items()} | {k: k for k in pelit}
 nimet |= {'werewolf': 'ihmissusi', 'mindmeld': 'aalto', 'spyfall': 'vakooja', 'peitekuvat': 'koodikuvat', 'peitepari': 'koodipari', 'justone': 'samavihje'}  # esikuvien nimetkin kelpaavat
 # ja pelien vanhat nimet (ennen 28.12.2026)
-nimet |= {'vakoojamokissa': 'vakooja', 'heitto': 'sutkaus', 'kolmentasonvisa': 'tasovisa', 'kolmekierrosta': 'kolme', 'mokinihmissusi': 'ihmissusi', 'samallaaallolla': 'aalto'}
+nimet |= {'koodinimet': 'peitesanat', 'vakoojamokissa': 'vakooja', 'heitto': 'sutkaus', 'kolmentasonvisa': 'tasovisa', 'kolmekierrosta': 'kolme', 'mokinihmissusi': 'ihmissusi', 'samallaaallolla': 'aalto'}
 ulos = J / 'apps/web/src/leiri/logot'
 valmis = lambda kohde, *lahteet: '--kaikki' not in sys.argv and kohde.exists() and all(kohde.stat().st_mtime >= f.stat().st_mtime for f in lahteet)
 for f in sorted((J / 'pelit').glob('*.*'), key=lambda f: f.stat().st_mtime):  # samasta pelistä jää voimaan uusin

@@ -6,10 +6,10 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 
 **Pelit** ovat neljässä luokassa ja sama peli voi olla useammassa. Liittymiseen riittää nimi ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa, Kierroksilla-pelissä ja Kuoppajaisvisan kellarissa.
 
-- **Joukkue vs. Joukkue:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Koodinimet, Koodikuvat, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
+- **Joukkue vs. Joukkue:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Peiteoperaatio, Kuvaoperaatio, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
 - **Yksilöpelit:** Kuoppajaisvisa (K-18), Kaksoisagentti, Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
 - **Yhteistyöpelit:** Salainen sääntö, Ykkösvihje, Pommi saunassa ja Kierroksilla.
-- **Lastenpelit:** pelit, joissa pienetkin pärjäävät. Hups, sammakko! on tehty pienimmille: kaikki taikovat salaa yhden herkun, herkkuja otetaan vuorotellen ja taiotun herkun ottaja muuttuu sammakoksi.
+- **Lastenpelit:** pelit, joissa lapsetkin pärjäävät. Vihreä nauha *Muksuille* on peleissä, joihin perheen pienimmätkin pystyvät ilman lukutaitoa. Hups, sammakko! on tehty pienimmille: kaikki taikovat salaa yhden herkun, herkkuja otetaan vuorotellen ja taiotun herkun ottaja muuttuu sammakoksi.
 
 Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä saa sitä enemmän, mitä lähempänä vastaus on.
 
@@ -80,7 +80,7 @@ npm run dev        # Auth- ja Database-emulaattorit + Vite samaan aikaan
 - Kuvat ovat siluetteja game-icons.net-kirjastosta (Lorc, Delapouite ym., CC BY 3.0; maininta on etusivulla). Fontit Figtree ja Unbounded ovat avoimia (SIL Open Font License 1.1). Uudet kuvat poimitaan komennolla `node apps/web/scripts/ikonit.mjs`. Maisemat piirretään koodilla tiedostossa `apps/web/src/leiri/maisema.tsx` ja pelien omat näyttämöt ovat tiedostossa `nayttamot.tsx`.
 - Suurennuslasin valokuvat ovat kansiossa `apps/web/src/assets/lahikuvat` (neliö, enintään 900 px, webp) ja niiden vaihtoehdot tiedostossa `packages/content/src/packs/lahikuvat.ts`. Vain CC0- tai public domain -kuvia; lähde kirjataan tiedostoon [LAHTEET.md](apps/web/src/assets/lahikuvat/LAHTEET.md). Testi tarkistaa, että kuva, rivi ja lähde löytyvät.
 - Vakoojan paikkojen ja vakoojan oman kortin kuvat laitetaan kansioon `apps/web/src/assets/paikat`. Alkuperäiset pienennetään komennolla `python apps/web/scripts/paikat.py`. Tiedostonimet ja ohje: [LUEMINUT.md](apps/web/src/assets/paikat/LUEMINUT.md). Puuttuvan kuvan tilalla näkyy siluetti.
-- Koodikuvat-pelin kuvat tuodaan kansiosta `pelit/koodikuvat/` komennolla `python apps/web/scripts/koodikuvat.py`. Peli tulee valikkoon itsestään, kun kuvia on 20. Ohje: [LUEMINUT.md](apps/web/src/assets/koodikuvat/LUEMINUT.md).
+- Kuvaoperaatio-pelin kuvat tuodaan kansiosta `pelit/koodikuvat/` komennolla `python apps/web/scripts/koodikuvat.py`. Peli tulee valikkoon itsestään, kun kuvia on 20. Ohje: [LUEMINUT.md](apps/web/src/assets/koodikuvat/LUEMINUT.md).
 - Pelaajien hahmot tuodaan kansiosta `pelit/hahmot/` komennolla `python apps/web/scripts/hahmot.py`. Nimet ovat tiedostossa `apps/web/src/lib/hahmot.ts`. Hahmot ja niiden valinta tulevat näkyviin, kun kaikilla 20 hahmolla on kuva. Siihen asti pelaajan merkkinä on nimikirjain.
 - Karttadata (`packages/content/src/maps.json`) on tehty Natural Earthin vapaasta aineistosta (world-atlas 2.0.2).
 - Puhelin lataa vain ne kuvat, joita se näyttää: siluetit tulevat yksitellen (`scripts/ikonipalat.ts`, `src/leiri/kuvavarasto.ts`) ja kartat vasta karttapelissä. Hitaan verkon varalta kuvat voi ladata valmiiksi aulasta tai ohjeesta (`src/lib/esilataus.ts`). Televisio hakee aulassa vain valitun pelin maiseman.

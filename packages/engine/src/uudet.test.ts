@@ -189,7 +189,7 @@ describe('Rikkinäinen puhelin', () => {
   });
 });
 
-describe('Koodinimet', () => {
+describe('Peiteoperaatio', () => {
   const alku = (seed = 1, l?: number[]) => asti(peli([{ mode: 'peitesanat', count: 1 }], seed, l), 'l-peite-vihje');
   it('värit näkee vain vihjeen antaja', () => {
     const g = alku();
@@ -292,7 +292,7 @@ describe('ilman lukutaitoa pelattavat pelit', () => {
   });
 });
 
-describe('Koodikuvat', () => {
+describe('Kuvaoperaatio', () => {
   const kuvat = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `kk-${i}`, text: `Kuva ${i}`, pic: 'photo-camera', kuva: String(i) }));
   const alku = (n: number, count = 1, nahdyt: string[] = []) => createGame({ seed: 3, plan: [{ mode: 'koodikuvat', count }], pack: { ...pack, leiri: { ...pack.leiri!, koodikuvat: kuvat(n) } }, players: pelaajat(), nahdyt });
   const idt = (g: GameState) => (nakyma(g).lauta as { kuva: string }[]).map((k) => k.kuva);
@@ -320,7 +320,7 @@ describe('Koodikuvat', () => {
   });
 });
 
-describe('Koodipari', () => {
+describe('Parioperaatio', () => {
   const kuvat = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `kk-${i}`, text: `Kuva ${i}`, pic: 'photo-camera', kuva: String(i) }));
   const luo = (l = [2, 2, 2], seed = 1, count = 1, kuvia = 30) => createGame({ seed, plan: [{ mode: 'koodipari', count }], pack: { ...pack, leiri: { ...pack.leiri!, koodikuvat: kuvat(kuvia) } }, players: pelaajat(l), yksin: true });
   const alku = (valinta = 'sanat', l?: number[], seed?: number, count?: number) => asti(laita(asti(luo(l, seed, count), 'l-pari-valinta'), () => valinta), 'l-pari-vihje');
@@ -932,7 +932,7 @@ describe('Salainen sääntö', () => {
   });
 });
 
-it('uudet pelit: leirien pisteet eivät muutu ja yksikin leiri riittää (paitsi Koodinimissä)', () => {
+it('uudet pelit: leirien pisteet eivät muutu ja yksikin leiri riittää (paitsi Peiteoperaatiossa)', () => {
   for (const mode of LEIRIPELIT.filter(onLeiriton)) {
     const { g } = loppuun(peli([{ mode, count: 1 }]));
     expect(g.teamScores, mode).toEqual({ lapset: 0, miehet: 0, naiset: 0 });

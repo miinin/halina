@@ -35,7 +35,7 @@ export const rajauksia = (s: Suodatin) => s.pelaajia.length + s.kesto.length + s
 const siisti = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Hakusanat, joilla pelin löytää nimen ja kuvauksen lisäksi: vanhat nimet ja tunnetut esikuvat. */
 const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
-  vakooja: 'vakooja mökissä spyfall', peitesanat: 'peitesanat koodisanat agentit', koodikuvat: 'kuvat koodinimet agentit', koodipari: 'agentit koodinimet koodikuvat sanat kuvat', samavihje: 'sama vihje just one', ihmissusi: 'ihmissusi werewolf mafia', aalto: 'samalla aallolla mind meld',
+  vakooja: 'vakooja mökissä spyfall', peitesanat: 'peitesanat koodisanat koodinimet agentit vakoojat', koodikuvat: 'koodikuvat kuvat koodinimet agentit vakoojat', koodipari: 'koodipari agentit vakoojat koodinimet koodikuvat sanat kuvat', samavihje: 'sama vihje just one', ihmissusi: 'ihmissusi werewolf mafia', aalto: 'samalla aallolla mind meld',
   sutkaus: 'heitto quiplash', tasovisa: 'kolmen tason visa tietovisa', kolme: 'kolme kierrosta alias aikapommi hat', mittari: 'wavelength', huijari: 'fakin it', potypuhe: 'fibbage', puhelin: 'telestrations gartic piirtäminen piirrä',
   kummitus: 'trivia murder party tietovisa', verivisa: 'verivisa trivia murder party k-18 k18 aikuiset kauhu murha tietovisa jackbox', kartta: 'maantieto', eniten: 'most likely to', pommi: 'keep talking', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'psychiatrist', sammakko: 'myrkytyspeli myrkky taika lapset pikkulapset',
 };
@@ -50,7 +50,7 @@ export function pelinTapa(m: LeiriModeId, sivu: Valikko, nyt: Tapa, pelaajia = 0
 export const tarvitaanSivulla = (m: LeiriModeId, sivu: Valikko, nyt: Tapa): number =>
   sivu === 'kaikki' && tapaValittavissa(m) ? Math.min(pelaajiaVahintaan(m, 'tiimi'), pelaajiaVahintaan(m, 'yksin')) : pelaajiaVahintaan(m, kategorianTapa(sivu, nyt));
 
-/** Koodipelit omaksi ryhmäkseen ensimmäisen paikalle, muut yksitellen. Yksinäinen koodipeli on tavallinen kortti. */
+/** Operaatiot omaksi ryhmäkseen ensimmäisen paikalle, muut yksitellen. Yksinäinen koodipeli on tavallinen kortti. */
 /**
  * Perheen kortit samalle riville: jos perhe katkeaisi rivinvaihtoon, sen jälkeisiä kortteja siirretään edelle.
  * Perheen kortit ovat listassa valmiiksi peräkkäin (perheittain).

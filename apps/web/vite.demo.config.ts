@@ -10,7 +10,7 @@ const lahikuvat = readdirSync(new URL('./src/assets/lahikuvat/', import.meta.url
 const osaLahikuvista: Plugin = {
   name: 'osa-lahikuvista',
   enforce: 'pre',
-  // Koodikuvien kuvat eivät mahdu demoon: tyhjä lista piilottaa pelin sen valikosta
+  // Kuvaoperaation kuvat eivät mahdu demoon: tyhjä lista piilottaa pelin sen valikosta
   load: (id) => /[\\/]engine[\\/]src[\\/]koodikuvat\.ts/.test(id) ? 'export const KOODIKUVAT = []' : /[\\/]leiri[\\/]((taustat|kuvat|paidat|verivisa)[\\/](pieni[\\/])?|logot[\\/](kokoelma|luokka)-)[^\\/]+\.webp|[\\/]assets[\\/](koodikuvat([\\/]isot)?|hahmot([\\/]pieni)?|paikat[\\/]pieni)[\\/][^\\/]+\.webp/.test(id) ? "export default ''" : (/[\\/]lahikuvat[\\/][^\\/]+\.webp/.test(id) && lahikuvat.indexOf(basename(id.split('?')[0])) % 8 ? "export default ''" : null),
 };
 

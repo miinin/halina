@@ -315,7 +315,7 @@ function Peite({ c }: { c: C }) {
   const reveal = v.kind === 'l-peite-reveal';
   const varit = { a: v.puolet.a.color as string, b: v.puolet.b.color as string };
   const viime = v.viime as { text: string; vari: string; puoli: string } | null;
-  // Koodikuvissa viimeksi avattu kortti näytetään pienenä kuvana, koska avattu kortti pöydällä on jo pelkkä väri
+  // Kuvaoperaatiossa viimeksi avattu kortti näytetään pienenä kuvana, koska avattu kortti pöydällä on jo pelkkä väri
   const viimeKuva = v.kuvina && viime ? (v.lauta as PoydanKortti[]).find((k) => k.text === viime.text) : undefined;
   const kortti = v.kuvina ? 'kuva' : 'sana';
   const tulkinta = (x: { vari: string; puoli: string }) => x.vari === 'musta' ? 'musta kortti!' : x.vari === x.puoli ? 'oikein!' : x.vari === 'ei' ? `ei kummankaan ${kortti}, vuoro vaihtui` : `toisen puolen ${kortti}, vuoro vaihtui`;
@@ -376,7 +376,7 @@ function Peite({ c }: { c: C }) {
 }
 
 /** Musta kortti: huone pimenee hetkeksi ja kortti kääntyy keskelle ruutua. */
-export function MustaKortti({ text, pic, kuva }: { text: string; pic?: string; /** Koodikuvat: kuvakortti sanan tilalla */ kuva?: PoydanKortti }) {
+export function MustaKortti({ text, pic, kuva }: { text: string; pic?: string; /** Kuvaoperaatio: kuvakortti sanan tilalla */ kuva?: PoydanKortti }) {
   const ohi = useAskelet(1, 0, 1700);
   if (ohi) return null;
   return (

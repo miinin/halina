@@ -6,7 +6,7 @@ import type { PuoliId } from './sanapelit.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, muotoile, osallistujat, samaSana, vaihe } from './yhteiset.ts';
 
 /**
- * Koodipari: Koodinimet yhteispelinä. Pelaajat ovat kahdella puolella samaa pöytää ja kummallakin
+ * Parioperaatio: Peiteoperaatio yhteispelinä. Pelaajat ovat kahdella puolella samaa pöytää ja kummallakin
  * puolella on oma karttansa samoista korteista. Puolet antavat vihjeitä vuorotellen ja arvaus tarkistetaan aina vihjeen
  * antaneen puolen kartasta. Voitto tulee, kun kaikki vihreät on löydetty.
  *

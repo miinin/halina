@@ -219,7 +219,7 @@ const SANAT: SanaItem[] = eriSanat([
 const aikuisille = <T extends object>(xs: T[]): (T & { teema: 'aikuiset' })[] => xs.map((x) => ({ ...x, teema: 'aikuiset' as const }));
 const AIKUISET = pelirivit(A, 'ai');
 
-/** Koodikuvat. Jos kuvia on alle yhden pöydän verran, loput ovat tyhjiä kortteja: peliä voi jo kokeilla. */
+/** Kuvaoperaatio. Jos kuvia on alle yhden pöydän verran, loput ovat tyhjiä kortteja: peliä voi jo kokeilla. */
 const koodikuva = (n: string, kuva?: string): SanaItem => ({ id: `kk-${n}`, text: `Kuva ${n}`, pic: 'photo-camera', ...(kuva ? { kuva } : {}) });
 const KUVAKORTIT: SanaItem[] = [
   ...KOODIKUVAT.map((x) => koodikuva(x, x)),

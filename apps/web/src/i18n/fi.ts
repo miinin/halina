@@ -23,9 +23,9 @@ export const fi = {
     porukka: { name: 'Meidän porukan visa', rule: 'Ensin jokainen vastaa puhelimestaan muutamaan kysymykseen itsestään. Vastauksista tehdään visa: mitä joku vastasi, kuka vastasi näin ja kuinka moni on tehnyt saman. Pisteitä saa oikeista arvauksista ja siitä, että muut tuntevat sinut.' },
     potypuhe: { name: 'Pötypuhetta', rule: 'Outoon kysymykseen on yksi oikea vastaus. Jokainen keksii siihen uskottavan väärän ja sitten etsitään oikea. Pisteitä saa oikeasta vastauksesta ja siitä, että muut uskovat oman keksinnön.' },
     puhelin: { name: 'Rikkinäinen puhelin', rule: 'Jokainen keksii lauseen. Seuraava piirtää sen, seuraava kuvailee piirroksen ja seuraava piirtää taas kuvauksen. Lopuksi ketjut avataan televisiossa kohta kerrallaan ja hauskin kohta saa pisteet.' },
-    peitesanat: { name: 'Koodinimet', rule: 'Tiimit jakautuvat kahteen puoleen. Vihjeen antaja näkee puhelimestaan oman puolen sanat ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki sanansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
-    koodikuvat: { name: 'Koodikuvat', rule: 'Koodinimet kuvilla: tiimit jakautuvat kahteen puoleen ja pöydällä on 20 kuvaa. Vihjeen antaja näkee puhelimestaan oman puolen kuvat ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki kuvansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
-    koodipari: { name: 'Koodipari', rule: 'Koodinimet yhteispelinä, jo kahdelle. Ensin äänestetään, pelataanko sanoilla vai kuvilla. Pelaajat jakautuvat kahdelle puolelle ja kummallakin puolella on oma karttansa samoista 20 kortista. Puolet antavat toisilleen vihjeitä vuorotellen ja vihjeen antajien kartta ratkaisee, osuiko arvaus. Etsikää yhdessä 12 vihreää korttia kahdeksassa vuorossa. Musta kortti päättää pelin heti. Kun vuorot loppuvat, voitte vielä arvata ilman vihjeitä, kunnes tulee ensimmäinen virhe.' },
+    peitesanat: { name: 'Peiteoperaatio', rule: 'Tiimit jakautuvat kahteen puoleen. Vihjeen antaja näkee puhelimestaan oman puolen sanat ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki sanansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
+    koodikuvat: { name: 'Kuvaoperaatio', rule: 'Peiteoperaatio kuvilla: tiimit jakautuvat kahteen puoleen ja pöydällä on 20 kuvaa. Vihjeen antaja näkee puhelimestaan oman puolen kuvat ja yhdistää niitä yhdellä vihjeellä ja luvulla. Sama pelaaja antaa puolensa vihjeet koko kierroksen. Ensimmäisenä kaikki kuvansa löytänyt puoli voittaa. Mustan kortin avannut puoli häviää heti.' },
+    koodipari: { name: 'Parioperaatio', rule: 'Peiteoperaatio yhteispelinä, jo kahdelle. Ensin äänestetään, pelataanko sanoilla vai kuvilla. Pelaajat jakautuvat kahdelle puolelle ja kummallakin puolella on oma karttansa samoista 20 kortista. Puolet antavat toisilleen vihjeitä vuorotellen ja vihjeen antajien kartta ratkaisee, osuiko arvaus. Etsikää yhdessä 12 vihreää korttia kahdeksassa vuorossa. Musta kortti päättää pelin heti. Kun vuorot loppuvat, voitte vielä arvata ilman vihjeitä, kunnes tulee ensimmäinen virhe.' },
     samavihje: { name: 'Ykkösvihje', rule: 'Yksi arvaa ja muut kirjoittavat hänelle yhden sanan vihjeen salaisesta sanasta. Samanlaiset vihjeet poistuvat ennen kuin arvaaja näkee ne. Tämä on yhteispeli: laskette, montako sanaa saatte yhdessä oikein.' },
     ihmissusi: { name: 'Susijahti', rule: 'Puhelin jakaa salaiset roolit ja televisio johtaa peliä. Yöllä jokainen valitsee puhelimestaan jonkun, päivällä jutellaan ja äänestetään, kuka on ihmissusi. Saunan taakse viedytkin saavat yhä veikata. Isolla porukalla mukaan tulevat kaksoset, narri ja utelias naapuri. Tarvitaan vähintään kuusi laitetta.' },
     pommi: { name: 'Pommi saunassa', rule: 'Pommissa on kuusi kohtaa ja kaikki tekevät koko ajan jotain. Joka toinen kohta on koko porukan yhteinen tehtävä, joka toisessa puretaan laitteita pareittain: toinen näkee laitteen, toinen ohjeen. Pommi puretaan vain puhumalla ja aika käy. Kolmesta virheestä pamahtaa. Tämä on yhteispeli: kaikki voittavat tai häviävät yhdessä.' },
@@ -53,8 +53,8 @@ export const fi = {
     potypuhe: 'Keksikää väärä vastaus ja löytäkää oikea.',
     puhelin: 'Lause piirretään, piirros kuvaillaan ja piirretään taas.',
     peitesanat: 'Kaksi puolta kilpailee: yksi vihje, monta sanaa.',
-    koodikuvat: 'Koodinimet hassuilla kuvilla: yksi vihje, monta kuvaa.',
-    koodipari: 'Koodinimet yhteispelinä: kaksi karttaa, yhteinen voitto.',
+    koodikuvat: 'Peiteoperaatio hassuilla kuvilla: yksi vihje, monta kuvaa.',
+    koodipari: 'Peiteoperaatio yhteispelinä: kaksi karttaa, yhteinen voitto.',
     samavihje: 'Yksi arvaa sanan muiden vihjeistä. Samat vihjeet katoavat.',
     ihmissusi: 'Salaiset roolit: löytäkää ihmissusi ennen aamua.',
     pommi: 'Kaikki purkavat yhtä aikaa, vain puhumalla.',
@@ -94,7 +94,9 @@ export const fi = {
   } satisfies Record<ModeId, string>,
 
   /** Pelit, jotka ovat saman pelin muunnelmia: valikossa vierekkäin ja samalla nauhalla */
-  koodipelit: { nimi: 'Koodipelit' },
+  koodipelit: { nimi: 'Operaatiot' },
+  /** Vihreä nauha peleissä, joissa perheen pieninkin pärjää */
+  pienimmille: 'Muksuille',
 
   /** Pelin valinnan luokat */
   kategoriat: {

@@ -5,7 +5,7 @@ import { Ikoni, Nappi } from './osat.tsx';
 import type { LeiriCtx } from './puhelinosat.tsx';
 
 /**
- * Koodinimien ja Koodikuvien pöytä. Televisio ja puhelimet piirtävät saman ruudukon ja samat kortit samassa järjestyksessä.
+ * Peiteoperaation ja Kuvaoperaation pöytä. Televisio ja puhelimet piirtävät saman ruudukon ja samat kortit samassa järjestyksessä.
  * Sanakortit ovat leveitä (viisi riviä, neljä rinnakkain). Kuvakortit ovat neliöitä ja niiden rivit valitaan ruudun mukaan (kuvapoyta.tsx).
  * Puolen tunnistaa väristä ja kuviosta: a on ympyrä, b on vinoneliö.
  */
@@ -13,7 +13,7 @@ export type Merkki = 'a' | 'b' | 'ei' | 'musta';
 export interface PoydanKortti {
   text: string;
   pic: string;
-  /** Koodikuvat: kuvan tunnus */
+  /** Kuvaoperaatio: kuvan tunnus */
   kuva?: string;
   auki: boolean;
   vari: string | null;
@@ -28,7 +28,7 @@ export function Kuvio({ m, className = 'h-6 w-6', style }: { m: Merkki; classNam
   );
 }
 
-/** Koodikuvien kuvat: src/assets/koodikuvat/<tunnus>.webp, tuodaan skriptillä scripts/koodikuvat.py. */
+/** Kuvaoperaation kuvat: src/assets/koodikuvat/<tunnus>.webp, tuodaan skriptillä scripts/koodikuvat.py. */
 const TIEDOSTOT = import.meta.glob('../assets/koodikuvat/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const koodikuva = (id: string | undefined): string | undefined => TIEDOSTOT[`../assets/koodikuvat/${id}.webp`] || undefined;
 /** Kuva tai siluetti, jos kuvaa ei ole vielä tehty. Täyttää kehyksensä. */

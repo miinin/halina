@@ -359,14 +359,14 @@ export function kellarinKesto(v: { laji: string; jono?: readonly unknown[]; rivi
     default: return 0;
   }
 }
-/** Vastausaika sekunteina. Lukemista ja kirjoittamista vaativissa on eniten aikaa, pelkässä valinnassa vähiten. */
+/** Vastausaika sekunteina: valintaan ja muistamiseen 25–30, päättelyyn ja kirjoittamiseen minuutti. */
 export const KELLARIAJAT: Record<Kellarilaji, number> = {
-  sormi: 20, puukko: 25, ovet: 45, mieli: 25, anomus: 50, epaillyt: 25, salkku: 20, hissit: 15, maljat: 15, luukut: 30, vieraat: 15, lunnas: 50, verisana: 45, ehdot: 45, verta: 25, nopat: 30,
+  sormi: 30, puukko: 30, ovet: 60, mieli: 30, anomus: 60, epaillyt: 30, salkku: 30, hissit: 25, maljat: 25, luukut: 30, vieraat: 25, lunnas: 60, verisana: 60, ehdot: 60, verta: 30, nopat: 30,
 };
 /** Kello lähtee käymään, kun ohje on ehditty lukea ääneen ja televisio on esittänyt kokeen. */
 export const kellarinKello = (k: Kellarikoe, ohje: string): { johdanto: number; aika: number } => ({
   johdanto: Math.max(kellarinKesto(k), 1600 + ohje.length * 75),
-  aika: (KELLARIAJAT[k.laji] + (k.laji === 'ovet' && k.kyltit.length > 3 ? 10 : 0)) * 1000,
+  aika: KELLARIAJAT[k.laji] * 1000,
 });
 
 /** Kokeen nimi ja ohje. Ohje luetaan ääneen, joten se on valmis kokonaisuus ilman nimiä. */

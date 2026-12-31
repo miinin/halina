@@ -6,7 +6,7 @@ import {
   arvo, bottiavain, hylkaa, hyvaksy, kaikkiLaitteet, kierto, laitteet, lapsena, mukana, muotoile, osallistujat, samaSana, TAYSI, vaihe,
 } from './yhteiset.ts';
 
-// ---------- Koodinimet ----------
+// ---------- Peiteoperaatio ----------
 
 export type Vari = 'a' | 'b' | 'ei' | 'musta';
 export type PuoliId = 'a' | 'b';
@@ -80,7 +80,7 @@ function puolenLaitteet(ctx: RoundContext, ids: string[]): Uid[] {
   return [...uids.filter((u) => !lapsena(ctx, u)), ...uids.filter((u) => lapsena(ctx, u))];
 }
 
-/** Sama peli sanoilla (Koodinimet) ja kuvilla (Koodikuvat). */
+/** Sama peli sanoilla (Peiteoperaatio) ja kuvilla (Kuvaoperaatio). */
 const koodipeli = (kuvina: boolean): GameMode<PeiteState> => ({
   id: kuvina ? 'koodikuvat' : 'peitesanat',
   minPlayers: 4,

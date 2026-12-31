@@ -35,7 +35,7 @@ export const PeliKuva = ({ m, vali = 'p-[6%]' }: { m: LeiriModeId; vali?: string
 
 /**
  * Valikon korttien värit: järvi, puolukka, auringonlasku, metsä ja lampi. Viisi sävyä kiertää pelien järjestyksessä,
- * joten vierekkäiset kortit erottuvat ja kokonaisuus pysyy silti yhtenäisenä. Koodipelit ovat samaa sävyä. Ei violettia.
+ * joten vierekkäiset kortit erottuvat ja kokonaisuus pysyy silti yhtenäisenä. Operaatiot ovat samaa sävyä. Ei violettia.
  */
 const SAVYT = [232, 22, 65, 152, 196];
 const JARJESTYS = 'mittari eniten sutkaus huijari peitesanat lahin kummitus harakka tasovisa suurennus kartta vakooja porukka ihmissusi potypuhe puhelin samavihje pommi aalto kolme saanto sammakko'.split(' ');

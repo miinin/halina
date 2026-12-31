@@ -7,7 +7,7 @@ import { Koodikuva, koodikuva, himmea, kortinTieto, KORTTIPOHJA, KorttiPinta, Ku
 import { KuvaPoyta, kuvanOhje, KuvaRuudukko, pino } from './kuvapoyta.tsx';
 
 /**
- * Koodipari: Koodinimet yhteispelinä. Puolet erottuvat kuviosta, väristä ja nimestä: pallot ja timantit.
+ * Parioperaatio: Peiteoperaatio yhteispelinä. Puolet erottuvat kuviosta, väristä ja nimestä: pallot ja timantit.
  * Vihreä tarkoittaa aina löydettävää korttia, joten puolten väreissä ei ole vihreää.
  */
 type Puoli = 'a' | 'b';
@@ -32,7 +32,7 @@ export function PariPinta({ k, kuvina, laji, oma, valittu = false }: { k: PariKo
       </div>
     );
   const Pinta = kuvina ? KuvaPinta : KorttiPinta;
-  // oma vihreä = "a", jolloin Koodinimien kartan merkinnät toimivat sellaisinaan
+  // oma vihreä = "a", jolloin Peiteoperaation kartan merkinnät toimivat sellaisinaan
   const merkki = !laji ? null : laji === 'oma' ? 'a' : laji;
   const kiinni = oma ? k.ohi[oma] : k.ohi.a && k.ohi.b;
   return (

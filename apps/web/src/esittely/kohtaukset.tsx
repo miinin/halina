@@ -82,7 +82,7 @@ const Lauta = ({ auki = [], kaikki = false }: { auki?: string[]; kaikki?: boolea
   </div>
 );
 
-/** Koodikuvat: kuvan tunnus ja puoli (assets/koodikuvat). */
+/** Kuvaoperaatio: kuvan tunnus ja puoli (assets/koodikuvat). */
 const KUVALAUTA: [string, 'a' | 'b' | 'ei' | 'musta'][] = [
   ['12', 'a'], ['1', 'b'], ['11', 'ei'], ['10', 'b'],
   ['9', 'musta'], ['14', 'a'], ['5', 'b'], ['15', 'ei'],
@@ -100,7 +100,7 @@ const Kuvalauta = ({ auki = [], kaikki = false, leveys = '88%' }: { auki?: strin
     })}
   </div>
 );
-/** Koodipari: sama pöytä, kaksi karttaa. */
+/** Parioperaatio: sama pöytä, kaksi karttaa. */
 const PARIKARTAT: Record<'a' | 'b', { oma: string[]; musta: string }> = { a: { oma: ['Lumi', 'Hiihto', 'Karhu', 'Auto'], musta: 'Kirves' }, b: { oma: ['Kissa', 'Vene', 'Lumi', 'Silta'], musta: 'Auto' } };
 const Parilauta = ({ loydetty = [], ohi = [], kartta }: { loydetty?: string[]; ohi?: string[]; kartta?: 'a' | 'b' }) => (
   <div className="grid w-full grid-cols-4 gap-[.45em]">

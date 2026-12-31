@@ -156,7 +156,7 @@ export function PlayerScreen({
   const henkilot = String(view.kind).startsWith('l-') ? undefined : (view.henkilot as HenkiloRow[] | undefined);
   const yhdessa = !henkilot && (!!view.yhteiset || (!!peli && onYhteispeli(peli) && !onLoppu(state.stage)));
   const yksin = !!henkilot || yhdessa || !!itse || (!!peli && onLeiriton(peli) && !onLoppu(state.stage));
-  // Koodinimissä leiri kertoo oman puolen
+  // Peiteoperaatiossa leiri kertoo oman puolen
   const puoli = yksin && !itse && !henkilot && !!peli && tarvitseeLeirit(peli);
   const esittely = aula?.esittely && onLeiripeli(aula.esittely as ModeId) ? (aula.esittely as LeiriModeId) : null;
   const pisteet = yksin ? (henkilot?.find((x) => x.uid === uid)?.score ?? (view.pisteet as Record<string, number> | undefined)?.[uid] ?? 0) : me.score;

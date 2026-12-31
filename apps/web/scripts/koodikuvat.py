@@ -1,4 +1,4 @@
-"""Koodikuvat-pelin kuvat: pelit/koodikuvat/<nimi>.png -> apps/web/src/assets/koodikuvat/<nimi>.webp ja lista pelille.
+"""Kuvaoperaatio-pelin kuvat: pelit/koodikuvat/<nimi>.png -> apps/web/src/assets/koodikuvat/<nimi>.webp ja lista pelille.
 
 Käyttö: python apps/web/scripts/koodikuvat.py   (tarvitsee Pillow- ja numpy-kirjastot; vain uudet ja muuttuneet kuvat tehdään)
 Nimi saa olla mikä tahansa (1.png, 2.png...). Läpinäkyvä tausta on paras, mutta myös kuva taustoineen käy.

@@ -166,11 +166,11 @@ export interface HuijariItem extends Teemallinen {
   pic: string;
 }
 
-/** Kuvallinen sana sanapeleihin (Koodinimet, Ykkösvihje, Kierroksilla) */
+/** Kuvallinen sana sanapeleihin (Peiteoperaatio, Ykkösvihje, Kierroksilla) */
 export interface SanaItem extends Teemallinen {
   text: string;
   pic: string;
-  /** Koodikuvat: kuvan tunnus. Jos se puuttuu, kuvaa ei ole vielä tehty. */
+  /** Kuvaoperaatio: kuvan tunnus. Jos se puuttuu, kuvaa ei ole vielä tehty. */
   kuva?: string;
 }
 /** Kaksoisagentti: paikka. Valokuva haetaan tunnuksella, `pic` on varakuva. */
@@ -240,7 +240,7 @@ export type Apu = Pick<LeiriContent, 'palat' | 'esineet'>;
 export interface QuestionSet {
   /** leiripelin sisältö tälle kierrokselle */
   items?: unknown[];
-  /** toinen sisältö, kun pelaajat valitsevat itse (Koodipari: sanat tai kuvat) */
+  /** toinen sisältö, kun pelaajat valitsevat itse (Parioperaatio: sanat tai kuvat) */
   lisa?: unknown[];
   /** kaikille sopivat tehtävät aikuisten tehtävien tilalle, jos lapsi liittyy kesken pelin */
   vara?: unknown[];

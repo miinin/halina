@@ -54,6 +54,8 @@ export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
  * tai kirjoittaa.
  */
 export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kartta', 'koodikuvat', 'sammakko'];
+/** Pelit, joissa perheen pieninkin pärjää: ei lukemista, selvä idea ja lyhyt vuoro. Valikossa näissä on vihreä nauha. */
+export const PIENIMMILLE: LeiriModeId[] = ['sammakko', 'harakka', 'suurennus', 'kartta'];
 /** Saman pelin muunnelmat. Valikko näyttää ne aina peräkkäin ja samassa kehyksessä. */
 export const KOODIPELIT: LeiriModeId[] = ['peitesanat', 'koodikuvat', 'koodipari'];
 /** Vain aikuisille (K-18): peli on valikossa viimeisenä ja kokonaan piilossa, jos joku pelaa lapsena. Se ei myöskään tule mukaan arvottuun iltaan. */
@@ -66,7 +68,7 @@ export const AIKUISTEN_PELIT: LeiriModeId[] = ['sutkaus', 'eniten', 'porukka', '
 export const aikuistenKarki = (pelit: readonly LeiriModeId[]): LeiriModeId[] => [...AIKUISTEN_PELIT.filter((m) => pelit.includes(m)), ...pelit.filter((m) => !AIKUISTEN_PELIT.includes(m))];
 export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).includes(m);
 
-/** Näkyykö peli valikossa. Koodikuvat tulee mukaan itsestään, kun kuvia on yhteen pöytään. */
+/** Näkyykö peli valikossa. Kuvaoperaatio tulee mukaan itsestään, kun kuvia on yhteen pöytään. */
 export const onValikossa = (m: ModeId): boolean => m !== 'koodikuvat' || KOODIKUVAT.length >= PEITE_KORTTEJA;
 
 /** Pelit, joissa ei ole koskaan tiimipisteitä: jokainen laite kerää omat pisteensä tai tulos on yhteinen. */
@@ -74,9 +76,9 @@ const LEIRITTOMAT: ModeId[] = ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'p
 export const onLeiriton = (m: ModeId): boolean => LEIRITTOMAT.includes(m);
 /** Yhteispeli: pisteitä ei jaeta, vaan kaikki onnistuvat yhdessä. */
 export const onYhteispeli = (m: ModeId): boolean => !!MODES[m]?.yhteistulos;
-/** Koodinimet ja Koodikuvat: sama peli sanoilla ja kuvilla. */
+/** Peiteoperaatio ja Kuvaoperaatio: sama peli sanoilla ja kuvilla. */
 export const onKoodipeli = (m: ModeId): boolean => m === 'peitesanat' || m === 'koodikuvat';
-/** Peli, jota pelataan tiimeinä. Koodinimissä tiimit muodostavat kaksi puolta, vaikka pisteet ovat omia. */
+/** Peli, jota pelataan tiimeinä. Peiteoperaatiossa tiimit muodostavat kaksi puolta, vaikka pisteet ovat omia. */
 export const tarvitseeLeirit = (m: ModeId): boolean => !onLeiriton(m) || onKoodipeli(m);
 /** Peli, joka ei toimi ilman tiimejä. Muut tiimipelit voi pelata myös jokainen itse. */
 export const vaatiiTiimit = (m: ModeId): boolean => onKoodipeli(m) || m === 'kummitus';
@@ -473,7 +475,7 @@ export function ranking(g: GameState): RankRow[] {
 /** Tähän mennessä näytettyjen leiripelitehtävien tunnukset: host tallettaa ne, jotta seuraava ilta ei toista samoja. */
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
-    // piirrosaiheet, paikat, säännöt, visakysymykset sekä koodikuvat ja Koodiparin kortit kirjataan erikseen (stats.kortit)
+    // piirrosaiheet, paikat, säännöt, visakysymykset sekä koodikuvat ja Parioperaation kortit kirjataan erikseen (stats.kortit)
     if (['vakooja', 'puhelin', 'saanto', 'porukka', 'koodikuvat', 'koodipari', 'tasovisa', 'kummitus', 'sammakko'].includes(item.mode)) return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset

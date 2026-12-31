@@ -334,7 +334,7 @@ describe('kellarin kello', () => {
       expect(k.laji).toBe(laji);
       const { ohje } = kellarinOhje(k.laji, 3);
       const { aika, johdanto } = kellarinKello(k, ohje);
-      expect(aika).toBeGreaterThanOrEqual(15_000);
+      expect(aika).toBeGreaterThanOrEqual(25_000);
       expect(aika).toBeLessThanOrEqual(60_000);
       expect(johdanto).toBeGreaterThanOrEqual(kellarinKesto(k));
       expect(johdanto).toBeGreaterThan(ohje.length * 70);

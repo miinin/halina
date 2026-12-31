@@ -121,7 +121,7 @@ test('esittely avautuu vain pyynnöstä ja sitä voi selata ja sulkea', async ({
   await expect(ruutu).toHaveCount(0);
 });
 
-test('Koodikuvissa kuva aukeaa puhelimessa koko ruudulle ja kortti valitaan siitä', async ({ page: p }) => {
+test('Kuvaoperaatiossa kuva aukeaa puhelimessa koko ruudulle ja kortti valitaan siitä', async ({ page: p }) => {
   await p.setViewportSize({ width: 1500, height: 950 });
   await p.goto('/kokeile?peli=koodikuvat&kierroksia=1&ruutu=390x750');
   await p.getByLabel(/Botit pelaavat/).uncheck();
