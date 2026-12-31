@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { parasRuudukko } from './ruudukko.ts';
+import { nelionKoko, parasRuudukko } from './ruudukko.ts';
 
 describe('kuvapelin ruudukko', () => {
-  it('televisiossa viisi, pystyssä olevassa puhelimessa neljä ja ekstraleveässä seitsemän rinnakkain', () => {
+  it('puhelimen neljä rinnakkain mahtuu aina, myös matalaan tilaan', () => {
+    for (const w of [320, 390, 430]) for (const h of [224, 330, 520]) {
+      const koko = nelionKoko(w, h, 20, 3, 4);
+      expect(4 * koko + 9).toBeLessThanOrEqual(w);
+      expect(5 * koko + 12).toBeLessThanOrEqual(h);
+    }
+  });
+  it('televisiossa viisi ja ekstraleveässä seitsemän rinnakkain', () => {
     expect(parasRuudukko(1268 - 400, 654, 20, 6).cols).toBe(5);
-    expect(parasRuudukko(390, 520, 20, 3).cols).toBe(4);
     expect(parasRuudukko(2540 - 530, 1014, 20, 6).cols).toBe(7);
   });
   it('kaikki kuvat mahtuvat aina', () => {

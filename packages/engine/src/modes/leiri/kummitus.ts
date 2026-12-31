@@ -1,7 +1,6 @@
 import { teko } from '../../muistot.ts';
 import type { GameMode, RoundContext, Uid } from '../../types.ts';
-import { isInt } from '../../util.ts';
-import { juoksuaiheet, lapsenAihe, type Juoksuaihe } from './juoksu.ts';
+import { juoksuaiheet, juoksuaskeleet, lapsenAihe, type Juoksuaihe } from './juoksu.ts';
 import { ARKKUJA, julkinenKoe, KAAPPEJA, kelpaaKokeeseen, kokeenOhje, kokeenTulokset, MITATTAVAT, PIILOT, riittaako, uusiKoe, type Koe, type Koetilanne } from './kokeet.ts';
 import { mittaa, taitotasot } from './taito.ts';
 import { kysymys, omaKysymys, puhu, tasot, VARALLA, valmistele, type Kysymysjono } from './tieto.ts';
@@ -11,16 +10,16 @@ import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, laitteet, mukana, pisteet, 
  * Kummitusmökki. Kummitus haluaa leikkiä, eikä päästäisi vieraita vielä kotiin. Mökissä kuljetaan huoneesta toiseen: joka
  * toisessa on kysymys ja joka toisessa kummituksen leikki (kokeet.ts), jota kaikki leikkivät yhtä aikaa. Sääntö on aina
  * sama: tiimi onnistuu, kun ainakin puolet sen laitteista onnistuu. Onnistuneet valitsevat salaa 1–3 askelta: saman määrän
- * valinneet kuulee kummitus, ja ne jäävät paikalleen. Ainoa onnistunut tiimi etenee rauhassa kolme. Kukaan ei palaa
- * taaksepäin. Viimeisen huoneen jälkeen ulko-ovi aukeaa ja alkaa loppujuoksu: joka kierroksella päätetään kolmesta
- * vaihtoehdosta, sopivatko ne aiheeseen ja jokainen oikea on askel. Kärki näkee vaihtoehdoista vain kaksi, joten perässä
- * tulevat voivat saada sen kiinni. Ensimmäisenä ulos päässyt voittaa.
+ * valinneet kuulee kummitus, ja ne jäävät paikalleen. Ainoa onnistunut tiimi etenee rauhassa kolme. Huoneissa kukaan ei
+ * palaa taaksepäin. Viimeisen huoneen jälkeen ulko-ovi aukeaa ja alkaa loppujuoksu: joka kierroksella valitaan kolmesta
+ * vaihtoehdosta aiheeseen sopivat. Oikea valinta on askel eteenpäin ja väärä askel taaksepäin. Kärki näkee vaihtoehdoista
+ * vain kaksi, joten perässä tulevat voivat saada sen kiinni. Ensimmäisenä ulos päässyt voittaa.
  */
-export const maali = (huoneita: number) => Math.max(8, huoneita + 4);
-/** Näin kauas ovesta huoneiden aikana korkeintaan pääsee: ovi on vielä lukossa. */
-export const LUKKO = 3;
+export const maali = (huoneita: number) => Math.max(10, huoneita + 6);
+/** Näin kauas ovesta huoneiden aikana korkeintaan pääsee: ovi on vielä lukossa. Kärjelläkin on loppujuoksussa matkaa usealle kierrokselle. */
+export const LUKKO = 5;
 /** Loppujuoksu päättyy viimeistään tämän jälkeen, jos kukaan ei ole vielä ulkona. */
-const JUOKSUJA = 6;
+const JUOKSUJA = 8;
 /** Ainoa onnistunut tiimi etenee tämän verran ilman valintaa. */
 export const RAUHASSA = 3;
 const kysymyksia = (huoneita: number) => Math.ceil(huoneita / 2);
@@ -64,8 +63,6 @@ export interface KummitusState extends Kysymysjono {
 
 const laitteita = (ctx: RoundContext, tiimit: string[]): Uid[] => Object.values(ctx.players).filter((p) => p.team && tiimit.includes(p.team)).map((p) => p.uid);
 const montako = (s: KummitusState, ctx: RoundContext, u: Uid) => (ctx.players[u]?.team === s.karki ? 2 : 3);
-/** Vastaus on bittikartta: 1 = ensimmäinen sopii, 2 = toinen, 4 = kolmas. */
-const osumia = (a: Juoksuaihe, raw: unknown, n: number): number => (isInt(raw) ? a.oikein.slice(0, n).filter((x, i) => x === !!(raw & (1 << i))).length : 0);
 const aiheesta = ({ prompt, items }: Juoksuaihe) => ({ prompt, items });
 
 /** Kaikki leikkivät. `yhteydessa`: vain ne, joiden puhelin on hereillä. */
@@ -229,9 +226,11 @@ export const kummitus: GameMode<KummitusState> = {
       const a = s.aiheet[s.juoksu];
       for (const t of mukana(ctx)) {
         const d = laitteet(ctx, t.id);
-        const summa = d.reduce((n, u) => n + osumia(a[lapsena(ctx, u) ? 'kids' : 'adults'], arvo(inputs, u), montako(s, ctx, u)), 0);
-        s.liikkui[t.id] = Math.round(summa / d.length);
-        s.pos[t.id] = Math.min(s.maali, (s.pos[t.id] ?? 0) + s.liikkui[t.id]);
+        const summa = d.reduce((n, u) => n + juoksuaskeleet(a[lapsena(ctx, u) ? 'kids' : 'adults'], arvo(inputs, u), montako(s, ctx, u)), 0);
+        // lähtöruudusta ei pääse enempää taaksepäin
+        const ennen = s.pos[t.id] ?? 0;
+        s.pos[t.id] = Math.max(0, Math.min(s.maali, ennen + Math.round(summa / d.length)));
+        s.liikkui[t.id] = s.pos[t.id] - ennen;
       }
     }
     return { deltas: {}, teamDeltas: phase.name === 'end' ? Object.fromEntries(s.tulos.map((r) => [r.team, r.points])) : {} };

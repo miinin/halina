@@ -293,7 +293,8 @@ describe('Kuoppajaisvisa: pako', () => {
   });
   it('Isäntä nappaa jääneet, mutta ei koskaan ensimmäistä', () => {
     const p = alku({ pos: { a: 0, b: 0, c: 0 }, elavat: ['a', 'b', 'c'] });
-    for (let i = 0; i < 3; i++) juokse(p, Object.fromEntries(Object.keys(p.pos).map((u) => [u, 0])), { c: 100 });
+    for (p.kierros = 1; !p.voittaja; p.kierros++) juokse(p, Object.fromEntries(Object.keys(p.pos).map((u) => [u, 0])), { c: 100 });
+    expect(p.kierros).toBeLessThan(VERI.kierroksia);
     expect(p.voittaja).toBe('c');
     expect(p.kiinni.sort()).toEqual(['a', 'b']);
     expect(pakojarjestys(p, {})).toEqual(['c']);
@@ -318,7 +319,7 @@ describe('Kuoppajaisvisa: pako', () => {
     expect(elavaVoitti / N).toBeGreaterThan(0.35);
     expect(elavaVoitti / N).toBeLessThan(0.8);
     expect(kierroksia / N).toBeGreaterThan(3);
-    expect(kierroksia / N).toBeLessThan(6);
+    expect(kierroksia / N).toBeLessThan(7);
     console.log('elävä voittaa', elavaVoitti / N, 'kierroksia', kierroksia / N);
   });
 });

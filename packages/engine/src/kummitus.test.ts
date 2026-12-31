@@ -3,7 +3,7 @@ import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import { asti, botit, laita, loppuun, peli } from './testiapu.ts';
 import { advance, ASUT, AVAIN, createRng, expectedResponders, juhlakysymys, KOKEET, LASTEN_AIHEET, LASTEN_KOKEET, LUKKO, maali, PIILOT, POLKU, RAUHASSA, sopiiEhtoon, validateInput, VARJOKUVAT, VIESTIT, type GameState, type Koe, type KoeLaji } from './index.ts';
 import { kokeenTulokset, onnistui, SANAT, seuraaLankaa, uusiKoe, type Koetilanne } from './modes/leiri/kokeet.ts';
-import { juoksuaiheet } from './modes/leiri/juoksu.ts';
+import { juoksuaiheet, juoksuaskeleet } from './modes/leiri/juoksu.ts';
 import type { KummitusState } from './modes/leiri/kummitus.ts';
 
 const tila = (g: GameState) => g.modeState as KummitusState;
@@ -246,7 +246,7 @@ describe('kummitusmökki', () => {
     expect(KOKEET).toHaveLength(16);
   });
 
-  it('ovi on lukossa huoneiden ajan ja loppujuoksussa jokainen oikea on askel', () => {
+  it('ovi on lukossa huoneiden ajan ja loppujuoksussa oikea valinta on askel eteenpäin', () => {
     for (let seed = 1; seed <= 25; seed++) {
       const { nahty } = loppuun(kummitus(seed), botit);
       const nakymat = nahty.map((x) => x.phase?.view).filter((v) => v?.pos) as Record<string, any>[];
@@ -263,10 +263,55 @@ describe('kummitusmökki', () => {
       const n = u.startsWith(karki ?? '-') ? 2 : 3;
       return s.aiheet[s.juoksu][u.startsWith('lapset') ? 'kids' : 'adults'].oikein.slice(0, n).reduce((a, x, i) => a + (x ? 1 << i : 0), 0);
     };
+    const sopivia = (t: string) => {
+      const s = tila(g);
+      return s.aiheet[s.juoksu][t === 'lapset' ? 'kids' : 'adults'].oikein.slice(0, t === karki ? 2 : 3).filter(Boolean).length;
+    };
     expect(g.phase!.view.kids).not.toHaveProperty('oikein');
     if (karki) expect(validateInput(g, `${karki}0`, 4).ok).toBe(false);
     g = laita(g, mask);
-    for (const t of Object.keys(pos)) expect((g.phase!.view.pos as Record<string, number>)[t]).toBe(Math.min(maali(4), pos[t] + (t === karki ? 2 : 3)));
+    for (const t of Object.keys(pos)) expect((g.phase!.view.pos as Record<string, number>)[t]).toBe(Math.min(maali(4), pos[t] + sopivia(t)));
+
+    // väärät valinnat vievät taaksepäin, mutta eivät lähtöruudun ohi
+    g = asti(kummitus(3), 'l-juoksu');
+    const ennen = g.phase!.view.pos as Record<string, number>;
+    g = laita(g, (u) => mask(u) ^ (u.startsWith(karki ?? '-') ? 3 : 7));
+    for (const t of Object.keys(ennen)) expect((g.phase!.view.pos as Record<string, number>)[t]).toBe(Math.max(0, ennen[t] - ((t === karki ? 2 : 3) - sopivia(t))));
+  });
+
+  it('loppujuoksussa väärä valinta maksaa askeleen, joten kaiken valitseminen ei kannata', () => {
+    const a = { oikein: [true, false, false] };
+    expect([0, 1, 2, 3, 6, 7].map((x) => juoksuaskeleet(a, x, 3))).toEqual([0, 1, -1, 0, -2, -1]);
+    expect(juoksuaskeleet(a, undefined, 3)).toBe(0);
+    let aikuiset = 0;
+    let lapset = 0;
+    const N = 400;
+    for (let seed = 1; seed <= N; seed++) for (const { kids, adults } of juoksuaiheet(createRng({ rngState: seed }), 1)) {
+      aikuiset += juoksuaskeleet(adults, 7, 3);
+      lapset += juoksuaskeleet(kids, 7, 3);
+    }
+    expect(aikuiset / N).toBeLessThan(0.4);
+    expect(lapset / N).toBeLessThan(0.45);
+  });
+
+  it('loppujuoksu kestää monta kierrosta eikä kärki voita aina', () => {
+    let kierroksia = 0;
+    let ulkona = 0;
+    let karkiVoitti = 0;
+    const N = 120;
+    for (let seed = 1; seed <= N; seed++) {
+      const nakymat = loppuun(kummitus(seed), botit).nahty.map((x) => x.phase?.view).filter((v) => v?.pos) as Record<string, any>[];
+      const eka = nakymat.find((v) => v.kind === 'l-juoksu')!;
+      const loppu = nakymat.at(-1)!;
+      kierroksia += Math.max(...nakymat.map((v) => v.kierros ?? 0));
+      if (loppu.ulkona) ulkona++;
+      if (loppu.voittajat.includes(Object.keys(eka.pos).sort((a, b) => eka.pos[b] - eka.pos[a])[0])) karkiVoitti++;
+    }
+    console.log('loppujuoksu: kierroksia', kierroksia / N, 'ulos', ulkona / N, 'kärki voitti', karkiVoitti / N);
+    expect(kierroksia / N).toBeGreaterThan(3.5);
+    expect(kierroksia / N).toBeLessThan(7);
+    expect(ulkona / N).toBeGreaterThan(0.75);
+    expect(karkiVoitti / N).toBeLessThan(0.85);
   });
 
   it('loppujuoksun aiheissa on kolme vaihtoehtoa, joista ainakin yksi sopii ja kuvat ovat olemassa', () => {

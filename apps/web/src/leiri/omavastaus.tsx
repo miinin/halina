@@ -99,6 +99,11 @@ export function omaVastaus(c: LeiriCtx, lapsi: boolean): ReactNode {
   );
 }
 
+/** Mitä oma valinta teki loppujuoksussa: oikea oli askel eteenpäin ja väärä taaksepäin. */
+export const Askelmerkki = ({ oikein }: { oikein: boolean }) => (
+  <span className={`shrink-0 rounded-full px-2.5 py-1 text-sm whitespace-nowrap ${oikein ? 'bg-muste text-white' : 'bg-[#b3202f] text-white'}`}>{s.valitsit} {oikein ? '+1' : '−1'}</span>
+);
+
 /** Kummitusmökin loppujuoksu: mitkä sopivat aiheeseen ja mitkä itse valitsi. */
 export function JuoksuVertailu({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
   const { view: v } = c;
@@ -111,7 +116,7 @@ export function JuoksuVertailu({ c, lapsi }: { c: LeiriCtx; lapsi: boolean }) {
         <div key={x.n} className={`flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2 text-lg leading-tight font-extrabold matala:min-h-12 ${a.oikein[i] ? 'bg-good text-muste' : 'bg-black/45'}`}>
           {x.e && <Ikoni n={x.e} className="h-9 w-9 shrink-0" />}
           <span className={`min-w-0 flex-1 break-words ${a.oikein[i] ? '' : 'line-through opacity-80'}`}>{x.n}</span>
-          {!!(valinta && valinta & (1 << i)) && <span className={`shrink-0 rounded-full px-2.5 py-1 text-sm ${a.oikein[i] ? 'bg-muste text-white' : 'bg-white/15'}`}>{s.valitsit}</span>}
+          {!!(valinta && valinta & (1 << i)) && <Askelmerkki oikein={a.oikein[i]} />}
           {a.oikein[i] && <Rasti className="h-6 w-6" />}
         </div>
       ))}

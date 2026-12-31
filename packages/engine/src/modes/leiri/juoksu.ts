@@ -1,4 +1,5 @@
 import type { Kuva, Rng } from '../../types.ts';
+import { isInt } from '../../util.ts';
 
 /** Loppujuoksu ulko-ovelle: aihe ja kolme vaihtoehtoa, joista jokaisesta päätetään, sopiiko se aiheeseen. */
 export interface Juoksuaihe {
@@ -58,7 +59,19 @@ Mistä tulee valoa?|+flashlight Taskulamppu;+sun Aurinko;-claw-hammer Vasara
 Mitkä ovat lintuja?|+swan Joutsen;+ostrich Strutsi;+penguin Pingviini
 Mitkä painavat enemmän kuin auto?|+elephant Norsu;-mouse Hiiri;-chicken Kana
 Mitkä ovat vihreitä?|+frog Sammakko;-strawberry Mansikka;+cactus Kaktus
-Mitkä sopivat saunaan?|+towel Pyyhe;+ladle Löylykauha;-tv Televisio`;
+Mitkä sopivat saunaan?|+towel Pyyhe;+ladle Löylykauha;-tv Televisio
+Mitkä ovat syötäviä?|-soap Saippua;+carrot Porkkana;-candle-light Kynttilä
+Mitkä ovat soittimia?|-hourglass Tiimalasi;-washing-machine Pesukone;+drum Rumpu
+Mitkä asuvat Afrikassa?|-polar-bear Jääkarhu;+lion Leijona;-panda Panda
+Mitkä ovat kuumia?|-ice-cube Jääpala;+volcano Tulivuori;-snowman Lumiukko
+Mitkä kulkevat veden alla?|-air-balloon Kuumailmapallo;+submarine Sukellusvene;-farm-tractor Traktori
+Mitkä ovat hyönteisiä?|-frog Sammakko;-snail Etana;+butterfly Perhonen
+Millä mitataan aikaa?|+alarm-clock Herätyskello;-measure-tape Mittanauha;-scales Vaaka
+Mitkä tulevat lehmästä?|+milk-carton Maito;-honey-jar Hunaja;-big-egg Kananmuna
+Mitkä ovat pienempiä kuin kissa?|-horse-head Hevonen;-cow Lehmä;+mouse Hiiri
+Mitkä ovat keltaisia?|-tomato Tomaatti;+banana Banaani;-broccoli Parsakaali
+Mitkä laitetaan päähän?|-winter-gloves Lapaset;-slippers Tossut;+winter-hat Pipo
+Millä voi leikata paperia?|+scissors Sakset;-spoon Lusikka;-pillow Tyyny`;
 
 export const LASTEN_AIHEET: Juoksuaihe[] = LAPSET.split('\n').map((r) => {
   const [prompt, x] = r.split('|');
@@ -78,10 +91,17 @@ export const aihevarasto = (rivit: readonly string[]): Aihevarasto[] => rivit.ma
 const AIKUISTEN_AIHEET = aihevarasto(AIKUISET.split('\n'));
 export const AIKUISTEN_KYSYMYKSET: readonly string[] = AIKUISTEN_AIHEET.map((x) => x.prompt);
 
-/** Arpoo aiheet ja niiden kolme vaihtoehtoa: sopivia on yhdestä kolmeen. */
+/**
+ * Oikea valinta on askel eteenpäin ja väärä askel taaksepäin. Valitsematta jättäminen ei liikuta mihinkään.
+ * Valinta on bittikartta: 1 = ensimmäinen, 2 = toinen, 4 = kolmas. `n` = montako vaihtoehtoa pelaaja näki.
+ */
+export const juoksuaskeleet = (a: Pick<Juoksuaihe, 'oikein'>, raw: unknown, n: number): number =>
+  isInt(raw) ? a.oikein.slice(0, n).reduce((summa, sopii, i) => (raw & (1 << i) ? summa + (sopii ? 1 : -1) : summa), 0) : 0;
+
+/** Arpoo aiheet ja niiden kolme vaihtoehtoa: sopivia on yhdestä kolmeen, noin puolet kaikista, joten kaiken valitseminen ei kannata. */
 export const arvoAiheet = (rng: Rng, varasto: readonly Aihevarasto[], n: number): Juoksuaihe[] =>
   rng.shuffle(varasto).slice(0, n).map((x) => {
-    const hyvia = rng.pick([1, 1, 2, 2, 2, 3]);
+    const hyvia = rng.pick([1, 1, 1, 1, 2, 2, 3]);
     const osat = rng.shuffle([
       ...rng.shuffle(x.hyvat).slice(0, hyvia).map((s) => [s, true] as const),
       ...rng.shuffle(x.huonot).slice(0, 3 - hyvia).map((s) => [s, false] as const),

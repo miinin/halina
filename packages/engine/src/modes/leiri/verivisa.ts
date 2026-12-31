@@ -1,7 +1,6 @@
 import { teko } from '../../muistot.ts';
 import type { GameMode, PhaseSpec, PhaseView, RoundContext, TimedInput, Uid, VeriItem, VeriMuu } from '../../types.ts';
-import { isInt } from '../../util.ts';
-import { aihevarasto, arvoAiheet, type Juoksuaihe } from './juoksu.ts';
+import { aihevarasto, arvoAiheet, juoksuaskeleet, type Juoksuaihe } from './juoksu.ts';
 import {
   anomustenTulos, julkinenKellarikoe, KAAPIT, KELLARIN_TAIDOT, KELLARIRAHAT, KELLARITEKSTI, kellarinKello, kellarinOhje, kelpaaKellarissa, KIELTAYTYY, kohtalot, myrkyta, MUKEJA, MYRKYTYSOHJE, noppasumma, SORMIA, uusiKellarikoe, VALEJA,
   type Kellarikoe, type Kellaritilanne, type Kohtalo,
@@ -25,12 +24,12 @@ export const VERI = {
   etumatka: 2,
   /** rikkaimman lisäaskeleet pakoon */
   rahaetu: 2,
-  maali: 13,
-  /** Isäntä lähtee takaa ja kiihtyy ensimmäisen kierroksen jälkeen */
+  maali: 9,
+  /** Isäntä lähtee takaa ja kiihtyy kolmannen kierroksen jälkeen */
   isanta: -4,
-  vauhti: [2, 3],
+  vauhti: [1, 2],
   /** pako päättyy viimeistään tämän jälkeen */
-  kierroksia: 7,
+  kierroksia: 8,
 } as const;
 
 export interface Pako {
@@ -177,8 +176,6 @@ const isannanSanat = (s: VerivisaState, ctx: RoundContext): string => {
   return ctx.rng.pick(s.ruumis ? ISANTA.ruumis : x.some((k) => !k.elossa) ? ISANTA.kuolema : x.some((k) => k.sormi !== undefined) ? ISANTA.sormi : ISANTA.selvisi);
 };
 
-/** Vastaus on bittikartta: 1 = ensimmäinen sopii, 2 = toinen, 4 = kolmas. */
-const osumia = (a: Juoksuaihe, raw: unknown, n: number): number => (isInt(raw) ? a.oikein.slice(0, n).filter((x, i) => x === !!(raw & (1 << i))).length : 0);
 const nahdaan = (p: Pako, u: Uid) => (p.karki === u ? 2 : 3);
 
 /** Järjestys paossa: pisimmällä oleva ensin. Tasatilanteessa ruumis pysyy sillä, jolla se on ja sitten ratkaisee raha. */
@@ -207,7 +204,7 @@ export function juokse(p: Pako, askeleet: Record<Uid, number>, raha: Record<Uid,
   const menettaneet = vanhat.filter((u) => !uudet.includes(u));
   p.vaihdot = uudet.filter((u) => !vanhat.includes(u)).map((uusi, i) => ({ uusi, vanha: menettaneet[i] }));
   p.elavat = uudet;
-  p.isanta += VERI.vauhti[p.kierros > 1 ? 1 : 0];
+  p.isanta += VERI.vauhti[p.kierros > 3 ? 1 : 0];
   const [karki, ...muut] = pakojarjestys(p, raha);
   p.kiinni = [...p.kiinni, ...muut.filter((u) => p.pos[u] <= p.isanta)];
   p.elavat = p.elavat.filter((u) => !p.kiinni.includes(u));
@@ -373,14 +370,14 @@ export const verivisa: GameMode<VerivisaState> = {
       s.vastaukset = saatu;
       const p = s.pako!;
       const a = p.aiheet[p.kierros - 1];
-      juokse(p, Object.fromEntries(Object.keys(p.pos).filter((u) => !p.kiinni.includes(u)).map((u) => [u, osumia(a, arvo(inputs, u), nahdaan(p, u))])), s.raha);
+      juokse(p, Object.fromEntries(Object.keys(p.pos).filter((u) => !p.kiinni.includes(u)).map((u) => [u, juoksuaskeleet(a, arvo(inputs, u), nahdaan(p, u))])), s.raha);
       s.kuolleet = Object.keys(p.pos).filter((u) => !p.elavat.includes(u));
       for (const x of p.vaihdot) teko(ctx, 'ruumiinryosto', x.uusi);
     }
     const deltas: Record<Uid, number> = {};
     if (phase.name === 'loppu') {
       const p = s.pako!;
-      for (const [u, n] of Object.entries(p.pos)) deltas[u] = u === p.voittaja ? 300 : pisteet(Math.min(1, n / VERI.maali), 200);
+      for (const [u, n] of Object.entries(p.pos)) deltas[u] = u === p.voittaja ? 300 : pisteet(Math.max(0, Math.min(1, n / VERI.maali)), 200);
     }
     const muuttuneet = vaki(ctx).filter((u) => ctx.players[u].alive === s.kuolleet.includes(u));
     return { deltas, ...(muuttuneet.length ? { patches: Object.fromEntries(muuttuneet.map((u) => [u, { alive: !s.kuolleet.includes(u) }])) } : {}) };

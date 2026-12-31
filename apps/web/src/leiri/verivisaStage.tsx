@@ -522,7 +522,7 @@ function Pako({ v, g, syotteet }: C) {
         </div>
         {vaihdot.length > 0
           ? <p className="varjo text-center text-2xl font-extrabold text-balance @3xl:text-3xl">{vaihdot.map((x) => <span key={x.uusi} className="block"><span className="text-accent">{g.players[x.uusi]?.name}</span> ohitti elävän ja vei ruumiin: {g.players[x.vanha]?.name} on nyt aave.</span>)}</p>
-          : tulos ? <Selite p={p} g={g} /> : <Teksti>Valitse kaikki, jotka sopivat. Jokainen oikea valinta on askel kohti ovea.</Teksti>}
+          : tulos ? <Selite p={p} g={g} /> : <Teksti>Oikea valinta on askel kohti ovea, väärä askel kohti Isäntää.</Teksti>}
       </div>
     </>
   );

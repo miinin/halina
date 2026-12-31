@@ -344,7 +344,7 @@ export function Viesti({ c, otsikko = 'Mitä viestissä luki?' }: { c: LeiriCtx;
   );
 }
 
-/** Loppujuoksu: valitaan kaikki aiheeseen sopivat. Vastaus on bittikartta, sillä tyhjä lista katoaisi matkalla. */
+/** Loppujuoksu: valitaan aiheeseen sopivat, väärä valinta vie taaksepäin. Vastaus on bittikartta, sillä tyhjä lista katoaisi matkalla. */
 export function JuoksuPlayer({ c, lapsi }: Osa) {
   const a = c.view[lapsi ? 'kids' : 'adults'] as Juoksuaihe;
   const karki = c.view.karki === c.me.team;
@@ -353,14 +353,14 @@ export function JuoksuPlayer({ c, lapsi }: Osa) {
   return (
     <>
       <Kehote>{a.prompt}</Kehote>
-      <p className="text-center text-white/80">{karki ? 'Olette kärjessä, joten näette vain kaksi vaihtoehtoa. ' : ''}Valitkaa kaikki, jotka sopivat.</p>
+      <p className="text-center text-white/80">{karki ? 'Olette kärjessä, joten näette vain kaksi vaihtoehtoa. ' : ''}Oikea valinta on askel eteenpäin, väärä taaksepäin.</p>
       {lapsi && <Kuuntele text={`Lapset: ${lapsenAihe(a)}`} />}
       <div className="grid flex-1 content-center gap-3">
         {items.map((k, i) => (
           <Nappi key={k.n} disabled={!c.canAnswer} valittu={!!(x & (1 << i))} onClick={() => setX(x ^ (1 << i))} className="min-h-20 gap-4 matala:min-h-14">{k.e && <Ikoni n={k.e} className="h-14 w-14 shrink-0 matala:h-10 matala:w-10" />}<span>{k.n}</span></Nappi>
         ))}
       </div>
-      <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(x)}>{x ? 'Lukitse valinnat' : 'Lukitse: mikään ei sovi'}</Nappi>
+      <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(x)}>{x ? 'Lukitse valinnat' : 'Lukitse ilman valintoja'}</Nappi>
     </>
   );
 }

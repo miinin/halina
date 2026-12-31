@@ -418,7 +418,7 @@ export function OviStage() {
     <>
       <Ikoni n="exit-door" className="h-28 w-28 text-[#ffd98a] @3xl:h-36 @3xl:w-36" />
       <Otsikko>Ulko-ovi aukesi, juoskaa!</Otsikko>
-      <Ohje>Saatte aiheen ja kolme vaihtoehtoa. Valitkaa kaikki, jotka sopivat aiheeseen: niitä voi olla yksi, kaksi tai kolme. Jokaisesta oikeasta ratkaisusta pääsee askeleen. Kärjessä juokseva tiimi näkee vain kaksi vaihtoehtoa.</Ohje>
+      <Ohje>Saatte aiheen ja kolme vaihtoehtoa. Valitkaa ne, jotka sopivat aiheeseen: niitä voi olla yksi, kaksi tai kolme. Oikea valinta vie askeleen eteenpäin ja väärä askeleen taaksepäin. Kärjessä juokseva tiimi näkee vain kaksi vaihtoehtoa.</Ohje>
     </>
   );
 }
@@ -448,14 +448,14 @@ export function JuoksuStage({ v, g, leirit }: C) {
   const aikuisia = mukana.some((p) => !(p.lapsi ?? leirit[p.team!]?.level === 'kids'));
   return (
     <>
-      <Pilleri>{tulos ? 'Oikeat vastaukset' : v.karki ? `${leirit[v.karki].name} juoksee kärjessä ja näkee vain kaksi ylintä` : 'Mitkä sopivat aiheeseen?'}</Pilleri>
+      <Pilleri>{tulos ? 'Oikeat vastaukset' : v.karki ? `Kärjessä ${leirit[v.karki].name}: kärki näkee vain kaksi ylintä` : 'Oikea valinta vie eteenpäin, väärä taaksepäin'}</Pilleri>
       <div className="flex w-full max-w-[96rem] items-stretch gap-5">
         {lapsia && <Aihepaneeli a={v.kids} otsikko="Lapset" color="#ffb931" tulos={tulos} />}
         {aikuisia && <Aihepaneeli a={v.adults} otsikko="Aikuiset" color="#58cbe0" tulos={tulos} />}
       </div>
       {tulos && (
         <div className="flex flex-wrap justify-center gap-3">
-          {Object.entries(v.liikkui as Record<string, number>).map(([id, n]) => <Pilleri key={id}><span style={{ color: leirit[id].color }}>{leirit[id].name}</span> {n ? `+${n}` : 'ei liiku'}</Pilleri>)}
+          {Object.entries(v.liikkui as Record<string, number>).map(([id, n]) => <Pilleri key={id}><span style={{ color: leirit[id].color }}>{leirit[id].name}</span> {n > 0 ? `+${n}` : n < 0 ? `−${-n}` : 'ei liiku'}</Pilleri>)}
         </div>
       )}
     </>

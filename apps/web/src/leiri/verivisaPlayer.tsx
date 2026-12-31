@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { KAAPIT, KAAPPEJA, kellarinKesto, KELLARIRAHAT, KELLARITEKSTI, KIELTAYTYY, luettele, MUKEJA, NOPPA_RAJA, VALEJA, type Kellarikoe, type Kellarilaji, type Kohtalo, type Kuva } from '@halina/engine';
 import { Kasvot } from '../components/ui.tsx';
 import { Noppapeli, Saannot, Sana, useKaato, Viesti } from './kokeetPlayer.tsx';
-import { omaVastaus } from './omavastaus.tsx';
+import { Askelmerkki, omaVastaus } from './omavastaus.tsx';
 import { t } from '../i18n/fi.ts';
 import { Ikoni, Nappi } from './osat.tsx';
 import { Iso, Kehote, Tayttokuva, Tekstikentta, useAjanLoppu, type LeiriCtx } from './puhelinosat.tsx';
@@ -325,11 +325,11 @@ function Pako({ c }: { c: LeiriCtx }) {
   return (
     <>
       <Kehote>{v.prompt}</Kehote>
-      <Pieni>{karki ? 'Olet kärjessä, joten näet vain kaksi. ' : ''}Valitse kaikki, jotka sopivat.</Pieni>
+      <Pieni>{karki ? 'Olet kärjessä, joten näet vain kaksi. ' : ''}Oikea valinta on askel eteenpäin, väärä taaksepäin.</Pieni>
       <div className="grid flex-1 content-center gap-3 matala:gap-2">
         {items.map((k, i) => <Nappi key={k} disabled={!c.canAnswer} valittu={!!(x & (1 << i))} onClick={() => setX(x ^ (1 << i))} className="min-h-20 !text-xl matala:min-h-14 matala:!text-lg">{k}</Nappi>)}
       </div>
-      <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(x)}>{x ? 'Lukitse valinnat' : 'Lukitse: mikään ei sovi'}</Nappi>
+      <Nappi paa disabled={!c.canAnswer} onClick={() => c.send(x)}>{x ? 'Lukitse valinnat' : 'Lukitse ilman valintoja'}</Nappi>
     </>
   );
 }
@@ -344,14 +344,14 @@ function PakoTulos({ c }: { c: LeiriCtx }) {
   return (
     <div className="flex flex-1 flex-col justify-center gap-4 matala:gap-2.5">
       <div className="text-center">
-        <div className="font-display text-4xl leading-none matala:text-3xl">{askeleet ? `+${askeleet} ${askeleet === 1 ? 'askel' : 'askelta'}` : 'Jäit paikallesi'}</div>
+        <div className="font-display text-4xl leading-none matala:text-3xl">{askeleet ? `${askeleet > 0 ? '+' : '−'}${Math.abs(askeleet)} ${Math.abs(askeleet) === 1 ? 'askel' : 'askelta'}` : 'Jäit paikallesi'}</div>
         <Huomautus>{vei ? `Veit ruumiin: ${nimi(c, vei.vanha)} on nyt aave.` : menetti ? `${nimi(c, menetti.uusi)} vei ruumiisi. Ohita elävä ja vie se takaisin!` : mina?.elava ? 'Olet elossa. Juokse!' : 'Olet aave. Ohita elävä, niin saat hänen ruumiinsa.'}</Huomautus>
       </div>
       <h2 className="text-center text-lg leading-tight font-bold text-balance text-white/90">{v.prompt}</h2>
       <div className="grid gap-2">
         {(v.items as string[]).map((x, i) => (
           <div key={x} className={`flex min-h-12 items-center gap-3 rounded-md px-3 py-1.5 text-lg leading-tight font-extrabold ${v.oikein[i] ? 'bg-good text-muste' : 'bg-black/45'}`}>
-            <span className={`min-w-0 flex-1 ${v.oikein[i] ? '' : 'line-through opacity-80'}`}>{x}</span>{!!(valinta && valinta & (1 << i)) && <span className={`shrink-0 rounded-full px-2.5 py-1 text-sm ${v.oikein[i] ? 'bg-muste text-white' : 'bg-white/15'}`}>Valitsit</span>}
+            <span className={`min-w-0 flex-1 ${v.oikein[i] ? '' : 'line-through opacity-80'}`}>{x}</span>{!!(valinta && valinta & (1 << i)) && <Askelmerkki oikein={v.oikein[i]} />}
           </div>
         ))}
       </div>

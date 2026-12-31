@@ -265,7 +265,7 @@ function Vaihe(c: LeiriCtx) {
     case 'l-koe-reveal':
       return <div className="flex flex-1 flex-col justify-center"><Huonetulos c={c} /></div>;
     case 'l-ovi':
-      return <Iso><Merkki n="exit-door" />Ulko-ovi aukesi!<div className="text-lg font-normal">Loppujuoksu alkaa. Valitkaa joka kerta kaikki, jotka sopivat aiheeseen.</div></Iso>;
+      return <Iso><Merkki n="exit-door" />Ulko-ovi aukesi!<div className="text-lg font-normal">Loppujuoksu alkaa. Valitkaa aiheeseen sopivat. Väärä valinta vie askeleen taaksepäin!</div></Iso>;
     case 'l-juoksu':
       return c.minun ? <JuoksuPlayer key={v.kierros} c={c} lapsi={lapsi} /> : katso;
     case 'l-juoksu-reveal': {
@@ -273,7 +273,7 @@ function Vaihe(c: LeiriCtx) {
       if (n === undefined) return katso;
       return (
         <div className="flex flex-1 flex-col justify-center gap-5 matala:gap-3">
-          <div className="text-center text-2xl leading-tight font-bold">{n ? `Etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : 'Ette päässeet eteenpäin.'}</div>
+          <div className="text-center text-2xl leading-tight font-bold">{n > 0 ? `Etenitte ${n === 1 ? 'askeleen' : `${n} askelta`}!` : n < 0 ? `Jouduitte ${n === -1 ? 'askeleen' : `${-n} askelta`} taaksepäin.` : 'Pysyitte paikallanne.'}{Object.values(c.players).filter((p) => p.team === me.team).length > 1 && <span className="block text-base font-normal text-white/80">Askeleet ovat tiimin vastausten keskiarvo.</span>}</div>
           <JuoksuVertailu c={c} lapsi={lapsi} />
         </div>
       );
