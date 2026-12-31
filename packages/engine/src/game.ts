@@ -475,7 +475,7 @@ export function ranking(g: GameState): RankRow[] {
 /** Tähän mennessä näytettyjen leiripelitehtävien tunnukset: host tallettaa ne, jotta seuraava ilta ei toista samoja. */
 export function naytetyt(g: GameState): string[] {
   const ids = g.plan.slice(0, g.roundIndex + 1).flatMap((item, i) => {
-    // piirrosaiheet, paikat, säännöt, visakysymykset sekä koodikuvat ja Parioperaation kortit kirjataan erikseen (stats.kortit)
+    // piirrosaiheet, paikat, säännöt, visakysymykset ja Parioperaation sanat kirjataan erikseen (stats.kortit), Kuvaoperaation kuvia ei lainkaan
     if (['vakooja', 'puhelin', 'saanto', 'porukka', 'koodikuvat', 'koodipari', 'tasovisa', 'kummitus', 'sammakko'].includes(item.mode)) return [];
     const items = (g.questions[i]?.items ?? []) as { id?: string }[];
     // Kartalla saa koko paikkalistan harhoja varten, mutta kysyy vain ensimmäiset

@@ -294,7 +294,7 @@ describe('ilman lukutaitoa pelattavat pelit', () => {
 
 describe('Kuvaoperaatio', () => {
   const kuvat = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `kk-${i}`, text: `Kuva ${i}`, pic: 'photo-camera', kuva: String(i) }));
-  const alku = (n: number, count = 1, nahdyt: string[] = []) => createGame({ seed: 3, plan: [{ mode: 'koodikuvat', count }], pack: { ...pack, leiri: { ...pack.leiri!, koodikuvat: kuvat(n) } }, players: pelaajat(), nahdyt });
+  const alku = (n: number, count = 1, nahdyt: string[] = [], seed = 3) => createGame({ seed, plan: [{ mode: 'koodikuvat', count }], pack: { ...pack, leiri: { ...pack.leiri!, koodikuvat: kuvat(n) } }, players: pelaajat(), nahdyt });
   const idt = (g: GameState) => (nakyma(g).lauta as { kuva: string }[]).map((k) => k.kuva);
   it('pöydällä on 20 eri kuvaa ja puolet näkee vain vihjeen antaja', () => {
     const g = asti(alku(30), 'l-peite-vihje');
@@ -307,12 +307,20 @@ describe('Kuvaoperaatio', () => {
     const g = asti(alku(20), 'l-peite-vihje');
     expect(validateInput(g, tila(g).antaja, { s: 'kuva', n: 1 }).ok).toBe(true);
   });
-  it('kahdellekymmenelle kuvalle riittää monta kierrosta ja uudet kuvat tulevat ensin', () => {
+  it('kahdellekymmenelle kuvalle riittää monta kierrosta', () => {
     expect(loppuun(alku(20, 3)).g.stage).toBe('podium');
-    const { g } = loppuun(alku(50, 2));
-    expect(new Set(naytetyt(g)).size).toBe(40);
-    const seuraava = asti(alku(50, 1, naytetyt(g)), 'l-peite-vihje');
-    expect(idt(seuraava).filter((x) => !naytetyt(g).includes(`kk-${x}`))).toHaveLength(10);
+  });
+  it('pöydän 20 kuvaa arvotaan joka peliin kaikista, vaikka kaikki olisi jo nähty', () => {
+    const nahty = kuvat(100).map((x) => x.id);
+    const pelit = Array.from({ length: 200 }, (_, seed) => idt(asti(alku(100, 1, nahty, seed), 'l-peite-vihje')));
+    for (const p of pelit) expect(new Set(p).size).toBe(20);
+    // kahdessa pelissä on keskimäärin neljä samaa kuvaa, ja jokainen kuva tulee joskus
+    const samoja = pelit.slice(1).map((p, i) => p.filter((x) => pelit[i].includes(x)).length);
+    expect(Math.max(...samoja)).toBeLessThan(13);
+    expect(samoja.reduce((a, b) => a + b) / samoja.length).toBeCloseTo(4, 0);
+    expect(new Set(pelit.flat()).size).toBe(100);
+    // jokainen kuva osuu myös eri paikkoihin
+    expect(new Set(pelit.map((p) => p.indexOf('7')).filter((i) => i >= 0)).size).toBeGreaterThan(8);
   });
   it('kuvat puuttuvat vielä: paketissa on silti täysi pöytä', () => {
     expect(pack.leiri!.koodikuvat.length).toBeGreaterThanOrEqual(20);

@@ -6,7 +6,7 @@ import type { LeiriCtx } from './puhelinosat.tsx';
 
 /**
  * Peiteoperaation ja Kuvaoperaation pöytä. Televisio ja puhelimet piirtävät saman ruudukon ja samat kortit samassa järjestyksessä.
- * Sanakortit ovat leveitä (viisi riviä, neljä rinnakkain). Kuvakortit ovat neliöitä ja niiden rivit valitaan ruudun mukaan (kuvapoyta.tsx).
+ * Sanakortit ovat leveitä (viisi riviä, neljä rinnakkain). Kuvakortit ovat neliöitä (neljä riviä, viisi rinnakkain, kuvapoyta.tsx).
  * Puolen tunnistaa väristä ja kuviosta: a on ympyrä, b on vinoneliö.
  */
 export type Merkki = 'a' | 'b' | 'ei' | 'musta';

@@ -133,13 +133,14 @@ test('Kuvaoperaatiossa kuva aukeaa puhelimessa koko ruudulle ja kortti valitaan 
   const osuus = (t: string, suunta: 'width' | 'height') => p.getByTestId(t).evaluate((el, s) => el.querySelector('[data-testid=koodinimet-poyta]')!.getBoundingClientRect()[s] / el.getBoundingClientRect()[s], suunta);
   expect(await osuus('tv', 'height')).toBeGreaterThan(0.95);
   expect(await osuus('puhelin', 'width')).toBeGreaterThan(0.9);
-  // kuvat pysyvät paikoillaan: puhelimessa on aina neljä rinnakkain, myös kun muu sisältö vie tilaa
-  const rinnakkain = () => p.getByTestId('puhelin').getByTestId('koodinimet-poyta').evaluate((el) => [...el.children].filter((x) => Math.abs(x.getBoundingClientRect().top - el.children[0].getBoundingClientRect().top) < 2).length);
-  expect(await rinnakkain()).toBe(4);
+  // sama asettelu televisiossa ja puhelimessa: viisi rinnakkain, myös kun muu sisältö vie tilaa
+  const rinnakkain = (t = 'puhelin') => p.getByTestId(t).getByTestId('koodinimet-poyta').evaluate((el) => [...el.children].filter((x) => Math.abs(x.getBoundingClientRect().top - el.children[0].getBoundingClientRect().top) < 2).length);
+  expect(await rinnakkain('tv')).toBe(5);
+  expect(await rinnakkain()).toBe(5);
   const pohja = p.getByTestId('puhelin').getByTestId('koodinimet-poyta').locator('..');
   await pohja.evaluate((el) => { el.style.flex = 'none'; el.style.height = '260px'; });
   await expect.poll(async () => (await pohja.boundingBox())!.height).toBeLessThan(300);
-  expect(await rinnakkain()).toBe(4);
+  expect(await rinnakkain()).toBe(5);
   await pohja.evaluate((el) => { el.style.flex = ''; el.style.height = ''; });
   await p.getByRole('button', { name: 'Kuva 3', exact: true }).click();
   const iso = p.getByRole('dialog', { name: 'Kuva 3' });

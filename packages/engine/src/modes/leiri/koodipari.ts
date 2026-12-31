@@ -143,10 +143,9 @@ export const koodipari: GameMode<PariState> = {
       s.puolet = jaaPari(ctx);
       s.antajat = { a: '', b: '' };
       if (!paivitaPuolet()) return 'round-end';
-      const kortit = varasto.splice(0, PARI_KORTTEJA);
-      // kuvia on rajallisesti: samat tulevat uudelleen vasta, kun uudet loppuvat
-      if (s.kuvina) varasto.push(...kortit);
-      (ctx.stats.kortit ??= []).push(...kortit.map((x) => x.id));
+      // kuvat arvotaan joka kierrokselle kaikista kuvista, sanat eivät toistu
+      const kortit = s.kuvina ? ctx.rng.shuffle(varasto).slice(0, PARI_KORTTEJA) : varasto.splice(0, PARI_KORTTEJA);
+      if (!s.kuvina) (ctx.stats.kortit ??= []).push(...kortit.map((x) => x.id));
       const lajit = ctx.rng.shuffle(JAKO.flatMap(([a, b, n]) => Array.from({ length: n }, () => ({ a, b }))));
       s.lauta = ctx.rng.shuffle(kortit).map((x, j) => ({ text: x.text, pic: x.pic, ...(x.kuva ? { kuva: x.kuva } : {}), ...lajit[j], loydetty: false, ohi: { a: false, b: false } }));
       Object.assign(s, { vihjeet: { a: [], b: [] }, vuoro: s.i % 2 ? 'b' : 'a', vuoroja: PARI_VUOROJA, rutistus: false, ohjattu: false, viime: null, tulos: null, jatkuu: false } satisfies Partial<PariState>);

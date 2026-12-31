@@ -12,6 +12,7 @@ import { Pommi } from './pommiStage.tsx';
 import { PorukkaTv } from './porukka.tsx';
 import { PaikkaKuva, type Paikka } from './paikat.tsx';
 import { Koodikuva, KORTTIPOHJA, Kuvio, Laita, laitaan, Poyta, TvKortti, type PoydanKortti } from './koodinimet.tsx';
+import { KUVIA_RINNAKKAIN } from '../lib/ruudukko.ts';
 import { KuvaRuudukko, onKuvapoyta } from './kuvapoyta.tsx';
 import { PariTv } from './koodipari.tsx';
 import { SammakkoTv } from './sammakko.tsx';
@@ -353,7 +354,7 @@ function Peite({ c }: { c: C }) {
   if (v.kuvina)
     return (
       <div className="flex min-h-0 w-full flex-1 [container-type:size]">
-        <KuvaRuudukko n={lauta.length} vali={6} laidat={[laita('a'), laita('b')]}>{poydalle}</KuvaRuudukko>
+        <KuvaRuudukko n={lauta.length} vali={6} rinnakkain={KUVIA_RINNAKKAIN} laidat={[laita('a'), laita('b')]}>{poydalle}</KuvaRuudukko>
       </div>
     );
   return (

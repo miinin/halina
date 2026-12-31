@@ -5,12 +5,10 @@ export function nelionKoko(w: number, h: number, n: number, vali: number, cols: 
 }
 
 /**
- * Montako neliötä rinnakkain, jotta ne ovat mahdollisimman isoja. Viisi rinnakkain on tuttu järjestys:
- * siitä poiketaan vain, jos kuvat kasvavat selvästi.
+ * Pöydän asettelu on sama televisiossa ja kaikissa puhelimissa, jotta kortti löytyy joka ruudulta samasta paikasta.
+ * Siksi määrä riippuu vain pelistä eikä koskaan ruudun koosta.
  */
-export function parasRuudukko(w: number, h: number, n: number, vali: number): { cols: number; koko: number } {
-  const koko = (cols: number) => nelionKoko(w, h, n, vali, cols);
-  let paras = { cols: Math.min(5, n), koko: koko(Math.min(5, n)) };
-  for (let cols = 2; cols <= Math.min(n, 10); cols++) if (koko(cols) > paras.koko * 1.05) paras = { cols, koko: koko(cols) };
-  return paras;
-}
+/** Kuvaoperaatio ja Parioperaatio: 20 kuvaa, viisi rinnakkain ja neljä riviä. */
+export const KUVIA_RINNAKKAIN = 5;
+/** Hups, sammakko!: 12 herkkua on 4 × 3, 18 on 6 × 3 ja 24 on 6 × 4. */
+export const herkkujaRinnakkain = (n: number): number => (n <= 12 ? 4 : 6);

@@ -4,6 +4,7 @@ import { HERKUT, saaOttaa } from '@halina/engine';
 import { Avatar } from '../components/ui.tsx';
 import { useAskelet } from '../lib/animaatiot.ts';
 import { Herkku, Sammakko } from './herkut.tsx';
+import { herkkujaRinnakkain } from '../lib/ruudukko.ts';
 import { KuvaRuudukko } from './kuvapoyta.tsx';
 import { Nimi, Ohje, Otsikko, type C } from './palikat.tsx';
 import { Iso, Kehote, type LeiriCtx } from './puhelinosat.tsx';
@@ -47,7 +48,7 @@ function Pelaajat({ c }: { c: C }) {
 function PoytaTv({ poyta }: { poyta: (string | null)[] }) {
   return (
     <div className="flex h-full min-h-72 flex-col rounded-[2rem] p-4 shadow-2xl outline-8 outline-paperi" style={LIINA} role="img" aria-label="Herkkupöytä">
-      <KuvaRuudukko n={poyta.length} vali={10}>{(i) => poyta[i] ? <span className="block h-full w-full rounded-full bg-white/85 p-[9%] shadow-md"><Herkku n={poyta[i]!} /></span> : <span className="block h-full w-full rounded-full border-4 border-white/70 bg-white/35" />}</KuvaRuudukko>
+      <KuvaRuudukko n={poyta.length} vali={10} rinnakkain={herkkujaRinnakkain(poyta.length)}>{(i) => poyta[i] ? <span className="block h-full w-full rounded-full bg-white/85 p-[9%] shadow-md"><Herkku n={poyta[i]!} /></span> : <span className="block h-full w-full rounded-full border-4 border-white/70 bg-white/35" />}</KuvaRuudukko>
     </div>
   );
 }
@@ -113,7 +114,7 @@ function PoytaPuhelin({ c, oma, sallitut, valinta }: { c: LeiriCtx; oma?: number
   const poyta = c.view.poyta as (string | null)[];
   return (
     <div className="-mx-1 flex min-h-56 flex-1 flex-col rounded-3xl p-2" style={LIINA}>
-      <KuvaRuudukko n={poyta.length} vali={6}>
+      <KuvaRuudukko n={poyta.length} vali={6} rinnakkain={herkkujaRinnakkain(poyta.length)}>
         {(i) => {
           const h = poyta[i];
           if (!h) return <span className="block h-full w-full rounded-full border-2 border-white/80 bg-white/35" />;

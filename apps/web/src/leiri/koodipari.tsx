@@ -4,6 +4,7 @@ import { Ikoni, Nappi } from './osat.tsx';
 import { Otsikko, Ohje, type C } from './palikat.tsx';
 import { Iso, Kehote, Merkki, type LeiriCtx } from './puhelinosat.tsx';
 import { Koodikuva, koodikuva, himmea, kortinTieto, KORTTIPOHJA, KorttiPinta, KuvaPinta, Kuvio, Laita, laitaan, OMA_VARI, Poyta, Rasti, VihjeKentta } from './koodinimet.tsx';
+import { KUVIA_RINNAKKAIN } from '../lib/ruudukko.ts';
 import { KuvaPoyta, kuvanOhje, KuvaRuudukko, pino } from './kuvapoyta.tsx';
 
 /**
@@ -135,7 +136,7 @@ export function PariTv({ c }: { c: C }) {
   if (kuvina)
     return (
       <div className="flex min-h-0 w-full flex-1 [container-type:size]">
-        <KuvaRuudukko n={lauta.length} vali={6} laidat={[laita('a'), laita('b')]}>{kortti}</KuvaRuudukko>
+        <KuvaRuudukko n={lauta.length} vali={6} rinnakkain={KUVIA_RINNAKKAIN} laidat={[laita('a'), laita('b')]}>{kortti}</KuvaRuudukko>
       </div>
     );
   return (

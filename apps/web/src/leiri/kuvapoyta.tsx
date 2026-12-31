@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useIkkuna } from '../lib/ikkuna.ts';
-import { nelionKoko, parasRuudukko } from '../lib/ruudukko.ts';
+import { KUVIA_RINNAKKAIN, nelionKoko } from '../lib/ruudukko.ts';
 import { Koodikuva, koodikuva, KORTTIPOHJA, type PoydanKortti } from './koodinimet.tsx';
 import { Nappi } from './osat.tsx';
 
 /**
- * Kuvapelien pöytä: kuvat ovat aina niin isoja kuin ruutuun mahtuu. Puhelimessa on aina neljä
- * rinnakkain, jotta kuvat pysyvät paikoillaan koko pelin ajan. Televisiossa on viisi ja ekstraleveässä näytössä seitsemän.
+ * Kuvapelien pöytä: kuvat ovat aina niin isoja kuin ruutuun mahtuu, mutta asettelu on joka ruudulla sama (lib/ruudukko.ts).
  */
 
 /** Televisiossa kuvat vievät koko korkeuden: otsikkoriviä ei ole ja kaikki tieto on pöydän laidoissa. Puhelimessa kuittaus on vihjeen rivillä. */
@@ -31,17 +30,14 @@ function useTila() {
   return [ref, tila] as const;
 }
 
-/** Kuvia rinnakkain puhelimessa: 4 × 5 kuten sanapöydässä. */
-const PUHELIMESSA = 4;
-
 /**
  * laidat: sisältö pöydän vasemmalle ja oikealle puolelle (televisio). Niille jää aina vähintään kapea kaista.
- * rinnakkain: kiinteä määrä. Ilman sitä määrä valitaan ruudun muodon mukaan.
+ * rinnakkain: sama luku televisiossa ja puhelimessa, ei koskaan ruudun koon mukaan.
  */
-export function KuvaRuudukko({ n, vali, rinnakkain, laidat, className = '', children }: { n: number; vali: number; rinnakkain?: number; laidat?: [ReactNode, ReactNode]; className?: string; children: (i: number) => ReactNode }) {
+export function KuvaRuudukko({ n, vali, rinnakkain: cols, laidat, className = '', children }: { n: number; vali: number; rinnakkain: number; laidat?: [ReactNode, ReactNode]; className?: string; children: (i: number) => ReactNode }) {
   const [ref, { w, h }] = useTila();
   const laita = laidat ? Math.round(Math.max(h * 0.25, w * 0.1)) + 2 * vali : 0;
-  const { cols, koko } = rinnakkain ? { cols: rinnakkain, koko: nelionKoko(w, h, n, vali, rinnakkain) } : parasRuudukko(w - 2 * laita, h, n, vali);
+  const koko = nelionKoko(w - 2 * laita, h, n, vali, cols);
   return (
     <div ref={ref} className={`flex w-full flex-1 basis-0 items-center justify-center overflow-hidden ${className}`} style={{ gap: 2 * vali }}>
       {laidat?.[0]}
@@ -129,7 +125,7 @@ export function KuvaPoyta({ kortit, avattu, nimi, valitse, valittu, children }: 
   const [auki, setAuki] = useState<number | null>(null);
   return (
     <>
-      <KuvaRuudukko n={kortit.length} vali={3} rinnakkain={PUHELIMESSA} className="-mx-4 min-h-56 !w-auto">
+      <KuvaRuudukko n={kortit.length} vali={3} rinnakkain={KUVIA_RINNAKKAIN} className="-mx-4 min-h-56 !w-auto">
         {(i) => <button type="button" aria-label={nimi(i)} aria-pressed={valitse ? valittu === i : undefined} disabled={avattu(i)} onClick={() => setAuki(i)} className="absolute inset-0 rounded-lg" lang="fi">{children(i)}</button>}
       </KuvaRuudukko>
       {auki !== null && <IsoKuvat kuvat={kortit.filter((x) => !avattu(x.i))} alku={auki} sulje={() => setAuki(null)} valitse={valitse} valittu={valittu} />}

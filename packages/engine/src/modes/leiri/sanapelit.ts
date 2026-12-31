@@ -84,7 +84,7 @@ function puolenLaitteet(ctx: RoundContext, ids: string[]): Uid[] {
 const koodipeli = (kuvina: boolean): GameMode<PeiteState> => ({
   id: kuvina ? 'koodikuvat' : 'peitesanat',
   minPlayers: 4,
-  // kuvia on rajallinen määrä: peli saa ne kaikki ja kierrättää niitä vasta, kun uudet loppuvat
+  // kuvapeli saa kaikki kuvat ja arpoo niistä pöydän joka kierrokselle uudelleen
   leiri: kuvina ? { pool: 'koodikuvat', take: () => 999 } : { pool: 'sanat', take: (n) => n * PEITE_KORTTEJA },
   init: (ctx) => ({
     pool: [...((ctx.questions.items ?? []) as SanaItem[])], n: ctx.count, i: -1, stage: 'start', lauta: [], puolet: { a: [], b: [] }, vuoro: 'a', vuoroja: { a: 0, b: 0 },
@@ -155,13 +155,9 @@ const koodipeli = (kuvina: boolean): GameMode<PeiteState> => ({
     const varit = ctx.rng.shuffle<Vari>([
       ...Array<Vari>(s.sanoja.a).fill('a'), ...Array<Vari>(s.sanoja.b).fill('b'), 'musta', ...Array<Vari>(PEITE_KORTTEJA - 1 - s.sanoja.a - s.sanoja.b).fill('ei'),
     ]);
-    const kortit = s.pool.splice(0, PEITE_KORTTEJA);
-    if (kuvina) {
-      s.pool.push(...kortit);
-      (ctx.stats.kortit ??= []).push(...kortit.map((x) => x.id));
-    }
-    // samat kuvat voivat tulla uudelleen: paikat arvotaan aina
-    s.lauta = (kuvina ? ctx.rng.shuffle(kortit) : kortit).map((x, j) => ({ text: x.text, pic: x.pic, ...(x.kuva ? { kuva: x.kuva } : {}), vari: varit[j], auki: false }));
+    // kuvat arvotaan aina kaikista kuvista: nähtyjen mukaan jaettuna samat 20 tulivat aina yhdessä (käyttäjä 31.12.2026)
+    const kortit = kuvina ? ctx.rng.shuffle(s.pool).slice(0, PEITE_KORTTEJA) : s.pool.splice(0, PEITE_KORTTEJA);
+    s.lauta = kortit.map((x, j) => ({ text: x.text, pic: x.pic, ...(x.kuva ? { kuva: x.kuva } : {}), vari: varit[j], auki: false }));
     return vihjevaihe();
   },
   validateInput(s, phase, raw) {
