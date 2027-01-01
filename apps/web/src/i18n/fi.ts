@@ -101,7 +101,8 @@ export const fi = {
 
   /** Pelit, jotka ovat saman pelin muunnelmia: valikossa vierekkäin ja samalla nauhalla */
   koodipelit: { nimi: 'Operaatiot' },
-  /** Vihreä nauha peleissä, joissa perheen pieninkin pärjää */
+  korttienVarit: 'Korttien värit',
+  /** Nauha peleissä, joissa perheen pieninkin pärjää */
   pienimmille: 'Muksuille',
 
   /** Pelin valinnan luokat */

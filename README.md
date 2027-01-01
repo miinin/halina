@@ -9,7 +9,8 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 - **Joukkue vs. Joukkue:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Peiteoperaatio, Kuvaoperaatio, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
 - **Yksilöpelit:** Kuoppajaisvisa (K-18), Kaksoisagentti, Hukkasana (vähintään 4 pelaajaa: salaista sanaa etsitään kysymällä ja hukka johtaa harhaan), Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
 - **Yhteistyöpelit:** Salainen sääntö, Ykkösvihje, Pommi saunassa, Kierroksilla ja Vaiston varassa (numerokortit pinoon pienimmästä suurimpaan puhumatta).
-- **Lastenpelit:** pelit, joissa lapsetkin pärjäävät. Vihreä nauha *Muksuille* on peleissä, joihin perheen pienimmätkin pystyvät ilman lukutaitoa. Hups, sammakko! on tehty pienimmille: kaikki taikovat salaa yhden herkun, herkkuja otetaan vuorotellen ja taiotun herkun ottaja muuttuu sammakoksi.
+- **Värit:** kortin väri kertoo pelin tyypin. Sininen on tiimit vastakkain, vihreä yhteistyö, punainen yksilöpeli ja oranssi pienimmille sopiva. Samanväriset ovat valikossa peräkkäin.
+- **Lastenpelit:** pelit, joissa lapsetkin pärjäävät. Keltainen nauha *Muksuille* ja oranssi kortti ovat peleissä, joihin perheen pienimmätkin pystyvät ilman lukutaitoa. Hups, sammakko! on tehty pienimmille: kaikki taikovat salaa yhden herkun, herkkuja otetaan vuorotellen ja taiotun herkun ottaja muuttuu sammakoksi.
 
 Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä saa sitä enemmän, mitä lähempänä vastaus on.
 

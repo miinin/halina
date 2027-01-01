@@ -42,7 +42,7 @@ export type Kategoria = 'tiimi' | 'yksin' | 'yhteistyo' | 'lapset';
 export const KATEGORIAT: Kategoria[] = ['tiimi', 'yksin', 'yhteistyo', 'lapset'];
 /** Pelit luokittain siinä järjestyksessä, jossa valikko näyttää ne. */
 export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
-  tiimi: ['mittari', 'eniten', 'sutkaus', 'huijari', 'peitesanat', 'koodikuvat', 'lahin', 'kummitus', 'harakka', 'tasovisa', 'suurennus', 'kartta'],
+  tiimi: ['mittari', 'eniten', 'sutkaus', 'huijari', 'lahin', 'kummitus', 'harakka', 'tasovisa', 'suurennus', 'kartta', 'peitesanat', 'koodikuvat'],
   yksin: ['vakooja', 'hukkasana', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'mittari', 'sutkaus', 'huijari', 'eniten', 'lahin', 'kartta', 'suurennus', 'tasovisa', 'harakka', 'sammakko', 'verivisa'],
   yhteistyo: ['koodipari', 'vaisto', 'saanto', 'samavihje', 'pommi', 'kolme'],
   lapset: ['sammakko', 'harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat'],
@@ -54,7 +54,7 @@ export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
  * tai kirjoittaa.
  */
 export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kartta', 'koodikuvat', 'sammakko'];
-/** Pelit, joissa perheen pieninkin pärjää: ei lukemista, selvä idea ja lyhyt vuoro. Valikossa näissä on vihreä nauha. */
+/** Pelit, joissa perheen pieninkin pärjää: ei lukemista, selvä idea ja lyhyt vuoro. Valikossa näillä on oma väri ja nauha. */
 export const PIENIMMILLE: LeiriModeId[] = ['sammakko', 'harakka', 'suurennus', 'kartta'];
 /** Saman pelin muunnelmat. Valikko näyttää ne aina peräkkäin ja samassa kehyksessä. */
 export const KOODIPELIT: LeiriModeId[] = ['peitesanat', 'koodikuvat', 'koodipari'];
@@ -62,7 +62,16 @@ export const KOODIPELIT: LeiriModeId[] = ['peitesanat', 'koodikuvat', 'koodipari
 export const K18: readonly ModeId[] = ['verivisa'];
 export const onK18 = (m: ModeId): boolean => K18.includes(m);
 export const k18Viimeisena = <T extends ModeId>(pelit: readonly T[]): T[] => [...pelit.filter((m) => !onK18(m)), ...pelit.filter(onK18)];
-export const LEIRIPELIT: LeiriModeId[] = k18Viimeisena([...new Set(KATEGORIAT.flatMap((k) => KATEGORIAN_PELIT[k]).flatMap((m) => (KOODIPELIT.includes(m) ? KOODIPELIT : [m])))]);
+/**
+ * Pelin tyyppi, jonka kortin väri kertoo valikossa. Peli voi olla monessa luokassa, mutta väri on yksi: ensin pienimmille
+ * sopivat, sitten yhteistyö ja tiimipelit, loput ovat yksilöpelejä.
+ */
+export const pelinTyyppi = (m: LeiriModeId): Kategoria =>
+  PIENIMMILLE.includes(m) ? 'lapset' : KATEGORIAN_PELIT.yhteistyo.includes(m) ? 'yhteistyo' : KATEGORIAN_PELIT.tiimi.includes(m) ? 'tiimi' : 'yksin';
+/** Tyyppien järjestys valikossa. Tiimipelit päättyvät ja yhteistyö alkaa Operaatioilla, joten perhe pysyy koossa. */
+export const TYYPIT: Kategoria[] = ['tiimi', 'yhteistyo', 'yksin', 'lapset'];
+/** Kaikki pelit siinä järjestyksessä, jossa valikko näyttää ne: samanväriset peräkkäin. */
+export const LEIRIPELIT: LeiriModeId[] = k18Viimeisena(TYYPIT.flatMap((k) => KATEGORIAN_PELIT[k].filter((m) => pelinTyyppi(m) === k)));
 /** Pelit, joissa on omat tehtävät aikuisille, naurattavimmat ensin. Ne nousevat valikon kärkeen, kun lapset ovat nukkumassa. */
 export const AIKUISTEN_PELIT: LeiriModeId[] = ['sutkaus', 'eniten', 'porukka', 'mittari', 'huijari', 'potypuhe', 'saanto', 'puhelin'];
 export const aikuistenKarki = (pelit: readonly LeiriModeId[]): LeiriModeId[] => [...AIKUISTEN_PELIT.filter((m) => pelit.includes(m)), ...pelit.filter((m) => !AIKUISTEN_PELIT.includes(m))];

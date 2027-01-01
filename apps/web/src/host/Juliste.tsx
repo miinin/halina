@@ -1,8 +1,8 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react';
-import { KOODIPELIT, onK18, PIENIMMILLE, type LeiriModeId } from '@halina/engine';
+import { KOODIPELIT, onK18, PIENIMMILLE, TYYPIT, type Kategoria, type LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
-import { runko, savy } from '../leiri/pelikuvat.tsx';
+import { runko, savy, tyypinVari } from '../leiri/pelikuvat.tsx';
 
 /**
  * Pelin juliste valikossa: logo, nimi, iskulause ja tiedot. Kaikki kortit ovat samankokoisia. Saman pelin muunnelmat
@@ -52,9 +52,19 @@ export const Pelattu = ({ className }: { className: string }) => (
 /** Nauha kortin vasemman yläkulman yli: Operaatiot-perhe, pienimmille sopiva peli tai K-18. Kortin pitää olla relative ja overflow-hidden. */
 export const Nauha = ({ m }: { m?: LeiriModeId }) => {
   if (!m) return null;
-  const [teksti, tyyli] = onK18(m) ? [t.host.k18, 'bg-[#d8281c] text-sm'] : KOODIPELIT.includes(m) ? [t.koodipelit.nimi, 'bg-[#b4503c] text-[12px]'] : PIENIMMILLE.includes(m) ? [t.pienimmille, 'bg-[#1f7a42] text-[12px]'] : [];
+  const [teksti, tyyli] = onK18(m) ? [t.host.k18, 'bg-[#d8281c] text-sm'] : KOODIPELIT.includes(m) ? [t.koodipelit.nimi, 'bg-[#b4503c] text-[12px]'] : PIENIMMILLE.includes(m) ? [t.pienimmille, 'bg-accent !text-muste text-[12px]'] : [];
   if (!teksti) return null;
   return <span className={`pointer-events-none absolute top-5 -left-9 z-10 w-32 -rotate-45 py-0.5 text-center leading-4 font-bold text-white shadow-md ${tyyli}`}>{teksti}</span>;
+};
+
+/** Mitä korttien värit tarkoittavat. Vain ne tyypit, joita listassa on; yksi väri ei kaipaa selitystä. */
+export const Varit = ({ tyypit }: { tyypit: readonly Kategoria[] }) => {
+  const nakyvat = TYYPIT.filter((k) => tyypit.includes(k));
+  return nakyvat.length < 2 ? null : (
+    <ul aria-label={t.korttienVarit} data-testid="varit" className="flex flex-wrap gap-x-5 gap-y-1.5 px-1 text-sm leading-none font-semibold text-white/90 @3xl:text-base @3xl:leading-none">
+      {nakyvat.map((k) => <li key={k} className="flex items-center gap-2"><span aria-hidden className="h-4 w-4 rounded-[5px]" style={{ background: tyypinVari(k) }} />{k === 'lapset' ? t.pienimmille : t.kategoriat[k].nimi}</li>)}
+    </ul>
+  );
 };
 
 /** Julisteiden ruudukko: sarakkeet tilan mukaan. Vanhempi on @container. */

@@ -1,13 +1,13 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, k18Viimeisena, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, onK18, ohjelmanTapa, onVakiomittainen, onValikossa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset,
-  tapaValittavissa, vaatiiTiimit, vakiomitat, type Kategoria, type LeiriModeId, type ModeId, type PlanItem, type Tapa, type Team,
+  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, k18Viimeisena, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, onK18, ohjelmanTapa, onVakiomittainen, onValikossa, pelaajiaVahintaan, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset,
+  tapaValittavissa, TYYPIT, vaatiiTiimit, vakiomitat, type Kategoria, type LeiriModeId, type ModeId, type PlanItem, type Tapa, type Team,
 } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { Ikoni, Nuoli } from '../leiri/osat.tsx';
 import { kansikuva, KokoelmaKuva, kuvapohja, PeliKuva, PeliLogo, runko, savy } from '../leiri/pelikuvat.tsx';
-import { Juliste, JULISTERUUDUKKO, Nauha, Pelattu, useSarakkeet } from './Juliste.tsx';
+import { Juliste, JULISTERUUDUKKO, Nauha, Pelattu, useSarakkeet, Varit } from './Juliste.tsx';
 import { PaikkaNappi, type PaikkaValinta } from './Paikat.tsx';
 import { lueKokoelmat, poistaKokoelma, tallennaKokoelma } from '../lib/kokoelmat.ts';
 import { type Valinta } from '../lib/ohjelma.ts';
@@ -265,6 +265,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
       <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} luokka={sivulla} setLuokka={setSivulla} alku={vaihto} />
       {karkeen && <p className="flex items-center gap-2.5 leading-snug font-semibold"><Ikoni n="night-sleep" className="h-7 w-7 shrink-0" />{t.yo.karki}</p>}
       {sivulla !== 'kaikki' && ohje(t.kategoriat[sivulla].kuvaus, himmeat.length > 0)}
+      <Varit tyypit={pelit.filter((m) => !onK18(m)).map(pelinTyyppi)} />
       <ul ref={ruudukko} aria-label={valikonNimi(sivulla)} className={JULISTERUUDUKKO}>
         {[...ennen.map(kortti), ...(avattu && jarjestys.includes(avattu) ? [suurena(avattu)] : []), ...jalkeen.map(kortti)]}
       </ul>
@@ -360,6 +361,7 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat, auki, sulje, vali
   );
   return (
     <div className="flex flex-col gap-5">
+      <Varit tyypit={TYYPIT} />
       <ul ref={ruudukko} aria-label={t.host.kokoelmalla} className={JULISTERUUDUKKO}>
         {[...ennen.map((k) => k.kortti), ...(suurena ? [suurena] : []), ...jalkeen.map((k) => k.kortti)]}
       </ul>

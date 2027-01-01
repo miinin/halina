@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { KATEGORIAT, type Kategoria } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
-import { luokkakuva } from '../leiri/pelikuvat.tsx';
+import { luokkakuva, tyypinVari } from '../leiri/pelikuvat.tsx';
 import type { Valikko } from '../lib/shared.ts';
 import { KESTOT, PELAAJIA, rajauksia, TYHJA, TYYLIT, type Kestoluokka, type Suodatin, type Tyyli } from '../lib/suodatin.ts';
 
@@ -69,6 +69,7 @@ export function Haku({ s, aseta, osumia, luokka, setLuokka, alku }: { s: Suodati
               <Valinta key={k} on={luokka === k} onClick={() => setLuokka(luokka === k ? 'kaikki' : k)}>
                 {luokkakuva(k) && <img src={luokkakuva(k)} alt="" draggable={false} className="h-8 w-9 object-contain" />}
                 {t.kategoriat[k].nimi}
+                <span aria-hidden className="h-3.5 w-3.5 rounded-[4px] ring-1 ring-black/20" style={{ background: tyypinVari(k) }} />
               </Valinta>
             ))}
           </span>

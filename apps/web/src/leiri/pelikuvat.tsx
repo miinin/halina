@@ -1,4 +1,4 @@
-import type { LeiriModeId } from '@halina/engine';
+import { LEIRIPELIT, pelinTyyppi, PLAN_TEMPLATES, type Kategoria, type LeiriModeId } from '@halina/engine';
 import { Ikoni } from './osat.tsx';
 import { TEEMAT } from './maisema.tsx';
 import { taustakuva } from './taustat.ts';
@@ -34,19 +34,25 @@ export const PeliKuva = ({ m, vali = 'p-[6%]' }: { m: LeiriModeId; vali?: string
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
 /**
- * Valikon korttien värit: järvi, puolukka, auringonlasku, metsä ja lampi. Viisi sävyä kiertää pelien järjestyksessä,
- * joten vierekkäiset kortit erottuvat ja kokonaisuus pysyy silti yhtenäisenä. Operaatiot ovat samaa sävyä. Ei violettia.
+ * Valikon korttien värit kertovat pelin tyypin: järvi = tiimit vastakkain, metsä = yhteistyö, puolukka = yksilöpelit ja
+ * auringonlasku = pienimmille sopivat. Ei violettia.
  */
-const SAVYT = [232, 22, 65, 152, 196];
-const JARJESTYS = 'mittari eniten sutkaus huijari peitesanat lahin kummitus harakka tasovisa suurennus kartta vakooja porukka ihmissusi potypuhe puhelin samavihje pommi aalto kolme saanto sammakko vaisto hukkasana'.split(' ');
-const KOKOELMAT = 'aarre sauna valehtelijat yhdessa nauru tietaja pikkuvaki vartti kahdestaan ottelu'.split(' ');
+const TYYPIN_SAVY: Record<Kategoria, number> = { tiimi: 232, yhteistyo: 152, yksin: 22, lapset: 65 };
+/** Itse tehty kokoelma: lampi */
+const OMA = 196;
 /** Kuoppajaisvisan (K-18) kortti on tumma: se erottuu perheen peleistä jo värillään. */
 const VERI = 21;
-export const savy = (tunnus: string) => {
+/** Kokoelmat, joiden tyyppiä pelitapa ei kerro */
+const KOKOELMAN_TYYPPI: Record<string, Kategoria> = { yhdessa: 'yhteistyo', pikkuvaki: 'lapset' };
+/** Pelin tai kokoelman väri sen tunnuksen mukaan. */
+export const savy = (tunnus: string): number => {
   if (tunnus === 'verivisa') return VERI;
-  const nimi = tunnus.startsWith('koodi') ? 'peitesanat' : tunnus;
-  return SAVYT[Math.max(0, JARJESTYS.indexOf(nimi), KOKOELMAT.indexOf(nimi)) % SAVYT.length];
+  if ((LEIRIPELIT as string[]).includes(tunnus)) return TYYPIN_SAVY[pelinTyyppi(tunnus as LeiriModeId)];
+  const kokoelma = PLAN_TEMPLATES.find((x) => x.id === tunnus);
+  return kokoelma ? TYYPIN_SAVY[KOKOELMAN_TYYPPI[tunnus] ?? kokoelma.tapa] : OMA;
 };
+/** Tyypin väri selitteessä ja luokkien napeissa: sama sävy kuin korteissa, mutta kirkkaampi, koska pinta on pieni. */
+export const tyypinVari = (k: Kategoria) => (k === 'lapset' ? 'oklch(0.74 0.135 58)' : `oklch(0.72 0.11 ${TYYPIN_SAVY[k]})`);
 /** Tarran takana pehmeä liukuväri, ylhäältä vaalea. */
 export const kuvapohja = (h: number) => (h === VERI ? 'radial-gradient(circle at 50% 45%, #7d1a12, #2a0b08 62%, #120706)' : h === 65 ? 'linear-gradient(180deg, oklch(0.7 0.098 58), oklch(0.5 0.105 46))' : `linear-gradient(180deg, oklch(0.68 0.07 ${h}), oklch(0.47 0.072 ${h}))`);
 /** Kortin tekstiosa samaa sävyä syvänä ja hillittynä. Oranssi on muita vahvempi, koska hillittynä se näyttäisi ruskealta. */
@@ -69,7 +75,7 @@ export const KokoelmaKuva = ({ id, pelit, pohjaton = false }: { id?: string; pel
   const oma = id && LOGOT[`kokoelma-${id}`];
   const m = [...new Set(pelit)].slice(0, 5);
   return (
-    <span aria-hidden className={`grid h-full w-full place-items-center ${pohjaton ? 'p-[6%]' : 'p-2'}`} style={pohjaton ? undefined : { background: kuvapohja(savy(id ?? m[0] ?? '')) }}>
+    <span aria-hidden className={`grid h-full w-full place-items-center ${pohjaton ? 'p-[6%]' : 'p-2'}`} style={pohjaton ? undefined : { background: kuvapohja(savy(id ?? 'oma')) }}>
       {oma ? <img src={oma} alt="" loading="lazy" fetchPriority="low" draggable={false} className="h-full min-h-0 w-full min-w-0 object-contain" /> : (
         <span className="relative block aspect-square h-full max-w-full">
           {m.map((x, i) => {

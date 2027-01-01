@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIKUVAT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIKUVAT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import '../leiri/televisionkuvat.ts';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
@@ -11,7 +11,7 @@ import { Logo } from '../components/Logo.tsx';
 import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
 import { Kokoelma } from '../host/Kokoelma.tsx';
-import { Juliste, JULISTERUUDUKKO, useSarakkeet } from '../host/Juliste.tsx';
+import { Juliste, JULISTERUUDUKKO, useSarakkeet, Varit } from '../host/Juliste.tsx';
 import { Haku, Pikatiedot, useSuodatin } from '../host/Suodattimet.tsx';
 import { perheittain, riveille, suodata } from '../lib/suodatin.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from '../host/Asetukset.tsx';
@@ -135,7 +135,8 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} luokka={luokka} setLuokka={setLuokka} />
           <p className="text-white/85">{luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
         </div>
-        <div className="@container">
+        <div className="@container flex flex-col gap-3.5">
+          <Varit tyypit={pelit.filter((m) => !onK18(m)).map(pelinTyyppi)} />
           <ul ref={ruudukko} className={JULISTERUUDUKKO}>{riveille(perheittain(pelit).flat(), (m) => KOODIPELIT.includes(m), sarakkeita).map(kortti)}</ul>
         </div>
         <OmaIlta onStart={(v) => aloita('oma', v.plan, v.tapa)} />

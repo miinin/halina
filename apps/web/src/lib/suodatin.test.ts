@@ -1,4 +1,4 @@
-import { KATEGORIAN_PELIT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onValikossa, PIENIMMILLE, pelaajiaVahintaan } from '@halina/engine';
+import { KATEGORIAN_PELIT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PIENIMMILLE, pelaajiaVahintaan, pelinTyyppi, TYYPIT } from '@halina/engine';
 import { describe, expect, it } from 'vitest';
 import { avatunYmparilla, pelinTapa, perheittain, rajauksia, riveille, suodata, TYHJA, TYYLIT } from './suodatin.ts';
 
@@ -11,6 +11,11 @@ describe('pelien haku ja rajaukset', () => {
     for (const m of PIENIMMILLE) expect([KATEGORIAN_PELIT.lapset.includes(m), LUKEMATTA.includes(m), KOODIPELIT.includes(m)], m).toEqual([true, true, false]);
   });
   it('ilman rajauksia Kaikki näyttää jokaisen pelin', () => expect(suodata('kaikki', TYHJA)).toEqual(VALIKOSSA));
+  it('samanväriset pelit ovat peräkkäin', () => {
+    const jarjestys = LEIRIPELIT.filter((m) => !onK18(m)).map((m) => TYYPIT.indexOf(pelinTyyppi(m)));
+    expect(jarjestys).toEqual([...jarjestys].sort());
+    expect(new Set(jarjestys).size).toBe(TYYPIT.length);
+  });
   it('Kokeile-sivulla näkyvät myös keskeneräiset pelit', () => expect(suodata('kaikki', TYHJA, 'tiimi', true)).toEqual(LEIRIPELIT));
   it('haku ei välitä ääkkösistä ja löytää myös vanhat nimet ja esikuvat', () => {
     expect(hae('pöty')).toEqual(['potypuhe']);
