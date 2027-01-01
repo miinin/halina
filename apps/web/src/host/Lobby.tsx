@@ -15,6 +15,7 @@ import { lueNahdyt, luePaikatPois, lueTunnukset, talletaPaikatPois, unohdaNahdyt
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Kokoelma } from './Kokoelma.tsx';
+import { PelatutPelit } from './PelatutPelit.tsx';
 import { TiimiValinta } from './Tiimit.tsx';
 import { setOhjeet, setPuhe, useOhjeet, usePuhe, useKertoja } from '../lib/speech.ts';
 import { setAnimaatiot } from '../lib/animaatiot.ts';
@@ -449,7 +450,10 @@ export function Lobby({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h2 className="font-display text-3xl font-extrabold">{t.host.plan}</h2>
           {mukana.length > 0 && <p className="text-white/80">{t.host.mukana} <b className="text-white">{mukana.join(', ')}</b></p>}
-          <AsetusNappi onClick={() => setAsetukset(true)} className="ml-auto" />
+          <div className="ml-auto flex flex-wrap gap-2">
+            <PelatutPelit pelatut={ctrl.pelatut ?? []} />
+            <AsetusNappi onClick={() => setAsetukset(true)} />
+          </div>
         </div>
         <Kokoelma valinta={valinta} aseta={setValinta} pelatut={ctrl.pelatut} pelaajia={n} leirit={leireja ? leirit : undefined} karkeen={nukkujat.length > 0 && !lapsia} lapsia={lapsia} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
         {asetukset && (

@@ -8,7 +8,7 @@ import { runko, savy, tyypinVari } from '../leiri/pelikuvat.tsx';
  * Pelin juliste valikossa: logo, nimi, iskulause ja tiedot. Kaikki kortit ovat samankokoisia. Saman pelin muunnelmat
  * (Operaatiot), pienimmille sopivat pelit ja K-18-pelin tunnistaa kulman yli kulkevasta nauhasta, joten kortit ovat muuten samanlaisia.
  */
-export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = false, himmea = false, pelattu = false, onValitse, children }: {
+export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = false, himmea = false, pelattu = 0, onValitse, children }: {
   id: string;
   /** puuttuu kokoelmalta */
   m?: LeiriModeId;
@@ -18,8 +18,8 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
   tiedot: ReactNode;
   valittu?: boolean;
   himmea?: boolean;
-  /** pelattu loppuun tämän illan aikana */
-  pelattu?: boolean;
+  /** montako kertaa pelattu loppuun tämän illan aikana */
+  pelattu?: number;
   /** puuttuu, kun kortissa on omat napit (Kokeile-sivu) */
   onValitse?: () => void;
   children?: ReactNode;
@@ -37,7 +37,7 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
         </span>
         {/* vasta nimen jälkeen: ruudunlukija lukee pelin nimen ensin */}
         <Nauha m={m} />
-        {pelattu && <Pelattu className="top-2 right-2" />}
+        {pelattu > 0 && <Pelattu n={pelattu} className="top-2 right-2" />}
       </Kuori>
       {children}
     </li>
@@ -45,8 +45,8 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
 }
 
 /** Merkki pelissä, joka on pelattu loppuun tämän illan aikana. */
-export const Pelattu = ({ className }: { className: string }) => (
-  <span data-testid="pelattu" className={`absolute z-10 flex items-center gap-1 rounded-full bg-good px-2.5 py-1 text-sm leading-none font-bold text-muste shadow-md ${className}`}><span className="[&_svg]:h-3.5 [&_svg]:w-3.5"><Icon.check /></span>{t.host.pelattu}</span>
+export const Pelattu = ({ n, className }: { n: number; className: string }) => (
+  <span data-testid="pelattu" className={`absolute z-10 flex items-center gap-1 rounded-full bg-good px-2.5 py-1 text-sm leading-none font-bold text-muste shadow-md ${className}`}><span className="[&_svg]:h-3.5 [&_svg]:w-3.5"><Icon.check /></span>{t.host.pelattu(n)}</span>
 );
 
 /** Nauha kortin vasemman yläkulman yli: Operaatiot-perhe, pienimmille sopiva peli tai K-18. Kortin pitää olla relative ja overflow-hidden. */

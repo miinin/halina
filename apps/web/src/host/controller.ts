@@ -125,7 +125,7 @@ export interface HostLike {
   asetaOvi?(kiinni: boolean): Promise<void>;
   paasta?(uid: Uid): Promise<void>;
   hylkaa?(uid: Uid): Promise<void>;
-  /** illan aikana loppuun pelatut pelit (vain oikealla hostilla) */
+  /** illan aikana loppuun pelatut pelit, sama peli joka kerralta (vain oikealla hostilla) */
   readonly pelatut?: readonly ModeId[];
   /** kaikki lapset pois pelistä: puhelimet näyttävät hyvän yön toivotuksen */
   nukkumaan?(): Promise<void>;
@@ -141,7 +141,7 @@ export interface HostLike {
 interface Ilta {
   /** aloitetut pelit ehdotuksia varten */
   pelatut: ModeId[];
-  /** loppuun pelatut: valikon Pelattu-merkki */
+  /** loppuun pelatut aikajärjestyksessä, sama peli niin monta kertaa kuin se on pelattu */
   valmiit?: ModeId[];
   pelaajat: Record<Uid, { pelit: number; muistot: OmaIltaMuisto[] }>;
   /** illan aikana näytetyt tehtävät: ne eivät toistu, vaikka ruutu vaihtuu toiseen laitteeseen */
@@ -717,7 +717,7 @@ export class HostController implements HostLike {
     const mode = g.plan[g.roundIndex]?.mode;
     if (mode && mode !== this.ilta.pelatut.at(-1)) this.ilta.pelatut.push(mode);
     const paattynyt = this.game?.stage === 'round' && g.stage !== 'round' && this.game.plan[this.game.roundIndex]?.mode;
-    if (paattynyt && !this.ilta.valmiit?.includes(paattynyt)) this.ilta.valmiit = [...(this.ilta.valmiit ?? []), paattynyt];
+    if (paattynyt) this.ilta.valmiit = [...(this.ilta.valmiit ?? []), paattynyt];
     // peli päättyi: jokaiselle merkintä iltaan
     if (this.game?.stage === 'round' && g.stage !== 'round') for (const u of Object.keys(g.players)) (this.ilta.pelaajat[u] ??= { pelit: 0, muistot: [] }).pelit++;
     if (g.stage === 'podium' && this.game?.stage !== 'podium') this.kirjaaMuistot(g);

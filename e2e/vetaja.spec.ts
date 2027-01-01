@@ -296,5 +296,26 @@ test('vetäjä hoputtaa viimeistä vastaajaa ja pelattu peli merkitään valikko
     await expect(p.locator('[data-kortti=eniten]').getByTestId('pelattu')).toBeVisible();
     await expect(p.getByTestId('pelattu')).toHaveCount(1);
   }
+
+  // sama peli toisen kerran: merkki ja illan lista laskevat kerrat
+  await veera.locator('[data-kortti=eniten] button').first().click();
+  await veera.getByRole('button', { name: /^Aloita/ }).click();
+  await expect.poll(async () => (await tila()).stage).toBe('intro');
+  await expect.poll(async () => {
+    if ((await tila()).stage !== 'podium') await host.evaluate(() => (window as any).__halinaHost.next());
+    return (await tila()).stage;
+  }, { timeout: 60_000, intervals: [150] }).toBe('podium');
+  await host.evaluate(() => (window as any).__halinaHost.toLobby());
+  for (const p of [host, veera]) {
+    await expect(p.getByTestId('pelattu').first()).toHaveText('Pelattu 2×');
+    if (process.env.KUVAT) await p.screenshot({ path: `${process.env.KUVAT}/pelatut-nappi-${p === host ? 'tv' : 'puhelin'}.png` });
+    await p.getByTestId('pelatut').click();
+    await expect(p.getByTestId('pelatut-lista').getByRole('listitem')).toHaveCount(1);
+    await expect(p.getByTestId('pelatut-lista')).toContainText('Kuka meistä?');
+    await expect(p.getByTestId('pelatut-lista')).toContainText('2×');
+    if (process.env.KUVAT) await p.screenshot({ path: `${process.env.KUVAT}/pelatut-${p === host ? 'tv' : 'puhelin'}.png` });
+    await p.keyboard.press('Escape');
+    await expect(p.getByTestId('pelatut-lista')).toHaveCount(0);
+  }
   expect(errors).toEqual([]);
 });

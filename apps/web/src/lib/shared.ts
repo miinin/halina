@@ -135,7 +135,7 @@ export interface AulaRow {
   ekapeli?: boolean;
   /** montako lasta on lähetetty nukkumaan */
   nukkumassa?: number;
-  /** illan aikana loppuun pelatut pelit, ModeId[] JSON-merkkijonona */
+  /** illan aikana loppuun pelatut pelit, sama peli joka kerralta, ModeId[] JSON-merkkijonona */
   pelatut?: string;
   /** kuuluuko ison näytön ääni ja jos ei, miksi */
   aani?: 'ok' | 'estetty' | 'pois' | 'ei-kertojaa';

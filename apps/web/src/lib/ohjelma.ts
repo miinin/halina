@@ -37,6 +37,14 @@ export function lueValinta(arvo: string | undefined): Valinta | null {
   }
 }
 
+/** Illan pelit ja montako kertaa kukin on pelattu loppuun: eniten pelattu ensin, tasatilanteessa viimeksi pelattu. */
+export function pelikerrat(pelatut: readonly string[]): { mode: LeiriModeId; n: number }[] {
+  const tutut = pelatut.filter((m): m is LeiriModeId => (LEIRIPELIT as string[]).includes(m));
+  return [...new Set(tutut)]
+    .map((mode) => ({ mode, n: tutut.filter((m) => m === mode).length }))
+    .sort((a, b) => b.n - a.n || tutut.lastIndexOf(b.mode) - tutut.lastIndexOf(a.mode));
+}
+
 export const EHDOTUKSIA = 3;
 /**
  * Kolme peliä seuraavaksi: samasta luokasta kuin äsken pelattu, ensin ne, joita ei ole tänään pelattu ja sitten ne,

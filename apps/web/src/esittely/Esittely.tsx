@@ -8,11 +8,13 @@ import { useIkkuna } from '../lib/ikkuna.ts';
 import { Ikoni } from '../leiri/osat.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
 import { PeliTunnus } from '../leiri/pelikuvat.tsx';
-import { esilataaPuhe, puheAlkamassa, puhuuko, speak, stopSpeaking } from '../lib/speech.ts';
+import { puheAlkamassa, puheenKesto, puhuuko, speak, stopSpeaking } from '../lib/speech.ts';
 import { ESITTELYT, type Aihe } from './kohtaukset.tsx';
 
-/** Kohtauksen kesto sekunteina: teksti ehditään lukea rauhassa ja katsoa kuva. */
+/** Kohtauksen kesto sekunteina, kun kertoja ei puhu: teksti ehditään lukea rauhassa ja katsoa kuva. */
 export const kohtauksenKesto = (teksti: string) => Math.max(6, 2.5 + teksti.length / 12.5);
+/** Hengähdys kertojan viimeisen sanan jälkeen ennen seuraavaa kohtaa. */
+const HENGAHDYS = 0.25;
 const ASKEL_MS = 100;
 
 /**
@@ -25,34 +27,63 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
   const [aika, setAika] = useState(0);
   const [tauolla, setTauolla] = useState(false);
   const nyt = kohtaukset[i];
-  const kesto = kohtauksenKesto(nyt.teksti);
+  // kertojan kanssa kohtaus kestää täsmälleen puheen ajan, ettei loppuun jää hiljaista hetkeä
+  const [puheet, setPuheet] = useState<Record<string, number>>({});
+  const [puhuttu, setPuhuttu] = useState(false);
+  const puhetta = puhuttu ? puheet[nyt.teksti] : undefined;
+  const kesto = puhetta ? puhetta + HENGAHDYS : kohtauksenKesto(nyt.teksti);
   const viimeinen = i === kohtaukset.length - 1;
   const lopussa = viimeinen && aika >= kesto;
 
   const siirry = useCallback((n: number) => {
     setI(Math.max(0, Math.min(kohtaukset.length - 1, n)));
     setAika(0);
+    setPuhuttu(false);
     setTauolla(false);
   }, [kohtaukset.length]);
   const askel = useRef((_: 1 | -1) => {});
   askel.current = (d) => (d === 1 && viimeinen ? setAika(kesto) : siirry(i + d));
 
   // kaikkien kohtausten puhe haetaan heti avattaessa: seuraava lause on valmiina, kun sen vuoro tulee
-  useEffect(() => void esilataaPuhe(kohtaukset.map((x) => x.teksti)), [kohtaukset]);
+  useEffect(() => {
+    let voimassa = true;
+    void (async () => {
+      for (const { teksti } of kohtaukset) {
+        const s = voimassa && (await puheenKesto(teksti, 'ohje'));
+        if (s && voimassa) setPuheet((x) => ({ ...x, [teksti]: s }));
+      }
+    })();
+    return () => void (voimassa = false);
+  }, [kohtaukset]);
   useEffect(() => {
     if (tauolla || lopussa) return;
     // kohtauksen aika käy vasta, kun kertojan ääni on alkanut
-    const id = setInterval(() => !puheAlkamassa() && setAika((x) => x + ASKEL_MS / 1000), ASKEL_MS);
+    let edellinen = performance.now();
+    const id = setInterval(() => {
+      const nyt = performance.now();
+      const kului = (nyt - edellinen) / 1000;
+      edellinen = nyt;
+      if (puheAlkamassa()) return;
+      if (puhuuko()) setPuhuttu(true);
+      setAika((x) => x + kului);
+    }, ASKEL_MS);
     return () => clearInterval(id);
   }, [tauolla, lopussa, i]);
+  // puheen pituus ei ehtinyt selvitä etukäteen: se tiedetään, kun puhe loppuu
+  useEffect(() => {
+    if (puhuttu && !tauolla && !puhetta && !puhuuko()) setPuheet((x) => ({ ...x, [nyt.teksti]: aika }));
+  }, [aika, puhuttu, tauolla, puhetta, nyt]);
   // seuraava kohtaus vasta, kun puhe on loppunut; hitainkaan ääni ei saa jäädä jumiin
   useEffect(() => {
-    if (aika >= kesto && !viimeinen && !(puhuuko() && aika < kesto + 10)) siirry(i + 1);
-  }, [aika, kesto, viimeinen, i, siirry]);
+    if (aika >= kesto && !viimeinen && (puhetta || !(puhuuko() && aika < kesto + 10))) siirry(i + 1);
+  }, [aika, kesto, puhetta, viimeinen, i, siirry]);
   useEffect(() => {
     if (tauolla) stopSpeaking();
-    else if (!lopussa) speak(nyt.teksti, false, 'ohje');
-    // sama teksti luetaan kerran; tauon jälkeen alusta
+    else if (!lopussa) {
+      // tauon jälkeen puhe alkaa alusta ja kuva sen mukana
+      if (puhuttu) setAika(0);
+      speak(nyt.teksti, false, 'ohje');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nyt, tauolla]);
   useEffect(() => stopSpeaking, []);

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { aaneksi, lataaAani, muistissa } from './aanivarasto.ts';
+import { aaneksi, aanenPituus, HERATYS_S, lataaAani, muistissa } from './aanivarasto.ts';
 import { jaaPaloihin } from './puhepalat.ts';
 import { AUTOMAATTI, isMuted } from './sound.ts';
 import { aanenOsoite, kuunteleValmiita, luetteloLadattu, onValmis, valmiitaOn } from './valmiitAanet.ts';
@@ -193,3 +193,12 @@ export function stopSpeaking() {
 
 /** Onko lukeminen kesken. */
 export const puhuuko = () => kesken;
+
+/** Kuinka kauan tekstin lukeminen kestää soiton alusta viimeiseen sanaan. null = ei lueta tai ei tiedetä. Hakee samalla äänitteen muistiin. */
+export async function puheenKesto(teksti: string, laji: Puhelaji): Promise<number | null> {
+  if (AUTOMAATTI || isMuted() || !luetaan(laji)) return null;
+  await luetteloLadattu;
+  const avaimet = jaaPaloihin(teksti, onValmis).flatMap((p) => p.avain ?? []);
+  const pituudet = await Promise.all(avaimet.map(aanenPituus));
+  return pituudet.length && pituudet.every((x) => x !== null) ? pituudet.reduce((a, x) => a + x!, HERATYS_S) : null;
+}

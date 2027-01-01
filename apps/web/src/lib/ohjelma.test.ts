@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AIKUISTEN_PELIT, aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, onVakiomittainen, PLAN_TEMPLATES, tarvitseeLeirit, vaatiiTiimit, vakiomitat } from '@halina/engine';
-import { ehdota, ehdotusLuokka, luePlan, lueValinta } from './ohjelma.ts';
+import { ehdota, ehdotusLuokka, luePlan, lueValinta, pelikerrat } from './ohjelma.ts';
 import { lueUni, vapaaVari } from './shared.ts';
 
 describe('seuraavan pelin ehdotukset', () => {
@@ -93,5 +93,12 @@ describe('lapset ovat nukkumassa', () => {
   it('erottaa nukkuvan lapsen pelistä poistetusta', () => {
     expect(lueUni(JSON.stringify({ nimi: 'Eetu', avatar: 'fox', pelit: 2, muistot: [] }))?.nimi).toBe('Eetu');
     for (const x of [true, null, undefined, 'true', 'null', '{}', 'roskaa']) expect(lueUni(x), String(x)).toBeNull();
+  });
+});
+
+describe('illan pelit', () => {
+  it('sama peli lasketaan joka kerralta ja eniten pelattu on ensin', () => {
+    expect(pelikerrat([])).toEqual([]);
+    expect(pelikerrat(['eniten', 'kartta', 'eniten', 'pommi', 'poistettu-peli'])).toEqual([{ mode: 'eniten', n: 2 }, { mode: 'pommi', n: 1 }, { mode: 'kartta', n: 1 }]);
   });
 });

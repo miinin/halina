@@ -11,6 +11,7 @@ import { Koputukset, OviNappi } from '../components/Ovi.tsx';
 import { Ikoni, Paita } from '../leiri/osat.tsx';
 import { AsetusOsa, AsetusRivi } from '../host/Asetukset.tsx';
 import { Kokoelma, Merkki } from '../host/Kokoelma.tsx';
+import { PelatutPelit } from '../host/PelatutPelit.tsx';
 import { TiimiValinta } from '../host/Tiimit.tsx';
 import { varise } from '../lib/mukavuus.ts';
 import type { AulaRow, KomentoTyyppi, Koputtaja, PlayerRow, StateRow } from '../lib/shared.ts';
@@ -61,6 +62,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
         <p className="leading-tight"><b className="block text-lg">{t.vetaja.otsikko}</b><span className="text-sm text-white/80">{t.vetaja.ohje}</span></p>
         {ohjaus.ovi && <OviNappi kiinni={ohjaus.ovi.kiinni} vaihda={(k) => laheta('ovi', k ? '1' : '0')} className="ml-auto shrink-0" />}
       </div>
+      <PelatutPelit puhelin pelatut={lueTunnukset(aula?.pelatut)} className="self-start" />
       {aula ? (
         <Kokoelma
           valinta={{ plan: luePlan(aula.plan) ?? [], tapa: aula.tapa ?? 'tiimi', kategoria: onValikko(aula.kategoria) ? aula.kategoria : 'kaikki' }}

@@ -91,8 +91,8 @@ const Vaiheet = ({ m }: { m: LeiriModeId }) => {
  *  - puhelin: kaikki allekkain
  * Kuva on vähintään 16:9 ja venyy sisällön korkuiseksi, joten kummallekaan puolelle ei jää tyhjää.
  */
-function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = false, sulje, vaiheet, toiminnot, este, alaosa, pelattu = false, children }: {
-  id: string; pelattu?: boolean; kuva?: string; merkki: ReactNode; nimi: string; iskulause?: string; kuvaus?: string; tiedot: ReactNode; perhe?: boolean; sulje: () => void;
+function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = false, sulje, vaiheet, toiminnot, este, alaosa, pelattu = 0, children }: {
+  id: string; pelattu?: number; kuva?: string; merkki: ReactNode; nimi: string; iskulause?: string; kuvaus?: string; tiedot: ReactNode; perhe?: boolean; sulje: () => void;
   vaiheet: ReactNode; toiminnot?: ReactNode; este?: ReactNode; alaosa?: ReactNode; children: ReactNode;
 }) {
   const ref = useRef<HTMLLIElement>(null);
@@ -117,7 +117,7 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = fal
           {kuva && <img src={kuva} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover brightness-[0.72]" />}
           <span className="absolute inset-0 p-[4%] drop-shadow-[0_10px_18px_rgb(0_0_0/0.5)]">{merkki}</span>
           <Nauha m={id as LeiriModeId} />
-          {pelattu && <Pelattu className="bottom-3 left-3" />}
+          {pelattu > 0 && <Pelattu n={pelattu} className="bottom-3 left-3" />}
         </div>
         <div className="px-4 [grid-area:nimi] @xl:pt-4 @xl:pl-0 @6xl:pt-5">
           <h3 className="font-display text-2xl leading-tight font-extrabold wrap-break-word @xl:pr-26 @3xl:text-3xl @7xl:text-4xl">{nimi}</h3>
@@ -139,7 +139,7 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = fal
  * Omat kokoelmat talletetaan tämän selaimen muistiin.
  */
 export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyTeksti = t.host.katsoEsittely, vainKokoelmat = false, paikat, aloitus, karkeen = false, lapsia = false, pelatut = [] }: {
-  /** tämän illan aikana loppuun pelatut: kortissa Pelattu-merkki */
+  /** tämän illan aikana loppuun pelatut, sama peli joka kerralta: kortissa Pelattu-merkki */
   pelatut?: readonly string[];
   valinta: Valinta;
   aseta: (v: Valinta) => void;
@@ -159,6 +159,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   /** television aloitusnappi: pelin sivulla säätimien alla, muuten ruudukon alalaidassa */
   aloitus?: Aloitus;
 }) {
+  const kerrat = (m: string) => pelatut.filter((x) => x === m).length;
   const { plan } = valinta;
   const [sivulla, setSivulla] = useState<Valikko>(vainKokoelmat ? 'kokoelma' : valinta.kategoria);
   // valittu kortti on auki, kunnes se suljetaan
@@ -229,7 +230,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
     const himmea = himmeat.includes(m);
     return (
       <Juliste
-        key={m} id={m} m={m} merkki={<PeliLogo m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} valittu={on} himmea={himmea} pelattu={pelatut.includes(m)}
+        key={m} id={m} m={m} merkki={<PeliLogo m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} valittu={on} himmea={himmea} pelattu={kerrat(m)}
         onValitse={() => valitse(on && valinta.kategoria === sivulla, () => aseta({ plan: [item], tapa: pelitapa, kategoria: sivulla }))}
         tiedot={<Tiedot tarvitaan={on ? pelaajiaVahintaan(m, ohjelmanTapa(plan, valinta.tapa)) : tarvitaanValikossa(m)} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={himmea} lukematta={LUKEMATTA.includes(m)} />}
       />
@@ -240,7 +241,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
     const tarvitaan = pelaajiaVahintaan(m, ohjelmanTapa(plan, valinta.tapa));
     return (
       <Avattu
-        key={`auki-${m}`} id={m} pelattu={pelatut.includes(m)} kuva={kansikuva(m)} merkki={<PeliKuva m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} vaiheet={<Vaiheet m={m} />} perhe={perheessa(m)} sulje={sulje} este={este}
+        key={`auki-${m}`} id={m} pelattu={kerrat(m)} kuva={kansikuva(m)} merkki={<PeliKuva m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} vaiheet={<Vaiheet m={m} />} perhe={perheessa(m)} sulje={sulje} este={este}
         tiedot={<Tiedot tarvitaan={tarvitaan} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={!este && puuttuu(tarvitaan, pelaajia)} lukematta={LUKEMATTA.includes(m)} />}
         toiminnot={(
           <>

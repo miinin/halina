@@ -241,6 +241,12 @@ export const fi = {
     vihjeAaneen: 'Vihje sanottiin ääneen',
     valitsit: 'Valitsit',
   },
+  /** lista illan aikana pelatuista peleistä */
+  pelatut: {
+    otsikko: 'Illan pelit',
+    yhteensa: (n: number) => `Yhteensä ${n === 1 ? '1 pelikerta' : `${n} pelikertaa`}. Kesken jätettyjä ei lasketa.`,
+    kertaa: (n: number) => (n === 1 ? '1 kerta' : `${n} kertaa`),
+  },
   /** illan muistot lopputuloksissa (moottorin muistot.ts) */
   muistotOtsikko: 'Illan muistot',
   muistot: {
@@ -396,7 +402,7 @@ export const fi = {
     valittu: 'Valittu',
     pelattavissa: (n: number, m: number) => (n === m ? `${m} peliä` : `${n}/${m} pelattavissa`),
     k18: 'K-18',
-    pelattu: 'Pelattu',
+    pelattu: (n: number) => (n > 1 ? `Pelattu ${n}×` : 'Pelattu'),
     puuttuuPelaajia: (n: number, nyt: number) => `Tarvitaan ${n} pelaajaa, nyt ${nyt}`,
     pelaajia: (n: number) => `${n}+ pelaajaa`,
     kesto: (n: number) => `noin ${n} min`,
