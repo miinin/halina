@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, arvoSyvat, createGame, createRng, ehdonTila, expectedResponders, isPhaseComplete, MODES, pakka, rematch, removePlayer, sallitut, SYVAT_TEHTAVAT, tehtavanVaikeus, tehtavienTila, TIKKIMATKAT, TIKKIPOYTA, tikinVoittaja, validateInput, vihjeeksi, type Ehto, type GameState, type Tehtava, type Tikki } from './index.ts';
+import { advance, arvoSyvat, createGame, createRng, ehdonTila, expectedResponders, isPhaseComplete, matkaOf, matkanMaara, MODES, pakka, rematch, removePlayer, sallitut, SYVAT_TEHTAVAT, tehtavanVaikeus, tehtavienTila, TIKKIMATKAT, TIKKIPOYTA, tikinVoittaja, validateInput, vihjeeksi, type Ehto, type GameState, type Tehtava, type Tikki } from './index.ts';
 import { asti, botit, loppuun, pack, pelaajat } from './testiapu.ts';
 
 const uusi = (mode: 'kuutamo' | 'syvyys' = 'kuutamo', l = [2, 1, 1], lisa: object = {}) => createGame({ seed: 5, plan: [{ mode, count: 2 }], pack, players: pelaajat(l), yksin: true, ...lisa });
@@ -72,7 +72,7 @@ describe('Syvissä vesissä: ehdot', () => {
       for (const x of Object.values(SYVAT_TEHTAVAT)) {
         const p = r.shuffle(pakka(3));
         const t = Array.from({ length: 13 }, (_, i) => tikit([r.pick(['a', 'b', 'c']), ...p.slice(i * 3, i * 3 + 3)] as [string, ...string[]])[0]);
-        const e = x.tee(r, ['s', 'p', 'k', 'v']);
+        const e = x.tee(r, ['s', 'p', 'k', 'v'], 3);
         const loppu = ehto(e, t, 0);
         expect(loppu).not.toBe('auki');
         // kerran ratkennut ei enää muutu
@@ -87,13 +87,163 @@ describe('Syvissä vesissä: ehdot', () => {
   });
   it('tehtävien vaikeudet ovat yhteensä täsmälleen matkan verran', () => {
     for (const n of [3, 4, 5, 6, 7]) for (const m of TIKKIMATKAT.syvyys) for (let seed = 1; seed < 20; seed++) {
-      const t = arvoSyvat(createRng({ rngState: seed }), n, m.n);
-      expect(t.reduce((a, x) => a + tehtavanVaikeus(x.id, n), 0)).toBe(m.n);
+      const summa = matkanMaara('syvyys', m, n);
+      const t = arvoSyvat(createRng({ rngState: seed }), n, summa, m.lajit);
+      expect(t.reduce((a, x) => a + tehtavanVaikeus(x.id, n), 0), `${m.nimi} ${n}`).toBe(summa);
+      expect(t.length).toBeLessThanOrEqual(6);
+      if (m.lajit) expect(t.every((x) => m.lajit!.includes(x.id))).toBe(true);
+    }
+  });
+});
+
+describe('uudet ehdot', () => {
+  const t = tikit(['a', 's7', 's5', 's2'], ['b', 's3', 'x1', 'p9'], ['a', 'p6', 'p4', 'p8']);
+  const e = (x: Ehto, n = 0, uid = 'a', y = t) => ehto(x, y, n, uid);
+  it('tikin sisältö', () => {
+    expect(e({ t: 'vieda', n: 5, milla: 7 }, 3)).toBe('tehty');
+    expect(e({ t: 'vieda', n: 2, milla: 5 }, 3)).toBe('auki');
+    expect(e({ t: 'summa', max: 14 }, 3)).toBe('tehty');
+    expect(e({ t: 'summa', max: 13 }, 3)).toBe('auki');
+    expect(e({ t: 'summa', min: 18 }, 3)).toBe('tehty');
+    expect(e({ t: 'pariton', pariton: false }, 3)).toBe('tehty');
+    expect(e({ t: 'pariton', pariton: true }, 0)).toBe('pieleen');
+    expect(e({ t: 'isot', raja: 3 }, 3)).toBe('tehty');
+    expect(e({ t: 'valtilla', kortti: 'p9' }, 3, 'b')).toBe('tehty');
+    expect(e({ t: 'valtilla', kortti: 'p9' }, 3)).toBe('pieleen');
+  });
+  it('värien ja numeroiden tarkat määrät', () => {
+    expect(e({ t: 'tasanmaata', maat: ['s', 'p'], n: 3 })).toBe('tehty');
+    expect(e({ t: 'tasanmaata', maat: ['s'], n: 2 }, 3)).toBe('pieleen');
+    expect(e({ t: 'samaverran', a: 's', b: 'p' })).toBe('tehty');
+    expect(e({ t: 'samaverran', a: 'k', b: 'v' })).toBe('pieleen');
+    expect(e({ t: 'kaikkimaata', maa: 'p' }, 3)).toBe('pieleen');
+    expect(e({ t: 'einumeroita', ns: [8, 9] }, 3)).toBe('pieleen');
+    expect(e({ t: 'vainvaltti', n: 1 }, 0, 'b')).toBe('tehty');
+    expect(e({ t: 'vainvaltti', n: 1 }, 3)).toBe('pieleen');
+  });
+  it('tikkien järjestys', () => {
+    expect(e({ t: 'alku', n: 2 }, 3)).toBe('pieleen');
+    expect(e({ t: 'tasanputki', n: 2 }, 3)).toBe('pieleen');
+    expect(e({ t: 'tasanputki', n: 1 }, 0, 'b')).toBe('tehty');
+    expect(e({ t: 'vikassa', kortti: 'p4' })).toBe('tehty');
+    expect(e({ t: 'vikassa', kortti: 'p4' }, 1)).toBe('pieleen');
+    expect(e({ t: 'vainreunat' })).toBe('tehty');
+    expect(e({ t: 'yksivarilla' }, 0, 'b')).toBe('pieleen');
+    expect(e({ t: 'eialoita', maat: ['p'] }, 3)).toBe('pieleen');
+  });
+  it('koko porukan yhteiset', () => {
+    expect(e({ t: 'voittokortti', n: 7, kpl: 1 }, 3, '')).toBe('tehty');
+    expect(e({ t: 'eivoittoa', n: 9 }, 0, '')).toBe('tehty');
+    expect(e({ t: 'eivoittoa', n: 7 }, 3, '')).toBe('pieleen');
+    const v = (...x: string[]) => x.map((k) => tikit(['a', k, 's1', 's2'])[0]);
+    expect(e({ t: 'valtitvoittavat', jarjestyksessa: true }, 3, '', v('x2', 'x3', 'x4'))).toBe('tehty');
+    expect(e({ t: 'valtitvoittavat', jarjestyksessa: true }, 3, '', v('x3'))).toBe('pieleen');
+    expect(e({ t: 'valtitvoittavat', jarjestyksessa: false }, 3, '', v('x3', 'x4'))).toBe('auki');
+    expect(e({ t: 'valtitvoittavat', jarjestyksessa: false }, 3, '', tikit(['b', 'x2', 'x3', 's1']))).toBe('pieleen');
+    expect(e({ t: 'tasaisesti' }, 1, '', v('s9', 'p9'))).toBe('auki');
+    expect(e({ t: 'tasaisesti' }, 1, '', v('s9', 'p9', 'k9'))).toBe('pieleen');
+  });
+  it('samaa korttia ei pyydetä kahdesti eikä viimeistä tikkiä kahdelta', () => {
+    for (let seed = 1; seed < 200; seed++) {
+      const x = arvoSyvat(createRng({ rngState: seed }), 4, 13).map((y) => y.ehto);
+      const k = x.flatMap((y) => (y.t === 'kortit' ? y.kortit : 'kortti' in y ? [y.kortti] : []));
+      expect(new Set(k).size).toBe(k.length);
+      expect(x.filter((y) => ['vika', 'ekajavika', 'vainvika', 'vikassa'].includes(y.t)).length).toBeLessThan(2);
+    }
+  });
+});
+
+describe('matkat', () => {
+  const matka = (mode: 'kuutamo' | 'syvyys', nimi: string, l = [2, 1, 1]) => {
+    const taso = TIKKIMATKAT[mode].findIndex((x) => x.nimi === nimi) + 1;
+    expect(taso).toBeGreaterThan(0);
+    return createGame({ seed: 8, plan: [{ mode, count: 1 }], pack, players: pelaajat(l), yksin: true, tasot: { [mode]: taso } });
+  };
+  it('kummassakin on 50 erinimistä matkaa', () => {
+    for (const x of Object.values(TIKKIMATKAT)) {
+      expect(x).toHaveLength(50);
+      expect(new Set(x.map((m) => m.nimi)).size).toBe(50);
+      expect(new Set(x.map((m) => m.tarina)).size).toBe(50);
+      for (const m of x) expect(m.tarina).not.toMatch(/, ja |\d/);
+    }
+    expect(matkaOf('kuutamo', 60)).toBe(TIKKIMATKAT.kuutamo[49]);
+  });
+  it('kapteeni jakaa tehtävät yksitellen ja erikoistehtävät eri pelaajille', () => {
+    let g = asti(matka('kuutamo', 'Viimeinen silmukka'), 'l-tikki-valinta');
+    const { kapteeni, istuvat } = tila(g);
+    expect(expectedResponders(g)).toEqual([kapteeni]);
+    const [a, b] = istuvat;
+    expect(validateInput(g, kapteeni, tila(g).tehtavat[0].id).ok).toBe(false);
+    g = anna(g, { [kapteeni]: `>${a}` });
+    expect(tila(g).tehtavat.map((x: Tehtava) => x.uid)).toEqual([a, undefined]);
+    expect(expectedResponders(g)).toEqual([kapteeni]);
+    expect(validateInput(g, kapteeni, `>${a}`).ok).toBe(false);
+    g = anna(g, { [kapteeni]: `>${b}` });
+    expect(nakyma(g).kind).toBe('l-tikki-valmis');
+    const h = asti(matka('kuutamo', 'Jäätyneet sormet'), 'l-tikki-valinta');
+    const u: string = tila(h).istuvat[2];
+    expect(new Set(tila(anna(h, { [tila(h).kapteeni]: `>${u}` })).tehtavat.map((x: Tehtava) => x.uid))).toEqual(new Set([u]));
+  });
+  it('yhteistä tehtävää ei valita', () => {
+    const g = advance(asti(matka('kuutamo', 'Tasapaino'), 'l-tikki-matka'));
+    expect(nakyma(g).kind).toBe('l-tikki-valmis');
+    expect(nakyma(g).tehtavat[0]).toMatchObject({ yhteinen: true });
+  });
+  it('kortit vaihtuvat kerran ja niiden määrä säilyy', () => {
+    const g = asti(matka('kuutamo', 'Kuperkeikka'), 'l-tikki-vaihto');
+    const s = tila(g);
+    expect(Object.values(s.kadet).map((x: any) => x.length)).toEqual([9, 9, 9, 9]);
+    expect(new Set(Object.values(s.kadet).flat()).size).toBe(36);
+    for (const u of s.istuvat) {
+      expect(s.kadet[u]).toContain(g.phase!.secrets![u].sai);
+      expect(s.kadet[u]).not.toContain(g.phase!.secrets![u].antoi);
+    }
+    expect(JSON.stringify(g.phase!.view)).not.toContain('antoi');
+    expect(nakyma(advance(g)).kind).toBe('l-tikki-peli');
+  });
+  it('yksi pelaaja jää ilman vihjeitä', () => {
+    const g = asti(matka('kuutamo', 'Rikkinäinen mikrofoni'), 'l-tikki-valmis');
+    const { mykka } = nakyma(g);
+    expect(mykka).not.toBe(tila(g).kapteeni);
+    expect(g.phase!.secrets![mykka].vihjeeksi).toEqual([]);
+  });
+  it('kello kuluu vain korttia odottaessa ja matka päättyy, kun aika loppuu', () => {
+    let g = asti(matka('kuutamo', 'Kuukivien keruu'), 'l-tikki-peli');
+    const koko = nakyma(g).kokoAika;
+    expect(g.phase!.durationMs).toBe(koko);
+    const u = tila(g).vuoro;
+    const k = (g.phase!.secrets![u] as any).sallitut[0] as string;
+    const h = advance(g, { [u]: { value: k, ms: 10_000 } });
+    expect(Math.round(nakyma(h).aika)).toBe(koko - 10_000);
+    g = advance(h, {});
+    expect(nakyma(g)).toMatchObject({ kind: 'l-tikki-tulos', lapi: false, myohassa: true });
+    expect(nakyma(advance(g)).kind).toBe('l-tikki-loppu');
+  });
+  it('ilman aikarajaa kello ei käy', () => expect(asti(uusi(), 'l-tikki-peli').phase!.durationMs).toBe(0));
+  it.each([3, 4, 5, 6, 7])('%i pelaajaa: jokainen matka pelataan loppuun', (n) => {
+    for (const mode of ['kuutamo', 'syvyys'] as const) for (const m of TIKKIMATKAT[mode]) {
+      const { g, nahty } = loppuun(matka(mode, m.nimi, [n]));
+      expect(g.stage, m.nimi).toBe('podium');
+      const tulos = nahty.find((x) => x.phase?.view.kind === 'l-tikki-tulos')!;
+      const teht = nakyma(tulos).tehtavat as Tehtava[];
+      expect(teht.length, m.nimi).toBeGreaterThan(0);
+      expect(teht.every((x) => x.uid || x.yhteinen), m.nimi).toBe(true);
+      expect(nakyma(tulos).lapi || nakyma(tulos).myohassa || teht.some((x) => x.tila === 'pieleen'), m.nimi).toBe(true);
     }
   });
 });
 
 describe('Kuutamokeikka: järjestys', () => {
+  it('nuolet täytetään järjestyksessä, mutta muita saa tehdä välissä', () => {
+    const n = (kortti: string, ketju?: number): Tehtava => ({ id: kortti, ehto: { t: 'kortit', kortit: [kortti] }, uid: 'a', tila: 'auki', ...(ketju ? { ketju } : {}) });
+    const tt = [n('s1', 1), n('p1', 2), n('k1')];
+    const x = (...m: string[]) => tehtavienTila(tt, { tikit: m.flatMap((y) => tikit(['a', `${y}9`, `${y}1`, `${y}2`])), jaljella: 9, kapteeni: 'a', uids: ['a', 'b', 'c'] });
+    expect(x('k', 's', 'p')).toEqual(['tehty', 'tehty', 'tehty']);
+    expect(x('s', 'k')).toEqual(['tehty', 'auki', 'tehty']);
+    expect(x('p')).toEqual(['auki', 'pieleen', 'auki']);
+    expect(x('p', 's')[1]).toBe('pieleen');
+  });
+
   const t = (kortti: string, jarjestys?: number): Tehtava => ({ id: kortti, ehto: { t: 'kortit', kortit: [kortti] }, uid: 'a', tila: 'auki', ...(jarjestys !== undefined ? { jarjestys } : {}) });
   const katso = (teht: Tehtava[], x: Tikki[]) => tehtavienTila(teht, { tikit: x, jaljella: 9, kapteeni: 'a', uids: ['a', 'b', 'c'] });
   const s = tikit(['a', 's9', 's1', 's2']);
@@ -152,12 +302,12 @@ describe('tikkipelien kulku', () => {
 
   it('rätisevä radio ei kerro vihjeen merkitystä ja hiljainen radio ei päästä vihjeitä', () => {
     const matka = (taso: number) => createGame({ seed: 8, plan: [{ mode: 'kuutamo', count: 1 }], pack, players: pelaajat([2, 1, 1]), yksin: true, tasot: { kuutamo: taso } });
-    const g = asti(matka(5), 'l-tikki-valmis');
+    const g = asti(matka(6), 'l-tikki-valmis');
     const u = tila(g).istuvat.find((x: string) => vihjeeksi(tila(g).kadet[x]).length);
     const [v] = vihjeeksi(tila(g).kadet[u]);
     const h = anna(g, { [u]: `?${v.kortti}` });
     expect(nakyma(h).vihjeet[u]).toEqual([{ kortti: v.kortti, merkki: null }]);
-    const hiljaa = asti(matka(15), 'l-tikki-valmis');
+    const hiljaa = asti(matka(50), 'l-tikki-valmis');
     for (const x of tila(hiljaa).istuvat) expect(hiljaa.phase!.secrets![x].vihjeeksi).toEqual([]);
   });
 
@@ -203,7 +353,7 @@ describe('tikkipelien kulku', () => {
   });
 
   it.each([3, 4, 5, 6, 7, 9])('%i pelaajaa: kumpikin peli loppuun asti', (n) => {
-    for (const mode of ['kuutamo', 'syvyys'] as const) for (const taso of [1, 15]) {
+    for (const mode of ['kuutamo', 'syvyys'] as const) for (const taso of [1, 50]) {
       const { g, nahty } = loppuun(createGame({ seed: n + taso, plan: [{ mode, count: 2 }], pack, players: pelaajat([n]), yksin: true, tasot: { [mode]: taso } }));
       expect(g.stage).toBe('podium');
       expect(g.yhteiset).toMatchObject([{ mode, max: 2 }]);

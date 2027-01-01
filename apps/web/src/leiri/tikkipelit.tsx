@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { maa, numero, VALTTI, type Ehto, type Lyonti, type Maa, type Radio, type Tehtava, type Tikki, type TikkiPeli, type Vihjemerkki } from '@halina/engine';
+import { maa, numero, TASAERO, VALTTI, type Ehto, type Lyonti, type Maa, type Radio, type Tehtava, type Tikki, type TikkiPeli, type Vihjemerkki } from '@halina/engine';
 import { Kasvot } from '../components/ui.tsx';
 import { Ikoni, Nappi } from './osat.tsx';
 import { Ohje, Otsikko, Pilleri, Rasti, type C } from './palikat.tsx';
@@ -26,6 +26,8 @@ const KUVAT: Record<TikkiPeli, Record<string, string>> = {
 const MAA_NIMI: Record<string, string> = { s: 'sininen', p: 'punainen', k: 'keltainen', v: 'vihreä', h: 'hopea' };
 const MAATA: Record<Maa, string> = { s: 'sinistä', p: 'punaista', k: 'keltaista', v: 'vihreää', h: 'hopeista' };
 const MAITA: Record<Maa, string> = { s: 'sinisiä', p: 'punaisia', k: 'keltaisia', v: 'vihreitä', h: 'hopeisia' };
+const MAA_YKSI: Record<Maa, string> = { s: 'sininen', p: 'punainen', k: 'keltainen', v: 'vihreä', h: 'hopeinen' };
+const MAA_KAIKKI: Record<Maa, string> = { s: 'siniset', p: 'punaiset', k: 'keltaiset', v: 'vihreät', h: 'hopeiset' };
 const VALTIN_NIMI: Record<TikkiPeli, string> = { kuutamo: 'raketti', syvyys: 'sukellusvene' };
 export const kortinNimi = (k: string, peli: TikkiPeli) => `${maa(k) === VALTTI ? VALTIN_NIMI[peli] : MAA_NIMI[maa(k)]} ${numero(k)}`;
 
@@ -68,14 +70,46 @@ export function ehtoTeksti(e: Ehto): string {
     case 'vertaa': return `Voita enemmän ${MAITA[e.enemman]} kuin ${MAITA[e.kuin]}`;
     case 'pienet': return `Voita tikki, jonka kaikki kortit ovat alle ${e.raja}`;
     case 'jokamaata': return 'Voita ainakin yksi kortti jokaista väriä';
+    case 'einumeroita': return `Älä voita yhtään korttia, jossa on ${e.ns.slice(0, -1).join(', ')} tai ${e.ns.at(-1)}`;
+    case 'tasanmaata': return e.maat.length > 1 ? `Voita tasan ${e.n} ${MAA_YKSI[e.maat[0]]} ja ${e.n} ${MAA_YKSI[e.maat[1]]}` : `Voita tasan ${e.n} ${(e.n === 1 ? MAA_YKSI : MAATA)[e.maat[0]]}`;
+    case 'tasannumeroa': return `Voita tasan ${e.kpl} korttia, joissa on ${e.n}`;
+    case 'summa': return e.min === undefined ? `Voita tikki, jonka numerot ovat yhteensä enintään ${e.max}` : e.max === undefined ? `Voita tikki, jonka numerot ovat yhteensä vähintään ${e.min}` : `Voita tikki, jonka numerot ovat yhteensä ${e.min} tai ${e.max}`;
+    case 'pariton': return `Voita tikki, jossa on vain ${e.pariton ? 'parittomia' : 'parillisia'} numeroita`;
+    case 'isot': return `Voita tikki, jonka kaikki kortit ovat yli ${e.raja}`;
+    case 'vieda': return e.n === e.milla ? `Voita numero ${e.n} omalla kortilla, jossa on myös ${e.n}` : `Voita numero ${e.n} omalla kortilla, jossa on ${e.milla}`;
+    case 'valtilla': return 'Voita tämä kortti sukellusveneellä';
+    case 'alku': return `Voita ${e.n} ensimmäistä tikkiä`;
+    case 'vainalku': return `Voita ${e.n} ensimmäistä tikkiä, mutta ei muita`;
+    case 'tasanputki': return `Voita tasan ${e.n} tikkiä ja ne peräkkäin`;
+    case 'yhteensa': return 'Voita enemmän tikkejä kuin kaikki muut yhteensä';
+    case 'vainvaltti': return `Voita sukellusvene ${e.n}, mutta ei muita sukellusveneitä`;
+    case 'eialoita': return `Älä aloita tikkiä näillä väreillä: ${e.maat.map((m) => MAA_NIMI[m]).join(', ')}`;
+    case 'vikassa': return 'Voita tämä kortti viimeisessä tikissä';
+    case 'samaverran': return `Voita yhtä monta ${MAATA[e.a]} ja ${MAATA[e.b]}, kumpaakin ainakin 1`;
+    case 'tikissasama': return `Voita tikki, jossa on yhtä monta ${MAATA[e.a]} ja ${MAATA[e.b]}`;
+    case 'kokomaa': return 'Voita jonkin värin kaikki kortit';
+    case 'kaikkimaata': return `Voita kaikki ${MAA_KAIKKI[e.maa]} kortit`;
+    case 'yksivarilla': return 'Voita tasan 1 tikki, mutta ei raketilla';
+    case 'vainreunat': return 'Voita vain ensimmäinen ja viimeinen tikki, mutta ei raketilla';
+    case 'voittokortti': return e.kpl > 1 ? `Voittakaa ${e.kpl} tikkiä värikorteilla, joissa on ${e.n}` : `Voittakaa tikki värikortilla, jossa on ${e.n}`;
+    case 'eivoittoa': return `Kukaan ei saa voittaa tikkiä kortilla, jossa on ${e.n}`;
+    case 'valtitvoittavat': return e.jarjestyksessa ? 'Voittakaa tikki jokaisella raketilla pienimmästä suurimpaan. Raketti 1 ei ole mukana.' : 'Voittakaa tikki jokaisella raketilla. Raketti 1 ei ole mukana.';
+    case 'tasaisesti': return `Kenelläkään ei saa olla ${TASAERO} tikkiä enemmän kuin jollain toisella`;
   }
 }
 /** Tehtävän kuva: kortit, maat tai ei mitään. */
 const ehdonKuva = (e: Ehto, peli: TikkiPeli): ReactNode => {
   if (e.t === 'kortit') return <span className="flex shrink-0 gap-[.15em]">{e.kortit.map((k) => <TikkiKortti key={k} k={k} peli={peli} className="text-[1.7em]" />)}</span>;
-  const maat = e.t === 'eimaata' ? e.maat : e.t === 'maata' ? [e.maa] : e.t === 'vertaa' ? [e.enemman] : e.t === 'valtteja' ? [VALTTI] : [];
+  if (e.t === 'vikassa' || e.t === 'valtilla') return <TikkiKortti k={e.kortti} peli={peli} className="text-[1.7em]" />;
+  const maat = e.t === 'eimaata' || e.t === 'eialoita' || e.t === 'tasanmaata' ? e.maat : e.t === 'samaverran' || e.t === 'tikissasama' ? [e.a, e.b] : e.t === 'kaikkimaata' ? [e.maa] : e.t === 'valtitvoittavat' || e.t === 'vainvaltti' ? [VALTTI] : e.t === 'maata' ? [e.maa] : e.t === 'vertaa' ? [e.enemman] : e.t === 'valtteja' ? [VALTTI] : [];
   return maat.length ? <span className="flex shrink-0 gap-[.15em] text-[1.25em]">{maat.map((m) => <MaaMerkki key={m} m={m} peli={peli} />)}</span> : null;
 };
+/** Nuolitehtävän paikka: mitä enemmän nuolia, sitä myöhemmin. */
+const Nuolet = ({ n }: { n: number }) => (
+  <span role="img" aria-label={`${n}. nuoli`} className="inline-flex items-center rounded-full bg-accent px-[.45em] text-[.8em] leading-none text-muste">
+    {Array.from({ length: n }, (_, i) => <svg key={i} viewBox="0 0 20 32" aria-hidden className="h-[1.5em] w-[.72em]"><path d="M4 7 15 16 4 25" fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" /></svg>)}
+  </span>
+);
 const sijaTeksti = (j: number) => (j ? `${j}.` : 'Viimeisenä');
 
 /** Yksi tehtävä. Kuutamokeikassa pelkkä kortti riittää, Syvissä vesissä mukana on teksti. Koko tulee fonttikoosta. */
@@ -87,12 +121,13 @@ export function TehtavaLappu({ x, peli, className = '' }: { x: Tehtava; peli: Ti
     </span>
   );
   const sija = x.jarjestys !== undefined && <span className="rounded-full bg-accent px-[.5em] text-[.8em] leading-[1.5] font-extrabold whitespace-nowrap text-muste">{sijaTeksti(x.jarjestys)}</span>;
+  const nuolet = !!x.ketju && <Nuolet n={x.ketju} />;
   if (peli === 'kuutamo' && x.ehto.t === 'kortit')
     return (
-      <span data-tehtava={x.id} data-tila={x.tila} className={`relative inline-flex flex-col items-center gap-[.2em] rounded-[.5em] bg-black/40 p-[.35em] ring-2 ${tila} ${className}`}>{merkki}<TikkiKortti k={x.ehto.kortit[0]} peli={peli} himmea={x.tila === 'tehty'} className="text-[2em]" />{sija}</span>
+      <span data-tehtava={x.id} data-tila={x.tila} className={`relative inline-flex flex-col items-center gap-[.2em] rounded-[.5em] bg-black/40 p-[.35em] ring-2 ${tila} ${className}`}>{merkki}<TikkiKortti k={x.ehto.kortit[0]} peli={peli} himmea={x.tila === 'tehty'} className="text-[2em]" />{sija}{nuolet}</span>
     );
   return (
-    <span data-tehtava={x.id} data-tila={x.tila} className={`relative inline-flex items-center gap-[.5em] rounded-[.6em] bg-black/40 px-[.6em] py-[.4em] text-left leading-tight font-bold ring-2 ${tila} ${x.tila === 'tehty' ? 'text-white/70' : ''} ${className}`}>{merkki}{ehdonKuva(x.ehto, peli)}<span className="min-w-0 text-balance">{ehtoTeksti(x.ehto)}</span></span>
+    <span data-tehtava={x.id} data-tila={x.tila} className={`relative inline-flex items-center gap-[.5em] rounded-[.6em] bg-black/40 px-[.6em] py-[.4em] text-left leading-tight font-bold ring-2 ${tila} ${x.tila === 'tehty' ? 'text-white/70' : ''} ${className}`}>{merkki}{ehdonKuva(x.ehto, peli)}<span className="min-w-0 text-balance">{ehtoTeksti(x.ehto)}</span>{sija}{nuolet}</span>
   );
 }
 
@@ -104,17 +139,51 @@ const radioTeksti = (r: Radio | null, auki: boolean): string | null =>
 interface Nakyma {
   kind: string; peli: TikkiPeli; taso: number; nimi: string; i: number; maara: number; onnistui: number; radio: Radio | null; uusinta: boolean; istuvat: string[]; kapteeni: string; tehtavat: Tehtava[]; poyta: Lyonti[]; vuoro: string;
   tikki: number; tikkeja: number; omat: Record<string, number>; kortteja: Record<string, number>; vihjeet: Record<string, { kortti: string; merkki: Vihjemerkki | null }[]>; vihjeita: Record<string, number>; radioAuki: boolean;
+  /** kapteeni jakaa tehtävät; kenelle seuraavan voi antaa */
+  jako: 'kapteeni' | 'yhdelle' | null; saajat?: string[]; vaihto: boolean; mykka: string | null; ysi: string | null; nuolia: boolean; aika: number | null; kokoAika: number | null; myohassa?: boolean;
   voittaja?: string; muuttui?: string[]; edellinen?: Tikki | null; lapi?: boolean; tarina?: string; ohi?: boolean; matkoja?: number;
 }
 
-const Ylarivi = ({ v }: { v: Nakyma }) => {
+const minuutit = (ms: number) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+/** Matkan kello. Se käy vain, kun korttia odotetaan. */
+const Aika = ({ ms, kaikki, className = '' }: { ms: number; kaikki: number; className?: string }) => (
+  <span role="timer" aria-live="off" className={`flex items-center gap-[.5em] font-extrabold tabular-nums ${ms <= 30_000 ? 'text-accent2' : ''} ${className}`}>
+    <Ikoni n="stopwatch" className="h-[1.2em] w-[1.2em]" />
+    <span className="h-[.5em] w-[7em] overflow-hidden rounded-full bg-white/20"><span className={`block h-full rounded-full ${ms <= 30_000 ? 'bg-accent2' : 'bg-accent'}`} style={{ width: `${Math.min(100, (100 * ms) / Math.max(1, kaikki))}%` }} /></span>
+    <span className="w-[2.6em] text-right">{minuutit(ms)}</span>
+  </span>
+);
+/** Matkan erikoissäännöt lyhyesti. */
+const saannot = (v: Nakyma, nimi: (u: string) => string): string[] => [
+  v.jako === 'kapteeni' ? 'Kapteeni jakaa tehtävät' : v.jako === 'yhdelle' ? 'Yksi saa kaikki tehtävät' : '',
+  v.tehtavat.some((x) => x.jarjestys) ? 'Numero kertoo, monentenako tehtävä täytetään' : '',
+  v.nuolia ? 'Täyttäkää nuolet järjestyksessä. Muita saa tehdä välissä.' : '',
+  v.vaihto ? 'Kortteja vaihtuu ensimmäisen tikin jälkeen' : '',
+  v.mykka ? `Ilman vihjeitä: ${nimi(v.mykka)}` : '',
+  v.ysi ? `Punainen 9: ${nimi(v.ysi)}` : '',
+  v.kokoAika ? `Aikaa ${minuutit(v.kokoAika)}` : '',
+].filter(Boolean);
+/** Koko porukan yhteiset tehtävät omalla rivillään. */
+const Yhteiset = ({ v, className = '' }: { v: Nakyma; className?: string }) => {
+  const x = v.tehtavat.filter((y) => y.yhteinen);
+  return x.length ? <div className={`flex flex-wrap items-center justify-center gap-3 ${className}`} role="group" aria-label="Yhteiset tehtävät">{x.map((y) => <TehtavaLappu key={y.id} x={y} peli={v.peli} />)}</div> : null;
+};
+
+const Ylarivi = ({ v, ms }: { v: Nakyma; /** jäljellä oleva aika juuri nyt */ ms?: number }) => {
   const r = radioTeksti(v.radio, v.radioAuki);
   return (
+    <>
     <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-1 rounded-full bg-black/40 px-8 py-2 text-lg font-extrabold @3xl:text-2xl">
       <span>Matka {v.taso}: {v.nimi}</span>
       {v.tikki > 0 || v.kind === 'l-tikki-peli' ? <span className="tabular-nums">Tikki {Math.min(v.tikkeja, v.kind === 'l-tikki-ohi' ? v.tikki : v.tikki + 1)}/{v.tikkeja}</span> : null}
       {r && <span className="flex items-center gap-2 text-accent"><Ikoni n="pocket-radio" className="h-7 w-7" />{r}</span>}
+      {v.kokoAika && <Aika ms={ms ?? v.aika ?? 0} kaikki={v.kokoAika} />}
     </div>
+    <Yhteiset v={v} className="text-lg @3xl:text-2xl" />
+    </>
   );
 };
 
@@ -133,7 +202,7 @@ function Poyta({ c, v, kortit = true }: { c: C; v: Nakyma; kortit?: boolean }) {
         const omat = v.tehtavat.filter((x) => x.uid === u);
         return (
           <li key={u} data-pelaaja={u} className={`flex min-w-0 flex-1 basis-0 flex-col items-center gap-3 rounded-3xl px-2 py-3 @3xl:px-3 ${tiukka ? 'max-w-60' : 'max-w-80'} ${voitti ? 'bg-good/25 ring-4 ring-good' : vuorossa ? 'bg-accent/18 ring-4 ring-accent' : 'bg-black/35'}`}>
-            <span className="flex h-9 max-w-full items-center gap-2 text-lg @3xl:h-11 font-extrabold @3xl:text-2xl"><Kasvot id={p?.avatar} /><span className="min-w-0 truncate">{p?.name}</span>{v.kapteeni === u && <span role="img" aria-label="kapteeni" className="text-accent"><Ikoni n="captain-hat-profile" className="h-8 w-8 @3xl:h-10 @3xl:w-10" /></span>}</span>
+            <span className="flex h-9 max-w-full items-center gap-2 text-lg @3xl:h-11 font-extrabold @3xl:text-2xl"><Kasvot id={p?.avatar} /><span className="min-w-0 truncate">{p?.name}</span>{v.kapteeni === u && <span role="img" aria-label="kapteeni" className="text-accent"><Ikoni n="captain-hat-profile" className="h-8 w-8 @3xl:h-10 @3xl:w-10" /></span>}{v.mykka === u && <span role="img" aria-label="ilman vihjeitä" className="relative text-white/80"><Ikoni n="pocket-radio" className="h-7 w-7 @3xl:h-9 @3xl:w-9" /><svg viewBox="0 0 32 32" aria-hidden className="absolute inset-0 h-full w-full"><path d="M4 4 28 28" stroke="var(--color-bad)" strokeWidth="5" strokeLinecap="round" /></svg></span>}{v.ysi === u && !v.tikki && <TikkiKortti k="p9" peli={v.peli} className="text-[1.3rem] @3xl:text-[1.7rem]" />}</span>
             {kortit && (
               <span className={`grid place-items-center ${tiukka ? 'h-36 text-[5.5rem]' : 'h-44 text-[6.8rem]'}`}>
                 {lyoty ? <motion.span key={lyoty.kortti} initial={{ y: -40, scale: 1.2, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ duration: 0.2, ease: 'easeIn' }} className="flex"><TikkiKortti k={lyoty.kortti} peli={v.peli} /></motion.span>
@@ -179,19 +248,20 @@ export function TikkiTv({ c }: { c: C }) {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <span className="flex items-center gap-3 rounded-full bg-accent px-6 py-1.5 text-xl font-extrabold text-muste @3xl:text-3xl"><Ikoni n="captain-hat-profile" className="h-10 w-10" />Kapteeni: {nimi(v.kapteeni)}</span>
             {radioTeksti(v.radio, false) && <span className="flex items-center gap-3 rounded-full bg-black/45 px-6 py-1.5 text-xl font-extrabold @3xl:text-3xl"><Ikoni n="pocket-radio" className="h-9 w-9" />{radioTeksti(v.radio, false)}</span>}
+            {saannot(v, nimi).map((x) => <span key={x} className="rounded-full bg-black/45 px-6 py-1.5 text-xl font-extrabold @3xl:text-3xl">{x}</span>)}
             {v.uusinta && v.radio !== 'hiljaa' && <span className="rounded-full bg-black/45 px-6 py-1.5 text-xl font-extrabold @3xl:text-3xl">Jokaisella on {Math.max(...Object.values(v.vihjeita))} vihjettä</span>}
           </div>
         </>
       );
     case 'l-tikki-valinta': {
-      const jaljella = v.tehtavat.filter((x) => !x.uid);
+      const jaljella = v.tehtavat.filter((x) => !x.uid && !x.yhteinen);
       return (
         <>
           <Ylarivi v={v} />
-          <Otsikko pieni>{nimi(v.vuoro)} valitsee tehtävän</Otsikko>
-          <div className={`flex max-w-6xl flex-wrap justify-center gap-5 ${v.peli === 'kuutamo' ? 'text-2xl @3xl:text-[2.6rem]' : 'text-lg @3xl:text-[1.7rem]'}`}>{jaljella.map((x) => <TehtavaLappu key={x.id} x={x} peli={v.peli} />)}</div>
+          <Otsikko pieni>{v.jako ? `Kapteeni ${nimi(v.vuoro)} ${v.jako === 'yhdelle' ? 'antaa kaikki yhdelle' : 'jakaa tehtävän'}` : `${nimi(v.vuoro)} valitsee tehtävän`}</Otsikko>
+          <div className={`flex max-w-6xl flex-wrap items-center justify-center gap-5 ${v.peli === 'kuutamo' ? 'text-2xl @3xl:text-[2.6rem]' : 'text-lg @3xl:text-[1.7rem]'}`}>{jaljella.map((x, i) => <TehtavaLappu key={x.id} x={x} peli={v.peli} className={v.jako === 'kapteeni' ? (i ? 'opacity-60' : 'outline-4 outline-offset-4 outline-accent') : ''} />)}</div>
           <Poyta c={c} v={v} kortit={false} />
-          <Ohje>Katsokaa korttinne puhelimesta. Tehtävistä saa puhua, mutta korteista ei.</Ohje>
+          <Ohje>{v.jako ? 'Kapteeni kysyy, onko kätenne hyvä vai huono. Muuta korteista ei saa kertoa.' : 'Katsokaa korttinne puhelimesta. Tehtävistä saa puhua, mutta korteista ei.'}</Ohje>
         </>
       );
     }
@@ -199,7 +269,7 @@ export function TikkiTv({ c }: { c: C }) {
       return (
         <>
           <Ylarivi v={v} />
-          <Otsikko>{v.lapi ? 'Matka onnistui!' : 'Tehtävä meni pieleen'}</Otsikko>
+          <Otsikko>{v.lapi ? 'Matka onnistui!' : v.myohassa ? 'Aika loppui kesken' : 'Tehtävä meni pieleen'}</Otsikko>
           <Poyta c={c} v={v} kortit={false} />
           <span className="varjo text-xl font-extrabold @3xl:text-3xl">Onnistuneita matkoja {v.onnistui}/{v.maara}</span>
           {!(v as unknown as { viimeinen: boolean }).viimeinen && <Ohje>{v.lapi ? 'Seuraava matka on vähän vaikeampi.' : 'Sama matka jaetaan uudestaan ja jokainen saa yhden vihjeen lisää.'}</Ohje>}
@@ -213,6 +283,8 @@ export function TikkiTv({ c }: { c: C }) {
           <Ohje>{v.taso > v.matkoja! ? 'Pääsitte perille asti!' : `Ensi kerralla voitte jatkaa matkasta ${v.taso}: ${v.nimi}.`}</Ohje>
         </>
       );
+    case 'l-tikki-vaihto':
+      return (<><Ylarivi v={v} /><Ikoni n="card-random" className="h-32 w-32 text-accent @3xl:h-44 @3xl:w-44" /><Otsikko>Kortit vaihtoivat paikkaa!</Otsikko><Ohje>Jokainen nosti sattumalta yhden kortin edelliseltä pelaajalta. Katsokaa puhelimesta, mitä saitte.</Ohje></>);
     case 'l-tikki-valmis':
       return (<><Ylarivi v={v} /><Poyta c={c} v={v} kortit={false} /><Ohje>Suunnitelkaa hetki ja painakaa Valmis. {v.radioAuki ? 'Nyt saa myös näyttää vihjeen puhelimesta.' : ''} {VALTIN_SAANTO[v.peli]}</Ohje></>);
     default: {
@@ -221,7 +293,7 @@ export function TikkiTv({ c }: { c: C }) {
       const tehty = ohi && v.muuttui?.length && !pieleen;
       return (
         <>
-          <Ylarivi v={v} />
+          <Ylarivi v={v} {...(!ohi && v.aika && c.aika ? { ms: v.aika * (1 - c.aika.kulunut / Math.max(1, c.aika.kesto)) } : {})} />
           <Poyta c={c} v={v} />
           <div className="flex min-h-16 flex-wrap items-center justify-center gap-x-10 gap-y-2" aria-live="polite">
             <span className="varjo text-2xl font-extrabold @3xl:text-4xl">{ohi ? (pieleen ? 'Voi ei! Tehtävä meni pieleen' : tehty ? 'Tehtävä onnistui!' : `${nimi(v.voittaja!)} vei tikin`) : v.poyta.length ? `Vuorossa ${nimi(v.vuoro)}` : `${nimi(v.vuoro)} aloittaa tikin`}</span>
@@ -256,7 +328,7 @@ function Kasi({ kortit, peli, voi, valittu, valitse, nayta = [] }: { kortit: str
 }
 
 const OmatTehtavat = ({ v, uid }: { v: Nakyma; uid: string }) => {
-  const omat = v.tehtavat.filter((x) => x.uid === uid);
+  const omat = v.tehtavat.filter((x) => x.uid === uid || x.yhteinen);
   if (!omat.length) return <p className="rounded-2xl bg-black/30 px-3 py-2 text-center font-bold text-white/85">Sinulla ei ole omaa tehtävää. Auta muita!</p>;
   return <div className="flex flex-wrap items-center justify-center gap-2.5 text-[.95rem] matala:text-sm" aria-label="Omat tehtävät" role="group">{omat.map((x) => <TehtavaLappu key={x.id} x={x} peli={v.peli} />)}</div>;
 };
@@ -290,6 +362,7 @@ function PeliPuhelin({ c, v, secret }: { c: LeiriCtx; v: Nakyma; secret: Salaisu
   return (
     <>
       <Kehote>{otsikko}</Kehote>
+      {v.kokoAika && !valmis && <Aika ms={!ohi && v.aika && c.aikaa !== undefined ? c.aikaa : v.aika ?? 0} kaikki={v.kokoAika} className="justify-center text-lg" />}
       {!valmis && <Poydassa c={c} v={v} />}
       <OmatTehtavat v={v} uid={c.uid} />
       <div className="my-auto"><Kasi kortit={secret.kortit} peli={v.peli} voi={voi} valittu={esilla} valitse={(k) => setValittu(k === esilla ? null : k)} nayta={(v.vihjeet[c.uid] ?? []).map((x) => x.kortti)} /></div>
@@ -303,7 +376,7 @@ function PeliPuhelin({ c, v, secret }: { c: LeiriCtx; v: Nakyma; secret: Salaisu
           {voiVihjata && <Nappi onClick={() => { setVihjaan(true); setValittu(null); }}><Ikoni n="pocket-radio" className="h-6 w-6" />Vihje</Nappi>}
           {valmis && <Nappi paa disabled={!c.canAnswer || c.sent != null} onClick={() => laheta('valmis')}>Valmis</Nappi>}
           {minun && <Nappi paa disabled={!esilla} onClick={() => esilla && laheta(esilla)}>{esilla || c.sent != null ? 'Lyö pöytään' : 'Valitse kortti'}</Nappi>}
-          {!voiVihjata && !valmis && !minun && <Vihje>{ohi || v.poyta.length || v.radio === 'hiljaa' || v.vihjeita[c.uid] ? 'Katsokaa televisiota.' : 'Vihjeesi on käytetty.'}</Vihje>}
+          {!voiVihjata && !valmis && !minun && <Vihje>{ohi || v.poyta.length || v.radio === 'hiljaa' || v.vihjeita[c.uid] ? 'Katsokaa televisiota.' : v.mykka === c.uid ? 'Sinulla ei ole vihjeitä tällä matkalla.' : 'Vihjeesi on käytetty.'}</Vihje>}
         </div>
       )}
     </>
@@ -322,7 +395,7 @@ export function TikkiPuhelin({ c }: { c: LeiriCtx }) {
       </>
     );
   if (v.kind === 'l-tikki-loppu') return <Iso><Merkki n={v.onnistui ? 'party-popper' : 'high-five'} />{v.onnistui}/{v.maara} matkaa onnistui</Iso>;
-  if (v.kind === 'l-tikki-tulos') return <Iso><Merkki n={v.lapi ? 'party-popper' : 'shaking-hands'} />{v.lapi ? 'Matka onnistui!' : 'Tehtävä meni pieleen'}<Pieni>{v.lapi ? 'Hienoa yhteistyötä.' : 'Katsokaa televisiosta, mitä tapahtui.'}</Pieni></Iso>;
+  if (v.kind === 'l-tikki-tulos') return <Iso><Merkki n={v.lapi ? 'party-popper' : 'shaking-hands'} />{v.lapi ? 'Matka onnistui!' : v.myohassa ? 'Aika loppui kesken' : 'Tehtävä meni pieleen'}<Pieni>{v.lapi ? 'Hienoa yhteistyötä.' : 'Katsokaa televisiosta, mitä tapahtui.'}</Pieni></Iso>;
   if (!v.istuvat.includes(c.uid) || !secret) return <Iso><Merkki n="tv" />Pöytä on täynnä<Pieni>Pääset mukaan seuraavalle matkalle.</Pieni></Iso>;
   if (v.kind === 'l-tikki-matka')
     return (
@@ -332,8 +405,36 @@ export function TikkiPuhelin({ c }: { c: LeiriCtx }) {
         <Vihje>Nämä ovat korttisi. Älä kerro niistä muille.</Vihje>
       </>
     );
+  if (v.kind === 'l-tikki-vaihto') {
+    const { sai, antoi } = secret as Salaisuus & { sai: string; antoi: string };
+    return (
+      <>
+        <Kehote>Kortti vaihtui!</Kehote>
+        <div className="flex items-start justify-center gap-8 font-extrabold">
+          <span className="flex flex-col items-center gap-1.5"><TikkiKortti k={antoi} peli={v.peli} himmea className="text-[3rem]" />Lähti</span>
+          <span className="flex flex-col items-center gap-1.5"><TikkiKortti k={sai} peli={v.peli} className="text-[3rem]" />Tuli</span>
+        </div>
+        <div className="my-auto"><Kasi kortit={secret.kortit} peli={v.peli} voi={null} /></div>
+      </>
+    );
+  }
+  if (v.kind === 'l-tikki-valinta' && v.jako) {
+    const vapaat = v.tehtavat.filter((x) => !x.uid && !x.yhteinen);
+    const jaettava = v.jako === 'yhdelle' ? vapaat : vapaat.slice(0, 1);
+    const omaVuoro = v.vuoro === c.uid;
+    return (
+      <>
+        <Kehote>{omaVuoro ? (jaettava.length > 1 ? 'Kuka tekee nämä?' : 'Kuka tekee tämän?') : `${c.players[v.vuoro]?.name} jakaa tehtävän`}</Kehote>
+        <div className={`flex flex-wrap items-center justify-center gap-2.5 ${v.peli === 'kuutamo' ? 'text-xl matala:text-lg' : 'text-[.95rem] matala:text-sm'}`}>{jaettava.map((x) => <TehtavaLappu key={x.id} x={x} peli={v.peli} />)}</div>
+        {omaVuoro
+          ? <div className="grid grid-cols-2 gap-2">{v.istuvat.map((u) => { const n = v.tehtavat.filter((x) => x.uid === u).length; return <Nappi key={u} valittu={c.sent === `>${u}`} disabled={!c.canAnswer || c.sent != null || !v.saajat?.includes(u)} onClick={() => c.send(`>${u}`)}><span className="min-w-0 truncate">{u === c.uid ? 'Minä' : c.players[u]?.name}</span>{n > 0 && <span className="shrink-0 rounded-full bg-black/30 px-2 tabular-nums">{n}</span>}</Nappi>; })}</div>
+          : <Vihje>Kerro kapteenille vain, onko kätesi hyvä vai huono.</Vihje>}
+        <div className="mt-auto"><Kasi kortit={secret.kortit} peli={v.peli} voi={null} /></div>
+      </>
+    );
+  }
   if (v.kind === 'l-tikki-valinta') {
-    const vapaat = v.tehtavat.filter((x) => !x.uid);
+    const vapaat = v.tehtavat.filter((x) => !x.uid && !x.yhteinen);
     const omaVuoro = v.vuoro === c.uid;
     return (
       <>

@@ -61,6 +61,7 @@ function pelinAani(kind: string, v: Record<string, any>, vuoro: number): boolean
     case 'l-vaisto-peli': if (v.pino || v.tahdella) sfx.pop(); return true;
     case 'l-tikki-peli': if (v.poyta?.length) sfx.pop(); return true;
     case 'l-tikki-ohi': v.tehtavat.some((x: { tila: string }) => x.tila === 'pieleen') ? sfx.vaarin() : v.muuttui?.length ? sfx.oikein() : sfx.pop(); return true;
+    case 'l-tikki-vaihto': sfx.whoosh(); return true;
     case 'l-tikki-tulos': v.lapi ? sfx.oikein() : sfx.whoosh(); return true;
     case 'l-tikki-loppu': tulos(v.onnistui > 0); return true;
     case 'l-vaisto-virhe': sfx.vaarin(); return true;

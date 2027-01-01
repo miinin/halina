@@ -261,7 +261,7 @@ export function PlayerScreen({
           {vaihdaRuutu && <button type="button" onClick={vaihdaRuutu} className="min-h-11 shrink-0 rounded-lg bg-ink px-3 text-white">{t.siirto.vaihda}</button>}
         </div>
       )}
-      {state.durationMs > 0 && state.stage !== 'palkinnot' && view.kind !== 'l-tikki-ohi' && (
+      {state.durationMs > 0 && state.stage !== 'palkinnot' && view.kind !== 'l-tikki-ohi' && view.kind !== 'l-tikki-peli' && (
         <div className="px-4 pt-3">
           {view.kello
             ? <Puhelinkello kello={view.kello as never} jaljella={remaining} kesto={state.durationMs} uhri={((view.uhrit ?? []) as string[]).includes(uid)} />

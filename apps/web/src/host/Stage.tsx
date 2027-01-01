@@ -75,7 +75,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   const jatkumo = JATKUMOT.find(([alku]) => String(view.kind).startsWith(alku));
   const ruutu = jatkumo ? `${jatkumo[1]}-${g.roundIndex}-${view.index}` : s?.stepKey;
   // näissä kello on ruudun pääasia, joten samaa aikaa ei näytetä palkkina toiseen kertaan
-  const isoKello = view.kind === 'l-pommi-purku' || view.kind === 'l-kolme-selita' || view.kind === 'l-hukka-kysely' || view.kind === 'l-tikki-ohi' || !!view.kello;
+  const isoKello = view.kind === 'l-pommi-purku' || view.kind === 'l-kolme-selita' || view.kind === 'l-hukka-kysely' || view.kind === 'l-tikki-ohi' || view.kind === 'l-tikki-peli' || !!view.kello;
   const loppuu = !!s && !s.paused && ((view.kind === 'l-pommi-purku' && remaining < 30_000) || (!!view.kello && kellotilanne(view.kello, remaining, s.durationMs).hata));
   // koko ruudun kuvat: kaikki tieto yhteen palkkiin ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
