@@ -250,7 +250,7 @@ export class HostController implements HostLike {
     }
     if (c.game) {
       const tapa = c.game.yksin ? 'yksin' : 'tiimi';
-      c.luokka = { tapa, kategoria: c.game.plan.length > 1 ? 'kokoelma' : tapa };
+      c.luokka = { tapa, kategoria: c.game.plan.length > 1 ? 'kokoelma' : 'kaikki' };
       if (!c.ilta.pelatut.length) c.ilta.pelatut = c.game.plan.map((x) => x.mode);
       if (c.game.stage === 'podium') c.ehdotukset = luePlan((await get(ref(db, `${paths.aula(code)}/ehdotukset`))).val() as string) ?? [];
     }
@@ -896,7 +896,7 @@ export class HostController implements HostLike {
     const { pelatut } = this.ilta;
     const lapsia = this.lapsia();
     const karkeen = Object.keys(this.nukkumassa).length > 0 && !lapsia;
-    return ehdota(pelatut, Object.keys(this.roster).length, g.seed, ehdotusLuokka(kategoria, pelatut.at(-1), tapa), tapa, karkeen, lapsia);
+    return ehdota(pelatut, Object.keys(this.roster).length, g.seed, ehdotusLuokka(kategoria, pelatut.at(-1)), tapa, karkeen, lapsia);
   }
 
   /** Lopputuloksista suoraan seuraavaan peliin: aula jakaa tarvittaessa tiimit ja aloittaa. */

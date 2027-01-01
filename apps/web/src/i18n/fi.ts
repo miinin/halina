@@ -107,10 +107,11 @@ export const fi = {
 
   /** Pelin valinnan luokat */
   kategoriat: {
-    tiimi: { nimi: 'Joukkue vs. Joukkue', kuvaus: 'Tiimit kilpailevat toisiaan vastaan. Peli jakaa tiimit ja niitä voi vaihtaa.' },
-    yksin: { nimi: 'Yksilöpelit', kuvaus: 'Ei tiimejä: jokainen pelaa omalla puhelimellaan ja kerää omat pisteensä.' },
-    yhteistyo: { nimi: 'Yhteistyö', kuvaus: 'Kaikki ovat samalla puolella ja voittavat tai häviävät yhdessä.' },
-    lapset: { nimi: 'Lastenpelit', kuvaus: 'Pienetkin pärjäävät. Aikuiset saavat omat, vaikeammat tehtävänsä.' },
+    hauskanpito: { nimi: 'Hauskanpito', kuvaus: 'Keksikää, piirtäkää ja äänestäkää. Oikeita vastauksia ei tarvitse tietää.' },
+    visailu: { nimi: 'Visailu', kuvaus: 'Tiedä, muista tai arvaa mahdollisimman läheltä.' },
+    bluffi: { nimi: 'Bluffi ja päättely', kuvaus: 'Jollakin on salaisuus. Bluffatkaa, lukekaa vihjeitä ja päätelkää, mitä muut tietävät.' },
+    yhteistyo: { nimi: 'Yhteistyö', kuvaus: 'Onnistutte yhdessä: koko porukka tai oma pari on samalla puolella.' },
+    lapset: { nimi: 'Muksuille', kuvaus: 'Perheen pieninkin pärjää ilman lukutaitoa.' },
   } satisfies Record<Kategoria, { nimi: string; kuvaus: string }>,
 
   /**
@@ -540,7 +541,7 @@ export const fi = {
     kestot: { lyhyt: 'alle 10 min', keski: '10–20 min', pitka: 'yli 20 min' },
     tyyli: 'Tyyli',
     luokka: 'Luokka',
-    tyylit: { tieto: 'Tietoa', huumori: 'Huumoria', bluffi: 'Bluffausta', sanat: 'Sanoja', hiljaa: 'Hiljaisia' },
+    tyylit: { tiimeina: 'Tiimipelejä', lapset: 'Lapsetkin pärjäävät', sanat: 'Sanoja', hiljaa: 'Hiljaisia' },
   },
 
   asetukset: {

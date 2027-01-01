@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIKUVAT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
+import { DEFAULT_COUNTS, kestoArvio, KOODIKUVAT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset, tapaValittavissa, tarvitseeLeirit, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import '../leiri/televisionkuvat.ts';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
@@ -10,7 +10,7 @@ import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
-import { Kokoelma } from '../host/Kokoelma.tsx';
+import { Kokoelma, TapaValinta } from '../host/Kokoelma.tsx';
 import { Juliste, JULISTERUUDUKKO, useSarakkeet, Varit } from '../host/Juliste.tsx';
 import { Haku, Pikatiedot, useSuodatin } from '../host/Suodattimet.tsx';
 import { perheittain, riveille, suodata } from '../lib/suodatin.ts';
@@ -50,8 +50,6 @@ const ESIMERKKI = PLAN_TEMPLATES[0];
 /** Kokeillessa riittää puolet tavallisista kierroksista. */
 const kokeiluun = (m: ModeId) => Math.ceil(DEFAULT_COUNTS[m] / 2);
 
-/** Millä tavalla luokan pelit kokeillaan */
-const KATEGORIAN_TAPA: Record<Kategoria, Tapa> = { tiimi: 'tiimi', yksin: 'yksin', yhteistyo: 'yksin', lapset: 'tiimi' };
 
 export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [peli, setPeli] = useState<{ ctrl: DemoController; id: string } | null>(null);
@@ -61,6 +59,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [paikatPois, setPaikatPois] = useState(luePaikatPois);
   const [esittely, setEsittely] = useState<LeiriModeId | null>(null);
   const [asetukset, setAsetukset] = useState(false);
+  const [pelitapa, setPelitapa] = useState<Tapa>('tiimi');
   const [luokka, setLuokka] = useState<Kategoria | 'kaikki'>('kaikki');
   const [rajaus, setRajaus] = useSuodatin();
   const [ruudukko, sarakkeita] = useSarakkeet();
@@ -96,9 +95,8 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   if (peli) return <Peli key={peli.id} ctrl={peli.ctrl} onExit={lopeta} />;
 
   // Kokeile-sivulla näkyy myös peli, jonka kuvia vielä tehdään; selaindemossa kuvia ei ole lainkaan
-  const pelit = suodata(luokka, rajaus, 'tiimi', !onMuut);
-  // jokainen peli on listassa kerran; pelitapa tulee valitusta luokasta tai pelin ensimmäisestä luokasta
-  const tapaOf = (m: LeiriModeId) => KATEGORIAN_TAPA[luokka === 'kaikki' ? KATEGORIAT.find((k) => KATEGORIAN_PELIT[k].includes(m))! : luokka];
+  const pelit = suodata(luokka, rajaus, !onMuut);
+  const tapaOf = (m: LeiriModeId): Tapa => (tapaValittavissa(m) ? pelitapa : tarvitseeLeirit(m) ? 'tiimi' : 'yksin');
   const nappi = 'flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-bold';
   const kortti = (m: LeiriModeId) => (
     <Juliste
@@ -133,6 +131,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
       <div className="mx-auto max-w-[110rem] px-4 py-6 md:px-8">
         <div className="lasi @container mb-5 flex flex-col gap-3 p-3 md:p-5">
           <Haku s={rajaus} aseta={setRajaus} osumia={pelit.length} luokka={luokka} setLuokka={setLuokka} />
+          <TapaValinta tapa={pelitapa} aseta={setPelitapa} />
           <p className="text-white/85">{luokka === 'kaikki' ? t.kokeile.kaikkiOhje : t.kategoriat[luokka].kuvaus}</p>
         </div>
         <div className="@container flex flex-col gap-3.5">

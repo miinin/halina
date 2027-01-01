@@ -1,14 +1,14 @@
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onValikossa, pelaajiaVahintaan, tapaValittavissa, type LeiriModeId, type Tapa } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onValikossa, pelaajiaVahintaan, tapaValittavissa, tarvitseeLeirit, type LeiriModeId, type Tapa } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
-import { kategorianTapa } from './ohjelma.ts';
 import type { Valikko } from './shared.ts';
 
-/** Pelin tyyli: mitä pelissä oikeasti tehdään. Sama peli voi olla useassa. */
-export type Tyyli = 'tieto' | 'huumori' | 'bluffi' | 'sanat' | 'hiljaa';
+/** Muuta, minkä mukaan peliä etsitään: luokka kertoo jo, mitä pelissä tehdään. Sama peli voi olla useassa. */
+export type Tyyli = 'tiimeina' | 'lapset' | 'sanat' | 'hiljaa';
 export const TYYLIT: Record<Tyyli, LeiriModeId[]> = {
-  tieto: ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'kummitus', 'verivisa'],
-  huumori: ['sutkaus', 'eniten', 'puhelin', 'potypuhe', 'porukka', 'mittari', 'saanto', 'sammakko'],
-  bluffi: ['huijari', 'vakooja', 'hukkasana', 'ihmissusi', 'potypuhe'],
+  /* voi pelata tiimeinä; useimpia voi pelata myös niin, että jokainen pelaa itse */
+  tiimeina: LEIRIPELIT.filter(tarvitseeLeirit),
+  /* lapsetkin pärjäävät: helpotuksia tai omia tehtäviä */
+  lapset: ['sammakko', 'harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat'],
   sanat: ['peitesanat', 'koodikuvat', 'koodipari', 'samavihje', 'aalto', 'kolme', 'sutkaus', 'hukkasana'],
   /* pelataan puhumatta */
   hiljaa: ['vaisto', 'aalto', 'puhelin'],
@@ -44,14 +44,13 @@ const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
 };
 
 /** Tapa, jolla peli pelataan valikosta: jos tiimeihin ei riitä pelaajia mutta yksin riittää, pelataan yksin. */
-export function pelinTapa(m: LeiriModeId, sivu: Valikko, nyt: Tapa, pelaajia = 0): Tapa {
-  const tapa = kategorianTapa(sivu, nyt);
-  if (sivu !== 'kaikki' || !tapaValittavissa(m) || pelaajia < 2 || pelaajia >= pelaajiaVahintaan(m, tapa)) return tapa;
+export function pelinTapa(m: LeiriModeId, tapa: Tapa, pelaajia = 0): Tapa {
+  if (!tapaValittavissa(m) || pelaajia < 2 || pelaajia >= pelaajiaVahintaan(m, tapa)) return tapa;
   return pelaajia >= pelaajiaVahintaan(m, 'yksin') ? 'yksin' : tapa;
 }
-/** Pienin pelaajamäärä valikon sivulla: Kaikki-sivulla riittää, että peli onnistuu jommallakummalla tavalla. */
-export const tarvitaanSivulla = (m: LeiriModeId, sivu: Valikko, nyt: Tapa): number =>
-  sivu === 'kaikki' && tapaValittavissa(m) ? Math.min(pelaajiaVahintaan(m, 'tiimi'), pelaajiaVahintaan(m, 'yksin')) : pelaajiaVahintaan(m, kategorianTapa(sivu, nyt));
+/** Pienin pelaajamäärä valikossa: riittää, että peli onnistuu jommallakummalla tavalla. */
+export const tarvitaanValikossa = (m: LeiriModeId): number =>
+  tapaValittavissa(m) ? Math.min(pelaajiaVahintaan(m, 'tiimi'), pelaajiaVahintaan(m, 'yksin')) : pelaajiaVahintaan(m);
 
 /** Operaatiot omaksi ryhmäkseen ensimmäisen paikalle, muut yksitellen. Yksinäinen koodipeli on tavallinen kortti. */
 /**
@@ -86,13 +85,13 @@ export function perheittain(pelit: LeiriModeId[]): LeiriModeId[][] {
 }
 
 /** Valikon sivun pelit rajattuina, siinä järjestyksessä kuin ne näytetään. */
-export function suodata(sivu: Exclude<Valikko, 'kokoelma'>, s: Suodatin, tapa: Tapa = 'tiimi', /** myös pelit, joista puuttuu vielä sisältöä (Kokeile-sivu) */ kaikki = false): LeiriModeId[] {
+export function suodata(sivu: Exclude<Valikko, 'kokoelma'>, s: Suodatin, /** myös pelit, joista puuttuu vielä sisältöä (Kokeile-sivu) */ kaikki = false): LeiriModeId[] {
   const sanat = siisti(s.haku).split(/\s+/).filter(Boolean);
   return (sivu === 'kaikki' ? LEIRIPELIT : KATEGORIAN_PELIT[sivu]).filter((m) => {
     if (!kaikki && !onValikossa(m)) return false;
     if (s.lukematta && !LUKEMATTA.includes(m)) return false;
     if (s.tyyli.length && !s.tyyli.some((x) => TYYLIT[x].includes(m))) return false;
-    if (s.pelaajia.some((n) => tarvitaanSivulla(m, sivu, tapa) > n)) return false;
+    if (s.pelaajia.some((n) => tarvitaanValikossa(m) > n)) return false;
     const min = kestoArvio([{ mode: m, count: DEFAULT_COUNTS[m] }]);
     if (s.kesto.length && !s.kesto.some((k) => min > KESTOT[k][0] && min <= KESTOT[k][1])) return false;
     if (!sanat.length) return true;

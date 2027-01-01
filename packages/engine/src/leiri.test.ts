@@ -5,6 +5,7 @@ import { leiriPerus } from '../../content/src/packs/leiri.ts';
 import { aikuisina, asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } from './testiapu.ts';
 import {
   onK18, onLapsi,
+  onYhteispeli, vaatiiTiimit,
   advance, answerKey, onTupla, tehtavanTulos, YKSIN_PARAS, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, lahinPisteet, kokoelmaOf, ohjelmanTapa, pelaajiaVahintaan, syncPlayers, tapaValittavissa, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
   teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
@@ -264,27 +265,29 @@ describe('pisteet ja säännöt', () => {
   });
 
   it('arvottu ilta: vain pelejä, joihin pelaajat riittävät, jokaisesta luokasta', () => {
-    for (const kategoria of KATEGORIAT) {
+    for (const kategoria of ['kaikki', ...KATEGORIAT] as const) {
       for (const pelaajia of [2, 3, 4, 8]) {
         for (let seed = 1; seed < 12; seed++) {
-          const p = arvoPelit(5, seed, { kategoria, pelaajia });
-          expect(p.length).toBeGreaterThan(0);
+          const tapa = seed % 2 ? 'tiimi' : 'yksin';
+          const p = arvoPelit(5, seed, { kategoria, pelaajia, tapa });
+          expect(p.length, `${kategoria} ${pelaajia} ${tapa}`).toBeGreaterThan(0);
           expect(new Set(p.map((x) => x.mode)).size).toBe(p.length);
           for (const x of p) {
-            expect(pelaajiaVahintaan(x.mode, kategoria === 'tiimi' || kategoria === 'lapset' ? 'tiimi' : 'yksin'), x.mode).toBeLessThanOrEqual(pelaajia);
-            expect(KATEGORIAN_PELIT[kategoria]).toContain(x.mode);
+            expect(pelaajiaVahintaan(x.mode, tapa), x.mode).toBeLessThanOrEqual(pelaajia);
+            expect(kategoria === 'kaikki' ? LEIRIPELIT : KATEGORIAN_PELIT[kategoria]).toContain(x.mode);
+            if (tapa === 'yksin') expect(vaatiiTiimit(x.mode), x.mode).toBe(false);
           }
         }
       }
     }
   });
 
-  it('arvottu ilta: pyydetty määrä eri pelejä, Kummitusmökki viimeisenä', () => {
+  it('arvottu ilta: pyydetty määrä eri pelejä, lopuksi pako, viimeinen yö tai pommi', () => {
     for (const n of [1, 3, 5, 8, 11]) {
       const p = arvoPelit(n, n * 7);
       expect(p).toHaveLength(n);
       expect(new Set(p.map((x) => x.mode)).size).toBe(n);
-      if (n >= 4) expect(p.at(-1)!.mode).toBe('kummitus');
+      if (n >= 4) expect(['kummitus', 'ihmissusi', 'pommi']).toContain(p.at(-1)!.mode);
     }
   });
 
@@ -319,18 +322,17 @@ describe('pisteet ja säännöt', () => {
     expect(lahinPisteet(1e9, { answer: 5, max: 10 })).toBe(0);
   });
 
-  it('luokat: jokainen peli on jossakin luokassa ja luokka sopii pelin tapaan', () => {
+  it('luokat: jokainen peli on jossakin luokassa ja Ajatustenlukijassa parit tekevät yhteistyötä', () => {
     expect([...LEIRIPELIT].sort()).toEqual(Object.keys(MODES).sort());
     for (const k of KATEGORIAT) expect(new Set(KATEGORIAN_PELIT[k]).size).toBe(KATEGORIAN_PELIT[k].length);
-    for (const m of KATEGORIAN_PELIT.yhteistyo) expect(MODES[m].yhteistulos, m).toBeTruthy();
-    for (const m of KATEGORIAN_PELIT.tiimi) expect(ohjelmanTapa([{ mode: m, count: 1 }], 'tiimi'), m).toBe('tiimi');
-    for (const k of ['yksin', 'yhteistyo'] as const) for (const m of KATEGORIAN_PELIT[k]) expect(ohjelmanTapa([{ mode: m, count: 1 }], 'yksin'), m).toBe('yksin');
+    for (const m of KATEGORIAN_PELIT.yhteistyo) if (m !== 'aalto') expect(MODES[m].yhteistulos, m).toBeTruthy();
+    for (const m of LEIRIPELIT) for (const tapa of ['tiimi', 'yksin'] as const) if (tapaValittavissa(m)) expect(ohjelmanTapa([{ mode: m, count: 1 }], tapa), m).toBe(tapa);
     expect(ohjelmanTapa([{ mode: 'kummitus', count: 1 }], 'yksin')).toBe('tiimi');
     expect(ohjelmanTapa([{ mode: 'pommi', count: 1 }], 'tiimi')).toBe('yksin');
   });
 
   it('yksin: tiimipelit toimivat jokainen itsekseen ja tulokset ovat henkilökohtaisia', () => {
-    for (const mode of KATEGORIAN_PELIT.yksin) {
+    for (const mode of LEIRIPELIT.filter((m) => !vaatiiTiimit(m) && !onYhteispeli(m))) {
       for (const l of [[pelaajiaVahintaan(mode, 'yksin')], [4, 4, 3]]) {
         const players = pelaajat(l);
         const { g, nahty } = loppuun(createGame({ seed: 5, plan: [{ mode, count: 3 }], pack, players, yksin: true }));

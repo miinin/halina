@@ -1,4 +1,4 @@
-import { LEIRIPELIT, pelinTyyppi, PLAN_TEMPLATES, type Kategoria, type LeiriModeId } from '@halina/engine';
+import { LEIRIPELIT, pelinTyyppi, type Kategoria, type KokoelmaId, type LeiriModeId } from '@halina/engine';
 import { Ikoni } from './osat.tsx';
 import { TEEMAT } from './maisema.tsx';
 import { taustakuva } from './taustat.ts';
@@ -34,31 +34,33 @@ export const PeliKuva = ({ m, vali = 'p-[6%]' }: { m: LeiriModeId; vali?: string
   ) : <Tunnus n={TEEMAT[m].merkki} savy={SAVY[m]} />;
 
 /**
- * Valikon korttien värit kertovat pelin tyypin: järvi = tiimit vastakkain, metsä = yhteistyö, puolukka = yksilöpelit ja
- * auringonlasku = pienimmille sopivat. Ei violettia.
+ * Valikon korttien värit kertovat, mitä pelissä tehdään: lampi = hauskanpito, järvi = visailu, puolukka = bluffi ja päättely,
+ * metsä = yhteistyö ja auringonlasku = pienimmille sopivat. Ei violettia.
  */
-const TYYPIN_SAVY: Record<Kategoria, number> = { tiimi: 232, yhteistyo: 152, yksin: 22, lapset: 65 };
-/** Itse tehty kokoelma: lampi */
-const OMA = 196;
+const TYYPIN_SAVY: Record<Kategoria, number> = { hauskanpito: 196, visailu: 232, bluffi: 22, yhteistyo: 152, lapset: 65 };
+/** Itse tehty kokoelma: siinä voi olla mitä vain, joten väri on neutraali. */
+const OMA = 240;
 /** Kuoppajaisvisan (K-18) kortti on tumma: se erottuu perheen peleistä jo värillään. */
 const VERI = 21;
-/** Kokoelmat, joiden tyyppiä pelitapa ei kerro */
-const KOKOELMAN_TYYPPI: Record<string, Kategoria> = { yhdessa: 'yhteistyo', pikkuvaki: 'lapset' };
+/** Valmiit kokoelmat sen mukaan, mitä niissä enimmäkseen tehdään */
+const KOKOELMAN_TYYPPI: Record<KokoelmaId, Kategoria> = {
+  aarre: 'visailu', sauna: 'hauskanpito', valehtelijat: 'bluffi', yhdessa: 'yhteistyo', nauru: 'hauskanpito', tietaja: 'visailu', pikkuvaki: 'lapset',
+  vartti: 'visailu', kahdestaan: 'yhteistyo', ottelu: 'visailu',
+};
 /** Pelin tai kokoelman väri sen tunnuksen mukaan. */
 export const savy = (tunnus: string): number => {
   if (tunnus === 'verivisa') return VERI;
   if ((LEIRIPELIT as string[]).includes(tunnus)) return TYYPIN_SAVY[pelinTyyppi(tunnus as LeiriModeId)];
-  const kokoelma = PLAN_TEMPLATES.find((x) => x.id === tunnus);
-  return kokoelma ? TYYPIN_SAVY[KOKOELMAN_TYYPPI[tunnus] ?? kokoelma.tapa] : OMA;
+  return tunnus in KOKOELMAN_TYYPPI ? TYYPIN_SAVY[KOKOELMAN_TYYPPI[tunnus as KokoelmaId]] : OMA;
 };
 /** Tyypin väri selitteessä ja luokkien napeissa: sama sävy kuin korteissa, mutta kirkkaampi, koska pinta on pieni. */
 export const tyypinVari = (k: Kategoria) => (k === 'lapset' ? 'oklch(0.74 0.135 58)' : `oklch(0.72 0.11 ${TYYPIN_SAVY[k]})`);
 /** Tarran takana pehmeä liukuväri, ylhäältä vaalea. */
-export const kuvapohja = (h: number) => (h === VERI ? 'radial-gradient(circle at 50% 45%, #7d1a12, #2a0b08 62%, #120706)' : h === 65 ? 'linear-gradient(180deg, oklch(0.7 0.098 58), oklch(0.5 0.105 46))' : `linear-gradient(180deg, oklch(0.68 0.07 ${h}), oklch(0.47 0.072 ${h}))`);
+export const kuvapohja = (h: number) => (h === OMA ? 'linear-gradient(180deg, #66798a, #3c4b59)' : h === VERI ? 'radial-gradient(circle at 50% 45%, #7d1a12, #2a0b08 62%, #120706)' : h === 65 ? 'linear-gradient(180deg, oklch(0.7 0.098 58), oklch(0.5 0.105 46))' : `linear-gradient(180deg, oklch(0.68 0.07 ${h}), oklch(0.47 0.072 ${h}))`);
 /** Kortin tekstiosa samaa sävyä syvänä ja hillittynä. Oranssi on muita vahvempi, koska hillittynä se näyttäisi ruskealta. */
-export const runko = (h: number) => (h === VERI ? '#1c0f0c' : h === 65 ? 'oklch(0.37 0.078 42)' : `oklch(0.32 0.043 ${h})`);
-/** Valikon luokan tarrakuva (scripts/luokkakuvat.py). Kahdella luokalla se on jonkin kokoelman logo. Selaindemossa kuvaa ei ole. */
-export const luokkakuva = (luokka: string): string | undefined => LOGOT[({ yhteistyo: 'kokoelma-yhdessa', kokoelma: 'kokoelma-aarre' } as Record<string, string>)[luokka] ?? `luokka-${luokka}`] || undefined;
+export const runko = (h: number) => (h === OMA ? '#26323d' : h === VERI ? '#1c0f0c' : h === 65 ? 'oklch(0.37 0.078 42)' : `oklch(0.32 0.043 ${h})`);
+/** Valikon luokan tarrakuva: kokoelman logo, lapsilla oma (scripts/luokkakuvat.py). Selaindemossa kuvaa ei ole. */
+export const luokkakuva = (luokka: string): string | undefined => LOGOT[({ hauskanpito: 'kokoelma-nauru', visailu: 'kokoelma-tietaja', bluffi: 'kokoelma-valehtelijat', yhteistyo: 'kokoelma-yhdessa' } as Record<string, string>)[luokka] ?? `luokka-${luokka}`] || undefined;
 /** Pelin logo kortin laidassa. Täyttää kehyksensä. */
 export const PeliLogo = ({ m }: { m: LeiriModeId }) => <span className="block h-full w-full" style={{ background: kuvapohja(savy(m)) }}><PeliKuva m={m} vali="p-2" /></span>;
 

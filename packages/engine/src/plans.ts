@@ -1,4 +1,4 @@
-import { KATEGORIAN_PELIT, ohjelmanTapa, onK18, onValikossa, pelaajiaVahintaan, type Kategoria, type Tapa } from './game.ts';
+import { KATEGORIAN_PELIT, LEIRIPELIT, ohjelmanTapa, onK18, onValikossa, pelaajiaVahintaan, vaatiiTiimit, type Kategoria, type Tapa } from './game.ts';
 import { createRng } from './util.ts';
 import type { ModeId, PlanItem } from './types.ts';
 
@@ -85,10 +85,9 @@ const RAUHALLISET: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'hara
 const LOPETUKSET: ModeId[] = ['kummitus', 'ihmissusi', 'pommi'];
 
 /** Arpoo annetun määrän eri pelejä tavallisilla kierrosmäärillä: vain pelejä, joihin pelaajat riittävät. */
-export function arvoPelit(maara: number, seed: number, { kategoria = 'tiimi', pelaajia = 99 }: { kategoria?: Kategoria; pelaajia?: number } = {}): PlanItem[] {
+export function arvoPelit(maara: number, seed: number, { kategoria = 'kaikki', pelaajia = 99, tapa = 'tiimi' }: { kategoria?: Kategoria | 'kaikki'; pelaajia?: number; tapa?: Tapa } = {}): PlanItem[] {
   const rng = createRng({ rngState: seed | 0 });
-  const tapa: Tapa = kategoria === 'tiimi' || kategoria === 'lapset' ? 'tiimi' : 'yksin';
-  const sopivat = rng.shuffle((KATEGORIAN_PELIT[kategoria] as ModeId[]).filter((m) => onValikossa(m) && !onK18(m) && pelaajiaVahintaan(m, tapa) <= pelaajia));
+  const sopivat = rng.shuffle(((kategoria === 'kaikki' ? LEIRIPELIT : KATEGORIAN_PELIT[kategoria]) as ModeId[]).filter((m) => onValikossa(m) && !onK18(m) && !(tapa === 'yksin' && vaatiiTiimit(m)) && pelaajiaVahintaan(m, tapa) <= pelaajia));
   const n = Math.min(Math.max(1, maara), sopivat.length);
   const loppu = n >= 4 ? sopivat.filter((m) => LOPETUKSET.includes(m)).slice(0, 1) : [];
   const muut = sopivat.filter((m) => !loppu.includes(m));

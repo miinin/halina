@@ -22,7 +22,7 @@ test('yksinpeli alkaa pelkillä nimillä ja nimen voi korjata', async ({ browser
   // aloitusnappi näkyy pienessäkin puhelimessa sivun ylä- ja alalaidassa
   await expect(veera.getByRole('button', { name: 'Valitse peli' })).toBeDisabled();
   await ruudulla(veera, /^Valitse peli$/);
-  await luokka(veera, 'Yksilöpelit');
+  await luokka(veera, 'Bluffi ja päättely');
   // ihmissusi tarvitsee kuusi pelaajaa: kortti on himmeä ja kertoo, montako puuttuu
   const susi = veera.locator('[data-kortti=ihmissusi]');
   await expect(susi).toHaveAttribute('data-himmea', 'true');
@@ -104,7 +104,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await expect(host.getByText(/Veera on vetäjä ja ohjaa peliä puhelimestaan/)).toBeVisible();
 
   // yksi peli ja sen kierrosmäärä
-  await luokka(veera, 'Joukkue vs. Joukkue');
+  await luokka(veera, 'Hauskanpito');
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
   // valittu peli aukeaa suurennettuna listaan
   await expect(veera.locator('[data-valittu=mittari]')).toBeVisible();
@@ -211,7 +211,7 @@ test('vetäjä hallitsee pelaajia kesken pelin: nimi, tiimi, poisto ja paluu', a
   const pekka = await liity(browser, errors, code, 'Pekka');
   await liity(browser, errors, code, 'Aino', { lapsi: true });
   const eetu = await liity(browser, errors, code, 'Eetu', { lapsi: true });
-  await luokka(veera, 'Joukkue vs. Joukkue');
+  await luokka(veera, 'Hauskanpito');
   await veera.getByRole('button', { name: /^Saunamittari/ }).click({ timeout: 10_000 });
   await aloita(veera, 'Aloita: Saunamittari');
   await expect.poll(async () => (await tila()).stage).toBe('intro');

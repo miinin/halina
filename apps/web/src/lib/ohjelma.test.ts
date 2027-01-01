@@ -1,38 +1,45 @@
 import { describe, expect, it } from 'vitest';
-import { AIKUISTEN_PELIT, aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, onVakiomittainen, PLAN_TEMPLATES, vakiomitat } from '@halina/engine';
+import { AIKUISTEN_PELIT, aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, onVakiomittainen, PLAN_TEMPLATES, tarvitseeLeirit, vaatiiTiimit, vakiomitat } from '@halina/engine';
 import { ehdota, ehdotusLuokka, luePlan, lueValinta } from './ohjelma.ts';
 import { lueUni, vapaaVari } from './shared.ts';
 
 describe('seuraavan pelin ehdotukset', () => {
   it('pelaamattomat ensin, samaa luokkaa, eikä äsken pelattua', () => {
-    const yksin = KATEGORIAN_PELIT.yksin;
+    const bluffi = KATEGORIAN_PELIT.bluffi.filter((m) => !vaatiiTiimit(m));
     for (let s = -5; s < 20; s++) {
-      const e = ehdota(['vakooja', 'aalto'], 8, s, 'yksin', 'yksin').map((x) => x.mode);
+      const e = ehdota(['aalto', 'vakooja'], 8, s, 'bluffi', 'yksin').map((x) => x.mode);
       expect(new Set(e).size).toBe(3);
-      expect(e.every((m) => (yksin as string[]).includes(m) && m !== 'vakooja' && m !== 'aalto')).toBe(true);
+      expect(e.every((m) => (bluffi as string[]).includes(m) && m !== 'vakooja')).toBe(true);
     }
     // kaikki pelattu: ne, joista on eniten aikaa
-    expect(ehdota(yksin, 8, 0, 'yksin', 'yksin').map((x) => x.mode)).toEqual(yksin.slice(0, 3));
-    expect(ehdota(['kartta'], 4).every((x) => (KATEGORIAN_PELIT.tiimi as string[]).includes(x.mode))).toBe(true);
+    expect(ehdota(bluffi, 8, 0, 'bluffi', 'yksin').map((x) => x.mode)).toEqual(bluffi.slice(0, 3));
+    // tiimipelin jälkeen jatketaan samoilla tiimeillä, yksin pelatessa ei tarjota pelejä, joihin tarvitaan tiimit
+    for (let s = 0; s < 9; s++) {
+      expect(ehdota(['kartta'], 4, s, 'visailu').every((x) => tarvitseeLeirit(x.mode))).toBe(true);
+      expect(ehdota([], 8, s, 'bluffi', 'yksin').some((x) => vaatiiTiimit(x.mode))).toBe(false);
+    }
   });
   it('K-18-peliä ei ehdoteta, kun mukana on lapsi', () => {
-    const muut = KATEGORIAN_PELIT.yksin.filter((m) => m !== 'verivisa');
+    const muut = KATEGORIAN_PELIT.visailu.filter((m) => m !== 'verivisa');
     // muut on jo pelattu, joten pelaamaton Kuoppajaisvisa olisi ehdotuksista ensimmäinen
-    expect(ehdota(muut, 8, 0, 'yksin', 'yksin')[0].mode).toBe('verivisa');
-    expect(ehdota(muut, 8, 0, 'yksin', 'yksin', false, true).map((x) => x.mode)).not.toContain('verivisa');
+    expect(ehdota(muut, 8, 0, 'visailu', 'yksin')[0].mode).toBe('verivisa');
+    expect(ehdota(muut, 8, 0, 'visailu', 'yksin', false, true).map((x) => x.mode)).not.toContain('verivisa');
   });
-  it('yhteistyöpelien loputtua ehdotetaan yksinpelejä', () => {
+  it('kun luokan pelit eivät riitä, ehdotetaan muita, mutta ei K-18-peliä', () => {
+    expect(ehdota(['sammakko'], 2, 0, 'lapset', 'yksin')).toHaveLength(3);
+    for (let s = 0; s < 30; s++) expect(ehdota([], 2, s, 'bluffi', 'yksin').map((x) => x.mode)).not.toContain('verivisa');
     const e = ehdota(['pommi'], 2, 0, 'yhteistyo', 'yksin').map((x) => x.mode);
     expect(e).toHaveLength(3);
     expect(e).not.toContain('pommi');
-    expect(ehdotusLuokka('kokoelma', 'pommi', 'yksin')).toBe('yhteistyo');
-    expect(ehdotusLuokka('kokoelma', 'kartta', 'tiimi')).toBe('tiimi');
-    expect(ehdotusLuokka('kaikki', 'pommi', 'yksin')).toBe('yhteistyo');
-    expect(ehdotusLuokka('kaikki', 'kartta', 'yksin')).toBe('yksin');
-    expect(ehdotusLuokka('lapset', 'kartta', 'tiimi')).toBe('lapset');
+    expect(ehdotusLuokka('kokoelma', 'pommi')).toBe('yhteistyo');
+    expect(ehdotusLuokka('kokoelma', 'tasovisa')).toBe('visailu');
+    expect(ehdotusLuokka('kaikki', 'sutkaus')).toBe('hauskanpito');
+    expect(ehdotusLuokka('visailu', 'sammakko')).toBe('visailu');
+    // vanhan version luokka ei kaada mitään
+    expect(lueValinta('{"plan":[],"tapa":"tiimi","kategoria":"tiimi"}')?.kategoria).toBe('kaikki');
   });
   it('vain pelejä, joihin pelaajat riittävät', () => {
-    for (let s = 0; s < 9; s++) expect(ehdota([], 4, s, 'yksin', 'yksin').map((x) => x.mode)).not.toContain('ihmissusi');
+    for (let s = 0; s < 9; s++) expect(ehdota([], 4, s, 'bluffi', 'yksin').map((x) => x.mode)).not.toContain('ihmissusi');
     expect(ehdota([], 0)).toEqual([]);
   });
   it('rikkinäinen ohjelma hylätään ja määrät rajataan', () => {
@@ -70,15 +77,15 @@ describe('värin valinta', () => {
 describe('lapset ovat nukkumassa', () => {
   it('ehdottaa ensin pelejä, joissa on omat tehtävät aikuisille', () => {
     for (let s = 0; s < 9; s++) {
-      const e = ehdota([], 4, s, 'tiimi', 'tiimi', true).map((x) => x.mode);
+      const e = ehdota([], 4, s, 'hauskanpito', 'tiimi', true).map((x) => x.mode);
       expect(e).toHaveLength(3);
       expect(e.every((m) => (AIKUISTEN_PELIT as string[]).includes(m)), e.join()).toBe(true);
     }
     // illan aikana jo pelattu peli ei nouse kärkeen uudestaan
-    expect(ehdota(['sutkaus', 'kartta'], 4, 0, 'tiimi', 'tiimi', true).map((x) => x.mode)).not.toContain('sutkaus');
+    expect(ehdota(['sutkaus', 'kartta'], 4, 0, 'hauskanpito', 'tiimi', true).map((x) => x.mode)).not.toContain('sutkaus');
   });
   it('kärkeen nousevat pelit eivät katoa eivätkä monistu', () => {
-    const kaikki = KATEGORIAN_PELIT.yksin;
+    const kaikki = KATEGORIAN_PELIT.hauskanpito;
     const k = aikuistenKarki(kaikki);
     expect([...k].sort()).toEqual([...kaikki].sort());
     expect(k[0]).toBe(AIKUISTEN_PELIT.find((m) => kaikki.includes(m)));

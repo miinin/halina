@@ -4,13 +4,15 @@ Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.ap
 
 Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelit** ovat neljässä luokassa ja sama peli voi olla useammassa. Liittymiseen riittää nimi ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa, Kierroksilla-pelissä, Hukkasanan kyselyssä ja Kuoppajaisvisan kellarissa.
+**Pelit** on jaettu viiteen luokkaan sen mukaan, mitä niissä tehdään, ja sama peli voi olla useammassa. Liittymiseen riittää nimi ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa, Kierroksilla-pelissä, Hukkasanan kyselyssä ja Kuoppajaisvisan kellarissa.
 
-- **Joukkue vs. Joukkue:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Peiteoperaatio, Kuvaoperaatio, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
-- **Yksilöpelit:** Kuoppajaisvisa (K-18), Kaksoisagentti, Hukkasana (vähintään 4 pelaajaa: salaista sanaa etsitään kysymällä ja hukka johtaa harhaan), Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
-- **Yhteistyöpelit:** Salainen sääntö, Ykkösvihje, Pommi saunassa, Kierroksilla ja Vaiston varassa (numerokortit pinoon pienimmästä suurimpaan puhumatta).
-- **Värit:** kortin väri kertoo pelin tyypin. Sininen on tiimit vastakkain, vihreä yhteistyö, punainen yksilöpeli ja oranssi pienimmille sopiva. Samanväriset ovat valikossa peräkkäin.
-- **Lastenpelit:** pelit, joissa lapsetkin pärjäävät. Keltainen nauha *Muksuille* ja oranssi kortti ovat peleissä, joihin perheen pienimmätkin pystyvät ilman lukutaitoa. Hups, sammakko! on tehty pienimmille: kaikki taikovat salaa yhden herkun, herkkuja otetaan vuorotellen ja taiotun herkun ottaja muuttuu sammakoksi.
+- **Hauskanpito:** Saunamittari, Kuka meistä?, Sanasota ja Rikkinäinen puhelin.
+- **Muksuille:** Hups, sammakko!, Harakka vei!, Suurennuslasi ja Kartalla. Perheen pienimmätkin pärjäävät ilman lukutaitoa, ja näissä on keltainen nauha. Hups, sammakko! on tehty pienimmille: kaikki taikovat salaa yhden herkun, herkkuja otetaan vuorotellen ja taiotun herkun ottaja muuttuu sammakoksi.
+- **Visailu:** Sukupolvien visa, Lähimmäs, Kummitusmökki, Meidän porukan visa ja Kuoppajaisvisa (K-18).
+- **Bluffi ja päättely:** Huijari joukossa, Pötypuhetta, Kaksoisagentti, Hukkasana (vähintään 4 pelaajaa: salaista sanaa etsitään kysymällä ja hukka johtaa harhaan), Susijahti (vähintään 6 pelaajaa), Peiteoperaatio ja Kuvaoperaatio.
+- **Yhteistyö:** Parioperaatio, Vaiston varassa (numerokortit pinoon pienimmästä suurimpaan puhumatta), Ajatustenlukija, Salainen sääntö, Ykkösvihje, Pommi saunassa ja Kierroksilla.
+
+Kortin väri kertoo luokan ja samanväriset ovat valikossa peräkkäin. Monen pelin voi pelata tiimeinä tai niin, että jokainen kerää omat pisteensä: tapa valitaan pelin kortista. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
 
 Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä saa sitä enemmän, mitä lähempänä vastaus on.
 

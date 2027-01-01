@@ -23,11 +23,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const pelaa = async (p: Page) => {
   for (let x = jono.shift(); x; x = jono.shift()) {
     const [peli, itse] = x;
-    // yksin pelattaessa luokaksi valitaan Yksilöpelit, muuten luokkaa ei rajata
-    const rajaa = p.getByRole('button', { name: /^Rajaa/ });
-    if ((await rajaa.getAttribute('aria-expanded')) !== 'true') await rajaa.click();
-    const yksilo = p.getByRole('button', { name: 'Yksilöpelit', exact: true });
-    if (((await yksilo.getAttribute('aria-pressed')) === 'true') !== itse) await yksilo.click();
+    await p.getByRole('button', { name: itse ? 'Jokainen itse' : 'Tiimeinä', exact: true }).first().click();
     await p.locator(`[data-peli=${peli}]`).click();
     await expect(p.getByTestId('tv')).toBeVisible({ timeout: 15_000 });
     await expect(p.getByTestId('puhelin')).toBeVisible();
@@ -82,11 +78,11 @@ test('pelin valinnassa on Kokeile yksin -nappi', async ({ page }) => {
   await expect(page.getByTestId('ohjeet')).toBeEnabled();
   await page.getByRole('button', { name: 'Valmis' }).click();
   // haku ja rajaukset: ilman lukutaitoa pelattavat, pelaajamäärä ja hakusana
-  await luokka(page, 'Yksilöpelit');
+  await luokka(page, 'Hauskanpito');
   await expect(page.getByTestId('lukematta')).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('lukematta').click();
   await expect(page.getByTestId('lukematta')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-kortti=harakka]')).toBeVisible();
+  await expect(page.locator('[data-kortti=mittari]')).toBeVisible();
   await expect(page.locator('[data-kortti=sutkaus]')).toHaveCount(0);
   await page.getByTestId('lukematta').click();
   await expect(page.locator('[data-kortti=sutkaus]')).toBeVisible();

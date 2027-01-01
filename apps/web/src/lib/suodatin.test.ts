@@ -1,4 +1,4 @@
-import { KATEGORIAN_PELIT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PIENIMMILLE, pelaajiaVahintaan, pelinTyyppi, TYYPIT } from '@halina/engine';
+import { KATEGORIAN_PELIT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PIENIMMILLE, pelaajiaVahintaan, pelinTyyppi, KATEGORIAT } from '@halina/engine';
 import { describe, expect, it } from 'vitest';
 import { avatunYmparilla, pelinTapa, perheittain, rajauksia, riveille, suodata, TYHJA, TYYLIT } from './suodatin.ts';
 
@@ -7,16 +7,16 @@ const VALIKOSSA = LEIRIPELIT.filter(onValikossa);
 const hae = (haku: string) => suodata('kaikki', { ...TYHJA, haku });
 
 describe('pelien haku ja rajaukset', () => {
-  it('vihreä nauha on vain lastenpeleissä, joissa ei tarvitse lukea', () => {
+  it('Muksuille-nauha on vain lastenpeleissä, joissa ei tarvitse lukea', () => {
     for (const m of PIENIMMILLE) expect([KATEGORIAN_PELIT.lapset.includes(m), LUKEMATTA.includes(m), KOODIPELIT.includes(m)], m).toEqual([true, true, false]);
   });
   it('ilman rajauksia Kaikki näyttää jokaisen pelin', () => expect(suodata('kaikki', TYHJA)).toEqual(VALIKOSSA));
   it('samanväriset pelit ovat peräkkäin', () => {
-    const jarjestys = LEIRIPELIT.filter((m) => !onK18(m)).map((m) => TYYPIT.indexOf(pelinTyyppi(m)));
+    const jarjestys = LEIRIPELIT.filter((m) => !onK18(m)).map((m) => KATEGORIAT.indexOf(pelinTyyppi(m)));
     expect(jarjestys).toEqual([...jarjestys].sort());
-    expect(new Set(jarjestys).size).toBe(TYYPIT.length);
+    expect(new Set(jarjestys).size).toBe(KATEGORIAT.length);
   });
-  it('Kokeile-sivulla näkyvät myös keskeneräiset pelit', () => expect(suodata('kaikki', TYHJA, 'tiimi', true)).toEqual(LEIRIPELIT));
+  it('Kokeile-sivulla näkyvät myös keskeneräiset pelit', () => expect(suodata('kaikki', TYHJA, true)).toEqual(LEIRIPELIT));
   it('haku ei välitä ääkkösistä ja löytää myös vanhat nimet ja esikuvat', () => {
     expect(hae('pöty')).toEqual(['potypuhe']);
     expect(hae('POTY')).toEqual(['potypuhe']);
@@ -24,7 +24,7 @@ describe('pelien haku ja rajaukset', () => {
     expect(hae('agentit')).toEqual((['peitesanat', 'koodikuvat', 'koodipari'] as const).filter(onValikossa));
     // esikuvan nimellä näitä ei löydy (käyttäjän toive 31.12.2026)
     expect(hae('codenames')).toEqual([]);
-    expect(suodata('kaikki', { ...TYHJA, haku: 'koodikuvat' }, 'tiimi', true)).toEqual(['koodikuvat', 'koodipari']);
+    expect(suodata('kaikki', { ...TYHJA, haku: 'koodikuvat' }, true)).toEqual(['koodikuvat', 'koodipari']);
     expect(hae('kissa ja koira')).toEqual([]);
   });
   it('koodipelit ovat aina peräkkäin ja samassa ryhmässä', () => {
@@ -37,7 +37,6 @@ describe('pelien haku ja rajaukset', () => {
   it('pelaajamäärä: kahdelle ei tarjota Sanasotaa, kolmelle tarjotaan', () => {
     expect(suodata('kaikki', { ...TYHJA, pelaajia: [2] })).not.toContain('sutkaus');
     expect(suodata('kaikki', { ...TYHJA, pelaajia: [3] })).toContain('sutkaus');
-    expect(suodata('tiimi', { ...TYHJA, pelaajia: [3] })).not.toContain('sutkaus');
     expect(suodata('kaikki', { ...TYHJA, pelaajia: [6] })).toHaveLength(VALIKOSSA.length);
   });
   it('kestoluokat jakavat pelit ilman päällekkäisyyttä ja jokaisessa on pelejä', () => {
@@ -52,14 +51,17 @@ describe('pelien haku ja rajaukset', () => {
   it('kestoissa ja tyyleissä riittää, että jokin valituista sopii', () => {
     const yksi = (o: Partial<typeof TYHJA>) => suodata('kaikki', { ...TYHJA, ...o });
     expect(yksi({ kesto: ['lyhyt', 'pitka'] }).sort()).toEqual([...yksi({ kesto: ['lyhyt'] }), ...yksi({ kesto: ['pitka'] })].sort());
-    expect(yksi({ tyyli: ['tieto', 'bluffi'] }).sort()).toEqual([...new Set([...TYYLIT.tieto, ...TYYLIT.bluffi])].sort());
-    expect(rajauksia({ ...TYHJA, pelaajia: [4, 5], tyyli: ['tieto'], lukematta: true })).toBe(4);
+    expect(yksi({ tyyli: ['sanat', 'hiljaa'] }).sort()).toEqual([...new Set([...TYYLIT.sanat, ...TYYLIT.hiljaa])].sort());
+    expect(rajauksia({ ...TYHJA, pelaajia: [4, 5], tyyli: ['sanat'], lukematta: true })).toBe(4);
   });
-  it('jokaisella pelillä on tyyli', () => expect(VALIKOSSA.filter((m) => !Object.values(TYYLIT).some((x) => x.includes(m)) && m !== 'pommi')).toEqual([]));
+  it('jokaisella pelillä on luokka ja väri, ja jokaisen värin pelit löytyvät myös sen luokasta', () => {
+    for (const m of LEIRIPELIT) expect(KATEGORIAN_PELIT[pelinTyyppi(m)], m).toContain(m);
+    for (const k of KATEGORIAT) expect(LEIRIPELIT.filter((m) => pelinTyyppi(m) === k).length, k).toBeGreaterThan(3);
+  });
   it('kolmella pelaajalla Sanasota pelataan jokainen itse, neljällä valitulla tavalla', () => {
-    expect(pelinTapa('sutkaus', 'kaikki', 'tiimi', 3)).toBe('yksin');
-    expect(pelinTapa('sutkaus', 'kaikki', 'tiimi', 4)).toBe('tiimi');
-    expect(pelinTapa('sutkaus', 'tiimi', 'yksin', 3)).toBe('tiimi');
+    expect(pelinTapa('sutkaus', 'tiimi', 3)).toBe('yksin');
+    expect(pelinTapa('sutkaus', 'tiimi', 4)).toBe('tiimi');
+    expect(pelinTapa('sutkaus', 'yksin', 4)).toBe('yksin');
     expect(pelaajiaVahintaan('sutkaus', 'tiimi')).toBe(4);
   });
 });

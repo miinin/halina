@@ -6,4 +6,4 @@ Voit myös laittaa tähän kansioon neliön muotoinen kuva, jonka nimi on pelin 
 
 `mittari` Saunamittari, `eniten` Kuka meistä?, `sutkaus` Sanasota, `huijari` Huijari joukossa, `peitesanat` Peiteoperaatio, `koodikuvat` Kuvaoperaatio, `koodipari` Parioperaatio, `lahin` Lähimmäs, `kummitus` Kummitusmökki, `harakka` Harakka vei!, `tasovisa` Sukupolvien visa, `suurennus` Suurennuslasi, `kartta` Kartalla, `vakooja` Kaksoisagentti, `ihmissusi` Susijahti, `potypuhe` Pötypuhetta, `puhelin` Rikkinäinen puhelin, `aalto` Ajatustenlukija, `saanto` Salainen sääntö, `sammakko` Hups, sammakko!, `hukkasana` Hukkasana, `vaisto` Vaiston varassa, `samavihje` Ykkösvihje, `pommi` Pommi saunassa, `kolme` Kierroksilla, `porukka` Meidän porukan visa.
 
-`luokka-<tunnus>` ovat pelin valinnan luokkien tarrat (kaikki, tiimi, yksin, lapset). Ne koostaa `scripts/luokkakuvat.py`; oman kuvan voi antaa tiedostona `pelit/luokat/<tunnus>.png`.
+`luokka-lapset` on luokan Muksuille tarra. Sen koostaa `scripts/luokkakuvat.py`; oman kuvan voi antaa tiedostona `pelit/luokat/lapset.png`. Muut luokat käyttävät kokoelmien logoja.

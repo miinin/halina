@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react';
-import { KOODIPELIT, onK18, PIENIMMILLE, TYYPIT, type Kategoria, type LeiriModeId } from '@halina/engine';
+import { KOODIPELIT, onK18, PIENIMMILLE, KATEGORIAT, type Kategoria, type LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { runko, savy, tyypinVari } from '../leiri/pelikuvat.tsx';
@@ -59,10 +59,10 @@ export const Nauha = ({ m }: { m?: LeiriModeId }) => {
 
 /** Mitä korttien värit tarkoittavat. Vain ne tyypit, joita listassa on; yksi väri ei kaipaa selitystä. */
 export const Varit = ({ tyypit }: { tyypit: readonly Kategoria[] }) => {
-  const nakyvat = TYYPIT.filter((k) => tyypit.includes(k));
+  const nakyvat = KATEGORIAT.filter((k) => tyypit.includes(k));
   return nakyvat.length < 2 ? null : (
     <ul aria-label={t.korttienVarit} data-testid="varit" className="flex flex-wrap gap-x-5 gap-y-1.5 px-1 text-sm leading-none font-semibold text-white/90 @3xl:text-base @3xl:leading-none">
-      {nakyvat.map((k) => <li key={k} className="flex items-center gap-2"><span aria-hidden className="h-4 w-4 rounded-[5px]" style={{ background: tyypinVari(k) }} />{k === 'lapset' ? t.pienimmille : t.kategoriat[k].nimi}</li>)}
+      {nakyvat.map((k) => <li key={k} className="flex items-center gap-2"><span aria-hidden className="h-4 w-4 rounded-[5px]" style={{ background: tyypinVari(k) }} />{t.kategoriat[k].nimi}</li>)}
     </ul>
   );
 };
