@@ -5,6 +5,8 @@ const tiedostot = import.meta.glob('./kuvat/*.webp', { eager: true, query: '?url
 export type KuvaNimi = 'susi' | 'tietaja' | 'tonttu' | 'kaksonen' | 'narri' | 'naapuri' | 'mokkilainen' | 'pommi' | 'pommi-purettu' | 'pommi-rajahti' | 'kummitus-nappaa'
   | 'arkku' | 'arkku-auki' | 'kaappi' | 'kaappi-auki' | 'muki' | 'lepakko' | 'hiiri' | 'pipari' | 'vene-keltainen' | 'vene-sininen'
   | 'sanky' | 'tynnyri' | 'piano' | 'amme' | 'verho' | 'takka' | 'kylmio' | 'halkopino' | 'tuoli' | 'mokki' | 'sauna'
+  | 'hukka' | 'hukkatietaja' | 'kylalainen' | 'kylanvanhin' | 'kylla' | 'ei' | 'ehka' | 'lahella' | 'kaukana'
+  | 'sydan' | 'tahti' | 'tahtikaari' | 'kadet' | 'kuu' | 'korttiselka'
   | `${'aino' | 'onni' | 'mikko' | 'ritva' | 'susanna'}-${'perus' | 'ilo' | 'huoli' | 'juoni'}${'' | '-asu'}`;
 /** Piilosilla-kokeen paikat samassa järjestyksessä kuin moottorin PIILOT */
 export const PIILOKUVAT: readonly KuvaNimi[] = ['sanky', 'tynnyri', 'piano', 'amme', 'verho', 'takka', 'kylmio', 'halkopino', 'tuoli'];

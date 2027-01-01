@@ -213,6 +213,38 @@ for f in sorted((J / 'pelit/kuvat').glob('*.*')):
         kohde.unlink(missing_ok=True); continue
     i.save(kohde, quality=laatu, method=6); print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 
+# Hukkasanan hahmot ja vastaukset: pelit/hukkasana/<nimi>.jpeg pinkillä taustalla. Nimi pelissä ja pisin sivu:
+HUKKASANA = {'susi': ('hukka', 480), 'tietaja': ('hukkatietaja', 480), 'kylalainen': ('kylalainen', 480), 'kylanvanhin': ('kylanvanhin', 480),
+             'kylla': ('kylla', 240), 'ei': ('ei', 240), 'vaaka': ('ehka', 240), 'tuli': ('lahella', 240), 'lumi': ('kaukana', 240), 'kortti': ('korttiselka', 200)}
+def symboli(i, kohde, koko):
+    """Rajaa kuvan, josta tausta on jo poissa, ja tallentaa sen."""
+    i.putalpha(i.getchannel('A').point(lambda a: a if a >= 14 else 0))
+    b = i.getchannel('A').filter(ImageFilter.MinFilter(5)).point(lambda a: 255 if a > 120 else 0).getbbox()  # yksittäiset rosot eivät siirrä reunaa
+    i = i.crop((max(0, b[0] - 4), max(0, b[1] - 4), min(i.width, b[2] + 4), min(i.height, b[3] + 4))).convert('RGBa')
+    i.thumbnail((koko, koko), Image.LANCZOS); i = i.convert('RGBA')
+    i.save(kohde, quality=82, method=6); print(kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
+for f in sorted((J / 'pelit/hukkasana').glob('*.*')):
+    if f.stem not in HUKKASANA: print('TUNTEMATON', f.name); continue
+    nimi, koko = HUKKASANA[f.stem]; kohde = J / f'apps/web/src/leiri/kuvat/{nimi}.webp'
+    if not valmis(kohde, f): symboli(pinkki_pois(Image.open(f)), kohde, koko)
+
+# Vaiston varassa: neljä symbolia samassa kuvassa (tiedostolla ei ole päätettä). Osuus kuvasta: vasen, ylä, oikea, ala.
+VAISTO = {'sydan': (0, .15, .5, .5), 'tahtikaari': (.5, .15, 1, .5), 'kadet': (0, .5, .5, .85), 'kuu': (.5, .5, 1, .85)}  # lisäksi pelkkä tähti nuolikehän keskeltä
+f = J / 'pelit/kuvat/vaistonvarassasymbolit'
+kohteet = {n: J / f'apps/web/src/leiri/kuvat/{n}.webp' for n in (*VAISTO, 'tahti')}
+if f.exists() and not all(valmis(k, f) for k in kohteet.values()):
+    import numpy as np
+    a = np.asarray(Image.open(f).convert('RGB')).astype(float); tausta = np.median(a[:60, :60].reshape(-1, 3), 0)
+    # sydän on lähes taustan sävyinen, joten peitto lasketaan etäisyydestä taustan väriin
+    peitto = np.clip((np.linalg.norm(a - tausta, axis=2) - 30) / 70, 0, 1)[..., None]
+    vari = np.clip((a - (1 - peitto) * tausta) / np.maximum(peitto, .05), 0, 255)
+    i = Image.fromarray(np.dstack([vari, peitto * 255]).round().astype('uint8'), 'RGBA')
+    osat = {n: i.crop((int(x * i.width), int(y * i.height), int(x2 * i.width), int(y2 * i.height))) for n, (x, y, x2, y2) in VAISTO.items()}
+    k = osat['tahtikaari']; b = k.getchannel('A').point(lambda a: 255 if a > 120 else 0).getbbox()
+    m = k.getchannel('A').point(lambda a: 255 if a > 20 else 0); ImageDraw.floodfill(m, ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2), 128)  # tähti ei kosketa kehää
+    osat['tahti'] = k.copy(); osat['tahti'].putalpha(Image.composite(k.getchannel('A'), Image.new('L', k.size, 0), m.point(lambda a: 255 if a == 128 else 0)))
+    for n, k in osat.items(): symboli(k, kohteet[n], 160 if n in ('sydan', 'tahti') else 320)
+
 # Kummitusmökin omat kuvat: pelit/kummitus/<nimi>.png (nimet kansion kummitusmokki README:ssä)
 for f in sorted((J / 'pelit/kummitus').glob('*.*')):
     if f.stem in ('hahmo1', 'hahmo2'): continue

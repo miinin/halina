@@ -4,6 +4,7 @@ import { luettele } from '@halina/engine';
 import { Kasvot } from '../components/ui.tsx';
 import { varise } from '../lib/mukavuus.ts';
 import { sfx } from '../lib/sound.ts';
+import { Kuva } from './kuvat.tsx';
 import { Nappi } from './osat.tsx';
 import { Ohje, Otsikko, Pilleri, type C } from './palikat.tsx';
 import { Iso, Kehote, Merkki, Pieni, Vihje, type LeiriCtx } from './puhelinosat.tsx';
@@ -11,12 +12,10 @@ import { Iso, Kehote, Merkki, Pieni, Vihje, type LeiriCtx } from './puhelinosat.
 /** Vaiston varassa: televisio ja puhelin. Säännöt: packages/engine/src/modes/leiri/vaisto.ts */
 interface Lasku { uid: string; kortti: number }
 
-const Sydan = ({ tyhja = false }: { tyhja?: boolean }) => (
-  <svg viewBox="0 0 32 30" aria-hidden className="h-full w-auto"><path d="M16 28C5 20 2 14.500 2 9.500A7.500 7.500 0 0 1 16 6a7.500 7.500 0 0 1 14 3.500C30 14.500 27 20 16 28Z" fill={tyhja ? 'none' : '#ff7f86'} stroke={tyhja ? '#ffffff80' : '#fff1dc'} strokeWidth="2" /></svg>
-);
-const Tahti = ({ tyhja = false }: { tyhja?: boolean }) => (
-  <svg viewBox="0 0 32 31" aria-hidden className="h-full w-auto"><path d="m16 2 4.300 9 9.700 1.300-7.100 6.800 1.800 9.700L16 24l-8.700 4.800 1.800-9.700L2 12.300 11.700 11Z" fill={tyhja ? 'none' : '#ffcf5c'} stroke={tyhja ? '#ffffff80' : '#fff1dc'} strokeWidth="2" strokeLinejoin="round" /></svg>
-);
+/** Menetetty sydän ja käytetty tähti ovat samat kuvat haaleina. */
+const haalea = (tyhja: boolean) => `h-full w-auto ${tyhja ? 'opacity-35 grayscale' : ''}`;
+const Sydan = ({ tyhja = false }: { tyhja?: boolean }) => <Kuva n="sydan" ikoni="hearts" className={haalea(tyhja)} />;
+const Tahti = ({ tyhja = false }: { tyhja?: boolean }) => <Kuva n="tahti" ikoni="round-star" className={haalea(tyhja)} />;
 /** Sydämet ja tähdet riviin. `menetetty` näyttää juuri lähteneen tyhjänä. */
 const Varat = ({ v, menetetty = 0, className = 'h-7 gap-4' }: { v: C['v']; menetetty?: number; className?: string }) => (
   <div className={`flex items-center ${className}`}>
@@ -55,7 +54,7 @@ function Kadet({ c }: { c: C }) {
         return (
           <li key={u} className={`flex items-center gap-3 rounded-2xl px-4 py-1.5 text-lg font-extrabold @3xl:text-2xl ${n ? 'bg-black/50' : 'bg-black/25 text-white/65'} ${nukkuu ? 'ring-3 ring-accent' : ''}`}>
             <Kasvot id={g.players[u].avatar} />{g.players[u].name}
-            <span role="img" aria-label={`${n} korttia`} className="flex">{n ? Array.from({ length: n }, (_, i) => <span key={i} className={`h-7 w-5 rounded border-2 border-[#17343f] bg-[#ecd6ae] first:ml-0 @3xl:h-9 @3xl:w-6 ${n > 3 ? '-ml-3.5 @3xl:-ml-4' : '-ml-2'}`} />) : <span className="font-semibold">valmis</span>}</span>
+            <span role="img" aria-label={`${n} korttia`} className="flex">{n ? Array.from({ length: n }, (_, i) => <span key={i} className={`h-7 w-5 overflow-hidden rounded border border-[#ecd6ae] bg-[#1d4a59] first:ml-0 @3xl:h-9 @3xl:w-6.5 ${n > 3 ? '-ml-3.5 @3xl:-ml-4' : '-ml-2'}`}><Kuva n="korttiselka" ikoni="card-random" className="h-full w-full !object-cover" /></span>) : <span className="font-semibold">valmis</span>}</span>
             {nukkuu && <span className="text-accent">puhelin nukkuu</span>}
           </li>
         );
@@ -97,7 +96,7 @@ function PeliTv({ c }: { c: C }) {
         ) : (
           <div className="grid h-60 w-44 place-items-center rounded-3xl border-4 border-dashed border-white/55 p-4 text-center text-2xl leading-tight font-extrabold text-balance @3xl:h-80 @3xl:w-60 @3xl:text-4xl">Pienin kortti ensin</div>
         )}
-        {v.tahdella && <div className="flex max-w-xl flex-col items-center gap-3 rounded-3xl bg-black/40 p-5"><Pilleri>Tähti! Nämä lähtivät pois</Pilleri><div className="flex flex-wrap justify-center gap-2">{(v.pois as Lasku[]).map((x) => <Kortti key={x.kortti} n={x.kortti} className="text-4xl @3xl:text-6xl" />)}</div></div>}
+        {v.tahdella && <div className="flex max-w-xl flex-col items-center gap-3 rounded-3xl bg-black/40 p-5"><Kuva n="tahtikaari" ikoni="round-star" className="h-16 w-auto @3xl:h-24" /><Pilleri>Tähti! Nämä lähtivät pois</Pilleri><div className="flex flex-wrap justify-center gap-2">{(v.pois as Lasku[]).map((x) => <Kortti key={x.kortti} n={x.kortti} className="text-4xl @3xl:text-6xl" />)}</div></div>}
       </div>
       <Kadet c={c} />
       <div className="grid min-h-12 place-items-center">
@@ -120,6 +119,7 @@ export function VaistoTv({ c }: { c: C }) {
       return (
         <>
           <Tasorivi c={c} />
+          {!loput.length && <Kuva n="kadet" ikoni="high-five" className="h-32 w-auto drop-shadow-2xl @3xl:h-56" />}
           <Otsikko>{v.lapi ? `Taso ${v.taso - 1} läpi!` : 'Kortit pinoon pienimmästä suurimpaan'}</Otsikko>
           {v.palkinto && <span className="flex items-center gap-3 rounded-full bg-accent px-6 py-1.5 text-xl font-extrabold text-muste @3xl:text-3xl">{PALKINTO[v.palkinto as 'tahti']}</span>}
           {loput.length > 0 && <><Pilleri>{loput.length === 1 ? 'Viimeinen kortti' : 'Viimeiset kortit'}</Pilleri><KortitJaNimet kortit={loput.slice(0, 10)} c={c} /></>}
@@ -175,7 +175,7 @@ function PeliPuhelin({ c }: { c: LeiriCtx }) {
   }, [lepo]);
   const pino = v.pino as Lasku | null;
   const ylarivi = <Ylarivi v={v}><span>{pino ? `Pinossa ${pino.kortti}` : 'Pino on tyhjä'}</span></Ylarivi>;
-  if (!kortit.length) return <>{ylarivi}<Iso><Merkki n="high-five" />Korttisi on laskettu<Pieni>Ole hiljaa ja anna muiden keskittyä.</Pieni></Iso></>;
+  if (!kortit.length) return <>{ylarivi}<Iso><Merkki n="high-five" oma="kuu" />Korttisi on laskettu<Pieni>Ole hiljaa ja anna muiden keskittyä.</Pieni></Iso></>;
   const ehdotan = c.sent === 'tahti';
   const laske = () => {
     if (lepo) return;

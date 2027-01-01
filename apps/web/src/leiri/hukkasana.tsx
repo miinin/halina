@@ -4,19 +4,23 @@ import { HUKKA_VASTAUKSET, lueKysely, luettele, type Hukkarooli, type HukkaVasta
 import { Kasvot } from '../components/ui.tsx';
 import { varise } from '../lib/mukavuus.ts';
 import { sfx } from '../lib/sound.ts';
-import { Kuva, type KuvaNimi } from './kuvat.tsx';
+import { Kuva, omaKuva, type KuvaNimi } from './kuvat.tsx';
 import { Ikoni, Nappi } from './osat.tsx';
 import { Nimi, Ohje, Otsikko, Pilleri, Tehtava, Vastaus, type C } from './palikat.tsx';
 import { Iso, Kehote, Merkki, Pelaajat, Pieni, Piilokortti, Vihje, type LeiriCtx } from './puhelinosat.tsx';
 
 /** Hukkasana: televisio ja puhelin. Säännöt: packages/engine/src/modes/leiri/hukkasana.ts */
 export const HUKKAROOLIT: Record<Hukkarooli, { nimi: string; kuva: string; oma: KuvaNimi; ohje: string }> = {
-  hukka: { nimi: 'Hukka', kuva: 'werewolf', oma: 'susi', ohje: 'Johda muita harhaan, mutta älä paljastu. Jos sana löytyy, voitat vielä arvaamalla, kuka on tietäjä.' },
-  tietaja: { nimi: 'Tietäjä', kuva: 'crystal-ball', oma: 'tietaja', ohje: 'Auta muita löytämään sana hyvillä kysymyksillä. Älä auta liian selvästi, koska hukka etsii sinua!' },
-  kylalainen: { nimi: 'Kyläläinen', kuva: 'wood-cabin', oma: 'mokkilainen', ohje: 'Etsi sana kysymällä ja tarkkaile, kuka johtaa harhaan.' },
+  hukka: { nimi: 'Hukka', kuva: 'werewolf', oma: 'hukka', ohje: 'Johda muita harhaan, mutta älä paljastu. Jos sana löytyy, voitat vielä arvaamalla, kuka on tietäjä.' },
+  tietaja: { nimi: 'Tietäjä', kuva: 'crystal-ball', oma: 'hukkatietaja', ohje: 'Auta muita löytämään sana hyvillä kysymyksillä. Älä auta liian selvästi, koska hukka etsii sinua!' },
+  kylalainen: { nimi: 'Kyläläinen', kuva: 'wood-cabin', oma: 'kylalainen', ohje: 'Etsi sana kysymällä ja tarkkaile, kuka johtaa harhaan.' },
 };
 interface Sana { text: string; pic: string }
 const VARI: Record<HukkaVastaus, string> = { k: '#8bd36b', e: '#ff8f86', h: '#f3e2c4', l: '#ffcf5c', c: '#8cc4d6' };
+/** Vastauksen merkki: sen tunnistaa kaukaa ja ilman lukemista */
+const MERKKI: Record<HukkaVastaus, { oma: KuvaNimi; kuva: string }> = {
+  k: { oma: 'kylla', kuva: 'high-five' }, e: { oma: 'ei', kuva: 'hand' }, h: { oma: 'ehka', kuva: 'scales' }, l: { oma: 'lahella', kuva: 'flame' }, c: { oma: 'kaukana', kuva: 'snowflake-2' },
+};
 const LAJIT = Object.keys(HUKKA_VASTAUKSET) as HukkaVastaus[];
 
 // ---------- televisio ----------
@@ -35,8 +39,9 @@ function KyselyTv({ c }: { c: C }) {
   const sek = Math.max(0, Math.ceil(((c.aika?.kesto ?? 0) - (c.aika?.kulunut ?? 0)) / 1000));
   return (
     <>
-      <div className="flex w-full max-w-7xl items-center justify-center gap-10 @3xl:gap-16">
+      <div className="flex w-full max-w-7xl items-center justify-center gap-8 @3xl:gap-12">
         <div role="timer" className={`varjo w-[4.2ch] shrink-0 text-center font-display text-6xl leading-none font-extrabold tabular-nums @3xl:text-[8rem] ${sek <= 30 ? 'text-accent' : ''}`}>{Math.floor(sek / 60)}:{String(sek % 60).padStart(2, '0')}</div>
+        {omaKuva('kylanvanhin') && <Kuva n="kylanvanhin" ikoni="crown" className="h-28 w-auto shrink-0 @3xl:h-44" />}
         <div className="flex flex-col gap-2">
           <h1 className="varjo text-3xl leading-tight font-extrabold @3xl:text-5xl">Kysykää: <Nimi>{g.players[v.vanhin]?.name}</Nimi></h1>
           <p className="varjo text-lg font-semibold text-white/90 @3xl:text-3xl">Onko se eläin? Mahtuuko se taskuun?</p>
@@ -44,12 +49,12 @@ function KyselyTv({ c }: { c: C }) {
       </div>
       <div className="grid min-h-28 place-items-center @3xl:min-h-48" aria-live="polite">
         {viime ? (
-          <motion.div key={s.length} data-testid="viime-vastaus" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 340, damping: 18 }} className="rounded-3xl px-12 py-3 font-display text-6xl leading-tight font-extrabold text-muste shadow-2xl @3xl:px-20 @3xl:text-[8rem]" style={{ background: VARI[viime] }}>{HUKKA_VASTAUKSET[viime]}</motion.div>
+          <motion.div key={s.length} data-testid="viime-vastaus" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 340, damping: 18 }} className="flex items-center gap-[.3em] rounded-3xl px-10 py-3 font-display text-6xl leading-tight font-extrabold text-muste shadow-2xl @3xl:px-16 @3xl:text-[8rem]" style={{ background: VARI[viime] }}><Kuva n={MERKKI[viime].oma} ikoni={MERKKI[viime].kuva} className="h-[1.15em] w-[1.15em] shrink-0" />{HUKKA_VASTAUKSET[viime]}</motion.div>
         ) : <Ohje>Kysykää ääneen ja missä järjestyksessä tahansa. Vastaus ilmestyy tähän.</Ohje>}
       </div>
       <ul className="flex flex-wrap justify-center gap-3">
         {LAJIT.map((k) => (
-          <li key={k} className="flex items-center gap-3 rounded-2xl bg-black/45 px-5 py-2 text-lg font-bold @3xl:text-3xl"><span className="h-5 w-5 rounded-full @3xl:h-7 @3xl:w-7" style={{ background: VARI[k] }} />{HUKKA_VASTAUKSET[k].replace('!', '')}<b className="tabular-nums">{[...s].filter((x) => x === k).length}</b></li>
+          <li key={k} className="flex items-center gap-3 rounded-2xl bg-black/45 px-5 py-2 text-lg font-bold @3xl:text-3xl"><Kuva n={MERKKI[k].oma} ikoni={MERKKI[k].kuva} className="h-8 w-8 @3xl:h-12 @3xl:w-12" />{HUKKA_VASTAUKSET[k].replace('!', '')}<b className="tabular-nums">{[...s].filter((x) => x === k).length}</b></li>
         ))}
       </ul>
     </>
@@ -99,7 +104,7 @@ export function HukkaTv({ c }: { c: C }) {
   const hukkia = v.hukkia === 1 ? 'yksi hukka' : `${v.hukkia} hukkaa`;
   switch (v.kind) {
     case 'l-hukka-valinta':
-      return <Tehtava kuva="crown" peli="hukkasana" otsikko={<>{vanhin} on kylänvanhin</>}>Hän valitsee salaisen sanan ja vastaa kohta muiden kysymyksiin.</Tehtava>;
+      return <Tehtava kuva="crown" peli="hukkasana" oma="kylanvanhin" otsikko={<>{vanhin} on kylänvanhin</>}>Hän valitsee salaisen sanan ja vastaa kohta muiden kysymyksiin.</Tehtava>;
     case 'l-hukka-rooli':
       return <Tehtava kuva="domino-mask" peli="hukkasana" otsikko="Katsokaa roolinne salaa">Joukossa on tietäjä ja {hukkia}. He näkevät sanan, samoin kylänvanhin. Myös kylänvanhin voi olla hukka!</Tehtava>;
     case 'l-hukka-kysely':
@@ -169,7 +174,7 @@ function Vastaaja({ c }: { c: LeiriCtx }) {
       <Kehote>Vastaa kysymyksiin totta</Kehote>
       <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-2.5">
         {LAJIT.map((k) => (
-          <button key={k} type="button" disabled={!c.canAnswer || valmis} onClick={() => laheta(s + k)} className={`nappi min-h-14 rounded-2xl px-2 font-display text-2xl font-extrabold text-muste shadow-lg disabled:opacity-45 ${k === 'h' ? 'col-span-2' : ''}`} style={{ background: VARI[k] }}>{HUKKA_VASTAUKSET[k]}</button>
+          <button key={k} type="button" disabled={!c.canAnswer || valmis} onClick={() => laheta(s + k)} className={`nappi flex min-h-14 items-center justify-center gap-1.5 rounded-2xl px-2 font-display text-xl font-extrabold text-muste shadow-lg disabled:opacity-45 ${k === 'h' ? 'col-span-2' : ''}`} style={{ background: VARI[k] }}><Kuva n={MERKKI[k].oma} ikoni={MERKKI[k].kuva} className="h-11 w-11 shrink-0 matala:h-8 matala:w-8" />{HUKKA_VASTAUKSET[k]}</button>
         ))}
       </div>
       <div className="flex min-h-11 items-center justify-between gap-2 font-bold">
@@ -187,7 +192,7 @@ export function HukkaPuhelin({ c }: { c: LeiriCtx }) {
   const nimi = c.players[v.vanhin]?.name ?? '';
   switch (v.kind) {
     case 'l-hukka-valinta':
-      if (!vanhin || !secret?.sanat) return <Iso><Merkki n="crown" />{nimi} on kylänvanhin<Pieni>Hän valitsee salaisen sanan.</Pieni></Iso>;
+      if (!vanhin || !secret?.sanat) return <Iso><Merkki n="crown" oma="kylanvanhin" />{nimi} on kylänvanhin<Pieni>Hän valitsee salaisen sanan.</Pieni></Iso>;
       return (
         <>
           <Kehote>Olet kylänvanhin! Valitse salainen sana</Kehote>
@@ -217,7 +222,7 @@ export function HukkaPuhelin({ c }: { c: LeiriCtx }) {
     }
     case 'l-hukka-hukat': {
       const hukat = v.hukat as string[];
-      if (!c.minun) return <Iso><Merkki n="crystal-ball" oma="tietaja" />Hukka etsii tietäjää<Pieni>Ole hiljaa ja pidä naama peruslukemilla!</Pieni></Iso>;
+      if (!c.minun) return <Iso><Merkki n="crystal-ball" oma="hukkatietaja" />Hukka etsii tietäjää<Pieni>Ole hiljaa ja pidä naama peruslukemilla!</Pieni></Iso>;
       return (
         <>
           <Kehote>Sana löytyi! Kuka on tietäjä?</Kehote>
