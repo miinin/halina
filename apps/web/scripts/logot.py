@@ -94,13 +94,13 @@ def aamu(i):
     a = np.clip(a * savy, 0, 1); harmaa = a.mean(2, keepdims=True)
     return Image.fromarray((np.clip(harmaa + (a - harmaa) * 1.25, 0, 1) * 255).round().astype('uint8'))
 
-# Pelien taustat: pelit/taustat/<pelin tunnus>.png tai .jpeg. mansikkaniemi = neutraali tausta: valikko, aula ja kokoelmien kortit
+# Pelien taustat: pelit/taustat/<pelin nimi tai tunnus>.png tai .jpeg. mansikkaniemi = neutraali tausta: valikko, aula ja kokoelmien kortit
 # (aula on sen vanha nimi: uudempi mansikkaniemi voittaa, koska se käsitellään viimeisenä)
 for f in sorted((J / 'pelit/taustat').glob('*.*'), key=lambda f: (f.stem == 'mansikkaniemi', f.stem)):
-    if f.stem not in (*pelit, 'aula', 'mansikkaniemi'):
-        print('TUNTEMATON', f.name); continue
+    tunnus = f.stem if f.stem in ('aula', 'mansikkaniemi') else nimet.get(siisti(f.stem))
+    if not tunnus: print('TUNTEMATON', f.name); continue
     if f.stem == 'aula' and any((J / 'pelit/taustat').glob('mansikkaniemi.*')): continue
-    nimi0 = 'mansikkaniemi' if f.stem == 'aula' else f.stem
+    nimi0 = 'mansikkaniemi' if f.stem == 'aula' else tunnus
     if valmis(J / f'apps/web/src/leiri/taustat/{nimi0}.webp', f): continue
     i = pienenna(kehys_pois(Image.open(f).convert('RGB')))
     if f.stem == 'porukka': i = ilman_luumua(i)

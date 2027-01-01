@@ -269,7 +269,7 @@ const Nimilaatta = ({ rooli, nimi }: { rooli: string; nimi: string }) => (
   <motion.div initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }} className="flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl bg-accent px-[2cqw] py-[1.2cqh] text-center text-muste">
     <span className="text-[3.6cqh] leading-none font-bold tracking-wide uppercase opacity-75">{rooli}</span>
     {/* pitkä nimi pienenee, jotta se näkyy aina kokonaan */}
-    <span className="mt-[0.8cqh] max-w-full leading-[1.05] font-extrabold" style={{ fontSize: `min(${pisinPala(nimi) < nimi.length && nimi.length > 9 ? 8 : 11}cqh, ${(33 / pisinPala(nimi)).toFixed(2)}cqw)` }}>{rivitettava(nimi)}</span>
+    <span className="mt-[0.8cqh] max-w-full leading-[1.05] font-extrabold" style={{ fontSize: `min(${pisinPala(nimi) < nimi.length && nimi.length > 6 ? 8 : 11}cqh, ${(33 / pisinPala(nimi)).toFixed(2)}cqw)` }}>{rivitettava(nimi)}</span>
   </motion.div>
 );
 

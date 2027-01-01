@@ -5,9 +5,7 @@ import { useSyncExternalStore } from 'react';
  * piirretyn maiseman. Selaindemossa kuvat ovat tyhjiä, jolloin piirros näkyy.
  */
 const tiedostot = import.meta.glob('./taustat/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-/** Kuvaoperaatio ja Parioperaatio pelataan samassa paikassa kuin Peiteoperaatio, kunnes niillä on oma tausta. */
-const VARALLA: Record<string, string> = { koodikuvat: 'peitesanat', koodipari: 'peitesanat' };
-export const taustakuva = (nimi: string): string | undefined => tiedostot[`./taustat/${nimi}.webp`] || (VARALLA[nimi] ? taustakuva(VARALLA[nimi]) : undefined);
+export const taustakuva = (nimi: string): string | undefined => tiedostot[`./taustat/${nimi}.webp`] || undefined;
 
 const ladatut = new Set<string>();
 /** Hakee valittujen pelien taustat yksi kerrallaan valmiiksi, kun aulassa odotetaan: peli alkaa ilman välähdystä. */
