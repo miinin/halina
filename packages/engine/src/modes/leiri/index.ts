@@ -18,6 +18,8 @@ export { koodipari, PARI_KORTTEJA, PARI_LOYDETTAVIA, PARI_VUOROJA, type PariKort
 export { paljastaa, aaltoParit, peitesanat, koodikuvat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, kolmeArvatut, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
 export { sammakko, HERKUT, SAMMAKON_OHJEET, herkkujaPoydassa, saaOttaa, sammakkoPisteet } from './sammakko.ts';
 export { hukkasana, hukkia, HUKKA_MS, HUKKA_SANOO, HUKKA_SANOJA, HUKKA_VASTAUKSET, lueKysely, type HukkaKysely, type Hukkarooli, type HukkaVastaus } from './hukkasana.ts';
+export * from './tikkitehtavat.ts';
+export { kuutamo, syvyys, KUUTAMON_MATKAT, SYVYYDEN_MATKAT, matkaOf, tikkibotti, TIKKIMATKAT, TIKKIPOYTA, TIKKI_MS, TIKKI_SANOO, type Kadesta, type Matka, type Radio, type TikkiPeli } from './tikkipelit.ts';
 export { vaisto, vaistoElamia, vaistoPalkinto, vaistoTasoja, VAISTO_KORTTEJA, VAISTO_SANOO } from './vaisto.ts';
 export { saanto, SAANTO_ARVAUKSIA, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA } from './saanto.ts';
 export { porukka, porukanPisteet, teeVisa, kierroksia, PORUKKA_TEKSTI, type Visakohta } from './porukka.ts';

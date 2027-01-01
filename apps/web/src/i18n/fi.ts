@@ -35,6 +35,8 @@ export const fi = {
     sammakko: { name: 'Hups, sammakko!', rule: 'Jokainen taikoo salaa yhden herkun. Sitten herkkuja otetaan vuorotellen. Jos herkku oli taiottu, sen ottaja muuttuu sammakoksi. Vanhat taiat raukeavat ja kaikki taikovat uuden herkun, myös sammakot. Viimeinen, joka ei ole sammakko, voittaa.' },
     hukkasana: { name: 'Hukkasana', rule: 'Kylänvanhin valitsee salaisen sanan ja vastaa muiden kysymyksiin: kyllä, ei, ehkä, lähellä tai kaukana. Kaikilla on salainen rooli, myös kylänvanhimmalla. Hukka ja tietäjä näkevät sanan. Hukka johtaa muita harhaan ja tietäjä auttaa paljastamatta itseään. Jos sana löytyy ajoissa, hukka voi vielä voittaa arvaamalla, kuka on tietäjä. Jos sana ei löydy, kylä voi vielä voittaa äänestämällä hukan.' },
     vaisto: { name: 'Vaiston varassa', rule: 'Jokainen saa puhelimeensa numerokortteja yhdestä sataan. Kaikki kortit lasketaan samaan pinoon pienimmästä suurimpaan ilman vuoroja, puhetta ja merkkejä. Jos jollakin oli vielä pienempi kortti, menetätte elämän. Joka tasolla kortteja on yksi enemmän. Tähdellä jokainen laskee pienimmän korttinsa pois, jos kaikki haluavat sitä.' },
+    kuutamo: { name: 'Kuutamokeikka', rule: 'Lennätte raketilla kuuhun ja takaisin. Jokainen valitsee kortteja, jotka hänen pitää voittaa itselleen. Kun yksi aloittaa värillä, muiden on lyötävä samaa väriä, jos sitä on. Aloitusvärin suurin kortti vie tikin, mutta raketti voittaa kaikki värit. Korteista ei saa puhua. Jokainen saa kerran näyttää yhden korttinsa. Matka onnistuu, kun jokaisen tehtävä onnistuu.' },
+    syvyys: { name: 'Syvissä vesissä', rule: 'Sukellatte yhdessä kotijärven pohjaan. Jokainen valitsee tehtäviä, esimerkiksi voita tasan 2 tikkiä tai älä voita yhtään punaista. Kun yksi aloittaa värillä, muiden on lyötävä samaa väriä, jos sitä on. Aloitusvärin suurin kortti vie tikin, mutta sukellusvene voittaa kaikki värit. Korteista ei saa puhua. Jokainen saa kerran näyttää yhden korttinsa.' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
@@ -66,6 +68,8 @@ export const fi = {
     sammakko: 'Ota herkku. Toivottavasti kukaan ei ole taikonut sitä!',
     hukkasana: 'Etsikää salainen sana kysymällä. Hukka johtaa harhaan!',
     vaisto: 'Laskekaa kortit pienimmästä suurimpaan puhumatta.',
+    kuutamo: 'Voittakaa oikeat kortit oikeille pelaajille.',
+    syvyys: 'Jokaisella on oma tehtävä. Kaikkien pitää onnistua.',
   } satisfies Record<ModeId, string>,
 
   /** Valikon julisteissa ja pelin omalla sivulla: mistä pelissä on kyse, yhdellä lyhyellä lauseella. */
@@ -97,6 +101,8 @@ export const fi = {
     sammakko: 'Varo taiottua herkkua!',
     hukkasana: 'Löydä sana ja varo hukkaa.',
     vaisto: 'Kortit järjestykseen ilman sanoja.',
+    kuutamo: 'Raketilla kuuhun ja takaisin.',
+    syvyys: 'Korttiretki kotijärven pohjaan.',
   } satisfies Record<ModeId, string>,
 
   /** Pelit, jotka ovat saman pelin muunnelmia: valikossa vierekkäin ja samalla nauhalla */
@@ -139,6 +145,8 @@ export const fi = {
     kolme: 'Sanoja arvattu',
     saanto: 'Sääntöjä selvitetty',
     vaisto: 'Tasoja läpäisty',
+    kuutamo: 'Matkoja onnistui',
+    syvyys: 'Sukelluksia onnistui',
   },
 
   /** Lisäpisteet: samat säännöt kaikissa tehtävä kerrallaan etenevissä peleissä */
@@ -303,6 +311,8 @@ export const fi = {
     sammakko: [['magic-hat', 'Taio puhelimesta salaa yksi herkku. Älä näytä muille!'], ['cupcake', 'Herkkuja otetaan vuorotellen. Taiotun herkun ottaja muuttuu sammakoksi.'], ['frog', 'Sitten kaikki taikovat uuden herkun, myös sammakot. Viimeinen, joka ei ole sammakko, voittaa.']],
     hukkasana: [['conversation', 'Etsikää salainen sana. Kysykää kylänvanhimmalta kysymyksiä, joihin voi vastata kyllä tai ei.'], ['wolf-howl', 'Hukka näkee sanan ja johtaa muita harhaan. Tietäjäkin näkee sanan, mutta hän ei saa paljastua.'], ['vote', 'Jos sana löytyy, hukka voi vielä voittaa arvaamalla tietäjän. Jos ei löydy, äänestätte, kuka on hukka.']],
     vaisto: [['card-pick', 'Jokainen saa numerokortteja. Laskekaa ne samaan pinoon pienimmästä suurimpaan.'], ['lips', 'Vuoroja ei ole. Puhua ei saa eikä näyttää merkkejä.'], ['hearts', 'Jos jollakin oli vielä pienempi kortti, menetätte elämän. Kuinka monta tasoa pääsette?']],
+    kuutamo: [['rocket', 'Valitkaa tehtävät vuorotellen. Jokaisen pitää voittaa omat tehtäväkorttinsa.'], ['card-pick', 'Lyö samaa väriä kuin aloittaja, jos voit. Suurin kortti vie tikin, mutta raketti voittaa kaikki värit.'], ['lips', 'Korteista ei saa puhua. Jokainen saa kerran näyttää yhden korttinsa.']],
+    syvyys: [['submarine', 'Valitkaa tehtävät vuorotellen. Ne ovat erilaisia ja kaikkien pitää onnistua.'], ['card-pick', 'Lyö samaa väriä kuin aloittaja, jos voit. Suurin kortti vie tikin, mutta sukellusvene voittaa kaikki värit.'], ['lips', 'Korteista ei saa puhua. Jokainen saa kerran näyttää yhden korttinsa.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
   reject: {

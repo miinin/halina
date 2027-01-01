@@ -7,7 +7,7 @@ import { lyhenna, ruudunYli } from './apu.ts';
  */
 /** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
 // kahtena iltana, jotta ne voi ajaa rinnakkain
-const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto'] };
+const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys'] };
 const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, ...Object.entries(MUUT).map(([kokoelma, x]) => ({ kokoelma, peleja: x.length, tiimit: false }))];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
@@ -26,6 +26,24 @@ async function vastaa(p: Page, n: number, yritys = 1) {
     const pisteita = Number(await alusta.getAttribute('data-pisteita', { timeout: 800 }));
     if (pisteita < 6) throw new Error('VIIVA KATKESI');
     await p.getByRole('button', { name: 'Valmis!' }).click({ timeout: 800 });
+    return;
+  }
+  // tikkipelit: kortti valitaan kädestä ja lyödään napista. Joskus näytetään ensin vihje.
+  const kasi = p.getByTestId('kasi');
+  if (await kasi.count()) {
+    const kortti = kasi.locator('button:not([disabled])').first();
+    const vihje = p.getByRole('button', { name: 'Vihje' });
+    if (Math.random() < 0.3 && (await vihje.count())) {
+      await vihje.click({ timeout: 800 });
+      await kortti.click({ timeout: 800 });
+      return void (await p.getByRole('button', { name: /^Näytä/ }).click({ timeout: 800 }));
+    }
+    if (await p.getByRole('button', { name: 'Valitse kortti' }).count()) {
+      await kortti.click({ timeout: 800 });
+      return void (await p.getByRole('button', { name: 'Lyö pöytään' }).click({ timeout: 800 }));
+    }
+    const jatka = p.getByRole('button', { name: 'Valmis', exact: true }).or(p.locator('button:has([data-tehtava]):not([disabled])')).first();
+    if (await jatka.count()) await jatka.click({ timeout: 800 });
     return;
   }
   // Kaksoisagentin avoin paikkaruutu peittää napit. Kahdella ensimmäisellä yrityksellä paikkoja myös tutkitaan, sitten vastataan.

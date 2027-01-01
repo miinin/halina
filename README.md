@@ -10,7 +10,7 @@ Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä
 - **Muksuille:** Hups, sammakko!, Harakka vei!, Suurennuslasi ja Kartalla. Perheen pienimmätkin pärjäävät ilman lukutaitoa, ja näissä on keltainen nauha. Hups, sammakko! on tehty pienimmille: kaikki taikovat salaa yhden herkun, herkkuja otetaan vuorotellen ja taiotun herkun ottaja muuttuu sammakoksi.
 - **Visailu:** Sukupolvien visa, Lähimmäs, Kummitusmökki, Meidän porukan visa ja Kuoppajaisvisa (K-18).
 - **Bluffi ja päättely:** Huijari joukossa, Pötypuhetta, Kaksoisagentti, Hukkasana (vähintään 4 pelaajaa: salaista sanaa etsitään kysymällä ja hukka johtaa harhaan), Susijahti (vähintään 6 pelaajaa), Peiteoperaatio ja Kuvaoperaatio.
-- **Yhteistyö:** Parioperaatio, Vaiston varassa (numerokortit pinoon pienimmästä suurimpaan puhumatta), Ajatustenlukija, Salainen sääntö, Ykkösvihje, Pommi saunassa ja Kierroksilla.
+- **Yhteistyö:** Parioperaatio, Vaiston varassa (numerokortit pinoon pienimmästä suurimpaan puhumatta), Kuutamokeikka ja Syvissä vesissä (tikkipelejä, joissa kaikki ovat samalla puolella ja matka jatkuu seuraavana peli-iltana siitä, mihin jäätiin), Ajatustenlukija, Salainen sääntö, Ykkösvihje, Pommi saunassa ja Kierroksilla.
 
 Kortin väri kertoo luokan ja samanväriset ovat valikossa peräkkäin. Monen pelin voi pelata tiimeinä tai niin, että jokainen kerää omat pisteensä: tapa valitaan pelin kortista. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
 

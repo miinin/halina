@@ -41,6 +41,7 @@ const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
   sutkaus: 'heitto quiplash', tasovisa: 'kolmen tason visa tietovisa', kolme: 'kolme kierrosta alias aikapommi hat', mittari: 'wavelength', huijari: 'fakin it', potypuhe: 'fibbage', puhelin: 'telestrations gartic piirtäminen piirrä',
   kummitus: 'trivia murder party tietovisa', verivisa: 'verivisa trivia murder party k-18 k18 aikuiset kauhu murha tietovisa jackbox', kartta: 'maantieto', eniten: 'most likely to', pommi: 'keep talking', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'psychiatrist', sammakko: 'myrkytyspeli myrkky taika lapset pikkulapset',
   hukkasana: 'werewords werewolf ihmissusi susi salainen sana 20 kysymystä', vaisto: 'the mind numerot kortit hiljaisuus',
+  kuutamo: 'the crew miehistö avaruus raketti kuu tikkipeli kortit korttipeli', syvyys: 'the crew mission deep sea miehistö sukellus meri järvi tikkipeli kortit korttipeli',
 };
 
 /** Tapa, jolla peli pelataan valikosta: jos tiimeihin ei riitä pelaajia mutta yksin riittää, pelataan yksin. */

@@ -39,7 +39,7 @@ import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/spee
 import { animaatiotOn, kuunteleAnimaatiot, setAnimaatiot } from '../lib/animaatiot.ts';
 import { automaattiOn, jatketaanko, kuunteleAutomaatti, setAutomaatti, suojattu, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
 import { setMuted } from '../lib/sound.ts';
-import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
+import { lisaaNahdyt, lueNahdyt, lueTasot, talletaTasot } from '../lib/muisti.ts';
 
 export interface RawInput {
   value: unknown;
@@ -722,6 +722,7 @@ export class HostController implements HostLike {
     if (this.game?.stage === 'round' && g.stage !== 'round') for (const u of Object.keys(g.players)) (this.ilta.pelaajat[u] ??= { pelit: 0, muistot: [] }).pelit++;
     if (g.stage === 'podium' && this.game?.stage !== 'podium') this.kirjaaMuistot(g);
     if (g.stats.taidot) this.ilta.taidot = g.stats.taidot;
+    if (g.stats.tasot) talletaTasot(g.stats.tasot);
     if (g.teams?.length) {
       const ids = naytetyt(g);
       lisaaNahdyt(ids);
@@ -798,7 +799,7 @@ export class HostController implements HostLike {
     this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti, aikuiset: !!opts.aikuiset };
     if (opts.luokka) this.luokka = opts.luokka;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
-    this.game = createGame({ seed, plan, pack, players, speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), taidot: this.ilta.taidot, yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
+    this.game = createGame({ seed, plan, pack, players, speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), taidot: this.ilta.taidot, tasot: lueTasot(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 

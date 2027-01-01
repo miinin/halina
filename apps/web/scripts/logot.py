@@ -13,7 +13,7 @@ siisti = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lowe
 fi = (J / 'apps/web/src/i18n/fi.ts').read_text(encoding='utf8')
 pelit = {k: v for k, v in re.findall(r"^    (\w+): \{ name: '([^']+)', rule:", fi, re.M)}
 nimet = {siisti(v): k for k, v in pelit.items()} | {k: k for k in pelit}
-nimet |= {'werewolf': 'ihmissusi', 'mindmeld': 'aalto', 'spyfall': 'vakooja', 'peitekuvat': 'koodikuvat', 'peitepari': 'koodipari', 'justone': 'samavihje', 'werewords': 'hukkasana', 'themind': 'vaisto'}  # esikuvien nimetkin kelpaavat
+nimet |= {'werewolf': 'ihmissusi', 'mindmeld': 'aalto', 'spyfall': 'vakooja', 'peitekuvat': 'koodikuvat', 'peitepari': 'koodipari', 'justone': 'samavihje', 'werewords': 'hukkasana', 'themind': 'vaisto', 'thecrew': 'kuutamo', 'kuutamokeikka': 'kuutamo', 'deepsea': 'syvyys', 'missiondeepsea': 'syvyys', 'syvissävesissä': 'syvyys', 'syvissavesissa': 'syvyys'}  # esikuvien nimetkin kelpaavat
 # ja pelien vanhat nimet (ennen 28.12.2026)
 nimet |= {'koodinimet': 'peitesanat', 'vakoojamokissa': 'vakooja', 'heitto': 'sutkaus', 'kolmentasonvisa': 'tasovisa', 'kolmekierrosta': 'kolme', 'mokinihmissusi': 'ihmissusi', 'samallaaallolla': 'aalto'}
 ulos = J / 'apps/web/src/leiri/logot'

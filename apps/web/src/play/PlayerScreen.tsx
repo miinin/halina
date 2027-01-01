@@ -194,6 +194,8 @@ export function PlayerScreen({
     // Kaksoisagentti: kysymykset aloittava pelaaja tuntee pidemmän värähdyksen
     // Vaiston varassa: pino vaihtuu jatkuvasti, joten jokainen kortti ei saa väristä
     if (view.kind === 'l-vaisto-peli') return;
+    // tikkipelit: muut saavat vain näyttää vihjeen, joten puhelin värisee vain vuorossa olevalla
+    if (view.kind === 'l-tikki-peli' && view.vuoro !== uid) return;
     if (view.kind === 'l-vakooja-ask') return varise(view.aloittaa === uid ? [90, 70, 90] : 60);
     varise(Array.isArray(audience) && audience.length * 2 < Object.keys(players).length ? [90, 70, 90] : 60);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -259,7 +261,7 @@ export function PlayerScreen({
           {vaihdaRuutu && <button type="button" onClick={vaihdaRuutu} className="min-h-11 shrink-0 rounded-lg bg-ink px-3 text-white">{t.siirto.vaihda}</button>}
         </div>
       )}
-      {state.durationMs > 0 && state.stage !== 'palkinnot' && (
+      {state.durationMs > 0 && state.stage !== 'palkinnot' && view.kind !== 'l-tikki-ohi' && (
         <div className="px-4 pt-3">
           {view.kello
             ? <Puhelinkello kello={view.kello as never} jaljella={remaining} kesto={state.durationMs} uhri={((view.uhrit ?? []) as string[]).includes(uid)} />
@@ -272,7 +274,7 @@ export function PlayerScreen({
           {/* uusi näkymä tulee heti: vanhan poistumista ei odoteta, koska nopeasti vaihtuvat vaiheet jättivät puhelimen vanhaan ruutuun */}
           <motion.div
             // Vaiston varassa: korttinappi pysyy paikallaan, kun muut laskevat
-            key={view.kind === 'l-vaisto-peli' ? `vaisto-${view.taso}` : step}
+            key={view.kind === 'l-vaisto-peli' ? `vaisto-${view.taso}` : /^l-tikki-(peli|ohi)$/.test(view.kind) ? `tikki-${view.i}` : step}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.2 }}

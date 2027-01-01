@@ -13,7 +13,8 @@ import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
 import { Kuva, omaKuva } from '../leiri/kuvat.tsx';
 import { HUKKAROOLIT } from '../leiri/hukkasana.tsx';
 import { Kortti } from '../leiri/vaisto.tsx';
-import { Esiin, Hahmo, Huone, Kirjoitus, Kupla, Laatta, Lahikuva, Lista, Nuolioikealle, Pelaaja, Puhelin, Raketit, Rivi, Ruutu, Sormi, Tulos, Tv, TvTeksti, VAKI, Vertaa, type PelaajaTiedot } from './osat.tsx';
+import { TehtavaLappu, TikkiKortti } from '../leiri/tikkipelit.tsx';
+import { Esiin, Hahmo, Huone, Kirjoitus, Kupla, Laatta, Lahikuva, Lista, Nuolioikealle, Pelaaja, Puhelin, Raketit, Rivi, Ruutu, Sormi, Tulos, Tv, TvTeksti, VAKI, Vertaa, type HahmoId, type PelaajaTiedot } from './osat.tsx';
 
 /** Kohtauksen aihe. Samat aiheet samassa järjestyksessä jokaisessa pelissä, jotta esittelyä on helppo seurata. */
 export type Aihe = 'Idea' | 'Kuka näkee mitä' | 'Mitä tehdään' | 'Vältä tätä' | 'Pisteet';
@@ -57,6 +58,13 @@ const Yhdessa = ({ kuva, teksti, n }: { kuva: string; teksti: string; n: string 
 );
 
 // ---------- yksittäisten pelien kuvat ----------
+
+/** Tikkipelit: pöytään lyödyt kortit nimineen. Voittaja nousee esiin. */
+const Tikki = ({ peli, kortit, k, voittaja }: { peli: 'kuutamo' | 'syvyys'; kortit: [HahmoId, string][]; k: number; voittaja?: number }) => (
+  <Rivi vali="gap-8">{kortit.map(([h, x], i) => <div key={h} className="flex flex-col items-center gap-3"><span className={`grid h-52 w-40 place-items-center rounded-3xl text-[7.6rem] ${voittaja === i && k > 0.72 ? 'bg-good/35 ring-4 ring-good' : ''}`}>{k > i * 0.17 && <Esiin><TikkiKortti k={x} peli={peli} /></Esiin>}</span><Hahmo h={h} ilme={voittaja === i && k > 0.72 ? 'ilo' : 'hymy'} className="h-32" /></div>)}</Rivi>
+);
+const tehtava = (kortti: string, tila: 'auki' | 'tehty' = 'auki') => ({ id: kortti, ehto: { t: 'kortit' as const, kortit: [kortti] }, tila });
+const Kasikortit = ({ peli, kortit, himmeat = [] }: { peli: 'kuutamo' | 'syvyys'; kortit: string[]; himmeat?: string[] }) => <span className="grid w-max grid-cols-2 justify-items-center gap-[.08em] text-[2.5em] [&>:last-child]:col-span-2">{kortit.map((x) => <TikkiKortti key={x} k={x} peli={peli} himmea={himmeat.includes(x)} />)}</span>;
 
 const TAVARAT = ['guitar', 'umbrella', 'teapot', 'key', 'boots', 'top-hat'];
 const Poyta = ({ ilman, korosta }: { ilman?: string; korosta?: boolean }) => (
@@ -411,6 +419,28 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
     s(T, 'Vaikeassa paikassa voi ehdottaa tähteä. Jos kaikki haluavat sitä, jokaisen pienin kortti lähtee pois.', (k) => <Huone mode="vaisto" tv={<><Kuva n="tahti" ikoni="round-star" className="h-[7em] w-auto" ikoniin="h-[5em] w-[5em]" /><TvTeksti>{k < 0.5 ? '1/4 haluaa käyttää tähden' : '4/4 haluaa käyttää tähden'}</TvTeksti></>} vaki={([['aino', 50], ['mikko', 52], ['ritva', 53], ['onni', 55]] as const).map(([h, n]) => ({ h, puhelin: <Kortti n={n} himmea={k > 0.65} className="text-[4em]" />, merkki: k > 0.45 || h === 'aino' ? 'round-star' : undefined, ilme: 'mietti' }))} />),
     s(V, 'Älä puhu, näytä sormilla tai kerro, onko korttisi suuri vai pieni.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: '…', miksi: 'Odottaminen kertoo jo paljon.' }} huono={{ h: 'onni', sanoo: 'Minulla on tosi iso!', miksi: 'Silloin järjestystä ei tarvitse aistia.' }} />),
     s(P, 'Joka tasolla jokainen saa yhden kortin enemmän. Montako tasoa pääsette yhdessä?', () => <Yhdessa kuva="brain" teksti="Tasoja läpäisty" n="6/8" />),
+  ],
+
+  kuutamo: [
+    s(I, 'Lennätte raketilla kuuhun ja takaisin. Kaikki ovat samalla puolella ja jokaisella on oma tehtävä.', (k) => <Rivi vali="gap-8"><Hahmo h="aino" ilme="ilo" className="h-44" /><Hahmo h="mikko" className="h-52" /><Laatta kuva="rocket" className="w-64">{k < 0.5 ? 'Lähtölaskenta' : 'Kuuhun!'}</Laatta><Hahmo h="ritva" className="h-52" /><Hahmo h="onni" ilme="ilo" className="h-44" /></Rivi>),
+    s(N, 'Jokainen näkee puhelimestaan vain omat korttinsa. Tehtävät näkyvät kaikille televisiosta.', () => <Huone mode="kuutamo" tv={<span className="flex gap-[1em] text-[1.6em]"><TehtavaLappu x={tehtava('k5')} peli="kuutamo" /><TehtavaLappu x={tehtava('s8')} peli="kuutamo" /></span>} vaki={([['aino', ['s2', 'p7', 'k5']], ['mikko', ['s8', 'v3', 'x2']], ['ritva', ['p1', 'k9', 'v6']], ['onni', ['s4', 'p8', 'v9']]] as const).map(([h, x]) => ({ h, korosta: true, puhelin: <Kasikortit peli="kuutamo" kortit={[...x]} /> }))} />),
+    s(T, 'Tehtävä on kortti, joka sinun pitää voittaa. Kapteeni valitsee ensin ja sitten muut vuorotellen.', (k) => <Huone mode="kuutamo" tv={<span className="flex gap-[1em] text-[1.6em]">{k < 0.45 && <TehtavaLappu x={tehtava('k5')} peli="kuutamo" />}{k < 0.75 && <TehtavaLappu x={tehtava('s8')} peli="kuutamo" />}{k >= 0.75 && <TvTeksti>Kaikki on jaettu</TvTeksti>}</span>} vaki={[{ h: 'ritva', rooli: 'kapteeni', puhelin: k > 0.45 ? <TehtavaLappu x={tehtava('k5')} peli="kuutamo" className="text-[1.3em]" /> : undefined, korosta: k <= 0.45 }, { h: 'mikko', puhelin: k > 0.75 ? <TehtavaLappu x={tehtava('s8')} peli="kuutamo" className="text-[1.3em]" /> : undefined, korosta: k > 0.45 && k <= 0.75 }, { h: 'aino' }, { h: 'onni' }]} />),
+    s(T, 'Jokainen lyö vuorollaan yhden kortin. Jos sinulla on aloittajan väriä, sinun on lyötävä sitä. Suurin kortti vie tikin.', (k) => <Tikki peli="kuutamo" k={k} voittaja={2} kortit={[['aino', 'k5'], ['mikko', 'k3'], ['ritva', 'k9'], ['onni', 'p8']]} />),
+    s(T, 'Raketti voittaa kaikki värit. Sen saa lyödä vain, jos aloittajan väriä ei ole.', (k) => <Tikki peli="kuutamo" k={k} voittaja={1} kortit={[['aino', 's6'], ['mikko', 'x2'], ['ritva', 's8'], ['onni', 's4']]} />),
+    s(T, 'Saat kerran näyttää yhden kortin ja kertoa, onko se sinun suurin, pienin tai ainoa sitä väriä.', (k) => <Huone mode="kuutamo" tv={k > 0.45 ? <Esiin><span className="flex items-center gap-[.5em] rounded-[1em] bg-paperi px-[1em] py-[.5em] text-[2em] font-extrabold text-muste"><TikkiKortti k="p8" peli="kuutamo" className="text-[3em]" />suurin</span></Esiin> : <TvTeksti kuva="pocket-radio">Vihje</TvTeksti>} vaki={[{ h: 'onni', korosta: true, puhelin: <Kasikortit peli="kuutamo" kortit={['s4', 'p3', 'p8']} himmeat={k > 0.3 ? ['s4', 'p3'] : []} /> }, { h: 'aino', ilme: 'mietti' }, { h: 'mikko', ilme: 'mietti' }, { h: 'ritva', ajattelee: k > 0.65 ? 'Onni voittaa punaiset!' : undefined }]} />),
+    s(V, 'Älä kerro korteistasi muuta. Tehtävien jaosta saa kyllä puhua.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Voisin ottaa tuon keltaisen.', miksi: 'Tehtävistä saa puhua.' }} huono={{ h: 'onni', sanoo: 'Minulla on punainen kahdeksikko!', miksi: 'Korteista puhuminen pilaa pelin.' }} />),
+    s(P, 'Kun kaikki tehtävät onnistuvat, pääsette vaikeammalle matkalle. Ensi kerralla voitte jatkaa siitä, mihin jäitte.', () => <Yhdessa kuva="moon" teksti="Matkoja onnistui" n="4/5" />),
+  ],
+
+  syvyys: [
+    s(I, 'Sukellatte kotijärven pohjaan. Kaikki ovat samalla puolella ja jokaisella on oma tehtävä.', (k) => <Rivi vali="gap-8"><Hahmo h="aino" ilme="ilo" className="h-44" /><Hahmo h="mikko" className="h-52" /><Laatta kuva="submarine" className="w-64">{k < 0.5 ? 'Laiturin alla' : 'Kohti syvää'}</Laatta><Hahmo h="ritva" className="h-52" /><Hahmo h="onni" ilme="ilo" className="h-44" /></Rivi>),
+    s(N, 'Jokainen näkee puhelimestaan vain omat korttinsa. Tehtävät näkyvät kaikille televisiosta.', () => <Huone mode="syvyys" tv={<span className="flex flex-col gap-[.7em] text-[1.5em]"><TehtavaLappu x={{ id: 'a', ehto: { t: 'tasan', n: 2 }, tila: 'auki' }} peli="syvyys" /><TehtavaLappu x={{ id: 'b', ehto: { t: 'eimaata', maat: ['p'] }, tila: 'auki' }} peli="syvyys" /></span>} vaki={([['aino', ['s2', 'p7', 'k5']], ['mikko', ['s8', 'v3', 'x2']], ['ritva', ['p1', 'k9', 'v6']], ['onni', ['s4', 'p8', 'v9']]] as const).map(([h, x]) => ({ h, korosta: true, puhelin: <Kasikortit peli="syvyys" kortit={[...x]} /> }))} />),
+    s(T, 'Tehtävät ovat erilaisia. Yhden pitää voittaa viimeinen tikki ja toinen ei saa voittaa yhtään punaista.', (k) => <Rivi vali="gap-16">{([['ritva', { t: 'vika' }], ['mikko', { t: 'eimaata', maat: ['p'] }]] as const).map(([h, e], i) => <div key={h} className="flex w-96 flex-col items-center gap-6"><span className="grid h-28 place-items-center text-2xl">{k > 0.2 + i * 0.3 && <Esiin><TehtavaLappu x={{ id: h, ehto: e.t === 'vika' ? { t: 'vika' } : { t: 'eimaata', maat: ['p'] }, tila: 'auki' }} peli="syvyys" /></Esiin>}</span><Hahmo h={h} ilme={h === 'mikko' ? 'mietti' : 'hymy'} className="h-56" /></div>)}</Rivi>),
+    s(T, 'Jokainen lyö vuorollaan yhden kortin. Jos sinulla on aloittajan väriä, sinun on lyötävä sitä. Suurin kortti vie tikin.', (k) => <Tikki peli="syvyys" k={k} voittaja={2} kortit={[['aino', 's5'], ['mikko', 's3'], ['ritva', 's9'], ['onni', 'p8']]} />),
+    s(T, 'Sukellusvene voittaa kaikki värit. Sen saa lyödä vain, jos aloittajan väriä ei ole.', (k) => <Tikki peli="syvyys" k={k} voittaja={1} kortit={[['aino', 'v6'], ['mikko', 'x2'], ['ritva', 'v8'], ['onni', 'v4']]} />),
+    s(T, 'Saat kerran näyttää yhden kortin ja kertoa, onko se sinun suurin, pienin tai ainoa sitä väriä.', (k) => <Huone mode="syvyys" tv={k > 0.45 ? <Esiin><span className="flex items-center gap-[.5em] rounded-[1em] bg-paperi px-[1em] py-[.5em] text-[2em] font-extrabold text-muste"><TikkiKortti k="p8" peli="syvyys" className="text-[3em]" />suurin</span></Esiin> : <TvTeksti kuva="pocket-radio">Vihje</TvTeksti>} vaki={[{ h: 'onni', korosta: true, puhelin: <Kasikortit peli="syvyys" kortit={['s4', 'p3', 'p8']} himmeat={k > 0.3 ? ['s4', 'p3'] : []} /> }, { h: 'aino', ilme: 'mietti' }, { h: 'mikko', ilme: 'mietti' }, { h: 'ritva', ajattelee: k > 0.65 ? 'Onni voittaa punaiset!' : undefined }]} />),
+    s(V, 'Älä kerro korteistasi muuta. Tehtävien jaosta saa kyllä puhua.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Viimeinen tikki sopii minulle.', miksi: 'Tehtävistä saa puhua.' }} huono={{ h: 'onni', sanoo: 'Minulla on punainen kahdeksikko!', miksi: 'Korteista puhuminen pilaa pelin.' }} />),
+    s(P, 'Kun kaikki tehtävät onnistuvat, pääsette syvemmälle. Ensi kerralla voitte jatkaa siitä, mihin jäitte.', () => <Yhdessa kuva="submarine" teksti="Sukelluksia onnistui" n="4/5" />),
   ],
 
   saanto: [

@@ -28,7 +28,9 @@ export type LeiriModeId =
   | 'verivisa'
   | 'sammakko'
   | 'hukkasana'
-  | 'vaisto';
+  | 'vaisto'
+  | 'kuutamo'
+  | 'syvyys';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -328,6 +330,9 @@ export interface Taito {
 }
 export type Taidot = Partial<Record<`${TaitoLaji}-${Ika}`, Taito>>;
 
+/** Kuutamokeikan ja Syvissä vesissä -pelin eteneminen: pelin tunnus → seuraava matka */
+export type Tasot = Partial<Record<LeiriModeId, number>>;
+
 export interface GameStats {
   /** pisteet kierroksen alussa (välitulostaulua varten) */
   roundStartScores: Record<Uid, number>;
@@ -337,6 +342,8 @@ export interface GameStats {
   teot?: Record<string, Record<Uid, number>>;
   /** mukautuva vaikeus: ikäryhmien tasot (modes/leiri/taito.ts) */
   taidot?: Taidot;
+  /** matkapelit: taso, jolta seuraava peli voi jatkaa */
+  tasot?: Tasot;
   /** hauskin teksti: teko → laite → eniten ääniä tai uhreja kerännyt vastaus */
   sanat?: Record<string, Record<Uid, { n: number; teksti: string }>>;
 }

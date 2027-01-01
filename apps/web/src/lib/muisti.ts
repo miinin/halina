@@ -1,3 +1,5 @@
+import type { Tasot } from '@halina/engine';
+
 /** Vakoojan paikat, jotka on jätetty pois tällä laitteella. Myöhemmin lisätyt paikat ovat mukana. */
 const PAIKAT_AVAIN = 'halina.paikatPois';
 export const lueTunnukset = (json: string | null | undefined): string[] => {
@@ -41,5 +43,23 @@ export function unohdaNahdyt() {
     localStorage.removeItem(KEY);
   } catch {
     /* ei tallennusta */
+  }
+}
+
+/** Kuutamokeikka ja Syvissä vesissä: matka, josta seuraavana peli-iltana voi jatkaa. */
+const TASOT = 'halina.matkat';
+export function lueTasot(): Tasot {
+  try {
+    const v = JSON.parse(localStorage.getItem(TASOT) ?? '{}') as Record<string, unknown>;
+    return Object.fromEntries((['kuutamo', 'syvyys'] as const).flatMap((m) => (Number.isInteger(v?.[m]) && Number(v[m]) > 0 ? [[m, Number(v[m])]] : [])));
+  } catch {
+    return {};
+  }
+}
+export function talletaTasot(t: Tasot) {
+  try {
+    localStorage.setItem(TASOT, JSON.stringify({ ...lueTasot(), ...t }));
+  } catch {
+    /* ei tallennusta: seuraavalla kerralla aloitetaan alusta */
   }
 }

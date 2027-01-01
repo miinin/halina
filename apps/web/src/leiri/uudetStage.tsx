@@ -18,6 +18,7 @@ import { PariTv } from './koodipari.tsx';
 import { SammakkoTv } from './sammakko.tsx';
 import { HukkaTv } from './hukkasana.tsx';
 import { VaistoTv } from './vaisto.tsx';
+import { TikkiTv } from './tikkipelit.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 
@@ -651,6 +652,7 @@ export function UudetNakyma(c: C) {
     case 'sammakko': return <SammakkoTv c={c} />;
     case 'hukka': return <HukkaTv c={c} />;
     case 'vaisto': return <VaistoTv c={c} />;
+    case 'tikki': return <TikkiTv c={c} />;
     default: return null;
   }
 }

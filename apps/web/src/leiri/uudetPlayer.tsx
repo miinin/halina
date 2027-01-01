@@ -17,13 +17,14 @@ import { PariPuhelin } from './koodipari.tsx';
 import { SammakkoPuhelin } from './sammakko.tsx';
 import { HukkaPuhelin } from './hukkasana.tsx';
 import { VaistoPuhelin } from './vaisto.tsx';
+import { TikkiPuhelin } from './tikkipelit.tsx';
 import { KuvaPoyta, kuvanOhje, pino } from './kuvapoyta.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 import { VeriPuhelin } from './verivisaPlayer.tsx';
 
 /** Vaiheet, joissa lähetetty vastaus on välitieto tai lopullinen: "voitte vielä vaihtaa" ei pidä paikkaansa. */
-export const KESKEN = ['l-kolme-selita', 'l-pommi-purku', 'l-porukka-kysely', 'l-hukka-kysely', 'l-vaisto-peli'];
+export const KESKEN = ['l-kolme-selita', 'l-pommi-purku', 'l-porukka-kysely', 'l-hukka-kysely', 'l-vaisto-peli', 'l-tikki-peli'];
 
 // ---------- vakooja ----------
 
@@ -713,6 +714,7 @@ export function UusiVaihe(c: LeiriCtx) {
   if (String(c.view.kind).startsWith('l-sammakko-')) return <SammakkoPuhelin c={c} />;
   if (String(c.view.kind).startsWith('l-hukka-')) return <HukkaPuhelin c={c} />;
   if (String(c.view.kind).startsWith('l-vaisto-')) return <VaistoPuhelin c={c} />;
+  if (String(c.view.kind).startsWith('l-tikki-')) return <TikkiPuhelin c={c} />;
   const lapsi = onLapsi(c.me, c.teams);
   const laji = String(c.view.kind).split('-')[1];
   const vastaus = omaVastaus(c, lapsi);

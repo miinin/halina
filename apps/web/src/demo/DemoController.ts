@@ -27,7 +27,7 @@ import { ilmanJuhlaa } from '../lib/juhla.ts';
 import type { FreeText, HostLike, RawInput, StartOptions } from '../host/controller.ts';
 import { AVATAR_IDS, julkinenVaihe, lobbyState, pelaajiksi, siistiTiedot, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
 import { jatketaanko, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
-import { lisaaNahdyt, lueNahdyt } from '../lib/muisti.ts';
+import { lisaaNahdyt, lueNahdyt, lueTasot } from '../lib/muisti.ts';
 import type { JoukkueRow, Joukkueet } from '../lib/joukkueet.ts';
 
 export const ME = 'me';
@@ -171,7 +171,7 @@ export class DemoController implements HostLike {
       // pommissa ja Kierroksilla-pelissä botti vastaa muutamassa sekunnissa: aikaraja on ihmisille
       // Vaiston varassa: botti odottaa sitä kauemmin, mitä suurempi hyppy pinosta sen korttiin on, ja arvioi välillä väärin
       const kortti = (key as { bots?: Record<Uid, unknown> } | null)?.bots?.[p.uid];
-      const delay = kind === 'l-vaisto-peli' ? 1500 + (Number(kortti) - (key as { pino: number }).pino) * 240 * (0.85 + Math.random() * 0.3) : kind === 'l-hukka-kysely' ? 11_000 + Math.random() * 4000 : (key as { yhdessa?: boolean } | null)?.yhdessa ? 5000 + Math.random() * 700 : kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? kokeenKesto(phase.view) + 3500 + Math.random() * 3500 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
+      const delay = kind === 'l-vaisto-peli' ? 1500 + (Number(kortti) - (key as { pino: number }).pino) * 240 * (0.85 + Math.random() * 0.3) : kind === 'l-tikki-peli' ? 1000 + Math.random() * 900 : kind === 'l-tikki-valinta' ? 1800 + Math.random() * 1200 : kind === 'l-hukka-kysely' ? 11_000 + Math.random() * 4000 : (key as { yhdessa?: boolean } | null)?.yhdessa ? 5000 + Math.random() * 700 : kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? kokeenKesto(phase.view) + 3500 + Math.random() * 3500 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
       this.bottiVastaa(p.uid, step, key, delay);
     }
   }
@@ -336,7 +336,7 @@ export class DemoController implements HostLike {
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     this.pack = pack;
     this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti, aikuiset: !!opts.aikuiset };
-    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
+    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), tasot: lueTasot(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 

@@ -13,6 +13,7 @@ import type {
   Resolution,
   RoundContext,
   Taidot,
+  Tasot,
   Team,
   Teema,
   Teemat,
@@ -23,7 +24,7 @@ import type {
 } from './types.ts';
 import {
   aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, PAIKKOJA_VAHINTAAN, PEITE_KORTTEJA, peitesanat, koodikuvat, koodipari, pommi, potypuhe, puhelin, saanto, samavihje, sammakko,
-  hukkasana, porukka, suurennus, sutkaus, tasovisa, vaisto, vakooja, verivisa,
+  hukkasana, porukka, suurennus, sutkaus, tasovisa, vaisto, vakooja, verivisa, kuutamo, syvyys,
 } from './modes/leiri/index.ts';
 import { KOODIKUVAT } from './koodikuvat.ts';
 import { muistot, type Muisto } from './muistot.ts';
@@ -34,7 +35,7 @@ import { audienceUids, createRng, inAudience } from './util.ts';
 /** Kirjasto: uusi muoto lisätään tähän yhdellä rivillä. */
 export const MODES: Record<ModeId, GameMode> = {
   harakka, tasovisa, suurennus, kummitus, sutkaus, kartta, lahin, huijari, eniten, mittari,
-  vakooja, potypuhe, puhelin, peitesanat, koodikuvat, koodipari, samavihje, ihmissusi, pommi, aalto, kolme, saanto, porukka, verivisa, sammakko, hukkasana, vaisto,
+  vakooja, potypuhe, puhelin, peitesanat, koodikuvat, koodipari, samavihje, ihmissusi, pommi, aalto, kolme, saanto, porukka, verivisa, sammakko, hukkasana, vaisto, kuutamo, syvyys,
 };
 
 /** Pelin valinnan luokat sen mukaan, mitä pelissä tehdään. Sama peli voi olla useassa. Tämä on myös valikon järjestys. */
@@ -49,7 +50,7 @@ export const KATEGORIAN_PELIT: Record<Kategoria, LeiriModeId[]> = {
   lapset: ['sammakko', 'harakka', 'suurennus', 'kartta'],
   visailu: ['tasovisa', 'lahin', 'kummitus', 'porukka', 'kartta', 'suurennus', 'harakka', 'verivisa'],
   bluffi: ['huijari', 'potypuhe', 'vakooja', 'hukkasana', 'ihmissusi', 'peitesanat', 'koodikuvat'],
-  yhteistyo: ['koodipari', 'vaisto', 'aalto', 'saanto', 'samavihje', 'pommi', 'kolme'],
+  yhteistyo: ['koodipari', 'kuutamo', 'syvyys', 'vaisto', 'aalto', 'saanto', 'samavihje', 'pommi', 'kolme'],
 };
 /**
  * Pelit, joita voi pelata ilman lukutaitoa. Ehto on tiukka: jokaisen vastauksen voi valita kuvasta, väristä tai asteikolta,
@@ -80,7 +81,7 @@ export const onLeiripeli = (m: ModeId): boolean => (LEIRIPELIT as ModeId[]).incl
 export const onValikossa = (m: ModeId): boolean => m !== 'koodikuvat' || KOODIKUVAT.length >= PEITE_KORTTEJA;
 
 /** Pelit, joissa ei ole koskaan tiimipisteitä: jokainen laite kerää omat pisteensä tai tulos on yhteinen. */
-const LEIRITTOMAT: ModeId[] = ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'peitesanat', 'koodikuvat', 'koodipari', 'saanto', 'pommi', 'samavihje', 'kolme', 'verivisa', 'sammakko', 'hukkasana', 'vaisto'];
+const LEIRITTOMAT: ModeId[] = ['vakooja', 'porukka', 'ihmissusi', 'potypuhe', 'puhelin', 'aalto', 'peitesanat', 'koodikuvat', 'koodipari', 'saanto', 'pommi', 'samavihje', 'kolme', 'verivisa', 'sammakko', 'hukkasana', 'vaisto', 'kuutamo', 'syvyys'];
 export const onLeiriton = (m: ModeId): boolean => LEIRITTOMAT.includes(m);
 /** Yhteispeli: pisteitä ei jaeta, vaan kaikki onnistuvat yhdessä. */
 export const onYhteispeli = (m: ModeId): boolean => !!MODES[m]?.yhteistulos;
@@ -354,6 +355,8 @@ export function createGame(opts: {
   nahdyt?: readonly string[];
   /** illan aiemmista peleistä mitatut taidot */
   taidot?: Taidot;
+  /** matkapelien eteneminen */
+  tasot?: Tasot;
 }): GameState {
   const holder = { rngState: opts.seed | 0 };
   const rng = createRng(holder);
@@ -380,7 +383,7 @@ export function createGame(opts: {
     phase: null,
     step: 0,
     players,
-    stats: { ...emptyStats(), ...(opts.taidot ? { taidot: clone(opts.taidot) } : {}) },
+    stats: { ...emptyStats(), ...(opts.taidot ? { taidot: clone(opts.taidot) } : {}), ...(opts.tasot ? { tasot: { ...opts.tasot } } : {}) },
     skipped: [],
     teams,
     teamScores: Object.fromEntries(teams.map((t) => [t.id, 0])),
@@ -800,5 +803,5 @@ export function removePlayer(game: GameState, uid: Uid): GameState {
 
 /** "Pelaa uudestaan samalla porukalla" */
 export function rematch(game: GameState, pack: QuestionPack, plan: PlanItem[] = game.plan, seed = game.seed + 1, teemat: Teemat = {}, nahdyt: readonly string[] = naytetyt(game)): GameState {
-  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, omaPaketti: teemat.omaPaketti, aikuiset: teemat.aikuiset, paikatPois: game.paikatPois, nahdyt, taidot: game.stats.taidot, ...(game.yksin ? { yksin: true } : game.teams?.length ? { teams: game.teams } : {}) });
+  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, omaPaketti: teemat.omaPaketti, aikuiset: teemat.aikuiset, paikatPois: game.paikatPois, nahdyt, taidot: game.stats.taidot, tasot: game.stats.tasot, ...(game.yksin ? { yksin: true } : game.teams?.length ? { teams: game.teams } : {}) });
 }

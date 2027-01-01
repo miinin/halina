@@ -5,7 +5,7 @@ import { ruudunYli, luokka } from './apu.ts';
  * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
  * ja testi vastaa omankin laitteen puolesta (__leiri.vastaaHeti) ja painaa Jatka-nappia.
  */
-const PELEJA = 27;
+const PELEJA = 29;
 
 test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const errors: string[] = [];
@@ -31,7 +31,7 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
     while (Date.now() < loppu) {
       const s = await p.evaluate(() => {
         const c = (window as any).__leiri;
-        return { stage: c?.game?.stage as string, input: !!c?.state?.input, virhe: c?.error as string | null };
+        return { stage: c?.game?.stage as string, input: !!c?.state?.input, step: c?.state?.stepKey as string, virhe: c?.error as string | null };
       });
       expect(s.virhe, peli).toBeNull();
       if (s.stage === 'podium') break;
@@ -43,7 +43,9 @@ test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
         if (input) c.vastaaHeti();
         else void c.next();
       }, s.input);
-      await p.waitForTimeout(s.input ? 900 : 150);
+      // odotetaan vain, kunnes peli etenee: tikkipeleissä vuoroja on satoja
+      if (s.input) await p.waitForFunction((x) => (window as any).__leiri?.state?.stepKey !== x, s.step, { timeout: 900 }).catch(() => {});
+      await p.waitForTimeout(s.input ? 50 : 150);
     }
     await expect(p.getByTestId('tv').getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!|yhteispeli!|yhdessä!/ }), peli).toBeVisible();
     expect(await p.evaluate(() => (window as any).__leiri.game.skipped), peli).toEqual([]);
