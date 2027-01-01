@@ -50,6 +50,8 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   kolme: { taivas: ['#2b3a1c', '#96963c', '#ffdf90'], valo: '#fff8d2', x: 620, y: 400, tumma: '#18210f', vuoret: true, piirre: 'linnut', merkki: 'card-pick' },
   verivisa: { taivas: ['#0a0706', '#1d0e0b', '#3a130d'], valo: '#ffd7a0', x: 640, y: 250, tumma: '#060403', piirre: 'tahdet', merkki: 'deer-head' },
   sammakko: { taivas: ['#17495a', '#5fa58c', '#ffe3a3'], valo: '#fffbe0', x: 960, y: 380, tumma: '#0c2a2a', piirre: 'jarvi', merkki: 'frog' },
+  hukkasana: { taivas: ['#0a1822', '#2a5058', '#d8b27c'], valo: '#f4efd8', x: 960, y: 180, tumma: '#07121a', vuoret: true, piirre: 'tahdet', merkki: 'wolf-howl' },
+  vaisto: { taivas: ['#0c2532', '#2c6c80', '#efc98a'], valo: '#fff3d0', x: 640, y: 380, tumma: '#081b25', vuoret: true, piirre: 'jarvi', merkki: 'brain' },
   saanto: { taivas: ['#10303a', '#5a8f7a', '#ffc98f'], valo: '#fff3d0', x: 330, y: 400, tumma: '#0a2028', vuoret: true, piirre: 'tulikarpaset', merkki: 'secret-book' },
 };
 

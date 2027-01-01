@@ -33,7 +33,7 @@ interface StageCtx {
 }
 
 /** Vaiheet, joiden näkymä jatkuu samana: [vaiheen alku, avain]. */
-const JATKUMOT = [['l-puhelin-avaus', 'ketju'], ['l-puhelin-esitys', 'ketju'], ['l-puhelin-reveal', 'ketju'], ['l-peite', 'peite'], ['l-pari-vihje', 'pari'], ['l-pari-arvaa', 'pari'], ['l-pari-reveal', 'pari'], ['l-pommi-purku', 'pommi']] as const;
+const JATKUMOT = [['l-puhelin-avaus', 'ketju'], ['l-puhelin-esitys', 'ketju'], ['l-puhelin-reveal', 'ketju'], ['l-peite', 'peite'], ['l-pari-vihje', 'pari'], ['l-pari-arvaa', 'pari'], ['l-pari-reveal', 'pari'], ['l-pommi-purku', 'pommi'], ['l-vaisto-peli', 'vaisto']] as const;
 
 function useNow(ms = 100) {
   const [, f] = useState(0);
@@ -75,7 +75,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
   const jatkumo = JATKUMOT.find(([alku]) => String(view.kind).startsWith(alku));
   const ruutu = jatkumo ? `${jatkumo[1]}-${g.roundIndex}-${view.index}` : s?.stepKey;
   // näissä kello on ruudun pääasia, joten samaa aikaa ei näytetä palkkina toiseen kertaan
-  const isoKello = view.kind === 'l-pommi-purku' || view.kind === 'l-kolme-selita' || !!view.kello;
+  const isoKello = view.kind === 'l-pommi-purku' || view.kind === 'l-kolme-selita' || view.kind === 'l-hukka-kysely' || !!view.kello;
   const loppuu = !!s && !s.paused && ((view.kind === 'l-pommi-purku' && remaining < 30_000) || (!!view.kello && kellotilanne(view.kello, remaining, s.durationMs).hata));
   // koko ruudun kuvat: kaikki tieto yhteen palkkiin ja kuvat pysyvät paikallaan vaiheesta toiseen
   const taysi = onTaysi(view);
@@ -141,7 +141,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
           </motion.section>
         {/* sama käytävä koko pelin ajan: hahmot kävelevät vaiheesta toiseen */}
         {mode === 'kummitus' && view.pos && view.kind !== 'l-koe' && <Kaytava lukko={/^l-(ovi|juoksu|pako)/.test(view.kind) ? undefined : view.maali - LUKKO} pos={view.pos} maali={view.maali} leirit={leiritOf(g.teams)} seurassa={view.jaivat ?? []} saikky={view.kind === 'l-askel-reveal'} className="-mx-8" korkeus={`calc(var(--tvh, 1vh) * ${view.kind === 'l-pako-loppu' || view.kind === 'l-ovi' ? 34 : view.kind === 'l-askel' || view.kind === 'l-askel-reveal' ? 23 : 15})`} />}
-        {!taysi && g.phase?.input && view.kind !== 'l-saanto-arvaus' && (!noir || nukkuvat(g).length > 0) && <Answered ctrl={ctrl} />}
+        {!taysi && g.phase?.input && view.kind !== 'l-saanto-arvaus' && ((!noir && view.kind !== 'l-vaisto-peli' && view.kind !== 'l-hukka-kysely') || nukkuvat(g).length > 0) && <Answered ctrl={ctrl} />}
         {/* ennen pelin alkua: nukkuvan puhelimen omistaja jäisi ulos salaisista rooleista ja ketjuista */}
         {intro && poissa.length > 0 && <div><Nukkuvat uids={poissa} players={g.players} /></div>}
       </Paaalue>

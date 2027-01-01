@@ -33,6 +33,8 @@ export const fi = {
     kolme: { name: 'Kierroksilla', rule: 'Samat sanat pelataan kolmesti: ensin selitetään vapaasti, sitten yhdellä sanalla ja lopuksi esittäen. Yksi selittää ja kaikki muut arvaavat ääneen. Kun aika loppuu, seuraava jatkaa samasta pakasta. Jos pakka tyhjenee kesken vuoron, sama selittäjä jatkaa seuraavaa kierrosta jäljellä olevalla ajalla. Tämä on yhteispeli: monessako vuorossa saatte pakan tyhjäksi?' },
     saanto: { name: 'Salainen sääntö', rule: 'Yksi arvaa ja muut näkevät puhelimestaan salaisen säännön, esimerkiksi: vastaa niin kuin vasemmalla istuva vastaisi. Arvaaja kysyy muilta mitä tahansa ja jokainen vastaa tavalliseen tapaan mutta sääntöä noudattaen. Sääntö löytyy vastauksia vertaamalla. Arvaaja sanoo arvauksensa ääneen ja muut merkitsevät, osuiko se. Tämä on yhteispeli: montako sääntöä saatte yhdessä selville?' },
     sammakko: { name: 'Hups, sammakko!', rule: 'Jokainen taikoo salaa yhden herkun. Sitten herkkuja otetaan vuorotellen. Jos herkku oli taiottu, sen ottaja muuttuu sammakoksi. Vanhat taiat raukeavat ja kaikki taikovat uuden herkun, myös sammakot. Viimeinen, joka ei ole sammakko, voittaa.' },
+    hukkasana: { name: 'Hukkasana', rule: 'Kylänvanhin valitsee salaisen sanan ja vastaa muiden kysymyksiin: kyllä, ei, ehkä, lähellä tai kaukana. Kaikilla on salainen rooli, myös kylänvanhimmalla. Hukka ja tietäjä näkevät sanan. Hukka johtaa muita harhaan ja tietäjä auttaa paljastamatta itseään. Jos sana löytyy ajoissa, hukka voi vielä voittaa arvaamalla, kuka on tietäjä. Jos sana ei löydy, kylä voi vielä voittaa äänestämällä hukan.' },
+    vaisto: { name: 'Vaiston varassa', rule: 'Jokainen saa puhelimeensa numerokortteja yhdestä sataan. Kaikki kortit lasketaan samaan pinoon pienimmästä suurimpaan ilman vuoroja, puhetta ja merkkejä. Jos jollakin oli vielä pienempi kortti, menetätte elämän. Joka tasolla kortteja on yksi enemmän. Tähdellä jokainen laskee pienimmän korttinsa pois, jos kaikki haluavat sitä.' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
@@ -62,6 +64,8 @@ export const fi = {
     kolme: 'Samat sanat kolmesti: selitä, sano yksi sana, esitä.',
     saanto: 'Muut noudattavat samaa sääntöä. Päättele se vastauksista.',
     sammakko: 'Ota herkku. Toivottavasti kukaan ei ole taikonut sitä!',
+    hukkasana: 'Etsikää salainen sana kysymällä. Hukka johtaa harhaan!',
+    vaisto: 'Laskekaa kortit pienimmästä suurimpaan puhumatta.',
   } satisfies Record<ModeId, string>,
 
   /** Valikon julisteissa ja pelin omalla sivulla: mistä pelissä on kyse, yhdellä lyhyellä lauseella. */
@@ -91,6 +95,8 @@ export const fi = {
     kolme: 'Samat sanat kolmella tavalla.',
     saanto: 'Keksi sääntö, jota muut noudattavat.',
     sammakko: 'Varo taiottua herkkua!',
+    hukkasana: 'Löydä sana ja varo hukkaa.',
+    vaisto: 'Kortit järjestykseen ilman sanoja.',
   } satisfies Record<ModeId, string>,
 
   /** Pelit, jotka ovat saman pelin muunnelmia: valikossa vierekkäin ja samalla nauhalla */
@@ -130,6 +136,7 @@ export const fi = {
     samavihje: 'Sanoja arvattu oikein',
     kolme: 'Sanoja arvattu',
     saanto: 'Sääntöjä selvitetty',
+    vaisto: 'Tasoja läpäisty',
   },
 
   /** Lisäpisteet: samat säännöt kaikissa tehtävä kerrallaan etenevissä peleissä */
@@ -286,6 +293,8 @@ export const fi = {
     kolme: [['conversation', 'Yksi selittää sanoja vapaasti ja kaikki muut arvaavat.'], ['lips', 'Toisella kierroksella samat sanat selitetään yhdellä sanalla.'], ['drama-masks', 'Kolmannella kierroksella samat sanat esitetään ilman ääntä.']],
     saanto: [['secret-book', 'Yksi arvaa. Muut näkevät puhelimestaan salaisen säännön.'], ['conversation', 'Arvaaja kysyy muilta mitä vain. Kaikki vastaavat ihan tavallisesti mutta sääntöä noudattaen.'], ['think', 'Vertaa vastauksia ja sano arvauksesi ääneen. Muut merkitsevät, osuiko se. Arvauksia on kolme.']],
     sammakko: [['magic-hat', 'Taio puhelimesta salaa yksi herkku. Älä näytä muille!'], ['cupcake', 'Herkkuja otetaan vuorotellen. Taiotun herkun ottaja muuttuu sammakoksi.'], ['frog', 'Sitten kaikki taikovat uuden herkun, myös sammakot. Viimeinen, joka ei ole sammakko, voittaa.']],
+    hukkasana: [['conversation', 'Etsikää salainen sana. Kysykää kylänvanhimmalta kysymyksiä, joihin voi vastata kyllä tai ei.'], ['wolf-howl', 'Hukka näkee sanan ja johtaa muita harhaan. Tietäjäkin näkee sanan, mutta hän ei saa paljastua.'], ['vote', 'Jos sana löytyy, hukka voi vielä voittaa arvaamalla tietäjän. Jos ei löydy, äänestätte, kuka on hukka.']],
+    vaisto: [['card-pick', 'Jokainen saa numerokortteja. Laskekaa ne samaan pinoon pienimmästä suurimpaan.'], ['lips', 'Vuoroja ei ole. Puhua ei saa eikä näyttää merkkejä.'], ['hearts', 'Jos jollakin oli vielä pienempi kortti, menetätte elämän. Kuinka monta tasoa pääsette?']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
   reject: {
@@ -530,7 +539,7 @@ export const fi = {
     kestot: { lyhyt: 'alle 10 min', keski: '10–20 min', pitka: 'yli 20 min' },
     tyyli: 'Tyyli',
     luokka: 'Luokka',
-    tyylit: { tieto: 'Tietoa', huumori: 'Huumoria', bluffi: 'Bluffausta', sanat: 'Sanoja' },
+    tyylit: { tieto: 'Tietoa', huumori: 'Huumoria', bluffi: 'Bluffausta', sanat: 'Sanoja', hiljaa: 'Hiljaisia' },
   },
 
   asetukset: {

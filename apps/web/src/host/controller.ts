@@ -657,7 +657,7 @@ export class HostController implements HostLike {
     }
     if (s.input) {
       const raw = Object.fromEntries(Object.entries(this.inputs).map(([u, i]) => [u, i.value]));
-      if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > ALL_ANSWERED_GRACE_MS && !this.unreviewedFlags()) {
+      if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > (currentMode(g)?.viive ?? ALL_ANSWERED_GRACE_MS) && !this.unreviewedFlags()) {
         void this.next(true);
       }
     }

@@ -16,6 +16,8 @@ import { KUVIA_RINNAKKAIN } from '../lib/ruudukko.ts';
 import { KuvaRuudukko, onKuvapoyta } from './kuvapoyta.tsx';
 import { PariTv } from './koodipari.tsx';
 import { SammakkoTv } from './sammakko.tsx';
+import { HukkaTv } from './hukkasana.tsx';
+import { VaistoTv } from './vaisto.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 
@@ -647,6 +649,8 @@ export function UudetNakyma(c: C) {
     case 'kolme': return <Kolme c={c} />;
     case 'saanto': return <Saanto c={c} />;
     case 'sammakko': return <SammakkoTv c={c} />;
+    case 'hukka': return <HukkaTv c={c} />;
+    case 'vaisto': return <VaistoTv c={c} />;
     default: return null;
   }
 }

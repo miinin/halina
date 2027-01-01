@@ -144,6 +144,10 @@ export class DemoController implements HostLike {
     if (!s?.input || s.paused || (s.deadline && this.now() > s.deadline + 1000)) return;
     this.inputs = { ...this.inputs, [uid]: { value, at: this.now() } };
     this.lastInputAt = Date.now();
+    // Vaiston varassa: botit suostuvat ihmisen ehdottamaan tähteen
+    const g = this.game;
+    if (value === 'tahti' && !uid.startsWith('bot') && g?.phase?.view.kind === 'l-vaisto-peli')
+      for (const p of Object.values(g.players)) if (p.uid.startsWith('bot') && inAudience(g.phase.audience, p)) this.bottiVastaa(p.uid, s.stepKey, { bots: { [p.uid]: 'tahti' } }, 700 + Math.random() * 900);
     this.emit();
   }
 
@@ -165,7 +169,9 @@ export class DemoController implements HostLike {
       // ilman aikarajaa botit miettivät hetken, jotta ihminen ehtii ottaa laitteen itselleen
       const kind = phase.view.kind;
       // pommissa ja Kierroksilla-pelissä botti vastaa muutamassa sekunnissa: aikaraja on ihmisille
-      const delay = (key as { yhdessa?: boolean } | null)?.yhdessa ? 5000 + Math.random() * 700 : kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? kokeenKesto(phase.view) + 3500 + Math.random() * 3500 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
+      // Vaiston varassa: botti odottaa sitä kauemmin, mitä suurempi hyppy pinosta sen korttiin on, ja arvioi välillä väärin
+      const kortti = (key as { bots?: Record<Uid, unknown> } | null)?.bots?.[p.uid];
+      const delay = kind === 'l-vaisto-peli' ? 1500 + (Number(kortti) - (key as { pino: number }).pino) * 240 * (0.85 + Math.random() * 0.3) : kind === 'l-hukka-kysely' ? 11_000 + Math.random() * 4000 : (key as { yhdessa?: boolean } | null)?.yhdessa ? 5000 + Math.random() * 700 : kind === 'l-pommi-purku' ? 8000 + Math.random() * 6000 : kind === 'l-kolme-selita' ? 5000 + Math.random() * 4000 : kind === 'l-koe' ? kokeenKesto(phase.view) + 3500 + Math.random() * 3500 : phase.durationMs <= 0 ? 2500 + Math.random() * 4000 : Math.min(700 + Math.random() * phase.durationMs * 0.55, Math.max(300, phase.durationMs - 1200));
       this.bottiVastaa(p.uid, step, key, delay);
     }
   }
@@ -259,7 +265,7 @@ export class DemoController implements HostLike {
     if (s.input) {
       const raw = Object.fromEntries(Object.entries(this.inputs).map(([u, i]) => [u, i.value]));
       const flagged = this.freeTexts().some((f) => f.flagged && !f.hidden && !this.reviewed.has(f.uid));
-      if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > ALL_ANSWERED_GRACE_MS && !flagged) void this.next(true);
+      if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > (currentMode(g)?.viive ?? ALL_ANSWERED_GRACE_MS) && !flagged) void this.next(true);
     }
   }
 

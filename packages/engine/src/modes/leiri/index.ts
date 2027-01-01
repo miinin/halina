@@ -17,6 +17,8 @@ export { KERTOJA, KIERTO, VAKOOJAN_ARVAUS, aanestykseen, vakooja, ihmissusi, ihm
 export { koodipari, PARI_KORTTEJA, PARI_LOYDETTAVIA, PARI_VUOROJA, type PariKortti, type PariLaji, type PariTulos } from './koodipari.ts';
 export { paljastaa, aaltoParit, peitesanat, koodikuvat, samavihje, aalto, kolme, jaaPuolet, KOLME_MS, kolmeArvatut, AALTO_YRITYKSIA, PEITE_KORTTEJA, type Vari, type Puoli, type AaltoPari } from './sanapelit.ts';
 export { sammakko, HERKUT, SAMMAKON_OHJEET, herkkujaPoydassa, saaOttaa, sammakkoPisteet } from './sammakko.ts';
+export { hukkasana, hukkia, HUKKA_MS, HUKKA_SANOO, HUKKA_SANOJA, HUKKA_VASTAUKSET, lueKysely, type HukkaKysely, type Hukkarooli, type HukkaVastaus } from './hukkasana.ts';
+export { vaisto, vaistoElamia, vaistoPalkinto, vaistoTasoja, VAISTO_KORTTEJA, VAISTO_SANOO } from './vaisto.ts';
 export { saanto, SAANTO_ARVAUKSIA, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA } from './saanto.ts';
 export { porukka, porukanPisteet, teeVisa, kierroksia, PORUKKA_TEKSTI, type Visakohta } from './porukka.ts';
 export { pommi, pommiRyhmat, POMMI_KUVAT, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, YHTA_AIKAA_MS, ratkaisu, type Moduuli, type Pala, type Sivu, type YhteinenLaji } from './pommi.ts';

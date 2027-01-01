@@ -46,7 +46,7 @@ export const ohjelmanPelaajat = (plan: readonly PlanItem[], tapa: Tapa): number 
 /** Karkea kesto minuutteina kierrosta kohti (Kierroksilla-pelissä sanaa kohti). */
 const KESTO: Record<ModeId, number> = {
   harakka: 1.5, tasovisa: 1, suurennus: 1, kummitus: 2.1, sutkaus: 2.5, kartta: 1.3, lahin: 1.5, huijari: 2, eniten: 1, mittari: 1.8,
-  vakooja: 7, porukka: 0.6, potypuhe: 3, puhelin: 9, peitesanat: 12, koodikuvat: 12, koodipari: 10, samavihje: 1.5, ihmissusi: 15, pommi: 5, aalto: 3, kolme: 1.3, saanto: 5, verivisa: 2.6, sammakko: 5,
+  vakooja: 7, porukka: 0.6, potypuhe: 3, puhelin: 9, peitesanat: 12, koodikuvat: 12, koodipari: 10, samavihje: 1.5, ihmissusi: 15, pommi: 5, aalto: 3, kolme: 1.3, saanto: 5, verivisa: 2.6, sammakko: 5, hukkasana: 6, vaisto: 9,
 };
 /** Arvio kestosta viiden minuutin tarkkuudella, ohjeineen. */
 export const kestoArvio = (plan: readonly PlanItem[]): number => Math.max(5, Math.round(plan.reduce((a, x) => a + 1 + KESTO[x.mode] * x.count, 0) / 5) * 5);
@@ -56,7 +56,7 @@ export const DEFAULT_COUNTS: Record<ModeId, number> = {
   harakka: 3, tasovisa: 7, suurennus: 5, kummitus: 8, sutkaus: 3, kartta: 5, lahin: 4, huijari: 4, eniten: 6,
   // Saunamittarissa yksi tiimi on vuorollaan pääosassa: kuusi menee tasan kahdelle ja kolmelle tiimille
   mittari: 6,
-  vakooja: 4, potypuhe: 4, puhelin: 2, peitesanat: 2, koodikuvat: 2, koodipari: 2, samavihje: 8, ihmissusi: 2, pommi: 4, aalto: 4, saanto: 4, verivisa: 7, sammakko: 2,
+  vakooja: 4, potypuhe: 4, puhelin: 2, peitesanat: 2, koodikuvat: 2, koodipari: 2, samavihje: 8, ihmissusi: 2, pommi: 4, aalto: 4, saanto: 4, verivisa: 7, sammakko: 2, hukkasana: 3, vaisto: 1,
   // Kierroksilla-pelissä luku on sanojen määrä: samat sanat pelataan aina kolmesti
   kolme: 12,
   // luku on suuntaa antava: jokainen on aina kohteena yhtä monta kertaa
@@ -69,9 +69,9 @@ export const rajaaKierrokset = (n: number): number => Math.max(1, Math.min(MAX_K
 /**
  * Pelit, joilla on oma alkunsa ja loppunsa: pituus on sovitettu valmiiksi, joten sitä ei kysytä vetäjältä.
  * Kummitusmökissä luku on huoneiden ja Kuoppajaisvisassa kysymysten määrä ennen loppupakoa, Meidän porukan visa laskee pituutensa
- * pelaajamäärästä ja Kierroksilla-pelissä samat sanat pelataan aina kolmesti.
+ * pelaajamäärästä, Kierroksilla-pelissä samat sanat pelataan aina kolmesti ja Vaiston varassa on yksi peli, jossa tasot vaikeutuvat.
  */
-export const VAKIOMITTAISET: readonly ModeId[] = ['kummitus', 'verivisa', 'porukka', 'kolme'];
+export const VAKIOMITTAISET: readonly ModeId[] = ['kummitus', 'verivisa', 'porukka', 'kolme', 'vaisto'];
 export const onVakiomittainen = (m: ModeId): boolean => VAKIOMITTAISET.includes(m);
 /** Vakiomittaisille pelille oikea pituus: valmiissa kokoelmassa kokoelman oma, muuten tavallinen. */
 export function vakiomitat(plan: readonly PlanItem[]): PlanItem[] {
@@ -80,7 +80,7 @@ export function vakiomitat(plan: readonly PlanItem[]): PlanItem[] {
 }
 
 /** Rauhalliset ja vauhdikkaat pelit vuorottelevat arvotussa illassa. */
-const RAUHALLISET: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'samavihje', 'aalto', 'saanto', 'potypuhe', 'porukka'];
+const RAUHALLISET: ModeId[] = ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'samavihje', 'aalto', 'saanto', 'potypuhe', 'porukka', 'vaisto'];
 /** Näistä yksi päättää arvotun illan, jos pelejä on vähintään neljä: pako, viimeinen yö tai viimeinen pommi. */
 const LOPETUKSET: ModeId[] = ['kummitus', 'ihmissusi', 'pommi'];
 

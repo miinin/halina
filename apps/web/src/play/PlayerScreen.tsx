@@ -192,6 +192,8 @@ export function PlayerScreen({
   useEffect(() => {
     if (!canAnswer) return;
     // Kaksoisagentti: kysymykset aloittava pelaaja tuntee pidemmän värähdyksen
+    // Vaiston varassa: pino vaihtuu jatkuvasti, joten jokainen kortti ei saa väristä
+    if (view.kind === 'l-vaisto-peli') return;
     if (view.kind === 'l-vakooja-ask') return varise(view.aloittaa === uid ? [90, 70, 90] : 60);
     varise(Array.isArray(audience) && audience.length * 2 < Object.keys(players).length ? [90, 70, 90] : 60);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -269,7 +271,8 @@ export function PlayerScreen({
         <div ref={sisalto} className="flex flex-1 flex-col gap-4 matala:gap-2.5">
           {/* uusi näkymä tulee heti: vanhan poistumista ei odoteta, koska nopeasti vaihtuvat vaiheet jättivät puhelimen vanhaan ruutuun */}
           <motion.div
-            key={step}
+            // Vaiston varassa: korttinappi pysyy paikallaan, kun muut laskevat
+            key={view.kind === 'l-vaisto-peli' ? `vaisto-${view.taso}` : step}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.2 }}

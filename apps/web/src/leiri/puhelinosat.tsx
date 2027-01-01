@@ -3,6 +3,7 @@ import type { Team } from '@halina/engine';
 import type { PlayerRow } from '../lib/shared.ts';
 import { esilataaPuhe, luettavissa, speak, useLuettavissa } from '../lib/speech.ts';
 import { Icon } from '../components/icons.tsx';
+import { Kasvot } from '../components/ui.tsx';
 import { Kuva, omaKuva, type KuvaNimi } from './kuvat.tsx';
 import { Ikoni, Nappi } from './osat.tsx';
 
@@ -47,6 +48,32 @@ export function Kuuntele({ text, className = '' }: { text: string; className?: s
     <button type="button" onClick={() => speak(text, true)} className={`mx-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-semibold matala:min-h-9 matala:text-sm ${className}`}>
       <Icon.sound /> Kuuntele
     </button>
+  );
+}
+
+export const Pieni = ({ children }: { children: ReactNode }) => <div className="text-lg font-normal text-white/85">{children}</div>;
+export const Vihje = ({ children }: { children: ReactNode }) => <p className="text-center text-white/80 matala:text-sm">{children}</p>;
+
+/** Salainen kortti pysyy piilossa, kunnes sitä painaa: vieressä istuva ei näe vahingossa. */
+export function Piilokortti({ children, nimi, tiivis = false }: { children: ReactNode; nimi: string; tiivis?: boolean }) {
+  const [auki, setAuki] = useState(false);
+  return (
+    <button type="button" aria-expanded={auki} onClick={() => setAuki(!auki)} className={`kortti flex w-full flex-col items-center justify-center gap-2 p-4 text-center matala:p-2.5 ${tiivis ? 'min-h-20' : 'min-h-60 matala:min-h-44'}`}>
+      {auki ? children : <><Ikoni n="padlock" className={tiivis ? 'h-8 w-8' : 'h-16 w-16'} /><span className="text-xl font-extrabold">Näytä {nimi}</span></>}
+      <span className="text-sm font-semibold opacity-70">{auki ? 'Piilota painamalla' : 'Varmista, ettei kukaan muu näe'}</span>
+    </button>
+  );
+}
+
+/** Pelaajan valinta. Itseään ei voi valita, ellei omaKay. */
+export function Pelaajat({ c, uids, omaKay = false, lisa }: { c: LeiriCtx; uids: string[]; omaKay?: boolean; lisa?: ReactNode }) {
+  return (
+    <div className="grid grid-cols-2 gap-2.5">
+      {uids.filter((u) => omaKay || u !== c.uid).map((u) => (
+        <Nappi key={u} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2"><span className="inline-flex max-w-full items-center justify-center gap-2"><Kasvot id={c.players[u]?.avatar} className="h-[1.9em] w-[1.9em]" /><span className="min-w-0">{c.players[u]?.name}{u === c.uid ? ' (sinä)' : ''}</span></span></Nappi>
+      ))}
+      {lisa}
+    </div>
   );
 }
 

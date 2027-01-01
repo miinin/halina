@@ -4,12 +4,14 @@ import { kategorianTapa } from './ohjelma.ts';
 import type { Valikko } from './shared.ts';
 
 /** Pelin tyyli: mitä pelissä oikeasti tehdään. Sama peli voi olla useassa. */
-export type Tyyli = 'tieto' | 'huumori' | 'bluffi' | 'sanat';
+export type Tyyli = 'tieto' | 'huumori' | 'bluffi' | 'sanat' | 'hiljaa';
 export const TYYLIT: Record<Tyyli, LeiriModeId[]> = {
   tieto: ['tasovisa', 'kartta', 'lahin', 'suurennus', 'harakka', 'kummitus', 'verivisa'],
   huumori: ['sutkaus', 'eniten', 'puhelin', 'potypuhe', 'porukka', 'mittari', 'saanto', 'sammakko'],
-  bluffi: ['huijari', 'vakooja', 'ihmissusi', 'potypuhe'],
-  sanat: ['peitesanat', 'koodikuvat', 'koodipari', 'samavihje', 'aalto', 'kolme', 'sutkaus'],
+  bluffi: ['huijari', 'vakooja', 'hukkasana', 'ihmissusi', 'potypuhe'],
+  sanat: ['peitesanat', 'koodikuvat', 'koodipari', 'samavihje', 'aalto', 'kolme', 'sutkaus', 'hukkasana'],
+  /* pelataan puhumatta */
+  hiljaa: ['vaisto', 'aalto', 'puhelin'],
 };
 /** Kestoluokat minuutteina: alaraja ei kuulu mukaan, yläraja kuuluu. */
 export const KESTOT = { lyhyt: [0, 10], keski: [10, 20], pitka: [20, 999] } as const;
@@ -38,6 +40,7 @@ const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
   vakooja: 'vakooja mökissä spyfall', peitesanat: 'peitesanat koodisanat koodinimet agentit vakoojat', koodikuvat: 'koodikuvat kuvat koodinimet agentit vakoojat', koodipari: 'koodipari agentit vakoojat koodinimet koodikuvat sanat kuvat', samavihje: 'sama vihje just one', ihmissusi: 'ihmissusi werewolf mafia', aalto: 'samalla aallolla mind meld',
   sutkaus: 'heitto quiplash', tasovisa: 'kolmen tason visa tietovisa', kolme: 'kolme kierrosta alias aikapommi hat', mittari: 'wavelength', huijari: 'fakin it', potypuhe: 'fibbage', puhelin: 'telestrations gartic piirtäminen piirrä',
   kummitus: 'trivia murder party tietovisa', verivisa: 'verivisa trivia murder party k-18 k18 aikuiset kauhu murha tietovisa jackbox', kartta: 'maantieto', eniten: 'most likely to', pommi: 'keep talking', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'psychiatrist', sammakko: 'myrkytyspeli myrkky taika lapset pikkulapset',
+  hukkasana: 'werewords werewolf ihmissusi susi salainen sana 20 kysymystä', vaisto: 'the mind numerot kortit hiljaisuus',
 };
 
 /** Tapa, jolla peli pelataan valikosta: jos tiimeihin ei riitä pelaajia mutta yksin riittää, pelataan yksin. */

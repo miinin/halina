@@ -56,6 +56,11 @@ function pelinAani(kind: string, v: Record<string, any>, vuoro: number): boolean
     case 'l-sammakko-hups': sfx.pop(); return true;
     case 'l-sammakko-nam': sfx.pop(); setTimeout(() => sfx.oikein(), animaatiotOn() ? 1100 : 0); return true;
     case 'l-puhelin-avaus': sfx.pop(); return true;
+    case 'l-vaisto-taso': v.lapi ? sfx.oikein() : sfx.whoosh(); return true;
+    // jokainen laskettu kortti naksahtaa: television katsominen ei ole ainoa tapa seurata pinoa
+    case 'l-vaisto-peli': if (v.pino || v.tahdella) sfx.pop(); return true;
+    case 'l-vaisto-virhe': sfx.vaarin(); return true;
+    case 'l-vaisto-loppu': tulos(!!v.voitto); return true;
     default: return false;
   }
 }

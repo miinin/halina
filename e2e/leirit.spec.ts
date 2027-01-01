@@ -7,7 +7,7 @@ import { lyhenna, ruudunYli } from './apu.ts';
  */
 /** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
 // kahtena iltana, jotta ne voi ajaa rinnakkain
-const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari'] };
+const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto'] };
 const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, ...Object.entries(MUUT).map(([kokoelma, x]) => ({ kokoelma, peleja: x.length, tiimit: false }))];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
@@ -72,7 +72,7 @@ async function vastaa(p: Page, n: number, yritys = 1) {
   if (await kaada.count()) await kaada.click({ delay: 700, timeout: 3000 });
   const kartta = p.locator('main svg.cursor-crosshair');
   if (await kartta.count()) await kartta.click({ timeout: 800, position: { x: 90, y: 60 } });
-  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Emme keksi|Luettu|[Vv]almis|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
+  const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Emme keksi|Luettu|[Vv]almis|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä|Oikea sana löytyi|Varmasti oikein/ });
   if (await lukitse.count()) return void (await lukitse.first().click({ timeout: 800 }));
   const napit = p.locator('main button:not([disabled])').filter({ hasNotText: tutkitaan ? /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ : /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa|Kaikki paikat|Arvaa paikka/ });
   const k = await napit.count();

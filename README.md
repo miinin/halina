@@ -4,11 +4,11 @@ Peli osoitteessa https://mansikkaniemi.web.app (vanha osoite halina-96926.web.ap
 
 Selaimessa toimiva koko perheen seurapeli. Yksi iso näyttö pyörittää peliä ja pelaajat liittyvät puhelimillaan neljän kirjaimen koodilla ilman sovellusta tai tunnusta.
 
-**Pelit** ovat neljässä luokassa ja sama peli voi olla useammassa. Liittymiseen riittää nimi ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa, Kierroksilla-pelissä ja Kuoppajaisvisan kellarissa.
+**Pelit** ovat neljässä luokassa ja sama peli voi olla useammassa. Liittymiseen riittää nimi ja tuttu puhelin palaa yhdellä napautuksella. *Lapsi pelaa* -valinta antaa laitteelle helpotukset. Aikarajoja tai nopeuspisteitä ei ole, paitsi Suurennuslasissa (kuva loittonee ajassa), Pommissa, Kierroksilla-pelissä, Hukkasanan kyselyssä ja Kuoppajaisvisan kellarissa.
 
 - **Joukkue vs. Joukkue:** Saunamittari, Kuka meistä?, Sanasota, Huijari joukossa, Peiteoperaatio, Kuvaoperaatio, Lähimmäs, Kummitusmökki, Harakka vei!, Sukupolvien visa, Suurennuslasi ja Kartalla. Tiimit voi arpoa, valita itse (myös omasta puhelimesta) tai pitää samoina kuin edellisessä tiimipelissä.
-- **Yksilöpelit:** Kuoppajaisvisa (K-18), Kaksoisagentti, Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
-- **Yhteistyöpelit:** Salainen sääntö, Ykkösvihje, Pommi saunassa ja Kierroksilla.
+- **Yksilöpelit:** Kuoppajaisvisa (K-18), Kaksoisagentti, Hukkasana (vähintään 4 pelaajaa: salaista sanaa etsitään kysymällä ja hukka johtaa harhaan), Susijahti (vähintään 6 pelaajaa), Pötypuhetta, Rikkinäinen puhelin, Ajatustenlukija ja useimmat tiimipelit niin, että jokainen kerää omat pisteensä.
+- **Yhteistyöpelit:** Salainen sääntö, Ykkösvihje, Pommi saunassa, Kierroksilla ja Vaiston varassa (numerokortit pinoon pienimmästä suurimpaan puhumatta).
 - **Lastenpelit:** pelit, joissa lapsetkin pärjäävät. Vihreä nauha *Muksuille* on peleissä, joihin perheen pienimmätkin pystyvät ilman lukutaitoa. Hups, sammakko! on tehty pienimmille: kaikki taikovat salaa yhden herkun, herkkuja otetaan vuorotellen ja taiotun herkun ottaja muuttuu sammakoksi.
 
 Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä saa sitä enemmän, mitä lähempänä vastaus on.
@@ -47,7 +47,7 @@ Kun tavoitteena on osua lähelle (Saunamittari, Lähimmäs, Kartalla), pisteitä
 
 **Vaikeus seuraa osaamista:** kun visan kysymykset, Kummitusmökin leikit tai Harakan pöydät menevät toistuvasti oikein, seuraava on hieman vaikeampi ja päinvastoin. Lapsilla ja aikuisilla on oma tasonsa ja se kestää illan loppuun (`packages/engine/src/modes/leiri/taito.ts`). Peli ei kerro siitä pelaajille.
 **Palkintojenjako:** pelin lopussa sijat paljastetaan kolmannesta ensimmäiseen ja voittajan paita nousee salkoon. Yhden pelin jälkeen siihen menee viisi sekuntia ja kokoelman lopussa alle yhdeksän. Sen voi ohittaa vetäjän puhelimesta, televisiosta tai välilyönnillä. Yhteispeleissä ja tasapelissä mennään suoraan tuloksiin.
-**Pelin valinta:** valitaan luokka, peli ja kierrosmäärä. Kummitusmökissä, Kuoppajaisvisassa, Meidän porukan visassa ja Kierroksilla-pelissä pituus on sovitettu valmiiksi, joten kierroksia ei kysytä (`VAKIOMITTAISET` tiedostossa `packages/engine/src/plans.ts`). Pelit, joihin pelaajat eivät riitä, ovat himmeinä ja kertovat, montako tarvitaan. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. **Kokoelma** on monta peliä peräkkäin ja niillä on yhteinen juoni: esimerkiksi Aarrejahdissa kartta kertoo suunnan, harakka vie varusteet, johtolangat tutkitaan suurennuslasilla ja lopuksi paetaan kummitusmökistä. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
+**Pelin valinta:** valitaan luokka, peli ja kierrosmäärä. Kummitusmökissä, Kuoppajaisvisassa, Meidän porukan visassa, Kierroksilla-pelissä ja Vaiston varassa -pelissä pituus on sovitettu valmiiksi, joten kierroksia ei kysytä (`VAKIOMITTAISET` tiedostossa `packages/engine/src/plans.ts`). Pelit, joihin pelaajat eivät riitä, ovat himmeinä ja kertovat, montako tarvitaan. Pelin jälkeen vetäjä näkee kolme ehdotusta seuraavaksi peliksi sekä napit *Sama uudestaan* ja *Kaikki pelit*; valittu peli alkaa heti. **Kokoelma** on monta peliä peräkkäin ja niillä on yhteinen juoni: esimerkiksi Aarrejahdissa kartta kertoo suunnan, harakka vie varusteet, johtolangat tutkitaan suurennuslasilla ja lopuksi paetaan kummitusmökistä. Kokoelman voi myös koota itse, arpoa tai tallentaa selaimeen.
 
 ## Paikallinen testaus
 

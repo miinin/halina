@@ -26,7 +26,9 @@ export type LeiriModeId =
   | 'saanto'
   | 'porukka'
   | 'verivisa'
-  | 'sammakko';
+  | 'sammakko'
+  | 'hukkasana'
+  | 'vaisto';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -382,6 +384,8 @@ export interface GameMode<S = any> {
   ratkaisee?(s: S, phase: PhaseSpec, value: unknown): boolean;
   /** vaihe päättyy jo ennen kuin kaikki ovat vastanneet, esim. kun enemmistö on samaa mieltä */
   riittaa?(s: S, phase: PhaseSpec, vastaukset: Record<Uid, unknown>, odotetut: Uid[]): boolean;
+  /** odotus vaiheen ratkettua ennen seuraavaa (ms), jos tavallinen on pelin rytmille liian pitkä */
+  viive?: number;
   /** kierroksen lopun bonukset (esim. selviytymisbonus) */
   finish?(s: S, ctx: RoundContext): Resolution;
   /** yhteispelin tulos kierroksen lopussa: kaikki voittavat tai häviävät yhdessä, eikä kukaan saa pisteitä */

@@ -11,42 +11,19 @@ import { Piirros, Piirtoalusta } from './piirto.tsx';
 import { Pommi } from './pommiPlayer.tsx';
 import { PorukkaPuhelin } from './porukka.tsx';
 import { haeKuva, KuvaTausta, PaikkaKuva, SovitettuKuva, type Paikka } from './paikat.tsx';
-import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Tayttokuva, Tekstikentta, type LeiriCtx } from './puhelinosat.tsx';
+import { Iso, Kehote, Kuuntele, Kuvanapit, Merkki, Pelaajat, Pieni, Piilokortti, Tayttokuva, Tekstikentta, Vihje, type LeiriCtx } from './puhelinosat.tsx';
 import { kortinTieto, KuvaPinta, Kuvio, OMA_VARI, PuhelinPoyta, Rasti, VIHU_VARI, VihjeKentta, type Merkki as KortinMerkki, type PoydanKortti } from './koodinimet.tsx';
 import { PariPuhelin } from './koodipari.tsx';
 import { SammakkoPuhelin } from './sammakko.tsx';
+import { HukkaPuhelin } from './hukkasana.tsx';
+import { VaistoPuhelin } from './vaisto.tsx';
 import { KuvaPoyta, kuvanOhje, pino } from './kuvapoyta.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
 import { VeriPuhelin } from './verivisaPlayer.tsx';
 
 /** Vaiheet, joissa lähetetty vastaus on välitieto tai lopullinen: "voitte vielä vaihtaa" ei pidä paikkaansa. */
-export const KESKEN = ['l-kolme-selita', 'l-pommi-purku', 'l-porukka-kysely'];
-
-const Pieni = ({ children }: { children: ReactNode }) => <div className="text-lg font-normal text-white/85">{children}</div>;
-const Vihje = ({ children }: { children: ReactNode }) => <p className="text-center text-white/80 matala:text-sm">{children}</p>;
-
-/** Salainen kortti pysyy piilossa, kunnes sitä painaa: vieressä istuva ei näe vahingossa. */
-function Piilokortti({ children, nimi, tiivis = false }: { children: ReactNode; nimi: string; tiivis?: boolean }) {
-  const [auki, setAuki] = useState(false);
-  return (
-    <button type="button" aria-expanded={auki} onClick={() => setAuki(!auki)} className={`kortti flex w-full flex-col items-center justify-center gap-2 p-4 text-center matala:p-2.5 ${tiivis ? 'min-h-20' : 'min-h-60 matala:min-h-44'}`}>
-      {auki ? children : <><Ikoni n="padlock" className={tiivis ? 'h-8 w-8' : 'h-16 w-16'} /><span className="text-xl font-extrabold">Näytä {nimi}</span></>}
-      <span className="text-sm font-semibold opacity-70">{auki ? 'Piilota painamalla' : 'Varmista, ettei kukaan muu näe'}</span>
-    </button>
-  );
-}
-
-function Pelaajat({ c, uids, omaKay = false, lisa }: { c: LeiriCtx; uids: string[]; omaKay?: boolean; lisa?: ReactNode }) {
-  return (
-    <div className="grid grid-cols-2 gap-2.5">
-      {uids.filter((u) => omaKay || u !== c.uid).map((u) => (
-        <Nappi key={u} disabled={!c.canAnswer} valittu={c.sent === u} onClick={() => c.send(u)} className="!px-2"><span className="inline-flex max-w-full items-center justify-center gap-2"><Kasvot id={c.players[u]?.avatar} className="h-[1.9em] w-[1.9em]" /><span className="min-w-0">{c.players[u]?.name}{u === c.uid ? ' (sinä)' : ''}</span></span></Nappi>
-      ))}
-      {lisa}
-    </div>
-  );
-}
+export const KESKEN = ['l-kolme-selita', 'l-pommi-purku', 'l-porukka-kysely', 'l-hukka-kysely', 'l-vaisto-peli'];
 
 // ---------- vakooja ----------
 
@@ -734,6 +711,8 @@ const yhteinen = (v: LeiriCtx['view']): string =>
 export function UusiVaihe(c: LeiriCtx) {
   if (String(c.view.kind).startsWith('l-veri-')) return <VeriPuhelin c={c} />;
   if (String(c.view.kind).startsWith('l-sammakko-')) return <SammakkoPuhelin c={c} />;
+  if (String(c.view.kind).startsWith('l-hukka-')) return <HukkaPuhelin c={c} />;
+  if (String(c.view.kind).startsWith('l-vaisto-')) return <VaistoPuhelin c={c} />;
   const lapsi = onLapsi(c.me, c.teams);
   const laji = String(c.view.kind).split('-')[1];
   const vastaus = omaVastaus(c, lapsi);
