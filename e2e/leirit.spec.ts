@@ -209,6 +209,8 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   await expect(host.getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!|yhdessä!|yhteispeli!/ })).toBeVisible();
   expect([...ylitykset], 'sisältö ei mahdu puhelimen ruudulle').toEqual([]);
   expect(nahdyt.size).toBe(peleja);
+  // tikkipelin matka jää television muistiin: seuraavana peli-iltana jatketaan siitä
+  for (const m of ['kuutamo', 'syvyys']) if (nahdyt.has(m)) expect(await host.evaluate((x) => JSON.parse(localStorage.getItem('halina.matkat') ?? '{}')[x], m)).toBeGreaterThan(0);
   if (nahdyt.has('puhelin')) expect(salaiset.size).toBeGreaterThan(0);
   expect(await host.evaluate(() => (window as any).__halinaHost.game.skipped)).toEqual([]);
   for (const p of laitteet) await expect(p.getByText(tiimit ? /^(Tontut|Keltaiset|Pinkit): \d\.$/ : /^(Anni\+Eetu|Onni|Isä|Äiti): \d\.$/)).toBeVisible();
