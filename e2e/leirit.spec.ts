@@ -74,7 +74,7 @@ async function vastaa(p: Page, n: number, yritys = 1) {
   if (await kartta.count()) await kartta.click({ timeout: 800, position: { x: 90, y: 60 } });
   const lukitse = p.locator('main button:not([disabled])').filter({ hasText: /Lukitse|Emme keksi|Luettu|[Vv]almis|Aloita|Arvattu!|Leikkaa johto|Paina kuvaa|Paina numeroa|Syötä koodi|Arvaa tämä/ });
   if (await lukitse.count()) return void (await lukitse.first().click({ timeout: 800 }));
-  const napit = p.locator('main button:not([disabled])').filter({ hasNotText: tutkitaan ? /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ : /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa|Kaikki paikat/ });
+  const napit = p.locator('main button:not([disabled])').filter({ hasNotText: tutkitaan ? /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa/ : /Kuuntele|Uusi kortti|Odotetaan|Näytä|Piilota|Kumoa|Kaikki paikat|Arvaa paikka/ });
   const k = await napit.count();
   if (k) await napit.nth(Math.floor(Math.random() * k)).click({ timeout: 800 });
 }

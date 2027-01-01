@@ -1,4 +1,5 @@
 import { lataaAani } from './aanivarasto.ts';
+import { SAHKE_MS } from './animaatiot.ts';
 import { aanikonteksti, AUTOMAATTI, isMuted } from './sound.ts';
 import { luetteloLadattu, onValmis } from './valmiitAanet.ts';
 import type { LeiriModeId } from '@halina/engine';
@@ -26,7 +27,7 @@ export type VaiheenAani = { soi: Soitto[]; puhe: number; lisaksi?: true };
 
 /** Pelin omat äänet: haetaan muistiin, kun peli alkaa. */
 export const PELIN_AANET: Record<LeiriModeId, readonly Tehoste[]> = {
-  mittari: ['loyly'], eniten: ['nauru', 'taputus'], sutkaus: ['nappaimet', 'taputus'], huijari: ['hiipii', 'rummut'], vakooja: ['hiipii2', 'rummut'],
+  mittari: ['loyly'], eniten: ['nauru', 'taputus'], sutkaus: ['nappaimet', 'taputus'], huijari: ['hiipii', 'rummut'], vakooja: ['hiipii2', 'rummut', 'morse2', 'morse3', 'morse4'],
   peitesanat: ['morse1', 'morse2', 'morse3', 'morse4'], koodikuvat: ['morse1', 'morse2', 'morse3', 'morse4'], koodipari: ['morse1', 'morse2', 'morse3', 'morse4'],
   lahin: ['rummut', 'kolikot'], kummitus: ['pollo', 'natina', 'harppu'], harakka: ['harakka'], tasovisa: ['koulukello'], suurennus: ['kamera'],
   kartta: ['laiva', 'juna', 'aallot'], porukka: ['kaato'], ihmissusi: ['susi', 'pollo', 'sirkat', 'kukko', 'varis', 'kello'], potypuhe: ['boing'],
@@ -65,6 +66,8 @@ export function vaiheenAani(v: Record<string, any>, vuoro = 0): VaiheenAani | nu
     case 'l-mittari-reveal': return { soi: [['loyly', 0.25]], puhe: 0, lisaksi: true };
     case 'l-eniten-reveal': case 'l-sutkaus-reveal': return { soi: [['taputus', 0.35, 400]], puhe: 0, lisaksi: true };
     case 'l-huijari-vote': case 'l-vakooja-vote': return { soi: [['rummut', 0.4]], puhe: 1500 };
+    // vakoojan arvaus naputetaan sähkeenä, ja kertoja odottaa tulosta; merkkiääni kuuluu tuloksen kohdalla (sounds.ts)
+    case 'l-vakooja-reveal': return v.arvaus ? { soi: [[kiertaen(['morse2', 'morse3', 'morse4'], vuoro), 0.45, 150]], puhe: SAHKE_MS + 300, lisaksi: true } : null;
     case 'l-lahin-bet': return { soi: [['kolikot', 0.4]], puhe: 1200 };
     // uusi vihje on tulossa: vaimea sähkötys, joka väistää edellisen arvauksen merkkiääntä
     case 'l-peite-vihje': case 'l-pari-vihje': return { soi: [[kiertaen(['morse2', 'morse3', 'morse4'], vuoro), 0.18, v.viime ? 700 : 200]], puhe: 0, lisaksi: true };

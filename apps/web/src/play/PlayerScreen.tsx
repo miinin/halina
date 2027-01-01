@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { kokoelmaOf, luettele, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
+import { aanestykseen, kokoelmaOf, luettele, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { lataaKartat } from '../leiri/kartat.ts';
@@ -121,14 +121,18 @@ export function PlayerScreen({
     ? (audience === 'all' || audience === 'alive' ? Object.keys(players).filter((u) => players[u].connected !== false && (audience === 'all' || players[u].alive)) : audience.filter((u) => players[u]?.connected !== false))
         .filter((u) => u !== uid && players[u] && !vastanneet.includes(u))
     : null;
-  const odotus = odotettavat
+  // Kaksoisagentti: äänestykseen riittää yli puolet, joten ketään ei odoteta eikä hoputeta nimeltä
+  const aanestajat = view.kind === 'l-vakooja-ask' ? Object.keys(players).filter((u) => players[u].connected !== false && inAudience(audience, u, players[u].alive)) : null;
+  const odotus = aanestajat
+    ? `${t.common.haluaaAanestaa(aanestajat.filter((u) => vastanneet?.includes(u)).length, aanestajat.length)}. ${t.common.aanestysAlkaa(aanestykseen(aanestajat.length))}.`
+    : odotettavat
     ? odotettavat.length
       ? t.play.odotetaan([...odotettavat.slice(0, 4).map((u) => players[u].name), ...(odotettavat.length > 4 ? [t.play.jaMuuta(odotettavat.length - 4)] : [])].join(', '))
       : t.play.kaikkiVastasivat
     : undefined;
   const palkki = !!vetaja;
   // vetäjä voi hoputtaa viimeisiä: kun useimmat ovat vastanneet tai yhtä on odotettu hetken. Pitkä keskustelu ei ole odottamista.
-  const vastaajat = !vetaja || !state.input || state.paused || KESKEN.includes(String(view.kind)) || view.kind === 'l-saanto-arvaus' ? []
+  const vastaajat = !vetaja || !state.input || state.paused || KESKEN.includes(String(view.kind)) || view.kind === 'l-saanto-arvaus' || aanestajat ? []
     : Object.keys(players).filter((u) => players[u].connected !== false && inAudience(audience, u, players[u].alive));
   const viimeiset = vastaajat.filter((u) => !vastanneet?.includes(u));
   const hoputettavat = viimeiset.length > 0 && viimeiset.length <= 2 && !viimeiset.includes(uid)

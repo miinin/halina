@@ -29,7 +29,11 @@ interface VakoojaState {
   pisteet: Record<Uid, number>;
 }
 /** Kysymyskierros kulkee puhumalla, ei puhelimella. */
-export const KIERTO = 'Aloittaja kysyy keneltä tahansa. Vastannut kysyy aina seuraavaksi, mutta ei siltä, joka juuri kysyi häneltä. Jatkakaa, kunnes vakooja arvaa paikan tai kaikki ovat valmiita äänestämään.';
+export const KIERTO = 'Aloittaja kysyy keneltä tahansa. Vastannut kysyy aina seuraavaksi, mutta ei siltä, joka juuri kysyi häneltä. Jatkakaa, kunnes vakooja arvaa paikan tai yli puolet haluaa äänestää.';
+/** Repliikit, kun vakooja on arvannut: kertoja sanoo tuloksen, kun se näkyy ruudulla. */
+export const VAKOOJAN_ARVAUS = { oikein: 'Vakooja selvitti, missä olitte!', vaarin: 'Vakooja arvasi väärin!' };
+/** Näin monta valmista riittää äänestyksen alkuun: yli puolet, joten yksi pelaaja ei voi pitkittää peliä loputtomiin. */
+export const aanestykseen = (pelaajia: number) => Math.floor(pelaajia / 2) + 1;
 /** Vakoojan arvaus kesken pelin: tavallinen vastaus on eri muotoa, joten muiden vastaukset eivät sekoitu siihen. */
 const pikaArvaus = (raw: unknown): string | null => {
   const a = raw && typeof raw === 'object' ? (raw as { arvaus?: unknown }).arvaus : null;
@@ -57,7 +61,7 @@ export const vakooja: GameMode<VakoojaState> = {
       s.stage = 'reveal';
       const kesken = s.kesken;
       s.kesken = false;
-      return vaihe('reveal', { kind: 'l-vakooja-reveal', ...base(), vakooja: s.vakooja, kiinni: s.kiinni, kesken, paikka: s.paikka!.id, arvaus: s.arvaus, aanet: s.aanet, saivat: s.pisteet });
+      return vaihe('reveal', { kind: 'l-vakooja-reveal', ...base(), vakooja: s.vakooja, kiinni: s.kiinni, kesken, paikka: s.paikka!.id, arvaus: s.arvaus, aanet: s.aanet, saivat: s.pisteet, ...(s.arvaus ? { say: s.arvaus === s.paikka!.id ? VAKOOJAN_ARVAUS.oikein : VAKOOJAN_ARVAUS.vaarin } : {}) });
     }
     if (s.stage === 'read') {
       s.stage = 'ask';
@@ -89,6 +93,7 @@ export const vakooja: GameMode<VakoojaState> = {
     return vaihe('read', { kind: 'l-vakooja-read', ...base() }, { input: 'ready', audience: kaikki, secrets: kortit() });
   },
   ratkaisee: (_s, _phase, value) => pikaArvaus(value) !== null,
+  riittaa: (_s, phase, vastaukset, odotetut) => phase.name === 'ask' && odotetut.length > 0 && odotetut.filter((u) => vastaukset[u] === true).length >= aanestykseen(odotetut.length),
   validateInput(s, phase, raw, p, ctx) {
     const pika = pikaArvaus(raw);
     if (pika !== null) return p.uid === s.vakooja && phase.input !== 'choice' && s.ruudukko.some((x) => x.id === pika) ? hyvaksy({ arvaus: pika }) : hylkaa('invalid');

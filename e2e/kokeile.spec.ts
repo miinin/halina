@@ -151,3 +151,45 @@ test('Kuvaoperaatiossa kuva aukeaa puhelimessa koko ruudulle ja kortti valitaan 
   await expect(p.getByRole('dialog')).toHaveCount(0);
   expect(await p.evaluate(() => Object.values((window as any).__leiri.inputs).map((x: any) => x.value))).toContain('3');
 });
+
+test('Kaksoisagentti: Arvaa paikka on kaikilla, vain vakoojan arvaus toimii ja äänestys alkaa, kun yli puolet haluaa', async ({ page: p }) => {
+  await p.setViewportSize({ width: 1500, height: 950 });
+  await p.goto('/kokeile?peli=vakooja&kierroksia=2&ruutu=360x640');
+  await p.getByLabel(/Botit pelaavat/).uncheck();
+  const tila = () => p.evaluate(() => { const c = (window as any).__leiri; const g = c.game; return { kind: String(g.phase?.view.kind), v: c.roster[g.modeState?.vakooja]?.name as string, paikka: g.modeState?.paikka?.nimi as string, nimet: Object.keys(g.players).map((u) => c.roster[u].name as string) }; });
+  const asti = (kind: string) => expect.poll(async () => { const t = await tila(); if (t.kind !== kind) await p.evaluate(() => { const c = (window as any).__leiri; if (c.state.input) c.vastaaHeti(); void c.next(); }); return t.kind; }, { timeout: 20_000 }).toBe(kind);
+  const tv = p.getByTestId('tv');
+  const puhelin = p.getByTestId('puhelin');
+  await asti('l-vakooja-ask');
+  const { v, paikka, nimet } = await tila();
+  const muut = nimet.filter((n) => n !== v);
+
+  // muilla sama nappi avaa saman luettelon, mutta arvata ei voi
+  await p.getByRole('tab', { name: muut[0] }).first().click();
+  await puhelin.getByRole('button', { name: /^Arvaa paikka/ }).click();
+  const luettelo = p.getByRole('dialog', { name: 'Arvaa paikka' });
+  await expect(luettelo.getByText('Vain vakooja voi arvata.')).toBeVisible();
+  await luettelo.getByRole('button', { name: paikka, exact: true }).click();
+  await expect(p.getByRole('button', { name: 'Arvaa tämä' })).toHaveCount(0);
+  await p.getByRole('dialog', { name: paikka }).click();
+  await luettelo.getByRole('button', { name: 'Sulje' }).click();
+
+  await p.getByRole('tab', { name: v }).first().click();
+  await puhelin.getByRole('button', { name: /^Arvaa paikka/ }).click();
+  await luettelo.getByRole('button', { name: paikka, exact: true }).click();
+  await p.getByRole('button', { name: 'Arvaa tämä' }).click();
+  // ensin sähke ja sitten sanoina, mitä tapahtui
+  await expect(tv.getByTestId('sahke')).toBeVisible();
+  await expect(tv.getByTestId('vakoojan-tulos')).toContainText(`Vakooja ${v} selvitti, missä olitte!`);
+  await expect(tv.getByTestId('sahke')).toHaveCount(0);
+
+  // kuudesta pelaajasta neljä riittää: kaksi viimeistä ei voi pitkittää peliä
+  await p.evaluate(() => void (window as any).__leiri.next());
+  await asti('l-vakooja-ask');
+  for (const [i, n] of nimet.slice(0, 4).entries()) {
+    await expect(tv.getByTestId('aanestykseen')).toContainText(`${i}/6 haluaa äänestää`);
+    await p.getByRole('tab', { name: n }).first().click();
+    await puhelin.getByRole('button', { name: 'Valmis äänestämään' }).click();
+  }
+  await expect.poll(async () => (await tila()).kind).toBe('l-vakooja-vote');
+});

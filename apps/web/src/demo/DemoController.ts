@@ -181,7 +181,8 @@ export class DemoController implements HostLike {
       const me = this.game.players[uid];
       if (!me || this.ohjattu.has(uid) || this.inputs[uid]) return;
       // Pommin yhteiset tehtävät: botti odottaa vuoroaan ja painaa yhtä aikaa vasta ihmisen jälkeen
-      const { jono, yhdessa } = (key ?? {}) as { jono?: Uid[]; yhdessa?: boolean };
+      // Kaksoisagentissa botit eivät aloita äänestystä ihmisen puolesta
+      const { jono, yhdessa = phase.view.kind === 'l-vakooja-ask' } = (key ?? {}) as { jono?: Uid[]; yhdessa?: boolean };
       const edella = jono ? jono.slice(0, jono.indexOf(uid)) : yhdessa ? Object.keys(this.game.players).filter((u) => !u.startsWith('bot') || this.ohjattu.has(u)) : [];
       if (edella.some((u) => this.game!.players[u] && inAudience(phase.audience, this.game!.players[u]) && !this.inputs[u])) {
         this.timers.push(setTimeout(fire, 200 + Math.random() * 400));

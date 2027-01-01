@@ -49,6 +49,9 @@ export function useAnimaatiot(): boolean {
   return kytkin && !vahenna;
 }
 
+/** Vakoojan sähke televisiossa: arvaus naputetaan näkyviin tässä ajassa ja sitten tulee tulos. Puhelin ja kertoja odottavat saman ajan. */
+export const SAHKE_MS = 2200;
+
 /** Vaiheittainen paljastus: palauttaa askeleen 0…n. Ilman animaatioita kaikki näkyy heti. */
 export function useAskelet(n: number, ms: number, alku = ms): number {
   const liike = useAnimaatiot();

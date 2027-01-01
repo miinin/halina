@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { expectedResponders, LUKKO, luettele, nukkuvat, kokoelmaOf, onK18, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
+import { aanestykseen, expectedResponders, LUKKO, luettele, nukkuvat, kokoelmaOf, onK18, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import type { PoydanKortti } from '../leiri/koodinimet.tsx';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
@@ -181,6 +181,13 @@ function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boo
   if (nukkuu.length) return <Nukkuvat uids={nukkuu} players={g.players} tiivis={tiivis} />;
   const puuttuu = expected.filter((u) => !done.has(u));
   const puuttuvat = t.common.odotetaan(luettele(puuttuu.map((u) => g.players[u]?.name)));
+  // Kaksoisagentti: äänestykseen riittää yli puolet, joten ketään ei odoteta nimeltä
+  if (g.phase?.view.kind === 'l-vakooja-ask') return (
+    <div data-testid="aanestykseen" className="varjo shrink-0 text-right text-sm leading-tight font-bold @3xl:text-lg">
+      {t.common.haluaaAanestaa(expected.filter((u) => done.has(u)).length, expected.length)}
+      <div className="text-white/80">{t.common.aanestysAlkaa(aanestykseen(expected.length))}</div>
+    </div>
+  );
   if (tiivis) {
     // vain luku ja viimeiset odotettavat: nimilaput veisivät kuvilta kokonaisen rivin
     return (

@@ -317,6 +317,8 @@ export const fi = {
     etusivulle: 'Etusivulle',
     loading: 'Ladataan…',
     answered: (n: number, m: number) => `${n}/${m} vastannut`,
+    haluaaAanestaa: (n: number, m: number) => `${n}/${m} haluaa äänestää`,
+    aanestysAlkaa: (n: number) => `Äänestys alkaa, kun ${n} on valmiina`,
     nukkuu: (nimet: string) => `Herättäkää puhelin: ${nimet}`,
     allAnswered: 'Kaikki vastasivat!',
     odotetaan: (nimet: string) => `Odotetaan: ${nimet}`,

@@ -1,6 +1,7 @@
 import { Kasvot } from '../components/ui.tsx';
 import { useIkkuna } from '../lib/ikkuna.ts';
 import { useEffect, useState, type ReactNode } from 'react';
+import { SAHKE_MS, useAskelet } from '../lib/animaatiot.ts';
 import { motion } from 'motion/react';
 import { luettele, onLapsi } from '@halina/engine';
 import { Icon } from '../components/icons.tsx';
@@ -73,15 +74,16 @@ function Kuvaruutu({ p, onClose, children }: { p?: Paikka; onClose: () => void; 
   );
 }
 
-/** Kaikki paikat koko ruudulla. */
-function Luettelo({ paikat, onValitse, sulje }: { paikat: Paikka[]; onValitse: (p: Paikka) => void; sulje: () => void }) {
+/** Kaikki paikat koko ruudulla. Arvausluettelo on kaikilla samannäköinen, vaikka vain vakooja voi arvata. */
+function Luettelo({ paikat, otsikko, ohje, onValitse, sulje }: { paikat: Paikka[]; otsikko: string; ohje?: string; onValitse: (p: Paikka) => void; sulje: () => void }) {
   const ikkuna = useIkkuna<HTMLDivElement>(sulje);
   return (
-    <div ref={ikkuna} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Kaikki paikat" className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-[#0b171f] outline-none">
+    <div ref={ikkuna} tabIndex={-1} role="dialog" aria-modal="true" aria-label={otsikko} className="fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-[#0b171f] outline-none">
       <div className="flex items-center gap-3 px-4 py-2.5">
-        <h2 className="flex-1 font-display text-xl font-extrabold">Kaikki paikat ({paikat.length})</h2>
+        <h2 className="flex-1 font-display text-xl font-extrabold">{otsikko}</h2>
         <Nappi onClick={sulje} className="!min-h-11">Sulje</Nappi>
       </div>
+      {ohje && <p className="px-4 pb-2.5 leading-snug font-semibold text-white/85">{ohje}</p>}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"><Paikat paikat={paikat} onValitse={onValitse} /></div>
     </div>
   );
@@ -145,6 +147,25 @@ function Kysymysvuoro({ c }: { c: LeiriCtx }) {
   );
 }
 
+/** Tulos tulee puhelimeen vasta, kun se näkyy myös televisiossa. */
+function VakoojanTulos({ c, avaa }: { c: LeiriCtx; avaa: (p: Paikka) => void }) {
+  const { view: v } = c;
+  const mina = v.vakooja === c.uid;
+  const nimi = c.players[v.vakooja]?.name ?? '';
+  const valmis = useAskelet(v.arvaus ? 1 : 0, SAHKE_MS) >= (v.arvaus ? 1 : 0);
+  if (!valmis) return <Iso><Merkki n="spy" />{mina ? 'Arvauksesi on matkalla' : `Vakooja ${nimi} arvasi paikan`}<Pieni>Katso televisiota!</Pieni></Iso>;
+  const paikka = (v.paikat as Paikka[]).find((p) => p.id === v.paikka);
+  const sain = (v.saivat as Record<string, number> | undefined)?.[c.uid] ?? 0;
+  const tulos = !v.arvaus ? 'ei arvannut paikkaa' : v.arvaus === v.paikka ? 'arvasi paikan oikein' : 'arvasi paikan väärin';
+  return (
+    <>
+      <Kehote>{mina ? (!v.arvaus ? 'Et arvannut paikkaa' : v.arvaus === v.paikka ? 'Arvasit paikan oikein' : 'Arvasit paikan väärin') : `Vakooja ${nimi} ${tulos}`}. {sain ? `Sait ${sain} pistettä!` : 'Et saanut pisteitä.'}</Kehote>
+      <Vihje>Täällä oltiin:</Vihje>
+      {paikka && <button type="button" aria-label={`Avaa isona: ${paikka.nimi}`} onClick={() => avaa(paikka)}><PaikkaKuva p={paikka} className="w-full rounded-2xl shadow-2xl" /></button>}
+    </>
+  );
+}
+
 function Vakooja({ c }: { c: LeiriCtx }) {
   const { view: v, secret } = c;
   const paikat = v.paikat as Paikka[];
@@ -152,7 +173,7 @@ function Vakooja({ c }: { c: LeiriCtx }) {
   const vakooja = !!secret?.vakooja;
   /** isona näkyvä kuva; 'oma' = salainen kortti */
   const [auki, setAuki] = useState<Paikka | 'oma' | null>(null);
-  const [luettelo, setLuettelo] = useState(false);
+  const [luettelo, setLuettelo] = useState<'selaa' | 'arvaa' | null>(null);
   // oma kuva haetaan jo valmiiksi, jotta se näkyy heti, kun kortin avaa
   useEffect(() => {
     if (vakooja) haeKuva(VAKOOJAN_KUVA.id);
@@ -171,10 +192,10 @@ function Vakooja({ c }: { c: LeiriCtx }) {
           {kesken && <p className="varjo text-center leading-tight font-bold">Arvaus keskeyttää kierroksen: oikeasta saat 200 pistettä, väärästä muut saavat 100.</p>}
           <div className="grid grid-cols-2 gap-2">
             <Nappi onClick={sulje}>Takaisin</Nappi>
-            <Nappi paa disabled={!c.canAnswer} onClick={() => { c.send(kesken ? { arvaus: auki.id } : auki.id); sulje(); setLuettelo(false); }}>Arvaa tämä</Nappi>
+            <Nappi paa disabled={!c.canAnswer} onClick={() => { c.send(kesken ? { arvaus: auki.id } : auki.id); sulje(); setLuettelo(null); }}>Arvaa tämä</Nappi>
           </div>
         </div>
-      ) : <p className="varjo px-4 text-center text-lg font-extrabold">{auki.nimi} <span className="font-semibold text-white/85">Sulje napauttamalla.</span></p>}
+      ) : <p className="varjo px-4 text-center text-lg font-extrabold">{luettelo === 'arvaa' ? 'Vain vakooja voi arvata.' : auki.nimi} <span className="font-semibold text-white/85">Sulje napauttamalla.</span></p>}
     </Kuvaruutu>
   );
   if (v.kind === 'l-vakooja-guess') {
@@ -188,17 +209,7 @@ function Vakooja({ c }: { c: LeiriCtx }) {
       </>
     );
   }
-  if (v.kind === 'l-vakooja-reveal') {
-    const paikka = paikat.find((p) => p.id === v.paikka);
-    const sain = (v.saivat as Record<string, number> | undefined)?.[c.uid] ?? 0;
-    return (
-      <>
-        <Kehote>{v.vakooja === c.uid ? 'Sinä olit vakooja' : `Vakooja oli ${c.players[v.vakooja]?.name}`}. {sain ? `Sait ${sain} pistettä!` : 'Et saanut pisteitä.'}</Kehote>
-        {paikka && <button type="button" aria-label={`Avaa isona: ${paikka.nimi}`} onClick={() => setAuki(paikka)}><PaikkaKuva p={paikka} className="w-full rounded-2xl shadow-2xl" /></button>}
-        {isona}
-      </>
-    );
-  }
+  if (v.kind === 'l-vakooja-reveal') return <><VakoojanTulos c={c} avaa={setAuki} />{isona}</>;
   const luku = v.kind === 'l-vakooja-read';
   // suljettu kortti on kaikilla samanlainen ja avattu täyttää aina koko ruudun
   const kortti = (
@@ -209,16 +220,25 @@ function Vakooja({ c }: { c: LeiriCtx }) {
     </button>
   );
   const kaikki = (
-    <button type="button" onClick={() => setLuettelo(true)} className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-[1.25rem] bg-black/40 p-3 text-lg leading-tight font-extrabold ring-2 ring-white/25">
+    <button type="button" onClick={() => setLuettelo('selaa')} className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-[1.25rem] bg-black/40 p-3 text-lg leading-tight font-extrabold ring-2 ring-white/25">
       <Ikoni n="treasure-map" className="h-8 w-8 shrink-0" />Kaikki paikat
+    </button>
+  );
+  // sama nappi kaikilla: vakooja löytää arvauksen heti, eikä nappi paljasta häntä
+  const arvaa = (
+    <button type="button" onClick={() => setLuettelo('arvaa')} className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-[1.25rem] bg-black/40 p-2.5 text-left leading-tight ring-2 ring-accent">
+      <Ikoni n="spy" className="h-8 w-8 shrink-0" /><span><b className="block text-lg leading-tight font-extrabold">Arvaa paikka</b><span className="text-sm font-semibold text-white/80">Vain vakoojalle</span></span>
     </button>
   );
   const ruudut = (
     <>
-      {luettelo && <Luettelo paikat={paikat} onValitse={setAuki} sulje={() => setLuettelo(false)} />}
+      {luettelo && (
+        <Luettelo paikat={paikat} onValitse={setAuki} sulje={() => setLuettelo(null)} otsikko={luettelo === 'arvaa' ? 'Arvaa paikka' : `Kaikki paikat (${paikat.length})`}
+          ohje={luettelo !== 'arvaa' ? undefined : vakooja ? 'Missä muut ovat? Napauta paikkaa ja arvaa. Voit arvata vain kerran.' : 'Vain vakooja voi arvata. Sinä tiedät jo, missä olette.'} />
+      )}
       {auki === 'oma' ? (
         <Kuvaruutu p={vakooja ? VAKOOJAN_KUVA : oma} onClose={sulje}>
-          <p className="varjo px-4 text-center text-lg leading-tight font-extrabold">{vakooja ? 'Sinä olet vakooja! Kun keksit, missä muut ovat, avaa Kaikki paikat ja arvaa. Se käy milloin vain.' : 'Älä sano paikkaa ääneen.'} <span className="font-semibold text-white/85">Piilota napauttamalla.</span></p>
+          <p className="varjo px-4 text-center text-lg leading-tight font-extrabold">{vakooja ? 'Sinä olet vakooja! Kun keksit, missä muut ovat, paina Arvaa paikka. Se käy milloin vain.' : 'Älä sano paikkaa ääneen.'} <span className="font-semibold text-white/85">Piilota napauttamalla.</span></p>
         </Kuvaruutu>
       ) : isona}
     </>
@@ -229,6 +249,7 @@ function Vakooja({ c }: { c: LeiriCtx }) {
         <Kehote>Kuka on vakooja?</Kehote>
         <Pelaajat c={c} uids={Object.keys(c.players).filter((u) => c.players[u].team)} />
         <div className="grid grid-cols-2 gap-2.5">{kortti}{kaikki}</div>
+        {arvaa}
         {ruudut}
       </>
     );
@@ -241,11 +262,14 @@ function Vakooja({ c }: { c: LeiriCtx }) {
           <span className="text-sm font-bold text-white/75">Kysy esimerkiksi</span>
           {[0, 4, 8].map((k) => <span key={k} className="text-xl leading-tight font-semibold">{KYSYMYKSIA[(siemen + k) % KYSYMYKSIA.length]}</span>)}
         </div>
-        <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Valmis äänestämään</Nappi>
+        <div className="grid grid-cols-2 gap-2.5">
+          {arvaa}
+          <Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)} className="!px-2 leading-tight">Valmis äänestämään</Nappi>
+        </div>
         {ruudut}
       </>
     );
-  return (<><Kehote>Missä olette?</Kehote>{kortti}{kaikki}<Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Katsoin, valmis</Nappi>{ruudut}</>);
+  return (<><Kehote>Missä olette?</Kehote>{kortti}<div className="grid grid-cols-2 gap-2.5">{kaikki}{arvaa}</div><Nappi paa disabled={!c.canAnswer || c.sent === true} onClick={() => c.send(true)}>Katsoin, valmis</Nappi>{ruudut}</>);
 }
 
 // ---------- ihmissusi ----------

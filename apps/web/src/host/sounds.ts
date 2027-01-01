@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { animaatiotOn } from '../lib/animaatiot.ts';
+import { animaatiotOn, SAHKE_MS } from '../lib/animaatiot.ts';
 import { kellotilanne } from '../leiri/kellarikello.tsx';
 import { sfx } from '../lib/sound.ts';
 import { esilataaTehosteet, soitaTehoste, tehosteetVaiti } from '../lib/tehosteet.ts';
@@ -12,6 +12,10 @@ function pelinAani(kind: string, v: Record<string, any>, vuoro: number): boolean
   switch (kind) {
     case 'l-pommi-purku': v.viime === 'oikein' ? sfx.oikein() : v.viime === 'vaarin' ? sfx.vaarin() : sfx.whoosh(); return true;
     case 'l-pommi-reveal': v.purettu ? sfx.ilo() : sfx.rajahdys(); return true;
+    case 'l-vakooja-reveal':
+      if (!v.arvaus) return false;
+      setTimeout(() => tulos(v.arvaus === v.paikka), animaatiotOn() ? SAHKE_MS : 0);
+      return true;
     case 'l-samavihje-reveal':
     case 'l-saanto-reveal': tulos(!!v.oikein); return true;
     case 'l-huijari-reveal': tulos(!!v.kiinni); return true;

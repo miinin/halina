@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
   rematch, naytetyt, removePlayer, syncPlayers,
-  advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, LEIRIPELIT, LUKEMATTA, onLeiriton, onYhteispeli, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, YHTA_AIKAA_MS, muistot, teko, ihmissusiRoolit, kolmeArvatut, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA, samaSana, susia, validateInput,
+  aanestykseen, advance, createGame, createRng, expectedResponders, isPhaseComplete, jaaPuolet, KOLME_MS, liianLahella, LEIRIPELIT, LUKEMATTA, onLeiriton, onYhteispeli, tarvitseeLeirit, paljastaa, PAIKKOJA, POMMI_MODUULEJA, ratkaisu, YHTA_AIKAA_MS, muistot, teko, ihmissusiRoolit, kolmeArvatut, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA, samaSana, susia, VAKOOJAN_ARVAUS, validateInput,
   type GameState, type Level, type RoundContext,
 } from './index.ts';
 import { asti, botit, laita, loppuun, pack, pelaajat, peli } from './testiapu.ts';
@@ -94,9 +94,10 @@ describe('Kaksoisagentti', () => {
       expect(isPhaseComplete(g, { [muut[0]]: { arvaus: oikea } })).toBe(false);
       expect(isPhaseComplete(g, { [v]: { arvaus: oikea } })).toBe(true);
       const osui = advance(g, { [v]: { value: { arvaus: oikea }, ms: 0 } });
-      expect(nakyma(osui)).toMatchObject({ kind: 'l-vakooja-reveal', kesken: true, arvaus: oikea, paikka: oikea });
+      expect(nakyma(osui)).toMatchObject({ kind: 'l-vakooja-reveal', kesken: true, arvaus: oikea, paikka: oikea, say: VAKOOJAN_ARVAUS.oikein });
       expect(osui.omat).toEqual({ [v]: 200 });
       const ohi = advance(g, { [v]: { value: { arvaus: vaara }, ms: 0 } });
+      expect(nakyma(ohi).say).toBe(VAKOOJAN_ARVAUS.vaarin);
       expect(ohi.omat).toEqual(Object.fromEntries(muut.map((u) => [u, 100])));
       // seuraava kierros alkaa puhtaalta pöydältä
       const uusi = advance(ohi);
@@ -104,14 +105,24 @@ describe('Kaksoisagentti', () => {
       expect(tila(uusi)).toMatchObject({ kesken: false, arvaus: null, pisteet: {} });
     }
   });
-  it('aloittaja arvotaan ja kysymyksiä jatketaan puhumalla, kunnes kaikki ovat valmiita', () => {
+  it('aloittaja arvotaan ja kysymyksiä jatketaan puhumalla, kunnes yli puolet haluaa äänestää', () => {
     const g = asti(peli([{ mode: 'vakooja', count: 1 }]), 'l-vakooja-ask');
     const uids = Object.keys(g.players);
     const a = nakyma(g).aloittaa as string;
     expect(uids).toContain(a);
     // vuoroa ei merkitä puhelimeen
     expect(validateInput(g, a, { kysyn: uids.find((u) => u !== a) }).ok).toBe(false);
-    expect(isPhaseComplete(g, { [a]: true })).toBe(false);
+    const valmiita = (peli: GameState, n: number) => isPhaseComplete(peli, Object.fromEntries(expectedResponders(peli).slice(0, n).map((u) => [u, true])));
+    expect([1, 3, 4, 6].map((n) => valmiita(g, n))).toEqual([false, false, true, true]);
+    // yhteyden katkaisseita ei lasketa: viidestä riittää kolme
+    const viisi = { ...g, players: { ...g.players, [uids[0]]: { ...g.players[uids[0]], connected: false } } };
+    expect([2, 3].map((n) => valmiita(viisi, n))).toEqual([false, true]);
+    expect([3, 4, 5].map(aanestykseen)).toEqual([2, 3, 3]);
+    // korttia katsotaan ja vakoojaa äänestetään edelleen rauhassa: kaikkia odotetaan
+    for (const kind of ['l-vakooja-read', 'l-vakooja-vote']) {
+      const x = asti(peli([{ mode: 'vakooja', count: 1 }]), kind);
+      expect(isPhaseComplete(x, Object.fromEntries(uids.slice(1).map((u) => [u, kind.endsWith('read') ? true : uids.find((y) => y !== u)])))).toBe(false);
+    }
     expect(nakyma(advance(g, Object.fromEntries(uids.map((u) => [u, { value: true, ms: 0 }])))).kind).toBe('l-vakooja-vote');
   });
   it('on yksinpeli: leirejä ei tarvita ja lopussa on pelaajien tulokset', () => {
