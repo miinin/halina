@@ -58,7 +58,7 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   hiiri: { taivas: ['#3a2418', '#9a5f34', '#f3cf8e'], valo: '#fff0c4', x: 960, y: 260, tumma: '#1d110a', piirre: 'tulikarpaset', merkki: 'mouse' },
   apinoi: { taivas: ['#12403c', '#3f8f6a', '#f6dc8c'], valo: '#fffbe0', x: 330, y: 230, tumma: '#0a2420', vuoret: true, piirre: 'tulikarpaset', merkki: 'monkey' },
   kymppi: { taivas: ['#14264a', '#2f6fa0', '#f6c667'], valo: '#fff1c2', x: 620, y: 380, tumma: '#0c1930', piirre: 'tahdet', merkki: 'podium' },
-  sahke: { taivas: ['#1c2a30', '#4c6a68', '#dcc697'], valo: '#fff3d6', x: 330, y: 210, tumma: '#101a1e', vuoret: true, piirre: 'sade', merkki: 'envelope' },
+  sahke: { taivas: ['#1c2a30', '#4c6a68', '#dcc697'], valo: '#fff3d6', x: 330, y: 210, tumma: '#101a1e', vuoret: true, piirre: 'tahdet', merkki: 'envelope' },
   lonkero: { taivas: ['#061c22', '#12564a', '#86c8a2'], valo: '#dcffe8', x: 960, y: 190, tumma: '#04161a', piirre: 'tahdet', merkki: 'giant-squid' },
   kuutamo: { taivas: ['#07131f', '#1c3f5c', '#8fb0b8'], valo: '#fff6da', x: 960, y: 190, tumma: '#050d15', vuoret: true, piirre: 'tahdet', merkki: 'rocket' },
   syvyys: { taivas: ['#06222b', '#17606a', '#7cc4b4'], valo: '#eafff4', x: 640, y: 170, tumma: '#04171d', piirre: 'jarvi', merkki: 'submarine' },

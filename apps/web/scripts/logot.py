@@ -17,6 +17,20 @@ nimet |= {'peitekuvat': 'koodikuvat', 'peitepari': 'koodipari', 'syvasukellus': 
 # ja pelien vanhat nimet (ennen 28.12.2026)
 nimet |= {'koodinimet': 'peitesanat', 'vakoojamokissa': 'vakooja', 'heitto': 'sutkaus', 'kolmentasonvisa': 'tasovisa', 'kolmekierrosta': 'kolme', 'mokinihmissusi': 'ihmissusi', 'samallaaallolla': 'aalto'}
 ulos = J / 'apps/web/src/leiri/logot'
+def irtopisteet_pois(i, raja=60):
+    """Poistaa kuvantekijän jättämät yksittäiset pisteet tarran ulkopuolelta. Isommat irto-osat (tähdet, kuplat) jäävät."""
+    a = i.getchannel('A'); kartta = a.point(lambda x: 255 if x > 8 else 0); p = kartta.load(); v = a.load()
+    for y in range(i.height):
+        for x in range(i.width):
+            if p[x, y] != 255: continue
+            osa, jono = [], [(x, y)]; p[x, y] = 1
+            while jono:
+                cx, cy = jono.pop(); osa.append((cx, cy))
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < i.width and 0 <= ny < i.height and p[nx, ny] == 255: p[nx, ny] = 1; jono.append((nx, ny))
+            if len(osa) < raja:
+                for c in osa: v[c] = 0
+    i.putalpha(a); return i
 valmis = lambda kohde, *lahteet: '--kaikki' not in sys.argv and kohde.exists() and all(kohde.stat().st_mtime >= f.stat().st_mtime for f in lahteet)
 for f in sorted((J / 'pelit').glob('*.*'), key=lambda f: f.stat().st_mtime):  # samasta pelistä jää voimaan uusin
     lahin = difflib.get_close_matches(siisti(f.stem), nimet, 1, 0.85)  # pieni kirjoitusvirhe ei haittaa
@@ -31,7 +45,7 @@ for f in sorted((J / 'pelit').glob('*.*'), key=lambda f: f.stat().st_mtime):  # 
         print('KESKEN', f.name, e); continue
     b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()
     if b: i = i.crop(b)
-    i = i.convert('RGBa'); i.thumbnail((430, 430), Image.LANCZOS); i.convert('RGBA').save(kohde, quality=78, method=6)
+    i = i.convert('RGBa'); i.thumbnail((430, 430), Image.LANCZOS); irtopisteet_pois(i.convert('RGBA')).save(kohde, quality=78, method=6)
     print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 print('siluetti vielä:', ', '.join(v for k, v in pelit.items() if not (ulos / f'{k}.webp').exists() and f"  {k}: [[" in fi))
 

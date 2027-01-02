@@ -31,7 +31,7 @@ function Ruudut({ c, loppu }: { c: C; loppu: boolean }) {
         const nyt = viime?.k === x.k && !loppu;
         const jono = loppu && v.tyyppi === 'jarjestys';
         return (
-          <motion.li key={x.k} initial={false} animate={{ scale: nyt ? [1, 1.07, 1] : 1 }} transition={{ duration: 0.4 }} className={`flex min-w-0 rounded-2xl text-center ${jono ? 'items-center gap-4 px-4 py-1.5 @3xl:py-2.5' : 'min-h-24 flex-col items-center justify-center gap-1.5 px-2 py-2 @3xl:min-h-[calc(var(--tvh,1vh)*18)]'} ${auki ? 'bg-paperi text-muste' : 'bg-black/50 text-white ring-2 ring-white/25 ring-inset'} ${nyt ? 'outline-[6px] outline-accent' : ''}`}>
+          <motion.li key={x.k} initial={false} animate={{ scale: nyt ? [1, 1.07, 1] : 1 }} transition={{ duration: 0.4 }} className={`flex min-w-0 rounded-2xl text-center ${jono ? 'items-center gap-4 px-4 py-1.5 @3xl:py-2.5' : 'min-h-24 flex-col items-center justify-center gap-1.5 px-2 py-2 @3xl:min-h-[calc(var(--tvh,1vh)*18)]'} ${auki ? 'bg-paperi text-muste' : 'bg-[#14202c]/88 text-white ring-2 ring-white/25 ring-inset'} ${nyt ? 'outline-[6px] outline-accent' : ''}`}>
             {jono && <b className="w-[1.6em] shrink-0 text-right text-2xl tabular-nums @3xl:text-4xl">{x.v! + 1}.</b>}
             <span className={`max-w-full leading-[1.05] font-extrabold text-balance hyphens-auto ${x.n.length > 20 ? 'text-base @3xl:text-2xl' : x.n.length > 12 ? 'text-lg @3xl:text-[1.9rem]' : 'text-xl @3xl:text-4xl'} ${jono ? 'text-left' : ''}`}>{x.n}</span>
             {auki && !jono && (
