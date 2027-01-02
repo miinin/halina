@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { lahinPisteet, mittariPisteet, PUTKI, TUPLAPELIT, YKSIN_PARAS, type LeiriModeId } from '@halina/engine';
+import { lahinPisteet, mittariPisteet, PUTKI, TUPLAPELIT, YKSIN_PARAS, type LeiriModeId, type Tehtava } from '@halina/engine';
 import { Haamu, Kaytava } from '../leiri/kummitus.tsx';
 import { Kasi, Sormikirjaimet, Veri } from '../leiri/verivisa.tsx';
 import { Ikoni, Kartta, Nasta } from '../leiri/osat.tsx';
@@ -13,7 +13,7 @@ import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
 import { Kuva, omaKuva } from '../leiri/kuvat.tsx';
 import { HUKKAROOLIT } from '../leiri/hukkasana.tsx';
 import { Kortti } from '../leiri/vaisto.tsx';
-import { MaaKuva, RadioKuva, TehtavaLappu, TikkiKortti } from '../leiri/tikkipelit.tsx';
+import { MaaKuva, RadioKuva, TehtavaLappu, TikkiKortti, VihjeLappu } from '../leiri/tikkipelit.tsx';
 import { Esiin, Hahmo, Huone, Kirjoitus, Kupla, Laatta, Lahikuva, Lista, Nuolioikealle, Pelaaja, Puhelin, Raketit, Rivi, Ruutu, Sormi, Tulos, Tv, TvTeksti, VAKI, Vertaa, type HahmoId, type PelaajaTiedot } from './osat.tsx';
 
 /** Kohtauksen aihe. Samat aiheet samassa järjestyksessä jokaisessa pelissä, jotta esittelyä on helppo seurata. */
@@ -63,8 +63,28 @@ const Yhdessa = ({ kuva, oma, teksti, n }: { kuva?: string; oma?: ReactNode; tek
 const Tikki = ({ peli, kortit, k, voittaja }: { peli: 'kuutamo' | 'syvyys'; kortit: [HahmoId, string][]; k: number; voittaja?: number }) => (
   <Rivi vali="gap-8">{kortit.map(([h, x], i) => <div key={h} className="flex flex-col items-center gap-3"><span className={`grid h-52 w-40 place-items-center rounded-3xl text-[7.6rem] ${voittaja === i && k > 0.72 ? 'bg-good/35 ring-4 ring-good' : ''}`}>{k > i * 0.17 && <Esiin><TikkiKortti k={x} peli={peli} /></Esiin>}</span><Hahmo h={h} ilme={voittaja === i && k > 0.72 ? 'ilo' : 'hymy'} className="h-32" /></div>)}</Rivi>
 );
-const tehtava = (kortti: string, tila: 'auki' | 'tehty' = 'auki') => ({ id: kortti, ehto: { t: 'kortit' as const, kortit: [kortti] }, tila });
+const tehtava = (kortti: string, tila: 'auki' | 'tehty' = 'auki'): Tehtava => ({ id: kortti, ehto: { t: 'kortit' as const, kortit: [kortti] }, tila });
 const Kasikortit = ({ peli, kortit, himmeat = [] }: { peli: 'kuutamo' | 'syvyys'; kortit: string[]; himmeat?: string[] }) => <span className="grid w-max grid-cols-2 justify-items-center gap-[.08em] text-[2.5em] [&>:last-child]:col-span-2">{kortit.map((x) => <TikkiKortti key={x} k={x} peli={peli} himmea={himmeat.includes(x)} />)}</span>;
+
+/** Kuutamokeikan ja Syvissä vesissä -pelin esittely samassa järjestyksessä kuin matka etenee. */
+const tikkiEsittely = (peli: 'kuutamo' | 'syvyys', x: { idea: string; laatat: [string, string]; omaksi: string; tehtavat: [Tehtava, Tehtava]; valtti: string; hyva: string; tulos: string }): Kohtaus[] => {
+  const [eka, toka] = x.tehtavat;
+  const Laput = ({ nayta }: { nayta: Tehtava[] }) => <span className={`flex gap-[1em] text-[1.5em] ${peli === 'syvyys' ? 'flex-col' : ''}`}>{nayta.map((y) => <TehtavaLappu key={y.id} x={y} peli={peli} />)}</span>;
+  const lappu = (y: Tehtava) => <TehtavaLappu x={y} peli={peli} className={peli === 'kuutamo' ? 'text-[1.3em]' : 'text-[.72em]'} />;
+  return [
+    s(I, x.idea, (k) => <Rivi vali="gap-8"><Hahmo h="aino" ilme="ilo" className="h-44" /><Hahmo h="mikko" className="h-52" /><Laatta className="w-64"><MaaKuva m="x" peli={peli} className="h-40 w-48" />{x.laatat[k < 0.5 ? 0 : 1]}</Laatta><Hahmo h="ritva" className="h-52" /><Hahmo h="onni" ilme="ilo" className="h-44" /></Rivi>),
+    s(N, 'Jokainen saa kortteja, jotka vain hän näkee puhelimestaan. Tehtävät näkyvät kaikille televisiosta.', () => <Huone mode={peli} tv={<Laput nayta={[eka, toka]} />} vaki={([['aino', ['s2', 'p7', 'k5']], ['mikko', ['s8', 'v3', 'x2']], ['ritva', ['p1', 'k9', 'v6']], ['onni', ['s4', 'p8', 'v9']]] as const).map(([h, y]) => ({ h, korosta: true, puhelin: <Kasikortit peli={peli} kortit={[...y]} /> }))} />),
+    s(T, 'Ensin jaetaan tehtävät. Kapteeni valitsee ensimmäisenä ja muut vuorotellen hänen jälkeensä.', (k) => <Huone mode={peli} tv={k < 0.75 ? <Laput nayta={k < 0.45 ? [eka, toka] : [toka]} /> : <TvTeksti>Kaikki on jaettu</TvTeksti>} vaki={[{ h: 'ritva', rooli: 'kapteeni', puhelin: k > 0.45 ? lappu(eka) : undefined, korosta: k <= 0.45 }, { h: 'mikko', puhelin: k > 0.75 ? lappu(toka) : undefined, korosta: k > 0.45 && k <= 0.75 }, { h: 'aino' }, { h: 'onni' }]} />),
+    s(T, x.omaksi, (k) => <Rivi vali="gap-16">{([['ritva', eka], ['mikko', toka]] as const).map(([h, y], i) => <div key={h} className="flex w-96 flex-col items-center gap-5"><span className="grid h-44 place-items-end text-2xl">{k > 0.1 + i * 0.35 && <Esiin><TehtavaLappu x={y} peli={peli} className={peli === 'kuutamo' ? 'text-[1.6em]' : ''} /></Esiin>}</span><Hahmo h={h} ilme={h === 'mikko' ? 'mietti' : 'hymy'} className="h-52" /></div>)}</Rivi>),
+    s(T, 'Sitten lyödään kortteja. Kapteeni aloittaa ja muut lyövät vuorollaan samaa väriä, jos sitä on.', (k) => <Tikki peli={peli} k={k} kortit={[['ritva', 'k4'], ['mikko', 'k3'], ['aino', 'k5'], ['onni', 'p8']]} />),
+    s(T, 'Suurin aloitusvärin kortti voittaa kaikki pöydän kortit. Tätä kutsutaan tikiksi. Voittaja aloittaa seuraavan.', (k) => <Tikki peli={peli} k={0.72 + k} voittaja={0} kortit={[['ritva', 'k9'], ['mikko', 'k3'], ['aino', 'k5'], ['onni', 'p8']]} />),
+    s(T, x.valtti, (k) => <Tikki peli={peli} k={k} voittaja={1} kortit={[['aino', 's6'], ['mikko', 'x2'], ['ritva', 's8'], ['onni', 's4']]} />),
+    s(T, 'Jokaisella on yksi vihje. Anna se puhelimesta milloin vain, niin muut näkevät yhden korttisi tikin jälkeen.', (k) => <Huone mode={peli} tv={k > 0.6 ? <Esiin><VihjeLappu kortti="p8" merkki="suurin" peli={peli} className="text-[2.1em]" /></Esiin> : <><RadioKuva className="h-[6em] w-[6em]" /><TvTeksti>Vihje</TvTeksti></>} vaki={[{ h: 'onni', korosta: true, puhelin: <Kasikortit peli={peli} kortit={['s4', 'p3', 'p8']} himmeat={k > 0.3 ? ['s4', 'p3'] : []} /> }, { h: 'aino', ilme: 'mietti' }, { h: 'mikko', ilme: 'mietti' }, { h: 'ritva', ajattelee: k > 0.75 ? 'Onni voittaa punaiset!' : undefined }]} />),
+    s(T, 'Vihreä nuoli kertoo, että kortti on pelaajan suurin sitä väriä. Punainen nuoli tarkoittaa pienintä ja harmaa ykkönen ainoaa.', (k) => <Rivi vali="gap-14">{([['p8', 'suurin'], ['s2', 'pienin'], ['v6', 'ainoa']] as const).map(([y, m], i) => <span key={m} className="grid h-64 w-72 place-items-center text-[2.6rem]">{k > [0, 0.45, 0.68][i] && <Esiin><VihjeLappu kortti={y} merkki={m} peli={peli} className="text-[2.6rem]" /></Esiin>}</span>)}</Rivi>),
+    s(V, 'Älä kerro korteistasi muuta. Tehtävien jaosta saa kyllä puhua.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: x.hyva, miksi: 'Tehtävistä saa puhua.' }} huono={{ h: 'onni', sanoo: 'Minulla on punainen kahdeksikko!', miksi: 'Korteista puhuminen pilaa pelin.' }} />),
+    s(P, 'Matka onnistuu, kun jokainen tehtävä onnistuu. Sitten tulee seuraava matka tai voitte valita minkä tahansa muun.', () => <Yhdessa oma={<MaaKuva m={peli === 'kuutamo' ? 'h' : 'x'} peli={peli} className="h-28 w-36" />} teksti={x.tulos} n="4/5" />),
+  ];
+};
 
 const TAVARAT = ['guitar', 'umbrella', 'teapot', 'key', 'boots', 'top-hat'];
 const Poyta = ({ ilman, korosta }: { ilman?: string; korosta?: boolean }) => (
@@ -421,27 +441,19 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
     s(P, 'Joka tasolla jokainen saa yhden kortin enemmän. Montako tasoa pääsette yhdessä?', () => <Yhdessa kuva="brain" teksti="Tasoja läpäisty" n="6/8" />),
   ],
 
-  kuutamo: [
-    s(I, 'Lennätte raketilla kuuhun ja takaisin. Kaikki ovat samalla puolella ja jokaisella on oma tehtävä.', (k) => <Rivi vali="gap-8"><Hahmo h="aino" ilme="ilo" className="h-44" /><Hahmo h="mikko" className="h-52" /><Laatta className="w-64"><MaaKuva m="x" peli="kuutamo" className="h-40 w-40" />{k < 0.5 ? 'Lähtölaskenta' : 'Kuuhun!'}</Laatta><Hahmo h="ritva" className="h-52" /><Hahmo h="onni" ilme="ilo" className="h-44" /></Rivi>),
-    s(N, 'Jokainen näkee puhelimestaan vain omat korttinsa. Tehtävät näkyvät kaikille televisiosta.', () => <Huone mode="kuutamo" tv={<span className="flex gap-[1em] text-[1.6em]"><TehtavaLappu x={tehtava('k5')} peli="kuutamo" /><TehtavaLappu x={tehtava('s8')} peli="kuutamo" /></span>} vaki={([['aino', ['s2', 'p7', 'k5']], ['mikko', ['s8', 'v3', 'x2']], ['ritva', ['p1', 'k9', 'v6']], ['onni', ['s4', 'p8', 'v9']]] as const).map(([h, x]) => ({ h, korosta: true, puhelin: <Kasikortit peli="kuutamo" kortit={[...x]} /> }))} />),
-    s(T, 'Tehtävä on kortti, joka sinun pitää voittaa. Kapteeni valitsee ensin ja sitten muut vuorotellen.', (k) => <Huone mode="kuutamo" tv={<span className="flex gap-[1em] text-[1.6em]">{k < 0.45 && <TehtavaLappu x={tehtava('k5')} peli="kuutamo" />}{k < 0.75 && <TehtavaLappu x={tehtava('s8')} peli="kuutamo" />}{k >= 0.75 && <TvTeksti>Kaikki on jaettu</TvTeksti>}</span>} vaki={[{ h: 'ritva', rooli: 'kapteeni', puhelin: k > 0.45 ? <TehtavaLappu x={tehtava('k5')} peli="kuutamo" className="text-[1.3em]" /> : undefined, korosta: k <= 0.45 }, { h: 'mikko', puhelin: k > 0.75 ? <TehtavaLappu x={tehtava('s8')} peli="kuutamo" className="text-[1.3em]" /> : undefined, korosta: k > 0.45 && k <= 0.75 }, { h: 'aino' }, { h: 'onni' }]} />),
-    s(T, 'Jokainen lyö vuorollaan yhden kortin. Jos sinulla on aloittajan väriä, sinun on lyötävä sitä. Suurin kortti vie tikin.', (k) => <Tikki peli="kuutamo" k={k} voittaja={2} kortit={[['aino', 'k5'], ['mikko', 'k3'], ['ritva', 'k9'], ['onni', 'p8']]} />),
-    s(T, 'Raketti voittaa kaikki värit. Sen saa lyödä vain, jos aloittajan väriä ei ole.', (k) => <Tikki peli="kuutamo" k={k} voittaja={1} kortit={[['aino', 's6'], ['mikko', 'x2'], ['ritva', 's8'], ['onni', 's4']]} />),
-    s(T, 'Saat kerran näyttää yhden kortin ja kertoa, onko se sinun suurin, pienin tai ainoa sitä väriä.', (k) => <Huone mode="kuutamo" tv={k > 0.45 ? <Esiin><span className="flex items-center gap-[.5em] rounded-[1em] bg-paperi px-[1em] py-[.5em] text-[2em] font-extrabold text-muste"><TikkiKortti k="p8" peli="kuutamo" className="text-[3em]" />suurin</span></Esiin> : <><RadioKuva className="h-[6em] w-[6em]" /><TvTeksti>Vihje</TvTeksti></>} vaki={[{ h: 'onni', korosta: true, puhelin: <Kasikortit peli="kuutamo" kortit={['s4', 'p3', 'p8']} himmeat={k > 0.3 ? ['s4', 'p3'] : []} /> }, { h: 'aino', ilme: 'mietti' }, { h: 'mikko', ilme: 'mietti' }, { h: 'ritva', ajattelee: k > 0.65 ? 'Onni voittaa punaiset!' : undefined }]} />),
-    s(V, 'Älä kerro korteistasi muuta. Tehtävien jaosta saa kyllä puhua.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Voisin ottaa tuon keltaisen.', miksi: 'Tehtävistä saa puhua.' }} huono={{ h: 'onni', sanoo: 'Minulla on punainen kahdeksikko!', miksi: 'Korteista puhuminen pilaa pelin.' }} />),
-    s(P, 'Kun kaikki tehtävät onnistuvat, pääsette vaikeammalle matkalle. Ensi kerralla voitte jatkaa siitä, mihin jäitte.', () => <Yhdessa oma={<MaaKuva m="h" peli="kuutamo" className="h-28 w-28" />} teksti="Matkoja onnistui" n="4/5" />),
-  ],
+  kuutamo: tikkiEsittely('kuutamo', {
+    idea: 'Lennätte raketilla kuuhun ja takaisin. Kaikki ovat samalla puolella ja jokaisella on oma tehtävä.', laatat: ['Lähtölaskenta', 'Kuuhun!'],
+    omaksi: 'Tehtävä on kortti, joka sinun on voitettava itsellesi. Se koskee vain sinua, mutta muut voivat auttaa.',
+    tehtavat: [tehtava('k5'), tehtava('s8')],
+    valtti: 'Raketti voittaa kaikki värit. Sen saa lyödä vain, jos aloittajan väriä ei ole.', hyva: 'Voisin ottaa tuon keltaisen.', tulos: 'Matkoja onnistui',
+  }),
 
-  syvyys: [
-    s(I, 'Sukellatte kotijärven pohjaan. Kaikki ovat samalla puolella ja jokaisella on oma tehtävä.', (k) => <Rivi vali="gap-8"><Hahmo h="aino" ilme="ilo" className="h-44" /><Hahmo h="mikko" className="h-52" /><Laatta className="w-64"><MaaKuva m="x" peli="syvyys" className="h-40 w-48" />{k < 0.5 ? 'Laiturin alla' : 'Kohti syvää'}</Laatta><Hahmo h="ritva" className="h-52" /><Hahmo h="onni" ilme="ilo" className="h-44" /></Rivi>),
-    s(N, 'Jokainen näkee puhelimestaan vain omat korttinsa. Tehtävät näkyvät kaikille televisiosta.', () => <Huone mode="syvyys" tv={<span className="flex flex-col gap-[.7em] text-[1.5em]"><TehtavaLappu x={{ id: 'a', ehto: { t: 'tasan', n: 2 }, tila: 'auki' }} peli="syvyys" /><TehtavaLappu x={{ id: 'b', ehto: { t: 'eimaata', maat: ['p'] }, tila: 'auki' }} peli="syvyys" /></span>} vaki={([['aino', ['s2', 'p7', 'k5']], ['mikko', ['s8', 'v3', 'x2']], ['ritva', ['p1', 'k9', 'v6']], ['onni', ['s4', 'p8', 'v9']]] as const).map(([h, x]) => ({ h, korosta: true, puhelin: <Kasikortit peli="syvyys" kortit={[...x]} /> }))} />),
-    s(T, 'Tehtävät ovat erilaisia. Yhden pitää voittaa viimeinen tikki ja toinen ei saa voittaa yhtään punaista.', (k) => <Rivi vali="gap-16">{([['ritva', { t: 'vika' }], ['mikko', { t: 'eimaata', maat: ['p'] }]] as const).map(([h, e], i) => <div key={h} className="flex w-96 flex-col items-center gap-6"><span className="grid h-28 place-items-center text-2xl">{k > 0.2 + i * 0.3 && <Esiin><TehtavaLappu x={{ id: h, ehto: e.t === 'vika' ? { t: 'vika' } : { t: 'eimaata', maat: ['p'] }, tila: 'auki' }} peli="syvyys" /></Esiin>}</span><Hahmo h={h} ilme={h === 'mikko' ? 'mietti' : 'hymy'} className="h-56" /></div>)}</Rivi>),
-    s(T, 'Jokainen lyö vuorollaan yhden kortin. Jos sinulla on aloittajan väriä, sinun on lyötävä sitä. Suurin kortti vie tikin.', (k) => <Tikki peli="syvyys" k={k} voittaja={2} kortit={[['aino', 's5'], ['mikko', 's3'], ['ritva', 's9'], ['onni', 'p8']]} />),
-    s(T, 'Sukellusvene voittaa kaikki värit. Sen saa lyödä vain, jos aloittajan väriä ei ole.', (k) => <Tikki peli="syvyys" k={k} voittaja={1} kortit={[['aino', 'v6'], ['mikko', 'x2'], ['ritva', 'v8'], ['onni', 'v4']]} />),
-    s(T, 'Saat kerran näyttää yhden kortin ja kertoa, onko se sinun suurin, pienin tai ainoa sitä väriä.', (k) => <Huone mode="syvyys" tv={k > 0.45 ? <Esiin><span className="flex items-center gap-[.5em] rounded-[1em] bg-paperi px-[1em] py-[.5em] text-[2em] font-extrabold text-muste"><TikkiKortti k="p8" peli="syvyys" className="text-[3em]" />suurin</span></Esiin> : <><RadioKuva className="h-[6em] w-[6em]" /><TvTeksti>Vihje</TvTeksti></>} vaki={[{ h: 'onni', korosta: true, puhelin: <Kasikortit peli="syvyys" kortit={['s4', 'p3', 'p8']} himmeat={k > 0.3 ? ['s4', 'p3'] : []} /> }, { h: 'aino', ilme: 'mietti' }, { h: 'mikko', ilme: 'mietti' }, { h: 'ritva', ajattelee: k > 0.65 ? 'Onni voittaa punaiset!' : undefined }]} />),
-    s(V, 'Älä kerro korteistasi muuta. Tehtävien jaosta saa kyllä puhua.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Viimeinen tikki sopii minulle.', miksi: 'Tehtävistä saa puhua.' }} huono={{ h: 'onni', sanoo: 'Minulla on punainen kahdeksikko!', miksi: 'Korteista puhuminen pilaa pelin.' }} />),
-    s(P, 'Kun kaikki tehtävät onnistuvat, pääsette syvemmälle. Ensi kerralla voitte jatkaa siitä, mihin jäitte.', () => <Yhdessa oma={<MaaKuva m="x" peli="syvyys" className="h-32 w-40" />} teksti="Sukelluksia onnistui" n="4/5" />),
-  ],
+  syvyys: tikkiEsittely('syvyys', {
+    idea: 'Sukellatte kotijärven pohjaan. Kaikki ovat samalla puolella ja jokaisella on oma tehtävä.', laatat: ['Laiturin alla', 'Kohti syvää'],
+    omaksi: 'Tehtävä koskee vain sitä, joka sen ottaa. Yhden on voitettava jokin kortti ja toinen ei saa voittaa yhtään punaista.',
+    tehtavat: [tehtava('k5'), { id: 'eimaata', ehto: { t: 'eimaata', maat: ['p'] }, tila: 'auki' }],
+    valtti: 'Sukellusvene voittaa kaikki värit. Sen saa lyödä vain, jos aloittajan väriä ei ole.', hyva: 'Voisin ottaa tuon keltaisen.', tulos: 'Sukelluksia onnistui',
+  }),
 
   saanto: [
     s(I, 'Kaikki muut noudattavat samaa salaista sääntöä, kun he vastaavat. Yksi yrittää päätellä, mikä sääntö on.', () => <Rivi vali="gap-10"><div className="text-[24px]"><Pelaaja h="ritva" ajattelee="Mitä outoa noissa vastauksissa on?" rooli="arvaa" /></div><Laatta kuva="secret-book" className="w-60">Salainen sääntö</Laatta>{(['aino', 'mikko', 'onni'] as const).map((h) => <Hahmo key={h} h={h} ilme="juoni" className="h-44" />)}</Rivi>),

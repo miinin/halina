@@ -2,7 +2,7 @@ import type { GameMode, PhaseSpec, Rng, RoundContext, Uid } from '../../types.ts
 import { createRng } from '../../util.ts';
 import { arvo as syote, hylkaa, hyvaksy, osallistujat, vaihe } from './yhteiset.ts';
 import {
-  arvoSyvat, maa, numero, pakka, sallitut, tehtavienTila, tikinVoittaja, VALTTI, vihjeeksi,
+  voiOnnistua, arvoSyvat, maa, numero, pakka, sallitut, tehtavienTila, tikinVoittaja, VALTTI, vihjeeksi,
   type Ehto, type Lyonti, type Tehtava, type Tikki, type Vihjemerkki,
 } from './tikkitehtavat.ts';
 
@@ -169,8 +169,9 @@ export const TIKKIMATKAT: Record<TikkiPeli, Matka[]> = { kuutamo: KUUTAMON_MATKA
 export const matkaOf = (p: TikkiPeli, taso: number): Matka => TIKKIMATKAT[p][Math.min(taso, TIKKIMATKAT[p].length) - 1];
 
 export const TIKKI_SANOO = {
-  jatko: 'Jatketaanko siitä, mihin viimeksi jäätiin?',
-  valinta: 'Kapteeni valitsee ensimmäisenä. Tehtävistä saa puhua, mutta korteista ei!',
+  jatko: 'Mikä matka pelataan? Valitkaa puhelimesta!',
+  valinta: 'Nyt jaetaan tehtävät. Kapteeni valitsee ensimmäisenä. Tehtävä koskee vain sitä, joka sen ottaa!',
+  valmis: 'Tehtävät ovat selvillä. Katsokaa korttinne ja painakaa Valmis. Kapteeni aloittaa.',
   jako: 'Nyt kapteeni jakaa tehtävät. Kertokaa kapteenille vain, onko kätenne hyvä vai huono!',
   aika: 'Aika loppui kesken!',
   vaihto: 'Jokainen sai yhden kortin naapurilta. Katsokaa kättänne!',
@@ -189,8 +190,10 @@ interface TikkiState {
   i: number;
   maara: number;
   taso: number;
-  /** taso, jolta voidaan jatkaa; 1 = ei kysytä */
+  /** matka, jota ehdotetaan alussa: viimeksi pelattua seuraava */
   jatkotaso: number;
+  /** matka on valittu: alun kysymystä ei näytetä uudestaan */
+  valinnut: boolean;
   onnistui: number;
   /** saman matkan epäonnistumiset: jokaisesta saa yhden lisävihjeen */
   uusintoja: number;
@@ -209,6 +212,8 @@ interface TikkiState {
   /** näytetyt kortit, jotka ovat vielä kädessä, ja jäljellä olevat vihjeet */
   vihjeet: Record<Uid, Kadesta[]>;
   vihjeita: Record<Uid, number>;
+  /** kesken tikin annettu vihje: kortti näytetään heti, kun se on sallittua */
+  odottaa: Record<Uid, string>;
   /** ilman vihjeitä jäänyt pelaaja */
   mykka: Uid | null;
   /** punaisen ysin haltija, jos se kerrotaan kaikille */
@@ -219,14 +224,18 @@ interface TikkiState {
   aika: number | null;
   kokoAika: number | null;
   lapi: boolean;
+  /** ainoa peli: matkoja pelataan niin kauan kuin halutaan. Kokoelmassa maara kertoo, milloin on seuraavan pelin vuoro. */
+  rajaton: boolean;
+  /** tuloksissa valittiin pelin vaihto */
+  lopetus: boolean;
 }
 
 const seuraava = (s: TikkiState, uid: Uid): Uid => s.istuvat[(s.istuvat.indexOf(uid) + 1) % s.istuvat.length];
 const tilanne = (s: TikkiState) => ({ tikit: s.tikit, jaljella: s.tikkeja - s.tikit.length, kapteeni: s.kapteeni, uids: s.istuvat });
 const vapaat = (s: TikkiState) => s.tehtavat.filter((x) => !x.uid && !x.yhteinen);
 
-/** Voiko pelaaja ottaa tehtävän. Kapteeni ei voi kilpailla itsensä kanssa. */
-const sopii = (s: TikkiState, x: Tehtava, uid: Uid): boolean => !x.uid && !(x.ehto.t === 'kapteeni' && uid === s.kapteeni);
+/** Voiko pelaaja ottaa tehtävän. Kapteeni ei voi kilpailla itsensä kanssa eikä kukaan saa tehtävää, joka on hänen korteillaan mahdoton. */
+const sopii = (s: TikkiState, x: Tehtava, uid: Uid): boolean => !x.uid && !(x.ehto.t === 'kapteeni' && uid === s.kapteeni) && voiOnnistua(s.kadet[uid], x.ehto);
 /** Jakaako kapteeni tehtävät muille. */
 const jakaja = (s: TikkiState) => matkaOf(s.peli, s.taso).jako;
 /** Kenelle kapteeni voi antaa seuraavan tehtävän (tai kaikki). */
@@ -248,10 +257,15 @@ function radioAuki(s: TikkiState): boolean {
   const r = matkaOf(s.peli, s.taso).radio;
   return r !== 'hiljaa' && !(typeof r === 'number' && s.tikit.length + 1 < r);
 }
+/** Näkyykö nyt annettu vihje heti. Muuten se jää odottamaan tikin loppua tai radiota. */
+const vihjeHeti = (s: TikkiState): boolean => (s.stage === 'valmis' || s.stage === 'peli') && !s.poyta.length && radioAuki(s);
+/** Kortit, jotka pelaaja voi valita vihjeeksi. Vihjeen saa antaa milloin vain, myös kesken tikin. */
 const vihjeetSalli = (s: TikkiState, uid: Uid): Kadesta[] =>
-  (s.stage === 'valmis' || s.stage === 'peli') && !s.poyta.length && radioAuki(s) && s.vihjeita[uid] > 0 && s.kadet[uid]
+  ['valmis', 'peli', 'tikki'].includes(s.stage) && matkaOf(s.peli, s.taso).radio !== 'hiljaa' && s.vihjeita[uid] > 0 && s.kadet[uid]
     ? vihjeeksi(s.kadet[uid]).filter((x) => !s.vihjeet[uid].some((y) => y.kortti === x.kortti))
     : [];
+/** Päättääkö vastaus vaiheen. Kesken tikin annettu toisen vihje ei keskeytä vuorossa olevaa. */
+const lopettaa = (s: TikkiState, uid: Uid | undefined, v: unknown): boolean => v !== 'ei' && (typeof v !== 'string' || v[0] !== '?' || uid === s.vuoro || (v !== '?' && vihjeHeti(s)));
 
 /** Käsi maittain ja suurin viimeisenä, valtit lopussa. */
 const paikka = (k: string) => 'spkvhx'.indexOf(maa(k)) * 10 + numero(k);
@@ -260,6 +274,21 @@ const lajittele = (kasi: string[]) => kasi.sort((a, b) => paikka(a) - paikka(b))
 /** Isommalla porukalla tikkejä on vain seitsemän tai kahdeksan, joten pitkiltä matkoilta jää tehtäviä pois. */
 export const matkanMaara = (peli: TikkiPeli, m: Matka, pelaajia: number): number =>
   pelaajia < 5 || m.n < 4 || (pelaajia === 5 && peli === 'syvyys') ? m.n : pelaajia === 5 ? Math.min(5, m.n) : peli === 'kuutamo' ? Math.max(3, Math.min(5, m.n - 1), m.jarjestys?.length ?? 0) : Math.ceil(m.n * 0.8);
+
+export const onMatka = (peli: TikkiPeli, x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= TIKKIMATKAT[peli].length;
+/** Seuraavaksi jaetaan tämä matka. Kesken jäänyttä yritystä ei lasketa, ja pelin lopussa valittu matka on ylimääräinen. */
+export function asetaMatka(state: unknown, taso: number) {
+  const s = state as TikkiState;
+  if (!onMatka(s.peli, taso)) return;
+  Object.assign(s, { taso, valinnut: true, uusintoja: 0, stage: 'start', lopetus: false });
+}
+
+/** Ei enää ehdotettavaa matkaa: kokoelmassa on seuraavan pelin vuoro tai viimeinenkin matka on tehty. */
+const matkatTaynna = (s: TikkiState): boolean => (!s.rajaton && s.i >= s.maara) || s.taso > TIKKIMATKAT[s.peli].length;
+/** Tulosten jälkeen vaihdetaan peliä. */
+export function lopetaMatkat(state: unknown) {
+  (state as TikkiState).lopetus = true;
+}
 
 function jaa(s: TikkiState, ctx: RoundContext) {
   // isossa porukassa pöytään pääsevät ne, jotka ovat pelanneet vähiten
@@ -279,8 +308,18 @@ function jaa(s: TikkiState, ctx: RoundContext) {
   const maara = matkanMaara(s.peli, m, n);
   // kun yhteisenä tehtävänä on jokin väri, sen kortteja ei pyydetä erikseen
   const vapaaMaa = (k: string) => maa(k) !== VALTTI && !m.lisat?.some((x) => x.ehto.t === 'kaikkimaata' && x.ehto.maa === maa(k)) && !m.lisat?.some((x) => x.ehto.t === 'eivoittoa' && x.ehto.n === numero(k));
+  // jokaiselle tehtävälle on löydyttävä joku, joka voi onnistua siinä. Jos kaikki menee yhdelle, hänen on voitava tehdä ne kaikki.
+  const syvat = () => {
+    let x: Tehtava[] = [];
+    for (let i = 0; i < 80; i++) {
+      x = arvoSyvat(ctx.rng, n, maara, m.lajit);
+      const voi = (u: Uid, y: Tehtava) => voiOnnistua(s.kadet[u], y.ehto) && !(y.ehto.t === 'kapteeni' && u === s.kapteeni);
+      if (m.jako === 'yhdelle' ? s.istuvat.some((u) => x.every((y) => voi(u, y))) : x.every((y) => s.istuvat.some((u) => voi(u, y)))) return x;
+    }
+    return x.filter((y) => s.istuvat.some((u) => voiOnnistua(s.kadet[u], y.ehto)));
+  };
   s.tehtavat = s.peli === 'syvyys'
-    ? arvoSyvat(ctx.rng, n, maara, m.lajit)
+    ? syvat()
     : ctx.rng.shuffle(pakka(n).filter(vapaaMaa)).slice(0, maara).map((k, i) => ({
         id: k, ehto: m.vikassa && i === maara - 1 ? { t: 'vikassa', kortti: k } : { t: 'kortit', kortit: [k] }, tila: 'auki',
         ...(m.jarjestys?.[i] !== undefined ? { jarjestys: m.jarjestys[i] } : {}), ...(i < (m.nuolia ?? 0) ? { ketju: i + 1 } : {}),
@@ -291,7 +330,7 @@ function jaa(s: TikkiState, ctx: RoundContext) {
     id: `lisa${i}`, ehto, tila: 'auki', ...(kenelle === 'kaikki' ? { yhteinen: true } : kenelle === 'kapteeni' ? { uid: s.kapteeni } : kenelle === 'ysi' ? { uid: vasen(s.ysi ?? s.kapteeni) } : {}),
   })));
   if (!m.lisat?.some((x) => x.kenelle === 'ysi')) s.ysi = null;
-  Object.assign(s, { poyta: [], tikit: [], vuoro: s.kapteeni, ohittaneet: 0, valittu: 0, lapi: false, vaihdetut: null });
+  Object.assign(s, { poyta: [], tikit: [], vuoro: s.kapteeni, ohittaneet: 0, valittu: 0, lapi: false, vaihdetut: null, odottaa: {} });
   // jokaisesta uusinnasta saa puoli minuuttia lisää
   s.aika = s.kokoAika = m.aika ? (Math.ceil((s.tikkeja * n * m.aika) / 10) * 10 + 30 * Math.min(2, s.uusintoja)) * 1000 : null;
   s.mykka = m.mykka ? ctx.rng.pick(s.istuvat.filter((u) => u !== s.kapteeni)) : null;
@@ -307,6 +346,7 @@ function vaihdaKortit(s: TikkiState, rng: Rng) {
     const ottaja = seuraava(s, u);
     s.kadet[u] = s.kadet[u].filter((k) => k !== annettu[u]);
     s.vihjeet[u] = s.vihjeet[u].filter((x) => x.kortti !== annettu[u]);
+    if (s.odottaa[u] === annettu[u]) delete s.odottaa[u];
     (s.vaihdetut[ottaja] ??= { sai: '', antoi: '' }).sai = annettu[u];
     (s.vaihdetut[u] ??= { sai: '', antoi: '' }).antoi = annettu[u];
   }
@@ -314,10 +354,15 @@ function vaihdaKortit(s: TikkiState, rng: Rng) {
   for (const u of s.istuvat) lajittele(s.kadet[u]);
 }
 
-/** Näyttää kortin kädestä. Näytettyä korttia saa pelata tavallisesti. */
+/** Näyttää kortin kädestä tai jättää sen odottamaan. Tyhjä kortti peruu odottavan vihjeen. Näytettyä korttia saa pelata tavallisesti. */
 function vihjaa(s: TikkiState, uid: Uid, kortti: string) {
   const v = vihjeetSalli(s, uid).find((x) => x.kortti === kortti);
+  delete s.odottaa[uid];
   if (!v) return;
+  if (!vihjeHeti(s)) {
+    s.odottaa[uid] = kortti;
+    return;
+  }
   s.vihjeet[uid].push(v);
   s.vihjeita[uid]--;
 }
@@ -325,6 +370,7 @@ function vihjaa(s: TikkiState, uid: Uid, kortti: string) {
 function lyo(s: TikkiState, uid: Uid, kortti: string) {
   s.kadet[uid] = s.kadet[uid].filter((k) => k !== kortti);
   s.vihjeet[uid] = s.vihjeet[uid].filter((x) => x.kortti !== kortti);
+  if (s.odottaa[uid] === kortti) delete s.odottaa[uid];
   s.poyta.push({ uid, kortti });
   s.vuoro = seuraava(s, uid);
 }
@@ -430,8 +476,8 @@ function tikkipeli(peli: TikkiPeli): GameMode<TikkiState> {
     // kortit tulevat pöytään ripeästi peräkkäin
     viive: 200,
     init: (ctx) => ({
-      peli, stage: 'start', i: 0, maara: Math.max(1, ctx.count), taso: 1, jatkotaso: Math.max(1, ctx.stats.tasot?.[peli] ?? 1), onnistui: 0, uusintoja: 0, istuvat: [], istuttu: {}, kapteeni: '', kadet: {}, tehtavat: [],
-      poyta: [], tikit: [], tikkeja: 0, vuoro: '', ohittaneet: 0, valittu: 0, vihjeet: {}, vihjeita: {}, mykka: null, ysi: null, vaihdetut: null, aika: null, kokoAika: null, lapi: false,
+      peli, stage: 'start', i: 0, maara: Math.max(1, ctx.count), taso: 1, jatkotaso: Math.max(1, ctx.stats.tasot?.[peli] ?? 1), valinnut: false, onnistui: 0, uusintoja: 0, istuvat: [], istuttu: {}, kapteeni: '', kadet: {}, tehtavat: [],
+      poyta: [], tikit: [], tikkeja: 0, vuoro: '', ohittaneet: 0, valittu: 0, vihjeet: {}, vihjeita: {}, odottaa: {}, mykka: null, ysi: null, vaihdetut: null, aika: null, kokoAika: null, lapi: false, rajaton: !!ctx.ainoa, lopetus: false,
     }),
     nextPhase(s, ctx) {
       const base = () => {
@@ -443,10 +489,10 @@ function tikkipeli(peli: TikkiPeli): GameMode<TikkiState> {
           vihjeet: m.radio === 'ratina' ? Object.fromEntries(s.istuvat.map((u) => [u, s.vihjeet[u].map((x) => ({ kortti: x.kortti, merkki: null }))])) : s.vihjeet, vihjeita: s.vihjeita, radioAuki: radioAuki(s), jako: m.jako ?? null, vaihto: !!m.vaihto, mykka: s.mykka, ysi: s.ysi, nuolia: (m.nuolia ?? 0) > 0, aika: s.aika, kokoAika: s.kokoAika,
         };
       };
-      const kasiksi = () => Object.fromEntries(s.istuvat.map((u) => [u, { kortit: s.kadet[u], sallitut: s.stage === 'peli' && u === s.vuoro ? sallitut(s.kadet[u], s.poyta) : [], vihjeeksi: vihjeetSalli(s, u) }]));
+      const kasiksi = () => Object.fromEntries(s.istuvat.map((u) => [u, { kortit: s.kadet[u], sallitut: s.stage === 'peli' && u === s.vuoro ? sallitut(s.kadet[u], s.poyta) : [], vihjeeksi: vihjeetSalli(s, u), ...(s.stage === 'valinta' && !jakaja(s) ? { eivoi: vapaat(s).filter((x) => !sopii(s, x, u)).map((x) => x.id) } : {}), ...(s.odottaa[u] ? { odottaa: s.odottaa[u] } : {}) }]));
       const uids = osallistujat(ctx);
       if (s.stage === 'loppu' || uids.length < 3) return 'round-end';
-      if (s.stage === 'start' && s.jatkotaso > 1) {
+      if (s.stage === 'start' && !s.valinnut) {
         s.stage = 'jatko';
         return vaihe('jatko', { kind: k('jatko'), peli, taso: s.jatkotaso, nimi: matkaOf(peli, s.jatkotaso).nimi, say: TIKKI_SANOO.jatko }, { input: 'choice' });
       }
@@ -454,9 +500,9 @@ function tikkipeli(peli: TikkiPeli): GameMode<TikkiState> {
       const kesken = ['valinta', 'valmis', 'peli', 'tikki', 'jaa'].includes(s.stage);
       if (kesken && s.istuvat.some((u) => !ctx.players[u])) s.stage = 'start';
       if (s.stage === 'start' || s.stage === 'jatko' || s.stage === 'tulos') {
-        if (s.i >= s.maara) {
+        if (s.stage === 'tulos' && s.lopetus) {
           s.stage = 'loppu';
-          return vaihe('loppu', { kind: k('loppu'), peli, onnistui: s.onnistui, maara: s.maara, taso: s.taso, nimi: matkaOf(peli, s.taso).nimi, matkoja: TIKKIMATKAT[peli].length });
+          return vaihe('loppu', { kind: k('loppu'), peli, onnistui: s.onnistui, maara: s.i, taso: s.taso, nimi: matkaOf(peli, s.taso).nimi, matkoja: TIKKIMATKAT[peli].length });
         }
         jaa(s, ctx);
         s.stage = 'jaa';
@@ -471,7 +517,7 @@ function tikkipeli(peli: TikkiPeli): GameMode<TikkiState> {
       if (s.stage === 'valinta' || s.stage === 'jaa') {
         s.stage = 'valmis';
         s.vuoro = s.kapteeni;
-        return vaihe('valmis', { kind: k('valmis'), ...base() }, { input: 'choice', audience: s.istuvat, secrets: kasiksi() });
+        return vaihe('valmis', { kind: k('valmis'), ...base(), ...(s.i === 0 ? { say: TIKKI_SANOO.valmis } : {}) }, { input: 'choice', audience: s.istuvat, secrets: kasiksi() });
       }
       if (s.stage === 'peli' && s.poyta.length === s.istuvat.length) {
         const voittaja = tikinVoittaja(s.poyta);
@@ -489,8 +535,7 @@ function tikkipeli(peli: TikkiPeli): GameMode<TikkiState> {
       if (myohassa || (s.stage === 'tikki' && (s.tehtavat.some((x) => x.tila === 'pieleen') || s.tehtavat.every((x) => x.tila === 'tehty')))) {
         s.stage = 'tulos';
         s.lapi = !myohassa && s.tehtavat.every((x) => x.tila === 'tehty');
-        const nakyma = { kind: k('tulos'), ...base(), lapi: s.lapi, myohassa, viimeinen: s.i === s.maara - 1, say: myohassa ? TIKKI_SANOO.aika : s.lapi ? TIKKI_SANOO.onnistui : s.i === s.maara - 1 ? undefined : TIKKI_SANOO.epaonnistui };
-        if (!nakyma.say) delete nakyma.say;
+        const nakyma = { kind: k('tulos'), ...base(), lapi: s.lapi, myohassa, rajaton: s.rajaton, seuraava: null as { taso: number; nimi: string } | null, say: myohassa ? TIKKI_SANOO.aika : s.lapi ? TIKKI_SANOO.onnistui : TIKKI_SANOO.epaonnistui };
         s.i++;
         if (s.lapi) {
           s.onnistui++;
@@ -498,38 +543,52 @@ function tikkipeli(peli: TikkiPeli): GameMode<TikkiState> {
           s.uusintoja = 0;
         } else s.uusintoja++;
         nakyma.onnistui = s.onnistui;
+        nakyma.maara = s.i;
+        if (!matkatTaynna(s)) nakyma.seuraava = { taso: s.taso, nimi: matkaOf(peli, s.taso).nimi };
         (ctx.stats.tasot ??= {})[peli] = Math.min(s.taso, TIKKIMATKAT[peli].length);
-        return vaihe('tulos', nakyma);
+        // matkan jälkeen valitaan puhelimesta: seuraava, uusi yritys, mikä tahansa muu tai pelin vaihto
+        return vaihe('tulos', nakyma, { input: 'choice' });
       }
       if (s.stage === 'tikki' && s.tikit.length === 1 && !s.vaihdetut && matkaOf(peli, s.taso).vaihto) {
         vaihdaKortit(s, ctx.rng);
         return vaihe('vaihto', { kind: k('vaihto'), ...base(), say: TIKKI_SANOO.vaihto }, { secrets: Object.fromEntries(s.istuvat.map((u) => [u, { kortit: s.kadet[u], sallitut: [], vihjeeksi: [], ...s.vaihdetut![u] }])) });
       }
       s.stage = 'peli';
-      // ennen tikin ensimmäistä korttia kuka tahansa saa vihjata
+      // kesken tikin annetut vihjeet tulevat näkyviin ennen seuraavan ensimmäistä korttia
+      if (vihjeHeti(s)) for (const [u, kortti] of Object.entries(s.odottaa)) vihjaa(s, u, kortti);
       const vihjaajat = s.istuvat.filter((u) => u !== s.vuoro && vihjeetSalli(s, u).length);
       return vaihe('peli', { kind: k('peli'), ...base(), edellinen: s.tikit.at(-1) ?? null }, { input: 'choice', audience: [s.vuoro, ...vihjaajat], secrets: kasiksi(), ...(s.aika ? { ms: s.aika } : {}) });
     },
-    /** jatko: true/false. Valinta: tehtävän tunnus tai 'ohi'. Muuten kortti, '?kortti' eli vihje tai 'valmis'. */
+    /** jatko: matkan numero. Valinta: tehtävän tunnus tai 'ohi'. Muuten kortti, '?kortti' eli vihje, '?' eli odottavan vihjeen peruminen tai 'valmis'. */
     validateInput(s, phase, raw, p) {
       if (phase.input !== 'choice') return hylkaa('no-input');
-      if (phase.name === 'jatko') return typeof raw === 'boolean' ? hyvaksy(raw) : hylkaa('invalid');
+      if (phase.name === 'jatko') return onMatka(peli, raw) ? hyvaksy(raw) : hylkaa('invalid');
+      if (phase.name === 'tulos') return raw === 'lopeta' || onMatka(peli, raw) ? hyvaksy(raw) : hylkaa('invalid');
       if (phase.name === 'valinta' && jakaja(s)) return typeof raw === 'string' && raw[0] === '>' && saajat(s).includes(raw.slice(1)) ? hyvaksy(raw) : hylkaa('invalid');
       if (phase.name === 'valinta') return (raw === 'ohi' ? saaOhittaa(s) : s.tehtavat.some((x) => x.id === raw && sopii(s, x, p.uid))) ? hyvaksy(raw) : hylkaa('invalid');
       if (phase.name === 'valmis' && raw === 'valmis') return hyvaksy(raw);
       if (typeof raw !== 'string') return hylkaa('invalid');
       // ei vihjettä tällä kertaa
       if (phase.name === 'peli' && raw === 'ei' && p.uid !== s.vuoro) return hyvaksy(raw);
+      if (raw === '?') return s.odottaa[p.uid] ? hyvaksy(raw) : hylkaa('invalid');
       if (raw[0] === '?') return vihjeetSalli(s, p.uid).some((x) => x.kortti === raw.slice(1)) ? hyvaksy(raw) : hylkaa('invalid');
       return phase.name === 'peli' && p.uid === s.vuoro && sallitut(s.kadet[p.uid], s.poyta).includes(raw) ? hyvaksy(raw) : hylkaa('invalid');
     },
-    ratkaisee: (_s, phase, v) => phase.name === 'peli' && v !== 'ei',
-    riittaa: (_s, phase, v, odotetut) => phase.name === 'jatko' && odotetut.length > 0 && [true, false].some((x) => Object.values(v).filter((y) => y === x).length > odotetut.length / 2),
+    ratkaisee: (s, phase, v, uid) => phase.name === 'jatko' || phase.name === 'tulos' || (phase.name === 'peli' && lopettaa(s, uid, v)),
+    kesken: (s, phase, v, uid) => phase.name === 'peli' && v !== 'ei' && !lopettaa(s, uid, v),
     resolve(s, phase, inputs, ctx) {
       if (phase.name === 'jatko') {
-        const v = Object.values(inputs).map((x) => x.value);
-        // tasan menevä äänestys jatkaa matkaa
-        if (v.filter((x) => x === false).length <= v.length / 2) s.taso = s.jatkotaso;
+        // ensimmäinen valinta ratkaisee. Ilman valintaa jatketaan siitä, mihin jäätiin.
+        const eka = Object.values(inputs).sort((a, b) => a.ms - b.ms)[0]?.value;
+        asetaMatka(s, typeof eka === 'number' ? eka : s.jatkotaso);
+        return { deltas: {} };
+      }
+      if (phase.name === 'tulos') {
+        const eka = Object.values(inputs).sort((a, b) => a.ms - b.ms)[0]?.value ?? (matkatTaynna(s) ? 'lopeta' : s.taso);
+        if (eka === 'lopeta') s.lopetus = true;
+        // sama matka uudestaan: lisävihjeet pysyvät
+        else if (eka !== s.taso) asetaMatka(s, eka as number);
+        else s.stage = 'start';
         return { deltas: {} };
       }
       if (phase.name === 'valinta') {
@@ -547,11 +606,11 @@ function tikkipeli(peli: TikkiPeli): GameMode<TikkiState> {
         return { deltas: {} };
       }
       if (phase.name !== 'valmis' && phase.name !== 'peli') return { deltas: {} };
+      const teot = Object.entries(inputs).filter(([u, x]) => lopettaa(s, u, x.value)).map(([, x]) => x);
       const vihjeet = Object.entries(inputs).filter(([, x]) => typeof x.value === 'string' && x.value[0] === '?');
       for (const [u, x] of vihjeet) vihjaa(s, u, (x.value as string).slice(1));
       if (phase.name === 'valmis') return { deltas: {} };
       if (s.aika !== null) {
-        const teot = Object.values(inputs).filter((x) => x.value !== 'ei');
         // kukaan ei ehtinyt: aika loppui. Vaiheen kesto voi olla nopeutettu testejä varten.
         s.aika = teot.length ? Math.max(0, s.aika * (1 - Math.max(...teot.map((x) => x.ms)) / Math.max(1, phase.durationMs))) : 0;
         if (!s.aika) return { deltas: {} };
@@ -559,18 +618,20 @@ function tikkipeli(peli: TikkiPeli): GameMode<TikkiState> {
       const kortti = syote(inputs, s.vuoro);
       if (typeof kortti === 'string' && kortti[0] !== '?') lyo(s, s.vuoro, kortti);
       // vetäjä ohitti nukkuvan puhelimen: sen puolesta lyödään järkevä kortti
-      else if (!vihjeet.length) lyo(s, s.vuoro, botinKortti(s, ctx.rng, s.vuoro));
+      else if (!teot.length) lyo(s, s.vuoro, botinKortti(s, ctx.rng, s.vuoro));
       return { deltas: {} };
     },
-    yhteistulos: (s) => ({ n: s.onnistui, max: s.maara }),
+    yhteistulos: (s) => ({ n: s.onnistui, max: Math.max(1, s.i) }),
     answerKey(s, phase: PhaseSpec, ctx) {
       if (phase.input !== 'choice') return null;
       const uids = Object.keys(ctx.players);
-      if (phase.name === 'jatko') return { bots: Object.fromEntries(uids.map((u) => [u, true])) };
+      if (phase.name === 'jatko') return { bots: Object.fromEntries(uids.map((u) => [u, s.jatkotaso])), yhdessa: true };
+      // botit lopettavat valitun matkamäärän jälkeen, mutta odottavat ensin ihmisen valintaa
+      if (phase.name === 'tulos') return { bots: Object.fromEntries(uids.map((u) => [u, s.i >= s.maara || s.taso > TIKKIMATKAT[peli].length ? 'lopeta' : s.taso])), yhdessa: true };
       if (phase.name === 'valinta') return { bots: { [s.vuoro]: botinTehtava(s, ctx.rng, s.vuoro) } };
       if (phase.name === 'valmis') return { bots: Object.fromEntries(s.istuvat.map((u) => {
         // botti vihjaa heti alussa, jos sillä on kerrottavaa: ainoa kortti tai yhdeksikkö
-        const v = vihjeetSalli(s, u).find((x) => (x.merkki === 'ainoa' || numero(x.kortti) === 9) && ctx.rng.next() < 0.5);
+        const v = vihjeHeti(s) && vihjeetSalli(s, u).find((x) => (x.merkki === 'ainoa' || numero(x.kortti) === 9) && ctx.rng.next() < 0.5);
         return [u, v ? `?${v.kortti}` : 'valmis'];
       })) };
       return { bots: { ...Object.fromEntries(s.istuvat.map((u) => [u, 'ei'])), [s.vuoro]: botinKortti(s, createRng({ rngState: ctx.rng.int(1e9) }), s.vuoro) } };

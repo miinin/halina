@@ -178,6 +178,8 @@ function Answered({ ctrl, tiivis = false }: { ctrl: HostController; tiivis?: boo
   const kaikki = expected.length > 0 && expected.every((u) => done.has(u));
   const mode = g.plan[g.roundIndex]?.mode;
   const leirit = mode && !tarvitseeLeirit(mode) ? {} : leiritOf(g.teams);
+  // yksi valinta riittää, joten ketään ei odoteta
+  if (g.phase?.view.kind === 'l-tikki-jatko' || g.phase?.view.kind === 'l-tikki-tulos') return null;
   if (nukkuu.length) return <Nukkuvat uids={nukkuu} players={g.players} tiivis={tiivis} />;
   const puuttuu = expected.filter((u) => !done.has(u));
   const puuttuvat = t.common.odotetaan(luettele(puuttuu.map((u) => g.players[u]?.name)));

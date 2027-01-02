@@ -7,6 +7,7 @@ import {
   currentMode,
   inAudience,
   isPhaseComplete,
+  valitseMatka,
   isSuspicious,
   moderate,
   naytetyt,
@@ -284,6 +285,11 @@ export class DemoController implements HostLike {
       this.error = String(e);
       this.emit();
     }
+  }
+
+  async vaihdaMatka(taso: number) {
+    const g = this.game && valitseMatka(this.game, taso);
+    if (g && g !== this.game) this.write(g, false);
   }
 
   private write(g: GameState, itsestaan: boolean) {

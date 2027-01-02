@@ -1,6 +1,6 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, k18Viimeisena, KATEGORIAT, kestoArvio, kokoelmaOf, KOODIPELIT, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, onK18, ohjelmanTapa, onVakiomittainen, onValikossa, pelaajiaVahintaan, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset,
+  aikuistenKarki, arvoPelit, DEFAULT_COUNTS, k18Viimeisena, KATEGORIAT, kestoArvio, kokoelmaOf, LEIRIPELIT, LUKEMATTA, MAX_KIERROKSIA, ohjelmanPelaajat, onK18, ohjelmanTapa, onVakiomittainen, onValikossa, pelinPerhe, pelaajiaVahintaan, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset,
   tapaValittavissa, vaatiiTiimit, vakiomitat, type Kategoria, type LeiriModeId, type ModeId, type PlanItem, type Tapa, type Team,
 } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
@@ -66,8 +66,6 @@ const Tiedot = ({ tarvitaan, kesto, pelaajia, himmea, lukematta = false }: { tar
     <span className="mt-2 inline-block rounded-lg bg-black/45 px-2.5 py-1 text-sm leading-tight font-bold text-balance text-accent">{t.host.puuttuuPelaajia(tarvitaan, pelaajia!)}</span>
   ) : <Pikatiedot tarvitaan={tarvitaan} kesto={kesto} lukematta={lukematta} />;
 
-const perheessa = (m: LeiriModeId) => KOODIPELIT.includes(m);
-
 /** Pelin kulku numeroituina vaiheina rinnakkain: samat vaiheet kuin pelin alussa. */
 const Vaiheet = ({ m }: { m: LeiriModeId }) => {
   const vaiheet = t.ohjeet[m];
@@ -91,8 +89,8 @@ const Vaiheet = ({ m }: { m: LeiriModeId }) => {
  *  - puhelin: kaikki allekkain
  * Kuva on vähintään 16:9 ja venyy sisällön korkuiseksi, joten kummallekaan puolelle ei jää tyhjää.
  */
-function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, perhe = false, sulje, vaiheet, toiminnot, este, alaosa, pelattu = 0, children }: {
-  id: string; pelattu?: number; kuva?: string; merkki: ReactNode; nimi: string; iskulause?: string; kuvaus?: string; tiedot: ReactNode; perhe?: boolean; sulje: () => void;
+function Avattu({ id, kuva, merkki, nimi, iskulause, kuvaus, tiedot, sulje, vaiheet, toiminnot, este, alaosa, pelattu = 0, children }: {
+  id: string; pelattu?: number; kuva?: string; merkki: ReactNode; nimi: string; iskulause?: string; kuvaus?: string; tiedot: ReactNode; sulje: () => void;
   vaiheet: ReactNode; toiminnot?: ReactNode; este?: ReactNode; alaosa?: ReactNode; children: ReactNode;
 }) {
   const ref = useRef<HTMLLIElement>(null);
@@ -222,7 +220,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
   const ryhmat = perheittain(pelit);
   const jarjestys = k18Viimeisena([...ryhmat.filter((r) => !estynyt(r)), ...ryhmat.filter(estynyt)].flat());
   const avattu = auki && valittu ? (valittu.mode as LeiriModeId) : undefined;
-  const { ennen, jalkeen } = avatunYmparilla(jarjestys, (m) => m === avattu, perheessa, sarakkeita);
+  const { ennen, jalkeen } = avatunYmparilla(jarjestys, (m) => m === avattu, pelinPerhe, sarakkeita);
   const kortti = (m: LeiriModeId) => {
     const pelitapa = pelinTapa(m, valinta.tapa, pelaajia);
     const on = yksi?.mode === m;
@@ -241,7 +239,7 @@ export function Kokoelma({ valinta, aseta, pelaajia, leirit, esittely, esittelyT
     const tarvitaan = pelaajiaVahintaan(m, ohjelmanTapa(plan, valinta.tapa));
     return (
       <Avattu
-        key={`auki-${m}`} id={m} pelattu={kerrat(m)} kuva={kansikuva(m)} merkki={<PeliKuva m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} vaiheet={<Vaiheet m={m} />} perhe={perheessa(m)} sulje={sulje} este={este}
+        key={`auki-${m}`} id={m} pelattu={kerrat(m)} kuva={kansikuva(m)} merkki={<PeliKuva m={m} />} nimi={t.modes[m].name} iskulause={t.iskulauseet[m]} vaiheet={<Vaiheet m={m} />} sulje={sulje} este={este}
         tiedot={<Tiedot tarvitaan={tarvitaan} kesto={kestoArvio([item])} pelaajia={pelaajia} himmea={!este && puuttuu(tarvitaan, pelaajia)} lukematta={LUKEMATTA.includes(m)} />}
         toiminnot={(
           <>
@@ -336,7 +334,7 @@ function Kokoelmat({ valinta, aseta, pelaajia, leirit, paikat, auki, sulje, vali
       return { on, kortti: <Juliste key={`oma-${x.nimi}`} id={`oma-${x.nimi}`} nimi={x.nimi} iskulause={x.plan.map((p) => t.modes[p.mode].name).join(', ')} merkki={<KokoelmaKuva pelit={x.plan.map((p) => p.mode)} />} valittu={on} {...tiedot(on ? plan : x.plan, on ? valinta.tapa : tapa)} onValitse={() => valitse(on, () => muuta(kopio(x.plan), tapa))} /> };
     }),
   ];
-  const { ennen, jalkeen } = avatunYmparilla(kortit, (k) => auki && k.on, () => false, sarakkeita);
+  const { ennen, jalkeen } = avatunYmparilla(kortit, (k) => auki && k.on, () => undefined, sarakkeita);
   // tallentamattomalla kokoelmalla ei ole omaa korttia: se avautuu listan loppuun
   const suurena = auki && monta && (
     <Avattu

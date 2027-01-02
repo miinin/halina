@@ -5,6 +5,7 @@ import {
   createGame,
   currentMode,
   isPhaseComplete,
+  valitseMatka,
   onValmis,
   isSuspicious,
   MODES,
@@ -87,6 +88,8 @@ export interface HostLike {
   now(): number;
   subscribe(fn: () => void): () => void;
   next(): Promise<void>;
+  /** vaihtaa Kuutamokeikan tai Syvissä vesissä -pelin matkan */
+  vaihdaMatka(taso: number): Promise<void>;
   pause(minRemaining?: number): Promise<void>;
   resume(): Promise<void>;
   rematch(): Promise<void>;
@@ -536,6 +539,9 @@ export class HostController implements HostLike {
       case 'hylkaa':
         if (k.arvo) void this.hylkaa(k.arvo);
         return;
+      case 'matka':
+        void this.vaihdaMatka(Number(k.arvo));
+        return;
       case 'palauta':
         if (k.arvo) void this.palauta(k.arvo).catch((e) => this.fail(e));
         return;
@@ -684,6 +690,21 @@ export class HostController implements HostLike {
     try {
       const g = ilmanJuhlaa(advance(this.game, this.timedInputs()));
       await this.write(g, itsestaan);
+    } catch (e) {
+      this.fail(e);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async vaihdaMatka(taso: number) {
+    for (let i = 0; i < 20 && this.busy; i++) await new Promise((r) => setTimeout(r, 150));
+    if (!this.game || this.busy) return;
+    const g = valitseMatka(this.game, taso);
+    if (g === this.game) return;
+    this.busy = true;
+    try {
+      await this.write(g, false);
     } catch (e) {
       this.fail(e);
     } finally {

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_COUNTS, kestoArvio, KOODIKUVAT, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset, tapaValittavissa, tarvitseeLeirit, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
+import { DEFAULT_COUNTS, kestoArvio, KOODIKUVAT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, pelinPerhe, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset, tapaValittavissa, tarvitseeLeirit, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import '../leiri/televisionkuvat.ts';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
@@ -136,7 +136,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
         </div>
         <div className="@container flex flex-col gap-3.5">
           <Varit tyypit={pelit.filter((m) => !onK18(m)).map(pelinTyyppi)} />
-          <ul ref={ruudukko} className={JULISTERUUDUKKO}>{riveille(perheittain(pelit).flat(), (m) => KOODIPELIT.includes(m), sarakkeita).map(kortti)}</ul>
+          <ul ref={ruudukko} className={JULISTERUUDUKKO}>{riveille(perheittain(pelit).flat(), pelinPerhe, sarakkeita).map(kortti)}</ul>
         </div>
         <OmaIlta onStart={(v) => aloita('oma', v.plan, v.tapa)} />
         <p className="varjo mt-8 text-white/85">
@@ -327,6 +327,7 @@ function Peli({ ctrl, onExit }: { ctrl: DemoController; onExit: () => void }) {
                 send={(v) => ctrl.input(uid, v)}
                 clock={clock}
                 secret={ctrl.secretFor(uid)}
+                vaihdaMatka={(taso) => void ctrl.vaihdaMatka(taso)}
                 vastanneet={Object.keys(ctrl.inputs)}
               />
           </Puhelin>

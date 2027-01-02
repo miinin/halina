@@ -253,6 +253,14 @@ describe('vetäjä', () => {
     await assertFails(set(ref(db('bob'), `rooms/${CODE}/ohjaus/k2`), komento('jatka', 's1')));
     await assertFails(set(ref(db(null), `rooms/${CODE}/ohjaus/k3`), komento('jatka', 's1')));
   });
+  it('jokainen pelaaja saa vaihtaa matkaa, ulkopuolinen ei', async () => {
+    await env.withSecurityRulesDisabled((ctx) => set(ref(ctx.database(), `rooms/${CODE}/players/bob`), { name: 'Bob', avatar: 'bear', score: 0, alive: true, connected: true }));
+    await assertSucceeds(set(ref(db('bob'), `rooms/${CODE}/ohjaus/k1`), komento('matka', '17')));
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/ohjaus/k5`), komento('jatka', '17')));
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/ohjaus/k2`), komento('matka', 'pitkä')));
+    await assertFails(set(ref(db('bob'), `rooms/${CODE}/ohjaus/k3`), komento('matka')));
+    await assertFails(set(ref(db('mallory'), `rooms/${CODE}/ohjaus/k4`), komento('matka', '17')));
+  });
   it('komentoa ei voi muuttaa eikä lukea jälkikäteen, host lukee ja poistaa', async () => {
     await set(ref(db('alice'), `rooms/${CODE}/ohjaus/k1`), komento('aloita'));
     await assertFails(set(ref(db('alice'), `rooms/${CODE}/ohjaus/k1`), komento('lopeta')));

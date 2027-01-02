@@ -46,6 +46,9 @@ async function vastaa(p: Page, n: number, yritys = 1) {
     if (await jatka.count()) await jatka.click({ timeout: 800 });
     return;
   }
+  // tikkipelin tulokset: seuraava matka, uusi yritys tai kokoelman seuraava peli
+  const jatko = p.getByRole('button', { name: /^(Seuraava matka|Yritä uudestaan|Seuraava peli)$/ }).first();
+  if (await jatko.count()) return void (await jatko.click({ timeout: 800 }));
   // Kaksoisagentin avoin paikkaruutu peittää napit. Kahdella ensimmäisellä yrityksellä paikkoja myös tutkitaan, sitten vastataan.
   const tutkitaan = yritys < 3;
   const ruutu = p.getByRole('dialog');
@@ -154,6 +157,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   const nahdyt = new Set<string>();
   const salaiset = new Set<string>();
   /** vaiheet, joissa puhelinta pitäisi vierittää */
+  let vaihdettu = false;
   const ylitykset = new Set<string>();
   const alku = Date.now();
   const loppu = alku + 840_000;
@@ -184,6 +188,16 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
       // vaihe voi vaihtua kesken lukemisen: silloin teksti jää väliin
       const teksti = await p.locator('main .bg-accent').first().innerText({ timeout: 800 }).catch(() => '');
       if (teksti) salaiset.add(teksti.trim());
+    }
+    // tavallinen pelaaja vaihtaa matkaa omasta puhelimestaan kesken pelin
+    if (s.kind === 'l-tikki-peli' && !vaihdettu) {
+      vaihdettu = true;
+      const p = laitteet.at(-1)!;
+      await p.getByTestId('matka').click();
+      await p.locator('[data-matka="3"]').click();
+      await p.getByRole('button', { name: 'Pelataan' }).click();
+      await expect.poll(() => host.evaluate(() => (window as any).__halinaHost.game.phase.view.taso)).toBe(3);
+      continue;
     }
     if (s.input) {
       // vastataan kerran vaihetta kohti: jatkuva vaihtelu lykkäisi vaiheen loppua (kaikkien vastattua odotetaan hetki)

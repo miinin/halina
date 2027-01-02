@@ -310,6 +310,7 @@ function PlayerGame({ db, uid, code, onLeave, onMe, onHeratys }: { db: Database;
       vaihdaRuutu={paattaa ? () => setVaihto(true) : undefined}
       secret={parseSecret(secret, step)}
       vetaja={olenVetaja ? { aula: aula ?? null, laheta: ohjaus.laheta, vaihdaRuutu: () => setVaihto(true), ovi: { kiinni: meta?.ovi === 'kiinni', koputtajat: koputtajat(koputukset) } } : null}
+      vaihdaMatka={(taso) => ohjaus.laheta('matka', String(taso))}
       vetajaNimi={meta?.vetaja ? players[meta.vetaja]?.name : undefined}
       vastanneet={progress?.stepKey === step ? Object.keys(progress.answered ?? {}) : undefined}
       yhteysPoikki={oliYhteys && yhteys === false}

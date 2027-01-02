@@ -18,8 +18,9 @@ function kaaos(mode: ModeId, n: number, seed: number, yksin: boolean) {
   const players = Object.fromEntries(Array.from({ length: n }, (_, k) => uusi(k)).map((p) => [p.uid, p]));
   let g: GameState = createGame({ seed, plan: [{ mode, count: 1 + r.int(4) }, { mode, count: 1 }], pack, players, yksin, aikuiset: !!r.int(2), omaPaketti: !!r.int(2) });
   const loki: string[] = [];
+  // tikkipelissä jokainen kortti on oma vaihe: viisi matkaa on yli 500 vaihetta
   let vaiheita = 0;
-  for (; g.stage !== 'podium' && vaiheita < 500; vaiheita++) {
+  for (; g.stage !== 'podium' && vaiheita < 1000; vaiheita++) {
     // 1. porukka elää
     const roster = Object.fromEntries(Object.values(g.players).map((p) => [p.uid, { ...p }]));
     const uids = Object.keys(roster);

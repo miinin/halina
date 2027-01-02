@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react';
-import { KOODIPELIT, onK18, PIENIMMILLE, KATEGORIAT, type Kategoria, type LeiriModeId } from '@halina/engine';
+import { onK18, pelinPerhe, PIENIMMILLE, KATEGORIAT, type Kategoria, type LeiriModeId } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
 import { runko, savy, tyypinVari } from '../leiri/pelikuvat.tsx';
@@ -24,10 +24,9 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
   onValitse?: () => void;
   children?: ReactNode;
 }) {
-  const perhe = !!m && KOODIPELIT.includes(m);
   const Kuori = onValitse ? 'button' : 'div';
   return (
-    <li style={{ background: runko(savy(id)) }} data-kortti={id} data-himmea={himmea || undefined} data-perhe={perhe ? 'koodi' : undefined} className={`pelikortti relative flex flex-col overflow-hidden rounded-2xl ${valittu ? 'ring-3 ring-accent' : ''} ${himmea ? 'saturate-[0.45]' : ''}`}>
+    <li style={{ background: runko(savy(id)) }} data-kortti={id} data-himmea={himmea || undefined} data-perhe={m && pelinPerhe(m)} className={`pelikortti relative flex flex-col overflow-hidden rounded-2xl ${valittu ? 'ring-3 ring-accent' : ''} ${himmea ? 'saturate-[0.45]' : ''}`}>
       <Kuori {...(onValitse ? { type: 'button' as const, 'aria-pressed': valittu, onClick: onValitse } : {})} className="flex w-full flex-1 flex-col text-center">
         <span className={`relative block aspect-[7/5] min-h-32 w-full ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
         <span className="flex w-full flex-1 flex-col items-center px-2.5 pt-2.5 pb-3">
@@ -49,10 +48,11 @@ export const Pelattu = ({ n, className }: { n: number; className: string }) => (
   <span data-testid="pelattu" className={`absolute z-10 flex items-center gap-1 rounded-full bg-good px-2.5 py-1 text-sm leading-none font-bold text-muste shadow-md ${className}`}><span className="[&_svg]:h-3.5 [&_svg]:w-3.5"><Icon.check /></span>{t.host.pelattu(n)}</span>
 );
 
-/** Nauha kortin vasemman yläkulman yli: Operaatiot-perhe, pienimmille sopiva peli tai K-18. Kortin pitää olla relative ja overflow-hidden. */
+/** Nauha kortin vasemman yläkulman yli: peliperhe, pienimmille sopiva peli tai K-18. Kortin pitää olla relative ja overflow-hidden. */
 export const Nauha = ({ m }: { m?: LeiriModeId }) => {
   if (!m) return null;
-  const [teksti, tyyli] = onK18(m) ? [t.host.k18, 'bg-[#d8281c] text-sm'] : KOODIPELIT.includes(m) ? [t.koodipelit.nimi, 'bg-[#b4503c] text-[12px]'] : PIENIMMILLE.includes(m) ? [t.pienimmille, 'bg-accent !text-muste text-[12px]'] : [];
+  const perhe = pelinPerhe(m);
+  const [teksti, tyyli] = onK18(m) ? [t.host.k18, 'bg-[#d8281c] text-sm'] : perhe ? [t.perheet[perhe], `${perhe === 'koodi' ? 'bg-[#b4503c]' : 'bg-[#1c6a8c]'} text-[12px]`] : PIENIMMILLE.includes(m) ? [t.pienimmille, 'bg-accent !text-muste text-[12px]'] : [];
   if (!teksti) return null;
   return <span className={`pointer-events-none absolute top-5 -left-9 z-10 w-32 -rotate-45 py-0.5 text-center leading-4 font-bold text-white shadow-md ${tyyli}`}>{teksti}</span>;
 };

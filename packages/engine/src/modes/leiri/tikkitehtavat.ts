@@ -318,6 +318,23 @@ export function tehtavienTila(tehtavat: readonly Tehtava[], t: Tilanne): Tila[] 
   return lopuksi;
 }
 
+/**
+ * Voiko tehtävässä onnistua näillä korteilla. Sukellusveneen saa vain omalla sukellusveneellä ja numerolla voittaminen
+ * vaatii oman numeron, joten ilman niitä tehtävä olisi menetetty jo jaossa.
+ */
+export function voiOnnistua(kasi: readonly string[], e: Ehto): boolean {
+  const valtit = kasi.filter((k) => maa(k) === VALTTI).map(numero);
+  switch (e.t) {
+    // omalla suurimmalla voi viedä vain sitä pienemmät
+    case 'valtteja': return !e.n || Math.max(0, ...valtit) >= e.n;
+    case 'valtilla': return valtit.length > 0;
+    case 'vainvaltti': return valtit.includes(e.n);
+    case 'vieda': return kasi.some((k) => maa(k) !== VALTTI && numero(k) === e.milla);
+    case 'numerolla': return kasi.some((k) => maa(k) !== VALTTI && numero(k) === e.n);
+    default: return true;
+  }
+}
+
 // ---------- tehtävien arvonta ----------
 
 /** Ehto ja sen vaikeus 1–5 kolmella, neljällä, viidellä ja vähintään kuudella pelaajalla (mitattu: kuinka usein botit onnistuvat). */
@@ -360,7 +377,7 @@ export const SYVAT_TEHTAVAT: Record<string, Malli> = {
   vertaa: { tee: (r, m) => { const a = r.pick(m); return { t: 'vertaa', enemman: a, kuin: muuMaa(r, m, a) }; }, v: [1, 2, 1, 2] },
   pienet: { tee: (r) => ({ t: 'pienet', raja: 6 + r.int(2) }), v: [1, 3, 4, 5] },
   jokamaata: { tee: () => ({ t: 'jokamaata' }), v: [1, 1, 2, 4] },
-  // alkuperäisen jatko-osan malliin lisätyt
+  // vaikeammat ja erikoisemmat
   kolmetikkia: { tee: () => ({ t: 'tasan', n: 3 }), v: [1, 2, 3, 3] },
   alkukaksi: { tee: () => ({ t: 'alku', n: 2 }), v: [1, 2, 3, 3], ryhma: ['alku'] },
   alkukolme: { tee: () => ({ t: 'alku', n: 3 }), v: [3, 4, 5, 5], ryhma: ['alku'] },

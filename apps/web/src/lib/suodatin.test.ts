@@ -30,6 +30,7 @@ describe('pelien haku ja rajaukset', () => {
     expect(LEIRIPELIT.slice(i, i + 3)).toEqual(['peitesanat', 'koodikuvat', 'koodipari']);
     const r = perheittain(['mittari', 'peitesanat', 'lahin', 'koodipari', 'pommi']);
     expect(r).toEqual([['mittari'], ['peitesanat', 'koodipari'], ['lahin'], ['pommi']]);
+    expect(perheittain(['kuutamo', 'pommi', 'syvyys'])).toEqual([['kuutamo', 'syvyys'], ['pommi']]);
     expect(perheittain(['koodipari', 'saanto'])).toEqual([['koodipari'], ['saanto']]);
   });
   it('pelaajamäärä: kahdelle ei tarjota Sanasotaa, kolmelle tarjotaan', () => {
@@ -65,9 +66,14 @@ describe('pelien haku ja rajaukset', () => {
 });
 
 describe('koodipelit-perhe ruudukossa', () => {
-  const perhe = (x: string) => x.startsWith('k');
+  const perhe = (x: string) => (/^[km]\d/.test(x) ? x[0] : undefined);
   const kortit = ['a', 'b', 'c', 'k1', 'k2', 'k3', 'd', 'e', 'f'];
   it('siirretään kokonaisena seuraavalle riville', () => expect(riveille(kortit, perhe, 4)).toEqual(['a', 'b', 'c', 'd', 'k1', 'k2', 'k3', 'e', 'f']));
+  it('kaksi perhettä pysyy kumpikin omalla rivillään', () => {
+    expect(riveille(['a', 'k1', 'k2', 'k3', 'b', 'c', 'm1', 'm2', 'd', 'e'], perhe, 4)).toEqual(['a', 'k1', 'k2', 'k3', 'b', 'c', 'm1', 'm2', 'd', 'e']);
+    expect(riveille(['a', 'b', 'k1', 'k2', 'k3', 'm1', 'm2', 'c', 'd', 'e'], perhe, 3)).toEqual(['a', 'b', 'c', 'k1', 'k2', 'k3', 'm1', 'm2', 'd', 'e']);
+    expect(riveille(['a', 'b', 'm1', 'm2'], perhe, 3)).toEqual(['a', 'b', 'm1', 'm2']);
+  });
   it('avattu kortti alkaa omalta riviltään ja rivin muut kortit tulevat sen jälkeen', () => {
     expect(avatunYmparilla(kortit, (x) => x === 'f', perhe, 4)).toEqual({ ennen: ['a', 'b', 'c', 'd', 'k1', 'k2', 'k3', 'e'], jalkeen: [] });
     expect(avatunYmparilla(kortit, (x) => x === 'k2', perhe, 4)).toEqual({ ennen: ['a', 'b', 'c', 'd'], jalkeen: ['k1', 'k3', 'e', 'f'] });

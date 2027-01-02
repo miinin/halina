@@ -70,8 +70,9 @@ export const rajaaKierrokset = (n: number): number => Math.max(1, Math.min(MAX_K
  * Pelit, joilla on oma alkunsa ja loppunsa: pituus on sovitettu valmiiksi, joten sitä ei kysytä vetäjältä.
  * Kummitusmökissä luku on huoneiden ja Kuoppajaisvisassa kysymysten määrä ennen loppupakoa, Meidän porukan visa laskee pituutensa
  * pelaajamäärästä, Kierroksilla-pelissä samat sanat pelataan aina kolmesti ja Vaiston varassa on yksi peli, jossa tasot vaikeutuvat.
+ * Matkapeleissä jatketaan matka kerrallaan niin kauan kuin halutaan.
  */
-export const VAKIOMITTAISET: readonly ModeId[] = ['kummitus', 'verivisa', 'porukka', 'kolme', 'vaisto'];
+export const VAKIOMITTAISET: readonly ModeId[] = ['kummitus', 'verivisa', 'porukka', 'kolme', 'vaisto', 'kuutamo', 'syvyys'];
 export const onVakiomittainen = (m: ModeId): boolean => VAKIOMITTAISET.includes(m);
 /** Vakiomittaisille pelille oikea pituus: valmiissa kokoelmassa kokoelman oma, muuten tavallinen. */
 export function vakiomitat(plan: readonly PlanItem[]): PlanItem[] {

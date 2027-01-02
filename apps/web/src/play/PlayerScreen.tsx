@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { aanestykseen, kokoelmaOf, luettele, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
+import { aanestykseen, kokoelmaOf, luettele, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type TikkiPeli, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { lataaKartat } from '../leiri/kartat.ts';
@@ -22,6 +22,7 @@ import { AsetusRivi } from '../host/Asetukset.tsx';
 import { luePlan } from '../lib/ohjelma.ts';
 import { AulaPalkki, EsittelyPalkki, leirejaTarvitaan, VetajaAula, VetajaPalkki, type VetajaOhjaus } from './Vetaja.tsx';
 import { Arkki } from './Arkki.tsx';
+import { KorttinimiRivi, MatkaArkki } from '../leiri/matkat.tsx';
 import { HahmoValinta } from './HahmoValinta.tsx';
 import { HAHMOJA_ON } from '../lib/hahmot.ts';
 import { TiedotArkki } from './Tiedot.tsx';
@@ -54,6 +55,7 @@ export function PlayerScreen({
   vaihdaRuutu,
   secret = null,
   vetaja = null,
+  vaihdaMatka,
   vetajaNimi,
   vastanneet,
   yhteysPoikki = false,
@@ -90,6 +92,8 @@ export function PlayerScreen({
   vaihdaRuutu?: () => void;
   /** vain tälle laitteelle tarkoitettu kortti */
   secret?: Record<string, unknown> | null;
+  /** Kuutamokeikka ja Syvissä vesissä: kuka tahansa voi vaihtaa matkaa milloin vain */
+  vaihdaMatka?: (taso: number) => void;
   /** tämä laite on vetäjä: ohjaa peliä puhelimesta */
   vetaja?: VetajaOhjaus | null;
   /** kuka on vetäjä (muille näytetään aulassa) */
@@ -152,6 +156,7 @@ export function PlayerScreen({
   useEffect(() => void (state.mode === 'kartta' && lataaKartat()), [state.mode]);
   const [tiedot, setTiedot] = useState(false);
   const [ohje, setOhje] = useState(false);
+  const [matkat, setMatkat] = useState(false);
   const [iso, setIso] = useState(isoTeksti());
   const peli = state.mode && onLeiripeli(state.mode as ModeId) ? (state.mode as LeiriModeId) : null;
 
@@ -188,6 +193,7 @@ export function PlayerScreen({
 
   // näyttö pysyy päällä koko pelin ajan
   useHereilla();
+  const tikki = String(view.kind).startsWith('l-tikki-') && view.kind !== 'l-tikki-jatko' ? { peli: view.peli as TikkiPeli, taso: view.taso as number } : null;
   // värähdys, kun vastausvuoro alkaa; pidempi, kun vuoro on vain muutamalla (esim. vihjeen antaja)
   useEffect(() => {
     if (!canAnswer) return;
@@ -218,10 +224,16 @@ export function PlayerScreen({
             <div className="text-2xl font-black tabular-nums">{(raha ?? pisteet).toLocaleString('fi-FI')}{raha !== undefined && ' €'}</div>
           </div>
         )}
+        {tikki && vaihdaMatka && (
+          <button type="button" data-testid="matka" onClick={() => setMatkat(true)} aria-label={`Matka ${tikki.taso}. Vaihda matkaa`} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-3.5 font-extrabold whitespace-nowrap [&_svg]:h-4.5 [&_svg]:w-4.5">Matka {tikki.taso}<Icon.repeat /></button>
+        )}
         <button type="button" onClick={() => setOhje(true)} aria-label={t.play.help} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/12 text-white/90">
           <Icon.help />
         </button>
       </header>
+      {matkat && tikki && vaihdaMatka && (
+        <MatkaArkki peli={tikki.peli} nyt={tikki.taso} kesken={!/-(tulos|loppu)$/.test(view.kind)} valitse={vaihdaMatka} sulje={() => setMatkat(false)} alku={<KorttinimiRivi />} />
+      )}
       {ohje && (
         <Arkki otsikko={peli ? t.modes[peli].name : t.play.helpTitle} sulje={() => setOhje(false)}>
           {peli ? (
@@ -236,6 +248,7 @@ export function PlayerScreen({
           ) : (
             <p className="text-white/80">{state.mode ? t.modes[state.mode as keyof typeof t.modes]?.rule : t.play.noHelp}</p>
           )}
+          {tikki && <KorttinimiRivi />}
           <AsetusRivi tila={iso} muuta={(v) => { asetaIsoTeksti(v); setIso(v); }} teksti={t.play.bigText} />
           <Esilataus />
           {vetaja && aula && !aulassa && (
@@ -274,7 +287,7 @@ export function PlayerScreen({
           {/* uusi näkymä tulee heti: vanhan poistumista ei odoteta, koska nopeasti vaihtuvat vaiheet jättivät puhelimen vanhaan ruutuun */}
           <motion.div
             // Vaiston varassa: korttinappi pysyy paikallaan, kun muut laskevat
-            key={view.kind === 'l-vaisto-peli' ? `vaisto-${view.taso}` : /^l-tikki-(peli|ohi)$/.test(view.kind) ? `tikki-${view.i}` : step}
+            key={view.kind === 'l-vaisto-peli' ? `vaisto-${view.taso}` : /^l-tikki-(valmis|peli|ohi)$/.test(view.kind) ? `tikki-${view.i}` : step}
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.2 }}

@@ -1,4 +1,4 @@
-import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, KOODIPELIT, LEIRIPELIT, LUKEMATTA, onValikossa, pelaajiaVahintaan, tapaValittavissa, tarvitseeLeirit, type LeiriModeId, type Tapa } from '@halina/engine';
+import { DEFAULT_COUNTS, KATEGORIAN_PELIT, KATEGORIAT, kestoArvio, LEIRIPELIT, LUKEMATTA, onValikossa, pelaajiaVahintaan, pelinPerhe, tapaValittavissa, tarvitseeLeirit, type LeiriModeId, type Tapa } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import type { Valikko } from './shared.ts';
 
@@ -53,36 +53,50 @@ export function pelinTapa(m: LeiriModeId, tapa: Tapa, pelaajia = 0): Tapa {
 export const tarvitaanValikossa = (m: LeiriModeId): number =>
   tapaValittavissa(m) ? Math.min(pelaajiaVahintaan(m, 'tiimi'), pelaajiaVahintaan(m, 'yksin')) : pelaajiaVahintaan(m);
 
-/** Operaatiot omaksi ryhmäkseen ensimmäisen paikalle, muut yksitellen. Yksinäinen koodipeli on tavallinen kortti. */
 /**
- * Perheen kortit samalle riville: jos perhe katkeaisi rivinvaihtoon, sen jälkeisiä kortteja siirretään edelle.
- * Perheen kortit ovat listassa valmiiksi peräkkäin (perheittain).
+ * Jokaisen perheen kortit samalle riville: jos perhe katkeaisi rivinvaihtoon, rivi täytetään myöhemmillä yksittäisillä
+ * korteilla. Perheen kortit ovat listassa valmiiksi peräkkäin (perheittain).
  */
-export function riveille<T>(kortit: readonly T[], perheessa: (k: T) => boolean, sarakkeita: number): T[] {
-  const i = kortit.findIndex(perheessa);
-  const pituus = kortit.filter(perheessa).length;
-  const tilaa = sarakkeita - (i % sarakkeita);
-  const jalkeen = kortit.slice(i + pituus);
-  if (i < 0 || pituus > sarakkeita || pituus <= tilaa || jalkeen.length < tilaa) return [...kortit];
-  return [...kortit.slice(0, i), ...jalkeen.slice(0, tilaa), ...kortit.slice(i, i + pituus), ...jalkeen.slice(tilaa)];
+export function riveille<T>(kortit: readonly T[], perhe: (k: T) => string | undefined, sarakkeita: number): T[] {
+  const jono: T[][] = [];
+  for (const k of kortit) {
+    const viime = jono.at(-1);
+    if (viime && perhe(k) && perhe(viime[0]) === perhe(k)) viime.push(k);
+    else jono.push([k]);
+  }
+  const valmiit: T[] = [];
+  while (jono.length) {
+    const ryhma = jono.shift()!;
+    const tilaa = sarakkeita - (valmiit.length % sarakkeita);
+    if (ryhma.length > tilaa && ryhma.length <= sarakkeita) {
+      const taytteet = jono.filter((r) => r.length === 1).slice(0, tilaa);
+      if (taytteet.length === tilaa) for (const r of taytteet) valmiit.push(...jono.splice(jono.indexOf(r), 1)[0]);
+    }
+    valmiit.push(...ryhma);
+  }
+  return valmiit;
 }
 
 /**
  * Avattu kortti levittäytyy koko riville siihen kohtaan, jossa se oli: ennen = sitä edeltävät täydet rivit,
  * jalkeen = loput. Ilman avattua korttia kaikki ovat ennen-listassa.
  */
-export function avatunYmparilla<T>(kortit: readonly T[], avattu: (k: T) => boolean, perheessa: (k: T) => boolean, sarakkeita: number): { ennen: T[]; jalkeen: T[] } {
-  const rivit = riveille(kortit, perheessa, sarakkeita);
+export function avatunYmparilla<T>(kortit: readonly T[], avattu: (k: T) => boolean, perhe: (k: T) => string | undefined, sarakkeita: number): { ennen: T[]; jalkeen: T[] } {
+  const rivit = riveille(kortit, perhe, sarakkeita);
   const i = rivit.findIndex(avattu);
   if (i < 0) return { ennen: rivit, jalkeen: [] };
   const alku = i - (i % sarakkeita);
-  const muut = riveille(rivit.filter((_, j) => j !== i), perheessa, sarakkeita);
+  const muut = riveille(rivit.filter((_, j) => j !== i), perhe, sarakkeita);
   return { ennen: muut.slice(0, alku), jalkeen: muut.slice(alku) };
 }
 
+/** Saman perheen pelit yhdeksi ryhmäksi ensimmäisen paikalle, muut yksitellen. */
 export function perheittain(pelit: LeiriModeId[]): LeiriModeId[][] {
-  const perhe = pelit.filter((m) => KOODIPELIT.includes(m));
-  return pelit.flatMap((m) => (!perhe.includes(m) ? [[m]] : m === perhe[0] ? [perhe] : []));
+  return pelit.flatMap((m) => {
+    const p = pelinPerhe(m);
+    const perhe = p ? pelit.filter((x) => pelinPerhe(x) === p) : [m];
+    return m === perhe[0] ? [perhe] : [];
+  });
 }
 
 /** Valikon sivun pelit rajattuina, siinä järjestyksessä kuin ne näytetään. */

@@ -29,6 +29,7 @@ import {
 import { KOODIKUVAT } from './koodikuvat.ts';
 import { muistot, type Muisto } from './muistot.ts';
 import { ISANTA } from './modes/leiri/veritekstit.ts';
+import { asetaMatka, lopetaMatkat, onMatka } from './modes/leiri/tikkipelit.ts';
 import { onLapsi } from './modes/leiri/yhteiset.ts';
 import { audienceUids, createRng, inAudience } from './util.ts';
 
@@ -63,6 +64,10 @@ export const LUKEMATTA: LeiriModeId[] = ['harakka', 'suurennus', 'mittari', 'kar
 export const PIENIMMILLE: LeiriModeId[] = KATEGORIAN_PELIT.lapset;
 /** Saman pelin muunnelmat. Valikko näyttää ne aina peräkkäin ja samassa kehyksessä. */
 export const KOODIPELIT: LeiriModeId[] = ['peitesanat', 'koodikuvat', 'koodipari'];
+/** Saman pelin muunnelmat: valikossa vierekkäin ja samalla nauhalla. */
+export const PERHEET = { koodi: KOODIPELIT, matka: ['kuutamo', 'syvyys'] as LeiriModeId[] };
+export type Perhe = keyof typeof PERHEET;
+export const pelinPerhe = (m: LeiriModeId): Perhe | undefined => (Object.keys(PERHEET) as Perhe[]).find((p) => PERHEET[p].includes(m));
 /** Vain aikuisille (K-18): peli on valikossa viimeisenä ja kokonaan piilossa, jos joku pelaa lapsena. Se ei myöskään tule mukaan arvottuun iltaan. */
 export const K18: readonly ModeId[] = ['verivisa'];
 export const onK18 = (m: ModeId): boolean => K18.includes(m);
@@ -649,7 +654,7 @@ export function isPhaseComplete(g: GameState, inputs: Record<Uid, unknown>): boo
   const ratkaisee = currentMode(g)?.ratkaisee;
   if (ratkaisee && Object.entries(inputs).some(([uid, raw]) => {
     const v = validateInput(g, uid, raw);
-    return v.ok && ratkaisee(g.modeState, g.phase!, v.value);
+    return v.ok && ratkaisee(g.modeState, g.phase!, v.value, uid);
   })) return true;
   const riittaa = currentMode(g)?.riittaa;
   if (riittaa) {
@@ -668,7 +673,7 @@ export function isPhaseComplete(g: GameState, inputs: Record<Uid, unknown>): boo
 /** Onko pelaajan vastaus kelvollinen ja lopullinen. Kesken oleva vuoro kelpaa, mutta ei vielä päätä vaihetta. */
 export function onValmis(g: GameState, uid: Uid, raw: unknown): boolean {
   const v = validateInput(g, uid, raw);
-  return v.ok && !currentMode(g)?.kesken?.(g.modeState, g.phase!, v.value);
+  return v.ok && !currentMode(g)?.kesken?.(g.modeState, g.phase!, v.value, uid);
 }
 
 /**
@@ -712,7 +717,7 @@ export function advance(game: GameState, inputs: Record<Uid, TimedInput> = {}): 
       const mode = currentMode(g)!;
       const item = g.plan[g.roundIndex];
       g.stage = 'round';
-      g.modeState = mode.init({ ...ctxOf(g), questions: g.questions[g.roundIndex], count: item.count, apu: g.apu });
+      g.modeState = mode.init({ ...ctxOf(g), questions: g.questions[g.roundIndex], count: item.count, ainoa: g.plan.length === 1, apu: g.apu });
       const p = mode.nextPhase(g.modeState, ctxOf(g));
       phase = p === 'round-end' ? finishRound(g) : p;
       break;
@@ -739,6 +744,17 @@ export function advance(game: GameState, inputs: Record<Uid, TimedInput> = {}): 
   g.phase = scaled(g, phase);
   g.step++;
   return g;
+}
+
+/** Vaihtaa Kuutamokeikan tai Syvissä vesissä -pelin matkan missä vaiheessa tahansa. Matkan tuloksissa 0 lopettaa pelin. Muissa peleissä mikään ei muutu. */
+export function valitseMatka(game: GameState, taso: number): GameState {
+  const mode = currentMode(game);
+  if (game.stage !== 'round' || !game.phase || !(mode?.id === 'kuutamo' || mode?.id === 'syvyys') || !(onMatka(mode.id, taso) || (taso === 0 && game.phase.name === 'tulos'))) return game;
+  const g = clone(game);
+  if (taso) asetaMatka(g.modeState, taso);
+  else lopetaMatkat(g.modeState);
+  g.phase = { ...g.phase!, name: 'matkanvaihto', input: null };
+  return advance(g);
 }
 
 /** Hostin moderointi (esim. asiaton bluffi). Palauttaa uuden tilan. */

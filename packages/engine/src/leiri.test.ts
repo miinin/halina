@@ -70,7 +70,9 @@ describe('leiripelit', () => {
   });
 
   it('ohittaminen ilman vastauksia ei kaada mitään peliä', () => {
-    for (const mode of LEIRIPELIT) for (let seed = 1; seed <= 8; seed++) expect(loppuun(peli([{ mode, count: 3 }], seed), () => ({})).g.stage, mode).toBe('podium');
+    // matkapelit jatkuvat, kunnes joku vaihtaa peliä
+    const vaihto = (x: GameState) => (x.phase!.view.kind === 'l-tikki-tulos' && Number(x.phase!.view.maara) >= 3 ? { [expectedResponders(x)[0]]: { value: 'lopeta', ms: 1 } } : {});
+    for (const mode of LEIRIPELIT) for (let seed = 1; seed <= 8; seed++) expect(loppuun(peli([{ mode, count: 3 }], seed), vaihto).g.stage, mode).toBe('podium');
   });
 
   it('toimii yhdellä laitteella leiriä kohti, vajailla leireillä ja jouluteemalla', () => {

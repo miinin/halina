@@ -57,11 +57,11 @@ export function LaitteenAsetukset() {
 }
 
 /** Asetusten ikkuna isolla näytöllä. */
-export function AsetusIkkuna({ sulje, children, otsikko = t.vetaja.asetukset, kuvake = <Icon.settings />, valmis = t.host.valmis }: { valmis?: string; sulje: () => void; children: ReactNode; otsikko?: string; kuvake?: ReactNode }) {
+export function AsetusIkkuna({ sulje, children, otsikko = t.vetaja.asetukset, kuvake = <Icon.settings />, valmis = t.host.valmis, leveys = 'max-w-2xl' }: { leveys?: string; valmis?: string; sulje: () => void; children: ReactNode; otsikko?: string; kuvake?: ReactNode }) {
   const ikkuna = useIkkuna<HTMLDivElement>(sulje);
   return createPortal(
     <div ref={ikkuna} tabIndex={-1} role="dialog" aria-modal="true" aria-label={otsikko} onClick={sulje} className="outline-none fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-black/65 p-4 text-white backdrop-blur-sm">
-      <div onClick={(e) => e.stopPropagation()} className="flex max-h-full w-full max-w-2xl flex-col rounded-3xl bg-ink2 shadow-2xl">
+      <div onClick={(e) => e.stopPropagation()} className={`flex max-h-full w-full ${leveys} flex-col rounded-3xl bg-ink2 shadow-2xl`}>
         <div className="flex items-center gap-3 px-6 pt-5 pb-3">
           <h2 className="flex flex-1 items-center gap-3 font-display text-2xl font-extrabold">{kuvake} {otsikko}</h2>
           <button type="button" autoFocus onClick={sulje} className="flex min-h-12 items-center gap-2 rounded-xl bg-accent px-5 text-lg font-extrabold text-muste">{valmis}</button>

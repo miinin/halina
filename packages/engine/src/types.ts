@@ -370,6 +370,8 @@ export interface RoundInit extends RoundContext {
   apu?: Apu;
   questions: QuestionSet;
   count: number;
+  /** ohjelmassa ei ole muita pelejä */
+  ainoa?: boolean;
 }
 
 /**
@@ -386,9 +388,9 @@ export interface GameMode<S = any> {
   validateInput(s: S, phase: PhaseSpec, raw: unknown, p: Player, ctx: RoundContext): Validation;
   resolve(s: S, phase: PhaseSpec, inputs: Record<Uid, TimedInput>, ctx: RoundContext): Resolution;
   /** vastaus kelpaa, mutta pelaaja jatkaa vielä: vaihe ei pääty siihen (esim. selittäjän kesken oleva vuoro) */
-  kesken?(s: S, phase: PhaseSpec, value: unknown): boolean;
+  kesken?(s: S, phase: PhaseSpec, value: unknown, uid?: Uid): boolean;
   /** tämä vastaus päättää vaiheen heti, vaikka muut eivät ole vastanneet (vakoojan arvaus kesken pelin) */
-  ratkaisee?(s: S, phase: PhaseSpec, value: unknown): boolean;
+  ratkaisee?(s: S, phase: PhaseSpec, value: unknown, uid?: Uid): boolean;
   /** vaihe päättyy jo ennen kuin kaikki ovat vastanneet, esim. kun enemmistö on samaa mieltä */
   riittaa?(s: S, phase: PhaseSpec, vastaukset: Record<Uid, unknown>, odotetut: Uid[]): boolean;
   /** odotus vaiheen ratkettua ennen seuraavaa (ms), jos tavallinen on pelin rytmille liian pitkä */

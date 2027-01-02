@@ -4,6 +4,8 @@ import { Ikoni } from '../leiri/osat.tsx';
 import { t } from '../i18n/fi.ts';
 import { setMuted, useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { Button } from '../components/ui.tsx';
+import { MatkaIkkuna, tuloksenNappi } from '../leiri/matkat.tsx';
+import type { TikkiPeli } from '@halina/engine';
 import { Icon } from '../components/icons.tsx';
 import { JatkoTaytto, useSuoja } from '../components/Jatko.tsx';
 import { Koputukset, OviNappi } from '../components/Ovi.tsx';
@@ -28,6 +30,10 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
   const automaatti = useAutomaatti();
   const estetty = useAanetEstetty();
   const [asetukset, setAsetukset] = useState(false);
+  const [matkat, setMatkat] = useState(false);
+  const nakyma = ctrl.game?.phase?.view as { kind?: string; peli?: TikkiPeli; taso?: number; lapi?: boolean; rajaton?: boolean; seuraava?: unknown } | undefined;
+  const matkanTulos = nakyma?.kind === 'l-tikki-tulos' ? nakyma : null;
+  const tikki = nakyma?.kind?.startsWith('l-tikki-') ? { peli: nakyma.peli!, taso: nakyma.taso! } : null;
   const koko = useKokoNaytto();
   const [modOpen, setModOpen] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -109,9 +115,9 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
         {!podium && !palkinnot && s && (
           <>
             {jatka && leiri && (
-              <Button variant={s.input ? 'ghost' : 'primary'} onClick={etene} disabled={suojassa && !!s.itsestaan} className="relative isolate overflow-hidden text-lg">
+              <Button variant={s.input && !matkanTulos ? 'ghost' : 'primary'} onClick={etene} disabled={suojassa && !!s.itsestaan} className="relative isolate overflow-hidden text-lg">
                 <JatkoTaytto state={s} now={() => ctrl.now()} paalla={automaatti} />
-                <Icon.play /> <span>{s.input ? t.host.skipWaiting : t.host.continue}</span>
+                <Icon.play /> <span>{matkanTulos ? tuloksenNappi(matkanTulos) : s.input ? t.host.skipWaiting : t.host.continue}</span>
               </Button>
             )}
             {s.paused ? (
@@ -130,6 +136,12 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
               <Button variant="ghost" onClick={() => lue(ctrl)}>
                 <Icon.sound /> {t.host.readAgain}
               </Button>
+            )}
+            {tikki && (
+              <Button variant="ghost" data-testid="vaihda-matka" onClick={() => setMatkat(true)}><Icon.repeat /> Vaihda matkaa</Button>
+            )}
+            {matkanTulos?.seuraava != null && (
+              <Button variant="ghost" data-testid="vaihda-peli" onClick={() => void ctrl.vaihdaMatka(0)}><Icon.skip /> {matkanTulos.rajaton ? 'Vaihda peliä' : 'Seuraava peli'}</Button>
             )}
             {s.phase === 'varoitus' && ctrl.game?.plan.length === 1 && <Button variant="ghost" onClick={() => void ctrl.toLobby()}>{t.varoitus.toinen}</Button>}
             {s.stage === 'intro' && s.phase !== 'varoitus' && s.mode && onLeiripeli(s.mode as LeiriModeId) && (
@@ -164,6 +176,7 @@ export function Controls({ ctrl, navClass = 'fixed inset-x-0 bottom-0' }: { ctrl
             )}
           </>
         )}
+        {matkat && tikki && <MatkaIkkuna peli={tikki.peli} nyt={tikki.taso} valitse={(n) => void ctrl.vaihdaMatka(n)} sulje={() => setMatkat(false)} />}
         <div className="ml-auto flex gap-2">
           {/* mikä tahansa napautus avaa äänet; nappi kertoo, että sellainen tarvitaan */}
           {estetty && !muted && <Button className="text-lg"><Icon.sound /> {t.host.aanetNappi}</Button>}

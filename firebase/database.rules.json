@@ -47,7 +47,7 @@
         "aula": { ".read": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()" },
         "ohjaus": {
           "$id": {
-            ".write": "auth != null && !data.exists() && auth.uid === root.child('rooms/' + $code + '/meta/vetaja').val() && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
+            ".write": "auth != null && !data.exists() && (auth.uid === root.child('rooms/' + $code + '/meta/vetaja').val() || (newData.child('tyyppi').val() === 'matka' && newData.child('arvo').isString() && newData.child('arvo').val().length <= 2)) && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
             ".validate": "newData.hasChildren(['tyyppi', 'at']) && newData.child('at').val() === now",
             "tyyppi": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16" },
             "arvo": { ".validate": "newData.isString() && newData.val().length <= 4000" },
