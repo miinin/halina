@@ -16,10 +16,12 @@ export function LonkeroKortti({ n, className = '', himmea = false }: { n: number
   const k = lonkeroKortti(n);
   const src = omaKuva(`lonkero-${k.id}` as KuvaNimi);
   return (
-    <span role="img" aria-label={`${n} ${k.nimi}`} className={`relative inline-block aspect-[3/4] w-[6em] shrink-0 overflow-hidden rounded-[.55em] shadow-lg outline-[.16em] -outline-offset-[.16em] outline-paperi ${himmea ? 'opacity-40' : ''} ${className}`} style={{ background: `radial-gradient(circle at 50% 38%, ${VARIT[n - 1]}, #0c1c1f)` }}>
+    <span role="img" aria-label={`${n} ${k.nimi}`} className={`relative inline-block aspect-[3/4] w-[6em] shrink-0 overflow-hidden rounded-[.55em] shadow-lg ${himmea ? 'opacity-40' : ''} ${className}`} style={{ background: `radial-gradient(circle at 50% 38%, ${VARIT[n - 1]}, #0c1c1f)` }}>
       {src ? <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <Ikoni n={k.pic} className="absolute top-[18%] left-1/2 h-[3.5em] w-[3.5em] -translate-x-1/2 text-paperi" />}
       <b className="absolute top-[.18em] left-[.18em] grid h-[1.35em] w-[1.35em] place-items-center rounded-full bg-paperi text-[1.15em] leading-none font-black text-muste tabular-nums">{n}</b>
       <span className="absolute inset-x-0 bottom-0 bg-[#0c1c1f]/88 px-[.3em] pt-[.25em] pb-[.4em] text-center"><span className={`block leading-tight font-extrabold text-paperi ${k.nimi.length > 11 ? 'text-[.72em]' : 'text-[.86em]'}`}>{k.nimi}</span></span>
+      {/* reuna piirretään kuvan päälle, muuten kuva peittäisi sen */}
+      <span aria-hidden className="absolute inset-0 rounded-[inherit] border-[.16em] border-paperi" />
     </span>
   );
 }
@@ -37,7 +39,7 @@ function tapahtuma(x: LonkeroViime, nimi: (u: string | undefined) => string): st
     case 'suojassa': return `${a} on suojassa seuraavaan vuoroonsa asti.`;
     case 'nosti': return x.putosi ? `${b} joutui heittämään pois Cthulhun ja menetti järkensä!` : `${b} heitti pois kortin ${lonkeroKortti(x.kortti!).nimi} ja nosti uuden.`;
     case 'vaihtoi': return `${a} ja ${b} vaihtoivat kortteja.`;
-    case 'kirja': return `${a} pelasi Kielletyn kirjan. Mitähän kädessä on?`;
+    case 'kirja': return `${a} pelasi Necronomiconin. Mitähän kädessä on?`;
     case 'sekosi': return `${a} pelasi Cthulhun ja menetti järkensä!`;
     default: return `${a} pelasi kortin, mutta ketään ei voinut valita.`;
   }
@@ -150,7 +152,7 @@ function Vuoro({ c, kasi, tieto }: { c: LeiriCtx; kasi: number[]; tieto: Tieto }
             </button>
           );
         })}</div>
-        {sallitut.length < new Set(kasi).size && <Vihje>Kielletty kirja on pakko pelata nyt.</Vihje>}
+        {sallitut.length < new Set(kasi).size && <Vihje>Necronomicon on pakko pelata nyt.</Vihje>}
         <Tiedossa c={c} tieto={tieto} />
       </>
     );

@@ -14,7 +14,7 @@ export const LONKERO_KORTIT = [
   { n: 4, id: 'suojamerkki', nimi: 'Suojamerkki', pic: 'sea-star', teksti: 'Kukaan ei voi valita sinua ennen seuraavaa vuoroasi.' },
   { n: 5, id: 'unennakija', nimi: 'Unennäkijä', pic: 'sleepy', teksti: 'Valitsemasi pelaaja heittää korttinsa pois ja nostaa uuden. Voit valita itsesi.' },
   { n: 6, id: 'muukalainen', nimi: 'Muukalainen', pic: 'domino-mask', teksti: 'Vaihda korttia toisen pelaajan kanssa.' },
-  { n: 7, id: 'kirja', nimi: 'Kielletty kirja', pic: 'secret-book', teksti: 'Tämä on pakko pelata, jos toinen korttisi on 5 tai 6.' },
+  { n: 7, id: 'kirja', nimi: 'Necronomicon', pic: 'secret-book', teksti: 'Tämä on pakko pelata, jos toinen korttisi on 5 tai 6.' },
   { n: 8, id: 'cthulhu', nimi: 'Cthulhu', pic: 'giant-squid', teksti: 'Jos tämä lähtee kädestäsi pöytään, menetät järkesi.' },
 ] as const;
 export const lonkeroKortti = (n: number) => LONKERO_KORTIT[n - 1];
@@ -72,7 +72,7 @@ function seuraava(s: LonkeroState, ctx: RoundContext, uid: Uid): Uid {
   const mukana = jarjissaan(s, ctx);
   return [...s.jono.slice(i + 1), ...s.jono.slice(0, i + 1)].find((u) => mukana.includes(u)) ?? uid;
 }
-/** Kortit, jotka kädestä saa pelata: Kielletty kirja on pakko pelata, jos toinen on 5 tai 6. */
+/** Kortit, jotka kädestä saa pelata: Necronomicon on pakko pelata, jos toinen on 5 tai 6. */
 export const lonkeroSallitut = (kasi: readonly number[]): number[] => (kasi.includes(7) && kasi.some((k) => k === 5 || k === 6) ? [7] : [...new Set(kasi)]);
 const kohteet = (s: LonkeroState, ctx: RoundContext, uid: Uid, k: number) =>
   LONKERO_KOHTEELLISET.includes(k) ? [...jarjissaan(s, ctx).filter((u) => u !== uid && !s.suojassa.includes(u)), ...(k === 5 ? [uid] : [])] : [];

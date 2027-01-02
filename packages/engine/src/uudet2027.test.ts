@@ -183,7 +183,7 @@ describe('Lonkeroiden yö', () => {
     g = anna(g, { [a]: { k: 8 } });
     expect(nakyma(g).viime).toMatchObject({ tulos: 'sekosi', putosi: a });
   });
-  it('Kielletty kirja on pakko pelata, kun toinen on 5 tai 6', () => {
+  it('Necronomicon on pakko pelata, kun toinen on 5 tai 6', () => {
     expect(lonkeroSallitut([7, 5])).toEqual([7]);
     expect(lonkeroSallitut([6, 7])).toEqual([7]);
     expect(lonkeroSallitut([7, 8])).toEqual([7, 8]);

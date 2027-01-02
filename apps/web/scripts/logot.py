@@ -276,14 +276,17 @@ for f in sorted((J / 'pelit/karkuri').glob('*.*')):
     if valmis(kohde, f): continue
     i = Image.open(f).convert('RGB'); i.thumbnail((1920, 1080), Image.LANCZOS); i.save(kohde, quality=80, method=6); print(kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 
-# Lonkeroiden yön kortit: pelit/lonkero/<kortin nimi>.jpg, pystykuva 3:4
+# Lonkeroiden yön kortit: pelit/lonkeroidenyo/<kortin nimi>.jpg, pystykuva 3:4. Alla tiedostojen muut nimet.
 LONKERO = ('kultisti', 'meedio', 'tutkija', 'suojamerkki', 'unennakija', 'muukalainen', 'kirja', 'cthulhu')
-for f in sorted((J / 'pelit/lonkero').glob('*.*')):
-    nimi = siisti(f.stem).replace('kielletty', '')
+LONKERO_MUUT = {'nakija': 'meedio', 'suojariimu': 'suojamerkki', 'uinuja': 'unennakija', 'necronomicon': 'kirja', 'kiellettykirja': 'kirja'}
+for f in sorted((J / 'pelit/lonkeroidenyo').glob('*.*')):
+    nimi = LONKERO_MUUT.get(siisti(f.stem), siisti(f.stem))
     if nimi not in LONKERO: print('TUNTEMATON', f.name); continue
     kohde = J / f'apps/web/src/leiri/kuvat/lonkero-{nimi}.webp'
     if valmis(kohde, f): continue
-    i = Image.open(f).convert('RGB'); w, h = i.size; lev = min(w, round(h * 3 / 4)); kor = min(h, round(lev * 4 / 3))
+    i = Image.open(f).convert('RGB')
+    if nimi == 'cthulhu': i = i.crop((round(i.width * .24), round(i.height * .22), round(i.width * .98), round(i.height * .96)))  # hahmo isommaksi, nimi jää sen alle
+    w, h = i.size; lev = min(w, round(h * 3 / 4)); kor = min(h, round(lev * 4 / 3))
     i = i.crop(((w - lev) // 2, (h - kor) // 2, (w + lev) // 2, (h + kor) // 2)).resize((480, 640), Image.LANCZOS); i.save(kohde, quality=82, method=6); print(kohde.name, kohde.stat().st_size // 1024, 'kt')
 
 # Vaiston varassa: neljä symbolia samassa kuvassa (tiedostolla ei ole päätettä). Osuus kuvasta: vasen, ylä, oikea, ala.
