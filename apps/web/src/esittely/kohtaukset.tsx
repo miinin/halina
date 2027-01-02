@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { HIIRI_ALKU_MS, HIIRI_JUOKSU_MS, KYLA, lahinPisteet, mittariPisteet, PUTKI, TUPLAPELIT, YKSIN_PARAS, type LeiriModeId, type Tehtava } from '@halina/engine';
+import { HIIRI_ALKU_MS, HIIRI_JUOKSU_MS, KYLA, lahinPisteet, mittariPisteet, pokkaKay, PUTKI, TUPLAPELIT, YKSIN_PARAS, type LeiriModeId, type Tehtava } from '@halina/engine';
 import { Haamu, Kaytava } from '../leiri/kummitus.tsx';
 import { Kasi, Sormikirjaimet, Veri } from '../leiri/verivisa.tsx';
-import { Ikoni, Kartta, Nasta, Noppa } from '../leiri/osat.tsx';
+import { Ikoni, Kartta, Nasta } from '../leiri/osat.tsx';
 import { PaikkaKuva } from '../leiri/paikat.tsx';
 import { Saunamittari } from '../leiri/saunamittari.tsx';
 import { PariPinta } from '../leiri/koodipari.tsx';
@@ -13,7 +13,7 @@ import { ROOLIT, type Rooli } from '../leiri/uudet.ts';
 import { Kuva, omaKuva } from '../leiri/kuvat.tsx';
 import { HUKKAROOLIT } from '../leiri/hukkasana.tsx';
 import { Kortti } from '../leiri/vaisto.tsx';
-import { Piilonoppa, VaiteKuva } from '../leiri/pokkanoppa.tsx';
+import { Piilonoppa, PokkaNoppa, VaiteKuva } from '../leiri/pokkanoppa.tsx';
 import { KoodiKuva, Lamppu, Lamput } from '../leiri/kassakaappi.tsx';
 import { JalkiMerkki, Kylakartta } from '../leiri/karkuri.tsx';
 import { hiiriTilanne, laudanSuhde, Muki, Mukilauta } from '../leiri/hiiri.tsx';
@@ -92,8 +92,8 @@ const tikkiEsittely = (peli: 'kuutamo' | 'syvyys', x: { idea: string; laatat: [s
 };
 
 /** Pokkanoppa: jokaisen nopat pöydässä. Väitetty silmäluku syttyy, kun se lasketaan. */
-const Nopat = ({ n, silma, className = 'h-[2.3em] w-[2.3em]' }: { n: number[]; silma?: number; className?: string }) => <span className="flex max-w-[8em] flex-wrap justify-center gap-[.3em]">{n.map((x, i) => <span key={i} className={`rounded-[22%] ${silma ? (x === silma ? 'ring-4 ring-good' : 'opacity-35') : ''}`}>{x ? <Noppa n={x} className={className} /> : <Piilonoppa className={className} />}</span>)}</span>;
-const POKKAVAKI = [['aino', [4, 4, 1]], ['mikko', [2, 4, 6]], ['ritva', [3, 5, 5]], ['onni', [1, 4, 6]]] as const;
+const Nopat = ({ n, silma, className = 'h-[2.3em] w-[2.3em]' }: { n: number[]; silma?: number; className?: string }) => <span className="flex max-w-[8em] flex-wrap justify-center gap-[.3em]">{n.map((x, i) => <span key={i} className={`rounded-[22%] ${silma ? (pokkaKay(x, silma) ? 'ring-4 ring-good' : 'opacity-35') : ''}`}>{x ? <PokkaNoppa n={x} className={className} /> : <Piilonoppa className={className} />}</span>)}</span>;
+const POKKAVAKI = [['aino', [4, 4, 1]], ['mikko', [2, 4, 6]], ['ritva', [3, 5, 5]], ['onni', [3, 4, 6]]] as const;
 /** Kassakaappi: kokeiltu koodi ja sen lamput. */
 const Kokeilurivi = ({ k, o, v, koko = 'h-[2.6em] w-[2.6em]' }: { k: number[]; o: number; v: number; koko?: string }) => <span className="flex items-center gap-[.8em]"><span className="flex gap-[.3em]">{k.map((x) => <KoodiKuva key={x} i={x} className={koko} />)}</span><Lamput r={{ oikein: o, vaarin: v }} koko="h-[1.6em] w-[1.6em]" /></span>;
 /** Karkuri: pieni kartta, jossa näkyvät vain kohtauksen merkit. */
@@ -490,8 +490,9 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
     s(I, 'Jokaisella on omat noppansa. Väitätte vuorotellen, montako samaa silmälukua kaikilla on yhteensä.', (k) => <Rivi vali="gap-10"><Hahmo h="aino" ilme="juoni" className="h-56" /><Laatta className="w-96"><VaiteKuva v={k < 0.5 ? { n: 3, s: 4 } : { n: 4, s: 4 }} className="text-[6rem]" />{k < 0.5 ? 'Aino väittää' : 'Mikko korottaa'}</Laatta><Hahmo h="mikko" ilme={k < 0.5 ? 'mietti' : 'juoni'} className="h-56" /></Rivi>),
     s(N, 'Näet puhelimesta vain omat noppasi. Muista tiedät vain, montako noppaa heillä on.', () => <Huone mode="pokka" tv={<><span className="flex gap-[.6em]">{[0, 1, 2, 3].map((x) => <Piilonoppa key={x} className="h-[4em] w-[4em]" />)}</span><TvTeksti>Pöydässä 12 noppaa</TvTeksti></>} vaki={POKKAVAKI.map(([h, n]) => ({ h, korosta: true, puhelin: <Nopat n={[...n]} /> }))} />),
     s(T, 'Vuorossa oleva tekee väitteen. Tässä Aino väittää, että pöydässä on kolme nelosta.', (k) => <Huone mode="pokka" tv={k > 0.4 ? <Esiin><VaiteKuva v={{ n: 3, s: 4 }} className="text-[7em]" /></Esiin> : <TvTeksti kuva="dice-six-faces-five">Montako samaa on yhteensä?</TvTeksti>} vaki={POKKAVAKI.map(([h, n]) => ({ h, korosta: h === 'aino', puhelin: <Nopat n={[...n]} />, sanoo: h === 'aino' && k > 0.4 ? 'Kolme nelosta!' : undefined }))} />),
+    s(T, 'Ykköset ovat jokereita. Ne lasketaan aina mukaan väitettyyn silmälukuun.', (k) => <Rivi vali="gap-12"><Hahmo h="aino" ilme="juoni" className="h-56" /><Laatta className="w-[30rem]">Ainon nopat<span className="flex gap-4">{[4, 4, 1].map((x, i) => <span key={i} className={`rounded-[22%] ${k > 0.3 && (x === 4 || k > 0.55) ? 'ring-[7px] ring-[#2f9e62]' : ''}`}><PokkaNoppa n={x} className="h-28 w-28" /></span>)}</span></Laatta><Nuolioikealle /><span className={k > 0.55 ? '' : 'invisible'}><Laatta className="w-64">Käy väitteeseen<VaiteKuva v={{ n: 3, s: 4 }} className="text-[4.5rem]" /></Laatta></span></Rivi>),
     s(T, 'Seuraava voi korottaa. Silloin noppia on väitettävä enemmän tai silmäluvun on oltava isompi.', (k) => <Rivi vali="gap-12"><Laatta className="w-72">Väite<VaiteKuva v={{ n: 3, s: 4 }} className="text-[4.5rem]" /></Laatta><Nuolioikealle />{k > 0.35 && <Esiin><Laatta className="w-72">Enemmän noppia<VaiteKuva v={{ n: 4, s: 2 }} className="text-[4.5rem]" /></Laatta></Esiin>}{k > 0.65 && <Esiin><Laatta className="w-72">Isompi silmäluku<VaiteKuva v={{ n: 3, s: 5 }} className="text-[4.5rem]" /></Laatta></Esiin>}</Rivi>),
-    s(T, 'Jos et usko väitettä, paina En usko. Silloin kaikki nopat paljastetaan ja lasketaan.', (k) => <Huone mode="pokka" tv={<><VaiteKuva v={{ n: 5, s: 4 }} className="text-[6em]" />{k > 0.6 && <TvTeksti>Pöydässä oli 4</TvTeksti>}</>} vaki={POKKAVAKI.map(([h, n]) => ({ h, puhelin: <Nopat n={[...n]} silma={k > 0.5 ? 4 : undefined} />, sanoo: h === 'ritva' && k < 0.5 ? 'En usko!' : undefined, korosta: h === 'ritva' }))} />),
+    s(T, 'Jos et usko väitettä, paina En usko. Silloin kaikki nopat paljastetaan ja lasketaan.', (k) => <Huone mode="pokka" tv={<><VaiteKuva v={{ n: 6, s: 4 }} className="text-[6em]" />{k > 0.6 && <TvTeksti>Pöydässä oli 5</TvTeksti>}</>} vaki={POKKAVAKI.map(([h, n]) => ({ h, puhelin: <Nopat n={[...n]} silma={k > 0.5 ? 4 : undefined} />, sanoo: h === 'ritva' && k < 0.5 ? 'En usko!' : undefined, korosta: h === 'ritva' }))} />),
     s(T, 'Väärässä ollut menettää yhden nopan. Se on joko väittäjä tai turhaan epäillyt.', (k) => <Rivi vali="gap-14"><div className="text-[24px]"><Pelaaja h="mikko" ilme={k > 0.4 ? 'huoli' : 'juoni'} puhelin={<Nopat n={k > 0.4 ? [0, 0] : [0, 0, 0]} />} /></div><Laatta kuva="dice-six-faces-five" himmea={k < 0.4} className="w-72">Yksi noppa pois</Laatta><div className="text-[24px]"><Pelaaja h="ritva" ilme="ilo" puhelin={<Nopat n={[0, 0, 0]} />} /></div></Rivi>),
     s(V, 'Älä näytä noppiasi äläkä paljasta ilmeelläsi, milloin bluffaat.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Neljä kutosta.', miksi: 'Sama ilme, oli se totta tai ei.' }} huono={{ h: 'onni', sanoo: 'Hihii, neljä kutosta!', miksi: 'Kaikki arvaavat, että se on pötyä.' }} />),
     s(P, 'Viimeinen, jolla on noppia, saa 100 pistettä. Muut saavat sitä enemmän, mitä pidempään he pysyivät mukana.', () => <Rivi vali="gap-10">{([['ritva', 100], ['aino', 70], ['mikko', 30], ['onni', 0]] as const).map(([h, n]) => <div key={h} className="flex flex-col items-center gap-4"><Hahmo h={h} ilme={n === 100 ? 'ilo' : 'hymy'} className="h-48" /><Laatta className="w-44"><span className="font-display text-5xl">{n}</span></Laatta></div>)}</Rivi>),

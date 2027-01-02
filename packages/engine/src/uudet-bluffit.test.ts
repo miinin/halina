@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, createGame, expectedResponders, juoksumatkat, KAAPPIKUVAT, katsottavia, korottaa, KYLA, naapurit, pokkaNoppia, pokkaPisteet, removePlayer, takaaAjoja, tarkista, TUNTEJA, validateInput, VILAHTAA, type GameState, type LeiriModeId } from './index.ts';
+import { advance, createGame, expectedResponders, juoksumatkat, KAAPPIKUVAT, katsottavia, korottaa, KYLA, naapurit, pokkaNoppia, pokkaOletus, pokkaPisteet, removePlayer, takaaAjoja, tarkista, TUNTEJA, validateInput, VILAHTAA, type GameState, type LeiriModeId } from './index.ts';
 import { asti, laita, loppuun, pack, pelaajat } from './testiapu.ts';
 
 const uusi = (mode: LeiriModeId, l: number[], seed = 3, count = 1) => createGame({ seed, plan: [{ mode, count }], pack, players: pelaajat(l), yksin: true });
@@ -34,10 +34,12 @@ describe('Pokkanoppa', () => {
     expect(validateInput(g, nakyma(g).vuoro, 'epaile').ok).toBe(false);
     expect(validateInput(g, nakyma(g).vuoro, { n: 99, s: 2 }).ok).toBe(false);
     expect(validateInput(g, nakyma(g).vuoro, { n: 2, s: 7 }).ok).toBe(false);
+    // ykköset ovat jokereita: niistä ei voi väittää
+    expect([1, 2, 6].map((s) => validateInput(g, nakyma(g).vuoro, { n: 2, s }).ok)).toEqual([false, true, true]);
     expect(expectedResponders(g)).toEqual([nakyma(g).vuoro]);
   });
   it('väärä väite: väittäjä menettää nopan ja aloittaa', () => {
-    const { g, x, y } = tunnetut([1, 1, 1, 1, 1], [2, 2, 2, 2, 2]);
+    const { g, x, y } = tunnetut([3, 3, 3, 3, 3], [2, 2, 2, 2, 2]);
     let h = anna(g, { [x]: { n: 2, s: 6 } });
     expect(nakyma(h)).toMatchObject({ kind: 'l-pokka-vaite', vuoro: y, vaite: { uid: x, n: 2, s: 6 } });
     h = anna(h, { [y]: 'epaile' });
@@ -46,9 +48,17 @@ describe('Pokkanoppa', () => {
     expect(nakyma(h)).toMatchObject({ vuoro: x, vaite: null, yhteensa: 9 });
   });
   it('oikea väite: epäilijä menettää nopan. Tasan oikea määrä riittää.', () => {
-    const { g, x, y } = tunnetut([4, 4, 1, 1, 1], [4, 2, 2, 2, 2]);
+    const { g, x, y } = tunnetut([4, 4, 3, 3, 3], [4, 2, 2, 2, 2]);
     const h = anna(anna(g, { [x]: { n: 3, s: 4 } }), { [y]: 'epaile' });
     expect(nakyma(h)).toMatchObject({ maara: 3, piti: true, havisi: y });
+  });
+  it('ykköset ovat jokereita: ne lasketaan mukaan mihin tahansa silmälukuun', () => {
+    const { g, x, y } = tunnetut([1, 1, 4, 4, 5], [1, 2, 2, 4, 6]);
+    for (const [s, maara] of [[2, 5], [3, 3], [4, 6], [5, 4], [6, 4]]) {
+      expect(nakyma(anna(anna(g, { [x]: { n: maara, s } }), { [y]: 'epaile' }))).toMatchObject({ maara, piti: true, havisi: y });
+      expect(nakyma(anna(anna(g, { [x]: { n: maara + 1, s } }), { [y]: 'epaile' }))).toMatchObject({ maara, piti: false, havisi: x });
+    }
+    expect([[1, 1], [1, 3, 5], [], undefined].map(pokkaOletus)).toEqual([6, 5, 6, 6]);
   });
   it('viimeinen noppa vie pelistä ja pudonnut näkee kaikkien nopat', () => {
     let g = alku([3]);

@@ -57,19 +57,13 @@ describe('Missä hiiri?', () => {
     expect(nakyma(g)).toMatchObject({ kind: 'l-hiiri-tulos', loppu: { hiiri: oikea } });
     expect([g.omat?.[a] ?? 0, g.omat?.[b] ?? 0]).toEqual([100, 0]);
   });
-  it('lapselta karsitaan yksi väärä muki, kun mukeja on vähintään neljä', () => {
+  it('jokaista mukia voi painaa joka kierroksella, myös lapsi ja myös samaa kuin viimeksi', () => {
     let g = uusi('hiiri', [1, 1], 3, 6);
     const lapsi = Object.keys(g.players).find((u) => u.startsWith('lapset'))!;
     for (let i = 0; i < 6; i++) {
       g = asti(g, 'l-hiiri-arvaus');
       const { mukeja, loppu, kysymys } = tila(g).k;
-      const pois = (g.phase!.secrets![lapsi] as any).pois;
-      if (mukeja < 4) expect(pois).toBeUndefined();
-      else {
-        expect(pois).not.toBe(loppu[kysymys]);
-        expect(validateInput(g, lapsi, pois).ok).toBe(false);
-      }
-      for (const [u, x] of Object.entries(g.phase!.secrets!)) if (u !== lapsi) expect(x).toEqual({});
+      for (let p = 0; p < mukeja; p++) expect(validateInput(g, lapsi, p).ok).toBe(true);
       g = laita(g, () => loppu[kysymys]);
     }
   });

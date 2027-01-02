@@ -24,7 +24,7 @@ export { vaisto, vaistoElamia, vaistoPalkinto, vaistoTasoja, VAISTO_KORTTEJA, VA
 export { saanto, SAANTO_ARVAUKSIA, SAANTO_LAPSELLE, SAANTO_VAIHTOEHTOJA } from './saanto.ts';
 export { porukka, porukanPisteet, teeVisa, kierroksia, PORUKKA_TEKSTI, type Visakohta } from './porukka.ts';
 export { pommi, pommiRyhmat, POMMI_KUVAT, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MODUULEJA, YHTA_AIKAA_MS, ratkaisu, type Moduuli, type Pala, type Sivu, type YhteinenLaji } from './pommi.ts';
-export { pokka, pokkaNoppia, pokkaPisteet, korottaa, POKKA_SANOO, type Vaite } from './pokkanoppa.ts';
+export { pokka, pokkaKay, POKKAJOKERI, pokkaNoppia, pokkaOletus, pokkaPisteet, korottaa, POKKA_SANOO, type Vaite } from './pokkanoppa.ts';
 export { kaappi, tarkista, onKoodi, KAAPPIKUVAT, KAAPPI_PITUUS, KAAPPI_YRITYKSIA, KAAPPI_KUVASTA, KAAPPI_SANOO, type Kaappimerkki, type Kokeilu } from './kassakaappi.ts';
 export { karkuri, KYLA, POLUT, naapurit, juoksumatkat, katsottavia, takaaAjoja, TUNTEJA, VILAHTAA, TUNTIPISTEET, LOYTOPISTEET, KARKURI_SANOO } from './karkuri.ts';
 export { hiiri, hiiriKesto, hiiriTaso, teeHiiriKierros, HIIRI_ALKU_MS, HIIRI_JUOKSU_MS, HIIRI_SANOO, type HiiriLiike, type HiiriPiilo } from './hiiri.ts';

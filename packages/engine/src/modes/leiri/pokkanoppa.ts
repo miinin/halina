@@ -5,24 +5,29 @@ import { arvo, bottiavain, hylkaa, hyvaksy, lomittain, osallistujat, TAYSI, vaih
 
 /**
  * Pokkanoppa. Jokaisella on omat noppansa, jotka vain hän näkee. Vuorossa oleva väittää, montako samaa silmälukua on kaikilla
- * yhteensä. Seuraava korottaa tai epäilee. Kun joku epäilee, nopat paljastetaan ja väärässä ollut menettää yhden nopan.
+ * yhteensä. Ykköset ovat jokereita: ne lasketaan aina mukaan väitettyyn silmälukuun, eikä niistä voi väittää. Seuraava korottaa tai epäilee. Kun joku epäilee, nopat paljastetaan ja väärässä ollut menettää yhden nopan.
  * Viimeinen, jolla on noppia, voittaa.
  */
 export interface Vaite {
   /** montako noppaa */
   n: number;
-  /** silmäluku 1–6 */
+  /** silmäluku 2–6 */
   s: number;
 }
+/** Ykkönen käy miksi tahansa silmäluvuksi. */
+export const POKKAJOKERI = 1;
+export const pokkaKay = (noppa: number, silma: number): boolean => noppa === silma || noppa === POKKAJOKERI;
 /** Noppia alussa: isolla porukalla vähemmän, jotta peli ei veny. */
 export const pokkaNoppia = (pelaajia: number): number => (pelaajia <= 2 ? 5 : pelaajia <= 4 ? 4 : pelaajia <= 6 ? 3 : 2);
+/** Ensimmäisen väitteen silmäluku ehdotukseksi: oma isoin noppa, joka ei ole jokeri. */
+export const pokkaOletus = (omat: number[] = []): number => Math.max(...omat) > POKKAJOKERI ? Math.max(...omat) : 6;
 /** Korotus: enemmän noppia, tai yhtä monta mutta isompi silmäluku. */
 export const korottaa = (uusi: Vaite, vanha: Vaite | null): boolean => !vanha || uusi.n > vanha.n || (uusi.n === vanha.n && uusi.s > vanha.s);
 /** Viimeinen saa täydet pisteet ja muut sitä enemmän, mitä pidempään he pysyivät mukana. sija = 0, jos putosi ensimmäisenä. */
 export const pokkaPisteet = (sija: number, pelaajia: number): number => (pelaajia < 2 ? 0 : Math.round((sija / (pelaajia - 1)) * 10) * (TAYSI / 10));
 
 export const POKKA_SANOO = {
-  alku: 'Katsokaa noppanne puhelimesta. Älkää näyttäkö niitä muille!',
+  alku: 'Ykköset ovat jokereita. Katsokaa noppanne puhelimesta. Älkää näyttäkö niitä muille!',
   piti: 'Väite piti paikkansa!',
   potya: 'Väite oli pötyä!',
 } as const;
@@ -54,7 +59,7 @@ interface PokkaState {
 }
 
 const mukana = (s: PokkaState, ctx: RoundContext): Uid[] => s.jono.filter((u) => ctx.players[u] && s.maarat[u] > 0);
-const laske = (s: PokkaState, silma: number): number => Object.values(s.nopat).flat().filter((x) => x === silma).length;
+const laske = (s: PokkaState, silma: number): number => Object.values(s.nopat).flat().filter((x) => pokkaKay(x, silma)).length;
 const kaikkiaan = (s: PokkaState): number => Object.values(s.nopat).flat().length;
 /** Seuraava istumajärjestyksessä, jolla on noppia. */
 function seuraava(s: PokkaState, ctx: RoundContext, uid: Uid): Uid {
@@ -63,14 +68,14 @@ function seuraava(s: PokkaState, ctx: RoundContext, uid: Uid): Uid {
 }
 const viimeVaite = (s: PokkaState) => s.vaitteet.at(-1) ?? null;
 
-/** Todennäköisyys, että m tuntemattomasta nopasta vähintään k on samaa silmälukua. */
+/** Todennäköisyys, että m tuntemattomasta nopasta vähintään k käy väitteeseen: joka kolmas käy, koska ykkönen on jokeri. */
 function varmuus(k: number, m: number): number {
   if (k <= 0) return 1;
-  let p = (5 / 6) ** m;
+  let p = (2 / 3) ** m;
   let alle = 0;
   for (let i = 0; i < k && i <= m; i++) {
     alle += p;
-    p *= ((m - i) / (i + 1)) * 0.2;
+    p *= ((m - i) / (i + 1)) * 0.5;
   }
   return Math.max(0, 1 - alle);
 }
@@ -112,7 +117,7 @@ export const pokka: GameMode<PokkaState> = {
     const vanha = viimeVaite(s);
     if (raw === 'epaile') return vanha ? hyvaksy(raw) : hylkaa('invalid');
     const x = raw as Vaite | null;
-    if (!x || typeof x !== 'object' || !isInt(x.n) || !isInt(x.s) || x.s < 1 || x.s > 6 || x.n < 1 || x.n > kaikkiaan(s)) return hylkaa('invalid');
+    if (!x || typeof x !== 'object' || !isInt(x.n) || !isInt(x.s) || x.s <= POKKAJOKERI || x.s > 6 || x.n < 1 || x.n > kaikkiaan(s)) return hylkaa('invalid');
     return korottaa(x, vanha) ? hyvaksy({ n: x.n, s: x.s }) : hylkaa('invalid');
   },
   resolve(s, phase, inputs, ctx) {
@@ -125,7 +130,7 @@ export const pokka: GameMode<PokkaState> = {
     }
     const vanha = viimeVaite(s);
     // vetäjä ohitti: epäillään, tai väitetään varovasti omien noppien mukaan
-    const v = arvo(inputs, uid) ?? (vanha ? 'epaile' : { n: 1, s: s.nopat[uid]?.at(-1) ?? 6 });
+    const v = arvo(inputs, uid) ?? (vanha ? 'epaile' : { n: 1, s: pokkaOletus(s.nopat[uid]) });
     if (v !== 'epaile') {
       s.vaitteet.push({ ...(v as Vaite), uid });
       s.vuoro = seuraava(s, ctx, uid);
@@ -157,11 +162,11 @@ export const pokka: GameMode<PokkaState> = {
     const omat = s.nopat[u] ?? [];
     const kaikki = kaikkiaan(s);
     const muita = kaikki - omat.length;
-    const p = (v: Vaite) => varmuus(v.n - omat.filter((x) => x === v.s).length, muita);
+    const p = (v: Vaite) => varmuus(v.n - omat.filter((x) => pokkaKay(x, v.s)).length, muita);
     const vanha = viimeVaite(s);
     const ehdot: Vaite[] = [];
-    for (let silma = 1; silma <= 6; silma++) {
-      const n = !vanha ? Math.max(1, Math.round(muita / 6)) : silma > vanha.s ? vanha.n : vanha.n + 1;
+    for (let silma = POKKAJOKERI + 1; silma <= 6; silma++) {
+      const n = !vanha ? Math.max(1, Math.round(muita / 3)) : silma > vanha.s ? vanha.n : vanha.n + 1;
       if (n <= kaikki) ehdot.push({ n, s: silma });
     }
     if (!ehdot.length) return 'epaile';

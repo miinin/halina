@@ -139,8 +139,8 @@ function TulosTv({ c }: { c: C }) {
       <Tayttokuva suhde={laudanSuhde(v.mukeja)} className="min-h-72">
         <Mukilauta mukit={paikoillaan(v.mukeja, auki)} numerot oikea={auki ? loppu[kysymys] : undefined} piilot={Object.fromEntries(Object.entries(loppu).map(([k, paikka]) => [k, { paikka, nakyy: auki }]))}
           alle={(p) => {
-            const omat = arvaajat.filter(([, x]) => x === p);
-            return <span className="flex flex-wrap justify-center gap-[.4cqw]">{omat.map(([u]) => <Hahmo key={u} c={g} u={u} className={omat.length > 3 ? 'h-[2.5cqw] w-[2.5cqw]' : 'h-[4.3cqw] w-[4.3cqw]'} />)}</span>;
+          const omat = arvaajat.filter(([, x]) => x === p);
+          return <span className="flex flex-wrap justify-center gap-[.4cqw]">{omat.map(([u]) => <Hahmo key={u} c={g} u={u} className={omat.length > 3 ? 'h-[2.5cqw] w-[2.5cqw]' : 'h-[4.3cqw] w-[4.3cqw]'} />)}</span>;
           }} />
       </Tayttokuva>
     </>
@@ -163,7 +163,7 @@ export function HiiriTv({ c }: { c: C }) {
 // ---------- puhelin ----------
 
 export function HiiriPuhelin({ c }: { c: LeiriCtx }) {
-  const { view: v, secret, uid } = c;
+  const { view: v, uid } = c;
   const kysymys = (v.kysymys ?? 'hiiri') as HiiriPiilo;
   const iso = kysymys === 'hiiri' ? 'h-auto w-52 matala:w-40' : 'h-36 w-auto matala:h-24';
   if (v.kind === 'l-hiiri-sekoitus')
@@ -186,15 +186,12 @@ export function HiiriPuhelin({ c }: { c: LeiriCtx }) {
       <Kehote>{kysymys === 'hiiri' ? 'Missä hiiri on?' : 'Missä pipari on?'}</Kehote>
       <div className="grid flex-1 place-items-center"><PiiloKuva n={kysymys} className={iso} /></div>
       <div role="group" aria-label="Mukit" className="grid flex-[1.6] gap-1.5" style={{ gridTemplateColumns: `repeat(${v.mukeja}, minmax(0, 1fr))` }}>
-        {Array.from({ length: v.mukeja as number }, (_, p) => {
-          const pois = secret?.pois === p;
-          return (
-            <Nappi key={p} aria-label={`Muki ${p + 1}`} disabled={!c.canAnswer || pois} valittu={c.sent === p} onClick={() => c.send(p)} className={`min-h-36 !flex-col !justify-center !gap-2 !px-0.5 ${pois ? '!opacity-25' : ''}`}>
-              <Muki className="h-auto w-full max-w-24" />
-              <span className="font-display text-3xl leading-none font-extrabold">{p + 1}</span>
-            </Nappi>
-          );
-        })}
+        {Array.from({ length: v.mukeja as number }, (_, p) => (
+          <Nappi key={p} aria-label={`Muki ${p + 1}`} disabled={!c.canAnswer} valittu={c.sent === p} onClick={() => c.send(p)} className="min-h-36 !flex-col !justify-center !gap-2 !px-0.5">
+            <Muki className="h-auto w-full max-w-24" />
+            <span className="font-display text-3xl leading-none font-extrabold">{p + 1}</span>
+          </Nappi>
+        ))}
       </div>
     </>
   );

@@ -257,13 +257,13 @@ export function Ilotulitus({ varit, koko = 1 }: { varit: string[]; koko?: number
 }
 
 /** Nopan silmäluku. */
-export function Noppa({ n, className = 'h-16 w-16' }: { n: number; className?: string }) {
+export function Noppa({ n, jokeri = false, className = 'h-16 w-16' }: { n: number; /** keltainen noppa, jossa on yksi tähti */ jokeri?: boolean; className?: string }) {
   const kohdat: Record<string, [number, number]> = { a: [25, 25], b: [75, 25], c: [25, 50], d: [50, 50], e: [75, 50], f: [25, 75], g: [75, 75] };
   const silmat = ['', 'd', 'ag', 'adg', 'abfg', 'abdfg', 'abcefg'][n] ?? '';
   return (
-    <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} role="img" aria-label={`Noppa ${n}`}>
-      <rect x="3" y="3" width="94" height="94" rx="20" fill="#fff6e4" stroke="#12222e" strokeWidth="4" />
-      {[...silmat].map((x) => <circle key={x} cx={kohdat[x][0]} cy={kohdat[x][1]} r="10" fill="#12222e" />)}
+    <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} role="img" aria-label={jokeri ? 'Ykkönen, jokeri' : `Noppa ${n}`}>
+      <rect x="3" y="3" width="94" height="94" rx="20" fill={jokeri ? '#ffc53d' : '#fff6e4'} stroke="#12222e" strokeWidth="4" />
+      {jokeri ? <path d="M50 20l8.8 18.9 20.7 2.6-15.2 14.2 3.9 20.5L50 66.2 31.8 76.2l3.9-20.5-15.2-14.2 20.7-2.6z" fill="#12222e" /> : [...silmat].map((x) => <circle key={x} cx={kohdat[x][0]} cy={kohdat[x][1]} r="10" fill="#12222e" />)}
     </svg>
   );
 }

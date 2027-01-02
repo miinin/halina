@@ -91,11 +91,9 @@ export const hiiri: GameMode<HiiriState> = {
     const base = () => ({ index: s.i, total: s.n, mukeja: s.k!.mukeja });
     if (s.stage === 'sekoitus') {
       s.stage = 'arvaus';
-      const { kysymys, loppu, mukeja } = s.k!;
-      // lapselta karsitaan yksi väärä muki pois, kun niitä on paljon
-      const vaarat = Array.from({ length: mukeja }, (_, i) => i).filter((i) => i !== loppu[kysymys]);
-      const secrets = Object.fromEntries(osallistujat(ctx).map((u) => [u, mukeja > 3 && lapsena(ctx, u) ? { lapsi: true, pois: ctx.rng.pick(vaarat) } : {}]));
-      return vaihe('arvaus', { kind: 'l-hiiri-arvaus', ...base(), kysymys, say: HIIRI_SANOO[kysymys] }, { input: 'choice', secrets });
+      const { kysymys } = s.k!;
+      // jokaista mukia voi aina painaa: himmennetty muki näytti edelliseltä vastaukselta
+      return vaihe('arvaus', { kind: 'l-hiiri-arvaus', ...base(), kysymys, say: HIIRI_SANOO[kysymys] }, { input: 'choice' });
     }
     if (s.stage === 'arvaus') {
       s.stage = 'tulos';
@@ -109,9 +107,9 @@ export const hiiri: GameMode<HiiriState> = {
     const { alku, liikkeet, ms } = s.k;
     return vaihe('sekoitus', { kind: 'l-hiiri-sekoitus', ...base(), alku, liikkeet, ms, say: alku.pipari !== undefined ? HIIRI_SANOO.molemmat : s.i ? HIIRI_SANOO.uusi : HIIRI_SANOO.alku }, { ms: hiiriKesto(s.k) });
   },
-  validateInput(s, phase, raw, p) {
+  validateInput(s, phase, raw) {
     if (phase.input !== 'choice') return hylkaa('no-input');
-    return raw === phase.secrets?.[p.uid]?.pois ? hylkaa('invalid') : valinta(raw, s.k!.mukeja).ok ? hyvaksy(raw) : hylkaa('invalid');
+    return valinta(raw, s.k!.mukeja).ok ? hyvaksy(raw) : hylkaa('invalid');
   },
   resolve(s, phase, inputs, ctx: RoundContext) {
     if (phase.name !== 'arvaus') return { deltas: {} };
@@ -121,9 +119,9 @@ export const hiiri: GameMode<HiiriState> = {
     for (const u of oikein) teko(ctx, 'hiirenvahti', u);
     return { deltas: Object.fromEntries(oikein.map((u) => [u, TAYSI])) };
   },
-  answerKey: bottiavain((s, p, u, ctx) => {
+  answerKey: bottiavain((s, _p, _u, ctx) => {
     const { kysymys, loppu, mukeja } = s.k!;
     if (ctx.rng.next() < 0.7) return loppu[kysymys];
-    return ctx.rng.pick(Array.from({ length: mukeja }, (_, i) => i).filter((i) => i !== p.secrets?.[u]?.pois));
+    return ctx.rng.pick(Array.from({ length: mukeja }, (_, i) => i).filter((i) => i !== loppu[kysymys]));
   }),
 };
