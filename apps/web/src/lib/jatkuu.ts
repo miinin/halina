@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react';
-import { stepKey, type GameState } from '@halina/engine';
+import { nukkuvat, stepKey, type GameState, type Uid } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { julkinenVaihe, type StateRow } from './shared.ts';
 import { puhuuko } from './speech.ts';
 
 /**
  * Peli jatkuu itsestään: tulokset ja ohjeet, joista pääsee eteenpäin vain Jatka-napilla, vaihtuvat hetken päästä,
- * jos vetäjä ei paina nappia. Vaiheet, joissa vastataan, odottavat aina kaikkia.
+ * jos vetäjä ei paina nappia. Vaiheet, joissa vastataan, odottavat kaikkia pitkään. Jos joku puhelin unohtuu, televisio ja
+ * puhelimet näyttävät lähtölaskennan ja peli jatkuu ilman puuttuvaa vastausta (odotus).
  */
 const KEY = 'halina.automaatti';
 let paalla = (() => {
@@ -118,8 +119,43 @@ export function tauolta(s: StateRow, now: number): Pick<StateRow, 'paused' | 're
 }
 
 let puheLoppui = 0;
+const kuuntelePuhetta = () => {
+  if (puhuuko()) puheLoppui = Date.now();
+  return Date.now() - puheLoppui;
+};
+
+/** Lähtölaskenta ennen kuin peli jatkuu ilman puuttuvia vastauksia. */
+export const LASKENTA_MS = 30_000;
+/** Näin monen peräkkäisen tyhjän vaiheen jälkeen peli menee tauolle: huoneessa ei ole ketään. */
+export const TYHJIA_ENINTAAN = 3;
+/** Sekunteja hiljaisuutta ennen lähtölaskentaa. Nopeus ei ratkaise missään pelissä, joten odotus on aina reilu. */
+const ODOTUS = { tavallinen: 75, kirjoitus: 150, keskustelu: 300, nukkuu: 20 };
+const ODOTUKSET: Record<string, number> = { 'l-sammakko-taio': 40, 'l-sammakko-vuoro': 40, 'l-hiiri-arvaus': 40, 'l-apinoi-valinta': 45, 'l-tikki-tulos': 30, 'l-tikki-jatko': 45 };
+/** Pohdittavat ja keskusteltavat vaiheet: puhelin voi olla pitkään koskematta, vaikka kaikki pelaavat. */
+const KESKUSTELUT = /^l-(vakooja-(ask|vote|guess)|susi-paiva|hukka-(hukat|aanestys)|peite-(vihje|arvaa)|pari-(vihje|arvaa)|saanto-(ask|arvaus|guess)|sahke-(vihje|arvaus)|kaappi-(arvaus|koodi)|mittari-guess|huijari-vote|pommi-purku|tikki-(peli|valinta|valmis)|porukka-kysely|vaisto-peli|veri-aanestys)$/;
+export function odotusaika(g: Pick<GameState, 'phase'>): number {
+  const kind = String(g.phase?.view.kind);
+  return 1000 * (ODOTUKSET[kind] ?? (KESKUSTELUT.test(kind) ? ODOTUS.keskustelu : g.phase?.input === 'text' || g.phase?.input === 'draw' ? ODOTUS.kirjoitus : ODOTUS.tavallinen));
+}
+
+/**
+ * Vastauksia odottava vaihe: milloin lähtölaskenta alkaa ja milloin uusi vastaus peruu sen. viimeksi = hetki, jolloin
+ * joku viimeksi vastasi. Palauttaa tilan muutoksen tai null, jos mikään ei muutu.
+ */
+export function odotus(g: GameState, s: StateRow, viimeksi: number, now: number): Partial<StateRow> | null {
+  const puheesta = kuuntelePuhetta();
+  if (!s.input || s.paused || s.durationMs > 0) return null;
+  const pois = s.jatkuu ? { jatkoMs: 0, jatkuu: 0 } : null;
+  if (!paalla) return pois;
+  // vuorossa on vain sammuneita puhelimia: kukaan ei ole miettimässä
+  const raja = nukkuvat(g).length ? Math.min(odotusaika(g), ODOTUS.nukkuu * 1000) : odotusaika(g);
+  const hiljaa = Math.min(now - Math.max(s.startedAt, viimeksi), puheesta);
+  if (hiljaa < raja) return pois;
+  return s.jatkuu ? null : { jatkoMs: LASKENTA_MS, jatkuu: now + LASKENTA_MS, hoputus: now };
+}
+
 /** Onko aika siirtyä eteenpäin. Kertojaa ei keskeytetä ja puheen jälkeen on hetki hengähtää. */
 export function jatketaanko(s: StateRow, now: number): boolean {
-  if (puhuuko()) puheLoppui = Date.now();
-  return paalla && !!s.jatkuu && !s.paused && now >= s.jatkuu && Date.now() - puheLoppui > 1500;
+  const hiljaa = kuuntelePuhetta();
+  return paalla && !!s.jatkuu && !s.paused && now >= s.jatkuu && hiljaa > 1500;
 }

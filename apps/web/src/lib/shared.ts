@@ -113,6 +113,8 @@ export interface AulaRow {
   aikuiset?: boolean;
   /** Vakoojan pois jätetyt paikat, tunnukset JSON-merkkijonona */
   paikatPois: string;
+  /** Täyden kympin pois jätetyt aiheet ja tasot JSON-merkkijonona (puuttuu vanhasta versiosta) */
+  kymppiValinta?: string;
   tiimit: TiimiAsetus;
   puhe: boolean;
   /** koneääni lukee myös pelien ohjeet */
@@ -174,7 +176,7 @@ export function lueUni(x: unknown): Uni | null {
 }
 
 /** Vetäjän komennot isolle näytölle. arvo on aina merkkijono. */
-export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata' | 'poista' | 'palauta' | 'hoputa' | 'ovi' | 'paasta' | 'hylkaa' | 'matka';
+export type KomentoTyyppi = 'valinta' | 'joulu' | 'omaPaketti' | 'aikuiset' | 'paikat' | 'kysymykset' | 'tiimit' | 'samat' | 'esittely' | 'esittelyKohta' | 'puhe' | 'leiri' | 'aloita' | 'jatka' | 'tauko' | 'jatkaTauko' | 'lue' | 'lopeta' | 'uusinta' | 'vetaja' | 'joukkue' | 'ohjeet' | 'jaa' | 'tiedot' | 'aanet' | 'animaatiot' | 'automaatti' | 'pelaa' | 'nukkumaan' | 'herata' | 'poista' | 'palauta' | 'hoputa' | 'ovi' | 'paasta' | 'hylkaa' | 'matka';
 export interface Komento {
   tyyppi: KomentoTyyppi;
   arvo?: string;
@@ -194,7 +196,7 @@ export interface StateRow {
   paused: boolean;
   remainingMs: number;
   data: string;
-  /** kuinka pitkään vaihe näkyy ennen kuin peli jatkuu itsestään; 0 = ei jatku */
+  /** kuinka pitkään vaihe näkyy ennen kuin peli jatkuu itsestään; 0 = ei jatku. Vastauksia odotettaessa lähtölaskennan pituus. */
   jatkoMs?: number;
   /** hetki, jolloin peli jatkuu itsestään */
   jatkuu?: number;

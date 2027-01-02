@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, luettele, onK18, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeirit } from '@halina/engine';
+import { isSuspicious, luettele, onK18, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeirit, type KymppiValinta } from '@halina/engine';
 import { sisalto } from '../lib/sisalto.ts';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
@@ -11,7 +11,7 @@ import { lataaKartat } from '../leiri/kartat.ts';
 import { esilataaTaustat } from '../leiri/taustat.ts';
 import { ALKUVALINTA, lueValinta, type Valinta } from '../lib/ohjelma.ts';
 import type { AulaRow, TiimiAsetus, Uni } from '../lib/shared.ts';
-import { lueNahdyt, luePaikatPois, lueTunnukset, talletaPaikatPois, unohdaNahdyt } from '../lib/muisti.ts';
+import { lueKymppiValinta, lueNahdyt, luePaikatPois, lueTunnukset, lueValintaKymppi, talletaKymppiValinta, talletaPaikatPois, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
 import { Pelivalikko } from './Pelivalikko.tsx';
@@ -41,6 +41,7 @@ export function kayttoonAsetukset(a: AulaRow) {
   localStorage.setItem(OMA_PAKETTI_AVAIN, a.omaPaketti ? '1' : '0');
   if (a.aikuiset !== undefined) localStorage.setItem(AIKUISET_AVAIN, a.aikuiset ? '1' : '0');
   if (a.paikatPois !== undefined) talletaPaikatPois(lueTunnukset(a.paikatPois));
+  if (a.kymppiValinta !== undefined) talletaKymppiValinta(lueValintaKymppi(a.kymppiValinta));
   if (a.tiimit) asetus = { maara: a.tiimit.maara, lapsetOmaan: a.tiimit.lapsetOmaan };
   if (a.puhe !== undefined) setPuhe(a.puhe);
   if (a.ohjeet !== undefined) setOhjeet(a.ohjeet);
@@ -121,6 +122,11 @@ export function Lobby({
   const setPaikatPois = (p: string[]) => {
     talletaPaikatPois(p);
     setPaikatTila(p);
+  };
+  const [kymppiValinta, setKymppiTila] = useState(lueKymppiValinta);
+  const setKymppiValinta = (p: KymppiValinta) => {
+    talletaKymppiValinta(p);
+    setKymppiTila(p);
   };
   const puhe = usePuhe();
   const ohjeet = useOhjeet();
@@ -228,7 +234,7 @@ export function Lobby({
       lukitse();
       viimeksi = Object.fromEntries(players.filter(([, p]) => onVari(p.team)).map(([u, p]) => [u, p.team!]));
     }
-    void sisalto().then((pack) => ctrl.start(plan, pack, speed, { joulu, omaPaketti, aikuiset, paikatPois, yksin, teams: leirit, luokka: { tapa: valinta.tapa, kategoria: valinta.kategoria } }));
+    void sisalto().then((pack) => ctrl.start(plan, pack, speed, { joulu, omaPaketti, aikuiset, paikatPois, kymppiValinta, yksin, teams: leirit, luokka: { tapa: valinta.tapa, kategoria: valinta.kategoria } }));
   };
   // tehtävät ladataan aulan aikana, joten peli alkaa odottamatta
   useEffect(() => void sisalto().catch(() => {}), []);
@@ -255,8 +261,8 @@ export function Lobby({
   const tiimiAvain = JSON.stringify(tiimit);
   // vetäjä näkee aulan asetukset puhelimessaan ja muuttaa niitä komennoilla
   useEffect(() => {
-    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, aikuiset, paikatPois: JSON.stringify(paikatPois), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani, ...(nukkujat.length ? { nukkumassa: nukkujat.length } : {}), ...(ctrl.pelatut?.length ? { pelatut: JSON.stringify(ctrl.pelatut) } : {}) });
-  }, [ctrl, nukkujat.length, valinta, plan, joulu, omaPaketti, aikuiset, paikatPois, tiimiAvain, voiko, nappi, puhe, aani]);
+    ctrl.julkaiseAula?.({ plan: JSON.stringify(plan), tapa: valinta.tapa, kategoria: valinta.kategoria, joulu, omaPaketti, aikuiset, paikatPois: JSON.stringify(paikatPois), kymppiValinta: JSON.stringify(kymppiValinta), tiimit: JSON.parse(tiimiAvain) as TiimiAsetus, valmis: voiko, nappi, aani, ...(nukkujat.length ? { nukkumassa: nukkujat.length } : {}), ...(ctrl.pelatut?.length ? { pelatut: JSON.stringify(ctrl.pelatut) } : {}) });
+  }, [ctrl, nukkujat.length, valinta, plan, joulu, omaPaketti, aikuiset, paikatPois, kymppiValinta, tiimiAvain, voiko, nappi, puhe, aani]);
   // vetäjä painoi Aloita juuri, kun tiimejä vielä jaettiin: peli alkaa heti jaon jälkeen, eikä painallus katoa
   const [pyydetty, setPyydetty] = useState(0);
   useEffect(() => {
@@ -265,8 +271,8 @@ export function Lobby({
     if (Date.now() - pyydetty < 5000) aloita();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pyydetty, voiko]);
-  const tuoreet = useRef({ voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit, nukkumaan });
-  tuoreet.current = { voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, jaaUudelleen, samatTiimit, nukkumaan };
+  const tuoreet = useRef({ voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, setKymppiValinta, jaaUudelleen, samatTiimit, nukkumaan });
+  tuoreet.current = { voiko, aloita, setOmaPaketti, setAikuiset, setPaikatPois, setKymppiValinta, jaaUudelleen, samatTiimit, nukkumaan };
   useEffect(
     () =>
       ctrl.kuuntele?.((k) => {
@@ -278,6 +284,7 @@ export function Lobby({
         else if (k.tyyppi === 'omaPaketti') tuoreet.current.setOmaPaketti(k.arvo === '1');
         else if (k.tyyppi === 'aikuiset') tuoreet.current.setAikuiset(k.arvo === '1');
         else if (k.tyyppi === 'paikat') tuoreet.current.setPaikatPois(lueTunnukset(k.arvo));
+        else if (k.tyyppi === 'kysymykset') tuoreet.current.setKymppiValinta(lueValintaKymppi(k.arvo));
         else if (k.tyyppi === 'leiri') jako.lukossa = true;
         else if (k.tyyppi === 'samat') tuoreet.current.samatTiimit();
         else if (k.tyyppi === 'tiimit') {
@@ -457,7 +464,7 @@ export function Lobby({
             <AsetusNappi onClick={() => setAsetukset(true)} />
           </div>
         </div>
-        <Pelivalikko valinta={valinta} aseta={setValinta} pelatut={ctrl.pelatut} pelaajia={n} leirit={leireja ? leirit : undefined} karkeen={nukkujat.length > 0 && !lapsia} lapsia={lapsia} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
+        <Pelivalikko valinta={valinta} aseta={setValinta} pelatut={ctrl.pelatut} pelaajia={n} leirit={leireja ? leirit : undefined} karkeen={nukkujat.length > 0 && !lapsia} lapsia={lapsia} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} kysymykset={{ valinta: kymppiValinta, aseta: setKymppiValinta }} aloitus={aloitus} />
         {asetukset && (
           <AsetusIkkuna sulje={() => setAsetukset(false)}>
             <LaitteenAsetukset />

@@ -115,7 +115,7 @@ function Ketju({ c }: { c: C }) {
           );
         })}
       </div>
-      {!reveal && <Ohje>{avaus ? `Kohta ${k.length}/${v.pituus}. Seuraava kohta aukeaa Jatka-napista.` : 'Äänestäkää puhelimesta ketjun hauskinta kohtaa. Omaa kohtaa ei voi valita.'}</Ohje>}
+      {!reveal && <Ohje>{avaus ? `Kohta ${k.length}/${v.pituus}` : 'Äänestäkää puhelimesta ketjun hauskinta kohtaa. Omaa kohtaa ei voi valita.'}</Ohje>}
     </>
   );
 }

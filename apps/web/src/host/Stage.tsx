@@ -134,6 +134,7 @@ export function Stage({ ctrl }: { ctrl: HostController }) {
             <Icon.pause /> {t.common.paused}
           </div>
         )}
+        {s && !s.paused && !!s.input && !!s.jatkuu && view.kind !== 'l-tikki-tulos' && <Laskenta ctrl={ctrl} jatkuu={s.jatkuu} />}
         {((view.kind === 'l-peite-reveal' && view.viime?.vari === 'musta') || (view.kind === 'l-pari-reveal' && view.loppu === 'musta')) && <MustaKortti key={step} text={view.viime.text} {...((k?: PoydanKortti) => ({ pic: k?.pic, kuva: view.kuvina ? k : undefined }))((view.lauta as PoydanKortti[]).find((k) => k.text === view.viime.text))} />}
           {/* vanhan ruudun poistumista ei odoteta: nopeasti vaihtuvat vaiheet voisivat jättää sen näkyviin */}
           <motion.section key={taysi ? `taysi-${view.index}` : ruutu} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={`flex flex-1 flex-col ${taysi ? 'min-h-0' : ''}`}>
@@ -167,6 +168,23 @@ function Nukkuvat({ uids, players, tiivis = false }: { uids: Uid[]; players: Rec
     <span data-testid="nukkuvat" className={`inline-flex items-center gap-2 bg-accent font-extrabold text-muste ${tiivis ? 'rounded-2xl px-3 py-1 text-base leading-tight @3xl:text-lg' : 'self-start rounded-full px-4 py-1 text-lg @3xl:text-2xl'}`}>
       <Ikoni n="smartphone" className="h-6 w-6 @3xl:h-8 @3xl:w-8" />{t.common.nukkuu(uids.map((u) => players[u]?.name).join(', '))}
     </span>
+  );
+}
+
+/** Vastausta on odotettu pitkään: peli jatkuu kohta itsestään. Sama kaikissa peleissä. */
+function Laskenta({ ctrl, jatkuu }: { ctrl: HostController; jatkuu: number }) {
+  const g = ctrl.game!;
+  const [s, setS] = useState(() => Math.ceil((jatkuu - ctrl.now()) / 1000));
+  useEffect(() => {
+    const id = setInterval(() => setS(Math.ceil((jatkuu - ctrl.now()) / 1000)), 250);
+    return () => clearInterval(id);
+  }, [ctrl, jatkuu]);
+  const puuttuu = expectedResponders(g).filter((u) => !ctrl.inputs[u] || !onValmis(g, u, ctrl.inputs[u].value)).map((u) => g.players[u]?.name).filter(Boolean);
+  return (
+    <div data-testid="laskenta" role="status" className="absolute inset-x-0 top-2 z-20 mx-auto flex w-fit max-w-[62%] items-center gap-3 rounded-2xl bg-accent px-5 py-1.5 text-lg leading-tight font-extrabold text-muste shadow-xl @3xl:text-2xl">
+      <Ikoni n="hourglass" className="h-7 w-7 shrink-0 @3xl:h-9 @3xl:w-9" />
+      <span>{puuttuu.length > 0 && puuttuu.length <= 3 && <>{t.common.odotetaan(luettele(puuttuu))}. </>}<span className="whitespace-nowrap tabular-nums">{t.common.laskenta(Math.max(0, s))}</span></span>
+    </div>
   );
 }
 

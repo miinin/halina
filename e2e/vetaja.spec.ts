@@ -22,6 +22,17 @@ test('yksinpeli alkaa pelkillä nimillä ja nimen voi korjata', async ({ browser
   // aloitusnappi näkyy pienessäkin puhelimessa sivun ylä- ja alalaidassa
   await expect(veera.getByRole('button', { name: 'Valitse peli' })).toBeDisabled();
   await ruudulla(veera, /^Valitse peli$/);
+  // Täyden kympin aiheiden osuudet säädetään vetäjän puhelimesta ja ne näkyvät televisiossa
+  await luokka(veera, 'Visailu');
+  await veera.getByRole('button', { name: /^Täysi kymppi/ }).click({ timeout: 10_000 });
+  await veera.getByTestId('kysymykset').click();
+  const aiheet = veera.getByRole('dialog', { name: 'Täyden kympin kysymykset' });
+  await aiheet.getByRole('slider', { name: 'Jalkapallo' }).fill('0');
+  await aiheet.getByRole('button', { name: 'Haastavat' }).click();
+  await ruudulla(veera, /^Valmis$/);
+  await aiheet.getByRole('button', { name: 'Valmis' }).click();
+  await expect(host.getByTestId('kysymykset')).toHaveText('Kysymykset: 6 aihetta, 4 tasoa');
+  await expect(veera.getByTestId('kysymykset')).toHaveText('Kysymykset: 6 aihetta, 4 tasoa');
   await luokka(veera, 'Bluffi ja päättely');
   // ihmissusi tarvitsee kuusi pelaajaa: kortti on himmeä ja kertoo, montako puuttuu
   const susi = veera.locator('[data-kortti=ihmissusi]');

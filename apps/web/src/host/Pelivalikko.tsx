@@ -8,6 +8,7 @@ import { Icon } from '../components/icons.tsx';
 import { Ikoni } from '../leiri/osat.tsx';
 import { kansikuva, kuvapohja, PeliKuva, PeliLogo, runko, savy } from '../leiri/pelikuvat.tsx';
 import { Juliste, JULISTERUUDUKKO, Nauha, Pelattu, useSarakkeet, Varit } from './Juliste.tsx';
+import { KysymysNappi, type KysymysValinta } from './Kysymykset.tsx';
 import { PaikkaNappi, type PaikkaValinta } from './Paikat.tsx';
 import type { Valinta } from '../lib/ohjelma.ts';
 import type { Valikko } from '../lib/shared.ts';
@@ -96,8 +97,11 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, tiedot, sulje, vaiheet, toi
   // avattu kortti tuodaan näkyviin; ruudukon sarakemäärä on mitattu vasta ensimmäisen piirron jälkeen
   useEffect(() => {
     const kehys = requestAnimationFrame(() => {
-      const { top, bottom, height } = ref.current!.getBoundingClientRect();
-      if (top < 0 || bottom > innerHeight) ref.current!.scrollIntoView({ block: height > innerHeight ? 'start' : 'nearest' });
+      // kortti on voinut sulkeutua juuri ennen piirtoa
+      const el = ref.current;
+      if (!el) return;
+      const { top, bottom, height } = el.getBoundingClientRect();
+      if (top < 0 || bottom > innerHeight) el.scrollIntoView({ block: height > innerHeight ? 'start' : 'nearest' });
     });
     return () => cancelAnimationFrame(kehys);
   }, [id]);
@@ -128,7 +132,7 @@ function Avattu({ id, kuva, merkki, nimi, iskulause, tiedot, sulje, vaiheet, toi
 }
 
 /** Pelin valinta. Sama valikko on televisiossa ja vetäjän puhelimessa. */
-export function Pelivalikko({ valinta, aseta, pelaajia, leirit, esittely, esittelyTeksti = t.host.katsoEsittely, paikat, aloitus, karkeen = false, lapsia = false, pelatut = [] }: {
+export function Pelivalikko({ valinta, aseta, pelaajia, leirit, esittely, esittelyTeksti = t.host.katsoEsittely, paikat, kysymykset, aloitus, karkeen = false, lapsia = false, pelatut = [] }: {
   /** tämän illan aikana loppuun pelatut, sama peli joka kerralta: kortissa Pelattu-merkki */
   pelatut?: readonly string[];
   valinta: Valinta;
@@ -145,6 +149,7 @@ export function Pelivalikko({ valinta, aseta, pelaajia, leirit, esittely, esitte
   lapsia?: boolean;
   /** Vakoojan paikkojen valinta */
   paikat?: PaikkaValinta;
+  kysymykset?: KysymysValinta;
   /** television aloitusnappi: pelin sivulla säätimien alla, muuten ruudukon alalaidassa */
   aloitus?: Aloitus;
 }) {
@@ -216,6 +221,7 @@ export function Pelivalikko({ valinta, aseta, pelaajia, leirit, esittely, esitte
               <Icon.kokeile />{t.host.kokeileYksin}
             </a>
             {m === 'vakooja' && paikat && <PaikkaNappi {...paikat} />}
+            {m === 'kymppi' && kysymykset && <KysymysNappi {...kysymykset} />}
           </>
         )}
       >

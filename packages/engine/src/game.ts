@@ -20,7 +20,7 @@ import type {
   TimedInput,
   Uid,
   Validation,
-  VisaItem,
+  VisaItem, KymppiValinta
 } from './types.ts';
 import {
   aalto, eniten, harakka, huijari, ihmissusi, kartta, kolme, kummitus, lahin, LEIRIT, mittari, mukana, PAIKKOJA_VAHINTAAN, PEITE_KORTTEJA, peitesanat, koodikuvat, koodipari, pommi, potypuhe, puhelin, saanto, samavihje, sammakko,
@@ -174,6 +174,8 @@ export interface GameState {
   yhteiset?: Yhteistulos[];
   /** Vakoojan pois jätetyt paikat: uusinta pelataan samoilla */
   paikatPois?: string[];
+  /** Täyden kympin aiheiden osuudet ja tasot: uusinta pelataan samoilla */
+  kymppiValinta?: KymppiValinta;
   /** aikuisten tehtävät ovat mukana, koska kukaan ei pelaa lapsena */
   aikuiset?: boolean;
 }
@@ -271,7 +273,7 @@ function lomita<T>(lista: T[], ehto: (x: T) => boolean): T[] {
 }
 
 /** Arpoo jokaiselle kierrokselle omat tehtävät ilman toistoa. */
-export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnType<typeof createRng>, teemat: Teemat = {}, nahdyt: readonly string[] = []): QuestionSet[] {
+export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnType<typeof createRng>, teemat: Teemat = {}, nahdyt: readonly string[] = [], valinta?: unknown): QuestionSet[] {
   const ok = sallittu(teemat);
   // Ennen näkemättömät ensin, sitten ne, joiden näkemisestä on eniten aikaa.
   const vanha = new Map(nahdyt.map((id, i) => [id, i]));
@@ -298,7 +300,13 @@ export function drawQuestions(plan: PlanItem[], pack: QuestionPack, rng: ReturnT
   return plan.map((item) => {
     const l = MODES[item.mode].leiri;
     if (!l) return {};
-    const items = ota(l.pool, l.take(item.count), item.count);
+    const items = l.poimi ? l.poimi(ota(l.pool, 999, 0), item.count, rng, valinta) : ota(l.pool, l.take(item.count), item.count);
+    if (l.poimi) {
+      // poimitut siirtyvät jonon perään, jotta toinen kierros ei toista niitä
+      const omat = new Set<unknown>(items);
+      const pool = varasto.get(l.pool)!;
+      varasto.set(l.pool, [...pool.filter((x) => !omat.has(x)), ...pool.filter((x) => omat.has(x))]);
+    }
     // koko varaston saavista peleistä aikuisten tehtävät voi vain suodattaa pois
     const vara: unknown[] = [];
     if (l.take(item.count) < 999) {
@@ -358,6 +366,8 @@ export function createGame(opts: {
   aikuiset?: boolean;
   /** Vakoojan paikat, jotka vetäjä on jättänyt pois (tunnukset) */
   paikatPois?: readonly string[];
+  /** Täyden kympin aiheiden osuudet ja tasot */
+  kymppiValinta?: KymppiValinta;
   /** aiemmin näytettyjen tehtävien tunnukset, vanhin ensin */
   nahdyt?: readonly string[];
   /** illan aiemmista peleistä mitatut taidot */
@@ -374,7 +384,7 @@ export function createGame(opts: {
   else jaaLeireihin(players, teams);
   const teemat: Teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti, aikuiset: !!opts.aikuiset && !lapsiaMukana(players, teams) };
   const pack = ilmanPaikkoja(opts.pack, opts.paikatPois);
-  const questions = drawQuestions(opts.plan, pack, rng, teemat, opts.nahdyt);
+  const questions = drawQuestions(opts.plan, pack, rng, teemat, opts.nahdyt, opts.kymppiValinta);
   const l = pack.leiri;
   const palat = [...(teemat.omaPaketti ? (l?.teemaApu?.omaPaketti?.palat ?? []) : []), ...(teemat.joulu ? (l?.teemaApu?.joulu?.palat ?? []) : [])];
   return {
@@ -397,6 +407,7 @@ export function createGame(opts: {
     teamRounds: {},
     ...(opts.yksin ? { yksin: true } : {}),
     ...(opts.paikatPois?.length ? { paikatPois: [...opts.paikatPois] } : {}),
+    ...(opts.kymppiValinta ? { kymppiValinta: clone(opts.kymppiValinta) } : {}),
     ...(teemat.aikuiset ? { aikuiset: true } : {}),
     ...(l ? { apu: { palat: [...palat, ...l.palat], esineet: l.esineet.filter(sallittu(teemat)) } } : {}),
   };
@@ -821,5 +832,5 @@ export function removePlayer(game: GameState, uid: Uid): GameState {
 
 /** "Pelaa uudestaan samalla porukalla" */
 export function rematch(game: GameState, pack: QuestionPack, plan: PlanItem[] = game.plan, seed = game.seed + 1, teemat: Teemat = {}, nahdyt: readonly string[] = naytetyt(game)): GameState {
-  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, omaPaketti: teemat.omaPaketti, aikuiset: teemat.aikuiset, paikatPois: game.paikatPois, nahdyt, taidot: game.stats.taidot, tasot: game.stats.tasot, ...(game.yksin ? { yksin: true } : game.teams?.length ? { teams: game.teams } : {}) });
+  return createGame({ seed, plan, pack, players: game.players, speed: game.speed, joulu: teemat.joulu, omaPaketti: teemat.omaPaketti, aikuiset: teemat.aikuiset, paikatPois: game.paikatPois, kymppiValinta: game.kymppiValinta, nahdyt, taidot: game.stats.taidot, tasot: game.stats.tasot, ...(game.yksin ? { yksin: true } : game.teams?.length ? { teams: game.teams } : {}) });
 }

@@ -263,7 +263,7 @@ for f in sorted((J / 'pelit/matkat').glob('*.*')):
         i[0].putalpha(i[1]); i = i[0].rotate(-32, Image.BICUBIC, expand=True)
     symboli(reunus(i, .02 if f.stem == 'radiopuhelin' else .035), kohde, MATKAT[f.stem])
 
-# Kassakaapin koodikuvat pinkillä pohjalla: pelit/kassakaappi/<nimi>.png. Karkurin kartta: kansion pelit/karkuri kuva
+# Kassakaapin koodikuvat pinkillä pohjalla: pelit/kassakaappi/<nimi>.png. Karkuri: piilopaikat samoin pelit/karkuri/<paikka>.png ja kartan pohja karttapohja.jpeg
 KOODI = ('avain', 'sieni', 'kala', 'tahti', 'kuu', 'omena', 'ankkuri', 'kynttila')
 for f in sorted((J / 'pelit/kassakaappi').glob('*.*')):
     nimi = siisti(f.stem)
@@ -271,7 +271,14 @@ for f in sorted((J / 'pelit/kassakaappi').glob('*.*')):
     kohde = J / f'apps/web/src/leiri/kuvat/koodi-{nimi}.webp'
     if valmis(kohde, f): continue
     i = Image.open(f).convert('RGBA'); symboli(i if i.getpixel((3, 3))[3] < 40 else pinkki_pois(i), kohde, 240)  # tausta voi olla jo poistettu
+KYLA = ('laavu', 'majakka', 'tuulimylly', 'lato', 'kuusikko', 'kaivo', 'mokki', 'halkopino', 'koirankoppi', 'kasvihuone', 'puumaja', 'keinu', 'sauna', 'teltta', 'laituri', 'vene', 'silta', 'asuntovaunu')
 for f in sorted((J / 'pelit/karkuri').glob('*.*')):
+    nimi = siisti(f.stem)
+    if nimi in KYLA:
+        kohde = J / f'apps/web/src/leiri/kuvat/kyla-{nimi}.webp'
+        if valmis(kohde, f): continue
+        i = Image.open(f).convert('RGBA'); symboli(i if i.getpixel((3, 3))[3] < 40 else pinkki_pois(i), kohde, 280); continue
+    if not nimi.startswith(('kartta', 'kylakartta')): print('TUNTEMATON', f.name); continue
     kohde = J / 'apps/web/src/leiri/kuvat/kylakartta.webp'
     if valmis(kohde, f): continue
     i = Image.open(f).convert('RGB'); i.thumbnail((1920, 1080), Image.LANCZOS); i.save(kohde, quality=80, method=6); print(kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')

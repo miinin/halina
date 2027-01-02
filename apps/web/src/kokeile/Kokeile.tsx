@@ -21,7 +21,8 @@ import { Upotettu } from '../components/ui.tsx';
 import { inAudience, PlayerScreen } from '../play/PlayerScreen.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
 import { DemoController } from '../demo/DemoController.ts';
-import { luePaikatPois } from '../lib/muisti.ts';
+import { lueKymppiValinta, luePaikatPois } from '../lib/muisti.ts';
+import { KysymysNappi } from '../host/Kysymykset.tsx';
 import { PaikkaNappi } from '../host/Paikat.tsx';
 import { Esittely } from '../esittely/Esittely.tsx';
 
@@ -54,6 +55,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
   const [aikuiset, setAikuiset] = useState(haku.has('aikuiset'));
   const [joulu, setJoulu] = useState(false);
   const [paikatPois, setPaikatPois] = useState(luePaikatPois);
+  const [kymppiValinta, setKymppiValinta] = useState(lueKymppiValinta);
   const [esittely, setEsittely] = useState<LeiriModeId | null>(null);
   const [asetukset, setAsetukset] = useState(false);
   const [pelitapa, setPelitapa] = useState<Tapa>('tiimi');
@@ -70,7 +72,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
     ctrl.roster = Object.fromEntries(LAITTEET.map((x, i) => [x.uid, { name: x.name, team: x.team, lapsi: !isot && LEIRIT.find((l) => l.id === x.team)?.level === 'kids', avatar: 'fox', score: 0, alive: true, connected: true, joinedAt: i }]));
     ctrl.joukkueet = JOUKKUEET;
     const yksin = ohjelmanTapa(plan, tapa) === 'yksin';
-    void sisalto().then((pack) => ctrl.start(plan, pack, 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, aikuiset: isot, paikatPois })).then(() => setPeli({ ctrl, id }));
+    void sisalto().then((pack) => ctrl.start(plan, pack, 1, { ...(yksin ? { yksin } : { teams: LEIRIT }), omaPaketti, joulu, aikuiset: isot, paikatPois, kymppiValinta })).then(() => setPeli({ ctrl, id }));
     window.scrollTo(0, 0);
   };
   const yksi = (m: ModeId, tapa: Tapa, n = kokeiluun(m)) => aloita(m, [{ mode: m, count: n }], tapa);
@@ -152,6 +154,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
             <AsetusRivi tila={aikuiset} muuta={setAikuiset} teksti={t.kokeile.aikuiset} />
             <AsetusRivi tila={joulu} muuta={setJoulu} teksti={t.host.christmas} ohje={t.host.christmasInfo} />
             <PaikkaNappi pois={paikatPois} aseta={setPaikatPois} />
+            <KysymysNappi valinta={kymppiValinta} aseta={setKymppiValinta} />
           </AsetusOsa>
         </AsetusIkkuna>
       )}

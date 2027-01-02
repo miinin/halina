@@ -41,6 +41,12 @@ export function Kylakartta({ paikka, reitti, className = '' }: { paikka: (i: num
     </div>
   );
 }
+/** Käyttäjän piirros paikasta: kuvat/kyla-<nimi>.webp, esim. kyla-mokki. Muuten siluetti. */
+const paikanKuva = (i: number) => omaKuva(`kyla-${KYLA[i].n.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}`);
+const Paikankuva = ({ i, className, ikoni }: { i: number; className: string; ikoni: string }) => {
+  const src = paikanKuva(i);
+  return src ? <img src={src} alt="" draggable={false} className={`object-contain drop-shadow-[0_2px_3px_rgba(20,35,45,.45)] ${className}`} /> : <Ikoni n={KYLA[i].pic} className={ikoni} />;
+};
 const sitten = (ika: number) => (ika <= 0 ? 'nyt' : `${ika} h`);
 /** Jalanjälki ja sen ikä tunteina. Tuore jälki on punainen, vanha harmaa. */
 export const JalkiMerkki = ({ ika, className = '' }: { ika: number; className?: string }) => (
@@ -51,7 +57,7 @@ export const JalkiMerkki = ({ ika, className = '' }: { ika: number; className?: 
 
 const TvPaikka = ({ i, korosta, ylla, alla }: { i: number; korosta?: 'kiinni' | 'nyt' | 'katsottu'; ylla?: ReactNode; alla?: ReactNode }) => (
   <span className="relative flex flex-col items-center">
-    <span className={`grid h-[calc(var(--tvh,1vh)*8)] w-[calc(var(--tvh,1vh)*8)] place-items-center rounded-2xl text-muste shadow-lg ${korosta === 'kiinni' || korosta === 'nyt' ? 'bg-accent ring-6 ring-[#c8362f]' : korosta === 'katsottu' ? 'bg-paperi ring-6 ring-[#25688f]' : 'bg-paperi ring-2 ring-muste'}`}><Ikoni n={KYLA[i].pic} className="h-[72%] w-[72%]" /></span>
+    <span className={`grid h-[calc(var(--tvh,1vh)*8)] w-[calc(var(--tvh,1vh)*8)] place-items-center rounded-2xl text-muste shadow-lg ${korosta === 'kiinni' || korosta === 'nyt' ? 'bg-accent ring-6 ring-[#c8362f]' : korosta === 'katsottu' ? 'bg-paperi ring-6 ring-[#25688f]' : paikanKuva(i) ? 'shadow-none' : 'bg-paperi ring-2 ring-muste'}`}><Paikankuva i={i} className={`max-w-none ${korosta ? 'h-[92%] w-[92%]' : 'h-[122%] w-[122%]'}`} ikoni="h-[72%] w-[72%]" /></span>
     <span className="-mt-1 rounded-full bg-muste px-[.7em] text-[calc(var(--tvh,1vh)*2.2)] leading-[1.45] font-bold whitespace-nowrap text-white">{KYLA[i].n}</span>
     {ylla && <span className="absolute -top-[calc(var(--tvh,1vh)*2)] -right-[calc(var(--tvh,1vh)*3)] flex text-[calc(var(--tvh,1vh)*2.5)]">{ylla}</span>}
     {alla && <span className="absolute -top-[calc(var(--tvh,1vh)*1.6)] -left-[calc(var(--tvh,1vh)*2.4)] flex">{alla}</span>}
@@ -115,7 +121,7 @@ function Puhelinkartta({ v, kay, valittu, minuun, paina }: { v: C['v']; kay: (i:
         const jalki = jaljet.find((x) => x.p === i);
         return (
           <button type="button" data-paikka={i} disabled={!kay(i)} aria-pressed={on} aria-label={`${KYLA[i].n}${i === minuun ? ', olet tässä' : ''}`} onClick={() => paina(i)} className="relative flex min-h-13 min-w-12 flex-col items-center justify-center">
-            <span className={`grid h-9.5 w-9.5 place-items-center rounded-xl ${i === minuun ? 'bg-[#c8362f] text-white ring-3 ring-white' : on ? 'bg-accent text-muste ring-3 ring-[#8a5600]' : kay(i) ? 'bg-paperi text-muste ring-3 ring-[#25688f]' : 'bg-[#c3d0d4] text-[#4c5d66]'}`}><Ikoni n={KYLA[i].pic} className="h-7 w-7" /></span>
+            <span className={`grid h-9.5 w-9.5 place-items-center rounded-xl ${i === minuun ? 'bg-[#c8362f] text-white ring-3 ring-white' : on ? 'bg-accent text-muste ring-3 ring-[#8a5600]' : kay(i) ? 'bg-paperi text-muste ring-3 ring-[#25688f]' : 'bg-[#c3d0d4] text-[#4c5d66]'}`}><Paikankuva i={i} className={`h-9 w-9 ${kay(i) || i === minuun ? '' : 'opacity-60'}`} ikoni="h-7 w-7" /></span>
             <span className={`rounded bg-white/85 px-0.5 text-[11px] leading-[1.25] font-bold tracking-tight whitespace-nowrap text-muste ${i === minuun ? '!bg-[#c8362f] !text-white' : ''}`}>{i === minuun ? 'Sinä' : KYLA[i].n}</span>
             {jalki && <span className="pointer-events-none absolute -top-1 -right-1 text-[11px]"><JalkiMerkki ika={(v.tunti ?? 0) - jalki.t} /></span>}
           </button>

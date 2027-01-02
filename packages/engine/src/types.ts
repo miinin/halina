@@ -172,6 +172,14 @@ export interface LahinItem extends Teemallinen {
   /** liukusäätimen yläraja */
   max: number;
 }
+/** Täyden kympin aiheet ja vaikeustasot siinä järjestyksessä, jossa ne valitaan. */
+export const KYMPPI_AIHEET = ['yleis', 'jalkapallo', 'musiikki', 'elokuvat', 'sarjat', 'cthulhu', 'lautapelit'] as const;
+export type KymppiAihe = (typeof KYMPPI_AIHEET)[number];
+/** t1 lapset, t2 helpot, t3 keskivaikeat, t4 haastavat */
+export const KYMPPI_TASOT = ['t1', 't2', 't3', 't4'] as const;
+export type KymppiTaso = (typeof KYMPPI_TASOT)[number];
+/** Vetäjän valinta: aiheen paino 0–10 (0 = ei mukana) ja mukana olevat tasot. Osuus on paino jaettuna painojen summalla. */
+export interface KymppiValinta { painot: Record<KymppiAihe, number>; tasot: KymppiTaso[] }
 /** Täysi kymppi: kysymys ja kymmenen kohtaa. `v` on oikean vaihtoehdon järjestysnumero nollasta alkaen. */
 export interface KymppiItem extends Teemallinen {
   prompt: string;
@@ -179,8 +187,8 @@ export interface KymppiItem extends Teemallinen {
   tyyppi: 'totta' | 'valinta' | 'jarjestys';
   vaihtoehdot?: string[];
   kohdat: { n: string; v: number }[];
-  /** sopii myös lapselle */
-  helppo?: boolean;
+  aihe: KymppiAihe;
+  taso: KymppiTaso;
 }
 export interface HuijariItem extends Teemallinen {
   tapa: 'kasi' | 'sormet' | 'osoita' | 'ilme';
@@ -401,7 +409,7 @@ export interface GameMode<S = any> {
   id: ModeId;
   minPlayers: number;
   /** leiripeli: mistä sisällöstä ja montako kohtaa kierros ottaa (999 = saa katsoa kaikkia) */
-  leiri?: { pool: keyof LeiriContent; take(count: number): number; /** toinen sisältö kokonaan (questions.lisa) */ lisa?: keyof LeiriContent };
+  leiri?: { pool: keyof LeiriContent; take(count: number): number; /** toinen sisältö kokonaan (questions.lisa) */ lisa?: keyof LeiriContent; /** poimii koko varastosta vain pelin tarvitsemat, ettei pelin tila kasva varaston mukana */ poimi?(kaikki: readonly unknown[], count: number, rng: Rng, valinta?: unknown): unknown[] };
   init(ctx: RoundInit): S;
   nextPhase(s: S, ctx: RoundContext): PhaseSpec | 'round-end';
   validateInput(s: S, phase: PhaseSpec, raw: unknown, p: Player, ctx: RoundContext): Validation;

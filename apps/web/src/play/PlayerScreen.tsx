@@ -119,6 +119,9 @@ export function PlayerScreen({
   const remaining = state.paused ? state.remainingMs : Math.max(0, state.deadline - now);
   const canAnswer = !!state.input && inAudience(audience, uid, me.alive) && !state.paused && (remaining > 0 || state.durationMs <= 0);
 
+  // vastausta on odotettu pitkään ja peli jatkuu kohta ilman sitä
+  const laskenta = canAnswer && state.jatkuu && (sent === undefined || sent === null) ? Math.max(0, Math.ceil((state.jatkuu - now) / 1000)) : null;
+
   const ctx: Ctx = { ...(muokkaaMinua ? { vaihdaHahmo: (avatar: string) => muokkaaMinua({ avatar }) } : {}), kulunut: Math.max(0, state.durationMs - remaining), kesto: state.durationMs, uid, me, players, view, canAnswer, sent, send, error, step, input: state.input, audience, vetajaNimi, omaLeiri: oma, aula, muokkaaLeiria, joukkueet, valitseLeiri };
   // vastattuaan näkee, keitä vielä odotetaan
   const odotettavat = vastanneet && state.input && !KESKEN.includes(String(view.kind)) && sent !== undefined && sent !== null
@@ -216,7 +219,7 @@ export function PlayerScreen({
         <button type="button" disabled={!muokkaaMinua} onClick={() => setTiedot(true)} className="min-h-11 min-w-0 flex-1 text-left disabled:text-inherit">
           {muokkaaMinua && <span className="sr-only">{t.play.muutaTietoja} </span>}
           <span className="flex items-center gap-1.5 font-bold"><span className="truncate">{me.name}</span>{muokkaaMinua && <span className="shrink-0 text-white/60 [&_svg]:h-4 [&_svg]:w-4"><Icon.edit /></span>}</span>
-          <span className="block truncate text-sm text-white/75">{yhdessa ? t.play.yhdessa : yksin && !puoli ? t.play.yksin : oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</span>
+          {laskenta !== null ? <b data-testid="laskenta" className="block w-fit truncate rounded-full bg-accent px-2 text-sm text-muste tabular-nums">{t.common.laskentaSinulle(laskenta)}</b> : <span className="block truncate text-sm text-white/75">{yhdessa ? t.play.yhdessa : yksin && !puoli ? t.play.yksin : oma ? <b style={{ color: oma.color }}>{oma.name}</b> : code}</span>}
         </button>
         {!yhdessa && !aulassa && (
           <div className="text-right">

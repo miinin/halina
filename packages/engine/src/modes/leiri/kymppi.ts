@@ -1,5 +1,5 @@
 import { teko } from '../../muistot.ts';
-import type { GameMode, KymppiItem, RoundContext, Uid } from '../../types.ts';
+import { KYMPPI_AIHEET, type GameMode, type KymppiAihe, type KymppiItem, type KymppiValinta, type Rng, type RoundContext, type Uid } from '../../types.ts';
 import { isInt } from '../../util.ts';
 import { arvo, bottiavain, hylkaa, hyvaksy, lapsena, lomittain, osallistujat, vaihe } from './yhteiset.ts';
 
@@ -45,6 +45,8 @@ interface KymppiState {
   viime: KymppiViime | null;
 }
 
+const VARALLA = 2;
+
 const mukana = (s: KymppiState, ctx: RoundContext) => s.jono.filter((u) => ctx.players[u] && s.tilat[u] === 'mukana');
 const avoinna = (s: KymppiState) => Object.keys(s.avatut).length;
 const ohi = (s: KymppiState, ctx: RoundContext) => avoinna(s) >= KYMPPI_KOHTIA || !mukana(s, ctx).length;
@@ -52,13 +54,38 @@ function seuraava(s: KymppiState, ctx: RoundContext, uid: Uid): Uid {
   const i = s.jono.indexOf(uid);
   return [...s.jono.slice(i + 1), ...s.jono.slice(0, i + 1)].find((u) => ctx.players[u] && s.tilat[u] === 'mukana') ?? uid;
 }
-/** Lasten kanssa joka toinen kysymys on helppo, pelkkien lasten kanssa jokainen. Peräkkäiset kysymykset ovat eri tyyppiä, jos voi. */
+/**
+ * Poimii kysymykset niin, että aiheita on vetäjän valitsemassa suhteessa ja ne jakautuvat tasaisesti koko peliin.
+ * `kaikki` tulee järjestyksessä, jossa ennen näkemättömät ovat ensin.
+ */
+function poimiKympit(kaikki: readonly KymppiItem[], maara: number, rng: Rng, valinta?: KymppiValinta): KymppiItem[] {
+  const paino = (a: KymppiAihe) => (valinta ? Math.max(0, valinta.painot[a] ?? 0) : 1);
+  const aiheet = rng.shuffle(KYMPPI_AIHEET.filter((a) => paino(a) > 0 && kaikki.some((x) => x.aihe === a)));
+  const summa = aiheet.reduce((n, a) => n + paino(a), 0);
+  const velka = new Map(aiheet.map((a) => [a, rng.next() * summa * 0.5]));
+  const jono = new Map(aiheet.map((a) => [a, kaikki.filter((x) => x.aihe === a)]));
+  const out: KymppiItem[] = [];
+  while (out.length < maara) {
+    const jaljella = aiheet.filter((a) => jono.get(a)!.length);
+    if (!jaljella.length) break;
+    for (const a of jaljella) velka.set(a, velka.get(a)! + paino(a));
+    const a = jaljella.reduce((x, y) => (velka.get(y)! > velka.get(x)! ? y : x));
+    velka.set(a, velka.get(a)! - summa);
+    const omat = jono.get(a)!;
+    const q = omat.slice(0, 4).find((x) => x.tyyppi !== out.at(-1)?.tyyppi) ?? omat[0];
+    omat.splice(omat.indexOf(q), 1);
+    out.push(q);
+  }
+  return out;
+}
+/** Lasten kanssa joka toinen kysymys on lasten tasoa, pelkkien lasten kanssa jokainen, ja ilman lapsia ei mikään, ellei muita tasoja ole valittu. */
 function otaKysymys(s: KymppiState, ctx: RoundContext): KymppiItem | null {
   const lapsia = s.jono.filter((u) => lapsena(ctx, u)).length;
   const helppo = lapsia > 0 && (lapsia === s.jono.length || s.i % 2 === 0);
-  const sopii = (x: KymppiItem) => !!x.helppo === helppo;
-  const eri = (x: KymppiItem) => x.tyyppi !== s.q?.tyyppi;
-  const q = s.pool.find((x) => sopii(x) && eri(x)) ?? s.pool.find(sopii) ?? s.pool[0] ?? null;
+  const sopivat = s.pool.filter((x) => (x.taso === 't1') === helppo);
+  const jono = sopivat.length ? sopivat : s.pool;
+  // aihe vaihtuu kysymysten välissä, jos seuraavakin sen sallii
+  const q = jono.slice(0, 2).find((x) => x.aihe !== s.q?.aihe) ?? jono[0] ?? null;
   s.pool = s.pool.filter((x) => x !== q);
   return q;
 }
@@ -68,7 +95,17 @@ export const kymppi: GameMode<KymppiState> = {
   id: 'kymppi',
   minPlayers: 2,
   viive: 250,
-  leiri: { pool: 'kymppi', take: () => 999 },
+  leiri: {
+    pool: 'kymppi', take: () => 999,
+    // lasten ja muiden kysymyksiä kumpiakin koko pelin verran: lapsi voi tulla mukaan tai lähteä kesken
+    poimi: (kaikki, count, rng, valinta) => {
+      const v = valinta as KymppiValinta | undefined;
+      const mukana = (x: KymppiItem) => !v || v.tasot.includes(x.taso);
+      const omat = (kaikki as KymppiItem[]).some(mukana) ? (kaikki as KymppiItem[]).filter(mukana) : (kaikki as KymppiItem[]);
+      const aiheita = !v || KYMPPI_AIHEET.some((a) => v.painot[a] > 0);
+      return [true, false].flatMap((helppo) => poimiKympit(omat.filter((x) => (x.taso === 't1') === helppo), count + VARALLA, rng, aiheita ? v : undefined));
+    },
+  },
   init: (ctx) => {
     const istuu = lomittain(ctx);
     const jono = [...istuu, ...osallistujat(ctx).filter((u) => !istuu.includes(u))];
@@ -76,7 +113,7 @@ export const kymppi: GameMode<KymppiState> = {
   },
   nextPhase(s, ctx) {
     const base = (kaikki: boolean) => ({
-      index: s.i, total: s.n, prompt: s.q!.prompt, tyyppi: s.q!.tyyppi, vaihtoehdot: kymppiVaihtoehdot(s.q!),
+      index: s.i, total: s.n, aihe: s.q!.aihe, taso: s.q!.taso, prompt: s.q!.prompt, tyyppi: s.q!.tyyppi, vaihtoehdot: kymppiVaihtoehdot(s.q!),
       kohdat: s.q!.kohdat.map((x, k) => ({ n: x.n, ...(s.avatut[k] ? { v: x.v, ...s.avatut[k] } : kaikki ? { v: x.v } : {}) })),
       jono: s.jono.filter((u) => ctx.players[u]), tilat: s.tilat, saalis: s.saalis, viime: s.viime,
     });

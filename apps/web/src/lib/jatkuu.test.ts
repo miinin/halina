@@ -1,6 +1,6 @@
 import type { GameState } from '@halina/engine';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { jatkoaika, jatketaanko, setAutomaatti, suojattu, tauolle, tauolta } from './jatkuu.ts';
+import { jatkoaika, jatketaanko, LASKENTA_MS, odotus, odotusaika, setAutomaatti, suojattu, tauolle, tauolta } from './jatkuu.ts';
 import { lobbyState, type StateRow } from './shared.ts';
 
 const peli = (view: Record<string, unknown>, lisa: Record<string, unknown> = {}, stage = 'round') => ({ stage, phase: { name: 'x', input: null, durationMs: 0, audience: 'all', view, ...lisa } }) as unknown as GameState;
@@ -40,5 +40,39 @@ describe('peli jatkuu itsestään', () => {
     expect(suojattu(tila({ itsestaan: true }), 2000)).toBe(true);
     expect(suojattu(tila({ itsestaan: false }), 2000)).toBe(false);
     expect(suojattu(tila({ itsestaan: true }), 3000)).toBe(false);
+  });
+});
+
+describe('vastauksia odottava vaihe etenee itsestään', () => {
+  beforeEach(() => setAutomaatti(true));
+  const pelaaja = (uid: string, lisa = {}) => ({ uid, name: uid, avatar: 'fox', score: 0, alive: true, connected: true, ...lisa });
+  const vaihe = (kind: string, a = {}, b = {}) => ({ ...peli({ kind }, { input: 'choice' }), plan: [{ mode: 'sammakko', count: 1 }], roundIndex: 0, stepIndex: 0, players: { a: pelaaja('a', a), b: pelaaja('b', b) } }) as unknown as GameState;
+  const odottaa = (x: Partial<StateRow> = {}) => tila({ input: 'choice', jatkoMs: 0, jatkuu: 0, startedAt: 1_000_000, ...x });
+  it('lähtölaskenta alkaa hiljaisuuden jälkeen, uusi vastaus peruu sen ja laskennan lopussa peli jatkuu', () => {
+    const g = vaihe('l-sammakko-taio');
+    const raja = odotusaika(g);
+    expect(odotus(g, odottaa(), 0, 1_000_000 + raja - 1)).toBeNull();
+    const nyt = 1_000_000 + raja;
+    const muutos = odotus(g, odottaa(), 0, nyt)!;
+    expect(muutos).toMatchObject({ jatkoMs: LASKENTA_MS, jatkuu: nyt + LASKENTA_MS });
+    const laskee = odottaa(muutos);
+    expect(odotus(g, laskee, 0, nyt + 1000)).toBeNull();
+    expect(odotus(g, laskee, nyt + 2000, nyt + 3000)).toMatchObject({ jatkuu: 0 });
+    expect(jatketaanko(laskee, nyt + LASKENTA_MS + 1)).toBe(true);
+  });
+  it('keskusteluun on paljon aikaa ja nukkuvia puhelimia ei odoteta pitkään', () => {
+    expect(odotusaika(vaihe('l-susi-paiva'))).toBeGreaterThan(odotusaika(vaihe('l-visa-ask')) * 3);
+    const nukkuu = vaihe('l-visa-ask', {}, { connected: false });
+    nukkuu.phase!.audience = ['b'];
+    expect(odotus(nukkuu, odottaa(), 0, 1_021_000)).toMatchObject({ jatkoMs: LASKENTA_MS });
+    expect(odotus(vaihe('l-visa-ask'), odottaa(), 0, 1_021_000)).toBeNull();
+  });
+  it('ei koske kellollisia vaiheita, taukoa eikä peliä, jossa asetus on pois', () => {
+    const g = vaihe('l-sammakko-taio');
+    expect(odotus(g, odottaa({ durationMs: 9000 }), 0, 9_000_000)).toBeNull();
+    expect(odotus(g, odottaa({ paused: true }), 0, 9_000_000)).toBeNull();
+    setAutomaatti(false);
+    expect(odotus(g, odottaa(), 0, 9_000_000)).toBeNull();
+    expect(odotus(g, odottaa({ jatkuu: 9_100_000 }), 0, 9_000_000)).toMatchObject({ jatkuu: 0 });
   });
 });

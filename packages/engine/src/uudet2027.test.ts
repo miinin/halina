@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  advance, createGame, expectedResponders, kymppiVaihtoehdot, LONKERO_SELVISI, lonkeroPakka, lonkeroSallitut, LONKERO_KORTIT, ohjelmanTapa, removePlayer, SAHKE_KIERROKSIA, validateInput, vihjeVirhe, type GameState, type LeiriModeId,
+  advance, createGame, expectedResponders, kymppiVaihtoehdot, LONKERO_SELVISI, lonkeroPakka, lonkeroSallitut, LONKERO_KORTIT, ohjelmanTapa, removePlayer, SAHKE_KIERROKSIA, validateInput, vihjeVirhe, type GameState, type KymppiValinta, type LeiriModeId,
 } from './index.ts';
 import { asti, botit, laita, loppuun, pack, pelaajat } from './testiapu.ts';
 
@@ -48,7 +48,7 @@ describe('Täysi kymppi', () => {
   it('lapsen ensimmäinen virhe ei vie mitään, toinen vie', () => {
     const lapset = Object.fromEntries(Object.entries(pelaajat([2])).map(([u, p]) => [u, { ...p, lapsi: true }]));
     let g = asti(createGame({ seed: 3, plan: [{ mode: 'kymppi', count: 6 }], pack, players: lapset, yksin: true }), 'l-kymppi-vuoro');
-    expect(tila(g).q.helppo).toBe(true);
+    expect(tila(g).q.taso).toBe('t1');
     const [a, b] = [nakyma(g).vuoro, nakyma(g).jono.find((u: string) => u !== nakyma(g).vuoro)];
     const pelaa = (u: string, hyvin: boolean) => { const k = vapaa(g); g = anna(g, { [u]: { k, v: hyvin ? oikea(g, k) : vaara(g, k) } }); };
     pelaa(a, true); pelaa(b, true); pelaa(a, false);
@@ -56,6 +56,27 @@ describe('Täysi kymppi', () => {
     pelaa(b, true);
     // järjestyskysymyksessä vaara() voi osua jo avattuun sijaan
     if (tila(g).q.tyyppi !== 'jarjestys') { pelaa(a, false); expect(nakyma(g)).toMatchObject({ saalis: { [a]: 0 }, tilat: { [a]: 'putosi' } }); }
+  });
+  it('aiheiden osuudet ja vaikeustasot ohjaavat kysymyksiä ja peli kantaa vain tarvitsemansa', () => {
+    const painot = (x: Partial<KymppiValinta['painot']>): KymppiValinta['painot'] => ({ yleis: 0, jalkapallo: 0, musiikki: 0, elokuvat: 0, sarjat: 0, cthulhu: 0, lautapelit: 0, ...x });
+    const peli = (kymppiValinta?: KymppiValinta, count = 6, seed = 5) => createGame({ seed, plan: [{ mode: 'kymppi', count }], pack, players: pelaajat(aikuiset), yksin: true, kymppiValinta });
+    const kysytyt = (g: GameState) => [...new Map(loppuun(g).nahty.filter((x) => x.phase?.view.kind === 'l-kymppi-vuoro').map((x) => [nakyma(x).prompt, nakyma(x)])).values()] as { aihe: string; taso: string }[];
+    const vainCthulhu = kysytyt(peli({ painot: painot({ cthulhu: 1 }), tasot: ['t4'] }));
+    expect(vainCthulhu).toHaveLength(6);
+    expect(vainCthulhu.every((x) => x.aihe === 'cthulhu' && x.taso === 't4')).toBe(true);
+    // 3:1 tarkoittaa noin kolmea neljästä, ja kumpaakin tulee jokaisessa pelissä
+    for (let seed = 1; seed <= 20; seed++) {
+      const x = kysytyt(peli({ painot: painot({ yleis: 9, musiikki: 3 }), tasot: ['t1', 't2', 't3'] }, 8, seed));
+      expect(x).toHaveLength(8);
+      const musiikkia = x.filter((y) => y.aihe === 'musiikki').length;
+      expect(musiikkia).toBeGreaterThanOrEqual(1);
+      expect(musiikkia).toBeLessThanOrEqual(3);
+      expect(x.every((y) => ['yleis', 'musiikki'].includes(y.aihe) && ['t2', 't3'].includes(y.taso))).toBe(true);
+    }
+    // tyhjä valinta ei kaada peliä
+    expect(kysytyt(peli({ painot: painot({}), tasot: [] }))).toHaveLength(6);
+    expect(kysytyt(peli())).toHaveLength(6);
+    expect(JSON.stringify(peli()).length).toBeLessThan(40_000);
   });
   it('järjestyksessä käytettyä sijaa ei voi antaa uudelleen', () => {
     for (let seed = 1; seed < 40; seed++) {

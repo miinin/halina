@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { BUILTIN_PACKS, leiriPerus } from './index.ts';
+import { KYMPPI_AIHEET, KYMPPI_TASOT } from '@halina/engine';
 import { NIMI } from './packs/oma.ts';
 
 describe('sisältö', () => {
@@ -37,7 +38,12 @@ describe('sisältö', () => {
     const { kymppi } = leiriPerus;
     expect(new Set(kymppi.map((x) => x.id)).size).toBe(kymppi.length);
     expect(kymppi.length).toBeGreaterThanOrEqual(110);
-    expect(kymppi.filter((x) => x.helppo).length).toBeGreaterThanOrEqual(35);
+    // jokaista aihetta riittää ja joka tasolla on kysymyksiä myös silloin, kun vain yksi aihe on valittu
+    for (const aihe of KYMPPI_AIHEET) {
+      const omat = kymppi.filter((x) => x.aihe === aihe);
+      expect(omat.length, aihe).toBeGreaterThanOrEqual(100);
+      for (const taso of KYMPPI_TASOT) expect(omat.filter((x) => x.taso === taso).length, `${aihe} ${taso}`).toBeGreaterThanOrEqual(12);
+    }
     for (const t of ['totta', 'valinta', 'jarjestys']) expect(kymppi.filter((x) => x.tyyppi === t).length, t).toBeGreaterThanOrEqual(30);
     for (const q of kymppi) {
       expect(q.kohdat, q.prompt).toHaveLength(10);

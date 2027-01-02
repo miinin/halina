@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { luettele, ohjelmanTapa, tarvitseeLeirit, type LeiriModeId, type Team } from '@halina/engine';
-import { lueTunnukset } from '../lib/muisti.ts';
+import { lueTunnukset, lueValintaKymppi } from '../lib/muisti.ts';
 import { luePlan, onValikko, type Valinta } from '../lib/ohjelma.ts';
 import { kaikkiLeirit, onVari, pelaavat, type Joukkueet } from '../lib/joukkueet.ts';
 import { t } from '../i18n/fi.ts';
@@ -70,6 +70,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
           esittely={(m) => laheta('esittely', m)}
           esittelyTeksti={t.host.esittelyTv}
           paikat={{ pois: lueTunnukset(aula.paikatPois), aseta: (p) => laheta('paikat', JSON.stringify(p)) }}
+          kysymykset={{ valinta: lueValintaKymppi(aula.kymppiValinta), aseta: (p) => laheta('kysymykset', JSON.stringify(p)) }}
           pelaajia={Object.keys(players).length}
           leirit={leirejaTarvitaan(aula) ? pelaavat(joukkueet, Object.values(players)) : undefined}
           pelatut={lueTunnukset(aula.pelatut)}

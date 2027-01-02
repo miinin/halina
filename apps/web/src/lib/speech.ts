@@ -191,8 +191,20 @@ export function stopSpeaking() {
   vaiti();
 }
 
-/** Onko lukeminen kesken. */
-export const puhuuko = () => kesken;
+/** Näin kauan ääni saa olla paikallaan, ennen kuin se tulkitaan katkenneeksi (verkko, selaimen tauko, toinen ohjelma). */
+const JUMISSA_MS = 4000;
+let liikkui = { kohta: -1, at: 0 };
+/** Onko lukeminen kesken. Katkennut tai jumiin jäänyt ääni ei pidä peliä odottamassa. */
+export function puhuuko(): boolean {
+  if (!kesken) return false;
+  if (puheAlkamassa()) {
+    liikkui = { kohta: -1, at: Date.now() };
+    return true;
+  }
+  const kohta = soitin?.currentTime ?? 0;
+  if (kohta !== liikkui.kohta) liikkui = { kohta, at: Date.now() };
+  return Date.now() - liikkui.at < JUMISSA_MS;
+}
 
 /** Kuinka kauan tekstin lukeminen kestää soiton alusta viimeiseen sanaan. null = ei lueta tai ei tiedetä. Hakee samalla äänitteen muistiin. */
 export async function puheenKesto(teksti: string, laji: Puhelaji): Promise<number | null> {

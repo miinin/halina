@@ -27,7 +27,7 @@ import {
 import { ilmanJuhlaa } from '../lib/juhla.ts';
 import type { FreeText, HostLike, RawInput, StartOptions } from '../host/controller.ts';
 import { AVATAR_IDS, julkinenVaihe, lobbyState, pelaajiksi, siistiTiedot, type OmatTiedot, type PlayerRow, type StateRow } from '../lib/shared.ts';
-import { jatketaanko, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
+import { jatketaanko, odotus, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
 import { lisaaNahdyt, lueNahdyt, lueTasot } from '../lib/muisti.ts';
 import type { JoukkueRow, Joukkueet } from '../lib/joukkueet.ts';
 
@@ -265,6 +265,11 @@ export class DemoController implements HostLike {
     }
     if (s.input) {
       const raw = Object.fromEntries(Object.entries(this.inputs).map(([u, i]) => [u, i.value]));
+      const muutos = odotus(g, s, this.lastInputAt + this.now() - Date.now(), this.now());
+      if (muutos) {
+        this.state = { ...s, ...muutos };
+        this.emit();
+      }
       const flagged = this.freeTexts().some((f) => f.flagged && !f.hidden && !this.reviewed.has(f.uid));
       if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > (currentMode(g)?.viive ?? ALL_ANSWERED_GRACE_MS) && !flagged) void this.next(true);
     }
@@ -342,7 +347,7 @@ export class DemoController implements HostLike {
   async start(plan: PlanItem[], pack: QuestionPack, speed = 1, opts: StartOptions = {}) {
     this.pack = pack;
     this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti, aikuiset: !!opts.aikuiset };
-    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), tasot: lueTasot(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
+    this.game = createGame({ seed: (Math.random() * 2 ** 31) | 0, plan, pack, players: this.players(), speed, ...this.teemat, paikatPois: opts.paikatPois, kymppiValinta: opts.kymppiValinta, nahdyt: lueNahdyt(), tasot: lueTasot(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 
@@ -356,6 +361,7 @@ export class DemoController implements HostLike {
   async resume() {
     const s = this.state;
     if (!s?.paused) return;
+    this.lastInputAt = Date.now();
     this.state = { ...s, ...tauolta(s, this.now()) };
     this.emit();
   }

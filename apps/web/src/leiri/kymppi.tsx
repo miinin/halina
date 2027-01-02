@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { KYMPPI_PISTEET, type KymppiTila, type KymppiViime } from '@halina/engine';
+import { KYMPPI_PISTEET, type KymppiAihe, type KymppiTaso, type KymppiTila, type KymppiViime } from '@halina/engine';
+import { t } from '../i18n/fi.ts';
 import { Kasvot } from '../components/ui.tsx';
 import { Nappi } from './osat.tsx';
 import { Nimi, Ohje, Otsikko, Pilleri, Rasti, type C, type V } from './palikat.tsx';
@@ -89,7 +90,10 @@ export function KymppiTv({ c }: { c: C }) {
   const valitut = v.tyyppi === 'valinta' && !loppu;
   return (
     <>
-      <Otsikko pieni={(v.prompt as string).length > 44}>{v.prompt}</Otsikko>
+      <div className="flex flex-col items-center gap-1">
+        <p data-testid="kymppi-aihe" className="varjo text-base leading-tight font-bold text-accent @3xl:text-2xl">{t.kymppi.aiheet[v.aihe as KymppiAihe]}, {t.kymppi.taso[v.taso as KymppiTaso].toLowerCase()}</p>
+        <Otsikko pieni={(v.prompt as string).length > 44}>{v.prompt}</Otsikko>
+      </div>
       {loppu ? <Pilleri>{(v.kohdat as Kohta[]).every((x) => x.oikein) ? 'Täysi kymppi! Kaikki kohdat menivät oikein.' : 'Kaikki oikeat vastaukset'}</Pilleri> : (
         <div className="flex flex-wrap items-center justify-center gap-3">
           {valitut ? (v.vaihtoehdot as string[]).map((x) => <Pilleri key={x}>{x}</Pilleri>) : <Pilleri>{v.tyyppi === 'totta' ? 'Kyllä vai ei?' : 'Sijat 1–10'}</Pilleri>}

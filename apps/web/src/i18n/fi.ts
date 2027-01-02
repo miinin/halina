@@ -258,9 +258,23 @@ export const fi = {
     valitsit: 'Valitsit',
   },
   /** lista illan aikana pelatuista peleistä */
+  /** Täyden kympin kysymysten valinta */
+  kymppi: {
+    otsikko: 'Täyden kympin kysymykset',
+    nappi: (aiheita: number, tasoja: number) => `Kysymykset: ${aiheita} ${aiheita === 1 ? 'aihe' : 'aihetta'}, ${tasoja} ${tasoja === 1 ? 'taso' : 'tasoa'}`,
+    aiheetOtsikko: 'Kuinka paljon mitäkin aihetta?',
+    eiMukana: 'Ei mukana',
+    aiheet: { yleis: 'Yleistieto', jalkapallo: 'Jalkapallo', musiikki: 'Musiikki', elokuvat: 'Elokuvat', sarjat: 'TV-sarjat', cthulhu: 'Cthulhu', lautapelit: 'Lautapelit' },
+    tasotOtsikko: 'Vaikeustaso',
+    tasotOhje: 'Lasten kysymyksiä tulee vain, kun lapsi pelaa.',
+    tasot: { t1: 'Lapset', t2: 'Helpot', t3: 'Keskivaikeat', t4: 'Haastavat' },
+    taso: { t1: 'Lapset', t2: 'Helppo', t3: 'Keskivaikea', t4: 'Haastava' },
+    valitseAihe: 'Ota mukaan ainakin yksi aihe.',
+    valitseTaso: 'Valitse ainakin yksi taso.',
+  },
   pelatut: {
     otsikko: 'Illan pelit',
-    yhteensa: (n: number) => `Yhteensä ${n === 1 ? '1 pelikerta' : `${n} pelikertaa`}. Kesken jätettyjä ei lasketa.`,
+    yhteensa: (n: number) => `Yhteensä ${n === 1 ? '1 pelikerta' : `${n} pelikertaa`}. Heti alussa lopetettuja ei lasketa.`,
     kertaa: (n: number) => (n === 1 ? '1 kerta' : `${n} kertaa`),
   },
   /** illan muistot lopputuloksissa (moottorin muistot.ts) */
@@ -371,6 +385,8 @@ export const fi = {
     nukkuu: (nimet: string) => `Herättäkää puhelin: ${nimet}`,
     allAnswered: 'Kaikki vastasivat!',
     odotetaan: (nimet: string) => `Odotetaan: ${nimet}`,
+    laskenta: (s: number) => `Peli jatkuu ${s} s päästä`,
+    laskentaSinulle: (s: number) => `Vastaa! Aikaa ${s} s`,
     nobody: 'Ei kukaan',
     vs: 'vs',
     sec: 's',
@@ -482,7 +498,7 @@ export const fi = {
     ohjeetItse: 'Pois päältä luette säännöt itse televisiosta tai puhelimesta.',
     tauoltaPois: 'Lopeta tauko',
     automaatti: 'Peli jatkuu itsestään',
-    automaattiInfo: 'Tulokset ja ohjeet vaihtuvat hetken päästä, vaikka kukaan ei paina Jatka. Tauko-nappi pysäyttää. Vastauksia odotetaan aina.',
+    automaattiInfo: 'Tulokset ja ohjeet vaihtuvat hetken päästä, vaikka kukaan ei paina Jatka. Tauko-nappi pysäyttää. Vastauksia odotetaan pitkään ja ennen jatkamista ruudulla näkyy lähtölaskenta.',
     animaatiotPaalla: 'Television animaatiot',
     animaatiotInfo: 'Pois päältä vastaukset ja tulokset näkyvät heti valmiina.',
     fullscreen: 'Koko näyttö',

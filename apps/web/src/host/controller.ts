@@ -19,7 +19,7 @@ import {
   type LeiriModeId,
   onK18,
   validateInput,
-  type GameState,
+  type GameState, type KymppiValinta,
   type ModeId,
   type Muisto,
   type PlanItem,
@@ -38,7 +38,7 @@ import { ehdota, ehdotusLuokka, luePlan, type Valinta } from '../lib/ohjelma.ts'
 import { AVATAR_IDS, julkinenVaihe, koputtajat, type Koputtaja, type KoputusRow, lobbyState, paths, pelaajiksi, poistaHuone, reserveCode, ROOM_TTL_MS, siistiTiedot, vapaaVari, type AulaRow, type Komento, lueUni, type OmaIltaMuisto, type OmatTiedot, type PlayerRow, type SecretRow, type StateRow, type Uni } from '../lib/room.ts';
 import { kuunteleePuhe, ohjeetOn, puheOn, setOhjeet, setPuhe } from '../lib/speech.ts';
 import { animaatiotOn, kuunteleAnimaatiot, setAnimaatiot } from '../lib/animaatiot.ts';
-import { automaattiOn, jatketaanko, kuunteleAutomaatti, setAutomaatti, suojattu, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
+import { automaattiOn, jatketaanko, kuunteleAutomaatti, odotus, setAutomaatti, suojattu, TYHJIA_ENINTAAN, tauolle, tauolta, vaiheenTila } from '../lib/jatkuu.ts';
 import { setMuted } from '../lib/sound.ts';
 import { lisaaNahdyt, lueNahdyt, lueTasot, talletaTasot } from '../lib/muisti.ts';
 
@@ -66,6 +66,8 @@ export interface StartOptions {
   aikuiset?: boolean;
   /** Vakoojan pois jätetyt paikat */
   paikatPois?: string[];
+  /** Täyden kympin pois jätetyt aiheet ja tasot */
+  kymppiValinta?: KymppiValinta;
   /** tiimit nimineen ja tasoineen; vain tiimit, joissa on pelaajia */
   teams?: Team[];
   /** jokainen pelaa itse */
@@ -144,8 +146,10 @@ export interface HostLike {
 interface Ilta {
   /** aloitetut pelit ehdotuksia varten */
   pelatut: ModeId[];
-  /** loppuun pelatut aikajärjestyksessä, sama peli niin monta kertaa kuin se on pelattu */
+  /** pelatut aikajärjestyksessä, sama peli niin monta kertaa kuin se on pelattu */
   valmiit?: ModeId[];
+  /** meneillään olevan pelin vaiheet, joissa joku on vastannut */
+  vastattu?: number;
   pelaajat: Record<Uid, { pelit: number; muistot: OmaIltaMuisto[] }>;
   /** illan aikana näytetyt tehtävät: ne eivät toistu, vaikka ruutu vaihtuu toiseen laitteeseen */
   nahdyt?: string[];
@@ -156,6 +160,9 @@ interface Ilta {
   /** mukautuva vaikeus: seuraava peli jatkaa siitä, mihin edellisessä päästiin */
   taidot?: Taidot;
 }
+
+/** Kesken lopetettu peli on pelattu, kun siinä on vastattu näin monessa vaiheessa. */
+const VASTATTU_VAHINTAAN = 3;
 
 /** Vanhempia komentoja ei suoriteta (esim. jono jäi talteen, kun iso näyttö oli kiinni). */
 const KOMENTO_VANHENEE_MS = 30_000;
@@ -197,6 +204,8 @@ export class HostController implements HostLike {
   private timer: ReturnType<typeof setInterval> | null = null;
   private busy = false;
   private lastInputAt = 0;
+  /** peräkkäiset vaiheet, joihin kukaan ei vastannut */
+  private tyhjia = 0;
   private feedbackSent: Record<Uid, string> = {};
   private answeredSent = '';
   private clock;
@@ -657,12 +666,24 @@ export class HostController implements HostLike {
     if (!g || !s || this.busy || s.paused || this.esittely || g.stage === 'podium') return;
     if (s.stepKey !== stepKey(g)) return;
     const now = this.now();
-    if ((s.durationMs > 0 && now >= s.deadline) || jatketaanko(s, now)) {
-      void this.next(true);
-      return;
+    if (s.durationMs > 0 && now >= s.deadline) return void this.next(true);
+    if (jatketaanko(s, now)) {
+      if (!s.input) return void this.next(true);
+      // tarkistamaton teksti ei pääse ruudulle, eikä myöskään pysäytä peliä
+      const tarkistettavat = this.freeTexts().filter((f) => f.flagged && !f.hidden && !this.reviewed.has(f.uid));
+      if (tarkistettavat.length) return tarkistettavat.forEach((f) => void this.hideText(f.uid));
+      this.tyhjia = Object.keys(this.inputs).length ? 0 : this.tyhjia + 1;
+      // kukaan ei ole vastannut pitkään aikaan: peli odottaa tauolla eikä pelaa itseään loppuun
+      if (this.tyhjia >= TYHJIA_ENINTAAN) {
+        this.tyhjia = 0;
+        return void this.pause();
+      }
+      return void this.next(true);
     }
     if (s.input) {
       const raw = Object.fromEntries(Object.entries(this.inputs).map(([u, i]) => [u, i.value]));
+      const muutos = odotus(g, s, this.lastInputAt + now - Date.now(), now);
+      if (muutos) void update(ref(this.db, paths.state(this.code)), muutos).catch(() => {});
       if (isPhaseComplete(g, raw) && Date.now() - this.lastInputAt > (currentMode(g)?.viive ?? ALL_ANSWERED_GRACE_MS) && !this.unreviewedFlags()) {
         void this.next(true);
       }
@@ -737,8 +758,11 @@ export class HostController implements HostLike {
     }
     const mode = g.plan[g.roundIndex]?.mode;
     if (mode && mode !== this.ilta.pelatut.at(-1)) this.ilta.pelatut.push(mode);
-    const paattynyt = this.game?.stage === 'round' && g.stage !== 'round' && this.game.plan[this.game.roundIndex]?.mode;
-    if (paattynyt) this.ilta.valmiit = [...(this.ilta.valmiit ?? []), paattynyt];
+    // kuinka pitkälle peliä on pelattu: keskenkin lopetettu saa Pelattu-merkin, mutta pelkkä vilkaisu ei
+    if (g.stage !== this.game?.stage || g.roundIndex !== this.game?.roundIndex) {
+      this.merkitsePelatuksi(g.stage !== 'round' && this.game?.stage === 'round');
+      this.ilta.vastattu = 0;
+    } else if (this.state?.input && Object.keys(this.inputs).length) this.ilta.vastattu = (this.ilta.vastattu ?? 0) + 1;
     // peli päättyi: jokaiselle merkintä iltaan
     if (this.game?.stage === 'round' && g.stage !== 'round') for (const u of Object.keys(g.players)) (this.ilta.pelaajat[u] ??= { pelit: 0, muistot: [] }).pelit++;
     if (g.stage === 'podium' && this.game?.stage !== 'podium') this.kirjaaMuistot(g);
@@ -820,7 +844,7 @@ export class HostController implements HostLike {
     this.teemat = { joulu: !!opts.joulu, omaPaketti: !!opts.omaPaketti, aikuiset: !!opts.aikuiset };
     if (opts.luokka) this.luokka = opts.luokka;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
-    this.game = createGame({ seed, plan, pack, players, speed, ...this.teemat, paikatPois: opts.paikatPois, nahdyt: lueNahdyt(), taidot: this.ilta.taidot, tasot: lueTasot(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
+    this.game = createGame({ seed, plan, pack, players, speed, ...this.teemat, paikatPois: opts.paikatPois, kymppiValinta: opts.kymppiValinta, nahdyt: lueNahdyt(), taidot: this.ilta.taidot, tasot: lueTasot(), yksin: opts.yksin, ...(opts.teams?.length ? { teams: opts.teams } : {}) });
     await this.next();
   }
 
@@ -833,6 +857,7 @@ export class HostController implements HostLike {
   async resume() {
     const s = this.state;
     if (!s || !s.paused) return;
+    this.lastInputAt = Date.now();
     await update(ref(this.db, paths.state(this.code)), tauolta(s, this.now()));
   }
 
@@ -848,6 +873,14 @@ export class HostController implements HostLike {
     if (!this.ilta.poistetut?.[uid]) return;
     delete this.ilta.poistetut[uid];
     await update(ref(this.db), { [paths.kicked(this.code, uid)]: null, [paths.paasy(this.code, uid)]: true, ...this.poistetutRivi() });
+  }
+
+  /** Merkintä illan pelattuihin: loppuun pelattu aina, kesken jäänyt kun siinä on ehditty vastata useamman kerran. */
+  private merkitsePelatuksi(loppuun = false) {
+    const g = this.game;
+    const mode = g?.stage === 'round' && g.plan[g.roundIndex]?.mode;
+    if (mode && (loppuun || (this.ilta.vastattu ?? 0) >= VASTATTU_VAHINTAAN)) this.ilta.valmiit = [...(this.ilta.valmiit ?? []), mode];
+    this.ilta.vastattu = 0;
   }
 
   get pelatut(): readonly ModeId[] {
@@ -928,6 +961,7 @@ export class HostController implements HostLike {
   }
 
   async toLobby() {
+    this.merkitsePelatuksi();
     this.game = null;
     this.esittelyTauko = false;
     this.asetaEsittely(null);
@@ -938,6 +972,7 @@ export class HostController implements HostLike {
       [`rooms/${this.code}/secret`]: null,
       [`${paths.meta(this.code)}/status`]: 'lobby',
       [`${paths.hostOnly(this.code)}/gameJson`]: null,
+      [`${paths.hostOnly(this.code)}/ilta`]: JSON.stringify(this.ilta),
     };
     for (const uid of Object.keys(this.roster)) {
       updates[`${paths.player(this.code, uid)}/score`] = 0;
