@@ -232,8 +232,14 @@ export function AulaPalkki({ ohjaus, uid, players, joukkueet }: { ohjaus: Vetaja
   );
 }
 
-/** Esittely on auki televisiossa: vetäjä selaa sitä puhelimestaan. */
-export function EsittelyPalkki({ ohjaus, mode }: { ohjaus: VetajaOhjaus; mode: LeiriModeId }) {
+/** Esittely on auki televisiossa: vetäjä selaa sitä puhelimestaan ja aloittaa pelin suoraan siitä. */
+export function EsittelyPalkki({ ohjaus, mode, state }: { ohjaus: VetajaOhjaus; mode: LeiriModeId; /** aulassa puuttuu: silloin valittu peli alkaa */ state?: StateRow }) {
+  const pelaa = () => {
+    // molemmat komennot sulkevat samalla esittelyn
+    if (!state) ohjaus.laheta('aloita');
+    else if (state.stage === 'intro') ohjaus.laheta('jatka', state.stepKey);
+    else ohjaus.laheta('esittely', '');
+  };
   const nav = useRef<HTMLElement>(null);
   useAlapalkki(nav);
   const nuoli = 'grid h-14 w-16 shrink-0 place-items-center rounded-2xl bg-white/12';
@@ -243,9 +249,10 @@ export function EsittelyPalkki({ ohjaus, mode }: { ohjaus: VetajaOhjaus; mode: L
         <p className="text-center text-sm font-bold">{t.vetaja.esittelyKaynnissa(t.modes[mode].name)}</p>
         <div className="flex items-center gap-2">
           <button type="button" className={nuoli} aria-label={t.vetaja.edellinen} onClick={() => ohjaus.laheta('esittelyKohta', '-1')}><span className="-scale-x-100"><Icon.skip /></span></button>
-          <Button className="min-h-14 min-w-0 flex-1 !px-2" onClick={() => ohjaus.laheta('esittely', '')}><Icon.close /> {t.vetaja.suljeEsittely}</Button>
+          <Button variant="ghost" className="min-h-14 min-w-0 flex-1 !px-2" onClick={() => ohjaus.laheta('esittely', '')}><Icon.close /> {t.vetaja.suljeEsittely}</Button>
           <button type="button" className={nuoli} aria-label={t.vetaja.seuraava} onClick={() => ohjaus.laheta('esittelyKohta', '1')}><Icon.skip /></button>
         </div>
+        <Button className="min-h-14 w-full !px-3 leading-tight text-balance" disabled={!state && !ohjaus.aula?.valmis} onClick={pelaa}>{!state && !ohjaus.aula?.valmis ? ohjaus.aula?.nappi : <><Icon.play /> {t.kokeile.pelaaPeli}</>}</Button>
       </div>
     </nav>
   );

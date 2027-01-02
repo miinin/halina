@@ -44,7 +44,7 @@ const KESTOT: Record<string, number> = {
   'l-sammakko-nam': 4.2, 'l-sammakko-hups': 8, 'l-sammakko-loppu': 10,
   'l-tikki-matka': 10, 'l-tikki-vaihto': 7, 'l-tikki-tulos': 9, 'l-tikki-loppu': 11,
   'l-vaisto-virhe': 7, 'l-vaisto-loppu': 11, 'l-hukka-reveal': 17,
-  'l-pokka-tulos': 8, 'l-kaappi-auki': 11, 'l-karkuri-tulos': 10,
+  'l-pokka-tulos': 8, 'l-kaappi-auki': 11, 'l-karkuri-tulos': 10, 'l-hiiri-tulos': 6, 'l-apinoi-tulos': 7,
   'l-veri-alku': 8, 'l-veri-vastaus': 8, 'l-veri-tulos': 10, 'l-veri-ovi': 8, 'l-veri-pako-tulos': 7, 'l-veri-loppu': 14,
   'l-susi-aamu': 12, 'l-susi-tuomio': 10.5, 'l-susi-loppu': 17, scoreboard: 11,
 };

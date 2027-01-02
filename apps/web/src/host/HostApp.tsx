@@ -240,6 +240,11 @@ function HostRoom({ ctrl, unohda, siirtyi, jatkaPelia }: { ctrl: HostController;
       </Ruutu>
     );
   const inGame = !!ctrl.game && ctrl.state?.stage !== 'lobby';
+  // esittely avattiin pelin alkuruudusta: Pelaa ohittaa alkuruudun ja sulkee samalla esittelyn
+  const pelaaEsitelty = () => {
+    if (ctrl.state?.stage === 'intro') void ctrl.next();
+    else ctrl.asetaEsittely(null);
+  };
   return (
     <div className="flex h-full min-h-screen flex-col">
       {inGame ? (
@@ -253,7 +258,7 @@ function HostRoom({ ctrl, unohda, siirtyi, jatkaPelia }: { ctrl: HostController;
           <Lobby ctrl={ctrl} jatkaPelia={jatkaPelia} />
         </>
       )}
-      {ctrl.esittely && <Esittely key={ctrl.esittely} mode={ctrl.esittely} sulje={() => ctrl.asetaEsittely(null)} kuuntele={(fn) => ctrl.kuuntele((k) => k.tyyppi === 'esittelyKohta' && fn(k.arvo === '-1' ? -1 : 1))} />}
+      {inGame && ctrl.esittely && <Esittely key={ctrl.esittely} mode={ctrl.esittely} sulje={() => ctrl.asetaEsittely(null)} pelaa={pelaaEsitelty} kuuntele={(fn) => ctrl.kuuntele((k) => k.tyyppi === 'esittelyKohta' && fn(k.arvo === '-1' ? -1 : 1))} />}
       {ctrl.error && (
         <div role="alert" className="fixed top-3 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 rounded-2xl bg-accent2 py-2 pr-2 pl-5 text-lg font-bold text-ink shadow-xl">
           {t.host.tallennusVirhe}

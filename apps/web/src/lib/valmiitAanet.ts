@@ -11,7 +11,7 @@ const kuuntelijat = new Set<() => void>();
 export const onValmis = (avain: string) => avaimet.has(avain);
 export const valmiitaOn = () => avaimet.size > 0;
 /** Kasvata, kun samoja lauseita äänitetään uudestaan: selain pitää vanhat äänet muistissa viikon. */
-const VERSIO = 2;
+const VERSIO = 3;
 export const aanenOsoite = (avain: string) => `${KANSIO}${avain}.mp3?v=${VERSIO}`;
 export function kuunteleValmiita(fn: () => void): () => void {
   kuuntelijat.add(fn);

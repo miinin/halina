@@ -33,7 +33,9 @@ export type LeiriModeId =
   | 'syvyys'
   | 'pokka'
   | 'kaappi'
-  | 'karkuri';
+  | 'karkuri'
+  | 'hiiri'
+  | 'apinoi';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */

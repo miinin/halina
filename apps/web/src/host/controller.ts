@@ -450,8 +450,8 @@ export class HostController implements HostLike {
     const g = this.game;
     switch (k.tyyppi) {
       case 'jatka':
-        // vain se vaihe, jonka vetäjä näki: tuplapainallus tai viive ei hyppää seuraavan yli
-        if (g && s && g.stage !== 'podium' && k.arvo === s.stepKey && !suojattu(s, this.now())) void this.next();
+        // vain se vaihe, jonka vetäjä näki: tuplapainallus tai viive ei hyppää seuraavan yli. Esittelyn Pelaa on aina tarkoituksellinen.
+        if (g && s && g.stage !== 'podium' && k.arvo === s.stepKey && (this.esittely || !suojattu(s, this.now()))) void this.next();
         return;
       case 'hoputa':
         if (g && s?.input && !s.paused && k.arvo === s.stepKey) void update(ref(this.db, paths.state(this.code)), { hoputus: this.now() }).catch(() => {});

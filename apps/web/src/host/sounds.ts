@@ -72,6 +72,9 @@ function pelinAani(kind: string, v: Record<string, any>, vuoro: number): boolean
     case 'l-kaappi-auki': setTimeout(() => tulos(v.avasi.length > 0), animaatiotOn() ? 900 : 0); return true;
     case 'l-karkuri-etsinta': v.vilahti !== null ? sfx.reveal() : sfx.pop(); return true;
     case 'l-karkuri-tulos': v.loytaja ? sfx.oikein() : sfx.ilo(); return true;
+    case 'l-hiiri-tulos': setTimeout(() => tulos(Object.values(v.valinnat).includes(v.loppu[v.kysymys])), animaatiotOn() ? 700 : 0); return true;
+    case 'l-apinoi-esitys': sfx.pop(); return true;
+    case 'l-apinoi-tulos': v.onnistui ? sfx.oikein() : sfx.reveal(); return true;
     case 'l-vaisto-virhe': sfx.vaarin(); return true;
     case 'l-vaisto-loppu': tulos(!!v.voitto); return true;
     default: return false;

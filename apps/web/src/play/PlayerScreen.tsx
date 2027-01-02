@@ -274,7 +274,7 @@ export function PlayerScreen({
           {vaihdaRuutu && <button type="button" onClick={vaihdaRuutu} className="min-h-11 shrink-0 rounded-lg bg-ink px-3 text-white">{t.siirto.vaihda}</button>}
         </div>
       )}
-      {state.durationMs > 0 && state.stage !== 'palkinnot' && view.kind !== 'l-tikki-ohi' && view.kind !== 'l-tikki-peli' && (
+      {state.durationMs > 0 && state.stage !== 'palkinnot' && view.kind !== 'l-tikki-ohi' && view.kind !== 'l-tikki-peli' && view.kind !== 'l-hiiri-sekoitus' && (
         <div className="px-4 pt-3">
           {view.kello
             ? <Puhelinkello kello={view.kello as never} jaljella={remaining} kesto={state.durationMs} uhri={((view.uhrit ?? []) as string[]).includes(uid)} />
@@ -319,7 +319,7 @@ export function PlayerScreen({
       </Paaalue>
       <p role="status" className="sr-only">{ilmoitus}</p>
       {esittely && !palkki && <p role="status" className="sticky bottom-0 z-10 flex items-center justify-center gap-2 bg-accent px-4 py-3 text-center font-extrabold text-muste"><Ikoni n="tv" className="h-6 w-6 shrink-0" />{t.play.esittely(t.modes[esittely].name)}</p>}
-      {palkki && esittely && <EsittelyPalkki ohjaus={vetaja!} mode={esittely} />}
+      {palkki && esittely && <EsittelyPalkki ohjaus={vetaja!} mode={esittely} state={aulassa ? undefined : state} />}
       {palkki && !esittely && aulassa && <AulaPalkki ohjaus={vetaja!} uid={uid} players={players} joukkueet={joukkueet} />}
       {palkki && !esittely && !aulassa && <VetajaPalkki ohjaus={vetaja!} state={state} leiri={!!teams} now={clock} uid={uid} odotetaan={hoputettavat} players={huoneessa} tiimit={teams && !itse && teams.length > 1 ? teams : null} />}
     </div>

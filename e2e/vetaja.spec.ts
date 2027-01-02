@@ -71,8 +71,18 @@ test('yksinpeli alkaa pelkillä nimillä ja nimen voi korjata', async ({ browser
   await expect(pekka.getByRole('button', { name: 'Muuta tietoja: Pekka-setä' })).toBeVisible();
   await expect(host.getByText('Pekka-setä', { exact: true })).toBeVisible();
 
-  await aloita(veera);
+  // esittelystä pääsee suoraan pelaamaan: aulassa vetäjän puhelimesta ja pelin alkuruudussa televisiosta
+  await veera.getByRole('button', { name: 'Katso esittely televisiosta' }).click();
+  await expect(host.getByTestId('esittely-pelaa')).toBeEnabled();
+  await veera.getByRole('button', { name: 'Pelaa', exact: true }).click();
   await expect.poll(async () => (await tila()).mode).toBe('vakooja');
+  await expect(host.getByTestId('esittelyruutu')).toHaveCount(0);
+  await expect(veera.getByRole('button', { name: 'Sulje esittely' })).toHaveCount(0);
+  await host.getByTestId('esittely').click();
+  await expect(host.getByTestId('esittely-pelaa')).toBeEnabled();
+  await veera.getByRole('button', { name: 'Pelaa', exact: true }).click();
+  await expect(host.getByTestId('esittelyruutu')).toHaveCount(0);
+  await expect.poll(() => host.evaluate(() => (window as any).__halinaHost.game.stage)).not.toBe('intro');
   // pois jätetyt eivät tule peliin ja kierrokselle arvotaan 20 paikkaa
   const pois = await host.evaluate(() => (window as any).__halinaHost.game.paikatPois as string[]);
   expect(pois).toHaveLength(6);

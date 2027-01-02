@@ -55,6 +55,8 @@ export const TEEMAT: Record<MaisemaId, Teema> = {
   pokka: { taivas: ['#2a1a14', '#8a4a2c', '#f0b06a'], valo: '#ffe6b8', x: 940, y: 400, tumma: '#170d0a', piirre: 'tahdet', merkki: 'dice-six-faces-five' },
   kaappi: { taivas: ['#14242c', '#3d5a5c', '#c9b27a'], valo: '#fff0c4', x: 330, y: 190, tumma: '#0b171d', vuoret: true, piirre: 'tulikarpaset', merkki: 'padlock' },
   karkuri: { taivas: ['#10233a', '#3a6484', '#cfe2e8'], valo: '#f4fbff', x: 980, y: 180, tumma: '#0b1826', vuoret: true, piirre: 'tahdet', merkki: 'footprint' },
+  hiiri: { taivas: ['#3a2418', '#9a5f34', '#f3cf8e'], valo: '#fff0c4', x: 960, y: 260, tumma: '#1d110a', piirre: 'tulikarpaset', merkki: 'mouse' },
+  apinoi: { taivas: ['#12403c', '#3f8f6a', '#f6dc8c'], valo: '#fffbe0', x: 330, y: 230, tumma: '#0a2420', vuoret: true, piirre: 'tulikarpaset', merkki: 'monkey' },
   kuutamo: { taivas: ['#07131f', '#1c3f5c', '#8fb0b8'], valo: '#fff6da', x: 960, y: 190, tumma: '#050d15', vuoret: true, piirre: 'tahdet', merkki: 'rocket' },
   syvyys: { taivas: ['#06222b', '#17606a', '#7cc4b4'], valo: '#eafff4', x: 640, y: 170, tumma: '#04171d', piirre: 'jarvi', merkki: 'submarine' },
   saanto: { taivas: ['#10303a', '#5a8f7a', '#ffc98f'], valo: '#fff3d0', x: 330, y: 400, tumma: '#0a2028', vuoret: true, piirre: 'tulikarpaset', merkki: 'secret-book' },

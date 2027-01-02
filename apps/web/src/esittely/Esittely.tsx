@@ -19,9 +19,9 @@ const ASKEL_MS = 100;
 
 /**
  * Pelin esittely koko ruudulla: kohtaukset vaihtuvat itsestään, teksti luetaan ääneen ja esitystä voi selata tai pysäyttää.
- * Avataan aina pyynnöstä: aulasta, pelin alkuruudusta tai vetäjän puhelimesta.
+ * Avataan aina pyynnöstä: aulasta, pelin alkuruudusta tai vetäjän puhelimesta. Pelaa-painike on näkyvissä koko ajan.
  */
-export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: () => void; /** vetäjän puhelin: −1 = edellinen, 1 = seuraava kohta */ kuuntele?: (fn: (suunta: 1 | -1) => void) => (() => void) | void }) {
+export function Esittely({ mode, sulje, pelaa, este, kuuntele }: { mode: LeiriModeId; sulje: () => void; /** esitelty peli alkaa heti */ pelaa: () => void; /** miksi peliä ei voi vielä aloittaa */ este?: string; /** vetäjän puhelin: −1 = edellinen, 1 = seuraava kohta */ kuuntele?: (fn: (suunta: 1 | -1) => void) => (() => void) | void }) {
   const kohtaukset = ESITTELYT[mode];
   const [i, setI] = useState(0);
   const [aika, setAika] = useState(0);
@@ -138,7 +138,8 @@ export function Esittely({ mode, sulje, kuuntele }: { mode: LeiriModeId; sulje: 
             <div className="mx-3 flex flex-1 gap-1.5" role="img" aria-label={`Kohta ${i + 1}/${kohtaukset.length}`}>
               {kohtaukset.map((_, j) => <span key={j} className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/22"><span className="block h-full rounded-full bg-white" style={{ width: `${j < i ? 100 : j > i ? 0 : Math.min(100, (aika / kesto) * 100)}%` }} /></span>)}
             </div>
-            <button type="button" onClick={sulje} className={`${nappi} ${lopussa ? 'bg-accent text-muste' : 'bg-white/14'}`}><Icon.close /> {lopussa ? 'Selvä, sulje' : 'Sulje'}</button>
+            <button type="button" onClick={sulje} className={`${nappi} bg-white/14`}><Icon.close /> Sulje</button>
+            <button type="button" data-testid="esittely-pelaa" onClick={pelaa} disabled={!!este} className={`${nappi} whitespace-nowrap ${este ? 'bg-white/14 !text-lg !opacity-80' : `bg-accent text-muste ${lopussa ? 'ring-4 ring-white' : ''}`}`}>{este ?? <><Icon.play /> {t.kokeile.pelaaPeli}</>}</button>
           </footer>
         </div>
       </div>

@@ -24,6 +24,7 @@ import { useAanetEstetty, useMykistetty } from '../lib/sound.ts';
 import { AsetusIkkuna, AsetusNappi, AsetusOsa, AsetusRivi, LaitteenAsetukset } from './Asetukset.tsx';
 import { Ikoni, Paita } from '../leiri/osat.tsx';
 import { HyvaaYotaTv } from '../leiri/hyvaayota.tsx';
+import { Esittely } from '../esittely/Esittely.tsx';
 import { Koputukset, OviNappi } from '../components/Ovi.tsx';
 import { ElavaLogo } from '../components/Logo.tsx';
 import { jaaLeirit, joukkue, kaikkiLeirit, onVari, pelaavat, sijoitaUudet, TIIMEJA_ENINTAAN, VARIT } from '../lib/joukkueet.ts';
@@ -287,6 +288,7 @@ export function Lobby({
         else if (k.tyyppi === 'nukkumaan') tuoreet.current.nukkumaan();
         else if (k.tyyppi === 'herata') void ctrl.herata?.();
         else if (k.tyyppi === 'aloita') {
+          ctrl.asetaEsittely(null);
           if (tuoreet.current.voiko) tuoreet.current.aloita();
           else setPyydetty(Date.now());
         }
@@ -308,6 +310,7 @@ export function Lobby({
 
   return (
     <>
+    {ctrl.esittely && <Esittely key={ctrl.esittely} mode={ctrl.esittely} sulje={() => ctrl.asetaEsittely(null)} pelaa={() => { ctrl.asetaEsittely(null); aloita(); }} este={voiko ? undefined : nappi} kuuntele={(fn) => ctrl.kuuntele?.((k) => k.tyyppi === 'esittelyKohta' && fn(k.arvo === '-1' ? -1 : 1))} />}
     {yo && yo.length > 0 && <HyvaaYotaTv lapset={yo} sulje={() => setYo(null)} />}
     <main className="relative isolate grid min-h-full gap-6 p-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:p-10">
       <div className="fixed inset-0 -z-10"><Maisema id="leiri" takana himmea={0.25} /></div>

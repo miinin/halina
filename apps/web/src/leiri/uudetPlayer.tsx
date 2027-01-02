@@ -20,6 +20,8 @@ import { VaistoPuhelin } from './vaisto.tsx';
 import { PokkaPuhelin } from './pokkanoppa.tsx';
 import { KaappiPuhelin } from './kassakaappi.tsx';
 import { KarkuriPuhelin } from './karkuri.tsx';
+import { HiiriPuhelin } from './hiiri.tsx';
+import { ApinoiPuhelin } from './apinoi.tsx';
 import { TikkiPuhelin } from './tikkipelit.tsx';
 import { KuvaPoyta, kuvanOhje, pino } from './kuvapoyta.tsx';
 import { KOLME_OSAT, KYSY, ROOLIT, type Rooli } from './uudet.ts';
@@ -720,6 +722,8 @@ export function UusiVaihe(c: LeiriCtx) {
   if (String(c.view.kind).startsWith('l-pokka-')) return <PokkaPuhelin c={c} />;
   if (String(c.view.kind).startsWith('l-kaappi-')) return <KaappiPuhelin c={c} />;
   if (String(c.view.kind).startsWith('l-karkuri-')) return <KarkuriPuhelin c={c} />;
+  if (String(c.view.kind).startsWith('l-hiiri-')) return <HiiriPuhelin c={c} />;
+  if (String(c.view.kind).startsWith('l-apinoi-')) return <ApinoiPuhelin c={c} />;
   if (String(c.view.kind).startsWith('l-tikki-')) return <TikkiPuhelin c={c} />;
   const lapsi = onLapsi(c.me, c.teams);
   const laji = String(c.view.kind).split('-')[1];

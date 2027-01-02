@@ -27,3 +27,5 @@ export { pommi, pommiRyhmat, POMMI_KUVAT, POMMI_VARIT, POMMI_VIRHEITA, POMMI_MOD
 export { pokka, pokkaNoppia, pokkaPisteet, korottaa, POKKA_SANOO, type Vaite } from './pokkanoppa.ts';
 export { kaappi, tarkista, onKoodi, KAAPPIKUVAT, KAAPPI_PITUUS, KAAPPI_YRITYKSIA, KAAPPI_KUVASTA, KAAPPI_SANOO, type Kaappimerkki, type Kokeilu } from './kassakaappi.ts';
 export { karkuri, KYLA, POLUT, naapurit, juoksumatkat, katsottavia, takaaAjoja, TUNTEJA, VILAHTAA, TUNTIPISTEET, LOYTOPISTEET, KARKURI_SANOO } from './karkuri.ts';
+export { hiiri, hiiriKesto, hiiriTaso, teeHiiriKierros, HIIRI_ALKU_MS, HIIRI_JUOKSU_MS, HIIRI_SANOO, type HiiriLiike, type HiiriPiilo } from './hiiri.ts';
+export { apinoi, apinoitava, apinoiKuvat, apinoiLause, esityksia, APINOITAVAT, APINOI_KUVIA, APINOI_VALITTAVIA, APINOI_SANOO, type Apinoitava } from './apinoi.ts';

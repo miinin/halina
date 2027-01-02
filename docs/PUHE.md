@@ -20,7 +20,7 @@ Ne eivät ole gitissä. Ne ovat GitHubin julkaisussa `puhe` pakettina `aanet.tar
 
 ## Isännän ääni
 
-Luettelossa Isännän rivit on merkitty kentällä `pahis` ja ne, joiden perään kuuluu nauru, kentällä `nauru`. Puhe tehdään samalla mallilla kuin kertojan, mutta matalalla ja kiireettömällä näyteäänellä. Kenenkään oikean ihmisen ääntä ei ole matkittu.
+Luettelossa Isännän rivit on merkitty kentällä `pahis`. Puhe tehdään samalla mallilla kuin kertojan, mutta matalalla ja kiireettömällä näyteäänellä. Kenenkään oikean ihmisen ääntä ei ole matkittu.
 
 - Selkeys on tärkeintä. Jokaisesta virkkeestä tehdään monta ottoa, litterointi mittaa ne ja paras jää talteen.
 - Tehosteita on vain vähän: hieman murinaa ja kellarin kaikua. Puhetta ei madalleta jälkikäteen, sillä se teki sanoista epäselviä.

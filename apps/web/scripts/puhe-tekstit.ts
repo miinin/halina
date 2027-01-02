@@ -5,7 +5,7 @@
  *   npx vite-node --root apps/web apps/web/scripts/puhe-tekstit.ts tulos.json
  */
 import { writeFileSync } from 'node:fs';
-import { AIKUISTEN_KYSYMYKSET, HUKKA_SANOO, VAISTO_SANOO, POKKA_SANOO, KAAPPI_SANOO, KARKURI_SANOO, TIKKI_SANOO, TIKKIMATKAT, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANNAN_TEHTAVAT, ISANTA, KELLARIN_OHJEET, SAMMAKON_OHJEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, VAKOOJAN_ARVAUS, type LeiriModeId } from '@halina/engine';
+import { AIKUISTEN_KYSYMYKSET, HUKKA_SANOO, VAISTO_SANOO, POKKA_SANOO, KAAPPI_SANOO, KARKURI_SANOO, HIIRI_SANOO, APINOI_SANOO, APINOITAVAT, apinoiLause, TIKKI_SANOO, TIKKIMATKAT, KIERTO, POMMI_KUVAT, POMMI_VARIT, KERTOJA, KOKEIDEN_OHJEET, ISANNAN_TEHTAVAT, ISANTA, KELLARIN_OHJEET, SAMMAKON_OHJEET, lapsenAihe, LASTEN_AIHEET, lapsenJarjestys, lapsenKysymys, LEIRIPELIT, VAKOOJAN_ARVAUS, type LeiriModeId } from '@halina/engine';
 import { BUILTIN_PACKS } from '@halina/content';
 import { ESITTELYT } from '../src/esittely/kohtaukset.tsx';
 import { t } from '../src/i18n/fi.ts';
@@ -16,12 +16,12 @@ import { puheavain } from '../src/lib/puhepalat.ts';
 import { puheeksi } from '../src/lib/puheteksti.ts';
 
 const L = BUILTIN_PACKS[0].leiri!;
-const rivit = new Map<string, { teksti: string; puhe: string; ryhma: string; kertoja?: boolean; pahis?: boolean; nauru?: boolean }>();
+const rivit = new Map<string, { teksti: string; puhe: string; ryhma: string; kertoja?: boolean; pahis?: boolean }>();
 const lisaa = (ryhma: string, teksti: string, kertoja = false) => {
   if (teksti) rivit.set(puheavain(teksti), { teksti, puhe: puheeksi(teksti), ryhma, ...(kertoja ? { kertoja } : {}) });
 };
-/** Kuoppajaisvisan puhuja on Isäntä, kauhupahis: oma ääni ja välillä paha nauru perässä. */
-const pahis = (teksti: string, nauru = false) => void rivit.set(puheavain(teksti), { teksti, puhe: puheeksi(teksti), ryhma: 'pahis', pahis: true, ...(nauru ? { nauru } : {}) });
+/** Kuoppajaisvisan puhuja on Isäntä, kauhupahis, jolla on oma ääni. */
+const pahis = (teksti: string) => void rivit.set(puheavain(teksti), { teksti, puhe: puheeksi(teksti), ryhma: 'pahis', pahis: true });
 
 SAMMAKON_OHJEET.forEach((x) => lisaa('ohje', x));
 for (const m of LEIRIPELIT as LeiriModeId[]) {
@@ -49,7 +49,7 @@ for (const x of L.porukka) {
   else lisaa('porukka', x.prompt);
   if (x.lapsi) lisaa('porukka', x.laji === 'moni' ? `Oletko ${x.prompt}?` : `${x.prompt} ${x.options!.join('. ')}.`);
 }
-for (const x of [KATSO_RUUTUA, KIERTO, ...Object.values(VAKOOJAN_ARVAUS), ...Object.values(HUKKA_SANOO), ...Object.values(VAISTO_SANOO), ...Object.values(POKKA_SANOO), ...Object.values(KAAPPI_SANOO), ...Object.values(KARKURI_SANOO), ...Object.values(TIKKI_SANOO), ...Object.values(TIKKIMATKAT).flat().map((x) => x.tarina), 'Katsokaa ruutua.', 'Lukekaa vihje ääneen!', 'Pelataanko sanoilla vai kuvilla? Äänestäkää puhelimella.', 'Vuorot loppuivat. Nyt arvataan ilman vihjeitä ja yksikin virhe päättää pelin.', 'Vihjeet näkyvät ruudulla.', 'Mitä ruudulla näkyvä pelaaja vastasi?', 'Yksi vastaus näkyy ruudulla. Kuka vastasi näin?', 'Vaihtoehdot näkyvät ruudulla. Mikä niistä on oikea?', 'Ketju aukeaa. Katsokaa ruutua!', 'Valitkaa A, B tai C.', 'Mikä asia sopii sykkivän merkin kohdalle?', 'Keksikää tästä sanasta vihje.', 'Sinä selität.', 'Kysy muilta esimerkiksi näin.', 'Sano arvauksesi ääneen!', 'Mikä on salainen sääntö?', 'Ensin painetaan tämä.', 'Heti sen jälkeen tämä.', 'Sinun kuvasi on tämä.', 'Muuten leikkaa alin johto.', 'Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Suolatkaa salaa yksi muki!', 'Ulko-ovi aukesi! Juoskaa!', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
+for (const x of [KATSO_RUUTUA, KIERTO, ...Object.values(VAKOOJAN_ARVAUS), ...Object.values(HUKKA_SANOO), ...Object.values(VAISTO_SANOO), ...Object.values(POKKA_SANOO), ...Object.values(KAAPPI_SANOO), ...Object.values(KARKURI_SANOO), ...Object.values(HIIRI_SANOO), ...Object.values(APINOI_SANOO), ...APINOITAVAT.map(apinoiLause), ...Object.values(TIKKI_SANOO), ...Object.values(TIKKIMATKAT).flat().map((x) => x.tarina), 'Katsokaa ruutua.', 'Lukekaa vihje ääneen!', 'Pelataanko sanoilla vai kuvilla? Äänestäkää puhelimella.', 'Vuorot loppuivat. Nyt arvataan ilman vihjeitä ja yksikin virhe päättää pelin.', 'Vihjeet näkyvät ruudulla.', 'Mitä ruudulla näkyvä pelaaja vastasi?', 'Yksi vastaus näkyy ruudulla. Kuka vastasi näin?', 'Vaihtoehdot näkyvät ruudulla. Mikä niistä on oikea?', 'Ketju aukeaa. Katsokaa ruutua!', 'Valitkaa A, B tai C.', 'Mikä asia sopii sykkivän merkin kohdalle?', 'Keksikää tästä sanasta vihje.', 'Sinä selität.', 'Kysy muilta esimerkiksi näin.', 'Sano arvauksesi ääneen!', 'Mikä on salainen sääntö?', 'Ensin painetaan tämä.', 'Heti sen jälkeen tämä.', 'Sinun kuvasi on tämä.', 'Muuten leikkaa alin johto.', 'Kuka vastasi näin?', 'Vastatkaa puhelimesta kysymyksiin itsestänne.', 'Kolme, kaksi, yksi, nyt!', 'Kuka on huijari?', 'Kuka on vakooja?', 'Kuunnelkaa vihje!', 'Kirjoittakaa mikä tahansa sana.', 'Mikä sana on näiden kahden välissä?', 'Mikä katosi?', 'Mitkä kaksi katosivat?', 'Mikä on uusi?', 'Mikä vaihtoi paikkaa?', 'Mikä kuvassa on?', 'Kuka arvasi lähimmäksi?', 'Montako askelta otatte? Yksi, kaksi vai kolme?', 'Suolatkaa salaa yksi muki!', 'Ulko-ovi aukesi! Juoskaa!', 'Sinä olet huijari. Matki muita!']) lisaa('vakio', x);
 for (const x of KOKEIDEN_OHJEET) {
   if (x.yhdessa) lisaa('vakio', x.yhdessa);
   if (x.kids) lisaa('vakio', `Lapset: ${x.kids}`);
@@ -78,8 +78,7 @@ export const PAHIKSEN_TEKSTIT: readonly string[] = [
   `${t.modes.verivisa.name}.`, ...t.ohjeet.verivisa.map(([, x]) => x), ...ESITTELYT.verivisa.map((x) => x.teksti), ...Object.values(ISANTA).flat(), ...Object.values(ISANNAN_TEHTAVAT).flatMap((x) => [x.alku, ...x.vaarin]), ...KELLARIN_OHJEET,
 ];
 export const MUUT_TEKSTIT: ReadonlySet<string> = new Set([...rivit.values()].map((x) => x.teksti));
-const NAURAEN: ReadonlySet<string> = new Set([...ISANTA.alku, ...ISANTA.voitto, ...ISANTA.havio, ISANTA.kuolema[6], ISANTA.kuolema[7], ISANTA.ovi[1], ISANTA.vaarin[5]]);
-for (const x of PAHIKSEN_TEKSTIT) pahis(x, NAURAEN.has(x));
+for (const x of PAHIKSEN_TEKSTIT) pahis(x);
 export const PUHETEKSTIT: ReadonlyMap<string, { teksti: string }> = rivit;
 
 if (process.argv.at(-1)?.endsWith('.json')) {

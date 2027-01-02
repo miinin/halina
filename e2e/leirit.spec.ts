@@ -9,8 +9,8 @@ import { ruudunYli } from './apu.ts';
 // kolmena iltana, jotta ne voi ajaa rinnakkain
 const ILLAT = [
   { ilta: 'Tiimipelit', tiimit: true, pelit: ['harakka', 'eniten', 'tasovisa', 'sutkaus', 'lahin', 'mittari', 'suurennus', 'huijari', 'kartta', 'kummitus'] },
-  { ilta: 'Muut pelit A', tiimit: false, pelit: ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo', 'pokka', 'kaappi'] },
-  { ilta: 'Muut pelit B', tiimit: false, pelit: ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys', 'karkuri'] },
+  { ilta: 'Muut pelit A', tiimit: false, pelit: ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo', 'pokka', 'kaappi', 'hiiri'] },
+  { ilta: 'Muut pelit B', tiimit: false, pelit: ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys', 'karkuri', 'apinoi'] },
 ];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 

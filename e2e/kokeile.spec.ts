@@ -5,7 +5,7 @@ import { ruudunYli, luokka } from './apu.ts';
  * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
  * ja testi vastaa omankin laitteen puolesta (__leiri.vastaaHeti) ja painaa Jatka-nappia.
  */
-const PELEJA = 32;
+const PELEJA = 34;
 
 test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const errors: string[] = [];
@@ -117,6 +117,11 @@ test('esittely avautuu vain pyynnöstä ja sitä voi selata ja sulkea', async ({
   await expect(ruutu.getByText('Kaikki ovat samassa paikassa')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(ruutu).toHaveCount(0);
+  // esittelystä pääsee suoraan pelaamaan
+  await page.locator('[data-esittely=vakooja]').first().click();
+  await ruutu.getByRole('button', { name: 'Pelaa' }).click();
+  await expect(ruutu).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window as any).__leiri?.game?.plan[0].mode)).toBe('vakooja');
 });
 
 test('Kuvaoperaatiossa kuva aukeaa puhelimessa koko ruudulle ja kortti valitaan siitä', async ({ page: p }) => {

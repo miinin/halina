@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { KYLA, lahinPisteet, mittariPisteet, PUTKI, TUPLAPELIT, YKSIN_PARAS, type LeiriModeId, type Tehtava } from '@halina/engine';
+import { HIIRI_ALKU_MS, HIIRI_JUOKSU_MS, KYLA, lahinPisteet, mittariPisteet, PUTKI, TUPLAPELIT, YKSIN_PARAS, type LeiriModeId, type Tehtava } from '@halina/engine';
 import { Haamu, Kaytava } from '../leiri/kummitus.tsx';
 import { Kasi, Sormikirjaimet, Veri } from '../leiri/verivisa.tsx';
 import { Ikoni, Kartta, Nasta, Noppa } from '../leiri/osat.tsx';
@@ -16,6 +16,8 @@ import { Kortti } from '../leiri/vaisto.tsx';
 import { Piilonoppa, VaiteKuva } from '../leiri/pokkanoppa.tsx';
 import { KoodiKuva, Lamppu, Lamput } from '../leiri/kassakaappi.tsx';
 import { JalkiMerkki, Kylakartta } from '../leiri/karkuri.tsx';
+import { hiiriTilanne, laudanSuhde, Muki, Mukilauta } from '../leiri/hiiri.tsx';
+import { ApinaKuva } from '../leiri/apinoi.tsx';
 import { MaaKuva, RadioKuva, TehtavaLappu, TikkiKortti, VihjeLappu } from '../leiri/tikkipelit.tsx';
 import { Esiin, Hahmo, Huone, Kirjoitus, Kupla, Laatta, Lahikuva, Lista, Nuolioikealle, Pelaaja, Puhelin, Raketit, Rivi, Ruutu, Sormi, Tulos, Tv, TvTeksti, VAKI, Vertaa, type HahmoId, type PelaajaTiedot } from './osat.tsx';
 
@@ -101,6 +103,19 @@ const Minikartta = ({ karkuri, katsottu = [], jalki, reitti, className = 'h-[19e
       {jalki?.[0] === i && <span className="absolute -top-[.7em] -right-[1.4em] text-[1.25em]"><JalkiMerkki ika={jalki[1]} /></span>}</span>
   )} />
 );
+
+/** Missä hiiri?: pöytä hetkellä t. Sama lauta ja samat liikkeet kuin pelissä. */
+const HIIRIPELI = { mukeja: 3, alku: { hiiri: 0 }, ms: 900, liikkeet: [{ t: 'vaihto' as const, a: 0, b: 1 }, { t: 'vaihto' as const, a: 1, b: 2 }, { t: 'vaihto' as const, a: 0, b: 1 }] };
+const HIIRIJUOKSU = { mukeja: 4, alku: { hiiri: 0, pipari: 3 }, ms: 900, liikkeet: [{ t: 'juoksu' as const, a: 0, b: 2 }, { t: 'vaihto' as const, a: 1, b: 2 }] };
+const Hiirilauta = ({ peli = HIIRIPELI, t, auki = false, className = 'w-[36rem]' }: { peli?: typeof HIIRIPELI | typeof HIIRIJUOKSU; t: number; /** mukit ylhäällä ja numerot näkyvissä */ auki?: boolean; className?: string }) => {
+  const { mukit, piilot } = hiiriTilanne(peli, t);
+  return <span className={`relative block shrink-0 ${className}`} style={{ aspectRatio: laudanSuhde(peli.mukeja) }}><Mukilauta mukit={auki ? mukit.map((m) => ({ ...m, nosto: true })) : mukit} piilot={auki ? { hiiri: { ...piilot.hiiri, nakyy: true } } : piilot} siirto={830} numerot={auki} oikea={auki ? 2 : undefined} /></span>;
+};
+const Mukinapit = ({ valittu }: { valittu?: number }) => <span className="grid w-full grid-cols-3 gap-[.3em]">{[0, 1, 2].map((i) => <span key={i} className={`grid justify-items-center gap-[.2em] rounded-[.6em] px-[.2em] py-[.6em] ${valittu === i ? 'bg-accent text-muste' : 'bg-white/15'}`}><Muki className="h-auto w-full" /><b className="text-[1.3em]">{i + 1}</b></span>)}</span>;
+/** Apinoi!: arvaajan kuvat puhelimessa ja televisiossa. */
+const APINAT = ['elephant', 'monkey', 'cycling', 'snake', 'steam-locomotive', 'snowman'];
+const Apinakuvat = ({ valittu, oikea, cols = 'grid-cols-2', koko = 'h-[2.6em] w-[2.6em]' }: { valittu?: string; oikea?: string; cols?: string; koko?: string }) => <span className={`grid gap-[.35em] ${cols}`}>{APINAT.map((x) => <span key={x} className={`grid place-items-center rounded-[.6em] p-[.4em] ${valittu === x ? 'bg-accent' : 'bg-paperi'} ${oikea === x ? 'ring-[.3em] ring-good' : oikea ? 'opacity-45' : ''}`}><ApinaKuva id={x} className={koko} /></span>)}</span>;
+const Apinakortti = ({ id, nimi }: { id: string; nimi: string }) => <span className="grid justify-items-center gap-[.3em] rounded-[.8em] bg-paperi p-[.6em] font-extrabold text-muste"><ApinaKuva id={id} className="h-[4.6em] w-[4.6em]" />{nimi}</span>;
 
 const TAVARAT = ['guitar', 'umbrella', 'teapot', 'key', 'boots', 'top-hat'];
 const Poyta = ({ ilman, korosta }: { ilman?: string; korosta?: boolean }) => (
@@ -502,6 +517,27 @@ export const ESITTELYT: Record<LeiriModeId, Kohtaus[]> = {
     s(T, 'Karkuri voi muutaman kerran juosta kahden paikan päähän. Pienessä porukassa hän myös vilahtaa kerran.', (k) => <Rivi vali="gap-12"><div className="text-[24px]"><Pelaaja h="onni" ilme="juoni" rooli="karkuri" puhelin={<Ruutu kuva="run">Juokse</Ruutu>} /></div><span className="text-[21px]"><Minikartta karkuri={k > 0.45 ? 12 : 10} reitti={k > 0.45 ? [10, 11, 12] : undefined} /></span></Rivi>),
     s(V, 'Karkuri, älä näytä puhelintasi äläkä paljasta ilmeelläsi, milloin etsijät ovat lähellä.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Etsikää vain rauhassa.', miksi: 'Etsijät eivät saa vihjeitä.' }} huono={{ h: 'onni', sanoo: 'Ääk, melkein löysitte!', miksi: 'Nyt kaikki katsovat samalta suunnalta.' }} />),
     s(P, 'Karkuri saa 10 pistettä jokaisesta vapaasta tunnista. Etsijät saavat sitä enemmän, mitä aikaisemmin he löytävät hänet.', () => <Rivi vali="gap-16"><Laatta kuva="run" className="w-80">8 tuntia vapaana<span className="font-display text-5xl">+100</span></Laatta><Laatta kuva="magnifying-glass" className="w-80">Löytyi kolmantena tuntina<span className="font-display text-5xl">+60</span></Laatta></Rivi>),
+  ],
+
+  hiiri: [
+    s(I, 'Hiiri piiloutuu mukin alle ja mukit vaihtavat paikkoja. Pysyvätkö silmäsi hiiren perässä?', (k) => <Rivi vali="gap-8"><Hahmo h="onni" ilme="mietti" className="h-44" /><Hiirilauta t={k < 0.3 ? 0 : HIIRI_ALKU_MS + (k - 0.45) * 4500} /><Hahmo h="aino" ilme="ilo" className="h-52" /></Rivi>),
+    s(N, 'Katsokaa kaikki yhdessä televisiota. Puhelinta tarvitaan vasta lopuksi.', (k) => <Huone mode="hiiri" tv={<Hiirilauta t={k < 0.5 ? 0 : 3000} className="w-[21em]" />} vaki={(['aino', 'mikko', 'ritva', 'onni'] as const).map((h) => ({ h, ilme: 'mietti', puhelin: tyhja }))} />),
+    s(T, 'Katso ensin, minkä mukin alle hiiri menee.', (k) => <Hiirilauta t={k < 0.5 ? 0 : 3000} className="mx-auto w-[35rem]" />),
+    s(T, 'Sitten mukit vaihtavat paikkoja. Pidä oikeaa mukia koko ajan silmällä!', (k) => <Hiirilauta t={HIIRI_ALKU_MS + (k - 0.12) * 4200} className="mx-auto w-[35rem]" />),
+    s(T, 'Välillä hiiri juoksee toisen mukin alle. Joskus piilossa on myös pipari.', (k) => <Hiirilauta peli={HIIRIJUOKSU} t={k < 0.2 ? 0 : k < 0.35 ? 3000 : HIIRI_ALKU_MS + (k - 0.35) * 2 * HIIRI_JUOKSU_MS} className="mx-auto w-[46rem]" />),
+    s(T, 'Kun mukit pysähtyvät, paina puhelimesta mukia, jonka alla hiiri on. Kiirettä ei ole.', (k) => <Lahikuva h="onni" puhelin={<Mukinapit valittu={k > 0.45 ? 2 : undefined} />}><Pelaaja h="onni" ilme={k > 0.45 ? 'ilo' : 'mietti'} ajattelee={k > 0.45 ? 'Kolmosessa!' : 'Missä se on?'} /></Lahikuva>),
+    s(V, 'Älä sano vastaustasi ääneen, ennen kuin kaikki ovat painaneet.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Minä tiedän!', miksi: 'Muut saavat vielä miettiä itse.' }} huono={{ h: 'onni', sanoo: 'Se on kolmosessa!', miksi: 'Nyt kaikki painavat samaa.' }} />),
+    s(P, 'Jokainen, joka löytää hiiren, saa 100 pistettä. Joka kierroksella tehtävä on vähän vaikeampi.', (k) => <Rivi vali="gap-10"><Hahmo h="onni" ilme="ilo" className="h-48" /><Hiirilauta t={99_999} auki={k > 0.15} className="w-[32rem]" /><Laatta className="w-60">Hiiri löytyi<span className="font-display text-5xl">+100</span></Laatta></Rivi>),
+  ],
+
+  apinoi: [
+    s(I, 'Yksi esittää kuvan ilman sanoja ja muut arvaavat, mikä se on.', (k) => <Rivi vali="gap-12"><div className="text-[26px]"><Pelaaja h="onni" ilme="juoni" sanoo={k > 0.3 ? 'Uu uu aa aa!' : undefined} /></div>{k > 0.65 ? <Esiin><span className="block text-[2.2rem]"><Apinakortti id="monkey" nimi="Apina" /></span></Esiin> : <Laatta className="w-60"><span className="font-display text-8xl">?</span></Laatta>}<div className="text-[26px]"><Pelaaja h="aino" ilme={k > 0.65 ? 'ilo' : 'mietti'} ajattelee={k > 0.65 ? 'Apina!' : 'Mikähän tuo on?'} /></div></Rivi>),
+    s(N, 'Vain esittäjä tietää oikean kuvan. Muut näkevät kuusi kuvaa, joista yksi on oikea.', () => <Huone mode="apinoi" tv={<Apinakuvat cols="grid-cols-3" koko="h-[3.6em] w-[3.6em]" />} vaki={[{ h: 'onni', rooli: 'esittäjä', korosta: true, puhelin: <Apinakortti id="monkey" nimi="Apina" /> }, ...(['aino', 'mikko', 'ritva'] as const).map((h) => ({ h, puhelin: <Apinakuvat /> }))]} />),
+    s(T, 'Esittäjä valitsee puhelimestaan yhden kolmesta kuvasta.', (k) => <Lahikuva h="onni" puhelin={<span className="grid w-full gap-[.4em]">{([['monkey', 'Apina'], ['violin', 'Viulu'], ['steam-locomotive', 'Juna']] as const).map(([id, n], i) => <span key={id} className={`flex items-center gap-[.35em] rounded-[.6em] p-[.35em] text-left text-[.85em] font-extrabold text-muste ${i === 0 && k > 0.5 ? 'bg-accent' : 'bg-paperi'}`}><ApinaKuva id={id} className="h-[2.4em] w-[2.4em]" />{n}</span>)}</span>}><Pelaaja h="onni" ilme="juoni" ajattelee={k > 0.5 ? 'Olen apina!' : 'Minkä näistä osaan?'} /></Lahikuva>),
+    s(T, 'Nouse ylös ja esitä koko keholla! Äännellä saa, mutta sanoja ei saa käyttää.', (k) => <Rivi vali="gap-14"><div className="text-[28px]"><Pelaaja h="onni" ilme="ilo" rooli="esittäjä" sanoo={k > 0.25 ? 'Uu uu aa aa!' : undefined} /></div><Laatta kuva="drama-masks" himmea={k < 0.35} className="w-72">Liiku ja ääntele</Laatta><Laatta kuva="lips" himmea={k < 0.6} className="w-72">Ei sanoja</Laatta></Rivi>),
+    s(T, 'Muut painavat puhelimesta kuvaa, jota he luulevat oikeaksi. Kiirettä ei ole.', (k) => <Lahikuva h="aino" puhelin={<Apinakuvat koko="h-[1.9em] w-[1.9em]" valittu={k > 0.45 ? 'monkey' : undefined} />}><Pelaaja h="aino" ilme={k > 0.45 ? 'ilo' : 'mietti'} ajattelee={k > 0.45 ? 'Se on apina!' : 'Norsu vai apina?'} /></Lahikuva>),
+    s(V, 'Esittäjä ei saa puhua eikä osoittaa kuvaa televisiosta.', (k) => <Vertaa k={k} hyva={{ h: 'ritva', sanoo: 'Uu uu aa aa!', miksi: 'Äännellä saa.' }} huono={{ h: 'onni', sanoo: 'Asun viidakossa!', miksi: 'Sanoilla ei saa auttaa.' }} />),
+    s(P, 'Pelaatte yhdessä. Kuva on arvattu, kun vähintään puolet arvaajista löytää oikean.', () => <Yhdessa oma={<ApinaKuva id="monkey" className="h-28 w-28" />} teksti="Kuvia arvattu" n="5/6" />),
   ],
 
   saanto: [

@@ -23,7 +23,7 @@ const Taika = ({ className }: { className: string }) => (
 /** Ruutuliinalla katettu pöytä. */
 const LIINA = { background: 'repeating-linear-gradient(0deg, rgb(200 72 58 / .28) 0 22px, transparent 22px 44px), repeating-linear-gradient(90deg, rgb(200 72 58 / .28) 0 22px, transparent 22px 44px), #f6ead3' };
 
-const Hahmo = ({ c, u, className }: { c: { players: Record<string, { name: string; avatar: string }> }; u: string; className: string }) => <span className={`inline-block shrink-0 ${className}`}><Avatar id={c.players[u]?.avatar ?? ''} name={c.players[u]?.name} size="taysi" /></span>;
+export const Hahmo = ({ c, u, className }: { c: { players: Record<string, { name: string; avatar: string }> }; u: string; className: string }) => <span className={`inline-block shrink-0 ${className}`}><Avatar id={c.players[u]?.avatar ?? ''} name={c.players[u]?.name} size="taysi" /></span>;
 
 // ---------- televisio ----------
 

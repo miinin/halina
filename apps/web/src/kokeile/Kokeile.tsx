@@ -143,7 +143,7 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           Siluettikuvat: <a className="inline-block py-1 underline" href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite ja muut), CC BY 3.0.
         </p>
       </div>
-      {esittely && <Esittely mode={esittely} sulje={() => setEsittely(null)} />}
+      {esittely && <Esittely mode={esittely} sulje={() => setEsittely(null)} pelaa={() => { setEsittely(null); yksi(esittely, tapaOf(esittely)); }} />}
       {asetukset && (
         <AsetusIkkuna sulje={() => setAsetukset(false)}>
           <LaitteenAsetukset />

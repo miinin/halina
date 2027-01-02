@@ -33,6 +33,8 @@ export const MUISTOT = {
   taikuri: 2,
   karkulainen: 1,
   vainukoira: 2,
+  hiirenvahti: 3,
+  nayttelija: 2,
 } as const;
 export type MuistoId = keyof typeof MUISTOT;
 

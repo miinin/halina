@@ -15,7 +15,7 @@ const LOGOT = Object.fromEntries(Object.entries(import.meta.glob<string>('./logo
 const SAVY: Record<LeiriModeId, number> = {
   mittari: 38, eniten: 82, sutkaus: 24, huijari: 195, /* koodipelit ovat samaa perhettä: sama pohja */ peitesanat: 82, koodikuvat: 82, koodipari: 82, lahin: 135, kummitus: 225, harakka: 170, tasovisa: 62,
   suurennus: 145, kartta: 112, vakooja: 72, ihmissusi: 242, potypuhe: 30, puhelin: 200, aalto: 232, saanto: 160, samavihje: 122,
-  pommi: 36, kolme: 98, porukka: 50, verivisa: 22, sammakko: 130, hukkasana: 205, vaisto: 48, kuutamo: 215, syvyys: 185, pokka: 28, kaappi: 88, karkuri: 222,
+  pommi: 36, kolme: 98, porukka: 50, verivisa: 22, sammakko: 130, hukkasana: 205, vaisto: 48, kuutamo: 215, syvyys: 185, pokka: 28, kaappi: 88, karkuri: 222, hiiri: 40, apinoi: 140,
 };
 
 /** Siluetti murretulla pohjalla; täyttää kehyksensä. */
