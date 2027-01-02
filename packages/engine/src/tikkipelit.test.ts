@@ -185,7 +185,7 @@ describe('matkat', () => {
     expect(new Set(tila(anna(h, { [tila(h).kapteeni]: `>${u}` })).tehtavat.map((x: Tehtava) => x.uid))).toEqual(new Set([u]));
   });
   it('yhteistä tehtävää ei valita', () => {
-    const g = advance(asti(matka('kuutamo', 'Tasapaino'), 'l-tikki-matka'));
+    const g = advance(asti(matka('kuutamo', 'Eväät tasan'), 'l-tikki-matka'));
     expect(nakyma(g).kind).toBe('l-tikki-valmis');
     expect(nakyma(g).tehtavat[0]).toMatchObject({ yhteinen: true });
   });

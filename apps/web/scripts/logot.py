@@ -13,7 +13,7 @@ siisti = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lowe
 fi = (J / 'apps/web/src/i18n/fi.ts').read_text(encoding='utf8')
 pelit = {k: v for k, v in re.findall(r"^    (\w+): \{ name: '([^']+)', rule:", fi, re.M)}
 nimet = {siisti(v): k for k, v in pelit.items()} | {k: k for k in pelit}
-nimet |= {'werewolf': 'ihmissusi', 'mindmeld': 'aalto', 'spyfall': 'vakooja', 'peitekuvat': 'koodikuvat', 'peitepari': 'koodipari', 'justone': 'samavihje', 'werewords': 'hukkasana', 'themind': 'vaisto', 'thecrew': 'kuutamo', 'kuutamokeikka': 'kuutamo', 'deepsea': 'syvyys', 'missiondeepsea': 'syvyys', 'syvissävesissä': 'syvyys', 'syvissavesissa': 'syvyys'}  # esikuvien nimetkin kelpaavat
+nimet |= {'peitekuvat': 'koodikuvat', 'peitepari': 'koodipari', 'syvasukellus': 'syvyys'}  # tiedostojen muut nimet
 # ja pelien vanhat nimet (ennen 28.12.2026)
 nimet |= {'koodinimet': 'peitesanat', 'vakoojamokissa': 'vakooja', 'heitto': 'sutkaus', 'kolmentasonvisa': 'tasovisa', 'kolmekierrosta': 'kolme', 'mokinihmissusi': 'ihmissusi', 'samallaaallolla': 'aalto'}
 ulos = J / 'apps/web/src/leiri/logot'
@@ -227,6 +227,26 @@ for f in sorted((J / 'pelit/hukkasana').glob('*.*')):
     if f.stem not in HUKKASANA: print('TUNTEMATON', f.name); continue
     nimi, koko = HUKKASANA[f.stem]; kohde = J / f'apps/web/src/leiri/kuvat/{nimi}.webp'
     if not valmis(kohde, f): symboli(pinkki_pois(Image.open(f)), kohde, koko)
+
+# Korttipelien symbolit: pelit/matkat/<nimi>.png. Vaalea reuna erottaa ne samanvärisestä kortista. Isoina näkyvät ovat tarkempia.
+MATKAT = {n: 200 for n in ('planeetta', 'punainenkomeetta', 'tahti', 'ufo', 'kuu', 'ahven', 'rapu', 'uistin', 'lumme', 'simpukka', 'lakki', 'radiopuhelin')} | {'raketti': 440, 'sukellusvene': 440}
+def reunus(i, osuus=.035):
+    i = i.crop(i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()); i.thumbnail((700, 700), Image.LANCZOS)
+    r = round(700 * osuus); k = Image.new('RGBA', (i.width + 4 * r, i.height + 4 * r)); k.paste(i, (2 * r, 2 * r))
+    m = k.getchannel('A').point(lambda a: 255 if a > 90 else 0)
+    for _ in range(r // 3): m = m.filter(ImageFilter.MaxFilter(7))
+    m = m.filter(ImageFilter.GaussianBlur(r * .5)).point(lambda a: max(0, min(255, (a - 96) * 4)))  # pyöreät kulmat
+    pohja = Image.new('RGBA', k.size, (255, 250, 240, 0)); pohja.putalpha(m)
+    return Image.alpha_composite(pohja, k)
+for f in sorted((J / 'pelit/matkat').glob('*.*')):
+    if f.stem not in MATKAT: print('TUNTEMATON', f.name); continue
+    kohde = J / f'apps/web/src/leiri/kuvat/matka-{f.stem}.webp'
+    if valmis(kohde, f): continue
+    i = Image.open(f).convert('RGBA')
+    if f.stem == 'radiopuhelin':  # kallellaan ja vaaleampana laite erottuu myös pienenä
+        i = Image.composite(Image.eval(i.convert('RGB'), lambda x: min(255, round(x * 1.5 + 12))), Image.new('RGB', i.size), i.getchannel('A')).convert('RGBA').copy(), i.getchannel('A')
+        i[0].putalpha(i[1]); i = i[0].rotate(-32, Image.BICUBIC, expand=True)
+    symboli(reunus(i, .02 if f.stem == 'radiopuhelin' else .035), kohde, MATKAT[f.stem])
 
 # Vaiston varassa: neljä symbolia samassa kuvassa (tiedostolla ei ole päätettä). Osuus kuvasta: vasen, ylä, oikea, ala.
 VAISTO = {'sydan': (0, .15, .5, .5), 'tahtikaari': (.5, .15, 1, .5), 'kadet': (0, .5, .5, .85), 'kuu': (.5, .5, 1, .85)}  # lisäksi pelkkä tähti nuolikehän keskeltä

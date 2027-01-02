@@ -35,13 +35,13 @@ export const TYHJA: Suodatin = { haku: '', pelaajia: [], kesto: [], tyyli: [], l
 export const rajauksia = (s: Suodatin) => s.pelaajia.length + s.kesto.length + s.tyyli.length + Number(s.lukematta);
 
 const siisti = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-/** Hakusanat, joilla pelin löytää nimen ja kuvauksen lisäksi: vanhat nimet ja tunnetut esikuvat. */
+/** Hakusanat, joilla pelin löytää nimen ja kuvauksen lisäksi: vanhat nimet ja aiheet. */
 const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
-  vakooja: 'vakooja mökissä spyfall', peitesanat: 'peitesanat koodisanat koodinimet agentit vakoojat', koodikuvat: 'koodikuvat kuvat koodinimet agentit vakoojat', koodipari: 'koodipari agentit vakoojat koodinimet koodikuvat sanat kuvat', samavihje: 'sama vihje just one', ihmissusi: 'ihmissusi werewolf mafia', aalto: 'samalla aallolla mind meld',
-  sutkaus: 'heitto quiplash', tasovisa: 'kolmen tason visa tietovisa', kolme: 'kolme kierrosta alias aikapommi hat', mittari: 'wavelength', huijari: 'fakin it', potypuhe: 'fibbage', puhelin: 'telestrations gartic piirtäminen piirrä',
-  kummitus: 'trivia murder party tietovisa', verivisa: 'verivisa trivia murder party k-18 k18 aikuiset kauhu murha tietovisa jackbox', kartta: 'maantieto', eniten: 'most likely to', pommi: 'keep talking', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'psychiatrist', sammakko: 'myrkytyspeli myrkky taika lapset pikkulapset',
-  hukkasana: 'werewords werewolf ihmissusi susi salainen sana 20 kysymystä', vaisto: 'the mind numerot kortit hiljaisuus',
-  kuutamo: 'the crew miehistö avaruus raketti kuu tikkipeli kortit korttipeli', syvyys: 'the crew mission deep sea miehistö sukellus meri järvi tikkipeli kortit korttipeli',
+  vakooja: 'vakooja mökissä', peitesanat: 'peitesanat koodisanat koodinimet agentit vakoojat', koodikuvat: 'koodikuvat kuvat koodinimet agentit vakoojat', koodipari: 'koodipari agentit vakoojat koodinimet koodikuvat sanat kuvat', samavihje: 'sama vihje', ihmissusi: 'ihmissusi mafia', aalto: 'samalla aallolla',
+  sutkaus: 'heitto', tasovisa: 'kolmen tason visa tietovisa', kolme: 'kolme kierrosta selitys aikapommi', mittari: 'asteikko', huijari: 'valehtelija', potypuhe: 'valhe keksitty vastaus', puhelin: 'piirtäminen piirrä',
+  kummitus: 'tietovisa', verivisa: 'verivisa k-18 k18 aikuiset kauhu murha tietovisa', kartta: 'maantieto', eniten: 'kuka todennäköisimmin', pommi: 'johdot purkaminen', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'päättely arvaa sääntö', sammakko: 'myrkytyspeli myrkky taika lapset pikkulapset',
+  hukkasana: 'ihmissusi susi salainen sana 20 kysymystä', vaisto: 'numerot kortit hiljaisuus',
+  kuutamo: 'miehistö avaruus raketti kuu tikkipeli kortit korttipeli', syvyys: 'miehistö sukellus meri järvi tikkipeli kortit korttipeli',
 };
 
 /** Tapa, jolla peli pelataan valikosta: jos tiimeihin ei riitä pelaajia mutta yksin riittää, pelataan yksin. */

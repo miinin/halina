@@ -17,13 +17,11 @@ describe('pelien haku ja rajaukset', () => {
     expect(new Set(jarjestys).size).toBe(KATEGORIAT.length);
   });
   it('Kokeile-sivulla näkyvät myös keskeneräiset pelit', () => expect(suodata('kaikki', TYHJA, true)).toEqual(LEIRIPELIT));
-  it('haku ei välitä ääkkösistä ja löytää myös vanhat nimet ja esikuvat', () => {
+  it('haku ei välitä ääkkösistä ja löytää myös vanhat nimet', () => {
     expect(hae('pöty')).toEqual(['potypuhe']);
     expect(hae('POTY')).toEqual(['potypuhe']);
-    expect(hae('spyfall')).toEqual(['vakooja']);
+    expect(hae('vakooja')).toContain('vakooja');
     expect(hae('agentit')).toEqual((['peitesanat', 'koodikuvat', 'koodipari'] as const).filter(onValikossa));
-    // esikuvan nimellä näitä ei löydy (käyttäjän toive 31.12.2026)
-    expect(hae('codenames')).toEqual([]);
     expect(suodata('kaikki', { ...TYHJA, haku: 'koodikuvat' }, true)).toEqual(['koodikuvat', 'koodipari']);
     expect(hae('kissa ja koira')).toEqual([]);
   });
