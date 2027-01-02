@@ -37,6 +37,9 @@ export const fi = {
     vaisto: { name: 'Vaiston varassa', rule: 'Jokainen saa puhelimeensa numerokortteja yhdestä sataan. Kaikki kortit lasketaan samaan pinoon pienimmästä suurimpaan ilman vuoroja, puhetta ja merkkejä. Jos jollakin oli vielä pienempi kortti, menetätte elämän. Joka tasolla kortteja on yksi enemmän. Tähdellä jokainen laskee pienimmän korttinsa pois, jos kaikki haluavat sitä.' },
     kuutamo: { name: 'Kuutamokeikka', rule: 'Lennätte raketilla kuuhun ja takaisin. Ensin jaetaan tehtävät: jokainen ottaa kortteja, jotka hänen pitää voittaa itselleen. Kun yksi aloittaa värillä, muiden on lyötävä samaa väriä, jos sitä on. Aloitusvärin suurin kortti vie tikin, mutta raketti voittaa kaikki värit. Korteista ei saa puhua, mutta jokainen saa antaa yhden vihjeen. Matka onnistuu, kun jokaisen tehtävä onnistuu.' },
     syvyys: { name: 'Syvissä vesissä', rule: 'Sukellatte yhdessä kotijärven pohjaan. Ensin jokainen ottaa itselleen tehtäviä, esimerkiksi voita tasan 2 tikkiä tai älä voita yhtään punaista. Kun yksi aloittaa värillä, muiden on lyötävä samaa väriä, jos sitä on. Aloitusvärin suurin kortti vie tikin, mutta sukellusvene voittaa kaikki värit. Korteista ei saa puhua, mutta jokainen saa antaa yhden vihjeen.' },
+    pokka: { name: 'Pokkanoppa', rule: 'Jokaisella on omat noppansa, jotka vain hän näkee. Vuorossa oleva väittää, montako samaa silmälukua kaikilla on yhteensä. Seuraava korottaa tai epäilee väitettä. Silloin nopat paljastetaan ja väärässä ollut menettää yhden nopan. Viimeinen, jolla on noppia, voittaa.' },
+    kaappi: { name: 'Kassakaappi', rule: 'Kaapin koodissa on neljä eri kuvaa. Kaksi pelaajaa keksii koodin toisilleen, isommalla porukalla kaikki murtavat samaa kaappia. Joka yrityksen jälkeen lamput kertovat, moniko kuva on oikealla paikalla ja moniko väärällä. Kaapin avaaja saa 100 pistettä. Muut saavat pisteitä sitä enemmän, mitä lähemmäs he pääsivät.' },
+    karkuri: { name: 'Karkuri', rule: 'Yksi pakenee mökkikylässä ja muut etsivät. Joka tunti karkuri siirtyy salaa viereiseen paikkaan ja etsijät valitsevat, mistä he katsovat. Jalanjäljet kertovat, milloin karkuri oli siellä. Karkuri voittaa, jos hän pysyy vapaana 8 tuntia. Jokainen on vuorollaan karkuri.' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
@@ -70,6 +73,9 @@ export const fi = {
     vaisto: 'Laskekaa kortit pienimmästä suurimpaan puhumatta.',
     kuutamo: 'Voittakaa oikeat kortit oikeille pelaajille.',
     syvyys: 'Jokaisella on oma tehtävä. Kaikkien pitää onnistua.',
+    pokka: 'Bluffaa nopilla ja epäile muiden väitteitä.',
+    kaappi: 'Päättele neljän kuvan koodi lamppujen avulla.',
+    karkuri: 'Pakene salaa mökkikylässä tai etsi karkuri.',
   } satisfies Record<ModeId, string>,
 
   /** Valikon julisteissa ja pelin omalla sivulla: mistä pelissä on kyse, yhdellä lyhyellä lauseella. */
@@ -103,6 +109,9 @@ export const fi = {
     vaisto: 'Kortit järjestykseen ilman sanoja.',
     kuutamo: 'Raketilla kuuhun ja takaisin.',
     syvyys: 'Korttiretki kotijärven pohjaan.',
+    pokka: 'Montako kutosta uskallat väittää?',
+    kaappi: 'Kenen koodi murtuu ensin?',
+    karkuri: 'Jäljet lumessa paljastavat kaiken.',
   } satisfies Record<ModeId, string>,
 
   /** Nauha peleissä, jotka ovat saman pelin muunnelmia */
@@ -264,6 +273,8 @@ export const fi = {
     ruumiinryosto: { nimi: 'Ruumiinryöstäjä', kuva: 'ghost', miksi: (n: number) => (n > 1 ? `Vei elävältä ruumiin ${n} kertaa` : 'Vei elävältä ruumiin') },
     myrkyttaja: { nimi: 'Myrkynkeittäjä', kuva: 'poison-bottle', miksi: (n: number) => (n > 1 ? `${n} vierasta joi myrkytetyn maljan` : 'Vieras joi myrkytetyn maljan') },
     huijausvainu: { nimi: 'Huijausvainu', kuva: 'nose-front', miksi: (n: number) => `Haistoi huijauksen ${n} kertaa` },
+    karkulainen: { nimi: 'Mestarikarkuri', kuva: 'run', miksi: (n: number) => (n === 1 ? 'Pääsi kerran pakoon' : `Pääsi ${n} kertaa pakoon`) },
+    vainukoira: { nimi: 'Vainukoira', kuva: 'sitting-dog', miksi: (n: number) => `Löysi karkurin ${n} kertaa` },
     taikuri: { nimi: 'Mestaritaikuri', kuva: 'magic-hat', miksi: (n: number) => `Taikoi ${n} sammakkoa` },
   },
   ohjeet: {
@@ -296,6 +307,9 @@ export const fi = {
     vaisto: [['card-pick', 'Jokainen saa numerokortteja. Laskekaa ne samaan pinoon pienimmästä suurimpaan.'], ['lips', 'Vuoroja ei ole. Puhua ei saa eikä näyttää merkkejä.'], ['hearts', 'Jos jollakin oli vielä pienempi kortti, menetätte elämän. Kuinka monta tasoa pääsette?']],
     kuutamo: [['rocket', 'Ottakaa tehtäviä vuorotellen. Tehtävä koskee vain sinua: voita kortti itsellesi.'], ['card-pick', 'Lyö samaa väriä kuin aloittaja, jos voit. Suurin kortti vie tikin, mutta raketti voittaa kaikki värit.'], ['lips', 'Korteista ei saa puhua. Anna vihje puhelimesta milloin vain. Muut näkevät sen, kun tikki on ohi.']],
     syvyys: [['submarine', 'Ottakaa tehtäviä vuorotellen. Tehtävä koskee vain sinua, mutta kaikkien pitää onnistua.'], ['card-pick', 'Lyö samaa väriä kuin aloittaja, jos voit. Suurin kortti vie tikin, mutta sukellusvene voittaa kaikki värit.'], ['lips', 'Korteista ei saa puhua. Anna vihje puhelimesta milloin vain. Muut näkevät sen, kun tikki on ohi.']],
+    pokka: [['dice-six-faces-five', 'Näet vain omat noppasi. Väitä, montako samaa silmälukua on kaikilla yhteensä.'], ['talk', 'Seuraava korottaa väitettä tai sanoo: En usko! Silloin kaikki nopat paljastetaan.'], ['trophy', 'Väärässä ollut menettää yhden nopan. Viimeinen, jolla on noppia, voittaa.']],
+    kaappi: [['padlock', 'Kaapin koodissa on neljä eri kuvaa oikeassa järjestyksessä. Kokeile kuvia puhelimella.'], ['light-bulb', 'Vihreä lamppu: oikea kuva oikealla paikalla. Keltainen lamppu: oikea kuva väärällä paikalla.'], ['key', 'Avaa kaappi ennen muita. Yrityksiä on 8.']],
+    karkuri: [['run', 'Yksi on karkuri. Hän siirtyy joka tunti salaa viereiseen paikkaan. Joskus hän voi juosta kahden paikan päähän.'], ['magnifying-glass', 'Muut valitsevat puhelimesta, mistä he katsovat.'], ['footprint', 'Jalanjälki kertoo, montako tuntia sitten karkuri oli siellä. Jokainen on vuorollaan karkuri.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
   reject: {

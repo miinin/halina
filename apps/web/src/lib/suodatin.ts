@@ -8,7 +8,7 @@ export const TYYLIT: Record<Tyyli, LeiriModeId[]> = {
   /* voi pelata tiimeinä; useimpia voi pelata myös niin, että jokainen pelaa itse */
   tiimeina: LEIRIPELIT.filter(tarvitseeLeirit),
   /* lapsetkin pärjäävät: helpotuksia tai omia tehtäviä */
-  lapset: ['sammakko', 'harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat'],
+  lapset: ['sammakko', 'harakka', 'suurennus', 'mittari', 'eniten', 'kummitus', 'tasovisa', 'kartta', 'puhelin', 'kolme', 'koodikuvat', 'kaappi', 'karkuri'],
   sanat: ['peitesanat', 'koodikuvat', 'koodipari', 'samavihje', 'aalto', 'kolme', 'sutkaus', 'hukkasana'],
   /* pelataan puhumatta */
   hiljaa: ['vaisto', 'aalto', 'puhelin'],
@@ -42,6 +42,7 @@ const MUUT_NIMET: Partial<Record<LeiriModeId, string>> = {
   kummitus: 'tietovisa', verivisa: 'verivisa k-18 k18 aikuiset kauhu murha tietovisa', kartta: 'maantieto', eniten: 'kuka todennäköisimmin', pommi: 'johdot purkaminen', suurennus: 'kuvat', harakka: 'muistipeli', lahin: 'arvaus luku', porukka: 'tietovisa meistä', saanto: 'päättely arvaa sääntö', sammakko: 'myrkytyspeli myrkky taika lapset pikkulapset',
   hukkasana: 'ihmissusi susi salainen sana 20 kysymystä', vaisto: 'numerot kortit hiljaisuus',
   kuutamo: 'miehistö avaruus raketti kuu tikkipeli kortit korttipeli', syvyys: 'miehistö sukellus meri järvi tikkipeli kortit korttipeli',
+  pokka: 'nopat noppapeli bluffi huijaus väite', kaappi: 'koodi murto päättely kuvat lukko', karkuri: 'pako takaa-ajo piilonen piiloleikki jäljet kartta',
 };
 
 /** Tapa, jolla peli pelataan valikosta: jos tiimeihin ei riitä pelaajia mutta yksin riittää, pelataan yksin. */

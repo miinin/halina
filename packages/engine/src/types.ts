@@ -30,7 +30,10 @@ export type LeiriModeId =
   | 'hukkasana'
   | 'vaisto'
   | 'kuutamo'
-  | 'syvyys';
+  | 'syvyys'
+  | 'pokka'
+  | 'kaappi'
+  | 'karkuri';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */

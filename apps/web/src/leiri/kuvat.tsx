@@ -7,6 +7,7 @@ export type KuvaNimi = 'susi' | 'tietaja' | 'tonttu' | 'kaksonen' | 'narri' | 'n
   | 'sanky' | 'tynnyri' | 'piano' | 'amme' | 'verho' | 'takka' | 'kylmio' | 'halkopino' | 'tuoli' | 'mokki' | 'sauna'
   | 'hukka' | 'hukkatietaja' | 'kylalainen' | 'kylanvanhin' | 'kylla' | 'ei' | 'ehka' | 'lahella' | 'kaukana'
   | `matka-${'planeetta' | 'punainenkomeetta' | 'tahti' | 'ufo' | 'kuu' | 'raketti' | 'ahven' | 'rapu' | 'uistin' | 'lumme' | 'simpukka' | 'sukellusvene' | 'lakki' | 'radiopuhelin'}`
+  | `koodi-${'avain' | 'sieni' | 'kala' | 'tahti' | 'kuu' | 'omena' | 'ankkuri' | 'kynttila'}` | 'kylakartta'
   | 'sydan' | 'tahti' | 'tahtikaari' | 'kadet' | 'kuu' | 'korttiselka'
   | `${'aino' | 'onni' | 'mikko' | 'ritva' | 'susanna'}-${'perus' | 'ilo' | 'huoli' | 'juoni'}${'' | '-asu'}`;
 /** Piilosilla-kokeen paikat samassa järjestyksessä kuin moottorin PIILOT */

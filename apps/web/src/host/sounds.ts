@@ -64,6 +64,14 @@ function pelinAani(kind: string, v: Record<string, any>, vuoro: number): boolean
     case 'l-tikki-vaihto': sfx.whoosh(); return true;
     case 'l-tikki-tulos': v.lapi ? sfx.oikein() : sfx.whoosh(); return true;
     case 'l-tikki-loppu': tulos(v.onnistui > 0); return true;
+    case 'l-pokka-vaite': if (v.vaite) sfx.pop(); else sfx.whoosh(); return true;
+    // tulos kuuluu samalla hetkellä, kun se näkyy
+    case 'l-pokka-tulos': setTimeout(() => (v.piti ? sfx.oikein() : sfx.vaarin()), animaatiotOn() ? 1500 : 0); return true;
+    case 'l-kaappi-koodi': sfx.whoosh(); return true;
+    case 'l-kaappi-arvaus': if (v.kierros) sfx.pop(); return true;
+    case 'l-kaappi-auki': setTimeout(() => tulos(v.avasi.length > 0), animaatiotOn() ? 900 : 0); return true;
+    case 'l-karkuri-etsinta': v.vilahti !== null ? sfx.reveal() : sfx.pop(); return true;
+    case 'l-karkuri-tulos': v.loytaja ? sfx.oikein() : sfx.ilo(); return true;
     case 'l-vaisto-virhe': sfx.vaarin(); return true;
     case 'l-vaisto-loppu': tulos(!!v.voitto); return true;
     default: return false;

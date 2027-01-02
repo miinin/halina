@@ -9,8 +9,8 @@ import { ruudunYli } from './apu.ts';
 // kolmena iltana, jotta ne voi ajaa rinnakkain
 const ILLAT = [
   { ilta: 'Tiimipelit', tiimit: true, pelit: ['harakka', 'eniten', 'tasovisa', 'sutkaus', 'lahin', 'mittari', 'suurennus', 'huijari', 'kartta', 'kummitus'] },
-  { ilta: 'Muut pelit A', tiimit: false, pelit: ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo'] },
-  { ilta: 'Muut pelit B', tiimit: false, pelit: ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys'] },
+  { ilta: 'Muut pelit A', tiimit: false, pelit: ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo', 'pokka', 'kaappi'] },
+  { ilta: 'Muut pelit B', tiimit: false, pelit: ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys', 'karkuri'] },
 ];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
@@ -48,6 +48,28 @@ async function vastaa(p: Page, n: number, yritys = 1) {
     const jatka = p.getByRole('button', { name: 'Valmis', exact: true }).or(p.locator('button:has([data-tehtava]):not([disabled])')).first();
     if (await jatka.count()) await jatka.click({ timeout: 800 });
     return;
+  }
+  // Pokkanoppa: epäillään aina kun voi, jotta peli etenee
+  if (await p.getByTestId('omat-nopat').count()) {
+    const nappi = p.getByTestId('epaile').or(p.getByRole('button', { name: /^Väitä/ })).first();
+    if (await nappi.count() && await nappi.isEnabled()) await nappi.click({ timeout: 800 });
+    return;
+  }
+  // Kassakaappi: neljä eri kuvaa paikoilleen ja kokeilu
+  if (await p.locator('[data-koodikuva]').count()) {
+    const koe = p.getByRole('button', { name: /^(Kokeile|Lukitse kaappi)$/ });
+    if (!(await koe.count())) return;
+    const vapaat = p.locator('[data-koodikuva][aria-pressed="false"]');
+    for (let i = 0; i < 4 && !(await koe.isEnabled()); i++) await vapaat.nth(Math.floor(Math.random() * (await vapaat.count()))).click({ timeout: 800 });
+    return void (await koe.click({ timeout: 800 }));
+  }
+  // Karkuri: paikat kartalta ja vahvistus
+  if (await p.locator('[data-paikka]').count()) {
+    if (await p.getByRole('button', { name: 'Valittu', exact: true }).count()) return;
+    const paikat = p.locator('[data-paikka][aria-pressed="false"]:not([disabled])');
+    const vahvista = p.locator('button.nappi:not([disabled])').last();
+    for (let i = 0; i < 3 && (await p.getByRole('button', { name: /^(Valitse paikka|Valittu \d\/\d)$/ }).count()); i++) await paikat.nth(Math.floor(Math.random() * (await paikat.count()))).click({ timeout: 800 });
+    return void (await vahvista.click({ timeout: 800 }));
   }
   // tikkipelin tulokset: seuraava matka, uusi yritys tai ohjelman seuraava peli
   const jatko = p.getByRole('button', { name: /^(Seuraava matka|Yritä uudestaan|Seuraava peli)$/ }).first();

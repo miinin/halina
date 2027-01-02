@@ -5,3 +5,5 @@
 Hukkasanan kuvat tulevat kansiosta `pelit/hukkasana/` (pinkki tausta poistetaan) ja Vaiston varassa -pelin symbolit yhdestä kuvasta `pelit/kuvat/vaistonvarassasymbolit`. Kuutamokeikan ja Syvissä vesissä -pelin symbolit tulevat kansiosta `pelit/matkat/`, ja niille tehdään vaalea reuna.
 
 Peli käyttää kuvia komponentilla `Kuva` (`leiri/kuvat.tsx`). Jos kuvaa ei ole, tilalla on siluetti.
+
+Kassakaapin koodikuvat tulevat kansiosta `pelit/kassakaappi/` (pinkki tausta poistetaan) ja Karkurin maasto tiedostosta `pelit/karkuri/kylakartta`. Kunnes kuvat on tuotu, peli näyttää siluetit ja piirretyn maaston.

@@ -249,6 +249,18 @@ for f in sorted((J / 'pelit/matkat').glob('*.*')):
         i[0].putalpha(i[1]); i = i[0].rotate(-32, Image.BICUBIC, expand=True)
     symboli(reunus(i, .02 if f.stem == 'radiopuhelin' else .035), kohde, MATKAT[f.stem])
 
+# Kassakaapin koodikuvat pinkillä pohjalla: pelit/kassakaappi/<nimi>.png. Karkurin kartta: pelit/karkuri/kylakartta.*
+KOODI = ('avain', 'sieni', 'kala', 'tahti', 'kuu', 'omena', 'ankkuri', 'kynttila')
+for f in sorted((J / 'pelit/kassakaappi').glob('*.*')):
+    nimi = siisti(f.stem)
+    if nimi not in KOODI: print('TUNTEMATON', f.name); continue
+    kohde = J / f'apps/web/src/leiri/kuvat/koodi-{nimi}.webp'
+    if not valmis(kohde, f): symboli(pinkki_pois(Image.open(f)), kohde, 240)
+for f in sorted((J / 'pelit/karkuri').glob('kylakartta.*')):
+    kohde = J / 'apps/web/src/leiri/kuvat/kylakartta.webp'
+    if valmis(kohde, f): continue
+    i = Image.open(f).convert('RGB'); i.thumbnail((1920, 1080), Image.LANCZOS); i.save(kohde, quality=80, method=6); print(kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
+
 # Vaiston varassa: neljä symbolia samassa kuvassa (tiedostolla ei ole päätettä). Osuus kuvasta: vasen, ylä, oikea, ala.
 VAISTO = {'sydan': (0, .15, .5, .5), 'tahtikaari': (.5, .15, 1, .5), 'kadet': (0, .5, .5, .85), 'kuu': (.5, .5, 1, .85)}  # lisäksi pelkkä tähti nuolikehän keskeltä
 f = J / 'pelit/kuvat/vaistonvarassasymbolit'
