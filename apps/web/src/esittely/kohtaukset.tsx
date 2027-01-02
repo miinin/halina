@@ -97,7 +97,7 @@ const Kokeilurivi = ({ k, o, v, koko = 'h-[2.6em] w-[2.6em]' }: { k: number[]; o
 /** Karkuri: pieni kartta, jossa näkyvät vain kohtauksen merkit. */
 const Minikartta = ({ karkuri, katsottu = [], jalki, reitti, className = 'h-[19em] w-[33em]' }: { karkuri?: number; katsottu?: number[]; jalki?: [number, number]; reitti?: number[]; className?: string }) => (
   <Kylakartta reitti={reitti} className={className} paikka={(i) => (
-    <span className="relative block"><span className={`grid h-[2.7em] w-[2.7em] place-items-center rounded-[.6em] text-muste ${i === karkuri ? 'bg-[#c8362f] !text-white ring-4 ring-white' : katsottu.includes(i) ? 'bg-accent ring-4 ring-[#25688f]' : 'bg-paperi'}`}><Ikoni n={i === karkuri ? 'run' : KYLA[i].pic} className="h-[2em] w-[2em]" /></span>
+    <span className="relative block"><span className={`grid h-[2.7em] w-[2.7em] place-items-center rounded-[.6em] text-muste ${i === karkuri ? 'bg-[#c8362f] !text-white ring-4 ring-white' : katsottu.includes(i) ? 'bg-accent ring-4 ring-[#25688f]' : 'bg-paperi ring-2 ring-muste'}`}><Ikoni n={i === karkuri ? 'run' : KYLA[i].pic} className="h-[2em] w-[2em]" /></span>
       {jalki?.[0] === i && <span className="absolute -top-[.7em] -right-[1.4em] text-[1.25em]"><JalkiMerkki ika={jalki[1]} /></span>}</span>
   )} />
 );

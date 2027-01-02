@@ -6,4 +6,4 @@ Hukkasanan kuvat tulevat kansiosta `pelit/hukkasana/` (pinkki tausta poistetaan)
 
 Peli käyttää kuvia komponentilla `Kuva` (`leiri/kuvat.tsx`). Jos kuvaa ei ole, tilalla on siluetti.
 
-Kassakaapin koodikuvat tulevat kansiosta `pelit/kassakaappi/` (pinkki tausta poistetaan) ja Karkurin maasto tiedostosta `pelit/karkuri/kylakartta`. Kunnes kuvat on tuotu, peli näyttää siluetit ja piirretyn maaston.
+Kassakaapin koodikuvat tulevat kansiosta `pelit/kassakaappi/` (pinkki tausta poistetaan) ja Karkurin maasto kansiosta `pelit/karkuri/`. Kunnes kuvat on tuotu, peli näyttää siluetit ja piirretyn maaston.

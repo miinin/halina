@@ -14,7 +14,7 @@ const OMAT: KuvaNimi[] = ['koodi-avain', 'koodi-sieni', 'koodi-kala', 'koodi-tah
 /** Jokaisella kuvalla on oma väri, joten ne erottaa vilkaisulla. Siluetti näkyy, kunnes oma kuva on tuotu. */
 const VARIT = ['#a8741a', '#b23a2e', '#25688f', '#b98a10', '#3d5a73', '#3f7d3a', '#1f5f66', '#c0602a'];
 export const KoodiKuva = ({ i, className = 'h-10 w-10' }: { i: number; className?: string }) => (
-  <span role="img" aria-label={KAAPPIKUVAT[i].n} className={`grid shrink-0 place-items-center rounded-[22%] bg-paperi ${className}`} style={{ color: VARIT[i] }}><Kuva n={OMAT[i]} ikoni={KAAPPIKUVAT[i].pic} className="h-[84%] w-[84%]" /></span>
+  <span role="img" aria-label={KAAPPIKUVAT[i].n} className={`grid shrink-0 grid-cols-[100%] grid-rows-[100%] place-items-center rounded-[22%] bg-paperi ${className}`} style={{ color: VARIT[i] }}><Kuva n={OMAT[i]} ikoni={KAAPPIKUVAT[i].pic} className="h-[84%] w-[84%]" /></span>
 );
 const Nuolet = ({ className }: { className: string }) => <svg viewBox="0 0 32 32" aria-hidden className={className}><path d="M4 11h20l-6-6M28 21H8l6 6" fill="none" stroke="currentColor" strokeWidth="4.500" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 

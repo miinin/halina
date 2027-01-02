@@ -14,7 +14,7 @@ interface Jalki { p: number; t: number }
 /** Talvinen maasto. Käyttäjän oma kuva (kuvat/kylakartta.webp) tulee piirroksen tilalle. */
 function Maasto() {
   const src = omaKuva('kylakartta');
-  if (src) return <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />;
+  if (src) return <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-bottom" />;
   return (
     <svg viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
       <rect width="160" height="90" fill="#dfe9ec" />
@@ -34,7 +34,7 @@ export function Kylakartta({ paikka, reitti, className = '' }: { paikka: (i: num
     <div className={`relative isolate overflow-hidden rounded-3xl ring-4 ring-white/70 ${className}`}>
       <div className="absolute inset-0 -z-10"><Maasto /></div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 -z-10 h-full w-full">
-        {POLUT.map(([a, b]) => <path key={`${a}-${b}`} d={`M${KYLA[a].x} ${KYLA[a].y}L${KYLA[b].x} ${KYLA[b].y}`} stroke="#6f8a94" strokeWidth="3" strokeDasharray="1 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />)}
+        {POLUT.map(([a, b]) => <path key={`${a}-${b}`} d={`M${KYLA[a].x} ${KYLA[a].y}L${KYLA[b].x} ${KYLA[b].y}`} stroke="#4a6470" strokeWidth="3" strokeDasharray="1 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />)}
         {reitti && reitti.length > 1 && <motion.path d={`M${reitti.map((i) => `${KYLA[i].x} ${KYLA[i].y}`).join('L')}`} fill="none" stroke="#c8362f" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" initial={{ opacity: liike ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }} />}
       </svg>
       {KYLA.map((k, i) => <span key={k.n} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${k.x}%`, top: `${k.y}%` }}>{paikka(i)}</span>)}
@@ -51,7 +51,7 @@ export const JalkiMerkki = ({ ika, className = '' }: { ika: number; className?: 
 
 const TvPaikka = ({ i, korosta, ylla, alla }: { i: number; korosta?: 'kiinni' | 'nyt' | 'katsottu'; ylla?: ReactNode; alla?: ReactNode }) => (
   <span className="relative flex flex-col items-center">
-    <span className={`grid h-[calc(var(--tvh,1vh)*8)] w-[calc(var(--tvh,1vh)*8)] place-items-center rounded-2xl text-muste shadow-lg ${korosta === 'kiinni' || korosta === 'nyt' ? 'bg-accent ring-6 ring-[#c8362f]' : korosta === 'katsottu' ? 'bg-paperi ring-4 ring-[#25688f]' : 'bg-paperi'}`}><Ikoni n={KYLA[i].pic} className="h-[72%] w-[72%]" /></span>
+    <span className={`grid h-[calc(var(--tvh,1vh)*8)] w-[calc(var(--tvh,1vh)*8)] place-items-center rounded-2xl text-muste shadow-lg ${korosta === 'kiinni' || korosta === 'nyt' ? 'bg-accent ring-6 ring-[#c8362f]' : korosta === 'katsottu' ? 'bg-paperi ring-6 ring-[#25688f]' : 'bg-paperi ring-2 ring-muste'}`}><Ikoni n={KYLA[i].pic} className="h-[72%] w-[72%]" /></span>
     <span className="-mt-1 rounded-full bg-muste px-[.7em] text-[calc(var(--tvh,1vh)*2.2)] leading-[1.45] font-bold whitespace-nowrap text-white">{KYLA[i].n}</span>
     {ylla && <span className="absolute -top-[calc(var(--tvh,1vh)*2)] -right-[calc(var(--tvh,1vh)*3)] flex text-[calc(var(--tvh,1vh)*2.5)]">{ylla}</span>}
     {alla && <span className="absolute -top-[calc(var(--tvh,1vh)*1.6)] -left-[calc(var(--tvh,1vh)*2.4)] flex">{alla}</span>}

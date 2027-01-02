@@ -45,7 +45,8 @@ async function vastaa(p: Page, n: number, yritys = 1) {
       await kortti.click({ timeout: 800 });
       return void (await p.getByRole('button', { name: 'Lyö pöytään' }).click({ timeout: 800 }));
     }
-    const jatka = p.getByRole('button', { name: 'Valmis', exact: true }).or(p.locator('button:has([data-tehtava]):not([disabled])')).first();
+    // Ohita näkyy, kun mikään tehtävä ei onnistu omilla korteilla
+    const jatka = p.getByRole('button', { name: /^(Valmis|Ohita)$/ }).or(p.locator('button:has([data-tehtava]):not([disabled])')).first();
     if (await jatka.count()) await jatka.click({ timeout: 800 });
     return;
   }
