@@ -29,3 +29,6 @@ export { kaappi, tarkista, onKoodi, KAAPPIKUVAT, KAAPPI_PITUUS, KAAPPI_YRITYKSIA
 export { karkuri, KYLA, POLUT, naapurit, juoksumatkat, katsottavia, takaaAjoja, TUNTEJA, VILAHTAA, TUNTIPISTEET, LOYTOPISTEET, KARKURI_SANOO } from './karkuri.ts';
 export { hiiri, hiiriKesto, hiiriTaso, teeHiiriKierros, HIIRI_ALKU_MS, HIIRI_JUOKSU_MS, HIIRI_SANOO, type HiiriLiike, type HiiriPiilo } from './hiiri.ts';
 export { apinoi, apinoitava, apinoiKuvat, apinoiLause, esityksia, APINOITAVAT, APINOI_KUVIA, APINOI_VALITTAVIA, APINOI_SANOO, type Apinoitava } from './apinoi.ts';
+export { kymppi, kymppiVaihtoehdot, KYMPPI_KOHTIA, KYMPPI_PISTEET, KYMPPI_VAIHTOEHDOT, type KymppiTila, type KymppiViime } from './kymppi.ts';
+export { sahke, onSahkekoodi, vihjeVirhe, SAHKE_KIERROKSIA, SAHKE_KOODI, SAHKE_MAX, SAHKE_RAJA, SAHKE_SANOJA, SAHKE_SANOO, type Sahke } from './salasahke.ts';
+export { lonkero, lonkeroKortti, lonkeroPakka, lonkeroSallitut, LONKERO_KOHTEELLISET, LONKERO_KORTIT, LONKERO_SANOO, LONKERO_SELVISI, type LonkeroSiirto, type LonkeroTulos, type LonkeroViime } from './lonkero.ts';

@@ -262,6 +262,16 @@ for f in sorted((J / 'pelit/karkuri').glob('*.*')):
     if valmis(kohde, f): continue
     i = Image.open(f).convert('RGB'); i.thumbnail((1920, 1080), Image.LANCZOS); i.save(kohde, quality=80, method=6); print(kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 
+# Lonkeroiden yön kortit: pelit/lonkero/<kortin nimi>.jpg, pystykuva 3:4
+LONKERO = ('kultisti', 'meedio', 'tutkija', 'suojamerkki', 'unennakija', 'muukalainen', 'kirja', 'cthulhu')
+for f in sorted((J / 'pelit/lonkero').glob('*.*')):
+    nimi = siisti(f.stem).replace('kielletty', '')
+    if nimi not in LONKERO: print('TUNTEMATON', f.name); continue
+    kohde = J / f'apps/web/src/leiri/kuvat/lonkero-{nimi}.webp'
+    if valmis(kohde, f): continue
+    i = Image.open(f).convert('RGB'); w, h = i.size; lev = min(w, round(h * 3 / 4)); kor = min(h, round(lev * 4 / 3))
+    i = i.crop(((w - lev) // 2, (h - kor) // 2, (w + lev) // 2, (h + kor) // 2)).resize((480, 640), Image.LANCZOS); i.save(kohde, quality=82, method=6); print(kohde.name, kohde.stat().st_size // 1024, 'kt')
+
 # Vaiston varassa: neljä symbolia samassa kuvassa (tiedostolla ei ole päätettä). Osuus kuvasta: vasen, ylä, oikea, ala.
 VAISTO = {'sydan': (0, .15, .5, .5), 'tahtikaari': (.5, .15, 1, .5), 'kadet': (0, .5, .5, .85), 'kuu': (.5, .5, 1, .85)}  # lisäksi pelkkä tähti nuolikehän keskeltä
 f = J / 'pelit/kuvat/vaistonvarassasymbolit'

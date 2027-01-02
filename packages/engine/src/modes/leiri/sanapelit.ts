@@ -74,7 +74,7 @@ const toinen = (p: PuoliId): PuoliId => (p === 'a' ? 'b' : 'a');
 const jaljellaOlevat = (s: PeiteState, v: Vari) => s.lauta.filter((k) => k.vari === v && !k.auki).length;
 
 /** Puolen laitteet; aikuisten laitteet ensin, joten ensimmäisen vihjeen antaa aikuinen, jos puolella on aikuisia. */
-function puolenLaitteet(ctx: RoundContext, ids: string[]): Uid[] {
+export function puolenLaitteet(ctx: RoundContext, ids: string[]): Uid[] {
   const teams = mukana(ctx).filter((t) => ids.includes(t.id));
   const uids = teams.flatMap((t) => laitteet(ctx, t.id));
   return [...uids.filter((u) => !lapsena(ctx, u)), ...uids.filter((u) => lapsena(ctx, u))];

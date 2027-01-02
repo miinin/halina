@@ -1,5 +1,6 @@
 import { PAIKAT } from '../paikat.ts';
 import * as A from './aikuiset.ts';
+import { KYMPIT } from './kymppi.ts';
 import * as L from './leiri-lisaa.ts';
 import { LAHIKUVAT } from './lahikuvat.ts';
 import * as M from './oma.ts';
@@ -246,6 +247,7 @@ export const leiriPerus: LeiriContent = {
   esineet: [...ESINEET, ...kuvat(L.ESINEET_LISAA), ...omaPaketti(kuvat(M.ESINEET))],
   kartta: [...KARTTA, ...LISAA.kartta, ...OMA.kartta],
   lahin: [...LAHIN, ...LISAA.lahin, ...OMA.lahin],
+  kymppi: KYMPIT,
   teemaApu: { omaPaketti: { palat: lista(M.PALAT) } },
   piirra: [
     ...LISAA.piirra,

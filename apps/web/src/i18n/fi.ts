@@ -36,12 +36,15 @@ export const fi = {
     hukkasana: { name: 'Hukkasana', rule: 'Kylänvanhin valitsee salaisen sanan ja vastaa muiden kysymyksiin: kyllä, ei, ehkä, lähellä tai kaukana. Kaikilla on salainen rooli, myös kylänvanhimmalla. Hukka ja tietäjä näkevät sanan. Hukka johtaa muita harhaan ja tietäjä auttaa paljastamatta itseään. Jos sana löytyy ajoissa, hukka voi vielä voittaa arvaamalla, kuka on tietäjä. Jos sana ei löydy, kylä voi vielä voittaa äänestämällä hukan.' },
     vaisto: { name: 'Vaiston varassa', rule: 'Jokainen saa puhelimeensa numerokortteja yhdestä sataan. Kaikki kortit lasketaan samaan pinoon pienimmästä suurimpaan ilman vuoroja, puhetta ja merkkejä. Jos jollakin oli vielä pienempi kortti, menetätte elämän. Joka tasolla kortteja on yksi enemmän. Tähdellä jokainen laskee pienimmän korttinsa pois, jos kaikki haluavat sitä.' },
     kuutamo: { name: 'Kuutamokeikka', rule: 'Lennätte raketilla kuuhun ja takaisin. Ensin jaetaan tehtävät: jokainen ottaa kortteja, jotka hänen pitää voittaa itselleen. Kun yksi aloittaa värillä, muiden on lyötävä samaa väriä, jos sitä on. Aloitusvärin suurin kortti vie tikin, mutta raketti voittaa kaikki värit. Korteista ei saa puhua, mutta jokainen saa antaa yhden vihjeen. Matka onnistuu, kun jokaisen tehtävä onnistuu.' },
-    syvyys: { name: 'Syvissä vesissä', rule: 'Sukellatte yhdessä kotijärven pohjaan. Ensin jokainen ottaa itselleen tehtäviä, esimerkiksi voita tasan 2 tikkiä tai älä voita yhtään punaista. Kun yksi aloittaa värillä, muiden on lyötävä samaa väriä, jos sitä on. Aloitusvärin suurin kortti vie tikin, mutta sukellusvene voittaa kaikki värit. Korteista ei saa puhua, mutta jokainen saa antaa yhden vihjeen.' },
+    syvyys: { name: 'Syvissä vesissä', rule: 'Sukellatte yhdessä mökkilammen pohjaan. Ensin jokainen ottaa itselleen tehtäviä, esimerkiksi voita tasan 2 tikkiä tai älä voita yhtään punaista. Kun yksi aloittaa värillä, muiden on lyötävä samaa väriä, jos sitä on. Aloitusvärin suurin kortti vie tikin, mutta sukellusvene voittaa kaikki värit. Korteista ei saa puhua, mutta jokainen saa antaa yhden vihjeen.' },
     pokka: { name: 'Pokkanoppa', rule: 'Jokaisella on omat noppansa, jotka vain hän näkee. Vuorossa oleva väittää, montako samaa silmälukua kaikilla on yhteensä. Ykköset ovat jokereita eli ne käyvät miksi tahansa silmäluvuksi. Seuraava korottaa tai epäilee väitettä. Silloin nopat paljastetaan ja väärässä ollut menettää yhden nopan. Viimeinen, jolla on noppia, voittaa.' },
     kaappi: { name: 'Kassakaappi', rule: 'Kaapin koodissa on neljä eri kuvaa. Kaksi pelaajaa keksii koodin toisilleen, isommalla porukalla kaikki murtavat samaa kaappia. Joka yrityksen jälkeen lamput kertovat, moniko kuva on oikealla paikalla ja moniko väärällä. Kaapin avaaja saa 100 pistettä. Muut saavat pisteitä sitä enemmän, mitä lähemmäs he pääsivät.' },
     karkuri: { name: 'Karkuri', rule: 'Yksi pakenee mökkikylässä ja muut etsivät. Joka tunti karkuri siirtyy salaa viereiseen paikkaan ja etsijät valitsevat, mistä he katsovat. Jalanjäljet kertovat, milloin karkuri oli siellä. Karkuri voittaa, jos hän pysyy vapaana 8 tuntia. Jokainen on vuorollaan karkuri.' },
     hiiri: { name: 'Missä hiiri?', rule: 'Hiiri menee televisiossa mukin alle ja mukit vaihtavat paikkoja. Seuratkaa tarkasti! Kun mukit pysähtyvät, jokainen painaa puhelimesta mukia, jonka alla hiiri on. Oikeasta mukista saa 100 pistettä. Joka kierroksella tehtävä on vähän vaikeampi.' },
     apinoi: { name: 'Apinoi!', rule: 'Esittäjä valitsee puhelimestaan kuvan ja esittää sen ilman sanoja. Muut arvaavat puhelimestaan, mikä kuva se on. Jokainen pääsee esittämään. Kaikki ovat samalla puolella ja kuva on arvattu, kun vähintään puolet valitsee oikein.' },
+    kymppi: { name: 'Täysi kymppi', rule: 'Yksi kysymys ja kymmenen kohtaa. Vuorollasi valitset puhelimesta yhden kohdan ja vastaat siihen. Oikeasta vastauksesta saat kohdan itsellesi, mutta yksikin virhe vie kaikki tämän kysymyksen kohtasi. Voit myös lopettaa ajoissa ja pitää keräämäsi. Jokainen kohta on 10 pistettä.' },
+    sahke: { name: 'Salasähke', rule: 'Pelataan kahtena puolena. Kummallakin on neljä numeroitua salaista sanaa. Lähettäjä saa kolmen numeron koodin ja keksii jokaiselle numerolle vihjeen. Oma puoli selvittää koodin sanojen avulla ja vastapuoli yrittää päätellä sen vanhoista vihjeistä. Kaksi siepattua sähkettä voittaa ja kaksi omaa virhettä häviää.' },
+    lonkero: { name: 'Lonkeroiden yö', rule: 'Jokaisella on yksi kortti. Vuorollasi nostat toisen kortin ja pelaat jommankumman. Kortilla voi arvata, kurkistaa, vertailla tai suojautua. Joka jää kiinni, menettää järkensä ja putoaa kierrokselta. Viimeinen järjissään oleva voittaa. Jos kortit loppuvat ensin, suurin kortti voittaa.' },
   } satisfies Record<ModeId, { name: string; rule: string }>,
 
   /** Pelin valinnan korteissa: mitä pelissä tehdään, yhdellä lauseella. */
@@ -80,6 +83,9 @@ export const fi = {
     karkuri: 'Pakene salaa mökkikylässä tai etsi karkuri.',
     hiiri: 'Seuraa tarkasti, minkä mukin alle hiiri jää.',
     apinoi: 'Esitä kuva ilman sanoja, niin muut arvaavat sen.',
+    kymppi: 'Vastaa kohta kerrallaan ja lopeta ajoissa.',
+    sahke: 'Lähetä vihjeitä, joita vastapuoli ei ymmärrä.',
+    lonkero: 'Korttipeli, jossa vain yksi pysyy järjissään.',
   } satisfies Record<ModeId, string>,
 
   /** Valikon julisteissa ja pelin omalla sivulla: mistä pelissä on kyse, yhdellä lyhyellä lauseella. */
@@ -112,12 +118,15 @@ export const fi = {
     hukkasana: 'Löydä sana ja varo hukkaa.',
     vaisto: 'Kortit järjestykseen ilman sanoja.',
     kuutamo: 'Raketilla kuuhun ja takaisin.',
-    syvyys: 'Korttiretki kotijärven pohjaan.',
+    syvyys: 'Korttiretki mökkilammen pohjaan.',
     pokka: 'Montako kutosta uskallat väittää?',
     kaappi: 'Kenen koodi murtuu ensin?',
     karkuri: 'Jäljet lumessa paljastavat kaiken.',
     hiiri: 'Silmät tarkkana, mukit liikkuvat!',
     apinoi: 'Kuka on paras norsu?',
+    kymppi: 'Uskallatko ottaa vielä yhden?',
+    sahke: 'Joku kuuntelee linjalla.',
+    lonkero: 'Syvyyksissä jokin herää.',
   } satisfies Record<ModeId, string>,
 
   /** Nauha peleissä, jotka ovat saman pelin muunnelmia */
@@ -284,6 +293,8 @@ export const fi = {
     vainukoira: { nimi: 'Vainukoira', kuva: 'sitting-dog', miksi: (n: number) => `Löysi karkurin ${n} kertaa` },
     hiirenvahti: { nimi: 'Hiirenvahti', kuva: 'mouse', miksi: (n: number) => `Löysi piilon ${n} kertaa` },
     nayttelija: { nimi: 'Tähtinäyttelijä', kuva: 'drama-masks', miksi: (n: number) => `Esityksistä ${n} oikeaa arvausta` },
+    salakuuntelija: { nimi: 'Salakuuntelija', kuva: 'spy', miksi: (n: number) => (n === 1 ? 'Sieppasi sähkeen' : `Sieppasi ${n} sähkettä`) },
+    mielenlukija: { nimi: 'Mielenlukija', kuva: 'crystal-ball', miksi: (n: number) => `Arvasi ${n} kertaa toisen kortin` },
     taikuri: { nimi: 'Mestaritaikuri', kuva: 'magic-hat', miksi: (n: number) => `Taikoi ${n} sammakkoa` },
   },
   ohjeet: {
@@ -321,6 +332,9 @@ export const fi = {
     karkuri: [['run', 'Yksi on karkuri. Hän siirtyy joka tunti salaa viereiseen paikkaan. Joskus hän voi juosta kahden paikan päähän.'], ['magnifying-glass', 'Muut valitsevat puhelimesta, mistä he katsovat.'], ['footprint', 'Jalanjälki kertoo, montako tuntia sitten karkuri oli siellä. Jokainen on vuorollaan karkuri.']],
     hiiri: [['mouse', 'Katsokaa televisiosta, minkä mukin alle hiiri menee.'], ['coffee-mug', 'Mukit vaihtavat paikkoja. Pitäkää hiirtä silmällä!'], ['pointing', 'Kun mukit pysähtyvät, paina puhelimesta mukia, jonka alla hiiri on.']],
     apinoi: [['monkey', 'Esittäjä valitsee puhelimesta kuvan. Älä näytä sitä muille!'], ['drama-masks', 'Esitä kuva ilman sanoja. Saat liikkua ja äännellä.'], ['smartphone', 'Muut painavat puhelimesta kuvaa, jota esittäjä esittää.']],
+    kymppi: [['podium', 'Valitse vuorollasi yksi kohta kymmenestä ja vastaa siihen.'], ['light-bulb', 'Oikeasta vastauksesta saat kohdan. Yksikin virhe vie kaikki tämän kysymyksen kohtasi.'], ['hand', 'Voit lopettaa milloin vain ja pitää keräämäsi. Jokainen kohta on 10 pistettä.']],
+    sahke: [['padlock', 'Puhelimessa on neljä salaista sanaa. Vain oma puoli näkee ne.'], ['envelope', 'Lähettäjä saa kolmen numeron koodin ja keksii jokaiselle numerolle vihjeen.'], ['light-bulb', 'Muu puoli selvittää, mihin sanoihin vihjeet kuuluvat.'], ['spy', 'Vastapuoli yrittää siepata koodin vanhojen vihjeiden avulla. Kaksi sieppausta voittaa.']],
+    lonkero: [['card-pick', 'Sinulla on yksi kortti. Vuorollasi nostat toisen ja pelaat jommankumman.'], ['crystal-ball', 'Kortti kertoo, mitä teet: arvaat, kurkistat, vertailet tai suojaudut.'], ['octopus', 'Joka jää kiinni, menettää järkensä ja putoaa kierrokselta.'], ['trophy', 'Viimeinen järjissään oleva voittaa. Jos kortit loppuvat, suurin kortti voittaa.']],
   } satisfies Record<LeiriModeId, [string, string][]>,
 
   reject: {

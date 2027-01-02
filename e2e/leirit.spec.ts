@@ -8,9 +8,9 @@ import { ruudunYli } from './apu.ts';
 /** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
 // kolmena iltana, jotta ne voi ajaa rinnakkain
 const ILLAT = [
-  { ilta: 'Tiimipelit', tiimit: true, pelit: ['harakka', 'eniten', 'tasovisa', 'sutkaus', 'lahin', 'mittari', 'suurennus', 'huijari', 'kartta', 'kummitus'] },
-  { ilta: 'Muut pelit A', tiimit: false, pelit: ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo', 'pokka', 'kaappi', 'hiiri'] },
-  { ilta: 'Muut pelit B', tiimit: false, pelit: ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys', 'karkuri', 'apinoi'] },
+  { ilta: 'Tiimipelit', tiimit: true, pelit: ['harakka', 'eniten', 'tasovisa', 'sutkaus', 'lahin', 'mittari', 'suurennus', 'huijari', 'kartta', 'kummitus', 'sahke'] },
+  { ilta: 'Muut pelit A', tiimit: false, pelit: ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo', 'pokka', 'kaappi', 'hiiri', 'kymppi'] },
+  { ilta: 'Muut pelit B', tiimit: false, pelit: ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys', 'karkuri', 'apinoi', 'lonkero'] },
 ];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
@@ -71,6 +71,43 @@ async function vastaa(p: Page, n: number, yritys = 1) {
     const vahvista = p.locator('button.nappi:not([disabled])').last();
     for (let i = 0; i < 3 && (await p.getByRole('button', { name: /^(Valitse paikka|Valittu \d\/\d)$/ }).count()); i++) await paikat.nth(Math.floor(Math.random() * (await paikat.count()))).click({ timeout: 800 });
     return void (await vahvista.click({ timeout: 800 }));
+  }
+  // Täysi kymppi: joskus lopetetaan, muuten valitaan kohta ja vastataan
+  const kohta = p.locator('[data-kohta]:not([disabled])');
+  if (await p.getByTestId('kymppi-seis').count()) {
+    if (Math.random() < 0.2) return void (await p.getByTestId('kymppi-seis').click({ timeout: 800 }));
+    if (!(await kohta.count())) return;
+    await kohta.nth(Math.floor(Math.random() * (await kohta.count()))).click({ timeout: 800 });
+    return void (await p.locator('[data-vastaus]:not([disabled])').first().click({ timeout: 800 }));
+  }
+  // Lonkeroiden yö: kortti, kohde, arvaus ja vahvistus. Cthulhua ei pelata, jos on muuta.
+  const lonkerot = p.locator('[data-kortti]:not([disabled])');
+  if (await lonkerot.count()) {
+    const muut = p.locator('[data-kortti]:not([disabled]):not([data-kortti="8"])');
+    await ((await muut.count()) ? muut : lonkerot).first().click({ timeout: 800 });
+    for (const valinta of ['[data-kohde]', '[data-arvaus]']) {
+      const v = p.locator(`${valinta}:not([disabled])`);
+      if (await v.count()) await v.nth(Math.floor(Math.random() * (await v.count()))).click({ timeout: 800 });
+    }
+    const varma = p.getByRole('button', { name: 'Kyllä, pelaan sen' });
+    if (await varma.count()) await varma.click({ timeout: 800 });
+    return void (await p.getByRole('button', { name: 'Pelaa', exact: true }).click({ timeout: 800 }));
+  }
+  // Salasähke: kolme vihjettä tai kolme eri numeroa, ja molempien puolten koodit peräkkäin
+  const vihjeet = p.getByPlaceholder('Vihje', { exact: true });
+  if (await vihjeet.count()) {
+    const sana = () => Array.from({ length: 7 }, () => 'aeioklmnrstuv'[Math.floor(Math.random() * 13)]).join('');
+    for (let i = 0; i < 3; i++) await vihjeet.nth(i).fill(sana(), { timeout: 800 });
+    return void (await p.getByRole('button', { name: 'Lähetä sähke' }).click({ timeout: 800 }));
+  }
+  if (await p.locator('[data-numero]:not([disabled])').count()) {
+    for (let sivu = 0; sivu < 2; sivu++) {
+      for (let i = 0; i < 3; i++) await p.locator(`[data-numero="${i}-${i}"]`).click({ timeout: 800 });
+      const seuraava = p.getByRole('button', { name: 'Seuraavaksi sieppaus' });
+      if (!(await seuraava.count())) break;
+      await seuraava.click({ timeout: 800 });
+    }
+    return void (await p.getByRole('button', { name: 'Lähetä', exact: true }).click({ timeout: 800 }));
   }
   // tikkipelin tulokset: seuraava matka, uusi yritys tai ohjelman seuraava peli
   const jatko = p.getByRole('button', { name: /^(Seuraava matka|Yritä uudestaan|Seuraava peli)$/ }).first();

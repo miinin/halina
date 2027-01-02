@@ -23,6 +23,9 @@ import { KaappiTv } from './kassakaappi.tsx';
 import { KarkuriTv } from './karkuri.tsx';
 import { HiiriTv } from './hiiri.tsx';
 import { ApinoiTv } from './apinoi.tsx';
+import { KymppiTv } from './kymppi.tsx';
+import { SahkeTv } from './salasahke.tsx';
+import { LonkeroTv } from './lonkero.tsx';
 import { TikkiTv } from './tikkipelit.tsx';
 import { KOLME_OSAT, ROOLIT, type Rooli } from './uudet.ts';
 import { Kuva } from './kuvat.tsx';
@@ -663,6 +666,9 @@ export function UudetNakyma(c: C) {
     case 'karkuri': return <KarkuriTv c={c} />;
     case 'hiiri': return <HiiriTv c={c} />;
     case 'apinoi': return <ApinoiTv c={c} />;
+    case 'kymppi': return <KymppiTv c={c} />;
+    case 'sahke': return <SahkeTv c={c} />;
+    case 'lonkero': return <LonkeroTv c={c} />;
     default: return null;
   }
 }

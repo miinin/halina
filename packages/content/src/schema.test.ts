@@ -33,6 +33,28 @@ describe('sisältö', () => {
     }
   });
 
+  it('Täysi kymppi: jokaisessa kysymyksessä on kymmenen eri kohtaa ja jokaiselle on oikea vastaus', () => {
+    const { kymppi } = leiriPerus;
+    expect(new Set(kymppi.map((x) => x.id)).size).toBe(kymppi.length);
+    expect(kymppi.length).toBeGreaterThanOrEqual(110);
+    expect(kymppi.filter((x) => x.helppo).length).toBeGreaterThanOrEqual(35);
+    for (const t of ['totta', 'valinta', 'jarjestys']) expect(kymppi.filter((x) => x.tyyppi === t).length, t).toBeGreaterThanOrEqual(30);
+    for (const q of kymppi) {
+      expect(q.kohdat, q.prompt).toHaveLength(10);
+      expect(new Set(q.kohdat.map((x) => x.n)).size, q.prompt).toBe(10);
+      for (const x of q.kohdat) expect(x.n.length, x.n).toBeLessThanOrEqual(33);
+      expect(q.prompt.length, q.prompt).toBeLessThanOrEqual(75);
+      const oikeat = new Set(q.kohdat.map((x) => x.v));
+      if (q.tyyppi === 'jarjestys') expect([...oikeat].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      // jokainen vaihtoehto on oikein ainakin kerran, eikä yksi vastaus riitä melkein kaikkeen
+      else {
+        const n = q.tyyppi === 'totta' ? 2 : q.vaihtoehdot!.length;
+        expect([...oikeat].sort(), q.prompt).toEqual(Array.from({ length: n }, (_, i) => i));
+        expect(Math.max(...[...oikeat].map((v) => q.kohdat.filter((x) => x.v === v).length)), q.prompt).toBeLessThanOrEqual(6);
+      }
+    }
+  });
+
   it('Suurennuslasi: jokaisella lähikuvalla on tiedosto ja lähde ja jokainen tiedosto on käytössä', () => {
     const kansio = new URL('../../../apps/web/src/assets/lahikuvat/', import.meta.url);
     const lahteet = readFileSync(new URL('LAHTEET.md', kansio), 'utf8');

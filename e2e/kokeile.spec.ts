@@ -5,7 +5,7 @@ import { ruudunYli, luokka } from './apu.ts';
  * Kokeile yksin: jokainen peli pelataan alusta loppuun yhdellä selaimella. Botit vastaavat muiden puolesta,
  * ja testi vastaa omankin laitteen puolesta (__leiri.vastaaHeti) ja painaa Jatka-nappia.
  */
-const PELEJA = 34;
+const PELEJA = 37;
 
 test('kaikki pelit voi kokeilla yksin bottien kanssa', async ({ browser }) => {
   const errors: string[] = [];

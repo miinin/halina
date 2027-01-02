@@ -35,7 +35,10 @@ export type LeiriModeId =
   | 'kaappi'
   | 'karkuri'
   | 'hiiri'
-  | 'apinoi';
+  | 'apinoi'
+  | 'kymppi'
+  | 'sahke'
+  | 'lonkero';
 export type ModeId = LeiriModeId;
 
 /** Leirin kysymystaso. */
@@ -169,6 +172,16 @@ export interface LahinItem extends Teemallinen {
   /** liukusäätimen yläraja */
   max: number;
 }
+/** Täysi kymppi: kysymys ja kymmenen kohtaa. `v` on oikean vaihtoehdon järjestysnumero nollasta alkaen. */
+export interface KymppiItem extends Teemallinen {
+  prompt: string;
+  /** totta: kyllä tai ei, valinta: annetut vaihtoehdot, jarjestys: sijat 1–10 */
+  tyyppi: 'totta' | 'valinta' | 'jarjestys';
+  vaihtoehdot?: string[];
+  kohdat: { n: string; v: number }[];
+  /** sopii myös lapselle */
+  helppo?: boolean;
+}
 export interface HuijariItem extends Teemallinen {
   tapa: 'kasi' | 'sormet' | 'osoita' | 'ilme';
   task: string;
@@ -238,6 +251,7 @@ export interface LeiriContent {
   kartta: KarttaItem[];
   lahin: LahinItem[];
   huijari: HuijariItem[];
+  kymppi: KymppiItem[];
   /** bottien vastaukset Sutkauksessa (ihmiset kirjoittavat aina itse) */
   palat: string[];
   /** teemojen omat palat */
