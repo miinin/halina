@@ -92,13 +92,6 @@ export const Icon = {
       <g {...F} stroke="none"><circle cx="11" cy="14.8" r="1.7" /><circle cx="21" cy="14.8" r="1.7" /><ellipse cx="16" cy="20" rx="2.1" ry="1.4" /></g>
     </Oma>
   ),
-  /** Viuhka pelikortteja. */
-  kokoelma: () => (
-    <Oma>
-      <path d="m9.5 8.5-5.3 1.7a2 2 0 0 0-1.3 2.5l4 12.5a2 2 0 0 0 2.5 1.3M22.5 8.5l5.3 1.7a2 2 0 0 1 1.3 2.5l-4 12.5a2 2 0 0 1-2.5 1.3" />
-      <rect {...T} x="9.5" y="4" width="13" height="22" rx="2.5" /><path {...F} d="m16 10.2 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z" strokeWidth="1" />
-    </Oma>
-  ),
   /** Televisio ja puhelin samalla ruudulla: peliä kokeillaan yksin. */
   kokeile: () => (
     <Oma>

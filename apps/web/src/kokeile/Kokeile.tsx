@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEFAULT_COUNTS, kestoArvio, KOODIKUVAT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, pelinPerhe, pelinTyyppi, PLAN_TEMPLATES, rajaaKierrokset, tapaValittavissa, tarvitseeLeirit, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
+import { DEFAULT_COUNTS, kestoArvio, KOODIKUVAT, LEIRIPELIT, LUKEMATTA, onK18, onValikossa, PEITE_KORTTEJA, ohjelmanTapa, pelaajiaVahintaan, pelinPerhe, pelinTyyppi, rajaaKierrokset, tapaValittavissa, tarvitseeLeirit, type Kategoria, type LeiriModeId, type Level, type ModeId, type PlanItem, type Tapa, type Team } from '@halina/engine';
 import '../leiri/televisionkuvat.ts';
 import { sisalto } from '../lib/sisalto.ts';
 import { joukkue, type Joukkueet } from '../lib/joukkueet.ts';
@@ -10,7 +10,7 @@ import { Icon } from '../components/icons.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { Stage } from '../host/Stage.tsx';
 import { Controls } from '../host/Controls.tsx';
-import { Kokoelma, TapaValinta } from '../host/Kokoelma.tsx';
+import { TapaValinta } from '../host/Pelivalikko.tsx';
 import { Juliste, JULISTERUUDUKKO, useSarakkeet, Varit } from '../host/Juliste.tsx';
 import { Haku, Pikatiedot, useSuodatin } from '../host/Suodattimet.tsx';
 import { perheittain, riveille, suodata } from '../lib/suodatin.ts';
@@ -19,12 +19,10 @@ import { PeliLogo } from '../leiri/pelikuvat.tsx';
 import { useHostSounds } from '../host/sounds.ts';
 import { Upotettu } from '../components/ui.tsx';
 import { inAudience, PlayerScreen } from '../play/PlayerScreen.tsx';
-import { Ikoni } from '../leiri/osat.tsx';
 import { Maisema } from '../leiri/maisema.tsx';
 import { DemoController } from '../demo/DemoController.ts';
 import { luePaikatPois } from '../lib/muisti.ts';
 import { PaikkaNappi } from '../host/Paikat.tsx';
-import type { Valinta } from '../lib/ohjelma.ts';
 import { Esittely } from '../esittely/Esittely.tsx';
 
 /**
@@ -46,7 +44,6 @@ const JOUKKUEET: Joukkueet = Object.fromEntries(MUKANA.map((x) => [x.id, { nimi:
 const LEIRIT: Team[] = MUKANA.map((x) => joukkue(x.id, JOUKKUEET));
 const LAITTEET = MUKANA.flatMap((l) => l.laitteet.map((name, n) => ({ uid: `bot-${l.id}-${n + 1}`, name, team: l.id })));
 const OMA_PAKETTI_AVAIN = 'halina.omaPaketti';
-const ESIMERKKI = PLAN_TEMPLATES[0];
 /** Kokeillessa riittää puolet tavallisista kierroksista. */
 const kokeiluun = (m: ModeId) => Math.ceil(DEFAULT_COUNTS[m] / 2);
 
@@ -138,7 +135,6 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
           <Varit tyypit={pelit.filter((m) => !onK18(m)).map(pelinTyyppi)} />
           <ul ref={ruudukko} className={JULISTERUUDUKKO}>{riveille(perheittain(pelit).flat(), pelinPerhe, sarakkeita).map(kortti)}</ul>
         </div>
-        <OmaIlta onStart={(v) => aloita('oma', v.plan, v.tapa)} />
         <p className="varjo mt-8 text-white/85">
           {t.kokeile.vihje}
           {onMuut && <> <button type="button" onClick={onMuut} className="underline">{t.kokeile.muut}</button></>}
@@ -160,21 +156,6 @@ export function Kokeile({ onMuut }: { onMuut?: () => void }) {
         </AsetusIkkuna>
       )}
     </main>
-  );
-}
-
-/** Kokoelman rakentaja: sama kuin oikean pelin aulassa. */
-function OmaIlta({ onStart }: { onStart: (v: Valinta) => void }) {
-  const [valinta, setValinta] = useState<Valinta>(() => ({ plan: ESIMERKKI.plan.map((x) => ({ ...x })), tapa: ESIMERKKI.tapa, kategoria: 'kokoelma' }));
-  return (
-    <section className="lasi mt-8 flex flex-col gap-4 p-5 md:p-6" aria-label={t.kokeile.oma}>
-      <div>
-        <h2 className="font-display text-2xl font-extrabold">{t.kokeile.oma}</h2>
-        <p className="text-white/80">{t.kokeile.omaOhje}</p>
-      </div>
-      <Kokoelma vainKokoelmat valinta={valinta} aseta={setValinta} />
-      <div><Button disabled={!valinta.plan.length} onClick={() => onStart(valinta)}>{t.kokeile.pelaa}</Button></div>
-    </section>
   );
 }
 

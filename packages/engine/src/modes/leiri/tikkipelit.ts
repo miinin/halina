@@ -224,7 +224,7 @@ interface TikkiState {
   aika: number | null;
   kokoAika: number | null;
   lapi: boolean;
-  /** ainoa peli: matkoja pelataan niin kauan kuin halutaan. Kokoelmassa maara kertoo, milloin on seuraavan pelin vuoro. */
+  /** ainoa peli: matkoja pelataan niin kauan kuin halutaan. Jos ohjelmassa on monta peliä, maara kertoo, milloin on seuraavan vuoro. */
   rajaton: boolean;
   /** tuloksissa valittiin pelin vaihto */
   lopetus: boolean;
@@ -283,7 +283,7 @@ export function asetaMatka(state: unknown, taso: number) {
   Object.assign(s, { taso, valinnut: true, uusintoja: 0, stage: 'start', lopetus: false });
 }
 
-/** Ei enää ehdotettavaa matkaa: kokoelmassa on seuraavan pelin vuoro tai viimeinenkin matka on tehty. */
+/** Ei enää ehdotettavaa matkaa: on seuraavan pelin vuoro tai viimeinenkin matka on tehty. */
 const matkatTaynna = (s: TikkiState): boolean => (!s.rajaton && s.i >= s.maara) || s.taso > TIKKIMATKAT[s.peli].length;
 /** Tulosten jälkeen vaihdetaan peliä. */
 export function lopetaMatkat(state: unknown) {

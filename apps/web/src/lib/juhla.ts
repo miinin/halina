@@ -28,7 +28,7 @@ export function juhlavaihe(sijat: readonly number[], kulunut: number, kesto: num
 export const ilmanJuhlaa = (g: GameState): GameState => (g.stage === 'palkinnot' && !animaatiotOn() ? advance(g) : g);
 
 /** Kertojan lauseet. Tiimin itse keksimästä nimestä ja pelaajista ei ole äänitettä: nimi näkyy ruudulla. */
-export const JUHLAPUHE = { alku: 'Palkintojenjako alkaa!', yksi: 'Meillä on voittaja!', monta: 'Voitto jaetaan!' };
+export const JUHLAPUHE = { yksi: 'Meillä on voittaja!', monta: 'Voitto jaetaan!' };
 const tiimiVoittaa = (nimi: string) => `${nimi} voittavat!`;
 export const JUHLALAUSEET: readonly string[] = [...Object.values(JUHLAPUHE), ...VARIT.map((v) => tiimiVoittaa(v.nimi))];
 export function voittajanLause(nimet: readonly string[]): string {

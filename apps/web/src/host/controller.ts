@@ -253,7 +253,7 @@ export class HostController implements HostLike {
     }
     if (c.game) {
       const tapa = c.game.yksin ? 'yksin' : 'tiimi';
-      c.luokka = { tapa, kategoria: c.game.plan.length > 1 ? 'kokoelma' : 'kaikki' };
+      c.luokka = { tapa, kategoria: 'kaikki' };
       if (!c.ilta.pelatut.length) c.ilta.pelatut = c.game.plan.map((x) => x.mode);
       if (c.game.stage === 'podium') c.ehdotukset = luePlan((await get(ref(db, `${paths.aula(code)}/ehdotukset`))).val() as string) ?? [];
     }

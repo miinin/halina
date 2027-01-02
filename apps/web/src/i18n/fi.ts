@@ -1,4 +1,4 @@
-import type { Kategoria, KokoelmaId, LeiriModeId, ModeId, RejectReason } from '@halina/engine';
+import type { Kategoria, LeiriModeId, ModeId, RejectReason } from '@halina/engine';
 
 declare const __OMA_PAKETTI__: string | undefined;
 
@@ -119,23 +119,6 @@ export const fi = {
     yhteistyo: { nimi: 'Yhteistyö', kuvaus: 'Onnistutte yhdessä: koko porukka tai oma pari on samalla puolella.' },
     lapset: { nimi: 'Muksuille', kuvaus: 'Perheen pieninkin pärjää ilman lukutaitoa.' },
   } satisfies Record<Kategoria, { nimi: string; kuvaus: string }>,
-
-  /**
-   * Valmiit kokoelmat: jokaisella on juoni. osat kertoo, mikä osa kullakin pelillä on siinä (samassa järjestyksessä
-   * kuin plans.ts: PLAN_TEMPLATES) ja loppu näkyy lopputuloksissa.
-   */
-  kokoelmat: {
-    aarre: { nimi: 'Aarrejahti', merkki: 'open-treasure-chest', iskulause: 'Aarteen jäljille kartan avulla.', idea: 'Vanha kartta vie aarteen jäljille. Matkalla harakka varastaa varusteita ja lopussa odottaa kummitusmökki.', osat: ['Kartta kertoo suunnan', 'Harakka vie varusteet', 'Johtolangat suurennuslasin alla', 'Pako mökistä aarre kainalossa'], loppu: 'Aarre on löytynyt!' },
-    sauna: { nimi: 'Saunailta', merkki: 'thermometer-hot', iskulause: 'Löylyä, juttua ja naurua.', idea: 'Lämmitetään löylyt, jutellaan lauteilla ja nauretaan vilvoitellessa. Rento ilta, jossa ei tarvitse tietää mitään.', osat: ['Löylyt lämpenevät', 'Lauteilla jutellaan', 'Vilvoitellaan ja vitsaillaan', 'Viimeinen löyly: kuka osuu lähimmäs?'], loppu: 'Löylyt on heitetty!' },
-    valehtelijat: { nimi: 'Valehtelijoiden yö', merkki: 'domino-mask', iskulause: 'Valheet kasvavat illan mittaan.', idea: 'Valheet kasvavat illan mittaan: ensin keksitään pieni pötypuhe ja lopussa valehtelee ihmissusi.', osat: ['Pieni valkoinen valhe', 'Huijari matkii muita', 'Vakooja hiipii joukkoon', 'Yö, jolloin ihmissusi herää'], loppu: 'Totuus paljastui aamulla!' },
-    yhdessa: { nimi: 'Samassa veneessä', merkki: 'fishing-boat', iskulause: 'Koko porukka samalla puolella.', idea: 'Kukaan ei häviä toiselle. Opitaan ensin ajattelemaan samalla tavalla ja lopuksi puretaan yhdessä pommi.', osat: ['Opitaan toistemme ajatukset', 'Selitetään yhä vähemmällä', 'Ratkaistaan salainen sääntö', 'Puretaan pommi ajoissa'], loppu: 'Kaikki pääsivät rantaan yhdessä!' },
-    nauru: { nimi: 'Naurupaketti', merkki: 'clown', iskulause: 'Te keksitte hauskuudet itse.', idea: 'Te keksitte kaiken itse: vastaukset, valheet ja piirrokset. Mitä hassumpi, sitä parempi.', osat: ['Kuka meistä?', 'Hauskin heitto', 'Uskottavin pötypuhe', 'Mitä lauseelle tapahtui?'], loppu: 'Vatsalihakset kiittävät!' },
-    tietaja: { nimi: 'Tietäjien ilta', merkki: 'owl', iskulause: 'Neljä tapaa olla viisas.', idea: 'Neljä tapaa olla viisas: tietää, nähdä, muistaa kartta ja arvioida.', osat: ['Mitä tiedät?', 'Mitä näet?', 'Missä se on?', 'Kuinka paljon?'], loppu: 'Viisain on löytynyt!' },
-    pikkuvaki: { nimi: 'Pikkuväen ilta', merkki: 'kid-slide', iskulause: 'Lapsille ilman kirjoittamista.', idea: 'Kuvia, muistamista ja pieni jännitys lopuksi. Kirjoittaa ei tarvitse ja aikuisten tehtävät ovat vaikeampia.', osat: ['Mitä harakka vei?', 'Mikä kuvassa on?', 'Kuka meistä?', 'Karkuun kummitusta!'], loppu: 'Hienosti pelattu, pikkuväki!' },
-    vartti: { nimi: 'Vartti ennen ruokaa', merkki: 'cooking-pot', iskulause: 'Kolme nopeaa peliä.', idea: 'Kolme nopeaa peliä, kun ruoka on uunissa.', osat: ['Alkupala: tunnista kuva', 'Pääruoka: kuka meistä?', 'Jälkiruoka: osu lähimmäs'], loppu: 'Ruoka on valmis!' },
-    kahdestaan: { nimi: 'Kahden kesken', merkki: 'candle-light', iskulause: 'Toimii jo kahdella pelaajalla.', idea: 'Neljä peliä, jotka toimivat jo kahdella pelaajalla. Lopuksi selitetään samat sanat kolmesti, yhä vähemmällä.', osat: ['Ajattelemmeko samoin?', 'Kaukomatka kartalla', 'Kumpi arvaa lähimmäs?', 'Yhteinen sanapakka'], loppu: 'Hyvin meni teiltä kahdelta!' },
-    ottelu: { nimi: 'Kymmenottelu', merkki: 'laurels-trophy', iskulause: 'Koko illan turnaus.', idea: 'Koko illan turnaus: kymmenen lajia ja jokainen vaatii eri taitoa. Tiimi pysyy samana alusta loppuun.', osat: ['Muisti', 'Ihmistuntemus', 'Tieto', 'Huumori', 'Arviointi', 'Vihjeet', 'Tarkka silmä', 'Pokerinaama', 'Suunnistus', 'Rohkeus'], loppu: 'Kymmenottelu on ratkennut!' },
-  } satisfies Record<KokoelmaId, { nimi: string; merkki: string; iskulause: string; idea: string; osat: string[]; loppu: string }>,
 
   /** Yhteispelien tuloksen nimi: luvun edellä */
   yhteistulos: {
@@ -406,11 +389,7 @@ export const fi = {
     kickVarmista: (nimi: string) => `Poistetaanko ${nimi}?`,
     flaggedName: 'Epäilyttävä nimi',
     plan: 'Mitä pelataan?',
-    kokoelmalla: 'Kokoelmat',
-    kokoelmaOhje: 'Monta peliä peräkkäin ja niillä on yhteinen juoni.',
     valitsePeli: 'Valitse peli',
-    valittu: 'Valittu',
-    pelattavissa: (n: number, m: number) => (n === m ? `${m} peliä` : `${n}/${m} pelattavissa`),
     k18: 'K-18',
     pelattu: (n: number) => (n > 1 ? `Pelattu ${n}×` : 'Pelattu'),
     puuttuuPelaajia: (n: number, nyt: number) => `Tarvitaan ${n} pelaajaa, nyt ${nyt}`,
@@ -424,13 +403,8 @@ export const fi = {
     tapa: 'Miten pelataan?',
     tiimeina: 'Tiimeinä',
     yksin: 'Jokainen itse',
-    tamaKokoelma: 'Tämä kokoelma',
     sulje: 'Sulje',
     suljeKortti: 'Sulje kortti',
-    pelitSivu: 'Pelit',
-    muokkaaKokoelmaa: 'Muokkaa pelejä',
-    omaKokoelma: 'Tee oma kokoelma',
-    osa: (i: number, n: number) => `Osa ${i + 1}/${n}`,
     paikat: 'Vakoojan paikat',
     paikkoja: (n: number, kaikki: number) => (n === kaikki ? `kaikki ${n}` : `${n}/${kaikki}`),
     paikatOhje: (n: number, arvotaan: number, vahintaan: number) =>
@@ -454,36 +428,11 @@ export const fi = {
     kokeileVihje: 'botit pelaavat muiden puolesta',
     vahemman: 'Vähemmän kierroksia',
     enemman: 'Enemmän kierroksia',
-    ownCollections: 'Omat kokoelmat',
-    saveAs: 'Tallenna kokoelmaksi',
-    collectionName: 'Kokoelman nimi',
     save: 'Tallenna',
-    random: 'Arvo pelit',
-    arvonta: 'Arvottu yllätys',
-    arvontaOhje: 'Peli valitsee puolestanne vain pelejä, joihin pelaajat riittävät.',
-    pelia: (k: number) => `${k} ${k === 1 ? 'peli' : 'peliä'}`,
-    arvottavia: 'Arvottavien pelien määrä',
-    allLength: 'Kokoelman pituus',
     kaikkiPelit: 'Kaikki pelit',
-    addGame: 'Lisää peli',
-    moveUp: 'Siirrä ylös',
-    moveDown: 'Siirrä alas',
     turnsNote: 'Tiimeille tulee eri määrä vuoroja',
-    addRound: '+ Lisää kierros',
-    remove: 'Poista',
-    count: 'Kysymyksiä',
-    duelCount: 'Kaksintaisteluja',
-    variantUnder: 'Ylittämättä',
-    pairing: 'Parit',
-    pairings: { 'top-vs-random': 'Kärki vs. haastaja', 'bottom-two': 'Kaksi viimeistä', random: 'Satunnainen' },
-    pack: 'Kysymyspaketti',
-    importJson: 'Tuo JSON…',
-    importOk: (name: string, n: number) => `Tuotu: ${name} (${n} kysymystä)`,
-    importFail: 'Paketti ei kelpaa:',
-    aloitaKokoelma: (nimi: string) => `Aloita: ${nimi}`,
     aloitaPeli: (nimi: string) => `Aloita: ${nimi}`,
     needPlayers: (n: number) => `Tarvitaan vähintään ${n} pelaajaa`,
-    minPlayersNote: (n: number) => `vähintään ${n} pelaajaa`,
     pause: 'Tauko',
     continue: 'Jatka',
     skip: 'Ohita',
@@ -582,9 +531,6 @@ export const fi = {
     pelaaPeli: 'Pelaa',
     kuviaPuuttuu: (n: number, tarvitaan: number) => `Tekeillä: kuvia on ${n}/${tarvitaan}`,
     esittely: 'Esittely',
-    oma: 'Kokoelmat',
-    omaOhje: 'Valitse valmis kokoelma, arvo pelit tai kokoa omasi.',
-    pelaa: 'Pelaa tämä kokoelma',
     vihje: 'Kokeillessa pelatut tehtävät eivät kulu: oikeassa illassa ne tulevat yhä uusina.',
     muut: 'Moninpeli claude.ai:ssa',
     kaikki: 'Kaikki pelit',

@@ -1,14 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
-import { lyhenna, ruudunYli } from './apu.ts';
+import { ruudunYli } from './apu.ts';
 
 /**
- * Host ja neljä laitetta pelaavat kaikki pelit läpi: tiimeinä (Kymmenottelu) ja jokainen itse (oma kokoelma muista peleistä). Laitteet käyttävät oikeaa käyttöliittymää:
- * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja.
+ * Host ja neljä laitetta pelaavat kaikki pelit läpi: osan tiimeinä ja osan jokainen itse. Laitteet käyttävät oikeaa käyttöliittymää:
+ * piirtävät, kirjoittavat, napauttavat karttaa ja painavat nappeja. Ensimmäinen peli valitaan valikosta ja muut pelataan perään.
  */
 /** Ihmissusi tarvitsee kuusi laitetta, joten se pelataan vain Kokeile yksin -testissä. */
-// kahtena iltana, jotta ne voi ajaa rinnakkain
-const MUUT = { 'Muut pelit A': ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo'], 'Muut pelit B': ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys'] };
-const ILLAT = [{ kokoelma: 'Kymmenottelu', peleja: 10, tiimit: true }, ...Object.entries(MUUT).map(([kokoelma, x]) => ({ kokoelma, peleja: x.length, tiimit: false }))];
+// kolmena iltana, jotta ne voi ajaa rinnakkain
+const ILLAT = [
+  { ilta: 'Tiimipelit', tiimit: true, pelit: ['harakka', 'eniten', 'tasovisa', 'sutkaus', 'lahin', 'mittari', 'suurennus', 'huijari', 'kartta', 'kummitus'] },
+  { ilta: 'Muut pelit A', tiimit: false, pelit: ['vakooja', 'saanto', 'potypuhe', 'pommi', 'sammakko', 'hukkasana', 'kuutamo'] },
+  { ilta: 'Muut pelit B', tiimit: false, pelit: ['porukka', 'puhelin', 'aalto', 'samavihje', 'kolme', 'koodipari', 'vaisto', 'syvyys'] },
+];
 const LAITTEET = [['Anni+Eetu', true], ['Onni', true], ['Isä', false], ['Äiti', false]] as const;
 
 async function vastaa(p: Page, n: number, yritys = 1) {
@@ -46,7 +49,7 @@ async function vastaa(p: Page, n: number, yritys = 1) {
     if (await jatka.count()) await jatka.click({ timeout: 800 });
     return;
   }
-  // tikkipelin tulokset: seuraava matka, uusi yritys tai kokoelman seuraava peli
+  // tikkipelin tulokset: seuraava matka, uusi yritys tai ohjelman seuraava peli
   const jatko = p.getByRole('button', { name: /^(Seuraava matka|Yritä uudestaan|Seuraava peli)$/ }).first();
   if (await jatko.count()) return void (await jatko.click({ timeout: 800 }));
   // Kaksoisagentin avoin paikkaruutu peittää napit. Kahdella ensimmäisellä yrityksellä paikkoja myös tutkitaan, sitten vastataan.
@@ -100,16 +103,19 @@ async function vastaa(p: Page, n: number, yritys = 1) {
   if (k) await napit.nth(Math.floor(Math.random() * k)).click({ timeout: 800 });
 }
 
-for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan neljällä laitteella`, async ({ browser }) => {
+for (const { ilta, pelit, tiimit } of ILLAT) test(`${ilta} pelataan neljällä laitteella`, async ({ browser }) => {
   test.setTimeout(900_000);
   const errors: string[] = [];
   const host = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
   host.on('pageerror', (e) => errors.push(e.message));
-  await host.addInitScript((k) => localStorage.setItem('halina.kokoelmat', k), JSON.stringify(Object.entries(MUUT).map(([nimi, x]) => ({ nimi, tapa: 'yksin', plan: x.map((mode) => ({ mode, count: mode === 'kolme' ? 2 : 1 })) }))));
   // aikarajalliset pelit (Pommi, Kierroksilla) nopeutettuina: muuten ilta kestäisi yli kymmenen minuuttia
   await host.goto('/host?speed=0.2');
   const code = (await host.getByTestId('room-code').textContent())!.trim();
-  await lyhenna(host, 1, { kolme: 2 });
+  await host.evaluate((ohjelma) => {
+    const h = (window as any).__halinaHost;
+    const aloita = h.start.bind(h);
+    h.start = (_: unknown, ...muut: unknown[]) => aloita(ohjelma, ...muut);
+  }, pelit.map((mode) => ({ mode, count: mode === 'kolme' ? 2 : 1 })));
 
   // ensimmäisenä liittynyt on vetäjä: muut liittyvät vasta hänen jälkeensä, jotta vetäjä on aina sama
   let vetajaMukana = () => {};
@@ -134,8 +140,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   );
   await expect(host.getByText('Pelaajat (4)')).toBeVisible();
 
-  await host.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
-  await host.getByRole('button', { name: new RegExp(`^${kokoelma}`) }).click({ timeout: 10_000 });
+  await host.locator(`[data-kortti=${pelit[0]}] button`).click({ timeout: 10_000 });
   if (tiimit) {
     // peli jakaa tiimit: lapset omaansa; aikuiset erotetaan siirtämällä Äiti
     const tiimi = (nimi: string) => host.getByLabel(`Tiimi: ${nimi}`);
@@ -148,9 +153,6 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
     await onni.getByLabel('Tiimin nimi').fill('Tontut');
     await onni.getByLabel('Tiimin nimi').press('Enter');
     await expect(host.locator('span', { hasText: /^Tontut$/ })).toBeVisible();
-    await host.getByRole('button', { name: 'Muokkaa pelejä' }).click();
-    const vahemman = host.getByRole('button', { name: 'Vähemmän kierroksia' });
-    for (let i = 0; i < await vahemman.count(); i++) while (await vahemman.nth(i).isEnabled()) await vahemman.nth(i).click();
   } else await expect(host.getByLabel(/^Tiimi:/)).toHaveCount(0);
   await host.getByRole('button', { name: /^Aloita: / }).click({ timeout: 10_000 });
 
@@ -222,7 +224,7 @@ for (const { kokoelma, peleja, tiimit } of ILLAT) test(`${kokoelma} pelataan nel
   }
   await expect(host.getByRole('heading', { name: /voitta(a|vat)!|Tasapeli!|yhdessä!|yhteispeli!/ })).toBeVisible();
   expect([...ylitykset], 'sisältö ei mahdu puhelimen ruudulle').toEqual([]);
-  expect(nahdyt.size).toBe(peleja);
+  expect(nahdyt.size).toBe(pelit.length);
   // tikkipelin matka jää television muistiin: seuraavana peli-iltana jatketaan siitä
   for (const m of ['kuutamo', 'syvyys']) if (nahdyt.has(m)) expect(await host.evaluate((x) => JSON.parse(localStorage.getItem('halina.matkat') ?? '{}')[x], m)).toBeGreaterThan(0);
   if (nahdyt.has('puhelin')) expect(salaiset.size).toBeGreaterThan(0);

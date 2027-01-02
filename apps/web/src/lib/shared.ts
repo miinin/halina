@@ -86,7 +86,7 @@ export interface SiirtoRow {
 export const SIIRTO_VOIMASSA_MS = 5 * 60_000;
 
 /** Pelin valinnan välilehti */
-export type Valikko = Kategoria | 'kaikki' | 'kokoelma';
+export type Valikko = Kategoria | 'kaikki';
 
 /** Aulan tiimit: miten jako on tehty ja mitä siitä voi muuttaa. */
 export interface TiimiAsetus {

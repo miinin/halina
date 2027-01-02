@@ -115,7 +115,7 @@ export const vainLeirittomia = (plan: readonly PlanItem[]): boolean => plan.leng
 const YKSIN_VARIT = ['#ffb931', '#58cbe0', '#ff7f95', '#8bd36b', '#ff9b57', '#e8dcc0', '#6fb1ff', '#e6d36a', '#5fd6b0', '#f2a0d8', '#b9c98a', '#d8a27c'];
 const omaTiimi = (p: Player, i: number): Team => ({ id: p.uid, name: p.name, color: YKSIN_VARIT[i % YKSIN_VARIT.length], level: p.lapsi ? 'kids' : 'adults' });
 
-/** Yhdistetyt pelit: vanhaan kokoelmaan talletettu peli vaihtuu siihen, johon se yhdistettiin. */
+/** Yhdistetyt pelit: vanhaan valintaan jäänyt peli vaihtuu siihen, johon se yhdistettiin. */
 const YHDISTETYT: Record<string, ModeId> = { yliali: 'lahin', keskitie: 'mittari' };
 
 /** Korjaa vanhan ohjelman: yhdistetyt pelit vaihdetaan, tuntemattomat jätetään pois ja peräkkäiset samat yhdistetään. */
@@ -137,8 +137,8 @@ export const SCOREBOARD_MS = 12_000;
 export type Stage = 'lobby' | 'intro' | 'round' | 'scoreboard' | 'palkinnot' | 'podium';
 /** Peli on pelattu: palkintojenjako tai lopputulokset. */
 export const onLoppu = (s: Stage): boolean => s === 'palkinnot' || s === 'podium';
-/** Palkintojenjaon kesto yhden pelin jälkeen ja kokoelman lopussa. Sen saa aina ohittaa. */
-export const JUHLA_MS = { peli: 5200, kokoelma: 8600 };
+/** Palkintojenjaon kesto. Sen saa aina ohittaa. */
+export const JUHLA_MS = 5200;
 /** Näin monta voittajaa mahtuu korkeimmalle askelmalle. Jos voitto menee useammalle, siirrytään suoraan tuloksiin. */
 const VOITTAJIA_ENINTAAN = 3;
 
@@ -580,7 +580,7 @@ function palkintojenjako(g: GameState): PhaseSpec {
   if (!voittajia || voittajia > VOITTAJIA_ENINTAAN || voittajia === rivit.length) return podium(g, false);
   g.stage = 'palkinnot';
   const sijat = [3, 2, 1].filter((s) => rivit.some((r) => r.rank === s));
-  return { name: 'palkinnot', durationMs: g.plan.length > 1 ? JUHLA_MS.kokoelma : JUHLA_MS.peli, input: null, audience: 'all', view: { kind: 'palkinnot', sijat, kokoelma: g.plan.length > 1, ...tulokset } };
+  return { name: 'palkinnot', durationMs: JUHLA_MS, input: null, audience: 'all', view: { kind: 'palkinnot', sijat, ...tulokset } };
 }
 
 function startRound(g: GameState, idx: number): PhaseSpec {

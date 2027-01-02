@@ -10,7 +10,7 @@ import { JatkoTaytto, useSuoja } from '../components/Jatko.tsx';
 import { Koputukset, OviNappi } from '../components/Ovi.tsx';
 import { Ikoni, Paita } from '../leiri/osat.tsx';
 import { AsetusOsa, AsetusRivi } from '../host/Asetukset.tsx';
-import { Kokoelma, Merkki } from '../host/Kokoelma.tsx';
+import { Merkki, Pelivalikko } from '../host/Pelivalikko.tsx';
 import { PelatutPelit } from '../host/PelatutPelit.tsx';
 import { TiimiValinta } from '../host/Tiimit.tsx';
 import { varise } from '../lib/mukavuus.ts';
@@ -64,7 +64,7 @@ export function VetajaAula({ ohjaus, players, joukkueet }: { ohjaus: VetajaOhjau
       </div>
       <PelatutPelit puhelin pelatut={lueTunnukset(aula?.pelatut)} className="self-start" />
       {aula ? (
-        <Kokoelma
+        <Pelivalikko
           valinta={{ plan: luePlan(aula.plan) ?? [], tapa: aula.tapa ?? 'tiimi', kategoria: onValikko(aula.kategoria) ? aula.kategoria : 'kaikki' }}
           aseta={(v: Valinta) => laheta('valinta', JSON.stringify(v))}
           esittely={(m) => laheta('esittely', m)}
@@ -302,7 +302,7 @@ export function VetajaPalkki({ ohjaus, state, leiri, now, uid, players, tiimit, 
     <>
     <nav ref={nav} aria-label={t.host.vetaja} className={palkkiLuokat}>
       <Ovelta ohjaus={ohjaus} />
-      {/* sisältövaroitus: yhdellä napautuksella takaisin valikkoon, ellei kokoelma ole kesken */}
+      {/* sisältövaroitus: yhdellä napautuksella takaisin valikkoon */}
       {varoitus && luePlan(aula?.plan)?.length === 1 && (
         <button type="button" onClick={() => laheta('lopeta')} className="mx-auto mb-2 flex min-h-11 w-full max-w-md items-center justify-center rounded-xl bg-white/12 px-3 font-bold">{t.varoitus.toinen}</button>
       )}

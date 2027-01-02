@@ -6,7 +6,7 @@ import { aikuisina, asti, botit, laita, LEIRI, loppuun, pack, pelaajat, peli } f
 import {
   onK18, onLapsi,
   onYhteispeli, vaatiiTiimit,
-  advance, answerKey, onTupla, tehtavanTulos, YKSIN_PARAS, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, lahinPisteet, kokoelmaOf, ohjelmanTapa, pelaajiaVahintaan, syncPlayers, tapaValittavissa, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, PLAN_TEMPLATES, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, arvoPelit, createRng,
+  advance, answerKey, onTupla, tehtavanTulos, YKSIN_PARAS, botAnswer, korjaaOhjelma, createGame, etaisyysKm, expectedResponders, isPhaseComplete, KATEGORIAN_PELIT, KATEGORIAT, LEIRIPELIT, lahinPisteet, ohjelmanTapa, pelaajiaVahintaan, syncPlayers, tapaValittavissa, MODES, onPiirros, mittariPisteet, muotoile, naytetyt, pura, SUURENNUS_MS, suurennusPisteet, lastenHaarukka, createRng,
   teamRanking, validateInput, type GameState, type LeiriModeId, type Level, type PlanItem, type Player, type QuestionPack,
 } from './index.ts';
 
@@ -37,7 +37,7 @@ describe('leiripelit', () => {
     };
     const juhla = loppu({ lapset: 300, miehet: 900, naiset: 600 });
     expect(juhla.stage).toBe('palkinnot');
-    expect(juhla.phase!.view).toMatchObject({ kind: 'palkinnot', sijat: [3, 2, 1], kokoelma: false });
+    expect(juhla.phase!.view).toMatchObject({ kind: 'palkinnot', sijat: [3, 2, 1] });
     expect(juhla.phase!.durationMs).toBeGreaterThan(0);
     const tulos = advance(juhla);
     expect(tulos.phase!.view).toMatchObject({ kind: 'podium', juhlittu: true });
@@ -266,33 +266,6 @@ describe('pisteet ja säännöt', () => {
     );
   });
 
-  it('arvottu ilta: vain pelejä, joihin pelaajat riittävät, jokaisesta luokasta', () => {
-    for (const kategoria of ['kaikki', ...KATEGORIAT] as const) {
-      for (const pelaajia of [2, 3, 4, 8]) {
-        for (let seed = 1; seed < 12; seed++) {
-          const tapa = seed % 2 ? 'tiimi' : 'yksin';
-          const p = arvoPelit(5, seed, { kategoria, pelaajia, tapa });
-          expect(p.length, `${kategoria} ${pelaajia} ${tapa}`).toBeGreaterThan(0);
-          expect(new Set(p.map((x) => x.mode)).size).toBe(p.length);
-          for (const x of p) {
-            expect(pelaajiaVahintaan(x.mode, tapa), x.mode).toBeLessThanOrEqual(pelaajia);
-            expect(kategoria === 'kaikki' ? LEIRIPELIT : KATEGORIAN_PELIT[kategoria]).toContain(x.mode);
-            if (tapa === 'yksin') expect(vaatiiTiimit(x.mode), x.mode).toBe(false);
-          }
-        }
-      }
-    }
-  });
-
-  it('arvottu ilta: pyydetty määrä eri pelejä, lopuksi pako, viimeinen yö tai pommi', () => {
-    for (const n of [1, 3, 5, 8, 11]) {
-      const p = arvoPelit(n, n * 7);
-      expect(p).toHaveLength(n);
-      expect(new Set(p.map((x) => x.mode)).size).toBe(n);
-      if (n >= 4) expect(['kummitus', 'ihmissusi', 'pommi']).toContain(p.at(-1)!.mode);
-    }
-  });
-
   it('vastausten kirjoitusasu on kaikilla sama', () => {
     expect(muotoile('  KARHU   kampaajalla!! ')).toBe('Karhu kampaajalla');
     expect(muotoile('äiti Ja ÖLJY.')).toBe('Äiti ja öljy');
@@ -356,15 +329,6 @@ describe('pisteet ja säännöt', () => {
     expect(loppuun(g).g.phase!.view.henkilot).toHaveLength(4);
   });
 
-  it('kokoelmat: jokaisessa on eri pelejä, tapa sopii peleihin ja kokoelman tunnistaa ohjelmasta', () => {
-    for (const x of PLAN_TEMPLATES) {
-      expect(new Set(x.plan.map((p) => p.mode)).size, x.id).toBe(x.plan.length);
-      expect(ohjelmanTapa(x.plan, x.tapa), x.id).toBe(x.tapa);
-      expect(kokoelmaOf(x.plan.map((p) => ({ ...p, count: 1 })))?.id).toBe(x.id);
-    }
-    expect(kokoelmaOf([{ mode: 'pommi', count: 1 }])).toBeUndefined();
-  });
-
   it('kuka meistä: saman laitteen henkilöt ovat erikseen, enemmistön kanssa äänestäneet saavat pisteet', () => {
     const p = pelaajat();
     p.lapset0.name = 'Anni+Eetu';
@@ -420,7 +384,7 @@ describe('pisteet ja säännöt', () => {
     expect(ero(r)).toEqual({ lapset: 2 * (100 + YKSIN_PARAS), miehet: 2 * mittariPisteet(20), naiset: 2 * mittariPisteet(20) });
   });
 
-  it('vanhasta kokoelmasta yhdistetyt pelit vaihtuvat uusiin ja poistetut jäävät pois', () => {
+  it('vanhasta valinnasta yhdistetyt pelit vaihtuvat uusiin ja poistetut jäävät pois', () => {
     const vanha = [{ mode: 'sutaistu', count: 3 }, { mode: 'toherrys', count: 3 }, { mode: 'nayttele', count: 2 }, { mode: 'sanaton', count: 2 }, { mode: 'paita', count: 1 }, { mode: 'vaarataulu', count: 1 }, { mode: 'classic', count: 6 }, { mode: 'lause', count: 1 }, { mode: 'yliali', count: 5 }, { mode: 'keskitie', count: 4 }, { mode: 'totta', count: 2 }] as unknown as PlanItem[];
     expect(korjaaOhjelma(vanha)).toEqual([{ mode: 'lahin', count: 5 }, { mode: 'mittari', count: 4 }]);
   });

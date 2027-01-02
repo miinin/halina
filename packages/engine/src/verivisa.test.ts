@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ikonit from '../../../apps/web/src/leiri/ikonit.json';
 import {
-  advance, aikuistenKarki, arvoPelit, createGame, createRng, expectedResponders, henkiloRanking, juokse, KATEGORIAN_PELIT, KATEGORIAT, KELLARIKOKEET, KIELTAYTYY, LEIRIPELIT, MODES, onK18, pakojarjestys, syncPlayers, validateInput, VERI,
+  advance, aikuistenKarki, createGame, createRng, expectedResponders, henkiloRanking, juokse, KATEGORIAN_PELIT, KATEGORIAT, KELLARIKOKEET, KIELTAYTYY, LEIRIPELIT, MODES, onK18, pakojarjestys, syncPlayers, validateInput, VERI,
   type GameState, type Kellarikoe, type Pako, type VeriItem,
 } from './index.ts';
 import { anomustenTulos, kellarinKello, kellarinKesto, kellarinOhje, kohtalot, kylttiTotta, uusiKellarikoe, type Kellaritilanne } from './modes/leiri/kellari.ts';
@@ -32,7 +32,6 @@ describe('Kuoppajaisvisa: ikäraja', () => {
     expect(loppuun(peli(plan())).g.skipped).toEqual([]);
     expect(onK18('verivisa')).toBe(true);
     expect(KATEGORIAN_PELIT.lapset).not.toContain('verivisa');
-    for (const kategoria of KATEGORIAT) for (let seed = 0; seed < 60; seed++) expect(arvoPelit(8, seed, { kategoria }).map((x) => x.mode)).not.toContain('verivisa');
   });
 
   it('peli on listojen viimeisenä ja alkaa sisältövaroituksella ennen sääntöjä', () => {

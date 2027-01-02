@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { luettele, type HenkiloRow, type TeamRow } from '@halina/engine';
 import { Avatar } from '../components/ui.tsx';
 import { t } from '../i18n/fi.ts';
-import { juhlavaihe, JUHLAPUHE, voittajanLause } from '../lib/juhla.ts';
+import { juhlavaihe, voittajanLause } from '../lib/juhla.ts';
 import { AVATARS } from '../lib/shared.ts';
 import { sfx } from '../lib/sound.ts';
 import { taputukset } from '../lib/tehosteet.ts';
@@ -21,7 +21,7 @@ interface Palkittu {
   tiimi: boolean;
   avatar?: string;
 }
-type Nakyma = { sijat: number[]; kokoelma?: boolean; teams?: TeamRow[]; henkilot?: HenkiloRow[] };
+type Nakyma = { sijat: number[]; teams?: TeamRow[]; henkilot?: HenkiloRow[] };
 
 const palkittavat = (v: Nakyma): Palkittu[] =>
   v.teams
@@ -77,7 +77,7 @@ function Askelma({ sija, rivit, auki }: { sija: number; rivit: Palkittu[]; auki:
 }
 
 /** Televisio: sijat kolmannesta ensimmäiseen ja voittajan paita salkoon. */
-export function Palkintojenjako({ view, kulunut, kesto, otsikko }: { view: Nakyma; kulunut: number; kesto: number; /** kokoelman nimi */ otsikko?: string }) {
+export function Palkintojenjako({ view, kulunut, kesto }: { view: Nakyma; kulunut: number; kesto: number }) {
   const rivit = palkittavat(view);
   const { nakyvat, jannitys } = juhlavaihe(view.sijat, kulunut, kesto);
   const voittajat = rivit.filter((x) => x.sija === 1);
@@ -91,7 +91,6 @@ export function Palkintojenjako({ view, kulunut, kesto, otsikko }: { view: Nakym
       soitetut.current.add(id);
       fn();
     };
-    if (view.kokoelma && !voitto) kerran('alku', () => speak(JUHLAPUHE.alku));
     if (jannitys) kerran('jannitys', sfx.jannitys);
     else if (voitto) {
       kerran('voitto', () => {
@@ -108,7 +107,7 @@ export function Palkintojenjako({ view, kulunut, kesto, otsikko }: { view: Nakym
     <div data-testid="palkinnot" className="relative flex min-h-[26rem] flex-1 flex-col gap-4 pt-2">
       {voitto && <Ilotulitus varit={voittajat.map((x) => x.vari).concat('#fff1c4')} koko={1.6} />}
       <h1 className="varjo text-center font-display text-3xl leading-tight font-extrabold text-balance @3xl:text-6xl">
-        {voitto ? voittajatOtsikko(nimet, !!view.teams) : jannitys ? (view.teams || nimet.length > 1 ? t.palkinnot.voittajatOvat : t.palkinnot.voittajaOn) : otsikko ? `${otsikko}: ${t.palkinnot.otsikko.toLowerCase()}` : t.palkinnot.otsikko}
+        {voitto ? voittajatOtsikko(nimet, !!view.teams) : jannitys ? (view.teams || nimet.length > 1 ? t.palkinnot.voittajatOvat : t.palkinnot.voittajaOn) : t.palkinnot.otsikko}
       </h1>
       <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35 }} className="mx-auto grid w-full flex-1 gap-2" style={{ gridTemplateColumns: `repeat(${paikat.length}, minmax(0, 1fr))`, maxWidth: `${paikat.length * 26}rem` }}>
         {paikat.map((s) => <Askelma key={s} sija={s} rivit={rivit.filter((x) => x.sija === s)} auki={nakyvat.includes(s)} />)}

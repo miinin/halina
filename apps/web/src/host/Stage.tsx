@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { aanestykseen, expectedResponders, LUKKO, luettele, nukkuvat, kokoelmaOf, onK18, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
+import { aanestykseen, expectedResponders, LUKKO, luettele, nukkuvat, onK18, onLeiripeli, onLoppu, onTupla, onValmis, tarvitseeLeirit, type LeiriModeId, type Player, type Uid } from '@halina/engine';
 import type { PoydanKortti } from '../leiri/koodinimet.tsx';
 import { t } from '../i18n/fi.ts';
 import { Icon } from '../components/icons.tsx';
@@ -233,15 +233,12 @@ function View(ctx: StageCtx) {
   const s = ctx.ctrl.state;
   if (typeof view.kind === 'string' && view.kind.startsWith('l-'))
     return <Suspense fallback={null}><LeiriStage view={view} game={ctx.ctrl.game!} aika={s && s.durationMs > 0 ? { kulunut: ctx.elapsed, kesto: s.durationMs } : undefined} syotteet={ctx.ctrl.inputs} tilanne={ctx.tilanne} /></Suspense>;
-  if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} plan={ctx.ctrl.game!.plan} />;
-  const kokoelma = kokoelmaOf(ctx.ctrl.game!.plan);
-  if (view.kind === 'palkinnot') return <Palkintojenjako view={view as never} kulunut={ctx.elapsed} kesto={s?.durationMs ?? 0} otsikko={kokoelma ? t.kokoelmat[kokoelma.id].nimi : undefined} />;
-  // kokoelman tarina saa lopun lopputulosten yläpuolelle
-  const loppusanat = view.kind === 'podium' && kokoelma ? <p className="varjo -mb-2 text-center text-2xl font-extrabold text-accent @3xl:text-3xl">{t.kokoelmat[kokoelma.id].nimi}: {t.kokoelmat[kokoelma.id].loppu}</p> : null;
+  if (view.kind === 'intro' && onLeiripeli(view.mode)) return <LeiriIntro mode={view.mode as LeiriModeId} round={view.round} total={view.totalRounds} />;
+  if (view.kind === 'palkinnot') return <Palkintojenjako view={view as never} kulunut={ctx.elapsed} kesto={s?.durationMs ?? 0} />;
   const tulos = { loppu: view.kind === 'podium', heti: !!view.juhlittu, peli: t.modes[ctx.ctrl.game!.plan[view.round]?.mode]?.name, next: view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name };
   const muistot = view.muistot ? <Muistot muistot={view.muistot} players={ctx.players} /> : undefined;
-  if (view.henkilot) return <>{loppusanat}<HenkiloTilanne rows={view.henkilot} yhteiset={view.yhteiset} {...tulos} muistot={muistot} /></>;
-  if (view.yhteiset) return <>{loppusanat}<YhteisTilanne rows={view.yhteiset} {...tulos} muistot={muistot} /></>;
-  if (view.teams) return <>{loppusanat}<LeiriTilanne rows={view.teams} muistot={muistot} heti={!!view.juhlittu} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} /></>;
+  if (view.henkilot) return <HenkiloTilanne rows={view.henkilot} yhteiset={view.yhteiset} {...tulos} muistot={muistot} />;
+  if (view.yhteiset) return <YhteisTilanne rows={view.yhteiset} {...tulos} muistot={muistot} />;
+  if (view.teams) return <LeiriTilanne rows={view.teams} muistot={muistot} heti={!!view.juhlittu} loppu={view.kind === 'podium'} next={view.nextMode && t.modes[view.nextMode as keyof typeof t.modes]?.name} />;
   return null;
 }

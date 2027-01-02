@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
-import { isSuspicious, kokoelmaOf, luettele, onK18, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeirit } from '@halina/engine';
+import { isSuspicious, luettele, onK18, ohjelmanPelaajat, ohjelmanTapa, tarvitseeLeirit } from '@halina/engine';
 import { sisalto } from '../lib/sisalto.ts';
 import { LAN_ORIGIN } from '../lib/firebase.ts';
 import { t } from '../i18n/fi.ts';
@@ -14,7 +14,7 @@ import type { AulaRow, TiimiAsetus, Uni } from '../lib/shared.ts';
 import { lueNahdyt, luePaikatPois, lueTunnukset, talletaPaikatPois, unohdaNahdyt } from '../lib/muisti.ts';
 import { Icon } from '../components/icons.tsx';
 import type { HostLike } from './controller.ts';
-import { Kokoelma } from './Kokoelma.tsx';
+import { Pelivalikko } from './Pelivalikko.tsx';
 import { PelatutPelit } from './PelatutPelit.tsx';
 import { TiimiValinta } from './Tiimit.tsx';
 import { setOhjeet, setPuhe, useOhjeet, usePuhe, useKertoja } from '../lib/speech.ts';
@@ -221,8 +221,7 @@ export function Lobby({
     : n < vahintaan ? t.host.needPlayers(vahintaan)
     : jaossa ? t.host.jaetaan
     : leireja && leirit.length < 2 ? t.host.needTeams
-    : plan.length === 1 ? t.host.aloitaPeli(t.modes[plan[0].mode].name)
-    : t.host.aloitaKokoelma(kokoelmaOf(plan) ? t.kokoelmat[kokoelmaOf(plan)!.id].nimi : t.host.pelia(plan.length));
+    : t.host.aloitaPeli(t.modes[plan[0].mode].name);
   const aloita = () => {
     if (leireja) {
       lukitse();
@@ -455,7 +454,7 @@ export function Lobby({
             <AsetusNappi onClick={() => setAsetukset(true)} />
           </div>
         </div>
-        <Kokoelma valinta={valinta} aseta={setValinta} pelatut={ctrl.pelatut} pelaajia={n} leirit={leireja ? leirit : undefined} karkeen={nukkujat.length > 0 && !lapsia} lapsia={lapsia} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
+        <Pelivalikko valinta={valinta} aseta={setValinta} pelatut={ctrl.pelatut} pelaajia={n} leirit={leireja ? leirit : undefined} karkeen={nukkujat.length > 0 && !lapsia} lapsia={lapsia} esittely={(m) => ctrl.asetaEsittely(m)} paikat={{ pois: paikatPois, aseta: setPaikatPois }} aloitus={aloitus} />
         {asetukset && (
           <AsetusIkkuna sulje={() => setAsetukset(false)}>
             <LaitteenAsetukset />

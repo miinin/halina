@@ -1,4 +1,4 @@
-"""Muksuille-luokan tarrakuva: apps/web/src/leiri/logot/luokka-lapset.webp (muut luokat käyttävät kokoelmien logoja)
+"""Muksuille-luokan tarrakuva: apps/web/src/leiri/logot/luokka-lapset.webp (muut luokat tuo logot.py)
 
 Kuva koostetaan pelin omista hahmoista samaan tarratyyliin kuin logot (tumma ääriviiva, valkoinen reuna).
 Oman kuvan voi antaa tiedostona pelit/luokat/lapset.png, jolloin se korvaa koosteen.

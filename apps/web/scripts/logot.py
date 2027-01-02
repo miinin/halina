@@ -35,11 +35,12 @@ for f in sorted((J / 'pelit').glob('*.*'), key=lambda f: f.stat().st_mtime):  # 
     print(f.name, '->', kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 print('siluetti vielä:', ', '.join(v for k, v in pelit.items() if not (ulos / f'{k}.webp').exists() and f"  {k}: [[" in fi))
 
-# Kokoelmien logot: pelit/kokoelmat/<tunnus>.png (aarre, sauna, ...) -> logot/kokoelma-<tunnus>.webp. Ilman kuvaa peli näyttää koosteen pelien logoista.
-for f in sorted((J / 'pelit/kokoelmat').glob('*.*')):
-    if valmis(ulos / f'kokoelma-{f.stem}.webp', f): continue
+# Pelien luokkien tarrat (Muksuille tehdään skriptillä luokkakuvat.py)
+for luokka, lahde in {'hauskanpito': 'nauru', 'visailu': 'tietaja', 'bluffi': 'valehtelijat', 'yhteistyo': 'yhdessa'}.items():
+    f, kohde = J / f'pelit/kokoelmat/{lahde}.png', ulos / f'luokka-{luokka}.webp'
+    if not f.exists() or valmis(kohde, f): continue
     i = Image.open(f).convert('RGBA'); b = i.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox(); i = i.crop(b).convert('RGBa'); i.thumbnail((430, 430), Image.LANCZOS)
-    i.convert('RGBA').save(ulos / f'kokoelma-{f.stem}.webp', quality=78, method=6); print(f.name, '-> kokoelma', i.size)
+    i.convert('RGBA').save(kohde, quality=78, method=6); print(f.name, '->', kohde.name, i.size)
 
 def pinkki_pois(i):
     """Tasainen pinkki tausta (#FF00FF) läpinäkyväksi; reunojen pinkki sävy pois."""
@@ -94,7 +95,7 @@ def aamu(i):
     a = np.clip(a * savy, 0, 1); harmaa = a.mean(2, keepdims=True)
     return Image.fromarray((np.clip(harmaa + (a - harmaa) * 1.25, 0, 1) * 255).round().astype('uint8'))
 
-# Pelien taustat: pelit/taustat/<pelin nimi tai tunnus>.png tai .jpeg. mansikkaniemi = neutraali tausta: valikko, aula ja kokoelmien kortit
+# Pelien taustat: pelit/taustat/<pelin nimi tai tunnus>.png tai .jpeg. mansikkaniemi = neutraali tausta: valikko ja aula
 # (aula on sen vanha nimi: uudempi mansikkaniemi voittaa, koska se käsitellään viimeisenä)
 for f in sorted((J / 'pelit/taustat').glob('*.*'), key=lambda f: (f.stem == 'mansikkaniemi', f.stem)):
     tunnus = f.stem if f.stem in ('aula', 'mansikkaniemi') else nimet.get(siisti(f.stem))

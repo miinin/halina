@@ -45,7 +45,6 @@ test('lapsi piilottaa pelin ja aikuiset pelaavat sen läpi', async ({ browser })
       await expect(p.getByText('Kuoppajaisvisa')).toHaveCount(0);
     }
   };
-  await mari.getByRole('tab', { name: 'Pelit' }).click();
   await piilossa();
 
   // kun lapsi menee nukkumaan, peli tulee esiin listan viimeiseksi

@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { aanestykseen, kokoelmaOf, luettele, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type TikkiPeli, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
+import { aanestykseen, luettele, onLeiripeli, onLeiriton, onLoppu, onYhteispeli, tarvitseeLeirit, type HenkiloRow, type TikkiPeli, type Yhteistulos, type Audience, type LeiriModeId, type ModeId, type Team } from '@halina/engine';
 import { LeiriPlayer } from '../leiri/LeiriPlayer.tsx';
 import { KESKEN } from '../leiri/uudetPlayer.tsx';
 import { lataaKartat } from '../leiri/kartat.ts';
@@ -384,7 +384,7 @@ function PhaseBody(ctx: Ctx) {
           <div className="text-3xl font-black">{t.play.joined}</div>
           <div className="text-lg font-normal text-white/70">{ctx.vetajaNimi ? t.vetaja.joku(ctx.vetajaNimi) : t.play.waitStart}</div>
           {plan.length > 0 && (
-            <div className="text-lg font-normal">{t.play.tulossa} <b>{plan.length === 1 ? t.modes[plan[0].mode].name : kokoelmaOf(plan) ? t.kokoelmat[kokoelmaOf(plan)!.id].nimi : t.host.pelia(plan.length)}</b></div>
+            <div className="text-lg font-normal">{t.play.tulossa} <b>{t.modes[plan[0].mode].name}</b></div>
           )}
           {/* odottaessa ehtii valita hahmon; tiimipelissä sama tila on tiimin valinnalle ja hahmo vaihtuu nimen kohdalta */}
           {HAHMOJA_ON && ctx.vaihdaHahmo && !(ctx.omaLeiri && ctx.muokkaaLeiria) && (

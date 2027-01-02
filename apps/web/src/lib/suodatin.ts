@@ -100,7 +100,7 @@ export function perheittain(pelit: LeiriModeId[]): LeiriModeId[][] {
 }
 
 /** Valikon sivun pelit rajattuina, siinä järjestyksessä kuin ne näytetään. */
-export function suodata(sivu: Exclude<Valikko, 'kokoelma'>, s: Suodatin, /** myös pelit, joista puuttuu vielä sisältöä (Kokeile-sivu) */ kaikki = false): LeiriModeId[] {
+export function suodata(sivu: Valikko, s: Suodatin, /** myös pelit, joista puuttuu vielä sisältöä (Kokeile-sivu) */ kaikki = false): LeiriModeId[] {
   const sanat = siisti(s.haku).split(/\s+/).filter(Boolean);
   return (sivu === 'kaikki' ? LEIRIPELIT : KATEGORIAN_PELIT[sivu]).filter((m) => {
     if (!kaikki && !onValikossa(m)) return false;

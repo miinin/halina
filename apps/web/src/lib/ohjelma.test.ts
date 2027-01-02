@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AIKUISTEN_PELIT, aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, onVakiomittainen, PLAN_TEMPLATES, tarvitseeLeirit, vaatiiTiimit, vakiomitat } from '@halina/engine';
+import { AIKUISTEN_PELIT, aikuistenKarki, DEFAULT_COUNTS, KATEGORIAN_PELIT, tarvitseeLeirit, vaatiiTiimit } from '@halina/engine';
 import { ehdota, ehdotusLuokka, luePlan, lueValinta, pelikerrat } from './ohjelma.ts';
 import { lueUni, vapaaVari } from './shared.ts';
 
@@ -31,8 +31,8 @@ describe('seuraavan pelin ehdotukset', () => {
     const e = ehdota(['pommi'], 2, 0, 'yhteistyo', 'yksin').map((x) => x.mode);
     expect(e).toHaveLength(3);
     expect(e).not.toContain('pommi');
-    expect(ehdotusLuokka('kokoelma', 'pommi')).toBe('yhteistyo');
-    expect(ehdotusLuokka('kokoelma', 'tasovisa')).toBe('visailu');
+    expect(ehdotusLuokka('kaikki', 'pommi')).toBe('yhteistyo');
+    expect(ehdotusLuokka('kaikki', 'tasovisa')).toBe('visailu');
     expect(ehdotusLuokka('kaikki', 'sutkaus')).toBe('hauskanpito');
     expect(ehdotusLuokka('visailu', 'sammakko')).toBe('visailu');
     // vanhan version luokka ei kaada mitään
@@ -56,12 +56,8 @@ describe('vakiomittaiset pelit', () => {
       { mode: 'verivisa', count: DEFAULT_COUNTS.verivisa }, { mode: 'kolme', count: DEFAULT_COUNTS.kolme }, { mode: 'mittari', count: 9 },
     ]);
   });
-  it('valmiin kokoelman oma pituus säilyy, vaikka muiden pelien kierroksia muutetaan', () => {
-    for (const { plan } of PLAN_TEMPLATES) {
-      expect(luePlan(JSON.stringify(plan))).toEqual(plan);
-      const pidempi = vakiomitat(plan.map((x) => ({ ...x, count: x.count + 1 })));
-      pidempi.forEach((x, i) => expect(x.count).toBe(plan[i].count + (onVakiomittainen(x.mode) ? 0 : 1)));
-    }
+  it('vanhan version monen pelin ohjelma tyhjenee: peli valitaan uudestaan', () => {
+    expect(lueValinta('{"plan":[{"mode":"pommi","count":2},{"mode":"mittari","count":4}],"tapa":"tiimi","kategoria":"kokoelma"}')).toEqual({ plan: [], tapa: 'tiimi', kategoria: 'kaikki' });
   });
 });
 

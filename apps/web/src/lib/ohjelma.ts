@@ -15,7 +15,7 @@ function siistiPlan(v: unknown): PlanItem[] | null {
   return vakiomitat(p.map((x) => ({ mode: x.mode, count: rajaaKierrokset(x.count) })));
 }
 
-/** Aulassa valittu ohjelma: pelit, tapa ja välilehti, jolta valinta tehtiin. */
+/** Aulassa valittu peli (tai ei mitään), tapa ja välilehti, jolta valinta tehtiin. */
 export interface Valinta {
   plan: PlanItem[];
   tapa: Tapa;
@@ -24,14 +24,15 @@ export interface Valinta {
 export const ALKUVALINTA: Valinta = { plan: [], tapa: 'tiimi', kategoria: 'kaikki' };
 const onTapa = (x: unknown): x is Tapa => x === 'tiimi' || x === 'yksin';
 /** Vanhan version luokka ei kelpaa: silloin näytetään kaikki pelit. */
-export const onValikko = (x: unknown): x is Valikko => x === 'kokoelma' || x === 'kaikki' || (KATEGORIAT as unknown[]).includes(x);
+export const onValikko = (x: unknown): x is Valikko => x === 'kaikki' || (KATEGORIAT as unknown[]).includes(x);
 
 /** Vetäjän puhelimesta tullut valinta. Null, jos sitä ei voi lukea. */
 export function lueValinta(arvo: string | undefined): Valinta | null {
   try {
     const v = JSON.parse(arvo ?? '') as Record<string, unknown>;
     const plan = siistiPlan(v?.plan);
-    return plan && { plan, tapa: onTapa(v.tapa) ? v.tapa : 'tiimi', kategoria: onValikko(v.kategoria) ? v.kategoria : 'kaikki' };
+    // vanhan version ohjelmassa voi olla monta peliä: silloin valitaan uudestaan
+    return plan && { plan: plan.length > 1 ? [] : plan, tapa: onTapa(v.tapa) ? v.tapa : 'tiimi', kategoria: onValikko(v.kategoria) ? v.kategoria : 'kaikki' };
   } catch {
     return null;
   }
@@ -67,6 +68,6 @@ export function ehdota(pelatut: readonly ModeId[], pelaajia: number, siemen = 0,
   return pelit.slice(0, EHDOTUKSIA).map((mode) => ({ mode, count: DEFAULT_COUNTS[mode] }));
 }
 
-/** Luokka, josta seuraavaa peliä ehdotetaan: valittu luokka, tai kaikkien pelien ja kokoelman jälkeen viimeksi pelatun pelin luokka. */
+/** Luokka, josta seuraavaa peliä ehdotetaan: valittu luokka, tai kaikkien pelien jälkeen viimeksi pelatun pelin luokka. */
 export const ehdotusLuokka = (valikko: Valikko, viimeksi: ModeId | undefined): Kategoria =>
-  valikko !== 'kokoelma' && valikko !== 'kaikki' ? valikko : viimeksi ? pelinTyyppi(viimeksi as LeiriModeId) : 'hauskanpito';
+  valikko !== 'kaikki' ? valikko : viimeksi ? pelinTyyppi(viimeksi as LeiriModeId) : 'hauskanpito';

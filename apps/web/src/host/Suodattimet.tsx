@@ -13,7 +13,7 @@ export function useSuodatin(): [Suodatin, (s: Suodatin) => void] {
   return [s, (x) => { muisti = x; set(x); }];
 }
 
-export const valikonNimi = (x: Valikko) => (x === 'kaikki' ? t.host.kaikkiPelit : x === 'kokoelma' ? t.host.kokoelmalla : t.kategoriat[x].nimi);
+export const valikonNimi = (x: Valikko) => (x === 'kaikki' ? t.host.kaikkiPelit : t.kategoriat[x].nimi);
 
 /**
  * Valintanappi. Valittu on täynnä korostusväriä ja saa väkäsen, valitsematon on pelkkä ääriviiva: ero näkyy muodostakin,
@@ -44,15 +44,13 @@ function Rivi<T extends string | number>({ nimi, merkki, vari, arvot, valitut, a
 
 /**
  * Hakukenttä ja rajaukset. Myös pelien luokat ovat rajauksia: kaikki on yhden napin takana, jotta pelit näkyvät heti.
- * alku = hakukentän eteen tuleva valinta (Pelit / Kokoelmat).
  */
-export function Haku({ s, aseta, osumia, luokka, setLuokka, alku }: { s: Suodatin; aseta: (s: Suodatin) => void; osumia: number; luokka: Kategoria | 'kaikki'; setLuokka: (x: Kategoria | 'kaikki') => void; alku?: ReactNode }) {
+export function Haku({ s, aseta, osumia, luokka, setLuokka }: { s: Suodatin; aseta: (s: Suodatin) => void; osumia: number; luokka: Kategoria | 'kaikki'; setLuokka: (x: Kategoria | 'kaikki') => void }) {
   const [auki, setAuki] = useState(false);
   const n = rajauksia(s) + (luokka === 'kaikki' ? 0 : 1);
   return (
     <div role="search" className="flex flex-col gap-2.5">
       <div className="flex flex-wrap gap-2">
-        {alku}
         <label className="flex min-h-12 min-w-40 flex-1 items-center gap-2 rounded-xl bg-black/30 px-3 focus-within:ring-2 focus-within:ring-accent [&_svg]:shrink-0 [&_svg]:text-white/60">
           <Icon.haku />
           {/* hakukentän oma tyhjennysruksi on piilossa: vieressä on isompi */}

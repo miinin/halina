@@ -9,9 +9,8 @@ import { runko, savy, tyypinVari } from '../leiri/pelikuvat.tsx';
  * (Operaatiot), pienimmille sopivat pelit ja K-18-pelin tunnistaa kulman yli kulkevasta nauhasta, joten kortit ovat muuten samanlaisia.
  */
 export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = false, himmea = false, pelattu = 0, onValitse, children }: {
-  id: string;
-  /** puuttuu kokoelmalta */
-  m?: LeiriModeId;
+  id: LeiriModeId;
+  m: LeiriModeId;
   merkki: ReactNode;
   nimi: string;
   iskulause: string;
@@ -26,7 +25,7 @@ export function Juliste({ id, m, merkki, nimi, iskulause, tiedot, valittu = fals
 }) {
   const Kuori = onValitse ? 'button' : 'div';
   return (
-    <li style={{ background: runko(savy(id)) }} data-kortti={id} data-himmea={himmea || undefined} data-perhe={m && pelinPerhe(m)} className={`pelikortti relative flex flex-col overflow-hidden rounded-2xl ${valittu ? 'ring-3 ring-accent' : ''} ${himmea ? 'saturate-[0.45]' : ''}`}>
+    <li style={{ background: runko(savy(id)) }} data-kortti={id} data-himmea={himmea || undefined} data-perhe={pelinPerhe(m)} className={`pelikortti relative flex flex-col overflow-hidden rounded-2xl ${valittu ? 'ring-3 ring-accent' : ''} ${himmea ? 'saturate-[0.45]' : ''}`}>
       <Kuori {...(onValitse ? { type: 'button' as const, 'aria-pressed': valittu, onClick: onValitse } : {})} className="flex w-full flex-1 flex-col text-center">
         <span className={`relative block aspect-[7/5] min-h-32 w-full ${himmea ? 'opacity-45 grayscale' : ''}`}><span className="absolute inset-0">{merkki}</span></span>
         <span className="flex w-full flex-1 flex-col items-center px-2.5 pt-2.5 pb-3">

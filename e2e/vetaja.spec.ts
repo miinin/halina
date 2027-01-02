@@ -100,7 +100,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await expect(veera.getByText('Olet vetäjä')).toBeVisible();
   const pekka = await liity(browser, errors, code, 'Pekka');
   const aino = await liity(browser, errors, code, 'Aino', { lapsi: true });
-  await expect(pekka.getByText('Veera on vetäjä ja aloittaa pelin.')).toBeVisible();
+  await expect(pekka.getByText('Veera on vetäjä ja aloittaa pelin.', { exact: true })).toBeVisible();
   await expect(host.getByText(/Veera on vetäjä ja ohjaa peliä puhelimestaan/)).toBeVisible();
 
   // yksi peli ja sen kierrosmäärä
@@ -141,10 +141,10 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await expect(host.locator('span', { hasText: /^Porot$/ })).toBeVisible();
   await expect(eetu.getByText('Tiimissä myös: Aino', { exact: true })).toBeVisible();
 
-  // kokoelma ja ääneen lukeminen vaihtuvat isolla näytöllä
-  await veera.getByRole('tab', { name: 'Kokoelmat' }).click({ timeout: 10_000 });
-  await veera.getByRole('button', { name: /^Tietäjien ilta/ }).click({ timeout: 10_000 });
-  await expect(host.locator('[data-valittu=tietaja]')).toBeVisible();
+  // peli ja ääneen lukeminen vaihtuvat isolla näytöllä
+  await luokka(veera, 'Visailu');
+  await veera.getByRole('button', { name: /^Suurennuslasi/ }).click({ timeout: 10_000 });
+  await expect(host.locator('[data-valittu=suurennus]')).toBeVisible();
   await veera.getByRole('button', { name: 'Asetukset' }).click();
   await veera.getByText('Lue kysymykset ja tehtävät ääneen').click({ timeout: 10_000 });
   await expect(veera.getByLabel(/^Lue kysymykset/)).not.toBeChecked();
@@ -154,7 +154,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await veera.getByRole('button', { name: 'Sulje', exact: true }).click();
 
   // aloitus ja eteneminen puhelimesta
-  await aloita(veera, /^Aloita: Tietäjien ilta/);
+  await aloita(veera, 'Aloita: Suurennuslasi');
   await expect.poll(async () => (await tila()).stage).toBe('intro');
   const ennen = (await tila()).step;
   const jatka = veera.getByRole('navigation').getByRole('button', { name: 'Jatka', exact: true });
@@ -197,7 +197,7 @@ test('vetäjä ohjaa aulaa ja peliä puhelimesta ja peli jakaa tiimit', async ({
   await expect(pekka.getByText('Olet vetäjä')).toBeVisible();
   await host.getByRole('button', { name: 'Tee Veera vetäjäksi' }).click();
   await expect(veera.getByText('Olet vetäjä')).toBeVisible();
-  await expect(pekka.getByText('Veera on vetäjä ja aloittaa pelin.')).toBeVisible();
+  await expect(pekka.getByText('Veera on vetäjä ja aloittaa pelin.', { exact: true })).toBeVisible();
 
   expect(errors).toEqual([]);
 });

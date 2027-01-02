@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { luettele, kokoelmaOf, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type PlanItem, type TeamRow, type Yhteistulos } from '@halina/engine';
+import { luettele, onLapsi, onLeiriton, TUPLAPELIT, suurennusPisteet, tarvitseeLeirit, type GameState, type HenkiloRow, type Kuva, type LeiriModeId, type LevelQuestion, type TeamRow, type Yhteistulos } from '@halina/engine';
 import { t } from '../i18n/fi.ts';
 import { Avatar, Kasvot, Pop } from '../components/ui.tsx';
 import { AVATARS } from '../lib/shared.ts';
@@ -586,8 +586,7 @@ function Nakyma(c: C) {
 }
 
 /** Pelin alku: tunnuskuva auringon edessä, nimi ja kolme vaihetta. */
-export function LeiriIntro({ mode, round, total, plan }: { mode: LeiriModeId; round: number; total: number; plan: readonly PlanItem[] }) {
-  const k = kokoelmaOf(plan);
+export function LeiriIntro({ mode, round, total }: { mode: LeiriModeId; round: number; total: number }) {
   return (
     <div className="grid flex-1 items-center gap-10 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <motion.div initial={{ y: 70, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }} className="mx-auto hidden aspect-square w-full max-w-[27rem] @3xl:block">
@@ -595,7 +594,7 @@ export function LeiriIntro({ mode, round, total, plan }: { mode: LeiriModeId; ro
       </motion.div>
       <div className="flex flex-col gap-7">
         <div className="varjo">
-          {total > 1 && <div className="mb-2 text-xl font-bold text-white/85 @3xl:text-2xl">{k ? <>{t.kokoelmat[k.id].nimi}, {t.host.osa(round, total).toLocaleLowerCase('fi')}: <span className="text-accent">{t.kokoelmat[k.id].osat[round]}</span></> : t.common.round(round, total)}</div>}
+          {total > 1 && <div className="mb-2 text-xl font-bold text-white/85 @3xl:text-2xl">{t.common.round(round, total)}</div>}
           <h1 className={`font-display leading-[1.05] font-extrabold hyphens-none ${t.modes[mode].name.length > 14 ? 'text-3xl @3xl:text-5xl' : 'text-4xl @3xl:text-6xl'}`}>{t.modes[mode].name}</h1>
         </div>
         <ol className="flex flex-col gap-3">

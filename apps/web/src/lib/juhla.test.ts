@@ -9,26 +9,25 @@ import { puheavain } from './puhepalat.ts';
 
 describe('palkintojenjako', () => {
   it('sijat paljastuvat kolmannesta ensimmäiseen ja voittaja ehtii näkyä', () => {
-    for (const kesto of Object.values(JUHLA_MS))
-      for (const sijat of [[3, 2, 1], [2, 1], [3, 1]]) {
-        const nahty: number[][] = [];
-        for (let t = 0; t <= kesto; t += 50) {
-          const { nakyvat } = juhlavaihe(sijat, t, kesto);
-          if (nakyvat.join() !== nahty.at(-1)?.join()) nahty.push(nakyvat);
-        }
-        expect(nahty).toEqual([[], ...sijat.map((_, i) => sijat.slice(0, i + 1))]);
-        expect(juhlavaihe(sijat, kesto - 2000, kesto).nakyvat).toContain(1);
-        // rummutus vain juuri ennen voittajaa
-        expect(juhlavaihe(sijat, kesto * 0.5, kesto).jannitys).toBe(true);
-        expect(juhlavaihe(sijat, kesto * 0.6, kesto).jannitys).toBe(false);
+    const kesto = JUHLA_MS;
+    for (const sijat of [[3, 2, 1], [2, 1], [3, 1]]) {
+      const nahty: number[][] = [];
+      for (let t = 0; t <= kesto; t += 50) {
+        const { nakyvat } = juhlavaihe(sijat, t, kesto);
+        if (nakyvat.join() !== nahty.at(-1)?.join()) nahty.push(nakyvat);
       }
-    expect(JUHLA_MS.kokoelma).toBeLessThan(10_000);
+      expect(nahty).toEqual([[], ...sijat.map((_, i) => sijat.slice(0, i + 1))]);
+      expect(juhlavaihe(sijat, kesto - 2000, kesto).nakyvat).toContain(1);
+      // rummutus vain juuri ennen voittajaa
+      expect(juhlavaihe(sijat, kesto * 0.5, kesto).jannitys).toBe(true);
+      expect(juhlavaihe(sijat, kesto * 0.6, kesto).jannitys).toBe(false);
+    }
   });
   it('kertoja sanoo valmiin tiimin nimen ja kaikista lauseista on äänite', () => {
     expect(voittajanLause(['Siniset'])).toBe('Siniset voittavat!');
     expect(voittajanLause(['Mökin sankarit'])).toBe(JUHLAPUHE.yksi);
     expect(voittajanLause(['Siniset', 'Punaiset'])).toBe(JUHLAPUHE.monta);
-    expect(JUHLALAUSEET).toHaveLength(VARIT.length + 3);
+    expect(JUHLALAUSEET).toHaveLength(VARIT.length + 2);
     for (const x of JUHLALAUSEET) expect(PUHETEKSTIT.has(puheavain(x)), x).toBe(true);
   });
   it('jää väliin, kun animaatiot ovat pois', () => {

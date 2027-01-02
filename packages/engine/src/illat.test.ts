@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { createGame, naytetyt, ohjelmanPelaajat, PLAN_TEMPLATES, teamRanking } from './index.ts';
+import { createGame, naytetyt, ohjelmanPelaajat, teamRanking, type ModeId, type PlanItem, type Tapa } from './index.ts';
 import { loppuun, pack, pelaajat } from './testiapu.ts';
+
+const ohjelma = (x: Partial<Record<ModeId, number>>) => Object.entries(x).map(([mode, count]) => ({ mode, count }) as PlanItem);
+/** Monta peliä peräkkäin: jokaisen pelin voi pelata minkä tahansa toisen jälkeen. */
+const ILLAT: { id: string; tapa: Tapa; plan: PlanItem[] }[] = [
+  { id: 'tiimit', tapa: 'tiimi', plan: ohjelma({ harakka: 3, eniten: 4, tasovisa: 5, sutkaus: 2, lahin: 3, mittari: 4, suurennus: 4, huijari: 3, kartta: 4, kummitus: 6 }) },
+  { id: 'yhdessä', tapa: 'yksin', plan: ohjelma({ samavihje: 8, kolme: 12, saanto: 3, pommi: 2 }) },
+  { id: 'bluffi', tapa: 'yksin', plan: ohjelma({ potypuhe: 4, huijari: 4, vakooja: 3, ihmissusi: 1 }) },
+  { id: 'nauru', tapa: 'yksin', plan: ohjelma({ eniten: 5, sutkaus: 3, potypuhe: 3, puhelin: 1 }) },
+  { id: 'tieto', tapa: 'yksin', plan: ohjelma({ tasovisa: 7, suurennus: 4, kartta: 4, lahin: 4 }) },
+  { id: 'kahdestaan', tapa: 'yksin', plan: ohjelma({ aalto: 3, kartta: 4, lahin: 4, kolme: 12 }) },
+];
 
 /** Kokonaiset illat ovat raskaita: omassa tiedostossa ne ajetaan muiden testien rinnalla. */
 describe('kokonaiset illat', () => {
-  it('valmiit illat pelataan kokonaan', () => {
-    for (const t of PLAN_TEMPLATES) {
+  it('illat pelataan kokonaan', () => {
+    for (const t of ILLAT) {
       const yksin = t.tapa === 'yksin';
       const { g } = loppuun(createGame({ seed: 1, plan: t.plan, pack, players: pelaajat(), yksin }));
       expect(g.skipped, t.id).toEqual([]);
@@ -18,8 +29,8 @@ describe('kokonaiset illat', () => {
     }
   });
 
-  it('kokoelman ilmoitettu pelaajamäärä riittää jokaiseen peliin', () => {
-    for (const t of PLAN_TEMPLATES) {
+  it('illan ilmoitettu pelaajamäärä riittää jokaiseen peliin', () => {
+    for (const t of ILLAT) {
       const n = ohjelmanPelaajat(t.plan, t.tapa);
       const yksin = t.tapa === 'yksin';
       expect(loppuun(createGame({ seed: 2, plan: t.plan, pack, players: pelaajat([Math.ceil(n / 2), Math.floor(n / 2)]), yksin })).g.skipped, t.id).toEqual([]);
@@ -27,7 +38,7 @@ describe('kokonaiset illat', () => {
   });
 
   it('peräkkäiset illat eivät toista tehtäviä ennen kuin ne loppuvat', () => {
-    const plan = [...PLAN_TEMPLATES.filter((t) => ['ottelu', 'yhdessa', 'valehtelijat'].includes(t.id)).flatMap((t) => t.plan.filter((x) => t.id !== 'valehtelijat' || x.mode !== 'huijari')), { mode: 'puhelin' as const, count: 1 }];
+    const plan = [...ILLAT.slice(0, 3).flatMap((t) => t.plan.filter((x) => t.id !== 'bluffi' || x.mode !== 'huijari')), { mode: 'puhelin' as const, count: 1 }];
     let nahdyt: string[] = [];
     for (let ilta = 1; ilta <= 14; ilta++) {
       const { g } = loppuun(createGame({ seed: ilta, plan, pack, players: pelaajat(), nahdyt }));
