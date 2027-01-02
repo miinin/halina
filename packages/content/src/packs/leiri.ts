@@ -231,6 +231,7 @@ export const leiriPerus: LeiriContent = {
   sanat: SANAT,
   koodikuvat: KUVAKORTIT,
   paikat: PAIKAT,
+  koirat: M.KOIRAT.split('\n').map((x) => x.trim()).filter(Boolean).map((nimi) => ({ id: `koira-${nimi.toLowerCase()}`, nimi })),
   poty: [...potyt('q', U.POTY_RIVIT), ...aikuisille(potyt('aiq', A.POTY_RIVIT)), ...omaPaketti(potyt('miq', M.POTY_RIVIT))],
   saannot: [...saannot('o', U.SAANNOT_RIVIT), ...aikuisille(saannot('aio', A.SAANNOT_RIVIT)), ...omaPaketti(saannot('mio', M.SAANNOT_RIVIT))],
   porukka: [

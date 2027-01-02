@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 const TIEDOSTO = fileURLToPath(new URL('../packages/content/src/packs/oma.ts', import.meta.url));
-const RIVIT = ['VISA_RIVIT', 'SUURENNUS_RIVIT', 'PIIRRA_RIVIT', 'SUTKAUS_RIVIT', 'KARTTA_RIVIT', 'LAHIN_RIVIT', 'HUIJARI_RIVIT', 'ENITEN_RIVIT', 'MITTARI_RIVIT', 'ESINEET', 'PALAT', 'POTY_RIVIT', 'SAANNOT_RIVIT'];
+const RIVIT = ['VISA_RIVIT', 'SUURENNUS_RIVIT', 'PIIRRA_RIVIT', 'SUTKAUS_RIVIT', 'KARTTA_RIVIT', 'LAHIN_RIVIT', 'HUIJARI_RIVIT', 'ENITEN_RIVIT', 'MITTARI_RIVIT', 'ESINEET', 'PALAT', 'POTY_RIVIT', 'SAANNOT_RIVIT', 'KOIRAT'];
 const TYHJA = `// Oma paketti (tools/paketti.mjs). Rivimuodot ovat samat kuin tiedostoissa leiri-lisaa.ts ja uudet.ts.
 // Kun NIMI on tyhjä, pakettia ei näytetä pelissä.
 export const NIMI = '';

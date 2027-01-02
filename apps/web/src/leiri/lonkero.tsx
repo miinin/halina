@@ -25,7 +25,16 @@ export function LonkeroKortti({ n, className = '', himmea = false }: { n: number
     </span>
   );
 }
-const Selka = ({ className = '' }: { className?: string }) => <span aria-hidden className={`relative inline-grid aspect-[3/4] w-[6em] shrink-0 place-items-center rounded-[.55em] bg-[#12403f] shadow-lg outline-[.16em] -outline-offset-[.16em] outline-paperi ${className}`}><Ikoni n="octopus" className="h-[3.4em] w-[3.4em] text-paperi/70" /></span>;
+/** Kortti nurin päin */
+export function LonkeroSelka({ className = '' }: { className?: string }) {
+  const src = omaKuva('lonkero-selka');
+  return (
+    <span aria-hidden className={`relative inline-grid aspect-[3/4] w-[6em] shrink-0 place-items-center overflow-hidden rounded-[.55em] bg-[#12252b] shadow-lg ${className}`}>
+      {src ? <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <Ikoni n="octopus" className="h-[3.4em] w-[3.4em] text-paperi/70" />}
+      <span className="absolute inset-0 rounded-[inherit] border-[.1em] border-paperi/80" />
+    </span>
+  );
+}
 
 /** Edellinen vuoro sanoina. `sina` = puhelimen omistaja. */
 function tapahtuma(x: LonkeroViime, nimi: (u: string | undefined) => string): string {
@@ -79,9 +88,17 @@ function Korttilista({ v }: { v: V }) {
       {LONKERO_KORTIT.map((k) => {
         const kaikki = v.maarat[k.n - 1] as number;
         const jaljella = kaikki - nahty.filter((x) => x === k.n).length;
+        const src = omaKuva(`lonkero-${k.id}` as KuvaNimi);
         return (
-          <li key={k.n} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 ${jaljella ? 'bg-black/50' : 'bg-black/25 text-white/60'}`}>
-            <span className="flex items-center gap-2"><b className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-base text-paperi tabular-nums @3xl:h-9 @3xl:w-9 @3xl:text-xl" style={{ background: VARIT[k.n - 1] }}>{k.n}</b><span className="text-sm font-bold whitespace-nowrap tabular-nums @3xl:text-lg" aria-label={`jäljellä ${jaljella}/${kaikki}`}>{jaljella}/{kaikki}</span></span>
+          <li key={k.n} data-jaljella={jaljella} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 ${jaljella ? 'bg-black/55' : 'bg-black/30 text-white/65'}`}>
+            <span className="flex items-center gap-2 @3xl:gap-3">
+              <span aria-hidden className={`relative aspect-[5/6] h-[calc(var(--tvh,1vh)*9)] shrink-0 overflow-hidden rounded-lg ${jaljella ? '' : 'opacity-45 grayscale'}`} style={{ background: VARIT[k.n - 1] }}>
+                {src ? <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" /> : <Ikoni n={k.pic} className="absolute inset-[18%] h-[64%] w-[64%] text-paperi" />}
+                <b className="absolute top-0 left-0 grid h-[calc(var(--tvh,1vh)*3.2)] w-[calc(var(--tvh,1vh)*3.2)] place-items-center rounded-br-lg bg-paperi text-[calc(var(--tvh,1vh)*2.5)] leading-none text-muste tabular-nums">{k.n}</b>
+                <span className="absolute inset-0 rounded-[inherit] border-2 border-paperi" />
+              </span>
+              {jaljella ? <b className="text-[calc(var(--tvh,1vh)*3.2)] leading-none whitespace-nowrap tabular-nums" aria-label={`jäljellä ${jaljella}/${kaikki}`}>{jaljella}<span className="text-[.68em] text-white/75">/{kaikki}</span></b> : <span className="text-[calc(var(--tvh,1vh)*1.9)] leading-tight font-bold">kaikki<br />nähty</span>}
+            </span>
             <b className="text-xs leading-tight whitespace-nowrap @7xl:text-lg">{k.nimi}</b>
           </li>
         );
@@ -114,7 +131,7 @@ export function LonkeroTv({ c }: { c: C }) {
             <LonkeroKortti n={x.k} className="text-[1.35rem] @3xl:text-[2.1rem]" />
             <p className={`max-w-3xl rounded-3xl px-6 py-4 text-2xl leading-snug font-extrabold text-balance @3xl:text-4xl ${x.putosi ? 'bg-accent text-muste' : 'bg-black/50'}`}>{tapahtuma(x, nimi)}</p>
           </motion.div>
-        ) : <><Selka className="text-[1.35rem] @3xl:text-[2.1rem]" /><span className="flex max-w-3xl flex-col gap-2"><Otsikko pieni>Kuka säilyttää järkensä?</Otsikko><Ohje>Vuorolla nostetaan toinen kortti ja pelataan jompikumpi.</Ohje></span></>}
+        ) : <><LonkeroSelka className="text-[1.35rem] @3xl:text-[2.1rem]" /><span className="flex max-w-3xl flex-col gap-2"><Otsikko pieni>Kuka säilyttää järkensä?</Otsikko><Ohje>Vuorolla nostetaan toinen kortti ja pelataan jompikumpi.</Ohje></span></>}
       </div>
       <Istujat c={c} />
       <div className="flex w-full flex-col items-center gap-1.5"><span className="text-base font-bold text-white/85 @3xl:text-xl">Näkemättä olevat kortit</span><Korttilista v={v} /></div>

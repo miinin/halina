@@ -284,8 +284,8 @@ for f in sorted((J / 'pelit/karkuri').glob('*.*')):
     i = Image.open(f).convert('RGB'); i.thumbnail((1920, 1080), Image.LANCZOS); i.save(kohde, quality=80, method=6); print(kohde.name, i.size, kohde.stat().st_size // 1024, 'kt')
 
 # Lonkeroiden yön kortit: pelit/lonkeroidenyo/<kortin nimi>.jpg, pystykuva 3:4. Alla tiedostojen muut nimet.
-LONKERO = ('kultisti', 'meedio', 'tutkija', 'suojamerkki', 'unennakija', 'muukalainen', 'kirja', 'cthulhu')
-LONKERO_MUUT = {'nakija': 'meedio', 'suojariimu': 'suojamerkki', 'uinuja': 'unennakija', 'necronomicon': 'kirja', 'kiellettykirja': 'kirja'}
+LONKERO = ('kultisti', 'meedio', 'tutkija', 'suojamerkki', 'unennakija', 'muukalainen', 'kirja', 'cthulhu', 'selka')
+LONKERO_MUUT = {'tausta': 'selka', 'takaosa': 'selka', 'nakija': 'meedio', 'suojariimu': 'suojamerkki', 'uinuja': 'unennakija', 'necronomicon': 'kirja', 'kiellettykirja': 'kirja'}
 for f in sorted((J / 'pelit/lonkeroidenyo').glob('*.*')):
     nimi = LONKERO_MUUT.get(siisti(f.stem), siisti(f.stem))
     if nimi not in LONKERO: print('TUNTEMATON', f.name); continue

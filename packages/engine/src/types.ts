@@ -260,6 +260,8 @@ export interface LeiriContent {
   lahin: LahinItem[];
   huijari: HuijariItem[];
   kymppi: KymppiItem[];
+  /** Karkuri: koirankopin nimikyltit. Tyhjä, kun omaa pakettia ei ole. */
+  koirat: { id: string; nimi: string }[];
   /** bottien vastaukset Sutkauksessa (ihmiset kirjoittavat aina itse) */
   palat: string[];
   /** teemojen omat palat */
@@ -369,7 +371,7 @@ export interface GameStats {
   teot?: Record<string, Record<Uid, number>>;
   /** mukautuva vaikeus: ikäryhmien tasot (modes/leiri/taito.ts) */
   taidot?: Taidot;
-  /** matkapelit: taso, jolta seuraava peli voi jatkaa */
+  /** retkikuntapelit: taso, jolta seuraava peli voi jatkaa */
   tasot?: Tasot;
   /** hauskin teksti: teko → laite → eniten ääniä tai uhreja kerännyt vastaus */
   sanat?: Record<string, Record<Uid, { n: number; teksti: string }>>;

@@ -158,6 +158,17 @@ describe('Karkuri', () => {
       expect(new Set(Object.values(n)).size).toBe(1);
     }
   });
+  it('koirankopissa asuu joka takaa-ajossa eri koira, ilman nimiä kylttiä ei ole', () => {
+    const koirat = (nimet: string[], seed = 3) => {
+      const g = createGame({ seed, plan: [{ mode: 'karkuri', count: 1 }], pack: { ...pack, leiri: { ...pack.leiri!, koirat: nimet.map((nimi) => ({ id: nimi, nimi })) } }, players: pelaajat([1, 1]), yksin: true });
+      return loppuun(g).nahty.filter((x) => x.phase?.view.kind === 'l-karkuri-piilo').map((x) => nakyma(x).koira);
+    };
+    const nimet = ['Eka', 'Toka', 'Kolmas', 'Neljäs', 'Viides', 'Kuudes', 'Seitsemäs'];
+    const k = koirat(nimet);
+    expect(new Set(k).size).toBe(k.length);
+    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((s) => koirat(nimet, s)[0])).size).toBeGreaterThan(1);
+    expect(koirat([]).every((x) => x === undefined)).toBe(true);
+  });
   it('vain karkuri tietää paikkansa, ja hän liikkuu polkuja pitkin', () => {
     let g = alku();
     const { k, e } = osat(g);

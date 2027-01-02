@@ -372,7 +372,7 @@ export function createGame(opts: {
   nahdyt?: readonly string[];
   /** illan aiemmista peleistä mitatut taidot */
   taidot?: Taidot;
-  /** matkapelien eteneminen */
+  /** retkikuntapelien eteneminen */
   tasot?: Tasot;
 }): GameState {
   const holder = { rngState: opts.seed | 0 };

@@ -70,7 +70,7 @@ describe('leiripelit', () => {
   });
 
   it('ohittaminen ilman vastauksia ei kaada mitään peliä', () => {
-    // matkapelit jatkuvat, kunnes joku vaihtaa peliä
+    // retkikuntapelit jatkuvat, kunnes joku vaihtaa peliä
     const vaihto = (x: GameState) => (x.phase!.view.kind === 'l-tikki-tulos' && Number(x.phase!.view.maara) >= 3 ? { [expectedResponders(x)[0]]: { value: 'lopeta', ms: 1 } } : {});
     for (const mode of LEIRIPELIT) for (let seed = 1; seed <= 8; seed++) expect(loppuun(peli([{ mode, count: 3 }], seed), vaihto).g.stage, mode).toBe('podium');
   });
@@ -103,8 +103,8 @@ describe('leiripelit', () => {
     // jokaisessa leiripelissä on paketin sisältöä
     for (const mode of LEIRIPELIT) {
       const items = createGame({ seed: 7, plan: [{ mode, count: 2 }], pack, players: pelaajat(), omaPaketti: true }).questions[0].items as { teema?: string }[] | undefined;
-      // paikat, koodikuvat, Kuoppajaisvisan, Täyden kympin ja porukan visan kysymykset ovat kaikille samat: niihin ei ole paketin omaa sisältöä
-      if (items?.length && mode !== 'vakooja' && mode !== 'porukka' && mode !== 'koodikuvat' && mode !== 'verivisa' && mode !== 'kymppi') expect(items.some((x) => x.teema === 'omaPaketti'), mode).toBe(true);
+      // paikat, koodikuvat, Kuoppajaisvisan, Täyden kympin ja porukan visan kysymykset ovat kaikille samat: niihin ei ole paketin omaa sisältöä; Karkurin kyltit ovat aina mukana
+      if (items?.length && mode !== 'vakooja' && mode !== 'porukka' && mode !== 'koodikuvat' && mode !== 'verivisa' && mode !== 'kymppi' && mode !== 'karkuri') expect(items.some((x) => x.teema === 'omaPaketti'), mode).toBe(true);
     }
     // visassa ensimmäiset kysymykset vuorottelevat
     const visa = createGame({ seed: 9, plan: [{ mode: 'tasovisa', count: 6 }], pack, players: pelaajat(), omaPaketti: true }).questions[0].items as { teema?: string }[];

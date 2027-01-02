@@ -33,8 +33,9 @@ const VILAHTAA_ENINTAAN = 4;
 export const katsottavia = (etsijoita: number): number => (etsijoita <= 1 ? 2 : 1);
 /** Montako kertaa karkuri saa juosta: isoa joukkoa on vaikeampi paeta. */
 export const juoksuja = (etsijoita: number): number => (etsijoita <= 2 ? 2 : etsijoita <= 4 ? 3 : 4);
+const TAKAA_AJOJA_ENINTAAN = 6;
 /** Takaa-ajoja: jokainen on karkurina yhtä monta kertaa, kunnes porukkaa on yli kuusi. */
-export const takaaAjoja = (pelaajia: number): number => (pelaajia <= 2 ? 4 : Math.min(6, pelaajia));
+export const takaaAjoja = (pelaajia: number): number => (pelaajia <= 2 ? 4 : Math.min(TAKAA_AJOJA_ENINTAAN, pelaajia));
 export const TUNTIPISTEET = 10;
 /** Löytäjälle, ja karkurille koko yöstä */
 export const LOYTOPISTEET = 20;
@@ -47,6 +48,8 @@ export const KARKURI_SANOO = {
 } as const;
 
 interface KarkuriState {
+  /** koirankopin nimikyltit: joka takaa-ajossa eri koira */
+  koirat: string[];
   n: number;
   i: number;
   stage: 'start' | 'piilo' | 'etsinta' | 'tulos';
@@ -80,9 +83,10 @@ function paattele(arvelu: number[], ohi: number[], oli: number | null): number[]
 export const karkuri: GameMode<KarkuriState> = {
   id: 'karkuri',
   minPlayers: 2,
-  init: (ctx) => ({ n: takaaAjoja(osallistujat(ctx).length), i: -1, stage: 'start', karkuri: '', reitti: [], juoksuja: 0, katsotut: {}, jaljet: {}, arvelu: [], vilahti: null, loytaja: null }),
+  leiri: { pool: 'koirat', take: () => 999, poimi: (kaikki) => kaikki.slice(0, TAKAA_AJOJA_ENINTAAN) },
+  init: (ctx) => ({ koirat: ((ctx.questions.items ?? []) as { nimi: string }[]).map((x) => x.nimi), n: takaaAjoja(osallistujat(ctx).length), i: -1, stage: 'start', karkuri: '', reitti: [], juoksuja: 0, katsotut: {}, jaljet: {}, arvelu: [], vilahti: null, loytaja: null }),
   nextPhase(s, ctx) {
-    const base = () => ({ index: s.i, total: s.n, karkuri: s.karkuri, tunti: Math.max(0, tunti(s)), tunteja: TUNTEJA });
+    const base = () => ({ index: s.i, total: s.n, karkuri: s.karkuri, tunti: Math.max(0, tunti(s)), tunteja: TUNTEJA, ...(s.koirat.length ? { koira: s.koirat[s.i % s.koirat.length] } : {}) });
     const paikalla = !!ctx.players[s.karkuri] && etsijat(s, ctx).length > 0;
     if (paikalla && (s.stage === 'piilo' || s.stage === 'etsinta')) {
       if (!s.loytaja && tunti(s) < TUNTEJA) {

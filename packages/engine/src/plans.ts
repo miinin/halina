@@ -34,7 +34,7 @@ export const rajaaKierrokset = (n: number): number => Math.max(1, Math.min(MAX_K
  * pelaajamäärästä, Kierroksilla-pelissä samat sanat pelataan aina kolmesti ja Vaiston varassa on yksi peli, jossa tasot vaikeutuvat.
  * Pokkanopassa pelataan, kunnes yhdellä on noppia, ja Karkurissa jokainen on vuorollaan karkuri. Apinoi!-pelissä jokainen esittää yhtä monta kertaa.
  * Salasähkeessä yksi peli päättyy sieppauksiin tai virheisiin.
- * Matkapeleissä jatketaan matka kerrallaan niin kauan kuin halutaan.
+ * Retkikuntapeleissä jatketaan matka kerrallaan niin kauan kuin halutaan.
  */
 export const VAKIOMITTAISET: readonly ModeId[] = ['kummitus', 'verivisa', 'porukka', 'kolme', 'vaisto', 'kuutamo', 'syvyys', 'pokka', 'karkuri', 'apinoi', 'sahke'];
 export const onVakiomittainen = (m: ModeId): boolean => VAKIOMITTAISET.includes(m);

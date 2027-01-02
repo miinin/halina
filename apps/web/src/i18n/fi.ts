@@ -130,7 +130,7 @@ export const fi = {
   } satisfies Record<ModeId, string>,
 
   /** Nauha peleissä, jotka ovat saman pelin muunnelmia */
-  perheet: { koodi: 'Operaatiot', matka: 'Matkapelit' },
+  perheet: { koodi: 'Operaatiot', matka: 'Retkikunnat' },
   korttienVarit: 'Korttien värit',
   /** Nauha peleissä, joissa perheen pieninkin pärjää */
   pienimmille: 'Muksuille',
